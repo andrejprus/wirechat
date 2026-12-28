@@ -1,6 +1,13 @@
 <?php
 
 return [
+
+    'undo_send' => [
+        'pending' => 'Nosūtīs pēc :seconds s',
+        'cancel' => 'Atcelt',
+        'now' => 'Sūtīt tagad',
+        'cancelled' => 'Sūtīšana atcelta.',
+    ],
     'labels' => [
         'self_read_only' => 'Saglabātās ziņas ir krātuve: pārsūtiet šurp ziņas, kuras vēlaties paturēt.',
         'only_admins_can_send' => 'Ziņas var sūtīt tikai administratori',
@@ -809,6 +816,15 @@ return [
         'busy' => 'Uzgaidiet, līdz beidzas augšupielāde.',
         'unavailable' => 'Šeit nevar pievienot failus.',
     ],
+    'important' => [
+        'mark' => 'Atzīmēt kā svarīgu',
+        'unmark' => 'Noņemt atzīmi',
+        'badge' => 'Svarīgi',
+        'title' => 'Svarīgās ziņas',
+        'empty' => 'Šeit redzamas ziņas, ko atzīmējat kā svarīgas. Tās redzat tikai jūs.',
+        'more' => 'Rādīt vairāk',
+    ],
+
     'pins' => [
         'title' => 'Piespraustā ziņa',
         'pin' => 'Piespraust',

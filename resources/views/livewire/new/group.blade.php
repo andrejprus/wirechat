@@ -3,8 +3,30 @@
     <h2 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="sr-only">{{ __('wirechat::chats.actions.new_group.label') }}</h2>
 
     <div
-        class="relative w-full h-[410px] border overflow-hidden  items-center justify-center border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] overflow-auto bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white sm:max-w-lg rounded-2xl">
+        @class(["relative w-full border overflow-hidden  items-center justify-center border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] overflow-auto bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white sm:max-w-lg rounded-2xl", 'h-[490px]' => $passwordOffered, 'h-[410px]' => ! $passwordOffered])>
 
+        @if ($createdInviteUrl)
+            <section dusk="room_created" class="flex h-full flex-col gap-4 overflow-y-auto p-6 text-center">
+                <h3 class="text-lg font-semibold">{{ __('wirechat::group_password.created') }}</h3>
+                <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('wirechat::group_password.created_hint') }}</p>
+                <p class="rounded-xl border border-dashed border-zinc-200 px-4 py-3 text-sm break-all dark:border-zinc-700">{{ $createdInviteUrl }}</p>
+
+                <x-wirechat::actions.copy
+                    :value="$createdInviteUrl"
+                    :success-message="__('wirechat::chat.group.invite_link.messages.copied_success')"
+                    :prompt-message="__('wirechat::chat.group.invite_link.messages.copy_prompt')"
+                >
+                    <x-wirechat::button full-width variant="outline" class="gap-2">
+                        {{ __('wirechat::chat.group.invite_link.actions.copy_link.label') }}
+                        <x-wirechat::icons.clipboard-document class="size-4" />
+                    </x-wirechat::button>
+                </x-wirechat::actions.copy>
+
+                <x-wirechat::button variant="primary" class="mt-auto self-end" wire:click="openCreatedGroup" wire:loading.attr="disabled" wire:target="openCreatedGroup" dusk="open_created_group" icon="next" :icon-mirror="true">
+                    {{ __('wirechat::group_password.open_group') }}
+                </x-wirechat::button>
+            </section>
+        @else
         {{--  Group Details --}}
         <section x-show="$wire.showAddMembers==false && ! $wire.showCountries"
             x-transition:enter="wc-enter"
@@ -64,7 +86,7 @@
 
                         <x-wirechat::label class="my-2" for="description">@lang('wirechat::new.group.inputs.description.label')</x-wirechat::label>
 
-                        <x-wirechat::textarea id='description' wire:model='description' maxlength="500" placeholder="{{__('wirechat::new.group.inputs.description.placeholder')}}" rows="{{ $countriesEnabled ? 2 : 4 }}"
+                        <x-wirechat::textarea id='description' wire:model='description' maxlength="500" placeholder="{{__('wirechat::new.group.inputs.description.placeholder')}}" rows="{{ $countriesEnabled || $passwordOffered ? 2 : 4 }}"
                             class="wc-textarea w-full resize-none p-2 rounded-lg border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] bg-inherit dark:text-white outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                         </x-wirechat::textarea>
 
@@ -76,6 +98,27 @@
                     </div>
 
                 </div>
+
+                @if ($passwordOffered)
+                    <div class="mb-3 flex flex-col gap-1">
+                        <x-wirechat::label for="group-password">{{ __('wirechat::group_password.label') }}</x-wirechat::label>
+                        <x-wirechat::input id="group-password" type="password" wire:model="password" maxlength="72" autocomplete="new-password" dusk="new_group_password"
+                            class="wc-input w-full rounded-lg border border-[var(--wc-light-border)] bg-inherit p-2 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-[var(--wc-dark-border)] dark:text-white" />
+
+                        @error('password')
+                            <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error>
+                        @enderror
+
+                        @if ($sealedPassword !== null)
+                            <div class="flex items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                                <span>{{ __('wirechat::group_password.set') }}</span>
+                                <x-wirechat::button variant="link" wire:click="removePassword" icon="x">{{ __('wirechat::group_password.remove') }}</x-wirechat::button>
+                            </div>
+                        @else
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ __('wirechat::group_password.optional') }}</p>
+                        @endif
+                    </div>
+                @endif
 
                 @if ($countriesEnabled)
                     <x-wirechat::button variant="plain" wire:click="openCountries" dusk="choose_countries"
@@ -215,6 +258,7 @@
                 </section>
             </div>
         </section>
+        @endif
 
     </div>
 </div>

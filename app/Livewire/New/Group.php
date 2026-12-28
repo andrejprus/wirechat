@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Livewire\New;
 
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use League\Flysystem\FilesystemException;
@@ -12,7 +13,9 @@ use Livewire\WithFileUploads;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Http\Resources\WirechatUserResource;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Concerns\ChecksUploadedPhoto;
+use Wirechat\Wirechat\Livewire\Concerns\CreatesGroupInvites;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\PicksCountries;
@@ -22,6 +25,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\RestoresSelectedMembers;
 use Wirechat\Wirechat\Livewire\Concerns\ShowsPresence;
+use Wirechat\Wirechat\Livewire\Concerns\ValidatesGroupPassword;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\PresenceAudience;
@@ -34,6 +38,7 @@ use Wirechat\Wirechat\View\Composers\ComponentViewData;
 class Group extends ModalComponent
 {
     use ChecksUploadedPhoto;
+    use CreatesGroupInvites;
     use HasPanel;
     use PicksCountries;
     use ProtectsGroupAddPrivacy;
@@ -42,6 +47,7 @@ class Group extends ModalComponent
     use ResolvesPanelSearchResults;
     use RestoresSelectedMembers;
     use ShowsPresence;
+    use ValidatesGroupPassword;
     use Widget;
     use WithFileUploads;
 
@@ -64,6 +70,19 @@ class Group extends ModalComponent
 
     #[Validate('image|max:12024|nullable|mimes:png,jpg,jpeg,webp')]
     public $photo = null;
+
+    /** As typed; moved out of the snapshot's plain text once the details are accepted. */
+    public $password = '';
+
+    #[Locked]
+    public ?string $sealedPassword = null;
+
+    /** Set once a room with a password exists and its link is shown. */
+    #[Locked]
+    public int|string|null $createdConversationId = null;
+
+    #[Locked]
+    public ?string $createdInviteUrl = null;
 
     public bool $showAddMembers = false;
 
@@ -232,7 +251,44 @@ class Group extends ModalComponent
     public function validateDetails()
     {
         $this->validateGroupDetails();
-        $this->showAddMembers = true;
+
+        if ($this->sealPassword()) {
+            $this->showAddMembers = true;
+        }
+    }
+
+    public function removePassword(): void
+    {
+        $this->password = '';
+        $this->sealedPassword = null;
+        $this->resetValidation('password');
+    }
+
+    private function offersPassword(): bool
+    {
+        return $this->panel()->hasGroupInvitations() && $this->panel()->hasGroupPasswords();
+    }
+
+    /** False when the typed password cannot be used. Nothing typed keeps the one set before. */
+    private function sealPassword(): bool
+    {
+        $password = $this->password;
+        $this->password = '';
+        $this->resetValidation('password');
+
+        if (! $this->offersPassword() || $password === '' || $password === null) {
+            return true;
+        }
+
+        if (($problem = $this->groupPasswordProblem($password)) !== null) {
+            $this->addError('password', $problem);
+
+            return false;
+        }
+
+        $this->sealedPassword = Crypt::encryptString($password);
+
+        return true;
     }
 
     private function validateGroupDetails(): void
@@ -258,11 +314,17 @@ class Group extends ModalComponent
     /** * Create group */
     public function create()
     {
-        if ($this->missingSelectedMembers > 0) {
+        if ($this->missingSelectedMembers > 0 || $this->createdConversationId !== null) {
             return;
         }
 
         $this->validateGroupDetails();
+
+        if (! $this->sealPassword()) {
+            $this->showAddMembers = false;
+
+            return;
+        }
 
         if (! $this->countriesSuitCreator()) {
             $this->showCountries = true;
@@ -297,12 +359,27 @@ class Group extends ModalComponent
             return;
         }
 
+        $password = $this->sealedPassword !== null && $this->offersPassword()
+            ? Crypt::decryptString($this->sealedPassword)
+            : null;
+        $invite = null;
+
         // create group
-        $conversation = DB::connection(Wirechat::conversationModel()->getConnectionName())->transaction(function () {
+        $conversation = DB::connection(Wirechat::conversationModel()->getConnectionName())->transaction(function () use ($password, &$invite) {
             $conversation = auth()->user()->createGroup($this->name, $this->description, $this->photo);
 
             if ($this->allowedCountries !== []) {
                 $conversation->group->restrictToCountries($this->allowedCountries);
+            }
+
+            if ($password !== null) {
+                $conversation->group->setPassword($password);
+                $invite = $this->createInviteWithUniqueToken($conversation->group->inviteLinks(), [
+                    'panel_id' => $this->panel()->getId(),
+                    'created_by_id' => auth()->id(),
+                    'created_by_type' => auth()->user()->getMorphClass(),
+                    'is_primary' => true,
+                ]);
             }
 
             // Add participants
@@ -318,13 +395,37 @@ class Group extends ModalComponent
             return $conversation;
         });
 
+        $this->sealedPassword = null;
+        $this->createdInviteUrl = $invite ? $this->panel()->inviteRouteIfRegistered($invite->token) : null;
+
+        // A room with a password is joined by its link, so show it before leaving.
+        if ($this->createdInviteUrl !== null) {
+            $this->createdConversationId = $conversation->id;
+            $this->dispatch('refresh')->to(Chats::class);
+
+            return;
+        }
+
+        return $this->openConversation($conversation->id);
+    }
+
+    public function openCreatedGroup()
+    {
+        if ($this->createdConversationId === null) {
+            return;
+        }
+
+        return $this->openConversation($this->createdConversationId);
+    }
+
+    private function openConversation(int|string $conversationId)
+    {
         // close dialog
         // The froce close is importnat because it will close all dialogs including parents or children
         $this->forceClose();
         $this->closeWirechatModal();
 
-        return $this->navigateToChat($conversation->id);
-
+        return $this->navigateToChat($conversationId);
     }
 
     public function hydrateSelectedMembers(): void
@@ -364,7 +465,7 @@ class Group extends ModalComponent
     public function render()
     {
         // A failed final upload must show its error on the details step.
-        if ($this->getErrorBag()->hasAny(['name', 'description', 'photo', 'allowedCountries'])) {
+        if ($this->getErrorBag()->hasAny(['name', 'description', 'photo', 'password', 'allowedCountries'])) {
             $this->showAddMembers = false;
         }
 
@@ -383,6 +484,7 @@ class Group extends ModalComponent
         return [
             ...($this->showCountries ? $this->countryPickerData() : ['countryRows' => [], 'chosenCountries' => []]),
             'countriesEnabled' => $countriesEnabled,
+            'passwordOffered' => $this->offersPassword(),
             'countrySummary' => $this->allowedCountries === []
                 ? __('wirechat::countries.everyone')
                 : Countries::names($this->allowedCountries),

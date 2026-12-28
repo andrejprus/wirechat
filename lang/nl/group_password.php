@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'label' => 'Wachtwoord',
+    'optional' => 'Optioneel: wie via een uitnodigingslink deelneemt, moet het invoeren',
+    'title' => 'Ruimtewachtwoord',
+    'on' => 'Wachtwoord nodig om deel te nemen',
+    'off' => 'Geen wachtwoord',
+    'hint' => 'Wie via een uitnodigingslink deelneemt, moet het invoeren. Huidige leden blijven en mensen die door een lid worden toegevoegd hebben geen wachtwoord nodig.',
+    'new' => 'Nieuw wachtwoord',
+    'save' => 'Wachtwoord opslaan',
+    'remove' => 'Wachtwoord verwijderen',
+    'remove_confirm' => 'Wachtwoord verwijderen? Iedereen met een uitnodigingslink kan dan zonder wachtwoord deelnemen.',
+    'saved' => 'Wachtwoord opgeslagen',
+    'removed' => 'Wachtwoord verwijderd',
+    'set' => 'Er is een wachtwoord ingesteld',
+    'created' => 'Ruimte aangemaakt',
+    'created_hint' => 'Deel deze link samen met het wachtwoord. Het wachtwoord wordt niet opnieuw getoond.',
+    'open_group' => 'Groep openen',
+    'enter' => 'Voer het wachtwoord in',
+    'join_hint' => 'Deze groep is beveiligd met een wachtwoord.',
+    'wrong' => 'Onjuist wachtwoord',
+    'required' => 'Voer het wachtwoord in om deel te nemen.',
+    'too_many' => 'Te veel pogingen. Probeer het over :seconds seconden opnieuw.',
+    'min' => 'Het wachtwoord moet minstens :min tekens bevatten.',
+    'max' => 'Het wachtwoord is te lang.',
+];

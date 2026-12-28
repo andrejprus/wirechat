@@ -1,4 +1,5 @@
 // The footer of a chat: the state shared by a new message, a reply and an edit.
+import { focusInPlace } from './dom';
 import type { Picker } from 'emoji-picker-element';
 import { component } from './alpine';
 import { compressionChoice, rememberCompression, type CompressionChoice } from './compress';
@@ -6,6 +7,7 @@ import { accepted, extensionOf, sentAs, uploadFiles, warn, type Uploading } from
 import type { Composer, Original, Transfer, UploadOptions } from './composer-wire';
 import { emojiPickerReady, loadEmojiPicker } from './emoji';
 import { reportFailure } from './failures';
+import { taggedIds } from './photo-editor';
 import { followLayer } from './layers';
 import { uploadNames } from './reorder';
 
@@ -105,7 +107,7 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
         },
         focusDraftField() {
             // The field is hidden until the response has been rendered.
-            requestAnimationFrame(() => this.footer.querySelector<HTMLTextAreaElement>('textarea[name=message]')?.focus({ preventScroll: true }));
+            requestAnimationFrame(() => focusInPlace(this.footer.querySelector<HTMLTextAreaElement>('textarea[name=message]')));
         },
         /**
          * Files pasted into the composer. A clipboard that also holds text, as of a
@@ -180,6 +182,9 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
             });
             if (!held.length) return;
             const files = held.map(name => originals.get(name)!.file);
+            // New uploads get new names: what was drawn and who was tagged go with them.
+            const edits = held.map(name => originals.get(name)!.edit);
+            const tagged = held.map(name => taggedIds(strip.querySelector<HTMLElement>(`[data-wc-edit-photo="${CSS.escape(name)}"]`)));
             const transfer = composer.transfer;
             transfer.field = 'media';
             const attempt = transfer.attempt;
@@ -191,13 +196,18 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
             if (transfer.disposed || transfer.attempt !== attempt) return;
             const added: string[] = [];
             uploadFiles(composer, 'media', files, () => {
+                added.forEach((name, index) => {
+                    const original = originals.get(name);
+                    if (original) original.edit = edits[index];
+                    if (tagged[index]?.length) void wire.applyPhotoEdit(name, null, tagged[index]);
+                });
                 // Uploading again puts them last: back to their places.
                 const order = names.map(name => held.includes(name) ? added[held.indexOf(name)] : name);
                 if (order.every(Boolean)) void wire.reorderUploads('media', order as string[]);
             }, added);
         },
         cancelReply() {
-            this.footer.querySelector<HTMLTextAreaElement>('textarea[name=message]')?.focus({ preventScroll: true });
+            focusInPlace(this.footer.querySelector<HTMLTextAreaElement>('textarea[name=message]'));
             this.$wire.removeReply();
         },
         toggleEmojiPicker() {

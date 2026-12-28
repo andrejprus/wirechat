@@ -1,6 +1,13 @@
 <?php
 
 return [
+
+    'undo_send' => [
+        'pending' => 'Se trimite în :seconds s',
+        'cancel' => 'Anulează',
+        'now' => 'Trimite acum',
+        'cancelled' => 'Trimiterea a fost anulată.',
+    ],
     'labels' => [
         'self_read_only' => 'Mesajele salvate sunt doar pentru păstrare: redirecționați aici mesajele pe care vreți să le păstrați.',
         'only_admins_can_send' => 'Doar administratorii pot trimite mesaje',
@@ -809,6 +816,15 @@ return [
         'busy' => 'Așteaptă finalizarea încărcării curente.',
         'unavailable' => 'Nu poți atașa fișiere aici.',
     ],
+    'important' => [
+        'mark' => 'Marchează ca important',
+        'unmark' => 'Elimină marcajul',
+        'badge' => 'Important',
+        'title' => 'Mesaje importante',
+        'empty' => 'Mesajele marcate ca importante apar aici. Doar tu le poți vedea.',
+        'more' => 'Arată mai multe',
+    ],
+
     'pins' => [
         'title' => 'Mesaj fixat',
         'pin' => 'Fixează',

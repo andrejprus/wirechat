@@ -1,3 +1,4 @@
+import { containingWidget } from './dom';
 import { markQuote } from './quote-selection';
 import { component, type Id, type Stop } from './alpine';
 import { fadeIn } from './fade';
@@ -5,7 +6,7 @@ import { historyViewport, type MorphWire } from './history-viewport';
 import { localizeChatTimes } from './local-time';
 import { messageActions } from './message-actions';
 import { messageGestures } from './message-menu';
-import { fromEnd } from './scroll';
+import { fromEnd, scrollBehavior } from './scroll';
 
 interface HistoryWire extends MorphWire {
     reactToMessage(token: string, emoji: string): Promise<void>;
@@ -44,6 +45,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
     let wheelPending = false;
     let resizedEnd: number | undefined;
     let wheelSeq = 0;
+    let moving = false;
     let observedTail: Element | null = null;
     let stopTailObserver: Stop | undefined;
     let reobserveTail: Stop | undefined;
@@ -269,12 +271,8 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             if (event.target === $wire.$el || event.target === window) this.restoreAfterOlderLoaded();
         },
         onScrollBottom(event: Event) {
-            if (event.target !== window && event.target !== $wire.$el && event.target !== $wire.$el.closest('[data-wc-widget]')) return;
-            this.queueFrame(() => {
-                el.style.overflowY = 'hidden';
-                this.scrollToBottom();
-                el.style.overflowY = 'auto';
-            });
+            if (event.target !== window && event.target !== $wire.$el && event.target !== containingWidget($wire.$el)) return;
+            this.queueFrame(() => this.scrollToBottom(true));
         },
 
         // paging guards
@@ -314,6 +312,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         },
 
         onTouchStart(event: TouchEvent) {
+            this.stopJump();
             touchedAt = event.touches[0]?.clientY;
         },
 
@@ -325,6 +324,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
 
         onPageKey(event: KeyboardEvent) {
             if (event.target !== el) return;
+            this.stopJump();
             if (['ArrowUp', 'PageUp', 'Home'].includes(event.key)) this.pageWithoutScroll(-1);
             else if (['ArrowDown', 'PageDown', 'End'].includes(event.key)) this.pageWithoutScroll(1);
         },
@@ -582,6 +582,52 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             });
         },
 
+        stopJump() {
+            if (!moving) return;
+            moving = this.centering = false;
+            this.jumpSeq++;
+            this.captureAnchor();
+        },
+
+        // Intermediate animation frames are not paging gestures. Keep the
+        // destination live across resizes and only acknowledge the final view.
+        moveTo(destination: () => number, animate: boolean) {
+            // A synchronous resize correction must not supersede pending input.
+            const seq = animate || moving ? ++this.jumpSeq : this.jumpSeq;
+            const target = () => Math.max(0, Math.min(destination(), el.scrollHeight - el.clientHeight));
+            const distance = target() - el.scrollTop;
+            const smooth = animate && el.clientHeight > 0 && Math.abs(distance) > 2 &&
+                !this.loadingOlder && !this.loadingNewer && document.visibilityState === 'visible' &&
+                scrollBehavior() === 'smooth';
+            const finish = () => {
+                if (moving) moving = this.centering = false;
+                el.scrollTop = destination();
+                this.lastScrollTop = el.scrollTop;
+                if (el.clientHeight) this.captureAnchor();
+                else readPosition(el);
+            };
+            if (!smooth) return finish();
+
+            // A distant search hit may have replaced the whole mounted band.
+            // Animate the approach inside it, without panning across empty spacers.
+            const travel = Math.min(Math.abs(distance), el.clientHeight * 0.75);
+            const from = target() - Math.sign(distance) * travel;
+            const duration = Math.min(290, 145 + travel * 0.25);
+            const start = performance.now();
+            moving = this.centering = true;
+            const step = () => {
+                if (seq !== this.jumpSeq) return;
+                if (el.scrollTop !== this.lastScrollTop) return this.onScroll();
+                const time = (performance.now() - start) / duration;
+                if (time >= 1 || document.visibilityState !== 'visible') return finish();
+                el.scrollTop = from + (target() - from) * (1 - (1 - time) ** 3);
+                this.lastScrollTop = el.scrollTop;
+                this.queueFrame(step);
+            };
+            this.lastScrollTop = el.scrollTop;
+            step();
+        },
+
         scrollToMessageCenter(id: Id) {
             const container = this.el;
             if (!container) return false;
@@ -590,10 +636,11 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             const node = container.querySelector(`[data-message-id='${CSS.escape(String(id))}']`);
             if (!node) return false;
 
-            const rect = node.getBoundingClientRect();
-            container.scrollTop += rect.top - container.getBoundingClientRect().top + (rect.height - container.clientHeight) / 2;
-            this.lastScrollTop = container.scrollTop;
-            this.captureAnchor();
+            this.moveTo(() => {
+                if (node.isConnected === false) return container.scrollTop;
+                const rect = node.getBoundingClientRect();
+                return container.scrollTop + rect.top - container.getBoundingClientRect().top + (rect.height - container.clientHeight) / 2;
+            }, true);
 
             if (this.quoteTarget?.id === String(id)) {
                 const clear = markQuote(node, this.quoteTarget);
@@ -620,6 +667,9 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         },
 
         scrollToMessageCenterWithRetry(id: Id, tries = 40) {
+            this.stopJump();
+            clearTimeout(this.scrollTimer);
+            this.scrollTimer = undefined;
             this.jumpSeq++;
             this.centering = true;
             const seq = this.jumpSeq;
@@ -639,15 +689,10 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             this.queueFrame(tick);
         },
 
-        scrollToBottom() {
+        scrollToBottom(animate = false) {
             if (!this.el || viewport?.recovering) return;
             if ($wire.newerId != null) viewport?.reveal($wire.newerId);
-            this.el.scrollTop = this.el.scrollHeight;
-            this.lastScrollTop = this.el.scrollTop;
-            // A background resync can flag new deliveries while keeping
-            // this same end. Retain its pixel anchor until it is visible.
-            if (this.el.clientHeight) this.captureAnchor();
-            else readPosition(this.el);
+            this.moveTo(() => el.scrollHeight, animate);
         },
 
         localTimeObserver: null as MutationObserver | null,
@@ -700,6 +745,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         onWheel(event: WheelEvent) {
             const seq = ++wheelSeq;
             if (!event.deltaY || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            this.stopJump();
             this.pageWithoutScroll(event.deltaY);
             if (this.prependRestoreQueued) wheelPending = true;
 
@@ -730,6 +776,10 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
 
             const currentTop = c.scrollTop;
             if (currentTop === this.lastScrollTop) return;
+            if (moving) {
+                moving = this.centering = false;
+                this.jumpSeq++;
+            }
             // While the request is in flight, the reader may still move.
             // After the cursor changes, ignore any clamp caused by the morph.
             if ((this.loadingOlder && requestedEdge !== $wire.olderId) ||

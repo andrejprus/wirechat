@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by añadió a :name',
+    'added_by_you' => 'Añadiste a :name',
+    'added_you' => ':by te añadió',
+    'added_unknown' => 'Se añadió a :name',
+    'added_unknown_you' => 'Te añadieron',
+    'approved' => ':name se unió con la aprobación de :by',
+    'approved_by_you' => 'Aprobaste la solicitud de :name',
+    'approved_you' => ':by aprobó tu solicitud',
+    'approved_unknown' => ':name se unió tras la aprobación',
+    'approved_unknown_you' => 'Se aprobó tu solicitud',
+    'link' => ':name se unió con el enlace de invitación',
+    'link_you' => 'Te uniste con el enlace de invitación',
+    'rejoined' => ':name volvió a unirse',
+    'rejoined_you' => 'Volviste a unirte',
+    'joined' => ':name se unió',
+    'joined_you' => 'Te uniste',
+    'owner' => ':by nombró propietario a :name',
+    'owner_by_you' => 'Nombraste propietario a :name',
+    'owner_you' => ':by te nombró propietario',
+    'owner_unknown' => ':name es ahora el propietario',
+    'owner_unknown_you' => 'Ahora eres el propietario',
+];

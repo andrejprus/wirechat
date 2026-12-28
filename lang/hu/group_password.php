@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'label' => 'Jelszó',
+    'optional' => 'Nem kötelező: aki meghívólinkkel csatlakozik, annak meg kell adnia',
+    'title' => 'A szoba jelszava',
+    'on' => 'A csatlakozáshoz jelszó kell',
+    'off' => 'Nincs jelszó',
+    'hint' => 'Aki meghívólinkkel csatlakozik, annak meg kell adnia. A jelenlegi tagok maradnak, a tag által hozzáadottaknak nem kell jelszó.',
+    'new' => 'Új jelszó',
+    'save' => 'Jelszó mentése',
+    'remove' => 'Jelszó eltávolítása',
+    'remove_confirm' => 'Eltávolítja a jelszót? Ezután bárki, akinek van meghívólinkje, jelszó nélkül csatlakozhat.',
+    'saved' => 'Jelszó mentve',
+    'removed' => 'Jelszó eltávolítva',
+    'set' => 'Jelszó van beállítva',
+    'created' => 'A szoba létrejött',
+    'created_hint' => 'Ezt a linket a jelszóval együtt ossza meg. A jelszó nem jelenik meg újra.',
+    'open_group' => 'Csoport megnyitása',
+    'enter' => 'Adja meg a jelszót',
+    'join_hint' => 'Ezt a csoportot jelszó védi.',
+    'wrong' => 'Hibás jelszó',
+    'required' => 'A csatlakozáshoz adja meg a jelszót.',
+    'too_many' => 'Túl sok próbálkozás. Próbálja újra :seconds másodperc múlva.',
+    'min' => 'A jelszónak legalább :min karakterből kell állnia.',
+    'max' => 'A jelszó túl hosszú.',
+];

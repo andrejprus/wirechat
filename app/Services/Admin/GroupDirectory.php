@@ -206,7 +206,7 @@ class GroupDirectory
     /** Messages of everybody, whatever the viewer deleted for themselves. */
     private function messages(): Builder
     {
-        return Wirechat::messageModelClass()::query()->withoutGlobalScope(WithoutRemovedMessages::class);
+        return Wirechat::messageModelClass()::query()->withoutGlobalScope(WithoutRemovedMessages::class)->notMembership();
     }
 
     /** @param list<mixed> $conversations */

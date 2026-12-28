@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by pievieno: :name',
+    'added_by_you' => 'Jūs pievienojāt: :name',
+    'added_you' => ':by pievieno jūs',
+    'added_unknown' => ':name ir pievienots',
+    'added_unknown_you' => 'Jūs pievienoja',
+    'approved' => ':name pievienojas, apstiprināja :by',
+    'approved_by_you' => 'Jūs apstiprinājāt pieprasījumu: :name',
+    'approved_you' => ':by apstiprina jūsu pieprasījumu',
+    'approved_unknown' => ':name pievienojas pēc apstiprinājuma',
+    'approved_unknown_you' => 'Jūsu pieprasījums apstiprināts',
+    'link' => ':name pievienojas ar uzaicinājuma saiti',
+    'link_you' => 'Jūs pievienojāties ar uzaicinājuma saiti',
+    'rejoined' => ':name atkal ir grupā',
+    'rejoined_you' => 'Jūs atkal esat grupā',
+    'joined' => ':name pievienojas',
+    'joined_you' => 'Jūs pievienojāties',
+    'owner' => ':by ieceļ īpašnieku: :name',
+    'owner_by_you' => 'Jūs iecēlāt īpašnieku: :name',
+    'owner_you' => ':by ieceļ jūs par īpašnieku',
+    'owner_unknown' => 'Jaunais īpašnieks: :name',
+    'owner_unknown_you' => 'Tagad jūs esat īpašnieks',
+];

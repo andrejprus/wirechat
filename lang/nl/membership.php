@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by heeft :name toegevoegd',
+    'added_by_you' => 'Je hebt :name toegevoegd',
+    'added_you' => ':by heeft je toegevoegd',
+    'added_unknown' => ':name is toegevoegd',
+    'added_unknown_you' => 'Je bent toegevoegd',
+    'approved' => ':name doet mee, goedgekeurd door :by',
+    'approved_by_you' => 'Je hebt het verzoek van :name goedgekeurd',
+    'approved_you' => ':by heeft je verzoek goedgekeurd',
+    'approved_unknown' => ':name doet mee na goedkeuring',
+    'approved_unknown_you' => 'Je verzoek is goedgekeurd',
+    'link' => ':name doet mee via de uitnodigingslink',
+    'link_you' => 'Je doet mee via de uitnodigingslink',
+    'rejoined' => ':name doet weer mee',
+    'rejoined_you' => 'Je doet weer mee',
+    'joined' => ':name doet mee',
+    'joined_you' => 'Je doet mee',
+    'owner' => ':by heeft :name eigenaar gemaakt',
+    'owner_by_you' => 'Je hebt :name eigenaar gemaakt',
+    'owner_you' => ':by heeft jou eigenaar gemaakt',
+    'owner_unknown' => ':name is nu eigenaar',
+    'owner_unknown_you' => 'Jij bent nu eigenaar',
+];

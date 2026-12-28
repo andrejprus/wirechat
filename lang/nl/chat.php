@@ -1,6 +1,13 @@
 <?php
 
 return [
+
+    'undo_send' => [
+        'pending' => 'Verzenden over :seconds s',
+        'cancel' => 'Annuleren',
+        'now' => 'Nu verzenden',
+        'cancelled' => 'Verzending geannuleerd.',
+    ],
     'labels' => [
         'self_read_only' => 'Opgeslagen berichten is een opslagplek: stuur berichten hierheen door om ze te bewaren.',
         'only_admins_can_send' => 'Alleen beheerders kunnen berichten sturen',
@@ -819,6 +826,15 @@ return [
         'busy' => 'Wacht tot de huidige upload klaar is.',
         'unavailable' => 'Je kunt hier geen bestanden bijvoegen.',
     ],
+    'important' => [
+        'mark' => 'Markeren als belangrijk',
+        'unmark' => 'Markering verwijderen',
+        'badge' => 'Belangrijk',
+        'title' => 'Belangrijke berichten',
+        'empty' => 'Berichten die je als belangrijk markeert, verschijnen hier. Alleen jij kunt ze zien.',
+        'more' => 'Meer tonen',
+    ],
+
     'pins' => [
         'title' => 'Vastgezet bericht',
         'pin' => 'Vastzetten',

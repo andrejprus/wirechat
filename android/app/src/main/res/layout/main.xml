@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <FrameLayout android:id="@+id/browser" android:layout_width="match_parent" android:layout_height="match_parent" />
+
+    <ScrollView
+        android:id="@+id/setup" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:fillViewport="true" android:background="@color/canvas">
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:gravity="center" android:padding="24dp"
+            android:focusable="true" android:focusableInTouchMode="true">
+            <ImageView
+                android:layout_width="72dp" android:layout_height="72dp"
+                android:src="@drawable/brand" android:importantForAccessibility="no" />
+            <TextView
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:text="@string/app_name"
+                android:fontFamily="sans-serif-medium" android:letterSpacing="-0.035"
+                android:textSize="32sp" android:textColor="@color/ink" />
+            <ProgressBar
+                android:id="@+id/progress" android:layout_width="32dp" android:layout_height="32dp"
+                android:layout_marginTop="28dp" android:contentDescription="@string/connecting" />
+            <LinearLayout
+                android:id="@+id/form" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:visibility="gone">
+                <TextView
+                    android:id="@+id/failure" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp" android:textColor="@color/warning" android:gravity="center"
+                    android:accessibilityLiveRegion="polite" android:textSize="16sp" android:visibility="gone" />
+                <TextView
+                    android:id="@+id/help" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp" android:gravity="center" android:lineSpacingExtra="3dp"
+                    android:textColor="@color/note" android:textSize="16sp" />
+                <TextView
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="26dp" android:labelFor="@id/address"
+                    android:text="@string/server" android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/ink" android:textSize="15sp" />
+                <EditText
+                    android:id="@+id/address" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:minHeight="54dp" android:layout_marginTop="7dp" android:background="@drawable/field"
+                    android:padding="14dp" android:drawableStart="@drawable/ic_server" android:drawablePadding="12dp"
+                    android:inputType="textUri|textNoSuggestions" android:imeOptions="actionGo" android:maxLines="1"
+                    android:textDirection="ltr" android:importantForAutofill="no" android:selectAllOnFocus="true"
+                    android:textColor="@color/ink"
+                    android:textSize="17sp" />
+                <Button
+                    android:id="@+id/connect" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:minHeight="52dp" android:layout_marginTop="16dp" android:background="@drawable/connect"
+                    android:text="@string/connect" android:textSize="17sp" android:textColor="@color/button_text"
+                    android:fontFamily="sans-serif-medium" android:textAllCaps="false" android:padding="12dp" />
+                <Button
+                    android:id="@+id/reset" style="?android:attr/borderlessButtonStyle" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="6dp" android:minHeight="48dp"
+                    android:text="@string/reset" android:textSize="15sp" android:textColor="@color/accent"
+                    android:visibility="gone" android:textAllCaps="false" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <io.wirechat.mobile.LoadingStrip
+        android:id="@+id/loading_strip" android:layout_width="match_parent" android:layout_height="4dp"
+        android:layout_gravity="top" android:importantForAccessibility="no" android:visibility="gone" />
+</FrameLayout>

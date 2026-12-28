@@ -1,6 +1,13 @@
 <?php
 
 return [
+
+    'undo_send' => [
+        'pending' => 'Envío en :seconds s',
+        'cancel' => 'Deshacer',
+        'now' => 'Enviar ahora',
+        'cancelled' => 'Envío cancelado.',
+    ],
     'labels' => [
         'self_read_only' => 'Mensajes guardados es un almacén: reenvía aquí los mensajes que quieras conservar.',
         'only_admins_can_send' => 'Solo los administradores pueden enviar mensajes',
@@ -819,6 +826,15 @@ return [
         'busy' => 'Espera a que termine la subida actual.',
         'unavailable' => 'Aquí no puedes adjuntar archivos.',
     ],
+    'important' => [
+        'mark' => 'Marcar como importante',
+        'unmark' => 'Quitar marca',
+        'badge' => 'Importante',
+        'title' => 'Mensajes importantes',
+        'empty' => 'Aquí aparecen los mensajes que marques como importantes. Solo tú puedes verlos.',
+        'more' => 'Mostrar más',
+    ],
+
     'pins' => [
         'title' => 'Mensaje fijado',
         'pin' => 'Fijar',

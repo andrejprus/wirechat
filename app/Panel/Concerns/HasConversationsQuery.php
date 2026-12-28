@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Panel\Concerns;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Wirechat\Wirechat\Services\AgeRestrictions;
 
 trait HasConversationsQuery
 {
@@ -24,6 +25,12 @@ trait HasConversationsQuery
 
     public function applyConversationsQueryModifier(Builder $query, ?Model $auth = null): Builder
     {
+        $locked = $auth === null ? [] : app(AgeRestrictions::class)->lockedConversations($auth);
+
+        if ($locked !== []) {
+            $query->whereNotIn($query->qualifyColumn('id'), $locked);
+        }
+
         if ($this->modifyConversationsQueryCallback === null) {
             return $query;
         }

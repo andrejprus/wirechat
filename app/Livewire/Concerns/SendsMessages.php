@@ -297,6 +297,7 @@ trait SendsMessages
                 $this->resetErrorBag([$field, $field.'.*']);
             }
         }
+        $this->prunePhotoTags();
         if (($keep['reply'] ?? null) !== true) {
             $this->removeReply();
         }
@@ -398,7 +399,7 @@ trait SendsMessages
             // Photos and videos sent together are shown as one album.
             $album = count($tiles) > 1 ? ['album' => Str::random(16)] : [];
 
-            $messages = $connection->transaction(function () use ($messageModel, $attachments, $album, $tiles, $connection, $disk, $rememberSend, $recorded, &$paths) {
+            $messages = $connection->transaction(function () use ($messageModel, $uploads, $attachments, $album, $tiles, $connection, $disk, $rememberSend, $recorded, &$paths) {
                 $connection->afterCommit(static function () use ($rememberSend, &$paths): void {
                     $paths = [];
                     $rememberSend?->__invoke();
@@ -417,7 +418,8 @@ trait SendsMessages
                 foreach ($attachments as $index => $attachment) {
                     $tiled = $album !== [] && in_array($index, $tiles, true);
                     $replies = $album !== [] ? $tiled : $index === 0;
-                    $meta = ($tiled || ($replies && ! $hasText) ? $quote : []) + ($tiled ? $album : []);
+                    $meta = ($tiled || ($replies && ! $hasText) ? $quote : []) + ($tiled ? $album : [])
+                        + ($recorded === null && in_array($uploads[$index], $this->media, true) ? $this->photoTagsForSend($uploads[$index]) : []);
                     $message = $messageModel::create($attributes + [
                         'reply_id' => $replies ? $this->replyMessage?->id : null,
                         'type' => MessageType::ATTACHMENT,

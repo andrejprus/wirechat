@@ -95,6 +95,34 @@
     </x-wirechat::dropdown-item>
 @endif
 
+@if ($canAskForReply ?? false)
+    <x-wirechat::dropdown-item dusk="ask_reply_button" wire:click="markNeedsReply(messageToken($event))">
+        <x-wirechat::glyph name="chat" />
+        @lang('wirechat::chats.reply_marks.mark')
+    </x-wirechat::dropdown-item>
+@endif
+
+@if ($canRemoveReplyMark ?? false)
+    <x-wirechat::dropdown-item dusk="remove_reply_mark_button" wire:click="unmarkNeedsReply(messageToken($event))">
+        <x-wirechat::glyph name="check" />
+        @lang('wirechat::chats.reply_marks.unmark')
+    </x-wirechat::dropdown-item>
+@endif
+
+@if ($canMarkImportant ?? false)
+    @if ($isImportant)
+        <x-wirechat::dropdown-item dusk="unmark_important_button" wire:click="unmarkImportant(messageToken($event))">
+            <x-wirechat::glyph name="unstar" />
+            @lang('wirechat::chat.important.unmark')
+        </x-wirechat::dropdown-item>
+    @else
+        <x-wirechat::dropdown-item dusk="mark_important_button" wire:click="markImportant(messageToken($event))">
+            <x-wirechat::glyph name="star" />
+            @lang('wirechat::chat.important.mark')
+        </x-wirechat::dropdown-item>
+    @endif
+@endif
+
 @if ($canForwardMessage)
     <x-wirechat::dropdown-item dusk="forward_message_button" x-on:click="forwardMessage($event)">
         <x-wirechat::glyph name="forward" :mirror="true" />

@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by hat :name hinzugefügt',
+    'added_by_you' => 'Du hast :name hinzugefügt',
+    'added_you' => ':by hat dich hinzugefügt',
+    'added_unknown' => ':name wurde hinzugefügt',
+    'added_unknown_you' => 'Du wurdest hinzugefügt',
+    'approved' => ':name ist beigetreten, bestätigt von :by',
+    'approved_by_you' => 'Du hast die Anfrage von :name bestätigt',
+    'approved_you' => ':by hat deine Anfrage bestätigt',
+    'approved_unknown' => ':name ist nach Bestätigung beigetreten',
+    'approved_unknown_you' => 'Deine Beitrittsanfrage wurde bestätigt',
+    'link' => ':name ist über den Einladungslink beigetreten',
+    'link_you' => 'Du bist über den Einladungslink beigetreten',
+    'rejoined' => ':name ist wieder beigetreten',
+    'rejoined_you' => 'Du bist wieder beigetreten',
+    'joined' => ':name ist beigetreten',
+    'joined_you' => 'Du bist beigetreten',
+    'owner' => ':by hat :name zum Inhaber gemacht',
+    'owner_by_you' => 'Du hast :name zum Inhaber gemacht',
+    'owner_you' => ':by hat dich zum Inhaber gemacht',
+    'owner_unknown' => ':name ist jetzt Inhaber',
+    'owner_unknown_you' => 'Du bist jetzt Inhaber',
+];

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="server" android:icon="@drawable/ic_server"
+        android:shortcutShortLabel="@string/server">
+        <intent android:action="io.wirechat.mobile.SERVER"
+            android:targetPackage="io.wirechat.mobile" android:targetClass="io.wirechat.mobile.MainActivity" />
+    </shortcut>
+</shortcuts>

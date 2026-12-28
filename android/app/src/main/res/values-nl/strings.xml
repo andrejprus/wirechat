@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server">Server</string>
+    <string name="connecting">Verbinding maken…</string>
+    <string name="connect">Verbinden</string>
+    <string name="reset">Standaardadres gebruiken</string>
+    <string name="lan_help">Maak verbinding met hetzelfde wifi-netwerk als de computer waarop Wirechat draait. Voer het IP-adres van de computer of het HTTPS-adres van je server in.</string>
+    <string name="web_help">Voer het HTTPS-adres van je Wirechat-server in.</string>
+    <string name="error_connect">Kan geen verbinding maken met Wirechat</string>
+    <string name="session_expired">De sessie is verlopen. Log opnieuw in.</string>
+    <string name="error_address">Controleer het serveradres</string>
+    <string name="error_network">Sta toegang tot het lokale netwerk toe in de Android-instellingen.</string>
+    <string name="error_webview">Werk Android System WebView bij en probeer het opnieuw.</string>
+    <string name="error_file">Kan dit bestand niet openen</string>
+    <string name="error_save">Kan dit bestand niet opslaan</string>
+    <string name="saved">Bestand opgeslagen</string>
+    <string name="media">Mag deze server de microfoon of camera gebruiken voor deze opname?</string>
+    <string name="error_link">Geen enkele app kan deze link openen</string>
+</resources>

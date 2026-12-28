@@ -1,6 +1,13 @@
 <?php
 
 return [
+
+    'undo_send' => [
+        'pending' => 'Odeslání za :seconds s',
+        'cancel' => 'Zrušit',
+        'now' => 'Odeslat hned',
+        'cancelled' => 'Odeslání zrušeno.',
+    ],
     'labels' => [
         'self_read_only' => 'Uložené zprávy slouží k ukládání: přepošlete sem zprávy, které chcete uchovat.',
         'only_admins_can_send' => 'Zprávy mohou posílat jen správci',
@@ -809,6 +816,15 @@ return [
         'busy' => 'Počkejte na dokončení nahrávání.',
         'unavailable' => 'Zde nelze přikládat soubory.',
     ],
+    'important' => [
+        'mark' => 'Označit jako důležité',
+        'unmark' => 'Zrušit označení',
+        'badge' => 'Důležité',
+        'title' => 'Důležité zprávy',
+        'empty' => 'Zde se zobrazí zprávy, které označíte jako důležité. Vidíte je jen vy.',
+        'more' => 'Zobrazit další',
+    ],
+
     'pins' => [
         'title' => 'Připnutá zpráva',
         'pin' => 'Připnout',

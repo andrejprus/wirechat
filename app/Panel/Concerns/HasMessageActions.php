@@ -6,6 +6,8 @@ use Closure;
 
 trait HasMessageActions
 {
+    protected int|Closure $undoSendSeconds = 0;
+
     protected bool|Closure $deleteMessageActions = true;
 
     protected bool|Closure $deleteAnyMessageInPrivateChats = false;
@@ -20,6 +22,8 @@ trait HasMessageActions
 
     protected bool|Closure $messagePinning = false;
 
+    protected bool|Closure $importantMessages = false;
+
     protected bool|Closure $downloadAttachmentAction = false;
 
     protected bool|Closure $editMessageAction = false;
@@ -32,6 +36,19 @@ trait HasMessageActions
 
     /** @var array<int, string>|Closure */
     protected array|Closure $reactionEmojis = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+
+    /** Give the sender time to cancel before the composer submits. Zero sends immediately. */
+    public function undoSend(int|Closure $seconds = 5): static
+    {
+        $this->undoSendSeconds = $seconds;
+
+        return $this;
+    }
+
+    public function getUndoSendSeconds(): int
+    {
+        return max(0, (int) $this->evaluate($this->undoSendSeconds));
+    }
 
     /**
      * Offer "Copy" on messages that have text.
@@ -210,6 +227,22 @@ trait HasMessageActions
     public function hasMessagePinning(): bool
     {
         return (bool) $this->evaluate($this->messagePinning);
+    }
+
+    /**
+     * Let people mark messages as important for themselves only and list them.
+     * Requires the important messages migration.
+     */
+    public function importantMessages(bool|Closure $condition = true): static
+    {
+        $this->importantMessages = $condition;
+
+        return $this;
+    }
+
+    public function hasImportantMessages(): bool
+    {
+        return (bool) $this->evaluate($this->importantMessages);
     }
 
     public function hasDeleteMessageActions(): bool

@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by tilføjede :name',
+    'added_by_you' => 'Du tilføjede :name',
+    'added_you' => ':by tilføjede dig',
+    'added_unknown' => ':name blev tilføjet',
+    'added_unknown_you' => 'Du blev tilføjet',
+    'approved' => ':name kom med, godkendt af :by',
+    'approved_by_you' => 'Du godkendte anmodningen fra :name',
+    'approved_you' => ':by godkendte din anmodning',
+    'approved_unknown' => ':name kom med efter godkendelse',
+    'approved_unknown_you' => 'Din anmodning blev godkendt',
+    'link' => ':name kom med via invitationslink',
+    'link_you' => 'Du kom med via invitationslink',
+    'rejoined' => ':name kom med igen',
+    'rejoined_you' => 'Du kom med igen',
+    'joined' => ':name kom med',
+    'joined_you' => 'Du kom med',
+    'owner' => ':by gjorde :name til ejer',
+    'owner_by_you' => 'Du gjorde :name til ejer',
+    'owner_you' => ':by gjorde dig til ejer',
+    'owner_unknown' => ':name er nu ejer',
+    'owner_unknown_you' => 'Du er nu ejer',
+];

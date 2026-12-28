@@ -129,7 +129,7 @@ class PeriodStatistics
     /** @return Builder<Message> written by the accounts asked for */
     private function messages(string $language, string $country): Builder
     {
-        $messages = Wirechat::messageModelClass()::query()->withoutGlobalScope(WithoutRemovedMessages::class);
+        $messages = Wirechat::messageModelClass()::query()->withoutGlobalScope(WithoutRemovedMessages::class)->notMembership();
 
         if ($language.$country !== '') {
             $messages->whereIn('participant_id', Wirechat::participantModelClass()::query()->withoutGlobalScopes()

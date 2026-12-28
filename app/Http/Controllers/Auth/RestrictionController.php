@@ -125,7 +125,7 @@ class RestrictionController
             echo '{"data":'.json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE).',"messages":[';
             $first = true;
 
-            $messages = Wirechat::messageModelClass()::query()->withoutGlobalScopes()->scopes(['kept'])
+            $messages = Wirechat::messageModelClass()::query()->withoutGlobalScopes()->scopes(['kept', 'notMembership'])
                 ->whereHas('participant', static fn ($participant) => $participant->withoutGlobalScopes()
                     ->where('participantable_id', $user->getKey())->where('participantable_type', $user->getMorphClass()));
 

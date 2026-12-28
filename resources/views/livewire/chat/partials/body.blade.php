@@ -5,6 +5,8 @@
         role="region" aria-label="{{ $historyLabel }}" tabindex="0"
         data-wc-history-viewport="30"
         data-wc-history-limit="{{ $historyWindowLimit ?? 0 }}"
+    @else
+        data-wc-history-visits
     @endif
     data-wc-wallpaper
     @unless ($this->isWidget()) data-wc-chat-history @endunless
@@ -63,6 +65,11 @@
                 'canSelectMessage' => $canSelectMessage,
                 'canPinMessage' => $canPinMessage,
                 'canUnpinMessage' => $canUnpinMessage,
+                'canMarkImportant' => $canMarkImportant,
+                'isImportant' => $isImportant,
+                'needsReply' => $needsReply,
+                'canAskForReply' => $canAskForReply,
+                'canRemoveReplyMark' => $canRemoveReplyMark,
                 'service' => $service,
                 'forwardedFrom' => $forwardedFrom,
                 'canCopyMessage' => $canCopyMessage,
@@ -116,10 +123,14 @@
                         @if ($startsUnread)
                             <x-wirechat::unread-divider />
                         @endif
-                        <x-wirechat::button variant="plain" dusk="service-message" wire:click="jumpToPinned({{ (int) ($service['pinned'] ?? 0) }})"
-                            class="wc-chip max-w-[85%] cursor-pointer truncate rounded-full px-3 py-1 text-xs" icon="pin">
-                            {{ $belongsToAuth ? __('wirechat::chat.pins.you_pinned') : __('wirechat::chat.pins.pinned_by', ['name' => $message->sendable?->wirechat_name ?? __('wirechat::chat.labels.user')]) }}
-                        </x-wirechat::button>
+                        @if (isset($service['text']))
+                            <p dusk="membership-message" class="wc-chip max-w-[85%] rounded-full px-3 py-1 text-center text-xs wrap-anywhere" dir="auto">{{ $service['text'] }}</p>
+                        @else
+                            <x-wirechat::button variant="plain" dusk="service-message" wire:click="jumpToPinned({{ (int) ($service['pinned'] ?? 0) }})"
+                                class="wc-chip max-w-[85%] cursor-pointer truncate rounded-full px-3 py-1 text-xs" icon="pin">
+                                {{ $belongsToAuth ? __('wirechat::chat.pins.you_pinned') : __('wirechat::chat.pins.pinned_by', ['name' => $message->sendable?->wirechat_name ?? __('wirechat::chat.labels.user')]) }}
+                            </x-wirechat::button>
+                        @endif
                     </div>
                     @continue
                 @endif
@@ -230,6 +241,14 @@
 
                                 {{-- Message body --}}
                                 <div @if ($hasDropdownMessageActions) data-wc-message-content @endif class="relative flex min-w-0 max-w-[95%] flex-col gap-2">
+                                    @if ($isImportant)
+                                        {{-- On the outer corner of the bubble, out of the flow so that albums stay paired. --}}
+                                        <span role="img" aria-label="{{ __('wirechat::chat.important.badge') }}" title="{{ __('wirechat::chat.important.badge') }}" dusk="important-mark"
+                                            @class(['wc-chip absolute -top-1.5 z-10 flex size-4.5 items-center justify-center rounded-full', '-start-1.5' => $belongsToAuth, '-end-1.5' => ! $belongsToAuth])>
+                                            <x-wirechat::glyph name="star" :bare="true" class="size-3 fill-current text-amber-600 dark:text-amber-400" />
+                                        </span>
+                                    @endif
+
                                     {{-- Show sender name for group messages. --}}
 
 
@@ -309,6 +328,13 @@
                                     @if ($message->isEdited() && ($isEmoji || ! $message->body))
                                         <x-wirechat::wallpaper-chip dusk="message_edited" @class(['w-fit rounded-full px-2 py-0.5 text-[11px]', 'self-end' => $belongsToAuth, 'self-start' => ! $belongsToAuth])>
                                             {{ __('wirechat::chat.labels.edited') }}
+                                        </x-wirechat::wallpaper-chip>
+                                    @endif
+
+                                    @if ($needsReply)
+                                        <x-wirechat::wallpaper-chip tag="p" dusk="needs-reply" @class(['flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium text-primary-700 dark:text-primary-300', 'self-end' => $belongsToAuth, 'self-start' => ! $belongsToAuth])>
+                                            <x-wirechat::glyph name="chat" :bare="true" class="size-3 shrink-0" />
+                                            {{ __('wirechat::chats.reply_marks.badge') }}
                                         </x-wirechat::wallpaper-chip>
                                     @endif
 

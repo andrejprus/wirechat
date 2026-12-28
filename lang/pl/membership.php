@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by dodaje: :name',
+    'added_by_you' => 'Dodajesz: :name',
+    'added_you' => ':by dodaje Cię',
+    'added_unknown' => 'Nowy członek: :name',
+    'added_unknown_you' => 'Dodano Cię',
+    'approved' => ':name dołącza, zatwierdził(a) :by',
+    'approved_by_you' => 'Zatwierdzasz prośbę: :name',
+    'approved_you' => ':by zatwierdza Twoją prośbę',
+    'approved_unknown' => ':name dołącza po zatwierdzeniu',
+    'approved_unknown_you' => 'Twoja prośba o dołączenie została zatwierdzona',
+    'link' => ':name dołącza przez link z zaproszeniem',
+    'link_you' => 'Dołączasz przez link z zaproszeniem',
+    'rejoined' => ':name znów w grupie',
+    'rejoined_you' => 'Znów jesteś w grupie',
+    'joined' => ':name dołącza',
+    'joined_you' => 'Dołączasz',
+    'owner' => ':by przekazuje własność: :name',
+    'owner_by_you' => 'Przekazujesz własność: :name',
+    'owner_you' => ':by przekazuje Ci własność',
+    'owner_unknown' => 'Nowy właściciel: :name',
+    'owner_unknown_you' => 'Jesteś teraz właścicielem',
+];

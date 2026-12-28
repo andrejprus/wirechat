@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by, :name adlı kişiyi ekledi',
+    'added_by_you' => ':name adlı kişiyi eklediniz',
+    'added_you' => ':by sizi ekledi',
+    'added_unknown' => ':name eklendi',
+    'added_unknown_you' => 'Eklendiniz',
+    'approved' => ':name katıldı, onaylayan: :by',
+    'approved_by_you' => ':name adlı kişinin isteğini onayladınız',
+    'approved_you' => ':by isteğinizi onayladı',
+    'approved_unknown' => ':name onaydan sonra katıldı',
+    'approved_unknown_you' => 'Katılma isteğiniz onaylandı',
+    'link' => ':name davet bağlantısıyla katıldı',
+    'link_you' => 'Davet bağlantısıyla katıldınız',
+    'rejoined' => ':name yeniden katıldı',
+    'rejoined_you' => 'Yeniden katıldınız',
+    'joined' => ':name katıldı',
+    'joined_you' => 'Katıldınız',
+    'owner' => ':by, :name adlı kişiyi sahip yaptı',
+    'owner_by_you' => ':name adlı kişiyi sahip yaptınız',
+    'owner_you' => ':by sizi sahip yaptı',
+    'owner_unknown' => ':name artık sahip',
+    'owner_unknown_you' => 'Artık sahip sizsiniz',
+];

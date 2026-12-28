@@ -392,6 +392,9 @@ class Info extends ModalComponent
 
         return [
             'countryNames' => Countries::names($countries),
+            'canManagePassword' => $hasInvitations && $this->panel()->hasGroupPasswords()
+                && Access::group(auth()->user(), 'manageInvites', $group, $participant),
+            'hasPassword' => (bool) $group?->hasPassword(),
             'canManageCountries' => $countriesEnabled && Access::group(auth()->user(), 'manageCountries', $group, $participant),
             'canSearch' => $this->panel()->hasMessageSearch(),
             'dangerActions' => $this->dangerActions(! $participant?->isOwner(), $canDeleteGroup),

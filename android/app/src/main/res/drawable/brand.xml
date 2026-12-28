@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wirechat's overlapping bubbles and acceptance mark, based on public/brand/logo.svg. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp" android:height="64dp" android:viewportWidth="64" android:viewportHeight="64">
+    <path android:fillColor="@color/brand"
+        android:pathData="M14,6h24a10,10 0,0 1,10 10v5H32A11,11 0,0 0,21 32v6h-1l-11,9v-10.6A10,10 0,0 1,4 28V16A10,10 0,0 1,14 6Z" />
+    <path android:fillColor="#F59E0B"
+        android:pathData="M32,24h20a8,8 0,0 1,8 8v12a8,8 0,0 1,-6 7.75V60l-10,-8H32a8,8 0,0 1,-8 -8V32a8,8 0,0 1,8 -8Z" />
+    <path android:strokeColor="#18181B" android:strokeWidth="5" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:pathData="M33.5,38.5l5.5,5.5 11,-11.5" />
+</vector>

@@ -2,6 +2,13 @@
 
 return [
 
+    'undo_send' => [
+        'pending' => 'Siunčiama po :seconds sek.',
+        'cancel' => 'Atšaukti',
+        'now' => 'Siųsti dabar',
+        'cancelled' => 'Siuntimas atšauktas.',
+    ],
+
     /**-------------------------
      * Chat
      *------------------------*/
@@ -860,6 +867,15 @@ return [
         'busy' => 'Palaukite, kol baigsis įkėlimas.',
         'unavailable' => 'Čia negalima pridėti failų.',
     ],
+    'important' => [
+        'mark' => 'Pažymėti kaip svarbią',
+        'unmark' => 'Pašalinti žymą',
+        'badge' => 'Svarbu',
+        'title' => 'Svarbios žinutės',
+        'empty' => 'Čia rodomos žinutės, kurias pažymėjote kaip svarbias. Jas matote tik jūs.',
+        'more' => 'Rodyti daugiau',
+    ],
+
     'pins' => [
         'title' => 'Prisegta žinutė',
         'pin' => 'Prisegti',

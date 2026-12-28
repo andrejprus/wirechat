@@ -36,6 +36,18 @@ export interface Transfer {
 export interface Original {
     file: File;
     sent: string;
+    /** What the editor drew, and on which picture, so that it can be changed again. */
+    edit?: { base: File; layers: Layer[] } | undefined;
+}
+
+/** One text or emoji on a photo. Place and size are parts of the picture's width and height. */
+export interface Layer {
+    id: number;
+    text: string;
+    x: number;
+    y: number;
+    size: number;
+    color: string;
 }
 
 export interface Composer {
@@ -46,6 +58,7 @@ export interface Composer {
     media: unknown[];
     files: unknown[];
     sendMessage(): Promise<void>;
+    sendLike(): Promise<void>;
     removeReply(): Promise<void>;
     editingMessageId: number | null;
     editLastMessage(): Promise<void>;
@@ -68,4 +81,6 @@ export interface Composer {
     cancelUpload(field: Field): void;
     removeUpload(field: Field, filename: string, done?: Stop, failed?: Stop): void;
     reorderUploads(field: Field, names: string[]): Promise<void>;
+    photoTagCandidates(search: string): Promise<{ id: number; name: string; username?: string | null }[]>;
+    applyPhotoEdit(name: string, replacement: string | null, ids: number[]): Promise<void>;
 }

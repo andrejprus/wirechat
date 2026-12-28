@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server">Server</string>
+    <string name="connecting">Menghubungkan…</string>
+    <string name="connect">Hubungkan</string>
+    <string name="reset">Gunakan alamat bawaan</string>
+    <string name="lan_help">Gunakan Wi-Fi yang sama dengan komputer yang menjalankan Wirechat. Masukkan alamat IP komputer atau alamat HTTPS server Anda.</string>
+    <string name="web_help">Masukkan alamat HTTPS server Wirechat Anda.</string>
+    <string name="error_connect">Tidak dapat terhubung ke Wirechat</string>
+    <string name="session_expired">Sesi berakhir. Coba masuk lagi.</string>
+    <string name="error_address">Periksa alamat server</string>
+    <string name="error_network">Izinkan akses jaringan lokal di setelan Android.</string>
+    <string name="error_webview">Perbarui Android System WebView dan coba lagi.</string>
+    <string name="error_file">File tidak dapat dibuka</string>
+    <string name="error_save">File tidak dapat disimpan</string>
+    <string name="saved">File disimpan</string>
+    <string name="media">Izinkan server ini menggunakan mikrofon atau kamera untuk rekaman ini?</string>
+    <string name="error_link">Tidak ada aplikasi yang dapat membuka tautan ini</string>
+</resources>

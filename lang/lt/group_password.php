@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'label' => 'Slaptažodis',
+    'optional' => 'Neprivaloma: jungiantis per kvietimo nuorodą reikės jį įvesti',
+    'title' => 'Kambario slaptažodis',
+    'on' => 'Norint prisijungti reikia slaptažodžio',
+    'off' => 'Be slaptažodžio',
+    'hint' => 'Jungiantis per kvietimo nuorodą reikia jį įvesti. Esami nariai lieka, o nario pridėtiems žmonėms slaptažodžio nereikia.',
+    'new' => 'Naujas slaptažodis',
+    'save' => 'Išsaugoti slaptažodį',
+    'remove' => 'Pašalinti slaptažodį',
+    'remove_confirm' => 'Pašalinti slaptažodį? Visi, turintys kvietimo nuorodą, galės prisijungti be jo.',
+    'saved' => 'Slaptažodis išsaugotas',
+    'removed' => 'Slaptažodis pašalintas',
+    'set' => 'Slaptažodis nustatytas',
+    'created' => 'Kambarys sukurtas',
+    'created_hint' => 'Pasidalykite šia nuoroda kartu su slaptažodžiu. Slaptažodis daugiau nebus rodomas.',
+    'open_group' => 'Atidaryti grupę',
+    'enter' => 'Įveskite slaptažodį',
+    'join_hint' => 'Ši grupė apsaugota slaptažodžiu.',
+    'wrong' => 'Neteisingas slaptažodis',
+    'required' => 'Norėdami prisijungti įveskite slaptažodį.',
+    'too_many' => 'Per daug bandymų. Bandykite dar kartą po :seconds sek.',
+    'min' => 'Slaptažodį turi sudaryti bent :min simboliai.',
+    'max' => 'Slaptažodis per ilgas.',
+];

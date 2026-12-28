@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'label' => 'Kata sandi',
+    'optional' => 'Opsional: orang yang bergabung lewat tautan undangan harus memasukkannya',
+    'title' => 'Kata sandi ruang',
+    'on' => 'Perlu kata sandi untuk bergabung',
+    'off' => 'Tanpa kata sandi',
+    'hint' => 'Orang yang bergabung lewat tautan undangan harus memasukkannya. Anggota saat ini tetap, dan orang yang ditambahkan anggota tidak memerlukan kata sandi.',
+    'new' => 'Kata sandi baru',
+    'save' => 'Simpan kata sandi',
+    'remove' => 'Hapus kata sandi',
+    'remove_confirm' => 'Hapus kata sandi? Siapa pun yang punya tautan undangan akan bisa bergabung tanpanya.',
+    'saved' => 'Kata sandi disimpan',
+    'removed' => 'Kata sandi dihapus',
+    'set' => 'Kata sandi sudah disetel',
+    'created' => 'Ruang dibuat',
+    'created_hint' => 'Bagikan tautan ini bersama kata sandinya. Kata sandi tidak akan ditampilkan lagi.',
+    'open_group' => 'Buka grup',
+    'enter' => 'Masukkan kata sandi',
+    'join_hint' => 'Grup ini dilindungi kata sandi.',
+    'wrong' => 'Kata sandi salah',
+    'required' => 'Masukkan kata sandi untuk bergabung.',
+    'too_many' => 'Terlalu banyak percobaan. Coba lagi dalam :seconds detik.',
+    'min' => 'Kata sandi minimal :min karakter.',
+    'max' => 'Kata sandi terlalu panjang.',
+];

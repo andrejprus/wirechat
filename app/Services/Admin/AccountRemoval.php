@@ -21,6 +21,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Services\CountryRestrictions;
+use Wirechat\Wirechat\Services\MembershipMessages;
 
 /**
  * Deactivation, anonymisation and deletion of an account. The last two wait in
@@ -193,6 +194,8 @@ class AccountRemoval
                 $enters = ($heir !== null && $heir->exited_at === null && ! $heir->isRemovedByAdmin())
                     || app(CountryRestrictions::class)->admits($membership->conversation->group, $successor);
 
+                $arrives = $enters && ($heir === null || $heir->exited_at !== null || $heir->isRemovedByAdmin());
+
                 if (! $enters) {
                     $heir = null;
                 } elseif ($heir === null) {
@@ -204,6 +207,10 @@ class AccountRemoval
                 } else {
                     $heir->actions()->membershipEnding()->delete();
                     $heir->forceFill(['exited_at' => null]);
+                }
+
+                if ($arrives && $heir !== null) {
+                    app(MembershipMessages::class)->record($membership->conversation, $heir, 'added');
                 }
             }
 

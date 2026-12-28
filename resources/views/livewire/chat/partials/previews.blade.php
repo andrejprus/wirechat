@@ -18,6 +18,7 @@
                         <img class="aspect-4/3 h-full cursor-pointer rounded-lg object-scale-down" draggable="false"
                             role="button" tabindex="0" data-wc-view-src="{{ $mediaItem->temporaryUrl() }}" data-wc-view-kind="photo"
                             src="{{ $mediaItem->temporaryUrl() }}" alt="{{ $mediaItem->getClientOriginalName() }}">
+                        @include('wirechat::livewire.chat.partials.upload-edit', ['upload' => $mediaItem])
                         @break
                     @case('video')
                         {{-- The keyed upload owns this player. Keep its loaded frame while the viewer URL refreshes. --}}

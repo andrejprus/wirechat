@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by prideda: :name',
+    'added_by_you' => 'Pridėjote: :name',
+    'added_you' => ':by prideda jus',
+    'added_unknown' => ':name – naujas narys',
+    'added_unknown_you' => 'Buvote pridėti',
+    'approved' => ':name prisijungia, patvirtino :by',
+    'approved_by_you' => 'Patvirtinote prašymą: :name',
+    'approved_you' => ':by patvirtina jūsų prašymą',
+    'approved_unknown' => ':name prisijungia po patvirtinimo',
+    'approved_unknown_you' => 'Jūsų prašymas patvirtintas',
+    'link' => ':name prisijungia per kvietimo nuorodą',
+    'link_you' => 'Prisijungėte per kvietimo nuorodą',
+    'rejoined' => ':name vėl grupėje',
+    'rejoined_you' => 'Jūs vėl grupėje',
+    'joined' => ':name prisijungia',
+    'joined_you' => 'Prisijungėte',
+    'owner' => ':by paskiria savininką: :name',
+    'owner_by_you' => 'Paskyrėte savininką: :name',
+    'owner_you' => ':by paskiria jus savininku',
+    'owner_unknown' => 'Naujas savininkas: :name',
+    'owner_unknown_you' => 'Dabar jūs esate savininkas',
+];

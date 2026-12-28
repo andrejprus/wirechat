@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'label' => 'Contraseña',
+    'optional' => 'Opcional: quien se una mediante un enlace de invitación deberá introducirla',
+    'title' => 'Contraseña de la sala',
+    'on' => 'Se necesita contraseña para unirse',
+    'off' => 'Sin contraseña',
+    'hint' => 'Quien se una mediante un enlace de invitación debe introducirla. Los miembros actuales permanecen y quienes añada un miembro no la necesitan.',
+    'new' => 'Nueva contraseña',
+    'save' => 'Guardar contraseña',
+    'remove' => 'Quitar contraseña',
+    'remove_confirm' => '¿Quitar la contraseña? Cualquiera con un enlace de invitación podrá unirse sin ella.',
+    'saved' => 'Contraseña guardada',
+    'removed' => 'Contraseña quitada',
+    'set' => 'Hay una contraseña definida',
+    'created' => 'Sala creada',
+    'created_hint' => 'Comparte este enlace junto con la contraseña. La contraseña no se volverá a mostrar.',
+    'open_group' => 'Abrir grupo',
+    'enter' => 'Introduce la contraseña',
+    'join_hint' => 'Este grupo está protegido con contraseña.',
+    'wrong' => 'Contraseña incorrecta',
+    'required' => 'Introduce la contraseña para unirte.',
+    'too_many' => 'Demasiados intentos. Inténtalo de nuevo en :seconds segundos.',
+    'min' => 'La contraseña debe tener al menos :min caracteres.',
+    'max' => 'La contraseña es demasiado larga.',
+];

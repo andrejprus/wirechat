@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server">サーバー</string>
+    <string name="connecting">接続中…</string>
+    <string name="connect">接続</string>
+    <string name="reset">既定のアドレスを使う</string>
+    <string name="lan_help">Wirechat を実行しているパソコンと同じ Wi-Fi に接続してください。パソコンの IP アドレスまたはサーバーの HTTPS アドレスを入力してください。</string>
+    <string name="web_help">Wirechat サーバーの HTTPS アドレスを入力してください。</string>
+    <string name="error_connect">Wirechat に接続できませんでした</string>
+    <string name="session_expired">セッションの有効期限が切れました。もう一度ログインしてください。</string>
+    <string name="error_address">サーバーのアドレスを確認してください</string>
+    <string name="error_network">Android の設定でローカルネットワークへのアクセスを許可してください。</string>
+    <string name="error_webview">Android System WebView を更新して、もう一度お試しください。</string>
+    <string name="error_file">ファイルを開けませんでした</string>
+    <string name="error_save">ファイルを保存できませんでした</string>
+    <string name="saved">ファイルを保存しました</string>
+    <string name="media">今回の録音または録画のために、このサーバーにマイクまたはカメラの使用を許可しますか？</string>
+    <string name="error_link">このリンクを開けるアプリがありません</string>
+</resources>

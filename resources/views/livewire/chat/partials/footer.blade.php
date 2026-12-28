@@ -1,4 +1,4 @@
-<footer class="wc-shadow-top shrink-0 h-auto relative   sticky bottom-0 mt-auto">
+<footer x-data="wirechatUndoSend(@js($undoSendSeconds))" class="wc-shadow-top shrink-0 h-auto relative sticky bottom-0 mt-auto">
 
     @include('wirechat::livewire.chat.partials.footer-notice')
 
@@ -18,6 +18,10 @@
 
         @if ($canCompose && $hasEmojiPicker)
             @include('wirechat::livewire.chat.partials.emoji-picker')
+        @endif
+
+        @if ($canCompose && $this->panel()->hasMediaUploads())
+            @include('wirechat::livewire.chat.partials.photo-editor')
         @endif
 
         <section
@@ -54,6 +58,9 @@
                     </x-wirechat::button>
                 </div>
                 @include('wirechat::livewire.chat.partials.resend-status')
+                @if ($undoSendSeconds)
+                    @include('wirechat::livewire.chat.partials.undo-send')
+                @endif
                 @include('wirechat::livewire.chat.partials.draft-form')
                 @if ($editingMessageId !== null)
                     @include('wirechat::livewire.chat.partials.edit-form')

@@ -7,7 +7,10 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Services\ImportantMessages;
+use Wirechat\Wirechat\Services\MembershipMessages;
 use Wirechat\Wirechat\Services\MessageReceipts;
+use Wirechat\Wirechat\Services\ReplyMarks;
 use Wirechat\Wirechat\Support\MediaFrame;
 
 /**
@@ -44,6 +47,16 @@ class MessageList extends Composer
         $context['deletesBoth'] = $list['deleteForBothEnabled'] && ($data['isPrivate'] ?? $conversation->isPrivate());
         $context['deletesPeer'] = $context['deletesBoth'] && $conversation->allowsDeletingPeerMessages($auth);
         $context['pins'] = $component->pinState;
+        // One query for the marks of the loaded page.
+        $context['replyMarks'] = $context['replyMarksEnabled']
+            ? app(ReplyMarks::class)->among(collect($data['loadedMessages'] ?? [])->flatten(1)->map(static fn (Message $message): int => (int) $message->getKey())->values()->all())
+            : [];
+        $context['mayAskForReply'] = $context['replyMarksEnabled'] && $context['canPostMessages']
+            && app(ReplyMarks::class)->answerable($auth, $conversation, $authParticipant);
+        // The viewer's own marks on the loaded window, read in one query.
+        $context['important'] = $context['importantEnabled'] && $authParticipant
+            ? app(ImportantMessages::class)->among($authParticipant, collect($data['loadedMessages'] ?? [])->flatten(1)->map(static fn (Message $message): int => (int) $message->getKey())->values()->all())
+            : [];
         // Storage nobody writes in: nothing to reply with there.
         $context['readOnlyStorage'] = $conversation->isSelf() && ! $panel->hasSelfMessaging();
 
@@ -212,7 +225,7 @@ class MessageList extends Composer
 
             // Anything that adds height of its own keeps a message out of the grid, but
             // for the reply or forward header above the first photo.
-            $tile = is_string($album) && ! $hidden && $attachment && blank($message->body)
+            $tile = is_string($album) && ! $hidden && $attachment && blank($message->body) && ! $row['needsReply']
                 && ! $attachment->isVideoMessage() && ! $attachment->isVoiceMessage()
                 && ($attachment->isImage() || $attachment->isVideo());
             $key = $tile ? $album.'|'.$this->senderKey($message) : null;
@@ -271,7 +284,7 @@ class MessageList extends Composer
                 }
                 $oldest = false;
 
-                if ($sent > $since && $sent <= $until && ! $message->belongsToAuth()) {
+                if ($sent > $since && $sent <= $until && ! $message->belongsToAuth() && ! $message->isMembershipMessage()) {
                     return $message->getKey();
                 }
             }
@@ -317,9 +330,16 @@ class MessageList extends Composer
     {
         $sender = $message->sendable;
 
-        return $sender
+        // A service message ends a run, though it belongs to somebody.
+        return $sender && ! isset($message->meta['service'])
             ? $sender->getMorphClass().':'.$sender->getKey()
             : 'message:'.$message->getKey();
+    }
+
+    /** The message beside this one, unless it is a service message. */
+    private function neighbour($message): mixed
+    {
+        return isset($message?->meta['service']) ? null : $message;
     }
 
     private function row(int|string $key, $message, $messageGroup, array $context): array
@@ -355,12 +375,18 @@ class MessageList extends Composer
         $canSelect = $canForward || $canDeleteForEveryone || $canDeleteForMe;
         // "X pinned a message" and its like are not messages to act on.
         $service = $message->meta['service'] ?? null;
+        if ($message->isMembershipMessage()) {
+            $service['text'] = app(MembershipMessages::class)->describe($message, $auth);
+        }
         $pinState = $context['pins'];
         $pinnedMine = in_array($message->getKey(), $pinState['mine'], true);
         $pinnedAll = in_array($message->getKey(), $pinState['all'], true);
         $canPin = $context['pinEnabled'] && $context['authParticipant'] && ! $pinnedMine && ! $pinnedAll
             && ($pinState['forAll'] || ! $isGroup);
         $canUnpin = $pinnedMine || ($pinnedAll && $pinState['forAll']);
+        // A private mark: anybody who reads the chat may set it.
+        $canMarkImportant = $context['importantEnabled'] && $context['authParticipant'] && $service === null;
+        $isImportant = $canMarkImportant && isset($context['important'][(int) $message->getKey()]);
         // Copying and downloading only read, so they do not need send permission.
         $canCopy = $context['copyEnabled'] && filled($message->body);
         $canDownload = $context['downloadEnabled'] && ! $context['hidesAttachments'] && $attachment && $context['authParticipant'];
@@ -372,8 +398,12 @@ class MessageList extends Composer
         $canShowReadInfo = $context['readTimesEnabled'] && $context['authParticipant'] && $belongsToAuth
             && ! $context['conversation']->isSelfConversation()
             && (bool) $message->created_at?->gte(now()->subDays(MessageReceipts::READ_TIME_DAYS));
+        $needsReply = $service === null && isset($context['replyMarks'][(int) $message->getKey()]);
+        $canAskForReply = $context['mayAskForReply'] && $belongsToAuth && $service === null && ! $needsReply;
+        $canRemoveReplyMark = $needsReply && $belongsToAuth;
         $hasDropdown = $canShowReadInfo || $canSeeReactors || $canDeleteForEveryone || $canDeleteForMe || $canReply
-            || $canCopy || $canDownload || $canEdit || $canReact || $canForward || $canSelect || $canPin || $canUnpin;
+            || $canCopy || $canDownload || $canEdit || $canReact || $canForward || $canSelect || $canPin || $canUnpin || $canMarkImportant
+            || $canAskForReply || $canRemoveReplyMark;
         // A menu of one entry is that entry: a lone reply already has its own
         // button, anything else is drawn as a button of its own.
         $opensAttachment = $attachment && ! $context['hidesAttachments']
@@ -382,7 +412,8 @@ class MessageList extends Composer
             $canReact, $canReact, $canSeeReactors, $canCopy, $opensAttachment, $canDownload, $canEdit, $canReply,
             $canDeleteForEveryone && ! $context['deletesBoth'], $canDeleteForMe && ! $context['deletesBoth'],
             $context['deletesBoth'] && ($canDeleteForEveryone || $canDeleteForMe),
-            $canPin, $canUnpin, $canForward, $canSelect,
+            $canPin, $canUnpin, $canForward, $canSelect, $canMarkImportant,
+            $canAskForReply, $canRemoveReplyMark,
             $canReply && $context['quoteEnabled'] && filled($message->body) && ! $message->isEmoji(),
         ]));
         if ($menuEntries === 1 && $canReply && ! $canShowReadInfo) {
@@ -425,6 +456,11 @@ class MessageList extends Composer
             'canSelectMessage' => $canSelect,
             'canPinMessage' => $canPin,
             'canUnpinMessage' => $canUnpin,
+            'canMarkImportant' => $canMarkImportant,
+            'isImportant' => $isImportant,
+            'needsReply' => $needsReply,
+            'canAskForReply' => $canAskForReply,
+            'canRemoveReplyMark' => $canRemoveReplyMark,
             'service' => is_array($service) ? $service : null,
             // The name the copy was stored with, and whether it may link to the account.
             'forwardedFrom' => is_array($origin) ? ['name' => $origin['name'] ?? null, 'linked' => isset($origin['id']) && $context['forwardEnabled']] : null,
@@ -442,8 +478,8 @@ class MessageList extends Composer
             // The id every action of this message sends back, encrypted once.
             'encryptedId' => $canReply || $hasDropdown ? encrypt($message->id) : null,
             // Neighbours within the same day.
-            'previousMessage' => $key > 0 ? $messageGroup->get($key - 1) : null,
-            'nextMessage' => $key < $messageGroup->count() - 1 ? $messageGroup->get($key + 1) : null,
+            'previousMessage' => $key > 0 ? $this->neighbour($messageGroup->get($key - 1)) : null,
+            'nextMessage' => $this->neighbour($key < $messageGroup->count() - 1 ? $messageGroup->get($key + 1) : null),
             'sender' => $sender,
             'receiver' => $receiver,
             'replyLabel' => match (true) {

@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by a adăugat: :name',
+    'added_by_you' => 'Ai adăugat: :name',
+    'added_you' => ':by te-a adăugat',
+    'added_unknown' => ':name a fost adăugat',
+    'added_unknown_you' => 'Ai fost adăugat',
+    'approved' => ':name s-a alăturat, aprobat de :by',
+    'approved_by_you' => 'Ai aprobat cererea: :name',
+    'approved_you' => ':by ți-a aprobat cererea',
+    'approved_unknown' => ':name s-a alăturat după aprobare',
+    'approved_unknown_you' => 'Cererea ta a fost aprobată',
+    'link' => ':name s-a alăturat prin linkul de invitație',
+    'link_you' => 'Te-ai alăturat prin linkul de invitație',
+    'rejoined' => ':name s-a alăturat din nou',
+    'rejoined_you' => 'Te-ai alăturat din nou',
+    'joined' => ':name s-a alăturat',
+    'joined_you' => 'Te-ai alăturat',
+    'owner' => ':by l-a făcut proprietar pe :name',
+    'owner_by_you' => 'L-ai făcut proprietar pe :name',
+    'owner_you' => ':by te-a făcut proprietar',
+    'owner_unknown' => ':name este acum proprietar',
+    'owner_unknown_you' => 'Acum ești proprietar',
+];

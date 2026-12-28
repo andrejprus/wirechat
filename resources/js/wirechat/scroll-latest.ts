@@ -1,3 +1,4 @@
+import { focusInPlace } from './dom';
 import { component, type Stop } from './alpine';
 import { disposer } from './disposer';
 import { fromEnd } from './scroll';
@@ -51,7 +52,7 @@ export function wirechatScrollLatest() {
         async go() {
             if (this.busy) return;
             // The history takes the focus: the button is about to disappear.
-            list?.focus({ preventScroll: true });
+            focusInPlace(list);
             if (!this.$wire.canLoadNewer) {
                 this.$wire.$el.dispatchEvent(new CustomEvent('scroll-bottom', { bubbles: true }));
                 return;

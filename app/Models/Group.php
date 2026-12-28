@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -21,6 +22,7 @@ use Wirechat\Wirechat\Database\Factories\GroupFactory;
 use Wirechat\Wirechat\Enums\GroupType;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Services\CountryRestrictions;
 use Wirechat\Wirechat\Support\Countries;
 use Wirechat\Wirechat\Support\JoinRequestData;
@@ -42,6 +44,8 @@ use Wirechat\Wirechat\Support\WriteTransaction;
  * @property int $admins_must_approve_new_members when turned on, admins must approve anyone who wants to join group
  * @property array<string, mixed>|null $meta
  * @property list<string>|null $allowed_countries
+ * @property int|null $minimum_age
+ * @property string|null $password a hash; not mass assignable
  * @property string|null $deleted_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -93,7 +97,12 @@ class Group extends Model
         'admins_must_approve_new_members' => 'boolean',
         'meta' => 'array',
         'allowed_countries' => 'array',
+        'minimum_age' => 'integer',
+        'password' => 'hashed',
     ];
+
+    #[\Override]
+    protected $hidden = ['password'];
 
     public function __construct(array $attributes = [])
     {
@@ -116,12 +125,14 @@ class Group extends Model
 
             if ($group->wasChanged([
                 'type',
+                'password',
                 'allow_members_to_send_messages',
                 'allow_members_to_add_others',
                 'allow_members_to_edit_group_info',
                 'allow_members_to_invite_others_via_link',
                 'admins_must_approve_new_members',
                 'allowed_countries',
+                'minimum_age',
             ])) {
                 app(LiveUpdates::class)->conversation($group, $group->conversation_id, 'permissions');
             }
@@ -364,12 +375,79 @@ class Group extends Model
         $this->forceFill(['allowed_countries' => $countries === [] ? null : $countries])->save();
     }
 
+    /** Joining through an invite link asks for it. Members already in the group stay. */
+    public function hasPassword(): bool
+    {
+        return $this->passwordHash() !== null;
+    }
+
+    /** Null without a password, also before the column is migrated. */
+    public function passwordHash(): ?string
+    {
+        $hash = $this->getAttributes()['password'] ?? null;
+
+        return is_string($hash) && $hash !== '' ? $hash : null;
+    }
+
+    public function matchesPassword(#[\SensitiveParameter] string $password): bool
+    {
+        $hash = $this->passwordHash();
+
+        return $hash !== null && Hash::check($password, $hash);
+    }
+
+    /** Null lifts the password. */
+    public function setPassword(#[\SensitiveParameter] ?string $password): void
+    {
+        // Hashed here: the cast would store text that already looks like a hash as it is.
+        $this->forceFill(['password' => $password === null ? null : Hash::make($password)])->save();
+    }
+
+    /** The age an account must have to take part; null means no limit. */
+    public function minimumAge(): ?int
+    {
+        return $this->minimum_age;
+    }
+
+    /** One of AgeRestrictions::AGES, or null to lift the limit. Members below it lose access until they meet it. */
+    public function restrictToAge(?int $age): void
+    {
+        abort_unless($age === null || in_array($age, AgeRestrictions::AGES, true), 422);
+
+        WriteTransaction::run($this->conversation ?? $this, function () use ($age): void {
+            $before = $this->minimumAge();
+            $this->forceFill(['minimum_age' => $age])->save();
+            $restrictions = app(AgeRestrictions::class);
+            $restrictions->forget();
+
+            if ($before === $age || ! $restrictions->enabled()) {
+                return;
+            }
+
+            // Those whose access changes are told, so that open lists and chats follow.
+            $members = $this->conversation->participants()->with('participantable')->get();
+            $restrictions->preload($members->map->participantable->filter());
+
+            foreach ($members as $member) {
+                $account = $member->participantable;
+
+                if ($account !== null && $restrictions->allows($before, $account) !== $restrictions->allows($age, $account)) {
+                    app(LiveUpdates::class)->membership($member);
+                }
+            }
+        });
+    }
+
     public function requestToJoin(Model|Authenticatable $user, ?Invite $invite = null): JoinRequest
     {
         return WriteTransaction::run($this->conversation ?? $this, function () use ($user, $invite): JoinRequest {
             // Read again: the list may have changed since this model was loaded.
             if (app(CountryRestrictions::class)->enabled()) {
                 app(CountryRestrictions::class)->ensureAdmits($this->newQuery()->useWritePdo()->find($this->getKey()), $user);
+            }
+
+            if (app(AgeRestrictions::class)->enabled()) {
+                app(AgeRestrictions::class)->ensureAdmits($this->newQuery()->useWritePdo()->find($this->getKey()), $user);
             }
 
             /** @var JoinRequest|null $request */

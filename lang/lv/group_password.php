@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'label' => 'Parole',
+    'optional' => 'Neobligāti: tiem, kas pievienojas ar ielūguma saiti, tā būs jāievada',
+    'title' => 'Istabas parole',
+    'on' => 'Lai pievienotos, vajadzīga parole',
+    'off' => 'Bez paroles',
+    'hint' => 'Tiem, kas pievienojas ar ielūguma saiti, tā jāievada. Esošie dalībnieki paliek, un dalībnieka pievienotiem cilvēkiem parole nav vajadzīga.',
+    'new' => 'Jauna parole',
+    'save' => 'Saglabāt paroli',
+    'remove' => 'Noņemt paroli',
+    'remove_confirm' => 'Noņemt paroli? Ikviens ar ielūguma saiti varēs pievienoties bez tās.',
+    'saved' => 'Parole saglabāta',
+    'removed' => 'Parole noņemta',
+    'set' => 'Parole ir iestatīta',
+    'created' => 'Istaba izveidota',
+    'created_hint' => 'Kopīgojiet šo saiti kopā ar paroli. Parole vairs netiks rādīta.',
+    'open_group' => 'Atvērt grupu',
+    'enter' => 'Ievadiet paroli',
+    'join_hint' => 'Šī grupa ir aizsargāta ar paroli.',
+    'wrong' => 'Nepareiza parole',
+    'required' => 'Lai pievienotos, ievadiet paroli.',
+    'too_many' => 'Pārāk daudz mēģinājumu. Mēģiniet vēlreiz pēc :seconds s.',
+    'min' => 'Parolei jābūt vismaz :min rakstzīmes garai.',
+    'max' => 'Parole ir pārāk gara.',
+];

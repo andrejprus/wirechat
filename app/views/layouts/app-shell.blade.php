@@ -1,5 +1,5 @@
 {{-- Installable on a phone: full screen from the home screen, content clear of the notch and the keyboard. --}}
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="wirechat-app">
 <link rel="manifest" href="{{ $manifestUrl }}">
 <link rel="apple-touch-icon" href="{{ $touchIcon }}">

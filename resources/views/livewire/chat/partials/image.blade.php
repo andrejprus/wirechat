@@ -16,3 +16,4 @@
         alt="{{ __('wirechat::chat.labels.attachment') }}"
     >
 </span>
+@include('wirechat::livewire.chat.partials.photo-tags')

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server">Máy chủ</string>
+    <string name="connecting">Đang kết nối…</string>
+    <string name="connect">Kết nối</string>
+    <string name="reset">Dùng địa chỉ mặc định</string>
+    <string name="lan_help">Kết nối với cùng mạng Wi-Fi với máy tính chạy Wirechat. Nhập địa chỉ IP của máy tính hoặc địa chỉ HTTPS của máy chủ.</string>
+    <string name="web_help">Nhập địa chỉ HTTPS của máy chủ Wirechat.</string>
+    <string name="error_connect">Không thể kết nối với Wirechat</string>
+    <string name="session_expired">Phiên đã hết hạn. Hãy đăng nhập lại.</string>
+    <string name="error_address">Kiểm tra địa chỉ máy chủ</string>
+    <string name="error_network">Cho phép truy cập mạng cục bộ trong phần cài đặt Android.</string>
+    <string name="error_webview">Cập nhật Android System WebView rồi thử lại.</string>
+    <string name="error_file">Không thể mở tệp này</string>
+    <string name="error_save">Không thể lưu tệp này</string>
+    <string name="saved">Đã lưu tệp</string>
+    <string name="media">Cho phép máy chủ này dùng micrô hoặc máy ảnh để ghi lần này?</string>
+    <string name="error_link">Không có ứng dụng nào mở được liên kết này</string>
+</resources>

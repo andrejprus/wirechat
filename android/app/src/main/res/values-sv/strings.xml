@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server">Server</string>
+    <string name="connecting">Ansluter…</string>
+    <string name="connect">Anslut</string>
+    <string name="reset">Använd standardadressen</string>
+    <string name="lan_help">Anslut till samma Wi-Fi som datorn som kör Wirechat. Ange datorns IP-adress eller serverns HTTPS-adress.</string>
+    <string name="web_help">Ange HTTPS-adressen till din Wirechat-server.</string>
+    <string name="error_connect">Det gick inte att ansluta till Wirechat</string>
+    <string name="session_expired">Sessionen har gått ut. Försök logga in igen.</string>
+    <string name="error_address">Kontrollera serveradressen</string>
+    <string name="error_network">Tillåt åtkomst till det lokala nätverket i Android-inställningarna.</string>
+    <string name="error_webview">Uppdatera Android System WebView och försök igen.</string>
+    <string name="error_file">Det gick inte att öppna filen</string>
+    <string name="error_save">Det gick inte att spara filen</string>
+    <string name="saved">Filen har sparats</string>
+    <string name="media">Vill du tillåta att den här servern använder mikrofonen eller kameran för inspelningen?</string>
+    <string name="error_link">Ingen app kan öppna den här länken</string>
+</resources>

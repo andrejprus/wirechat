@@ -1164,10 +1164,6 @@
     :is([data-wc-presence-scope], [data-wc-dialog]) :is(input, textarea, select) {
         font-size: max(1rem, 1em);
     }
-    /* Four 44px buttons and the field have to fit a 320px screen. */
-    [data-wc-composer] form {
-        @apply gap-1;
-    }
     /* Vertical swipes scroll; a sideways one answers the message. */
     [data-wc-message-content] {
         touch-action: pan-y pinch-zoom;
@@ -1194,11 +1190,83 @@
     padding-bottom: env(safe-area-inset-bottom);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    [data-wc-undo-send]::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        height: 2px;
+        background: var(--primary-500);
+        transform-origin: left;
+        animation: wc-undo-send var(--wc-undo-duration) linear forwards;
+        pointer-events: none;
+    }
+    [data-wc-undo-send]:dir(rtl)::after {
+        transform-origin: right;
+    }
+}
+@keyframes wc-undo-send {
+    to {
+        transform: scaleX(0);
+    }
+}
 /* The hint of an empty field stays on one line, however narrow the field is. */
 [data-wc-composer] textarea:placeholder-shown {
     @apply truncate pe-1;
 }
 
+html:has(meta[name="wirechat-app"]) {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+@media (width < 48rem), (pointer: coarse) {
+    [data-wc-composer] {
+        padding-inline: 6px;
+    }
+    [data-wc-composer] > section {
+        padding: 4px 0;
+    }
+    [data-wc-composer] [data-wc-compose-row], [data-wc-composer] .wc-compose-recorders {
+        gap: clamp(0px, 5vw - 16px, 2px);
+        align-items: center;
+    }
+    [data-wc-composer] .wc-compose-action, [data-wc-composer] .wc-single-action label > div {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        scale: none;
+    }
+    [data-wc-composer] .wc-compose-action svg, [data-wc-composer] .wc-single-action label > div svg {
+        display: block;
+        width: 20px;
+        height: 20px;
+    }
+    [data-wc-composer] .wc-compose-action[type="submit"] {
+        background-clip: padding-box;
+        border: 5px solid transparent;
+    }
+    [data-wc-composer] [data-wc-compose-field] {
+        flex: 1 1 0%;
+        padding-inline: 0;
+        border-radius: 22px;
+    }
+    [data-wc-composer] [data-wc-compose-field] textarea.wc-textarea {
+        display: block;
+        min-width: 0;
+        min-height: 44px;
+        max-height: clamp(64px, 30dvh, 124px);
+        padding: 12px;
+        font-size: 16px;
+        line-height: 20px;
+        text-align: start;
+        border-radius: inherit;
+    }
+}
 /* Drawers cover the screen edge to edge on a phone. */
 [data-wc-dialog].absolute {
     padding-top: env(safe-area-inset-top);
@@ -1604,6 +1672,59 @@ header[dusk="header"] {
     @apply text-white;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    :where(html[data-wirechat-appearance], html:has(meta[name="wirechat-app"]),
+    [data-wc-widget], [data-wc-widget-owner], [data-wc-presence-scope],
+    [data-wc-chat-root], [data-wc-dialog], [data-wc-pane], [data-wc-message-menu]), :where(html[data-wirechat-appearance], html:has(meta[name="wirechat-app"]),
+    [data-wc-widget], [data-wc-widget-owner], [data-wc-presence-scope],
+    [data-wc-chat-root], [data-wc-dialog], [data-wc-pane], [data-wc-message-menu]) * {
+        scroll-behavior: smooth;
+    }
+    [data-wc-chat-body], [id^="wirechat-chats-scrollable-container"],
+    [data-wc-ghost], [data-wc-ghost] * {
+        scroll-behavior: auto;
+    }
+}
+@media (width < 48rem), (pointer: coarse) {
+    html[data-wirechat-appearance] #nprogress .bar {
+        height: 4px;
+        background: var(--wc-brand-primary, #0f766e);
+        border-radius: 0 4px 4px 0;
+    }
+    html[data-wirechat-appearance] #nprogress .peg {
+        width: 12px;
+        border-radius: 4px;
+        background: #99f6e4;
+        box-shadow: 0 0 7px #14b8a6, 0 0 14px #0ea5e9;
+        transform: none;
+    }
+}
+@media (width < 48rem) and (prefers-reduced-motion: no-preference), (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+    html[data-wirechat-appearance] #nprogress .bar {
+        background: linear-gradient(90deg, var(--wc-brand-primary, #0f766e), #0ea5e9 35%, #2dd4bf 60%, #ccfbf1 68%, #14b8a6 76%, var(--wc-brand-primary, #0f766e)) 0 0/70% 100% repeat-x;
+        animation: wc-loading-wave 960ms linear infinite;
+    }
+    html[data-wirechat-appearance] #nprogress .peg {
+        animation: wc-loading-tip 640ms ease-in-out infinite alternate;
+    }
+}
+@media (width < 48rem) and (prefers-reduced-motion: reduce), (pointer: coarse) and (prefers-reduced-motion: reduce) {
+    html[data-wirechat-appearance] #nprogress .bar {
+        transition: none !important;
+    }
+}
+@keyframes wc-loading-wave {
+    to {
+        background-position: 70vw 0;
+    }
+}
+@keyframes wc-loading-tip {
+    to {
+        opacity: 0.62;
+        transform: scaleX(2.4);
+        transform-origin: right;
+    }
+}
 /*
  * One fade for whatever appears: screens, panes, dialogs, menus, tabs, new messages and rows.
  * The animation is opacity only, so nothing moves, a scroll position stays and a control works

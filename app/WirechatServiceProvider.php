@@ -43,7 +43,9 @@ use Wirechat\Wirechat\Livewire\Chat\Group\Members\AddMembers;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Banned;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\Members;
 use Wirechat\Wirechat\Livewire\Chat\Group\Members\PastMembers;
+use Wirechat\Wirechat\Livewire\Chat\Group\Password as GroupPassword;
 use Wirechat\Wirechat\Livewire\Chat\Group\Permissions;
+use Wirechat\Wirechat\Livewire\Chat\ImportantMessages;
 use Wirechat\Wirechat\Livewire\Chat\Info;
 use Wirechat\Wirechat\Livewire\Chat\SharedMedia;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
@@ -65,6 +67,8 @@ use Wirechat\Wirechat\Middleware\SetCurrentPanel;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Services\MembershipMessages;
+use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Services\ColorService;
 use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Services\WirechatEncryption;
@@ -97,11 +101,14 @@ use Wirechat\Wirechat\View\Composers\MediaViewerConfig;
 use Wirechat\Wirechat\View\Composers\MessageBubble;
 use Wirechat\Wirechat\View\Composers\MessageList;
 use Wirechat\Wirechat\View\Composers\PageLayout;
+use Wirechat\Wirechat\View\Composers\PhotoEditorConfig;
+use Wirechat\Wirechat\View\Composers\PhotoTagList;
 use Wirechat\Wirechat\View\Composers\PinnedBar;
 use Wirechat\Wirechat\View\Composers\PresenceConfig;
 use Wirechat\Wirechat\View\Composers\RecordingPlayer;
 use Wirechat\Wirechat\View\Composers\ReplyPreview;
 use Wirechat\Wirechat\View\Composers\SharedMediaData;
+use Wirechat\Wirechat\View\Composers\UploadEdit;
 use Wirechat\Wirechat\View\Composers\VideoPlayer;
 
 class WirechatServiceProvider extends ServiceProvider
@@ -242,6 +249,7 @@ class WirechatServiceProvider extends ServiceProvider
     {
         SQLiteDatabaseManager::restrictConnections($this->app['config']);
         $this->app->scoped(Privacy::class);
+        $this->app->scoped(AgeRestrictions::class);
 
         $this->app->singleton('db.factory', SQLiteConnectionFactory::class);
         $this->app->alias('db.factory', ConnectionFactory::class);
@@ -272,6 +280,7 @@ class WirechatServiceProvider extends ServiceProvider
         $this->app->scoped(LiveUpdates::class);
         // Invite previews are looked up once per request or job, not once per process.
         $this->app->scoped(InviteLookups::class);
+        $this->app->scoped(MembershipMessages::class);
 
         // Register PanelRegistry with auto-discovery
         // Bind PanelRegistry to the container
@@ -307,12 +316,14 @@ class WirechatServiceProvider extends ServiceProvider
         Livewire::component('wirechat.chat.group.info', GroupInfo::class);
         Livewire::component('wirechat.chat.drawer', Drawer::class);
         Livewire::component('wirechat.chat.shared', SharedMedia::class);
+        Livewire::component('wirechat.chat.important', ImportantMessages::class);
         Livewire::component('wirechat.chat.group.members.add', AddMembers::class);
         Livewire::component('wirechat.chat.group.members.list', Members::class);
         Livewire::component('wirechat.chat.group.members.past', PastMembers::class);
         Livewire::component('wirechat.chat.group.members.banned', Banned::class);
         Livewire::component('wirechat.chat.group.permissions', Permissions::class);
         Livewire::component('wirechat.chat.group.countries', GroupCountries::class);
+        Livewire::component('wirechat.chat.group.password', GroupPassword::class);
         Livewire::component('wirechat.chat.group.links.links', Links::class);
         Livewire::component('wirechat.chat.group.links.list', ListLinks::class);
         Livewire::component('wirechat.chat.group.links.create', Create::class);
@@ -383,6 +394,9 @@ class WirechatServiceProvider extends ServiceProvider
             'chat.partials.header' => ChatHeader::class,
             'chat.partials.footer' => ChatFooter::class,
             'chat.partials.previews' => ReplyPreview::class,
+            'chat.partials.upload-edit' => UploadEdit::class,
+            'chat.partials.photo-editor' => PhotoEditorConfig::class,
+            'chat.partials.photo-tags' => PhotoTagList::class,
             'chats.partials.header' => ChatsHeader::class,
             'chats.partials.chat-menu' => ChatMenu::class,
             'chats.partials.list' => ConversationList::class,
@@ -423,6 +437,7 @@ class WirechatServiceProvider extends ServiceProvider
             'chat.group.links.create',
             'chat.group.members.add',
             'chat.group.members.list',
+            'chat.group.password',
             'chats.chats',
             'chats.requests',
             'chats.settings.index',

@@ -18,6 +18,7 @@ trait ComposesReplies
             ->firstOrFail();
 
         abort_unless($this->auth->belongsToConversation($this->conversation), 403);
+        abort_if(isset($message->meta['service']), 403);
         abort_unless(Access::message($this->auth, 'reply', $message, $this->conversation, $this->authParticipant), 403);
 
         $this->replyMessage = $message;

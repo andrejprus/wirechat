@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Livewire\Attributes\Renderless;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Models\Participant;
@@ -13,6 +14,8 @@ use Wirechat\Wirechat\Support\Mentions;
 /** "@name" in a group: the member suggestions and what a sent message keeps. */
 trait MentionsMembers
 {
+    use TagsPhotos;
+
     /**
      * Participant ids picked from the suggestions for the message being written.
      * Only a hint: sending checks each against the group and the text.
@@ -43,8 +46,15 @@ trait MentionsMembers
             return [];
         }
 
-        $members = $this->conversation->participants()->whereKeyNot($this->authParticipant->getKey());
+        return $this->suggestedMembers($this->conversation->participants()->whereKeyNot($this->authParticipant->getKey()), $search);
+    }
 
+    /**
+     * @param  HasMany<Participant, covariant Model>  $members
+     * @return list<array{id: int, name: string, username: ?string, avatar: ?string}>
+     */
+    private function suggestedMembers(HasMany $members, string $search): array
+    {
         $needle = ltrim(trim($search), '@');
         if ($needle !== '') {
             $matching = new ParticipantSearch($this->panel()->getSearchableAttributes(), $needle);

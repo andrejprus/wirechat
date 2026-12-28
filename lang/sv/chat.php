@@ -1,6 +1,13 @@
 <?php
 
 return [
+
+    'undo_send' => [
+        'pending' => 'Skickar om :seconds s',
+        'cancel' => 'Ångra',
+        'now' => 'Skicka nu',
+        'cancelled' => 'Sändningen avbröts.',
+    ],
     'labels' => [
         'self_read_only' => 'Sparade meddelanden är en förvaring: vidarebefordra meddelanden hit för att behålla dem.',
         'only_admins_can_send' => 'Bara administratörer kan skicka meddelanden',
@@ -819,6 +826,15 @@ return [
         'busy' => 'Vänta tills pågående uppladdning är klar.',
         'unavailable' => 'Du kan inte bifoga filer här.',
     ],
+    'important' => [
+        'mark' => 'Markera som viktigt',
+        'unmark' => 'Ta bort markering',
+        'badge' => 'Viktigt',
+        'title' => 'Viktiga meddelanden',
+        'empty' => 'Meddelanden du markerar som viktiga visas här. Bara du kan se dem.',
+        'more' => 'Visa fler',
+    ],
+
     'pins' => [
         'title' => 'Fäst meddelande',
         'pin' => 'Fäst',

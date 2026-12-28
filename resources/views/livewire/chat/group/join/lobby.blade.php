@@ -7,15 +7,17 @@
 
             <div class="w-full flex flex-col gap-1">
                 <h4 class="text-xl font-semibold wrap-break-word">{{ $group?->name ?: __('wirechat::chat.group.join.lobby.labels.default_group_name') }}</h4>
-                @if (filled($group?->description))
+                @if (! $requiresPassword && filled($group?->description))
                 <p class=" text-sm  text-gray-600 dark:text-gray-300">{{ $group->description }}</p>
                 @endif
             </div>
         </div>
-        <p class="text-sm text-gray-500 dark:text-gray-400">
-            {{ trans_choice('wirechat::chat.group.join.lobby.labels.members_count', $conversation?->participants_count ?? 0, ['count' => $conversation?->participants_count ?? 0]) }}
-        </p>
-        @if ($membersPreview->isNotEmpty())
+        @if (! $requiresPassword)
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+                {{ trans_choice('wirechat::chat.group.join.lobby.labels.members_count', $conversation?->participants_count ?? 0, ['count' => $conversation?->participants_count ?? 0]) }}
+            </p>
+        @endif
+        @if (! $requiresPassword && $membersPreview->isNotEmpty())
             <div class="flex items-center overflow-x-auto  -space-x-5 pb-1">
                 @foreach ($membersPreview as $participant)
                     <div class="flex  flex-col" wire:key="preview-member-{{ $participant->id }}">
@@ -49,10 +51,24 @@
                 {{ __('wirechat::chat.group.join.lobby.labels.pending_review') }}
             @elseif ($requiresApproval)
                 {{ __('wirechat::chat.group.join.lobby.labels.requires_approval') }}
+            @elseif ($requiresPassword)
+                {{ __('wirechat::group_password.join_hint') }}
             @else
                 {{ __('wirechat::chat.group.join.lobby.labels.open_access') }}
             @endif
         </div>
+
+        @if ($requiresPassword && ! $joinBlocked && $countryNotice === null && ! $hasPendingJoinRequest)
+            <div class="flex flex-col gap-2">
+                <x-wirechat::label for="{{ $this->getId() }}-password">{{ __('wirechat::group_password.enter') }}</x-wirechat::label>
+                <x-wirechat::input id="{{ $this->getId() }}-password" type="password" wire:model="password" wire:keydown.enter.prevent="proceed" maxlength="72" autocomplete="new-password" dusk="join_password_field"
+                    class="wc-input w-full rounded-lg border border-zinc-200 bg-inherit p-2 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700 dark:text-white" />
+
+                @error('password')
+                    <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error>
+                @enderror
+            </div>
+        @endif
 
         <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
     

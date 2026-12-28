@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'label' => 'Passwort',
+    'optional' => 'Optional: Wer über einen Einladungslink beitritt, muss es eingeben',
+    'title' => 'Raumpasswort',
+    'on' => 'Passwort zum Beitreten erforderlich',
+    'off' => 'Kein Passwort',
+    'hint' => 'Wer über einen Einladungslink beitritt, muss es eingeben. Aktuelle Mitglieder bleiben, und von Mitgliedern hinzugefügte Personen brauchen kein Passwort.',
+    'new' => 'Neues Passwort',
+    'save' => 'Passwort speichern',
+    'remove' => 'Passwort entfernen',
+    'remove_confirm' => 'Passwort entfernen? Alle mit einem Einladungslink können dann ohne Passwort beitreten.',
+    'saved' => 'Passwort gespeichert',
+    'removed' => 'Passwort entfernt',
+    'set' => 'Ein Passwort ist festgelegt',
+    'created' => 'Raum erstellt',
+    'created_hint' => 'Teile diesen Link zusammen mit dem Passwort. Das Passwort wird nicht erneut angezeigt.',
+    'open_group' => 'Gruppe öffnen',
+    'enter' => 'Passwort eingeben',
+    'join_hint' => 'Diese Gruppe ist durch ein Passwort geschützt.',
+    'wrong' => 'Falsches Passwort',
+    'required' => 'Gib das Passwort ein, um beizutreten.',
+    'too_many' => 'Zu viele Versuche. Versuche es in :seconds Sekunden erneut.',
+    'min' => 'Das Passwort muss mindestens :min Zeichen lang sein.',
+    'max' => 'Das Passwort ist zu lang.',
+];

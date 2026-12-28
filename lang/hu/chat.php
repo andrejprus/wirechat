@@ -1,6 +1,13 @@
 <?php
 
 return [
+
+    'undo_send' => [
+        'pending' => 'Küldés :seconds mp múlva',
+        'cancel' => 'Mégse',
+        'now' => 'Küldés most',
+        'cancelled' => 'Küldés megszakítva.',
+    ],
     'labels' => [
         'self_read_only' => 'A Mentett üzenetek tárhely: továbbítsa ide a megőrizni kívánt üzeneteket.',
         'only_admins_can_send' => 'Csak az adminisztrátorok küldhetnek üzenetet',
@@ -809,6 +816,15 @@ return [
         'busy' => 'Várja meg az aktuális feltöltés végét.',
         'unavailable' => 'Ide nem csatolhat fájlokat.',
     ],
+    'important' => [
+        'mark' => 'Megjelölés fontosként',
+        'unmark' => 'Jelölés eltávolítása',
+        'badge' => 'Fontos',
+        'title' => 'Fontos üzenetek',
+        'empty' => 'A fontosként megjelölt üzenetek itt jelennek meg. Csak te látod őket.',
+        'more' => 'Több megjelenítése',
+    ],
+
     'pins' => [
         'title' => 'Kitűzött üzenet',
         'pin' => 'Kitűzés',

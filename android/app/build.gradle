@@ -1,0 +1,59 @@
+plugins {
+    id 'com.android.application' version '9.5.3'
+}
+
+// The LAN profile is opt-in. The only TLS material it ships is the public
+// certificate for wirechat.test, captured from the trusted local site.
+def serverFile = rootProject.file('.local/server')
+def server = serverFile.isFile() ? serverFile.text.trim() : ''
+if (!(server == '' || server ==~ /[0-9.]+/ || server ==~ /https:\/\/[a-zA-Z0-9.-]+(:[0-9]+)?\/?/)) {
+    throw new GradleException('Expected an HTTPS origin or the LAN address of the Wirechat host')
+}
+def localSite = server ==~ /[0-9.]+/
+if (localSite && !rootProject.file('.local/res/raw/wirechat_tls.pem').isFile()) {
+    throw new GradleException('Run ./build.sh --local <IP> to configure the LAN site')
+}
+
+android {
+    namespace = 'io.wirechat.mobile'
+    compileSdk {
+        version = release(37)
+    }
+    defaultConfig {
+        applicationId = 'io.wirechat.mobile'
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 1
+        versionName = '1.0.0'
+        buildConfigField 'String', 'DEFAULT_SERVER', '"' + server + '"'
+        buildConfigField 'boolean', 'LOCAL_SITE', localSite.toString()
+    }
+    sourceSets {
+        main {
+            if (localSite) {
+                res.srcDirs += ['src/lan/res', rootProject.file('.local/res')]
+            } else {
+                res.srcDirs += ['src/https/res']
+            }
+        }
+    }
+    buildFeatures {
+        buildConfig = true
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    buildTypes {
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.18.0'
+    testImplementation 'junit:junit:4.13.2'
+}

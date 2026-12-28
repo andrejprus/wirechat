@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server">सर्वर</string>
+    <string name="connecting">कनेक्ट हो रहा है…</string>
+    <string name="connect">कनेक्ट करें</string>
+    <string name="reset">डिफ़ॉल्ट पता इस्तेमाल करें</string>
+    <string name="lan_help">उसी वाई-फ़ाई नेटवर्क से जुड़ें जिससे Wirechat चलाने वाला कंप्यूटर जुड़ा है। कंप्यूटर का IP पता या अपने सर्वर का HTTPS पता डालें।</string>
+    <string name="web_help">अपने Wirechat सर्वर का HTTPS पता डालें।</string>
+    <string name="error_connect">Wirechat से कनेक्ट नहीं हो सका</string>
+    <string name="session_expired">सेशन खत्म हो गया है। फिर से साइन इन करें।</string>
+    <string name="error_address">सर्वर का पता जाँचें</string>
+    <string name="error_network">Android की सेटिंग में स्थानीय नेटवर्क का ऐक्सेस दें।</string>
+    <string name="error_webview">Android System WebView अपडेट करके फिर कोशिश करें।</string>
+    <string name="error_file">फ़ाइल नहीं खुल सकी</string>
+    <string name="error_save">फ़ाइल सेव नहीं हो सकी</string>
+    <string name="saved">फ़ाइल सेव हो गई</string>
+    <string name="media">क्या इस रिकॉर्डिंग के लिए इस सर्वर को माइक्रोफ़ोन या कैमरे का इस्तेमाल करने दें?</string>
+    <string name="error_link">इस लिंक को खोलने के लिए कोई ऐप नहीं है</string>
+</resources>

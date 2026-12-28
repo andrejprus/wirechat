@@ -42,6 +42,8 @@ use Wirechat\Wirechat\Livewire\Concerns\HandlesWirechatActionErrors;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithAttachmentDownloads;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
+use Wirechat\Wirechat\Livewire\Concerns\MarksImportantMessages;
+use Wirechat\Wirechat\Livewire\Concerns\MarksReplies;
 use Wirechat\Wirechat\Livewire\Concerns\MentionsMembers;
 use Wirechat\Wirechat\Livewire\Concerns\OpensNextUnread;
 use Wirechat\Wirechat\Livewire\Concerns\PinsMessages;
@@ -90,6 +92,8 @@ class Chat extends Component
     use HasPanel;
     use InteractsWithAttachmentDownloads;
     use InteractsWithUI;
+    use MarksImportantMessages;
+    use MarksReplies;
     use MentionsMembers;
     use OpensNextUnread;
     use PinsMessages;
@@ -314,6 +318,10 @@ class Chat extends Component
 
         if ($panel->hasMessagePinning()) {
             $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\PinsUpdated"] = '$refresh';
+        }
+
+        if ($panel->hasReplyMarks()) {
+            $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\ReplyMarksUpdated"] = 'refreshReplyMarks';
         }
 
         return $listeners;
@@ -681,6 +689,7 @@ class Chat extends Component
         $message = $this->resolveActionableMessage($id);
         $participant = $this->resolvePostingParticipant();
 
+        abort_if(isset($message->meta['service']), 403);
         abort_unless(in_array($emoji, $this->panel()->getReactionEmojis(), true), 422);
 
         $this->rateLimit();
@@ -776,6 +785,8 @@ class Chat extends Component
             'quoteEnabled' => $panel->hasMessageQuoteAction(),
             'forwardEnabled' => $panel->hasMessageForwarding(),
             'pinEnabled' => $panel->hasMessagePinning(),
+            'importantEnabled' => $panel->hasImportantMessages(),
+            'replyMarksEnabled' => $panel->hasReplyMarks(),
             'deleteEnabled' => $panel->hasDeleteMessageActions(),
             'deleteForBothEnabled' => $panel->hasDeleteAnyMessageInPrivateChats(),
             'hasReactions' => $reactions,
@@ -1591,6 +1602,7 @@ class Chat extends Component
         [$since, $until] = $this->unreadSpan;
         $unread = $this->conversation->messages()
             ->fromOthers($this->authParticipant?->getKey())
+            ->notMembership()
             ->where('created_at', '<=', $until);
         if ($since !== '') {
             $unread->where('created_at', '>', $since);

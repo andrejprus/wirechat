@@ -1,6 +1,13 @@
 <?php
 
 return [
+
+    'undo_send' => [
+        'pending' => ':seconds 秒后发送',
+        'cancel' => '撤销',
+        'now' => '立即发送',
+        'cancelled' => '已取消发送。',
+    ],
     'labels' => [
         'self_read_only' => '收藏夹仅用于保存：将消息转发到这里即可保留。',
         'only_admins_can_send' => '仅管理员可发送消息',
@@ -828,6 +835,15 @@ return [
         'busy' => '请等待当前上传完成。',
         'unavailable' => '无法在此添加文件。',
     ],
+    'important' => [
+        'mark' => '标记为重要',
+        'unmark' => '取消标记',
+        'badge' => '重要',
+        'title' => '重要消息',
+        'empty' => '您标记为重要的消息会显示在这里，仅您自己可见。',
+        'more' => '显示更多',
+    ],
+
     'pins' => [
         'title' => '置顶消息',
         'pin' => '置顶',

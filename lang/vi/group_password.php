@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'label' => 'Mật khẩu',
+    'optional' => 'Không bắt buộc: người tham gia qua liên kết mời sẽ phải nhập',
+    'title' => 'Mật khẩu phòng',
+    'on' => 'Cần mật khẩu để tham gia',
+    'off' => 'Không có mật khẩu',
+    'hint' => 'Người tham gia qua liên kết mời phải nhập mật khẩu. Thành viên hiện tại vẫn ở lại, và người được thành viên thêm vào không cần mật khẩu.',
+    'new' => 'Mật khẩu mới',
+    'save' => 'Lưu mật khẩu',
+    'remove' => 'Xóa mật khẩu',
+    'remove_confirm' => 'Xóa mật khẩu? Bất kỳ ai có liên kết mời đều có thể tham gia mà không cần mật khẩu.',
+    'saved' => 'Đã lưu mật khẩu',
+    'removed' => 'Đã xóa mật khẩu',
+    'set' => 'Đã đặt mật khẩu',
+    'created' => 'Đã tạo phòng',
+    'created_hint' => 'Chia sẻ liên kết này cùng với mật khẩu. Mật khẩu sẽ không hiển thị lại.',
+    'open_group' => 'Mở nhóm',
+    'enter' => 'Nhập mật khẩu',
+    'join_hint' => 'Nhóm này được bảo vệ bằng mật khẩu.',
+    'wrong' => 'Sai mật khẩu',
+    'required' => 'Nhập mật khẩu để tham gia.',
+    'too_many' => 'Quá nhiều lần thử. Hãy thử lại sau :seconds giây.',
+    'min' => 'Mật khẩu phải có ít nhất :min ký tự.',
+    'max' => 'Mật khẩu quá dài.',
+];

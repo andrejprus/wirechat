@@ -1,3 +1,4 @@
+import { focusInPlace, containingWidget } from './dom';
 import { component, type Stop } from './alpine';
 import { focusButton, scopeChat } from './actions';
 import { holdRemovedPanes } from './fade';
@@ -164,9 +165,9 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             if (!data.force && target && this.$el.contains(target)
                 && !this.$refs[this.activeId]?.contains(target)) return;
 
-            const source = target?.closest('[data-wc-widget]');
+            const source = containingWidget(target);
             if (this.entriesProperty === 'drawerComponents') {
-                const widget = this.$el.closest('[data-wc-widget]');
+                const widget = containingWidget(this.$el);
                 const owner = data.widgetId ?? target?.closest<HTMLElement>('[data-wc-widget-owner]')?.dataset.wcWidgetOwner;
                 if (source && source !== widget) return;
                 if (owner && owner !== widget?.getAttribute('wire:id')) return;
@@ -364,14 +365,14 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
                     // A window with collapsed rows opens the one that was asked for.
                     row.dispatchEvent(new CustomEvent('wc-setting-focus', { bubbles: true }));
                     row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-                    (row.querySelector<HTMLElement>(this.focusable) ?? row).focus({ preventScroll: true });
+                    focusInPlace(row.querySelector<HTMLElement>(this.focusable) ?? row);
                     return;
                 }
 
                 const previous = this.returnFocus[id];
                 const target = previous?.getClientRects().length ? previous : (root.querySelector<HTMLElement>('[autofocus]') ?? root.querySelector<HTMLElement>(this.focusable));
                 // A control that is not rendered, such as the list's close button, cannot take the focus.
-                (target && target.getClientRects?.().length !== 0 ? target : this.$el).focus({ preventScroll: true });
+                focusInPlace(target && target.getClientRects?.().length !== 0 ? target : this.$el);
                 if (settings) this.openDefaultSection(id);
             };
             this.$nextTick(focus);
@@ -403,7 +404,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
                 const usable = opener?.getClientRects().length
                     && opener.checkVisibility?.({ visibilityProperty: true, checkVisibilityCSS: true }) !== false;
                 const target = usable ? opener : this.fallbackOpener();
-                target?.focus({ preventScroll: true });
+                focusInPlace(target);
             });
         },
 
@@ -518,7 +519,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         },
         fallbackOpener() {
             if (!settings) return null;
-            const host = this.$el.closest('[data-wc-widget]') ?? document;
+            const host = containingWidget(this.$el) ?? document;
             return host.querySelector<HTMLElement>('[dusk="return_to_home_button_dispatch"], #chatReturn');
         },
         holdFocusWhileSaving(event: FocusEvent) {
@@ -530,12 +531,12 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             if (!row) return;
 
             this.stopSaving?.();
-            row.focus({ preventScroll: true });
+            focusInPlace(row);
             const ready = new MutationObserver(() => {
                 if (control.disabled) return;
                 stop();
                 if (document.activeElement === row) {
-                    (row.querySelector<HTMLElement>('[aria-invalid="true"]') ?? control).focus({ preventScroll: true });
+                    focusInPlace(row.querySelector<HTMLElement>('[aria-invalid="true"]') ?? control);
                 }
             });
             const stop = () => {

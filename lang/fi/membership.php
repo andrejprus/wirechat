@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by lisäsi jäsenen :name',
+    'added_by_you' => 'Lisäsit jäsenen :name',
+    'added_you' => ':by lisäsi sinut',
+    'added_unknown' => ':name lisättiin',
+    'added_unknown_you' => 'Sinut lisättiin',
+    'approved' => ':name liittyi, hyväksyjä :by',
+    'approved_by_you' => 'Hyväksyit pyynnön: :name',
+    'approved_you' => ':by hyväksyi pyyntösi',
+    'approved_unknown' => ':name liittyi hyväksynnän jälkeen',
+    'approved_unknown_you' => 'Liittymispyyntösi hyväksyttiin',
+    'link' => ':name liittyi kutsulinkillä',
+    'link_you' => 'Liityit kutsulinkillä',
+    'rejoined' => ':name liittyi uudelleen',
+    'rejoined_you' => 'Liityit uudelleen',
+    'joined' => ':name liittyi',
+    'joined_you' => 'Liityit',
+    'owner' => ':by teki käyttäjästä :name omistajan',
+    'owner_by_you' => 'Teit käyttäjästä :name omistajan',
+    'owner_you' => ':by teki sinusta omistajan',
+    'owner_unknown' => ':name on nyt omistaja',
+    'owner_unknown_you' => 'Olet nyt omistaja',
+];

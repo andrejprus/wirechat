@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server">Server</string>
+    <string name="connecting">Se conectează…</string>
+    <string name="connect">Conectează-te</string>
+    <string name="reset">Folosește adresa implicită</string>
+    <string name="lan_help">Conectează-te la aceeași rețea Wi-Fi ca și computerul pe care rulează Wirechat. Introdu adresa IP a computerului sau adresa HTTPS a serverului tău.</string>
+    <string name="web_help">Introdu adresa HTTPS a serverului Wirechat.</string>
+    <string name="error_connect">Conexiunea la Wirechat a eșuat</string>
+    <string name="session_expired">Sesiunea a expirat. Încearcă să te conectezi din nou.</string>
+    <string name="error_address">Verifică adresa serverului</string>
+    <string name="error_network">Permite accesul la rețeaua locală în setările Android.</string>
+    <string name="error_webview">Actualizează Android System WebView și încearcă din nou.</string>
+    <string name="error_file">Fișierul nu a putut fi deschis</string>
+    <string name="error_save">Fișierul nu a putut fi salvat</string>
+    <string name="saved">Fișier salvat</string>
+    <string name="media">Permiți acestui server să folosească microfonul sau camera pentru această înregistrare?</string>
+    <string name="error_link">Nicio aplicație nu poate deschide acest link</string>
+</resources>

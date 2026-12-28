@@ -1,3 +1,5 @@
+import { focusInPlace } from './dom';
+
 function copyWithSelection(value: string) {
     if (typeof document.execCommand !== 'function') return false;
 
@@ -10,7 +12,7 @@ function copyWithSelection(value: string) {
     field.style.cssText = 'position:fixed;top:0;left:-9999px;width:1px;height:1px;opacity:0';
     document.body.appendChild(field);
     try {
-        field.focus({ preventScroll: true });
+        focusInPlace(field);
         field.select();
         field.setSelectionRange(0, value.length);
         return document.execCommand('copy');
@@ -18,7 +20,7 @@ function copyWithSelection(value: string) {
         return false;
     } finally {
         field.remove();
-        if (active instanceof HTMLElement) active.focus({ preventScroll: true });
+        if (active instanceof HTMLElement) focusInPlace(active);
     }
 }
 

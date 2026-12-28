@@ -1,6 +1,13 @@
 <?php
 
 return [
+
+    'undo_send' => [
+        'pending' => 'Sender om :seconds sek.',
+        'cancel' => 'Fortryd',
+        'now' => 'Send nu',
+        'cancelled' => 'Afsendelsen er annulleret.',
+    ],
     'labels' => [
         'self_read_only' => 'Gemte beskeder er til opbevaring: videresend beskeder hertil for at beholde dem.',
         'only_admins_can_send' => 'Kun administratorer kan sende beskeder',
@@ -819,6 +826,15 @@ return [
         'busy' => 'Vent, til den aktuelle upload er færdig.',
         'unavailable' => 'Du kan ikke vedhæfte filer her.',
     ],
+    'important' => [
+        'mark' => 'Markér som vigtig',
+        'unmark' => 'Fjern markering',
+        'badge' => 'Vigtig',
+        'title' => 'Vigtige beskeder',
+        'empty' => 'Beskeder, du markerer som vigtige, vises her. Kun du kan se dem.',
+        'more' => 'Vis flere',
+    ],
+
     'pins' => [
         'title' => 'Fastgjort besked',
         'pin' => 'Fastgør',

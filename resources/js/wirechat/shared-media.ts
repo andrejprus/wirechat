@@ -1,3 +1,4 @@
+import { focusInPlace, containingWidget } from './dom';
 import { focusButton, onMessagesRemoved, openDrawer, widgetOwner } from './actions';
 import { component, type Stop } from './alpine';
 import { headerOf } from './chat-menu';
@@ -13,7 +14,7 @@ const total = (counts: Record<string, number> | null) => Object.values(counts ??
 
 /** The chat drops what was removed; so does a list that already holds it. */
 function onRemoved(root: HTMLElement, then: (ids: number[]) => void): Stop | undefined {
-    const chat = headerOf(root.dataset.conversation ?? '', root.closest('[data-wc-widget]') ?? document)?.closest('[wire\\:id]');
+    const chat = headerOf(root.dataset.conversation ?? '', containingWidget(root) ?? document)?.closest('[wire\\:id]');
 
     return chat ? onMessagesRemoved(chat, then) : undefined;
 }
@@ -50,7 +51,7 @@ export function wirechatSharedMedia() {
             // top, and the panel under it is found again where it was left.
             for (let box = this.$root.parentElement; box && this.$root.dataset.summary; box = box.parentElement) {
                 if (box.scrollTop) scrolled.push([box, box.scrollTop]);
-                box.scrollTop = 0;
+                box.scrollTo({ top: 0, behavior: 'instant' });
                 if (box.hasAttribute('data-modal-type')) break;
             }
             this.watchEnd();
@@ -66,7 +67,10 @@ export function wirechatSharedMedia() {
             scrolled = [];
             // The panel under it is shown a few frames later, and cannot be scrolled until then.
             const restore = (frames: number) => requestAnimationFrame(() => {
-                const short = places.filter(([box, top]) => { box.scrollTop = top; return box.scrollTop < top - 1; });
+                const short = places.filter(([box, top]) => {
+                    box.scrollTo({ top, behavior: 'instant' });
+                    return box.scrollTop < top - 1;
+                });
                 if (short.length && frames) restore(frames - 1);
             });
             restore(60);
@@ -155,7 +159,7 @@ export function wirechatSharedMedia() {
             if (at < 0 || to === null) return;
             event.preventDefault();
             const next = tabs[(to + tabs.length) % tabs.length]!;
-            next.focus({ preventScroll: true });
+            focusInPlace(next);
             this.select(next.dataset.kind!);
         },
         typed() {

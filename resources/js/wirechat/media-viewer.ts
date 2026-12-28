@@ -23,6 +23,7 @@ interface Item {
     sender: string;
     time: string;
     caption: string | null;
+    tags?: string[];
 }
 
 interface Page {
@@ -333,6 +334,10 @@ export function wirechatMediaViewer(config: ViewerConfig) {
 
         caption() {
             return this.item()?.caption ?? '';
+        },
+
+        tags() {
+            return (this.item()?.tags ?? []).map(name => `@${name}`).join(' ');
         },
 
         position() {

@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'label' => 'Hasło',
+    'optional' => 'Opcjonalnie: osoby dołączające przez link z zaproszeniem będą musiały je podać',
+    'title' => 'Hasło pokoju',
+    'on' => 'Do dołączenia wymagane jest hasło',
+    'off' => 'Bez hasła',
+    'hint' => 'Osoby dołączające przez link z zaproszeniem muszą je podać. Obecni członkowie zostają, a osoby dodane przez członka nie potrzebują hasła.',
+    'new' => 'Nowe hasło',
+    'save' => 'Zapisz hasło',
+    'remove' => 'Usuń hasło',
+    'remove_confirm' => 'Usunąć hasło? Każdy, kto ma link z zaproszeniem, będzie mógł dołączyć bez niego.',
+    'saved' => 'Hasło zapisane',
+    'removed' => 'Hasło usunięte',
+    'set' => 'Hasło jest ustawione',
+    'created' => 'Pokój utworzony',
+    'created_hint' => 'Udostępnij ten link razem z hasłem. Hasło nie zostanie ponownie pokazane.',
+    'open_group' => 'Otwórz grupę',
+    'enter' => 'Wpisz hasło',
+    'join_hint' => 'Ta grupa jest chroniona hasłem.',
+    'wrong' => 'Błędne hasło',
+    'required' => 'Wpisz hasło, aby dołączyć.',
+    'too_many' => 'Zbyt wiele prób. Spróbuj ponownie za :seconds s.',
+    'min' => 'Hasło musi mieć co najmniej :min znaków.',
+    'max' => 'Hasło jest za długie.',
+];

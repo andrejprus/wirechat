@@ -309,8 +309,8 @@ trait ManagesGroup
                 $requester = $request->requester;
                 abort_unless($requester instanceof User, 404);
                 $this->ensureCountryAllows($group, $requester, 'rejectReason');
-                $request->approve($administrator);
-                $group->conversation->addParticipant($requester, undoAdminRemovalAction: true);
+                // Adding accepts the pending request.
+                $group->conversation->addParticipant($requester, undoAdminRemovalAction: true, reviewedBy: $administrator);
             } else {
                 $this->validate(['rejectReason' => ['nullable', 'string', 'max:500']]);
                 $request->forceFill(['data' => ($request->data ?? []) + ['rejected_reason' => trim($this->rejectReason) ?: null]]);

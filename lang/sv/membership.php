@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by lade till :name',
+    'added_by_you' => 'Du lade till :name',
+    'added_you' => ':by lade till dig',
+    'added_unknown' => ':name lades till',
+    'added_unknown_you' => 'Du lades till',
+    'approved' => ':name gick med, godkänd av :by',
+    'approved_by_you' => 'Du godkände förfrågan från :name',
+    'approved_you' => ':by godkände din förfrågan',
+    'approved_unknown' => ':name gick med efter godkännande',
+    'approved_unknown_you' => 'Din förfrågan godkändes',
+    'link' => ':name gick med via inbjudningslänk',
+    'link_you' => 'Du gick med via inbjudningslänk',
+    'rejoined' => ':name gick med igen',
+    'rejoined_you' => 'Du gick med igen',
+    'joined' => ':name gick med',
+    'joined_you' => 'Du gick med',
+    'owner' => ':by gjorde :name till ägare',
+    'owner_by_you' => 'Du gjorde :name till ägare',
+    'owner_you' => ':by gjorde dig till ägare',
+    'owner_unknown' => ':name är nu ägare',
+    'owner_unknown_you' => 'Du är nu ägare',
+];

@@ -24,7 +24,9 @@ use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Queries\UnreadMessages;
+use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Services\CountryRestrictions;
+use Wirechat\Wirechat\Services\MembershipMessages;
 use Wirechat\Wirechat\Services\MessageReceipts;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\LiveUpdates;
@@ -224,20 +226,26 @@ class Conversation extends Model
         );
     }
 
-    /** Refuse an account from a country the group is not open to. */
+    /** Refuse an account that the countries or the minimum age of the group keep out. */
     protected function ensureGroupAdmits(Model|Authenticatable $user): void
     {
-        $restrictions = app(CountryRestrictions::class);
+        $countries = app(CountryRestrictions::class);
+        $ages = app(AgeRestrictions::class);
 
-        if (! $this->isGroup() || ! $restrictions->enabled()) {
+        if (! $this->isGroup() || (! $countries->enabled() && ! $ages->enabled())) {
             return;
         }
 
         // Read again inside the write transaction: a loaded relation may be old.
-        $restrictions->ensureAdmits(
-            Wirechat::groupModelClass()::query()->where('conversation_id', $this->getKey())->useWritePdo()->first(),
-            $user,
-        );
+        $group = Wirechat::groupModelClass()::query()->where('conversation_id', $this->getKey())->useWritePdo()->first();
+
+        if ($countries->enabled()) {
+            $countries->ensureAdmits($group, $user);
+        }
+
+        if ($ages->enabled()) {
+            $ages->ensureAdmits($group, $user);
+        }
     }
 
     private function insertParticipant(Model $user, ParticipantRole $role, bool $undoAdminRemovalAction, Model|Authenticatable|null $reviewedBy): Participant
@@ -281,6 +289,8 @@ class Conversation extends Model
                     ->delete();
 
                 app(LiveUpdates::class)->membership($participant);
+                $request = $this->group?->acceptPendingJoinRequest($user, $reviewedBy, true);
+                $this->announceArrival($participant, $user, $reviewedBy, requested: $request !== null, returning: true);
 
                 return $participant;
             }
@@ -316,7 +326,8 @@ class Conversation extends Model
             'role' => $role,
         ]);
 
-        $this->group?->acceptPendingJoinRequest($user, $reviewedBy, true);
+        $request = $this->group?->acceptPendingJoinRequest($user, $reviewedBy, true);
+        $this->announceArrival($participant, $user, $reviewedBy, requested: $request !== null, returning: false);
 
         return $participant;
     }
@@ -332,6 +343,33 @@ class Conversation extends Model
         return WriteTransaction::run($this, fn (): Participant => $this->rejoinOrAdd($user, $reviewedBy));
     }
 
+    /** Set while somebody enters on their own, through join(). */
+    private bool $joining = false;
+
+    /** Tell the group how a member arrived. Called once, by whichever path let them in. */
+    private function announceArrival(Participant $member, Model|Authenticatable $user, Model|Authenticatable|null $reviewedBy, bool $requested, bool $returning): void
+    {
+        $messages = app(MembershipMessages::class);
+
+        if (! $this->isGroup() || ! $messages->enabled()) {
+            return;
+        }
+
+        $actor = $reviewedBy ?? auth()->user();
+        $own = $actor instanceof Model && $user instanceof Model && $actor->is($user);
+        $by = $actor instanceof Model && ! $own
+            ? $this->participants()->withoutGlobalScopes()->whereParticipantable($actor)->first()
+            : null;
+
+        $messages->record($this, $member, match (true) {
+            $this->joining && $reviewedBy !== null => 'approved',
+            $this->joining => $returning ? 'rejoined' : 'link',
+            $own => 'joined',
+            $requested => 'approved',
+            default => 'added',
+        }, $by);
+    }
+
     private function rejoinOrAdd(Model|Authenticatable $user, Model|Authenticatable|null $reviewedBy): Participant
     {
         abort_if($this->isPrivate() || $this->isSelf(), 403, __('wirechat::errors.invite_groups_only'));
@@ -343,7 +381,13 @@ class Conversation extends Model
             ->first();
 
         if (! $participant) {
-            return $this->addParticipant($user, reviewedBy: $reviewedBy);
+            $this->joining = true;
+
+            try {
+                return $this->addParticipant($user, reviewedBy: $reviewedBy);
+            } finally {
+                $this->joining = false;
+            }
         }
 
         abort_if(
@@ -367,6 +411,13 @@ class Conversation extends Model
             app(LiveUpdates::class)->membership($participant);
 
             $this->group?->acceptPendingJoinRequest($user, $reviewedBy, true);
+            $this->joining = true;
+
+            try {
+                $this->announceArrival($participant, $user, $reviewedBy, requested: false, returning: true);
+            } finally {
+                $this->joining = false;
+            }
 
             return $participant->refresh();
         }
@@ -387,6 +438,13 @@ class Conversation extends Model
             app(LiveUpdates::class)->membership($participant);
 
             $this->group?->acceptPendingJoinRequest($user, $reviewedBy, true);
+            $this->joining = true;
+
+            try {
+                $this->announceArrival($participant, $user, $reviewedBy, requested: false, returning: true);
+            } finally {
+                $this->joining = false;
+            }
 
             return $participant->refresh();
         }

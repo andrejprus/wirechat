@@ -573,6 +573,12 @@ trait InteractsWithWirechat
      */
     public function belongsToConversation(Conversation $conversation, bool $withoutGlobalScopes = false): bool
     {
+        // Only for the viewer's own access: others still see, and can remove, a member an age limit shuts out.
+        $viewer = auth()->user();
+        if (! $withoutGlobalScopes && $viewer instanceof Model && $viewer->is($this) && Access::ageLocked($this, $conversation)) {
+            return false;
+        }
+
         if (! $withoutGlobalScopes && Access::checkingMember($this, $conversation)) {
             return true;
         }

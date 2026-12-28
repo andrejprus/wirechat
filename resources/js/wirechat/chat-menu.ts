@@ -1,3 +1,4 @@
+import { focusInPlace, containingWidget } from './dom';
 import { component, type Id } from './alpine';
 import { positionMessageMenu } from './message-menu';
 
@@ -71,7 +72,7 @@ export function wirechatChatMenu() {
 
         /** Whether the element belongs to the widget, or the page, of this list. */
         owns(target: Element) {
-            return target.closest('[data-wc-widget]') === this.$root.closest('[data-wc-widget]');
+            return containingWidget(target) === containingWidget(this.$root);
         },
 
         list() {
@@ -164,7 +165,7 @@ export function wirechatChatMenu() {
             stopPosition?.();
             stopPosition = undefined;
             if (menu) menu.style.display = 'none';
-            if (restore && this.chat !== null) opener?.focus({ preventScroll: true });
+            if (restore && this.chat !== null) focusInPlace(opener);
             this.chat = null;
             this.confirming = null;
         },
@@ -175,7 +176,7 @@ export function wirechatChatMenu() {
 
         focusItem(index: number) {
             const items = this.items();
-            items[(index + items.length) % items.length]?.focus({ preventScroll: true });
+            focusInPlace(items[(index + items.length) % items.length]);
         },
 
         walk(event: KeyboardEvent) {
@@ -226,7 +227,7 @@ export function wirechatChatMenu() {
 
         /** Search and info belong to the chat, so it is opened first if need be. */
         inChat(id: string, action: 'search' | 'info') {
-            const scope = this.$root.closest('[data-wc-widget]') ?? document;
+            const scope = containingWidget(this.$root) ?? document;
             const press = () => {
                 const button = headerOf(id, scope)?.querySelector<HTMLElement>(`[data-wc-header-${action}]`);
                 button?.click();

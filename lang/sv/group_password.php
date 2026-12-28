@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'label' => 'Lösenord',
+    'optional' => 'Valfritt: den som går med via en inbjudningslänk måste ange det',
+    'title' => 'Rummets lösenord',
+    'on' => 'Lösenord krävs för att gå med',
+    'off' => 'Inget lösenord',
+    'hint' => 'Den som går med via en inbjudningslänk måste ange det. Nuvarande medlemmar stannar och personer som läggs till av en medlem behöver det inte.',
+    'new' => 'Nytt lösenord',
+    'save' => 'Spara lösenord',
+    'remove' => 'Ta bort lösenord',
+    'remove_confirm' => 'Ta bort lösenordet? Alla med en inbjudningslänk kan då gå med utan det.',
+    'saved' => 'Lösenordet har sparats',
+    'removed' => 'Lösenordet har tagits bort',
+    'set' => 'Ett lösenord är angivet',
+    'created' => 'Rummet har skapats',
+    'created_hint' => 'Dela den här länken tillsammans med lösenordet. Lösenordet visas inte igen.',
+    'open_group' => 'Öppna gruppen',
+    'enter' => 'Ange lösenordet',
+    'join_hint' => 'Den här gruppen är lösenordsskyddad.',
+    'wrong' => 'Fel lösenord',
+    'required' => 'Ange lösenordet för att gå med.',
+    'too_many' => 'För många försök. Försök igen om :seconds sekunder.',
+    'min' => 'Lösenordet måste vara minst :min tecken.',
+    'max' => 'Lösenordet är för långt.',
+];

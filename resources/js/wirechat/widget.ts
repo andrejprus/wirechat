@@ -1,3 +1,4 @@
+import { focusInPlace, containingWidget } from './dom';
 import { component, type ChatEvent, type Id } from './alpine';
 import { panelAccess } from './access';
 import { scopeChat } from './actions';
@@ -73,7 +74,7 @@ export function ChatWidget() {
         },
         accepts(event: ChatEvent) {
             const target = event.target instanceof Element ? event.target : null;
-            const source = target?.closest('[data-wc-widget]');
+            const source = containingWidget(target);
             const owner = event.detail?.arguments?.widgetId ?? target?.closest<HTMLElement>('[data-wc-widget-owner]')?.dataset.wcWidgetOwner;
             const panel = event.detail?.arguments?.panel ?? event.detail?.panel;
             const conversation = event.detail?.conversation;
@@ -109,7 +110,7 @@ export function ChatWidget() {
                 if (document.activeElement !== document.body && !this.$el.contains(document.activeElement)) return;
                 const key = CSS.escape('conversation-' + conversation);
                 const row = this.$wire.$el.querySelector('#' + key + ', [data-wc-row=' + key + ']');
-                row?.querySelector<HTMLElement>('[data-internal-chat-action]')?.focus({ preventScroll: true });
+                focusInPlace(row?.querySelector<HTMLElement>('[data-internal-chat-action]'));
             });
         },
         closeWidget(reset = true) {
@@ -148,7 +149,7 @@ export function ChatWidget() {
                 if (this.generation !== generation) return;
                 this.frame = requestAnimationFrame(() => {
                     if (this.generation !== generation || !this.$el.isConnected) return;
-                    this.$refs[id]?.querySelector<HTMLElement>('[autofocus]')?.focus({ preventScroll: true });
+                    focusInPlace(this.$refs[id]?.querySelector<HTMLElement>('[autofocus]'));
                     this.$el.dispatchEvent(new CustomEvent('scroll-bottom', { bubbles: true }));
                 });
             });

@@ -10,7 +10,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Wirechat\Wirechat\Support\Like;
 
-/** Optional, application-owned details. The account name remains canonical. */
+/**
+ * Optional, application-owned details. The account name remains canonical.
+ * The birth date is not among FIELDS: an account sets it once, see BirthDate.
+ */
 final class UserProfile extends Model
 {
     public const array FIELDS = ['username', 'bio', 'occupation', 'country_code', 'city', 'locale', 'timezone', 'interests'];
@@ -18,8 +21,12 @@ final class UserProfile extends Model
     #[\Override]
     protected $fillable = self::FIELDS;
 
+    /** Nobody else sees the date or the age. */
     #[\Override]
-    protected $casts = ['bio' => 'encrypted', 'occupation' => 'encrypted', 'city' => 'encrypted', 'interests' => 'encrypted:array'];
+    protected $hidden = ['birth_date'];
+
+    #[\Override]
+    protected $casts = ['birth_date' => 'encrypted', 'bio' => 'encrypted', 'occupation' => 'encrypted', 'city' => 'encrypted', 'interests' => 'encrypted:array'];
 
     /** @param Builder<covariant Model> $query */
     public function scopeUsernameContains(Builder $query, string $needle): void

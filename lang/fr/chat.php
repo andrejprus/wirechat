@@ -1,6 +1,13 @@
 <?php
 
 return [
+
+    'undo_send' => [
+        'pending' => 'Envoi dans :seconds s',
+        'cancel' => 'Annuler',
+        'now' => 'Envoyer maintenant',
+        'cancelled' => 'Envoi annulé.',
+    ],
     /**-------------------------
      * Chat
      *------------------------*/
@@ -837,6 +844,15 @@ return [
         'busy' => 'Attendez la fin de l’envoi en cours.',
         'unavailable' => 'Vous ne pouvez pas joindre de fichiers ici.',
     ],
+    'important' => [
+        'mark' => 'Marquer comme important',
+        'unmark' => 'Retirer la marque',
+        'badge' => 'Important',
+        'title' => 'Messages importants',
+        'empty' => 'Les messages que vous marquez comme importants apparaissent ici. Vous seul les voyez.',
+        'more' => 'Afficher plus',
+    ],
+
     'pins' => [
         'title' => 'Message épinglé',
         'pin' => 'Épingler',

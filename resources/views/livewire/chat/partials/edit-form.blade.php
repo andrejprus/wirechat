@@ -18,12 +18,12 @@
         </x-wirechat::button>
     </div>
 
-    <div class="flex w-full items-center gap-2">
+    <div data-wc-compose-row class="flex w-full items-center gap-2">
         @if ($hasEmojiPicker)
             @include('wirechat::livewire.chat.partials.emoji-button', ['dusk' => 'edit-emoji-trigger-button'])
         @endif
 
-        <div class="flex min-w-0 w-full items-center rounded-[1.5rem] px-1 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)] ring-primary-500/40 focus-within:ring-2">
+        <div data-wc-compose-field class="flex min-w-0 w-full items-center rounded-[1.5rem] px-1 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)] ring-primary-500/40 focus-within:ring-2">
             <x-wirechat::textarea id="{{ $this->wirechatElementId('chat-edit-field') }}" wire:model="editBody" rows="1" data-wc-mention-input data-wc-edit-field
                 autocomplete="off" maxlength="{{ $this->panel()->getMaxMessageLength() }}"
                 aria-label="{{ __('wirechat::chat.actions.edit_message.heading') }}"
@@ -37,7 +37,7 @@
         </div>
         <x-wirechat::button variant="plain" type="submit" ::disabled="saving" dusk="save_edit_button"
             aria-label="{{ __('wirechat::chat.actions.edit_message.save') }}" title="{{ __('wirechat::chat.actions.edit_message.save') }}"
-            class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-(--primary-600) text-white transition hover:brightness-110 disabled:cursor-progress outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2">
+            class="wc-compose-action grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-(--primary-600) text-white transition hover:brightness-110 disabled:cursor-progress outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2">
             <x-wirechat::glyph name="check" bare class="size-5" stroke="2" />
         </x-wirechat::button>
     </div>

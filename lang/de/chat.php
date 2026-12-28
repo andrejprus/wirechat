@@ -2,6 +2,13 @@
 
 return [
 
+    'undo_send' => [
+        'pending' => 'Versand in :seconds Sek.',
+        'cancel' => 'Abbrechen',
+        'now' => 'Jetzt senden',
+        'cancelled' => 'Versand abgebrochen.',
+    ],
+
     /**-------------------------
      * Chat
      *------------------------*/
@@ -860,6 +867,15 @@ return [
         'busy' => 'Warte, bis der laufende Upload abgeschlossen ist.',
         'unavailable' => 'Hier können keine Dateien angehängt werden.',
     ],
+    'important' => [
+        'mark' => 'Als wichtig markieren',
+        'unmark' => 'Markierung entfernen',
+        'badge' => 'Wichtig',
+        'title' => 'Wichtige Nachrichten',
+        'empty' => 'Nachrichten, die du als wichtig markierst, erscheinen hier. Nur du siehst sie.',
+        'more' => 'Mehr anzeigen',
+    ],
+
     'pins' => [
         'title' => 'Angeheftete Nachricht',
         'pin' => 'Anheften',

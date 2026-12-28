@@ -60,6 +60,56 @@ final class Mentions
     }
 
     /**
+     * The participants of this conversation among the ids the browser picked.
+     *
+     * @return Collection<int, Participant>
+     */
+    public static function members(Conversation $conversation, mixed $ids): Collection
+    {
+        $ids = array_slice(array_unique(array_filter(is_array($ids) ? $ids : [], is_int(...))), 0, self::LIMIT);
+        if ($ids === []) {
+            return new Collection;
+        }
+
+        $participants = $conversation->participants()->whereKey($ids)->with('participantable')->orderBy('id')->get();
+        self::loadIdentities($participants);
+
+        return $participants;
+    }
+
+    /**
+     * The people named on a photo, one entry each: there is no text their name must be in.
+     *
+     * @return list<array{type: string, id: int|string, label: string}>
+     */
+    public static function tagged(Conversation $conversation, mixed $ids): array
+    {
+        $mentions = [];
+
+        foreach (self::members($conversation, $ids) as $participant) {
+            $account = $participant->getRelationValue('participantable');
+            $label = $account instanceof Model ? self::label($account) : '';
+            if ($label !== '') {
+                $mentions[] = [
+                    'type' => (string) $participant->participantable_type,
+                    'id' => $participant->participantable_id,
+                    'label' => $label,
+                ];
+            }
+        }
+
+        return $mentions;
+    }
+
+    /** The nickname, which tells apart people of the same name, else the name. */
+    public static function label(Model $account): string
+    {
+        $username = trim((string) $account->getAttribute('wirechat_username'));
+
+        return $username !== '' ? $username : trim((string) $account->getAttribute('wirechat_name'));
+    }
+
+    /**
      * Loads what the accounts of many participants need for their names, at once per model.
      *
      * @param  Collection<int, Participant>  $participants

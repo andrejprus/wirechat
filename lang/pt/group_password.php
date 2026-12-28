@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'label' => 'Palavra-passe',
+    'optional' => 'Opcional: quem entrar através de uma ligação de convite terá de a introduzir',
+    'title' => 'Palavra-passe da sala',
+    'on' => 'Palavra-passe necessária para entrar',
+    'off' => 'Sem palavra-passe',
+    'hint' => 'Quem entrar através de uma ligação de convite tem de a introduzir. Os membros atuais permanecem e quem for adicionado por um membro não precisa dela.',
+    'new' => 'Nova palavra-passe',
+    'save' => 'Guardar palavra-passe',
+    'remove' => 'Remover palavra-passe',
+    'remove_confirm' => 'Remover a palavra-passe? Qualquer pessoa com uma ligação de convite poderá entrar sem ela.',
+    'saved' => 'Palavra-passe guardada',
+    'removed' => 'Palavra-passe removida',
+    'set' => 'Está definida uma palavra-passe',
+    'created' => 'Sala criada',
+    'created_hint' => 'Partilhe esta ligação juntamente com a palavra-passe. A palavra-passe não volta a ser mostrada.',
+    'open_group' => 'Abrir grupo',
+    'enter' => 'Introduza a palavra-passe',
+    'join_hint' => 'Este grupo está protegido por palavra-passe.',
+    'wrong' => 'Palavra-passe errada',
+    'required' => 'Introduza a palavra-passe para entrar.',
+    'too_many' => 'Demasiadas tentativas. Tente novamente dentro de :seconds segundos.',
+    'min' => 'A palavra-passe deve ter pelo menos :min caracteres.',
+    'max' => 'A palavra-passe é demasiado longa.',
+];

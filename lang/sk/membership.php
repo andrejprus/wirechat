@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by pridáva: :name',
+    'added_by_you' => 'Pridali ste: :name',
+    'added_you' => ':by vás pridáva',
+    'added_unknown' => 'Nový člen: :name',
+    'added_unknown_you' => 'Boli ste pridaní',
+    'approved' => ':name je už v skupine, schválil(a) :by',
+    'approved_by_you' => 'Schválili ste žiadosť: :name',
+    'approved_you' => ':by schvaľuje vašu žiadosť',
+    'approved_unknown' => ':name je po schválení v skupine',
+    'approved_unknown_you' => 'Vaša žiadosť o vstup bola schválená',
+    'link' => ':name prichádza cez pozvánku',
+    'link_you' => 'Pripojili ste sa cez pozvánku',
+    'rejoined' => ':name je opäť v skupine',
+    'rejoined_you' => 'Ste opäť v skupine',
+    'joined' => ':name je už v skupine',
+    'joined_you' => 'Pripojili ste sa',
+    'owner' => 'Nový vlastník: :name (odovzdal(a) :by)',
+    'owner_by_you' => 'Odovzdali ste vlastníctvo: :name',
+    'owner_you' => ':by vám odovzdáva vlastníctvo',
+    'owner_unknown' => 'Nový vlastník: :name',
+    'owner_unknown_you' => 'Teraz ste vlastníkom',
+];

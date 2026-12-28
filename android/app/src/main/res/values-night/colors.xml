@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="canvas">#18181B</color>
+    <color name="surface">#27272A</color>
+    <color name="ink">#FAFAFA</color>
+    <color name="note">#D4D4D8</color>
+    <color name="line">#52525B</color>
+    <color name="accent">#5EEAD4</color>
+    <color name="brand">#2DD4BF</color>
+    <color name="button_text">#042F2E</color>
+    <color name="warning">#FDA29B</color>
+    <bool name="light_bars">false</bool>
+</resources>

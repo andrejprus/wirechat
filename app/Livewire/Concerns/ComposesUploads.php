@@ -78,7 +78,7 @@ trait ComposesUploads
     private function refreshComposerPreviews(): void
     {
         $methods = [
-            'setReply', 'setQuotedReply', 'removeReply', 'resetAttachmentErrors', '_finishUpload', '_removeUpload', 'reorderUploads',
+            'setReply', 'setQuotedReply', 'removeReply', 'resetAttachmentErrors', '_finishUpload', '_removeUpload', 'reorderUploads', 'applyPhotoEdit',
         ];
         if (! $this->canKeepChatWindow($methods)) {
             return;

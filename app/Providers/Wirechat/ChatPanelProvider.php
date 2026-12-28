@@ -7,7 +7,9 @@ use App\Models\User;
 use App\Moderation\Enforcement;
 use App\Moderation\Removal;
 use App\Providers\AppServiceProvider;
+use App\Services\Account\BirthDate;
 use App\Services\Account\ProfileDetails;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -61,9 +63,14 @@ class ChatPanelProvider extends PanelProvider
             // Nobody writes to themselves: there is no chat with oneself at all.
             ->selfMessaging(false)
             ->createGroupAction()
+            // "Anna added Ben" and its like in a group's history.
+            ->membershipMessages()
             // A group can be limited to countries; an account's is the one in its profile.
             ->countryRestrictions(static fn (Model $participant): ?string => $participant instanceof User && ProfileDetails::available()
                 ? $participant->profile?->country_code : null)
+            // A group can have a minimum age, counted from the birth date in the profile.
+            ->ageRestrictions(static fn (Model $participant): ?DateTimeInterface => $participant instanceof User && ProfileDetails::available()
+                ? BirthDate::of($participant) : null, with: ['profile'])
             ->attachments()
             // 50 MB. config/livewire.php raises the temporary upload rule to match.
             ->mediaMimes(['png', 'jpg', 'jpeg', 'gif', 'mov', 'mp4', 'webm'])
@@ -76,17 +83,24 @@ class ChatPanelProvider extends PanelProvider
             ->videoMessages()
             ->videoMessageMaxUploadSize(51200)
             ->emojiPicker()
+            ->undoSend()
             // Addresses in messages become links: with http(s), www or as an e-mail address.
             ->parseMessageUrls()
             ->clearChatAction()
             ->deleteChatAction()
             ->groupInvitations()
+            // A group can ask for a password from those who join through a link.
+            ->groupPasswords()
             ->privacySettings()
             ->copyMessageAction()
             // A reply may quote a selected part of a message.
             ->messageQuoteAction()
             ->messageForwarding()
             ->messagePinning()
+            // A private mark on a message, listed in the info panel.
+            ->importantMessages()
+            // The author asks for an answer; the mark goes when one arrives.
+            ->replyMarks()
             ->messageReadTimes()
             ->messageSearch()
             ->downloadAttachmentAction()

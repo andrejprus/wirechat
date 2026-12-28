@@ -7,6 +7,7 @@ use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Events\MemberJoinedByInvite;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Group\ChecksInviteContext;
+use Wirechat\Wirechat\Livewire\Concerns\ChecksGroupPassword;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
@@ -26,6 +27,7 @@ use Wirechat\Wirechat\Support\WriteTransaction;
 
 class Lobby extends ModalComponent
 {
+    use ChecksGroupPassword;
     use ChecksInviteContext;
     use HasPanel;
     use RateLimitsActions;
@@ -111,7 +113,7 @@ class Lobby extends ModalComponent
 
         // Only a direct join attempt reports an expired link with a toast.
         // Other requests must not refresh the preview after revocation.
-        abort_unless($this->invite->isActive() || $this->requestIsSingleCall('proceed'), 410);
+        abort_unless($this->invite->isActive() || $this->requestIsSingleCall('proceed', ['password']), 410);
     }
 
     #[\Override]
@@ -160,6 +162,7 @@ class Lobby extends ModalComponent
         $this->joinBlocked = ! $this->isMember && $this->group->inviteJoinBlockedFor($auth);
         $this->requiresApproval = ! $this->isMember && $this->group->requiresInviteApproval();
         $this->hasPendingJoinRequest = $this->requiresApproval && $this->group->hasPendingJoinRequest($auth);
+        $this->requiresPassword = ! $this->isMember && $this->group->hasPassword();
 
         $restrictions = app(CountryRestrictions::class);
         $this->countryNotice = $this->isMember || $restrictions->admits($this->group, $auth)
@@ -170,6 +173,7 @@ class Lobby extends ModalComponent
     public function proceed()
     {
         $auth = auth()->user();
+        $password = $this->pullPassword();
 
         if (! $this->invite->isActive()) {
             $this->closeInactiveInvite();
@@ -202,12 +206,21 @@ class Lobby extends ModalComponent
             return null;
         }
 
+        $verified = $this->verifyGroupPassword($password);
+
+        if ($verified === null) {
+            return null;
+        }
+
         if (! $this->withinRateLimit('join_requests')) {
             return null;
         }
 
         if ($this->requiresApproval) {
-            $this->group->requestToJoin($auth, $this->invite);
+            WriteTransaction::run($this->conversation, function () use ($auth, $verified): void {
+                $this->ensureGroupPasswordUnchanged($verified);
+                $this->group->requestToJoin($auth, $this->invite);
+            });
             $this->syncState();
 
             $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.group.join.lobby.messages.request_sent'));
@@ -215,7 +228,9 @@ class Lobby extends ModalComponent
             return null;
         }
 
-        $joined = WriteTransaction::run($this->conversation, function () use ($auth): bool {
+        $joined = WriteTransaction::run($this->conversation, function () use ($auth, $verified): bool {
+            $this->ensureGroupPasswordUnchanged($verified);
+
             // Locked so that two people cannot take the last use of a link.
             $invite = $this->invite->newQuery()->whereKey($this->invite->getKey())->useWritePdo()->first();
 

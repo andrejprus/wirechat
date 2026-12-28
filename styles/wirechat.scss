@@ -1751,11 +1751,6 @@ $online: #22c55e;
         font-size: max(1rem, 1em);
     }
 
-    /* Four 44px buttons and the field have to fit a 320px screen. */
-    [data-wc-composer] form {
-        @apply gap-1;
-    }
-
     /* Vertical swipes scroll; a sideways one answers the message. */
     [data-wc-message-content] {
         touch-action: pan-y pinch-zoom;
@@ -1784,9 +1779,95 @@ $online: #22c55e;
     padding-bottom: safe(bottom);
 }
 
+// Showing the bar starts a fresh animation. Only the local timer can send.
+@media (prefers-reduced-motion: no-preference) {
+    [data-wc-undo-send]::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0;
+        height: 2px;
+        background: var(--primary-500);
+        transform-origin: left;
+        animation: wc-undo-send var(--wc-undo-duration) linear forwards;
+        pointer-events: none;
+    }
+
+    [data-wc-undo-send]:dir(rtl)::after { transform-origin: right; }
+}
+
+@keyframes wc-undo-send {
+    to { transform: scaleX(0); }
+}
+
 /* The hint of an empty field stays on one line, however narrow the field is. */
 [data-wc-composer] textarea:placeholder-shown {
     @apply truncate pe-1;
+}
+
+// Keep the app at its authored scale on phones, including after rotating.
+html:has(meta[name="wirechat-app"]) {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+@media #{map.get($media, 'below-tablet')}, #{map.get($media, 'coarse')} {
+    [data-wc-composer] {
+        padding-inline: 6px;
+
+        > section {
+            padding: 4px 0;
+        }
+
+        [data-wc-compose-row], .wc-compose-recorders {
+            // Return the spacing to the input on very narrow screens.
+            // Between 320 and 360 px the gap opens from zero to 2 px.
+            gap: clamp(0px, 5vw - 16px, 2px);
+            align-items: center;
+        }
+
+        // The small glyph stays in the centre of its full tap target.
+        .wc-compose-action, .wc-single-action label > div {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            scale: none;
+
+            svg {
+                display: block;
+                width: 20px;
+                height: 20px;
+            }
+        }
+
+        .wc-compose-action[type='submit'] {
+            background-clip: padding-box;
+            border: 5px solid transparent;
+        }
+
+        // Equal insets put the caret and placeholder on the button centreline.
+        // The same metrics also apply to replies and edits after a morph.
+        [data-wc-compose-field] {
+            flex: 1 1 0%;
+            padding-inline: 0;
+            border-radius: 22px;
+
+            textarea.wc-textarea {
+                display: block;
+                min-width: 0;
+                min-height: 44px;
+                max-height: clamp(64px, 30dvh, 124px);
+                padding: 12px;
+                font-size: 16px;
+                line-height: 20px;
+                text-align: start;
+                border-radius: inherit;
+            }
+        }
+    }
 }
 
 /* Drawers cover the screen edge to edge on a phone. */
@@ -2187,6 +2268,69 @@ header[dusk="header"] {
 }
 
 // ----- Motion, selection and albums ------------------------------------------
+
+// Include portal content on a full page, but leave the host of an embedded
+// widget in charge of its own document. Finger drags stay browser controlled.
+@include on('motion') {
+    :where(html[data-wirechat-appearance], html:has(meta[name="wirechat-app"]),
+        [data-wc-widget], [data-wc-widget-owner], [data-wc-presence-scope],
+        [data-wc-chat-root], [data-wc-dialog], [data-wc-pane], [data-wc-message-menu]) {
+        &, & * {
+            scroll-behavior: smooth;
+        }
+    }
+
+    // Paging writes a pixel anchor and reads it back in the same frame.
+    // These two lists animate deliberate trips in history.ts and chats.ts.
+    [data-wc-chat-body], [id^="wirechat-chats-scrollable-container"],
+    [data-wc-ghost], [data-wc-ghost] * {
+        scroll-behavior: auto;
+    }
+}
+
+// Keep Livewire's actual progress and finishing fade. Only the light moves
+// independently, so it travels even while the next response is pending.
+@media #{map.get($media, 'below-tablet')}, #{map.get($media, 'coarse')} {
+    html[data-wirechat-appearance] #nprogress {
+        .bar {
+            height: 4px;
+            background: var(--wc-brand-primary, #0f766e);
+            border-radius: 0 4px 4px 0;
+        }
+
+        .peg {
+            width: 12px;
+            border-radius: 4px;
+            background: #99f6e4;
+            box-shadow: 0 0 7px #14b8a6, 0 0 14px #0ea5e9;
+            transform: none;
+        }
+
+        @include on('motion') {
+            .bar {
+                background: linear-gradient(90deg, var(--wc-brand-primary, #0f766e), #0ea5e9 35%,
+                    #2dd4bf 60%, #ccfbf1 68%, #14b8a6 76%, var(--wc-brand-primary, #0f766e)) 0 0 / 70% 100% repeat-x;
+                animation: wc-loading-wave 960ms linear infinite;
+            }
+
+            .peg {
+                animation: wc-loading-tip 640ms ease-in-out infinite alternate;
+            }
+        }
+
+        @include on('reduced-motion') {
+            .bar { transition: none !important; }
+        }
+    }
+}
+
+@keyframes wc-loading-wave {
+    to { background-position: 70vw 0; }
+}
+
+@keyframes wc-loading-tip {
+    to { opacity: 0.62; transform: scaleX(2.4); transform-origin: right; }
+}
 
 /*
  * One fade for whatever appears: screens, panes, dialogs, menus, tabs, new messages and rows.

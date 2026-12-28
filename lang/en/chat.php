@@ -2,6 +2,13 @@
 
 return [
 
+    'undo_send' => [
+        'pending' => 'Sending in :seconds s',
+        'cancel' => 'Undo',
+        'now' => 'Send now',
+        'cancelled' => 'Sending cancelled.',
+    ],
+
     /**-------------------------
      * Chat
      *------------------------*/
@@ -860,6 +867,15 @@ return [
         'busy' => 'Wait for the current upload to finish.',
         'unavailable' => 'You cannot attach files here.',
     ],
+    'important' => [
+        'mark' => 'Mark as important',
+        'unmark' => 'Remove mark',
+        'badge' => 'Important',
+        'title' => 'Important messages',
+        'empty' => 'Messages you mark as important appear here. Only you can see them.',
+        'more' => 'Show more',
+    ],
+
     'pins' => [
         'title' => 'Pinned message',
         'pin' => 'Pin',

@@ -1,6 +1,7 @@
 import { component } from './alpine';
 import { disposer } from './disposer';
 import { clock, pauseOthers } from './media';
+import type { SendWindow } from './undo-send';
 
 type Kind = 'voice' | 'video';
 type Stage = 'idle' | 'starting' | 'ready' | 'recording' | 'paused' | 'stopping' | 'preview' | 'sending';
@@ -102,24 +103,22 @@ function videoLength(file: Blob) {
  */
 export function wirechatRecorder(options: RecorderOptions) {
     // Kept out of the reactive state: these are live browser objects.
-    const runtime = {
-        // Raised by every reset, so that late answers of a discarded recording are ignored.
-        generation: 0,
-        stream: null as MediaStream | null,
-        recorder: null as MediaRecorder | null,
-        blob: null as Blob | null,
-        token: '',
-        duration: 0,
-        elapsed: 0,
-        since: 0,
-        timer: 0,
-        uploading: false,
-        audio: null as AudioContext | null,
-        frame: 0,
-    };
+    // Each reset invalidates callbacks and pending sends from earlier takes.
+    let revision = 0;
+    let activeStream: MediaStream | null = null;
+    let activeRecorder: MediaRecorder | null = null;
+    let previewBlob: Blob | null = null;
+    let sendToken = '';
+    let clipDuration = 0;
+    let recordedMs = 0;
+    let startedAt = 0;
+    let ticker = 0;
+    let uploading = false;
+    let meterContext: AudioContext | null = null;
+    let meterFrame = 0;
     const stops = disposer();
 
-    return component<Wire, { $refs: { live: HTMLVideoElement; capture: HTMLInputElement } }>()({
+    return component<Wire, SendWindow & { $refs: { live: HTMLVideoElement; capture: HTMLInputElement } }>()({
         kind: 'voice' as Kind,
         stage: 'idle' as Stage,
         error: '',
@@ -163,7 +162,7 @@ export function wirechatRecorder(options: RecorderOptions) {
             this.stopMeter();
             try {
                 const context = new AudioContext();
-                runtime.audio = context;
+                meterContext = context;
                 const analyser = context.createAnalyser();
                 analyser.fftSize = 512;
                 // Not connected to the speakers, which would play the microphone back.
@@ -173,8 +172,8 @@ export function wirechatRecorder(options: RecorderOptions) {
                 const levels: number[] = [];
                 let drawn = -Infinity;
                 const draw = (now: number) => {
-                    if (runtime.audio !== context) return;
-                    runtime.frame = requestAnimationFrame(draw);
+                    if (meterContext !== context) return;
+                    meterFrame = requestAnimationFrame(draw);
                     if (this.stage !== 'recording' || now - drawn < 80) return;
                     drawn = now;
                     try {
@@ -186,18 +185,18 @@ export function wirechatRecorder(options: RecorderOptions) {
                         this.stopMeter();
                     }
                 };
-                runtime.frame = requestAnimationFrame(draw);
+                meterFrame = requestAnimationFrame(draw);
                 this.metering = true;
             } catch {
                 this.stopMeter();
             }
         },
         stopMeter() {
-            const context = runtime.audio;
-            runtime.audio = null;
+            const context = meterContext;
+            meterContext = null;
             this.metering = false;
             if (!context) return;
-            cancelAnimationFrame(runtime.frame);
+            cancelAnimationFrame(meterFrame);
             try {
                 void context.close().catch(() => {});
             } catch {
@@ -206,23 +205,23 @@ export function wirechatRecorder(options: RecorderOptions) {
         },
         releaseStream() {
             this.stopMeter();
-            clearInterval(runtime.timer);
-            runtime.stream?.getTracks().forEach(track => track.stop());
-            runtime.stream = null;
+            clearInterval(ticker);
+            activeStream?.getTracks().forEach(track => track.stop());
+            activeStream = null;
             const video = this.host?.querySelector<HTMLVideoElement>('[data-wc-live]');
             if (video) video.srcObject = null;
         },
         /** Forget the recording and release the devices. */
         discard() {
-            runtime.generation++;
-            if (runtime.uploading) this.$wire.cancelUpload('recording');
-            runtime.uploading = false;
-            const recorder = runtime.recorder;
-            runtime.recorder = null;
+            revision++;
+            if (uploading) this.$wire.cancelUpload('recording');
+            uploading = false;
+            const recorder = activeRecorder;
+            activeRecorder = null;
             if (recorder && recorder.state !== 'inactive') recorder.stop();
             this.releaseStream();
             if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
-            runtime.blob = null;
+            previewBlob = null;
             this.previewUrl = '';
             this.seconds = 0;
             this.progress = 0;
@@ -261,7 +260,7 @@ export function wirechatRecorder(options: RecorderOptions) {
             if (await this.acquire() && kind === 'voice') this.record();
         },
         async acquire() {
-            const generation = ++runtime.generation;
+            const generation = ++revision;
             const video = this.kind === 'video';
             this.stage = 'starting';
             let stream: MediaStream;
@@ -273,18 +272,18 @@ export function wirechatRecorder(options: RecorderOptions) {
                         : { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }),
                 });
             } catch (reason) {
-                if (generation !== runtime.generation) return false;
+                if (generation !== revision) return false;
                 const name = reason instanceof DOMException ? reason.name : '';
                 this.fail(name === 'NotAllowedError' || name === 'SecurityError' ? 'denied'
                     : ['NotFoundError', 'NotReadableError', 'OverconstrainedError'].includes(name) ? 'noDevice' : 'failed');
                 return false;
             }
             // The chat was closed or the recording discarded while the browser was asking.
-            if (generation !== runtime.generation || !this.host?.isConnected) {
+            if (generation !== revision || !this.host?.isConnected) {
                 stream.getTracks().forEach(track => track.stop());
                 return false;
             }
-            runtime.stream = stream;
+            activeStream = stream;
             this.stage = 'ready';
             this.watchStream();
             if (video) {
@@ -300,7 +299,7 @@ export function wirechatRecorder(options: RecorderOptions) {
         },
         async listDevices(stream: MediaStream, generation: number) {
             const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
-            if (generation !== runtime.generation) return;
+            if (generation !== revision) return;
             const list = (kind: MediaDeviceKind, label: string) => devices.filter(device => device.kind === kind && device.deviceId)
                 .map((device, index) => ({ id: device.deviceId, label: device.label || label.replace(':number', String(index + 1)) }));
             this.cameras = list('videoinput', options.messages.camera);
@@ -309,7 +308,7 @@ export function wirechatRecorder(options: RecorderOptions) {
             const microphone = stream.getAudioTracks()[0]?.getSettings().deviceId ?? '';
             // The options must exist before a select can show its value.
             this.$nextTick(() => {
-                if (generation !== runtime.generation) return;
+                if (generation !== revision) return;
                 this.camera = camera;
                 this.microphone = microphone;
             });
@@ -321,8 +320,8 @@ export function wirechatRecorder(options: RecorderOptions) {
             await this.acquire();
         },
         watchStream() {
-            clearInterval(runtime.timer);
-            runtime.timer = window.setInterval(() => this.tick(), 200);
+            clearInterval(ticker);
+            ticker = window.setInterval(() => this.tick(), 200);
         },
         tick() {
             // A closed widget or another open chat hides this one without destroying it.
@@ -333,74 +332,74 @@ export function wirechatRecorder(options: RecorderOptions) {
             }
             if (this.stage !== 'recording') return;
             const limit = options[this.kind]!;
-            this.seconds = Math.min(limit.maxSeconds, (runtime.elapsed + performance.now() - runtime.since) / 1000);
+            this.seconds = Math.min(limit.maxSeconds, (recordedMs + performance.now() - startedAt) / 1000);
             if (this.seconds >= limit.maxSeconds) this.stop();
         },
         record() {
-            if (this.stage !== 'ready' || !runtime.stream) return;
+            if (this.stage !== 'ready' || !activeStream) return;
             const limit = options[this.kind]!;
-            const generation = runtime.generation;
+            const generation = revision;
             const chunks: Blob[] = [];
             let bytes = 0;
             let recorder: MediaRecorder;
             try {
                 const mimeType = types[this.kind].find(type => MediaRecorder.isTypeSupported(type));
-                recorder = new MediaRecorder(runtime.stream, { ...bitrates[this.kind], ...(mimeType ? { mimeType } : {}) });
+                recorder = new MediaRecorder(activeStream, { ...bitrates[this.kind], ...(mimeType ? { mimeType } : {}) });
                 recorder.ondataavailable = event => {
-                    if (generation !== runtime.generation || !event.data.size) return;
+                    if (generation !== revision || !event.data.size) return;
                     chunks.push(event.data);
                     bytes += event.data.size;
                     // The bitrate is only a target, so stop before the file grows too large.
                     if (bytes >= limit.maxBytes * 0.95) this.stop();
                 };
                 recorder.onstop = () => {
-                    if (generation !== runtime.generation) return;
-                    runtime.recorder = null;
+                    if (generation !== revision) return;
+                    activeRecorder = null;
                     this.releaseStream();
                     const blob = new Blob(chunks, { type: (recorder.mimeType || chunks[0]?.type || '').split(';')[0] ?? '' });
                     if (!blob.size) return this.fail('failed');
                     if (blob.size > limit.maxBytes) return this.fail('tooLarge');
-                    this.keep(blob, runtime.duration);
+                    this.keep(blob, clipDuration);
                 };
                 recorder.onerror = () => {
-                    if (runtime.recorder === recorder) this.fail('failed');
+                    if (activeRecorder === recorder) this.fail('failed');
                 };
                 recorder.start(1000);
             } catch {
                 return this.fail('unsupported');
             }
-            runtime.recorder = recorder;
-            runtime.elapsed = 0;
-            runtime.since = performance.now();
+            activeRecorder = recorder;
+            recordedMs = 0;
+            startedAt = performance.now();
             this.seconds = 0;
             this.stage = 'recording';
-            this.startMeter(runtime.stream);
+            this.startMeter(activeStream);
         },
         pause() {
             if (this.stage !== 'recording') return;
-            runtime.recorder?.pause();
-            runtime.elapsed += performance.now() - runtime.since;
+            activeRecorder?.pause();
+            recordedMs += performance.now() - startedAt;
             this.stage = 'paused';
         },
         resume() {
             if (this.stage !== 'paused') return;
-            runtime.recorder?.resume();
-            runtime.since = performance.now();
+            activeRecorder?.resume();
+            startedAt = performance.now();
             this.stage = 'recording';
         },
         stop() {
-            const recorder = runtime.recorder;
+            const recorder = activeRecorder;
             if (!recorder || recorder.state === 'inactive') return;
-            const elapsed = (runtime.elapsed + (this.stage === 'recording' ? performance.now() - runtime.since : 0)) / 1000;
-            runtime.duration = Math.min(options[this.kind]!.maxSeconds, elapsed);
+            const elapsed = (recordedMs + (this.stage === 'recording' ? performance.now() - startedAt : 0)) / 1000;
+            clipDuration = Math.min(options[this.kind]!.maxSeconds, elapsed);
             this.stage = 'stopping';
             this.stopMeter();
             recorder.stop();
         },
         keep(blob: Blob, duration: number) {
-            runtime.blob = blob;
-            runtime.duration = duration;
-            runtime.token = uuid();
+            previewBlob = blob;
+            clipDuration = duration;
+            sendToken = uuid();
             this.seconds = duration;
             this.previewUrl = URL.createObjectURL(blob);
             this.stage = 'preview';
@@ -421,10 +420,10 @@ export function wirechatRecorder(options: RecorderOptions) {
             this.kind = 'video';
             this.error = '';
             if (file.size > limit.maxBytes) return this.fail('tooLarge');
-            const generation = ++runtime.generation;
+            const generation = ++revision;
             this.stage = 'starting';
             const duration = await videoLength(file);
-            if (generation !== runtime.generation) return;
+            if (generation !== revision) return;
             if (duration > limit.maxSeconds + 1) return this.fail('tooLong');
             this.keep(file, duration);
         },
@@ -457,9 +456,12 @@ export function wirechatRecorder(options: RecorderOptions) {
             pauseOthers(event.target);
         },
         async send() {
-            const blob = runtime.blob;
+            const blob = previewBlob;
             if (this.stage !== 'preview' || !blob) return;
-            const generation = runtime.generation;
+            const generation = revision;
+            const wait = this.waitBeforeSend?.(() => this.stage === 'preview' && !this.confirming
+                && revision === generation && previewBlob === blob);
+            if (wait && !await wait) return;
             const voice = this.kind === 'voice';
             this.stage = 'sending';
             this.error = '';
@@ -469,21 +471,21 @@ export function wirechatRecorder(options: RecorderOptions) {
             const name = blob instanceof File ? blob.name : (voice ? 'voice-message.' : 'video-message.') + extension;
             const file = blob instanceof File ? blob : new File([blob], name, { type: blob.type });
             try {
-                runtime.uploading = true;
+                uploading = true;
                 await new Promise<void>((resolve, reject) => this.$wire.upload('recording', file, resolve, reject, event => {
-                    if (generation === runtime.generation) this.progress = event.detail.progress;
+                    if (generation === revision) this.progress = event.detail.progress;
                 }, reject));
-                if (generation !== runtime.generation) return;
-                runtime.uploading = false;
+                if (generation !== revision) return;
+                uploading = false;
                 const sent = voice
-                    ? await this.$wire.sendVoiceMessage(runtime.duration, runtime.token)
-                    : await this.$wire.sendVideoMessage(runtime.duration, runtime.token);
-                if (generation !== runtime.generation) return;
+                    ? await this.$wire.sendVoiceMessage(clipDuration, sendToken)
+                    : await this.$wire.sendVideoMessage(clipDuration, sendToken);
+                if (generation !== revision) return;
                 if (sent === true) return this.discard();
             } catch {
                 // Livewire has already reported the failure.
-                if (generation !== runtime.generation) return;
-                runtime.uploading = false;
+                if (generation !== revision) return;
+                uploading = false;
             }
             // Kept for another try under the same token, which cannot send it twice.
             this.stage = 'preview';

@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by добавляет: :name',
+    'added_by_you' => 'Вы добавили: :name',
+    'added_you' => ':by добавляет вас',
+    'added_unknown' => 'Новый участник: :name',
+    'added_unknown_you' => 'Вас добавили',
+    'approved' => ':name вступает в группу, заявку одобрил(а) :by',
+    'approved_by_you' => 'Вы одобрили заявку: :name',
+    'approved_you' => ':by одобряет вашу заявку',
+    'approved_unknown' => ':name вступает в группу после одобрения',
+    'approved_unknown_you' => 'Ваша заявка на вступление одобрена',
+    'link' => ':name вступает по ссылке-приглашению',
+    'link_you' => 'Вы вступили по ссылке-приглашению',
+    'rejoined' => ':name снова в группе',
+    'rejoined_you' => 'Вы снова в группе',
+    'joined' => ':name вступает в группу',
+    'joined_you' => 'Вы вступили в группу',
+    'owner' => ':by передаёт права владельца: :name',
+    'owner_by_you' => 'Вы передали права владельца: :name',
+    'owner_you' => ':by передаёт вам права владельца',
+    'owner_unknown' => 'Новый владелец: :name',
+    'owner_unknown_you' => 'Теперь вы владелец',
+];

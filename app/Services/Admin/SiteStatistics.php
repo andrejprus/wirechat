@@ -21,7 +21,7 @@ class SiteStatistics
             'conversations' => Wirechat::conversationModelClass()::query()->withoutGlobalScopes()->count(),
             'groups' => Wirechat::groupModelClass()::query()->whereHas('conversation')->count(),
             // The viewer's own deletions must not lower the total.
-            'messages' => Wirechat::messageModelClass()::query()->withoutGlobalScope(WithoutRemovedMessages::class)->count(),
+            'messages' => Wirechat::messageModelClass()::query()->withoutGlobalScope(WithoutRemovedMessages::class)->notMembership()->count(),
             // Files sent in messages: group photos are attachments too.
             'attachments' => Wirechat::attachmentModelClass()::query()->where('attachable_type', $message->getMorphClass())->count(),
         ];

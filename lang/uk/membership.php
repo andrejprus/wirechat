@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by додає: :name',
+    'added_by_you' => 'Ви додали: :name',
+    'added_you' => ':by додає вас',
+    'added_unknown' => 'Новий учасник: :name',
+    'added_unknown_you' => 'Вас додали',
+    'approved' => ':name приєднується, заявку схвалив(ла) :by',
+    'approved_by_you' => 'Ви схвалили заявку: :name',
+    'approved_you' => ':by схвалює вашу заявку',
+    'approved_unknown' => ':name приєднується після схвалення',
+    'approved_unknown_you' => 'Вашу заявку на вступ схвалено',
+    'link' => ':name приєднується за посиланням-запрошенням',
+    'link_you' => 'Ви приєдналися за посиланням-запрошенням',
+    'rejoined' => ':name знову в групі',
+    'rejoined_you' => 'Ви знову в групі',
+    'joined' => ':name приєднується',
+    'joined_you' => 'Ви приєдналися',
+    'owner' => ':by передає права власника: :name',
+    'owner_by_you' => 'Ви передали права власника: :name',
+    'owner_you' => ':by передає вам права власника',
+    'owner_unknown' => 'Новий власник: :name',
+    'owner_unknown_you' => 'Тепер ви власник',
+];

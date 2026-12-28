@@ -1,6 +1,13 @@
 <?php
 
 return [
+
+    'undo_send' => [
+        'pending' => 'Dikirim dalam :seconds dtk',
+        'cancel' => 'Batalkan',
+        'now' => 'Kirim sekarang',
+        'cancelled' => 'Pengiriman dibatalkan.',
+    ],
     'labels' => [
         'self_read_only' => 'Pesan Tersimpan hanya untuk penyimpanan: teruskan pesan ke sini untuk menyimpannya.',
         'only_admins_can_send' => 'Hanya admin yang bisa mengirim pesan',
@@ -828,6 +835,15 @@ return [
         'busy' => 'Tunggu unggahan saat ini selesai.',
         'unavailable' => 'Anda tidak dapat melampirkan berkas di sini.',
     ],
+    'important' => [
+        'mark' => 'Tandai sebagai penting',
+        'unmark' => 'Hapus tanda',
+        'badge' => 'Penting',
+        'title' => 'Pesan penting',
+        'empty' => 'Pesan yang Anda tandai sebagai penting muncul di sini. Hanya Anda yang dapat melihatnya.',
+        'more' => 'Tampilkan lebih banyak',
+    ],
+
     'pins' => [
         'title' => 'Pesan tersemat',
         'pin' => 'Sematkan',

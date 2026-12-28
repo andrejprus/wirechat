@@ -8,6 +8,7 @@ use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Queries\RecordingPreviews;
+use Wirechat\Wirechat\Services\MembershipMessages;
 use Wirechat\Wirechat\Services\MessageReceipts;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
 use Wirechat\Wirechat\Support\Mute;
@@ -129,6 +130,7 @@ class ConversationList extends Composer
                     default => $component->auth,
                 },
                 'lastMessage' => $lastMessage,
+                'membershipLine' => $lastMessage ? app(MembershipMessages::class)->describe($lastMessage, $component->auth) : null,
                 'muted' => Mute::active($conversation->getAttribute('viewer_muted_until')),
                 'owesReply' => $conversation->getAttribute('viewer_owes_reply') !== null,
                 'showOnline' => $presence && $conversation->isPrivate(),

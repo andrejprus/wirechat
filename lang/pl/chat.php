@@ -1,6 +1,13 @@
 <?php
 
 return [
+
+    'undo_send' => [
+        'pending' => 'Wysyłka za :seconds s',
+        'cancel' => 'Cofnij',
+        'now' => 'Wyślij teraz',
+        'cancelled' => 'Wysyłanie anulowane.',
+    ],
     'labels' => [
         'self_read_only' => 'Zapisane wiadomości to magazyn: przekaż tu wiadomości, które chcesz zachować.',
         'only_admins_can_send' => 'Tylko administratorzy mogą wysyłać wiadomości',
@@ -809,6 +816,15 @@ return [
         'busy' => 'Poczekaj na zakończenie przesyłania.',
         'unavailable' => 'Nie można tu załączać plików.',
     ],
+    'important' => [
+        'mark' => 'Oznacz jako ważną',
+        'unmark' => 'Usuń oznaczenie',
+        'badge' => 'Ważne',
+        'title' => 'Ważne wiadomości',
+        'empty' => 'Tu pojawią się wiadomości oznaczone jako ważne. Widzisz je tylko Ty.',
+        'more' => 'Pokaż więcej',
+    ],
+
     'pins' => [
         'title' => 'Przypięta wiadomość',
         'pin' => 'Przypnij',

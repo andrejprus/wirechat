@@ -64,6 +64,11 @@ class ModerationServiceProvider extends ServiceProvider
 
         $rules = static fn (int $conversation, string $kind, ?string $body = null) => app(Enforcement::class)->refuseByGroupRules($conversation, $kind, $body);
         $this->on('creating', Wirechat::messageModelClass(), static function (Message $message) use ($refuse, $rules): void {
+            // Written by the group itself: a restriction must not stop somebody from joining.
+            if ($message->isMembershipMessage()) {
+                return;
+            }
+
             $attachment = $message->type === MessageType::ATTACHMENT;
             $refuse($attachment ? 'attachments' : 'messages', (int) $message->conversation_id);
 

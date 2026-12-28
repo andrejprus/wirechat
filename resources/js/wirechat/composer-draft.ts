@@ -1,9 +1,11 @@
+import { focusInPlace } from './dom';
 import { component, type Stop } from './alpine';
 import { fitField, pressedArrowUp, submitsOnEnter } from './composer-keys';
 import { keepResending, type RetryWire } from './composer-retry';
 import type { Composer } from './composer-wire';
 import type { wirechatComposer } from './composer';
 import { draftKey, keepDraft } from './draft';
+import type { SendWindow } from './undo-send';
 
 type ComposerState = ReturnType<typeof wirechatComposer>;
 
@@ -14,7 +16,7 @@ export function wirechatDraft(body?: string | null) {
     let frame: number | undefined;
     let kept: ReturnType<typeof keepDraft> | undefined;
     let retry: ReturnType<typeof keepResending> | undefined;
-    return component<Composer & RetryWire, ComposerState & { $refs: { body: HTMLTextAreaElement } }>()({
+    return component<Composer & RetryWire, ComposerState & SendWindow & { $refs: { body: HTMLTextAreaElement } }>()({
         // Older published forms pass an entangled body. New forms bind the wire
         // property directly, so a detached widget has no second draft to sync.
         body,
@@ -53,7 +55,7 @@ export function wirechatDraft(body?: string | null) {
             resize();
             if (this.$refs.body) {
                 retry = keepResending(this.$refs.body, this.$wire, {
-                    busy: () => this.sending || Boolean(this.transfer.field) || this.$wire.editingMessageId != null,
+                    busy: () => this.sending || Boolean(this.undoSecondsLeft || this.transfer.field) || this.$wire.editingMessageId != null,
                     send: () => this.sendDraft(true),
                     waiting: value => { this.resending = value; },
                 });
@@ -76,8 +78,8 @@ export function wirechatDraft(body?: string | null) {
         },
         focusDraft(event: Event) {
             if (event.target !== this.$wire.$el && event.target !== window) return;
-            if (this.$wire.editingMessageId == null) this.$refs.body?.focus({ preventScroll: true });
-            else this.footer?.querySelector<HTMLTextAreaElement>('textarea[data-wc-edit-field]')?.focus({ preventScroll: true });
+            if (this.$wire.editingMessageId == null) focusInPlace(this.$refs.body);
+            else focusInPlace(this.footer?.querySelector<HTMLTextAreaElement>('textarea[data-wc-edit-field]'));
         },
         resizeDraft() {
             fitField(this.$refs.body);
@@ -107,12 +109,31 @@ export function wirechatDraft(body?: string | null) {
             event.preventDefault();
             void this.editLast();
         },
+        async sendHeart() {
+            if (this.transfer.field || this.sending || this.hasDraftContent()) return;
+            const wait = this.waitBeforeSend?.(() => !this.transfer.field && !this.hasDraftContent());
+            if (wait && !await wait) return;
+            this.sending = true;
+            try {
+                await this.$wire.sendLike();
+            } finally {
+                this.sending = false;
+            }
+        },
         /** `repeated` for a send that goes again by itself. */
         async sendDraft(repeated = false) {
             if (this.transfer.field || this.sending) return;
             if (this.hasDraftContent()) {
-                this.sending = true;
                 const input = this.$refs.body;
+                // A retry already passed the window. A fresh send supersedes any armed retry.
+                if (!repeated && this.waitBeforeSend) {
+                    retry?.disarm();
+                    const mark = retry?.mark();
+                    const wait = this.waitBeforeSend(() => input.isConnected && !this.transfer.field && !this.sending
+                        && this.$wire.editingMessageId == null && retry?.mark() === mark);
+                    if (wait && !await wait) return;
+                }
+                this.sending = true;
                 let rejected = false;
                 const markRejected = () => { rejected = true };
                 // Only a send without any answer is repeated.

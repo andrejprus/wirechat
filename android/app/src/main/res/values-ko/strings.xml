@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server">서버</string>
+    <string name="connecting">연결 중…</string>
+    <string name="connect">연결</string>
+    <string name="reset">기본 주소 사용</string>
+    <string name="lan_help">Wirechat을 실행하는 컴퓨터와 같은 Wi-Fi에 연결하세요. 컴퓨터의 IP 주소나 서버의 HTTPS 주소를 입력하세요.</string>
+    <string name="web_help">Wirechat 서버의 HTTPS 주소를 입력하세요.</string>
+    <string name="error_connect">Wirechat에 연결할 수 없습니다</string>
+    <string name="session_expired">세션이 만료되었습니다. 다시 로그인하세요.</string>
+    <string name="error_address">서버 주소를 확인하세요</string>
+    <string name="error_network">Android 설정에서 로컬 네트워크 액세스를 허용하세요.</string>
+    <string name="error_webview">Android System WebView를 업데이트한 후 다시 시도하세요.</string>
+    <string name="error_file">파일을 열 수 없습니다</string>
+    <string name="error_save">파일을 저장할 수 없습니다</string>
+    <string name="saved">파일을 저장했습니다</string>
+    <string name="media">이 서버가 이번 녹음 또는 녹화에 마이크나 카메라를 사용하도록 허용할까요?</string>
+    <string name="error_link">이 링크를 열 수 있는 앱이 없습니다</string>
+</resources>

@@ -1,3 +1,4 @@
+import { focusInPlace } from './dom';
 import type { Id, Stop } from './alpine';
 import { localizeChatTimes } from './local-time';
 import { fromEnd } from './scroll';
@@ -134,7 +135,7 @@ function align(el: HTMLElement, bottom: Element, next: Row[]) {
     // Keep subsequent scrolling keys in this chat without moving the view.
     const active = document.activeElement;
     for (const node of mounted.values()) {
-        if (node.contains(active)) el.focus({ preventScroll: true });
+        if (node.contains(active)) focusInPlace(el);
         node.previousElementSibling!.remove();
         node.remove();
     }
@@ -199,7 +200,10 @@ function fragment(markup: string) {
 // graph. Retain pristine server markup, never a detached interactive tree.
 export function historyViewport(el: HTMLElement, wire: MorphWire, position: Position, restored: Stop) {
     const target = Number(el.dataset?.wcHistoryViewport);
-    if (!Number.isInteger(target) || target < 1 || !('ResizeObserver' in window) || !wire.$hook) return;
+    const virtual = Number.isInteger(target) && target > 0 && 'ResizeObserver' in window;
+    // A custom message template still needs the result of a send that settled
+    // while away. Let Livewire keep all its rows and reconcile only the visit.
+    if (!wire.$hook || (!virtual && el.dataset?.wcHistoryVisits === undefined)) return;
     const initial = spacers(el);
     if (!initial) return;
     let { top, bottom } = initial;
@@ -339,7 +343,7 @@ export function historyViewport(el: HTMLElement, wire: MorphWire, position: Posi
             });
             keepAfterSend = undefined;
         }
-        if (changing || repair || (action.name !== 'loadOlder' && action.name !== 'loadNewer')) return;
+        if (!virtual || changing || repair || (action.name !== 'loadOlder' && action.name !== 'loadNewer')) return;
         const versions = Object.fromEntries(rows.filter(row => row.revision).map(row => [row.id, row.revision]));
         action.mergeMetadata?.({ wirechatHistory: { version: 1, rows: versions } });
     });
@@ -348,6 +352,7 @@ export function historyViewport(el: HTMLElement, wire: MorphWire, position: Posi
     // authoritative range. Leave published layouts and nested components alone.
     const stopMorph = wire.$hook('morph', ({ toEl }) => {
         refilling = false;
+        if (!virtual) return;
         const source = toEl.querySelector<HTMLElement>('[data-wc-history-viewport]');
         const bounds = source && spacers(source);
         if (bounds && !repair && !waiting) position.capturePagingAnchor();
@@ -424,14 +429,14 @@ export function historyViewport(el: HTMLElement, wire: MorphWire, position: Posi
 
     // Applying a partial list without its missing rows would clamp scrollTop
     // and could expose an unread tail. Hold the old view until the replacement.
-    const stopUpdating = wire.$hook('morph.updating', ({ el: updating, toEl, skip }) => {
+    const stopUpdating = virtual ? wire.$hook('morph.updating', ({ el: updating, toEl, skip }) => {
         if (repair && updating === el) return skip();
         // Only a freshly validated server marker can keep an interactive row
         // intact. A full response still reconciles every changed descendant.
         if (confirmed.has(toEl) && updating.parentElement === el &&
             updating.getAttribute('data-message-id') === toEl.getAttribute('data-message-id') &&
             updating.getAttribute('data-wc-history-revision') === toEl.getAttribute('data-wc-history-revision')) skip();
-    });
+    }) : undefined;
 
     const stopMorphed = wire.$hook('morphed', () => {
         if (repair) {
@@ -612,7 +617,7 @@ export function historyViewport(el: HTMLElement, wire: MorphWire, position: Posi
         // the missing rows belonged to the previous controller. Discard its
         // empty space and resync once. A plain refresh would leave the
         // delivery watermark stale if messages arrived during the visit.
-        if (!visit && ids.length <= el.querySelectorAll(item).length) return;
+        if (!visit && (!virtual || ids.length <= el.querySelectorAll(item).length)) return;
         // Until it arrives both edges of the held band are local. Keep
         // capturing movement without paging across an absent row.
         refilling = true;
@@ -666,7 +671,7 @@ export function historyViewport(el: HTMLElement, wire: MorphWire, position: Posi
         interrupted = undefined;
         stopHints?.();
         stopMorph();
-        stopUpdating();
+        stopUpdating?.();
         stopMorphed();
         rows = [];
         offsets = [];

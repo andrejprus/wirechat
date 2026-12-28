@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server">Kiszolgáló</string>
+    <string name="connecting">Csatlakozás…</string>
+    <string name="connect">Csatlakozás</string>
+    <string name="reset">Alapértelmezett cím használata</string>
+    <string name="lan_help">Csatlakozzon ugyanahhoz a Wi-Fi-hálózathoz, mint a Wirechatet futtató számítógép. Adja meg annak IP-címét vagy a kiszolgáló HTTPS-címét.</string>
+    <string name="web_help">Adja meg a Wirechat-kiszolgáló HTTPS-címét.</string>
+    <string name="error_connect">Nem sikerült csatlakozni a Wirechathez</string>
+    <string name="session_expired">A munkamenet lejárt. Jelentkezzen be újra.</string>
+    <string name="error_address">Ellenőrizze a kiszolgáló címét</string>
+    <string name="error_network">Engedélyezze a helyi hálózat elérését az Android beállításaiban.</string>
+    <string name="error_webview">Frissítse az Android System WebView alkalmazást, majd próbálja újra.</string>
+    <string name="error_file">A fájlt nem sikerült megnyitni</string>
+    <string name="error_save">A fájlt nem sikerült menteni</string>
+    <string name="saved">Fájl mentve</string>
+    <string name="media">Használhatja a kiszolgáló a mikrofont vagy a kamerát ehhez a felvételhez?</string>
+    <string name="error_link">Nincs olyan alkalmazás, amely meg tudná nyitni ezt a hivatkozást</string>
+</resources>

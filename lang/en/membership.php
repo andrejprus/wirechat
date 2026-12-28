@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by added :name',
+    'added_by_you' => 'You added :name',
+    'added_you' => ':by added you',
+    'added_unknown' => ':name was added',
+    'added_unknown_you' => 'You were added',
+    'approved' => ':name joined, approved by :by',
+    'approved_by_you' => 'You approved the request of :name',
+    'approved_you' => ':by approved your request to join',
+    'approved_unknown' => ':name joined after approval',
+    'approved_unknown_you' => 'Your request to join was approved',
+    'link' => ':name joined via invite link',
+    'link_you' => 'You joined via invite link',
+    'rejoined' => ':name rejoined',
+    'rejoined_you' => 'You rejoined',
+    'joined' => ':name joined',
+    'joined_you' => 'You joined',
+    'owner' => ':by made :name the owner',
+    'owner_by_you' => 'You made :name the owner',
+    'owner_you' => ':by made you the owner',
+    'owner_unknown' => ':name is now the owner',
+    'owner_unknown_you' => 'You are now the owner',
+];

@@ -1,3 +1,4 @@
+import { focusInPlace, containingWidget } from './dom';
 import { component, type ChatEvent, type Id, type Stop } from './alpine';
 
 interface OpenDialog {
@@ -15,7 +16,7 @@ interface OpenDialog {
 // should keep the existing return target, such as the settings search field.
 export function focusButton(event: MouseEvent, selector = 'button') {
     if (event.detail > 0 && event.target instanceof Element) {
-        event.target.closest<HTMLElement>(selector)?.focus({ preventScroll: true });
+        focusInPlace(event.target.closest<HTMLElement>(selector));
     }
 }
 
@@ -36,12 +37,12 @@ export function scopeChat(event: ChatEvent, widgetId?: string) {
 }
 
 export function widgetOwner(trigger: HTMLElement) {
-    return trigger.closest('[data-wc-widget]')?.getAttribute('wire:id')
+    return containingWidget(trigger)?.getAttribute('wire:id')
         ?? trigger.closest<HTMLElement>('[data-wc-widget-owner]')?.dataset.wcWidgetOwner;
 }
 
 export function openDrawer(trigger: HTMLElement, type: 'ChatDrawer' | 'ChatListDrawer', detail: OpenDialog) {
-    const widget = trigger.closest('[data-wc-widget]');
+    const widget = containingWidget(trigger);
     const owner = widgetOwner(trigger);
     if (!widget && !owner) {
         window.Livewire.dispatch('open' + type, detail);

@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by đã thêm :name',
+    'added_by_you' => 'Bạn đã thêm :name',
+    'added_you' => ':by đã thêm bạn',
+    'added_unknown' => ':name đã được thêm',
+    'added_unknown_you' => 'Bạn đã được thêm',
+    'approved' => ':name đã tham gia, được :by duyệt',
+    'approved_by_you' => 'Bạn đã duyệt yêu cầu của :name',
+    'approved_you' => ':by đã duyệt yêu cầu của bạn',
+    'approved_unknown' => ':name đã tham gia sau khi được duyệt',
+    'approved_unknown_you' => 'Yêu cầu tham gia của bạn đã được duyệt',
+    'link' => ':name đã tham gia qua liên kết mời',
+    'link_you' => 'Bạn đã tham gia qua liên kết mời',
+    'rejoined' => ':name đã tham gia lại',
+    'rejoined_you' => 'Bạn đã tham gia lại',
+    'joined' => ':name đã tham gia',
+    'joined_you' => 'Bạn đã tham gia',
+    'owner' => ':by đã đặt :name làm chủ nhóm',
+    'owner_by_you' => 'Bạn đã đặt :name làm chủ nhóm',
+    'owner_you' => ':by đã đặt bạn làm chủ nhóm',
+    'owner_unknown' => ':name hiện là chủ nhóm',
+    'owner_unknown_you' => 'Bạn hiện là chủ nhóm',
+];

@@ -1,6 +1,13 @@
 <?php
 
 return [
+
+    'undo_send' => [
+        'pending' => 'Invio tra :seconds s',
+        'cancel' => 'Annulla',
+        'now' => 'Invia ora',
+        'cancelled' => 'Invio annullato.',
+    ],
     'labels' => [
         'self_read_only' => 'Messaggi salvati è un archivio: inoltra qui i messaggi da conservare.',
         'only_admins_can_send' => 'Solo gli amministratori possono inviare messaggi',
@@ -819,6 +826,15 @@ return [
         'busy' => 'Attendi la fine del caricamento in corso.',
         'unavailable' => 'Qui non puoi allegare file.',
     ],
+    'important' => [
+        'mark' => 'Segna come importante',
+        'unmark' => 'Rimuovi contrassegno',
+        'badge' => 'Importante',
+        'title' => 'Messaggi importanti',
+        'empty' => 'Qui compaiono i messaggi che segni come importanti. Solo tu puoi vederli.',
+        'more' => 'Mostra altri',
+    ],
+
     'pins' => [
         'title' => 'Messaggio fissato',
         'pin' => 'Fissa',

@@ -1,5 +1,5 @@
 {{-- The composer of a new message or a reply. Hidden, not removed, while a message is edited. --}}
-<form x-data="wirechatDraft()"
+<form x-data="wirechatDraft()" data-wc-compose-row
     data-wc-draft-scope="{{ $this->panel()->getId() }}:{{ $this->wirechatViewer }}" data-wc-draft-chat="{{ $conversation->getKey() }}"
     @submit.prevent="sendDraft()"
     method="POST" autocapitalize="off" @class(['relative items-center col-span-12 w-full gap-[clamp(--spacing(1),calc(10%_-_--spacing(9)),--spacing(5))]', 'flex' => $editingMessageId === null, 'hidden' => $editingMessageId !== null])>
@@ -24,7 +24,7 @@
             @else
             <x-wirechat::popover position="top" popoverOffset="70">
 
-                <x-slot name="trigger" wire:loading.attr="disabled" aria-label="{{ __('wirechat::chat.accessibility.attach') }}">
+                <x-slot name="trigger" class="wc-compose-action" wire:loading.attr="disabled" aria-label="{{ __('wirechat::chat.accessibility.attach') }}">
                     <span dusk="upload-trigger-button">
 
                         <x-wirechat::icons.paperclip class="size-6 w-7 h-7 text-gray-600 dark:text-white/60" />
@@ -39,7 +39,7 @@
         </div>
     @endif
 
-    <div class="relative flex min-w-0 w-full items-center rounded-[1.5rem] px-1 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)] ring-primary-500/40 focus-within:ring-2">
+    <div data-wc-compose-field class="relative flex min-w-0 w-full items-center rounded-[1.5rem] px-1 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)] ring-primary-500/40 focus-within:ring-2">
         <x-wirechat::textarea @focus-input-field.window="focusDraft($event)" autocomplete="off" wire:model="body" x-ref="body"
             :aria-invalid="$errors->has('body') ? 'true' : null" :aria-describedby="$errors->has('body') ? 'wc-body-error-'.$this->getId() : null"
             id="{{ $this->wirechatElementId('chat-input-field') }}" autofocus aria-label="{{ __('wirechat::chat.accessibility.message') }}"
@@ -57,14 +57,14 @@
     </div>
 
     @if ($recorderOptions)
-        <div class="flex shrink-0 items-center gap-1">
+        <div class="wc-compose-recorders flex shrink-0 items-center gap-1">
             @if ($recorderOptions['voice'])
-                <x-wirechat::record-button kind="voice" :refused="$voiceRefused ?? false">
+                <x-wirechat::record-button class="wc-compose-action" kind="voice" :refused="$voiceRefused ?? false">
                     <x-wirechat::icons.microphone class="size-6" />
                 </x-wirechat::record-button>
             @endif
             @if ($recorderOptions['video'])
-                <x-wirechat::record-button kind="video" :refused="$voiceRefused ?? false">
+                <x-wirechat::record-button class="wc-compose-action" kind="video" :refused="$voiceRefused ?? false">
                     <x-wirechat::icons.video-camera class="size-6" />
                 </x-wirechat::record-button>
             @endif
@@ -80,10 +80,11 @@
             <x-wirechat::button
                 variant="plain"
                 x-show="hasDraftContent()"
-                ::disabled="!!transfer.field || sending" type="submit"
-                id="{{ $this->wirechatElementId('sendMessageButton') }}" aria-label="{{ __('wirechat::chat.accessibility.send') }}" class="grid size-10 place-items-center rounded-full bg-(--primary-600) cursor-pointer transition hover:brightness-110 ml-auto disabled:cursor-progress outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2">
+                ::disabled="!!transfer.field || sending || undoSecondsLeft > 0" type="submit"
+                id="{{ $this->wirechatElementId('sendMessageButton') }}" aria-label="{{ __('wirechat::chat.accessibility.send') }}" class="wc-compose-action grid size-10 place-items-center rounded-full bg-(--primary-600) cursor-pointer transition hover:brightness-110 ml-auto disabled:cursor-progress outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2">
 
-                <x-wirechat::icons.send-arrow class="size-4.5 text-white  dark:text-gray-200" />
+                <x-wirechat::icons.send-arrow x-show="!undoSecondsLeft" class="size-4.5 text-white dark:text-gray-200" />
+                <x-wirechat::icons.sending-clock x-cloak x-show="undoSecondsLeft > 0" class="size-4.5 text-white dark:text-gray-200" />
 
             </x-wirechat::button>
             </div>
@@ -93,9 +94,9 @@
                 <x-wirechat::button
                     variant="plain"
                     x-show="!hasDraftContent()"
-                    ::disabled="!!transfer.field || sending" wire:loading.attr="disabled" wire:target="sendLike" wire:click='sendLike()'
+                    ::disabled="!!transfer.field || sending || undoSecondsLeft > 0" wire:loading.attr="disabled" wire:target="sendLike" x-on:click="sendHeart()"
                     dusk="heart-button" aria-label="{{ __('wirechat::chat.accessibility.send_like') }}"
-                    class="hover:scale-105 cursor-pointer group disabled:cursor-progress">
+                    class="wc-compose-action hover:scale-105 cursor-pointer group disabled:cursor-progress">
 
                     <!-- outlined heart -->
                     <span class=" group-hover:hidden">

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server">Serveris</string>
+    <string name="connecting">Veido savienojumu…</string>
+    <string name="connect">Savienot</string>
+    <string name="reset">Lietot noklusējuma adresi</string>
+    <string name="lan_help">Pievienojieties tam pašam Wi-Fi tīklam, kuram pievienots dators ar Wirechat. Ievadiet tā IP adresi vai sava servera HTTPS adresi.</string>
+    <string name="web_help">Ievadiet sava Wirechat servera HTTPS adresi.</string>
+    <string name="error_connect">Neizdevās izveidot savienojumu ar Wirechat</string>
+    <string name="session_expired">Sesija ir beigusies. Mēģiniet pieteikties vēlreiz.</string>
+    <string name="error_address">Pārbaudiet servera adresi</string>
+    <string name="error_network">Android iestatījumos atļaujiet piekļuvi lokālajam tīklam.</string>
+    <string name="error_webview">Atjauniniet Android System WebView un mēģiniet vēlreiz.</string>
+    <string name="error_file">Neizdevās atvērt failu</string>
+    <string name="error_save">Neizdevās saglabāt failu</string>
+    <string name="saved">Fails saglabāts</string>
+    <string name="media">Vai atļaut šim serverim izmantot mikrofonu vai kameru šim ierakstam?</string>
+    <string name="error_link">Neviena lietotne nevar atvērt šo saiti</string>
+</resources>

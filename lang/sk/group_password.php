@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'label' => 'Heslo',
+    'optional' => 'Nepovinné: kto sa pripojí cez pozývací odkaz, musí ho zadať',
+    'title' => 'Heslo miestnosti',
+    'on' => 'Na pripojenie je potrebné heslo',
+    'off' => 'Bez hesla',
+    'hint' => 'Kto sa pripojí cez pozývací odkaz, musí ho zadať. Súčasní členovia zostávajú a ľudia pridaní členom heslo nepotrebujú.',
+    'new' => 'Nové heslo',
+    'save' => 'Uložiť heslo',
+    'remove' => 'Odstrániť heslo',
+    'remove_confirm' => 'Odstrániť heslo? Ktokoľvek s pozývacím odkazom sa potom pripojí bez neho.',
+    'saved' => 'Heslo uložené',
+    'removed' => 'Heslo odstránené',
+    'set' => 'Heslo je nastavené',
+    'created' => 'Miestnosť vytvorená',
+    'created_hint' => 'Zdieľajte tento odkaz spolu s heslom. Heslo sa už znova nezobrazí.',
+    'open_group' => 'Otvoriť skupinu',
+    'enter' => 'Zadajte heslo',
+    'join_hint' => 'Táto skupina je chránená heslom.',
+    'wrong' => 'Nesprávne heslo',
+    'required' => 'Na pripojenie zadajte heslo.',
+    'too_many' => 'Príliš veľa pokusov. Skúste to znova o :seconds s.',
+    'min' => 'Heslo musí mať aspoň :min znakov.',
+    'max' => 'Heslo je príliš dlhé.',
+];

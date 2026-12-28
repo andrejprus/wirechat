@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server">Sunucu</string>
+    <string name="connecting">Bağlanıyor…</string>
+    <string name="connect">Bağlan</string>
+    <string name="reset">Varsayılan adresi kullan</string>
+    <string name="lan_help">Wirechat çalıştıran bilgisayarla aynı Wi-Fi ağına bağlanın. Bilgisayarın IP adresini veya sunucunuzun HTTPS adresini girin.</string>
+    <string name="web_help">Wirechat sunucunuzun HTTPS adresini girin.</string>
+    <string name="error_connect">Wirechat’e bağlanılamadı</string>
+    <string name="session_expired">Oturum süresi doldu. Tekrar giriş yapmayı deneyin.</string>
+    <string name="error_address">Sunucu adresini kontrol edin</string>
+    <string name="error_network">Android ayarlarından yerel ağ erişimine izin verin.</string>
+    <string name="error_webview">Android System WebView uygulamasını güncelleyip tekrar deneyin.</string>
+    <string name="error_file">Dosya açılamadı</string>
+    <string name="error_save">Dosya kaydedilemedi</string>
+    <string name="saved">Dosya kaydedildi</string>
+    <string name="media">Bu sunucunun kayıt için mikrofonu veya kamerayı kullanmasına izin verilsin mi?</string>
+    <string name="error_link">Bu bağlantıyı açabilecek uygulama yok</string>
+</resources>

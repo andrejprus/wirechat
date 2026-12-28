@@ -40,6 +40,19 @@
         </x-wirechat::actions.open-chat-drawer>
     @endif
 
+    @if ($canManagePassword)
+        <x-wirechat::actions.open-chat-drawer component="wirechat.chat.group.password"
+            conversation="{{ $conversation?->id }}" :panel="$this->panel" :widget="$this->isWidget()">
+            <x-wirechat::info.row dusk="info-password">
+                <x-wirechat::glyph name="lock" bare class="size-5 shrink-0" />
+                <span class="min-w-0 flex-1">
+                    <span class="block truncate">{{ __('wirechat::group_password.title') }}</span>
+                    <span class="block text-sm wrap-anywhere text-zinc-500 dark:text-zinc-400">{{ $hasPassword ? __('wirechat::group_password.on') : __('wirechat::group_password.off') }}</span>
+                </span>
+            </x-wirechat::info.row>
+        </x-wirechat::actions.open-chat-drawer>
+    @endif
+
     @if ($canManageCountries)
         <x-wirechat::actions.open-chat-drawer component="wirechat.chat.group.countries"
             conversation="{{ $conversation?->id }}" :panel="$this->panel" :widget="$this->isWidget()">

@@ -1,6 +1,13 @@
 <?php
 
 return [
+
+    'undo_send' => [
+        'pending' => 'Lähetetään :seconds s kuluttua',
+        'cancel' => 'Kumoa',
+        'now' => 'Lähetä nyt',
+        'cancelled' => 'Lähetys peruttu.',
+    ],
     'labels' => [
         'self_read_only' => 'Tallennetut viestit on säilytyspaikka: välitä tänne viestit, jotka haluat säilyttää.',
         'only_admins_can_send' => 'Vain ylläpitäjät voivat lähettää viestejä',
@@ -819,6 +826,15 @@ return [
         'busy' => 'Odota, että nykyinen lataus valmistuu.',
         'unavailable' => 'Tähän ei voi liittää tiedostoja.',
     ],
+    'important' => [
+        'mark' => 'Merkitse tärkeäksi',
+        'unmark' => 'Poista merkintä',
+        'badge' => 'Tärkeä',
+        'title' => 'Tärkeät viestit',
+        'empty' => 'Tärkeiksi merkitsemäsi viestit näkyvät täällä. Vain sinä näet ne.',
+        'more' => 'Näytä lisää',
+    ],
+
     'pins' => [
         'title' => 'Kiinnitetty viesti',
         'pin' => 'Kiinnitä',

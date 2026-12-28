@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by menambahkan :name',
+    'added_by_you' => 'Anda menambahkan :name',
+    'added_you' => ':by menambahkan Anda',
+    'added_unknown' => ':name ditambahkan',
+    'added_unknown_you' => 'Anda ditambahkan',
+    'approved' => ':name bergabung, disetujui oleh :by',
+    'approved_by_you' => 'Anda menyetujui permintaan :name',
+    'approved_you' => ':by menyetujui permintaan Anda',
+    'approved_unknown' => ':name bergabung setelah disetujui',
+    'approved_unknown_you' => 'Permintaan Anda disetujui',
+    'link' => ':name bergabung lewat tautan undangan',
+    'link_you' => 'Anda bergabung lewat tautan undangan',
+    'rejoined' => ':name bergabung kembali',
+    'rejoined_you' => 'Anda bergabung kembali',
+    'joined' => ':name bergabung',
+    'joined_you' => 'Anda bergabung',
+    'owner' => ':by menjadikan :name pemilik',
+    'owner_by_you' => 'Anda menjadikan :name pemilik',
+    'owner_you' => ':by menjadikan Anda pemilik',
+    'owner_unknown' => ':name sekarang pemilik',
+    'owner_unknown_you' => 'Anda sekarang pemilik',
+];

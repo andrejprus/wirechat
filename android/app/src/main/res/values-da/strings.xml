@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server">Server</string>
+    <string name="connecting">Opretter forbindelse…</string>
+    <string name="connect">Opret forbindelse</string>
+    <string name="reset">Brug standardadressen</string>
+    <string name="lan_help">Brug samme Wi-Fi som computeren med Wirechat. Indtast computerens IP-adresse eller serverens HTTPS-adresse.</string>
+    <string name="web_help">Indtast HTTPS-adressen på din Wirechat-server.</string>
+    <string name="error_connect">Kunne ikke oprette forbindelse til Wirechat</string>
+    <string name="session_expired">Sessionen er udløbet. Prøv at logge ind igen.</string>
+    <string name="error_address">Kontrollér serveradressen</string>
+    <string name="error_network">Tillad adgang til lokalnetværket i Androids indstillinger.</string>
+    <string name="error_webview">Opdater Android System WebView, og prøv igen.</string>
+    <string name="error_file">Filen kunne ikke åbnes</string>
+    <string name="error_save">Filen kunne ikke gemmes</string>
+    <string name="saved">Filen er gemt</string>
+    <string name="media">Må denne server bruge mikrofonen eller kameraet til denne optagelse?</string>
+    <string name="error_link">Ingen app kan åbne dette link</string>
+</resources>

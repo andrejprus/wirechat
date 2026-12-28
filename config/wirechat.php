@@ -92,6 +92,7 @@ return [
         'invite_links' => 30,   // invite links created
         'groups' => 10,         // groups created
         'join_requests' => 10,  // joins and join requests through invite links
+        'group_password' => 5,  // password attempts per group, counted over ten minutes
         'mentions' => 120,      // member lookups while typing @ in a group
     ],
 

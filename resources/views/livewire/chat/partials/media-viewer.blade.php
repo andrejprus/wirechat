@@ -67,7 +67,8 @@
                 </x-wirechat::button>
             </div>
 
-            <div class="wc-viewer-caption" x-show="caption()" dusk="viewer-caption" tabindex="0">
+            <div class="wc-viewer-caption" x-show="caption() || tags()" dusk="viewer-caption" tabindex="0">
+                <p dir="auto" x-show="tags()" x-text="tags()" class="font-semibold" dusk="viewer-tags"></p>
                 <p dir="auto" x-text="caption()"></p>
             </div>
             @if ($canDownload)

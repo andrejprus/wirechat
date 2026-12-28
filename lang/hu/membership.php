@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by hozzáadta: :name',
+    'added_by_you' => 'Hozzáadta: :name',
+    'added_you' => ':by hozzáadta Önt',
+    'added_unknown' => ':name hozzáadva',
+    'added_unknown_you' => 'Önt hozzáadták',
+    'approved' => ':name csatlakozott, jóváhagyta: :by',
+    'approved_by_you' => 'Jóváhagyta :name kérését',
+    'approved_you' => ':by jóváhagyta az Ön kérését',
+    'approved_unknown' => ':name jóváhagyás után csatlakozott',
+    'approved_unknown_you' => 'Csatlakozási kérését jóváhagyták',
+    'link' => ':name meghívó linkkel csatlakozott',
+    'link_you' => 'Meghívó linkkel csatlakozott',
+    'rejoined' => ':name újra csatlakozott',
+    'rejoined_you' => 'Újra csatlakozott',
+    'joined' => ':name csatlakozott',
+    'joined_you' => 'Csatlakozott',
+    'owner' => ':by tulajdonossá tette: :name',
+    'owner_by_you' => 'Tulajdonossá tette: :name',
+    'owner_you' => ':by tulajdonossá tette Önt',
+    'owner_unknown' => 'Az új tulajdonos: :name',
+    'owner_unknown_you' => 'Ön lett a tulajdonos',
+];

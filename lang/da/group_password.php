@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'label' => 'Adgangskode',
+    'optional' => 'Valgfrit: folk, der deltager via et invitationslink, skal indtaste den',
+    'title' => 'Rummets adgangskode',
+    'on' => 'Adgangskode påkrævet for at deltage',
+    'off' => 'Ingen adgangskode',
+    'hint' => 'Folk, der deltager via et invitationslink, skal indtaste den. Nuværende medlemmer bliver, og folk, der tilføjes af et medlem, behøver den ikke.',
+    'new' => 'Ny adgangskode',
+    'save' => 'Gem adgangskode',
+    'remove' => 'Fjern adgangskode',
+    'remove_confirm' => 'Fjern adgangskoden? Alle med et invitationslink kan derefter deltage uden den.',
+    'saved' => 'Adgangskode gemt',
+    'removed' => 'Adgangskode fjernet',
+    'set' => 'Der er angivet en adgangskode',
+    'created' => 'Rum oprettet',
+    'created_hint' => 'Del dette link sammen med adgangskoden. Adgangskoden vises ikke igen.',
+    'open_group' => 'Åbn gruppe',
+    'enter' => 'Indtast adgangskoden',
+    'join_hint' => 'Denne gruppe er beskyttet med adgangskode.',
+    'wrong' => 'Forkert adgangskode',
+    'required' => 'Indtast adgangskoden for at deltage.',
+    'too_many' => 'For mange forsøg. Prøv igen om :seconds sekunder.',
+    'min' => 'Adgangskoden skal være på mindst :min tegn.',
+    'max' => 'Adgangskoden er for lang.',
+];

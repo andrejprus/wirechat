@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'label' => 'Parolă',
+    'optional' => 'Opțional: cine intră printr-un link de invitație trebuie să o introducă',
+    'title' => 'Parola camerei',
+    'on' => 'Pentru alăturare este necesară parola',
+    'off' => 'Fără parolă',
+    'hint' => 'Cine intră printr-un link de invitație trebuie să o introducă. Membrii actuali rămân, iar persoanele adăugate de un membru nu au nevoie de parolă.',
+    'new' => 'Parolă nouă',
+    'save' => 'Salvează parola',
+    'remove' => 'Elimină parola',
+    'remove_confirm' => 'Eliminați parola? Oricine are un link de invitație se va putea alătura fără ea.',
+    'saved' => 'Parola a fost salvată',
+    'removed' => 'Parola a fost eliminată',
+    'set' => 'Este setată o parolă',
+    'created' => 'Camera a fost creată',
+    'created_hint' => 'Trimiteți acest link împreună cu parola. Parola nu va mai fi afișată.',
+    'open_group' => 'Deschide grupul',
+    'enter' => 'Introduceți parola',
+    'join_hint' => 'Acest grup este protejat cu parolă.',
+    'wrong' => 'Parolă greșită',
+    'required' => 'Introduceți parola pentru a vă alătura.',
+    'too_many' => 'Prea multe încercări. Încercați din nou peste :seconds secunde.',
+    'min' => 'Parola trebuie să aibă cel puțin :min caractere.',
+    'max' => 'Parola este prea lungă.',
+];

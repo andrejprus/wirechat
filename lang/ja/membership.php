@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by さんが :name さんを追加しました',
+    'added_by_you' => ':name さんを追加しました',
+    'added_you' => ':by さんがあなたを追加しました',
+    'added_unknown' => ':name さんが追加されました',
+    'added_unknown_you' => 'あなたが追加されました',
+    'approved' => ':name さんが参加しました（承認: :by）',
+    'approved_by_you' => ':name さんのリクエストを承認しました',
+    'approved_you' => ':by さんがあなたのリクエストを承認しました',
+    'approved_unknown' => ':name さんが承認されて参加しました',
+    'approved_unknown_you' => '参加リクエストが承認されました',
+    'link' => ':name さんが招待リンクから参加しました',
+    'link_you' => '招待リンクから参加しました',
+    'rejoined' => ':name さんが再び参加しました',
+    'rejoined_you' => '再び参加しました',
+    'joined' => ':name さんが参加しました',
+    'joined_you' => '参加しました',
+    'owner' => ':by さんが :name さんをオーナーにしました',
+    'owner_by_you' => ':name さんをオーナーにしました',
+    'owner_you' => ':by さんがあなたをオーナーにしました',
+    'owner_unknown' => ':name さんがオーナーになりました',
+    'owner_unknown_you' => 'あなたがオーナーになりました',
+];

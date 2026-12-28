@@ -1,8 +1,10 @@
+import { containingWidget } from './dom';
 import { component, type ChatEvent, type Id } from './alpine';
 import { panelAccess, type AccessWire } from './access';
 import { disposer } from './disposer';
 import { paintDrafts } from './draft';
 import { fadeNewRows } from './fade';
+import { scrollBehavior } from './scroll';
 
 interface Chats extends AccessWire {
     selectedConversationId: Id | null;
@@ -51,7 +53,7 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
                 this.inviteTimer = setTimeout(() => {
                     window.Livewire.dispatch('openWirechatModal', {
                         component: 'wirechat.chat.group.join.lobby',
-                        modalAttributes: { widgetId: this.$el.closest('[data-wc-widget]')?.getAttribute('wire:id') },
+                        modalAttributes: { widgetId: containingWidget(this.$el)?.getAttribute('wire:id') },
                         arguments: { token: inviteToken, panel, widget },
                     });
                 }, 250);
@@ -67,8 +69,8 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
         },
 
         selectConversation(event: ChatEvent, id: Id | null) {
-            const widget = this.$root.closest('[data-wc-widget]');
-            const source = event.target instanceof Element ? event.target.closest('[data-wc-widget]') : null;
+            const widget = containingWidget(this.$root);
+            const source = event.target instanceof Element ? containingWidget(event.target) : null;
             if (source && source !== widget) return;
 
             const widgetId = event.detail?.arguments?.widgetId;
@@ -191,8 +193,7 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
                 const top = box.top - container.getBoundingClientRect().top + container.scrollTop;
                 // A row already in view stays where it is.
                 if (top >= container.scrollTop && top + box.height <= container.scrollTop + container.clientHeight) return;
-                const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-                container.scrollTo({ top: top - (container.clientHeight - box.height) / 2, behavior });
+                container.scrollTo({ top: top - (container.clientHeight - box.height) / 2, behavior: scrollBehavior() });
             }, delay);
         },
 

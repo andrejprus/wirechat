@@ -53,6 +53,7 @@ class MediaController
                 'time' => $message->created_at->toImmutable()->setTimezone($timezone)->locale(app()->getLocale())->isoFormat('LLL'),
                 'caption' => $captions[$message->getKey()]->body ?? null,
                 'captionMessageId' => $captions[$message->getKey()]->id ?? null,
+                'tags' => array_values(array_filter(array_column((array) ($message->meta['mentions'] ?? []), 'label'), is_string(...))),
             ], $page['messages']),
             'earlier' => $page['earlier'],
             'later' => $page['later'],

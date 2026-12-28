@@ -12,6 +12,7 @@ use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Services\AgeRestrictions;
 
 /**
  * The single place where Wirechat asks whether an actor may do something.
@@ -53,6 +54,7 @@ class Access
     {
         return $user !== null
             && ! static::closedSelfChat($conversation)
+            && ! static::ageLocked($user, $conversation)
             && $user->canAccessConversation($conversation)
             && static::inspect($user, 'viewChat', $conversation, Wirechat::conversationPolicyClass());
     }
@@ -70,6 +72,12 @@ class Access
     public static function closedSelfChat(Conversation $conversation): bool
     {
         return $conversation->isSelf() && ! static::selfMessaging();
+    }
+
+    /** A minimum age shuts out members too, whatever else would let them in. */
+    public static function ageLocked(Model|Authenticatable $user, Conversation $conversation): bool
+    {
+        return app(AgeRestrictions::class)->locks($conversation, $user);
     }
 
     public static function conversation(Model|Authenticatable|null $user, string $ability, Conversation $conversation, ?Participant $participant = null, mixed ...$arguments): bool
@@ -139,7 +147,7 @@ class Access
 
     protected static function isMember(Model|Authenticatable|null $user, Conversation $conversation, ?Participant $participant): bool
     {
-        if ($user === null || static::closedSelfChat($conversation)) {
+        if ($user === null || static::closedSelfChat($conversation) || static::ageLocked($user, $conversation)) {
             return false;
         }
 

@@ -151,7 +151,9 @@ class UserDirectory
             ->join($participant->getTable().' as member', 'member.id', '=', 'message.participant_id')
             ->where('member.participantable_type', (new User)->getMorphClass())
             ->when($user === null, static fn (QueryBuilder $query) => $query->whereColumn('member.participantable_id', 'users.id'), static fn (QueryBuilder $query) => $query->where('member.participantable_id', $user))
-            ->whereNull('message.deleted_at');
+            ->whereNull('message.deleted_at')
+            // "Anna joined" is not a message Anna sent.
+            ->whereRaw("case when json_valid(message.meta) then json_extract(message.meta, '$.service.event') end is null");
     }
 
     private function filesBy(int|string|null $user = null): QueryBuilder

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server">Server</string>
+    <string name="connecting">Pripája sa…</string>
+    <string name="connect">Pripojiť</string>
+    <string name="reset">Použiť predvolenú adresu</string>
+    <string name="lan_help">Pripojte sa k rovnakej sieti Wi-Fi ako počítač s aplikáciou Wirechat. Zadajte jeho IP adresu alebo HTTPS adresu svojho servera.</string>
+    <string name="web_help">Zadajte HTTPS adresu svojho servera Wirechat.</string>
+    <string name="error_connect">Nepodarilo sa pripojiť k aplikácii Wirechat</string>
+    <string name="session_expired">Platnosť relácie uplynula. Skúste sa znova prihlásiť.</string>
+    <string name="error_address">Skontrolujte adresu servera</string>
+    <string name="error_network">V nastaveniach Androidu povoľte prístup k miestnej sieti.</string>
+    <string name="error_webview">Aktualizujte Android System WebView a skúste to znova.</string>
+    <string name="error_file">Súbor sa nepodarilo otvoriť</string>
+    <string name="error_save">Súbor sa nepodarilo uložiť</string>
+    <string name="saved">Súbor bol uložený</string>
+    <string name="media">Povoliť tomuto serveru použiť mikrofón alebo kameru na túto nahrávku?</string>
+    <string name="error_link">Tento odkaz nedokáže otvoriť žiadna aplikácia</string>
+</resources>

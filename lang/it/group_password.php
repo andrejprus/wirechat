@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'label' => 'Password',
+    'optional' => 'Facoltativa: chi entra tramite un link di invito dovrà inserirla',
+    'title' => 'Password della stanza',
+    'on' => 'Password necessaria per entrare',
+    'off' => 'Nessuna password',
+    'hint' => 'Chi entra tramite un link di invito deve inserirla. I membri attuali restano e le persone aggiunte da un membro non ne hanno bisogno.',
+    'new' => 'Nuova password',
+    'save' => 'Salva password',
+    'remove' => 'Rimuovi password',
+    'remove_confirm' => 'Rimuovere la password? Chiunque abbia un link di invito potrà entrare senza.',
+    'saved' => 'Password salvata',
+    'removed' => 'Password rimossa',
+    'set' => 'È impostata una password',
+    'created' => 'Stanza creata',
+    'created_hint' => 'Condividi questo link insieme alla password. La password non verrà più mostrata.',
+    'open_group' => 'Apri gruppo',
+    'enter' => 'Inserisci la password',
+    'join_hint' => 'Questo gruppo è protetto da password.',
+    'wrong' => 'Password errata',
+    'required' => 'Inserisci la password per entrare.',
+    'too_many' => 'Troppi tentativi. Riprova tra :seconds secondi.',
+    'min' => 'La password deve avere almeno :min caratteri.',
+    'max' => 'La password è troppo lunga.',
+];

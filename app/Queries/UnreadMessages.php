@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Query\Builder as Query;
+use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
@@ -38,7 +39,7 @@ final readonly class UnreadMessages
         }
 
         $history = $conversation->messages();
-        $history->whereIsNotOwnedBy($this->reader);
+        $history->whereIsNotOwnedBy($this->reader)->notMembership();
         if ($row->conversation_read_at !== null) {
             $history->where('created_at', '>', $row->conversation_read_at);
         }
@@ -49,8 +50,12 @@ final readonly class UnreadMessages
     /** @return Builder<Participant> */
     private function markers(): Builder
     {
-        return Wirechat::participantModelClass()::query()
+        $markers = Wirechat::participantModelClass()::query()
             ->whereParticipantable($this->reader);
+        // A chat behind an age limit adds nothing to any count.
+        $locked = app(AgeRestrictions::class)->lockedConversations($this->reader);
+
+        return $locked === [] ? $markers : $markers->whereNotIn('conversation_id', $locked);
     }
 
     /**
@@ -67,6 +72,7 @@ final readonly class UnreadMessages
         $marker = $participants.'.conversation_read_at';
         $history = Wirechat::messageModelClass()::query()
             ->whereIsNotOwnedBy($this->reader)
+            ->notMembership()
             ->whereColumn($messages.'.conversation_id', $participants.'.conversation_id');
         if ($indicator) {
             $history->selectRaw('1')->orderByDesc($messages.'.created_at')->limit(1);
@@ -135,6 +141,7 @@ final readonly class UnreadMessages
                 $join->on('auth_participant.conversation_id', '=', $messagesTable.'.conversation_id');
             })
             ->whereIsNotOwnedBy($this->reader)
+            ->notMembership()
             ->where(function ($query) use ($messagesTable) {
                 $query->whereNull('auth_participant.conversation_read_at')
                     ->orWhereColumn($messagesTable.'.created_at', '>', 'auth_participant.conversation_read_at');

@@ -37,7 +37,7 @@ export function rememberCompression(choice: CompressionChoice) {
 export const isPhoto = (file: File) => types.includes(file.type);
 
 /** Animated PNG and WebP would lose all but their first frame. */
-async function animated(file: File) {
+export async function animated(file: File) {
     const head = new Uint8Array(await file.slice(0, 65536).arrayBuffer());
     const text = String.fromCharCode(...head.subarray(0, 4096));
     if (file.type === 'image/webp') return text.slice(12, 16) === 'VP8X' && ((head[20] ?? 0) & 0x02) !== 0;

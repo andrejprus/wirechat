@@ -5,14 +5,13 @@ namespace App\Livewire\Admin;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ListsRecords;
-use App\Models\User;
 use App\Moderation\ViewerZone;
+use App\Services\Admin\ConversationDirectory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Component;
 use Wirechat\Wirechat\Enums\ConversationType;
-use Wirechat\Wirechat\Facades\Wirechat;
 
 /** Chats as facts: who is in them, never what was said. */
 class Conversations extends Component
@@ -47,9 +46,8 @@ class Conversations extends Component
 
     protected function listQuery(): Builder
     {
-        $query = $this->betweenFilterDates(Wirechat::conversationModelClass()::query()->withoutGlobalScopes())
-            ->when($this->filterValue('type') !== '', fn (Builder $chats) => $chats->scopes(['ofType' => [ConversationType::from($this->filterValue('type'))]]))
-            ->when(ctype_digit($this->needle()), fn (Builder $chats) => $chats->whereKey((int) $this->needle()));
+        $query = $this->betweenFilterDates(app(ConversationDirectory::class)->query($this->administrator(), $this->needle()))
+            ->when($this->filterValue('type') !== '', fn (Builder $chats) => $chats->scopes(['ofType' => [ConversationType::from($this->filterValue('type'))]]));
 
         return $this->sorting() === 'oldest' ? $query->oldest('id') : $query->latest('id');
     }
@@ -59,8 +57,7 @@ class Conversations extends Component
     {
         $refs = Refs::for($this->administrator());
         $date = ViewerZone::dates(ViewerZone::of($this->administrator()));
-        $members = static fn (array $ids) => Wirechat::participantModelClass()::query()->withoutGlobalScopes()->whereIn('conversation_id', $ids)
-            ->where('participantable_type', (new User)->getMorphClass());
+        $members = static fn (array $ids) => ConversationDirectory::members()->whereIn('conversation_id', $ids);
         $counts = $members($records->modelKeys())->toBase()->groupBy('conversation_id')->selectRaw('conversation_id, count(*) as total')->pluck('total', 'conversation_id');
         // Who is in it is only named for chats that are not groups.
         $people = $members($records->filter(static fn (Model $record): bool => $record->getAttribute('type') !== ConversationType::GROUP)->modelKeys())

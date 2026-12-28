@@ -20,6 +20,8 @@
 
     @include('wirechat::livewire.chat.partials.profile-card')
 
+    @include('wirechat::livewire.chat.partials.important-row')
+
     @include('wirechat::livewire.chat.partials.shared-media')
 
     <x-wirechat::info.danger :items="$dangerActions" />

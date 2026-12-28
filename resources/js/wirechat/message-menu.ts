@@ -1,3 +1,4 @@
+import { focusInPlace } from './dom';
 import type { Stop } from './alpine';
 
 const selector = '[data-wc-message-menu]';
@@ -125,7 +126,7 @@ export function positionMessageMenu(menu: HTMLElement, x: number, y: number, clo
         menu.style.setProperty('--wc-menu-y', (dy - origin.top) + 'px');
     }
     position();
-    menu.focus({ preventScroll: true });
+    focusInPlace(menu);
     // A read time can arrive after the menu opened and make it taller.
     const grown = new ResizeObserver(() => position());
     grown.observe(menu);

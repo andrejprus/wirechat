@@ -2,6 +2,13 @@
 
 return [
 
+    'undo_send' => [
+        'pending' => ':seconds sn sonra gönderilecek',
+        'cancel' => 'İptal et',
+        'now' => 'Şimdi gönder',
+        'cancelled' => 'Gönderim iptal edildi.',
+    ],
+
     /**-------------------------
      * Chat
      *------------------------*/
@@ -846,6 +853,15 @@ return [
         'busy' => 'Devam eden yüklemenin bitmesini bekleyin.',
         'unavailable' => 'Buraya dosya ekleyemezsiniz.',
     ],
+    'important' => [
+        'mark' => 'Önemli olarak işaretle',
+        'unmark' => 'İşareti kaldır',
+        'badge' => 'Önemli',
+        'title' => 'Önemli mesajlar',
+        'empty' => 'Önemli olarak işaretlediğiniz mesajlar burada görünür. Yalnızca siz görebilirsiniz.',
+        'more' => 'Daha fazla göster',
+    ],
+
     'pins' => [
         'title' => 'Sabitlenmiş mesaj',
         'pin' => 'Sabitle',

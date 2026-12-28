@@ -1,6 +1,13 @@
 <?php
 
 return [
+
+    'undo_send' => [
+        'pending' => ':seconds초 후 전송',
+        'cancel' => '취소',
+        'now' => '지금 전송',
+        'cancelled' => '전송이 취소되었습니다.',
+    ],
     'labels' => [
         'self_read_only' => '저장한 메시지는 보관함입니다. 보관할 메시지를 여기로 전달하세요.',
         'only_admins_can_send' => '관리자만 메시지를 보낼 수 있습니다',
@@ -828,6 +835,15 @@ return [
         'busy' => '현재 업로드가 끝날 때까지 기다리세요.',
         'unavailable' => '여기에는 파일을 첨부할 수 없습니다.',
     ],
+    'important' => [
+        'mark' => '중요로 표시',
+        'unmark' => '표시 해제',
+        'badge' => '중요',
+        'title' => '중요 메시지',
+        'empty' => '중요로 표시한 메시지가 여기에 나타납니다. 나만 볼 수 있습니다.',
+        'more' => '더 보기',
+    ],
+
     'pins' => [
         'title' => '고정된 메시지',
         'pin' => '고정',

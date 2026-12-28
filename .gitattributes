@@ -7,6 +7,7 @@
 
 # The application around the package. Only the package is distributed.
 /.env.example export-ignore
+/android export-ignore
 /app/.DS_Store export-ignore
 /app/Application.php export-ignore
 /app/Broadcasting export-ignore

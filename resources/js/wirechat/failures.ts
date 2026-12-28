@@ -1,3 +1,4 @@
+import { containingWidget } from './dom';
 import { component } from './alpine';
 
 interface Failure {
@@ -30,7 +31,7 @@ function chatOwns(owner: Owner | undefined): boolean {
 // A dialog stands outside its widget and names it instead.
 function widgetOf(element: Element): Element | null {
     const owner = element.closest('[data-wc-widget-owner]')?.getAttribute('data-wc-widget-owner');
-    return element.closest('[data-wc-widget]') ?? (owner ? window.Livewire.find(owner)?.$el ?? null : null);
+    return containingWidget(element) ?? (owner ? window.Livewire.find(owner)?.$el ?? null : null);
 }
 
 /** Components whose lost connection goes unannounced for now. */
@@ -79,12 +80,12 @@ export function wirechatFailure() {
         offline: false,
 
         init() {
-            this.offline = !this.$root.closest('[data-wc-widget]') && window.navigator?.onLine === false;
+            this.offline = !containingWidget(this.$root) && window.navigator?.onLine === false;
         },
 
         fail(event: CustomEvent<Failure>) {
             const { status, widget, component: name } = event.detail;
-            if (widget !== this.$root.closest('[data-wc-widget]')) return;
+            if (widget !== containingWidget(this.$root)) return;
             const expired = status === 401 || status === 419;
             // A page of the host keeps Livewire's own prompt rather than have its content covered.
             if (expired && !widget && !document.documentElement.hasAttribute('data-wirechat-appearance')) return;

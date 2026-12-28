@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'label' => 'Parola',
+    'optional' => 'İsteğe bağlı: davet bağlantısıyla katılanların girmesi gerekir',
+    'title' => 'Oda parolası',
+    'on' => 'Katılmak için parola gerekli',
+    'off' => 'Parola yok',
+    'hint' => 'Davet bağlantısıyla katılanların parolayı girmesi gerekir. Mevcut üyeler kalır; bir üyenin eklediği kişilerin parolaya ihtiyacı yoktur.',
+    'new' => 'Yeni parola',
+    'save' => 'Parolayı kaydet',
+    'remove' => 'Parolayı kaldır',
+    'remove_confirm' => 'Parola kaldırılsın mı? Davet bağlantısı olan herkes parolasız katılabilir.',
+    'saved' => 'Parola kaydedildi',
+    'removed' => 'Parola kaldırıldı',
+    'set' => 'Bir parola belirlendi',
+    'created' => 'Oda oluşturuldu',
+    'created_hint' => 'Bu bağlantıyı parolayla birlikte paylaşın. Parola tekrar gösterilmez.',
+    'open_group' => 'Grubu aç',
+    'enter' => 'Parolayı girin',
+    'join_hint' => 'Bu grup parolayla korunuyor.',
+    'wrong' => 'Yanlış parola',
+    'required' => 'Katılmak için parolayı girin.',
+    'too_many' => 'Çok fazla deneme. :seconds saniye sonra tekrar deneyin.',
+    'min' => 'Parola en az :min karakter olmalıdır.',
+    'max' => 'Parola çok uzun.',
+];

@@ -65,6 +65,7 @@ class SettingsCatalogue
             'chats.editing' => $bool('chats', true, 'editMessageAction'),
             'chats.deleting' => $bool('chats', true, 'deleteMessageActions'),
             'chats.pinning' => $bool('chats', true, 'messagePinning'),
+            'chats.important' => $bool('chats', true, 'importantMessages'),
             'chats.read_times' => $bool('chats', true, 'messageReadTimes'),
 
             'limits.messages_per_minute' => $int('limits', 60, 1, 1000, config: 'wirechat.messages_per_minute'),
@@ -140,6 +141,7 @@ class SettingsCatalogue
             'editMessageAction' => $panel->hasEditMessageAction(),
             'deleteMessageActions' => $panel->hasDeleteMessageActions(),
             'messagePinning' => $panel->hasMessagePinning(),
+            'importantMessages' => $panel->hasImportantMessages(),
             'messageReadTimes' => $panel->hasMessageReadTimes(),
             default => $definition['default'],
         };

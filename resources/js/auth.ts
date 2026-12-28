@@ -1,5 +1,8 @@
 import { showLanguage } from './language-picker';
 import { signalLogout } from './wirechat/access';
+import { smoothMouseWheel } from './wirechat/scroll';
+
+smoothMouseWheel();
 
 for (const { dataset } of document.querySelectorAll<HTMLElement>('[data-signed-out-panel]')) {
     if (dataset.signedOutPanel) signalLogout(dataset.signedOutPanel);

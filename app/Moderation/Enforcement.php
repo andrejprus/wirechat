@@ -111,6 +111,7 @@ class Enforcement
 
         if ($settings->slow_mode > 0 && in_array($kind, ['message', 'attachment'], true) && ! request()->attributes->has($passed)) {
             $recent = Wirechat::messageModelClass()::query()->withoutGlobalScopes()->where('conversation_id', $conversationId)
+                ->notMembership()
                 ->where('created_at', '>', now()->subSeconds($settings->slow_mode))
                 ->whereHas('participant', static fn ($member) => $member->withoutGlobalScopes()
                     ->where('participantable_type', $user->getMorphClass())->where('participantable_id', $user->getKey()))

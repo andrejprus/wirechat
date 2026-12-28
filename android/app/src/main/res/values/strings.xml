@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Wirechat</string>
+    <string name="server">Server</string>
+    <string name="connecting">Connecting…</string>
+    <string name="connect">Connect</string>
+    <string name="reset">Use default address</string>
+    <string name="lan_help">Join the same Wi-Fi as the computer running Wirechat. Enter its IP address or your server’s HTTPS address.</string>
+    <string name="web_help">Enter the HTTPS address of your Wirechat server.</string>
+    <string name="error_connect">Could not reach Wirechat</string>
+    <string name="session_expired">The session expired. Try signing in again.</string>
+    <string name="error_address">Check the server address</string>
+    <string name="error_network">Allow local network access in Android settings.</string>
+    <string name="error_webview">Update Android System WebView and try again.</string>
+    <string name="error_file">Could not open this file</string>
+    <string name="error_save">Could not save this file</string>
+    <string name="saved">File saved</string>
+    <string name="media">Allow this server to use the microphone or camera for this recording?</string>
+    <string name="error_link">No app can open this link</string>
+</resources>

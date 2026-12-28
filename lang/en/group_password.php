@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'label' => 'Password',
+    'optional' => 'Optional: people who join through an invite link must enter it',
+    'title' => 'Room password',
+    'on' => 'Password required to join',
+    'off' => 'No password',
+    'hint' => 'People who join through an invite link must enter it. Current members stay, and people added by a member need no password.',
+    'new' => 'New password',
+    'save' => 'Save password',
+    'remove' => 'Remove password',
+    'remove_confirm' => 'Remove the password? Anyone with an invite link will be able to join without it.',
+    'saved' => 'Password saved',
+    'removed' => 'Password removed',
+    'set' => 'A password is set',
+    'created' => 'Room created',
+    'created_hint' => 'Share this link together with the password. The password is not shown again.',
+    'open_group' => 'Open group',
+    'enter' => 'Enter the password',
+    'join_hint' => 'This group is protected by a password.',
+    'wrong' => 'Wrong password',
+    'required' => 'Enter the password to join.',
+    'too_many' => 'Too many attempts. Try again in :seconds seconds.',
+    'min' => 'The password must be at least :min characters.',
+    'max' => 'The password is too long.',
+];

@@ -28,10 +28,14 @@ import { wirechatMediaViewer } from './wirechat/media-viewer';
 import { wirechatActivity, wirechatPresence } from './wirechat/presence';
 import { wirechatPlayer } from './wirechat/player';
 import { wirechatRecorder } from './wirechat/recorder';
+import { smoothMouseWheel } from './wirechat/scroll';
 import { wirechatScrollLatest } from './wirechat/scroll-latest';
+import { wirechatUndoSend } from './wirechat/undo-send';
 import { wirechatQuote } from './wirechat/quote';
 import { wirechatForward } from './wirechat/forward';
+import { wirechatPhotoEditor } from './wirechat/photo-editor';
 import { wirechatPins } from './wirechat/pins';
+import { wirechatImportant } from './wirechat/important';
 import { wirechatReactions } from './wirechat/reactions';
 import { wirechatReadInfo } from './wirechat/read-info';
 import { wirechatGlobalSearch, wirechatSearch } from './wirechat/search';
@@ -48,6 +52,7 @@ if (typeof document !== 'undefined' && document.documentElement?.dataset?.wirech
 
 fadeLoadedMedia();
 settleNavigatedPages();
+smoothMouseWheel();
 showFailedRequests();
 
 register({
@@ -74,6 +79,7 @@ register({
     wirechatActivity,
     wirechatRecorder,
     wirechatScrollLatest,
+    wirechatUndoSend,
     wirechatAutoLoad,
     wirechatGroupField,
     wirechatInfoActions,
@@ -86,6 +92,7 @@ register({
     wirechatDropdown,
     wirechatPopover,
     wirechatMentions,
+    wirechatPhotoEditor,
     wirechatNextUnread,
     wirechatNotificationPermission,
     wirechatNotifications,
@@ -94,6 +101,7 @@ register({
     wirechatQuote,
     wirechatForward,
     wirechatPins,
+    wirechatImportant,
     wirechatReactions,
     wirechatReadInfo,
     wirechatSearch,

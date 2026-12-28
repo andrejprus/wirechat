@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server">Сервер</string>
+    <string name="connecting">Підключення…</string>
+    <string name="connect">Підключитися</string>
+    <string name="reset">Використати стандартну адресу</string>
+    <string name="lan_help">Підключіться до тієї ж мережі Wi-Fi, що й комп’ютер із Wirechat. Введіть його IP-адресу або HTTPS-адресу свого сервера.</string>
+    <string name="web_help">Введіть HTTPS-адресу свого сервера Wirechat.</string>
+    <string name="error_connect">Не вдалося підключитися до Wirechat</string>
+    <string name="session_expired">Термін дії сеансу минув. Увійдіть ще раз.</string>
+    <string name="error_address">Перевірте адресу сервера</string>
+    <string name="error_network">Дозвольте доступ до локальної мережі в налаштуваннях Android.</string>
+    <string name="error_webview">Оновіть Android System WebView і спробуйте ще раз.</string>
+    <string name="error_file">Не вдалося відкрити файл</string>
+    <string name="error_save">Не вдалося зберегти файл</string>
+    <string name="saved">Файл збережено</string>
+    <string name="media">Дозволити цьому серверу використовувати мікрофон або камеру для цього запису?</string>
+    <string name="error_link">Жодна програма не може відкрити це посилання</string>
+</resources>

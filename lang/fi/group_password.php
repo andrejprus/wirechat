@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'label' => 'Salasana',
+    'optional' => 'Valinnainen: kutsulinkin kautta liittyvien on annettava se',
+    'title' => 'Huoneen salasana',
+    'on' => 'Liittyminen vaatii salasanan',
+    'off' => 'Ei salasanaa',
+    'hint' => 'Kutsulinkin kautta liittyvien on annettava salasana. Nykyiset jäsenet pysyvät, eivätkä jäsenen lisäämät tarvitse sitä.',
+    'new' => 'Uusi salasana',
+    'save' => 'Tallenna salasana',
+    'remove' => 'Poista salasana',
+    'remove_confirm' => 'Poistetaanko salasana? Kuka tahansa kutsulinkin saanut voi sitten liittyä ilman sitä.',
+    'saved' => 'Salasana tallennettu',
+    'removed' => 'Salasana poistettu',
+    'set' => 'Salasana on asetettu',
+    'created' => 'Huone luotu',
+    'created_hint' => 'Jaa tämä linkki salasanan kanssa. Salasanaa ei näytetä uudelleen.',
+    'open_group' => 'Avaa ryhmä',
+    'enter' => 'Anna salasana',
+    'join_hint' => 'Tämä ryhmä on suojattu salasanalla.',
+    'wrong' => 'Väärä salasana',
+    'required' => 'Anna salasana liittyäksesi.',
+    'too_many' => 'Liian monta yritystä. Yritä uudelleen :seconds sekunnin kuluttua.',
+    'min' => 'Salasanassa on oltava vähintään :min merkkiä.',
+    'max' => 'Salasana on liian pitkä.',
+];

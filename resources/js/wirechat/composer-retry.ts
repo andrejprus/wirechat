@@ -1,6 +1,6 @@
 // Sends a message again after its request got no answer. Kept in memory only:
 // neither a reload nor another tab ever sends by itself.
-import { disposer } from './disposer';
+import { disposer, type Disposer } from './disposer';
 import { quietFailures } from './failures';
 import { privateEvent } from './private-storage';
 
@@ -12,8 +12,9 @@ const delays = [5_000, 15_000, 30_000, 60_000, ...Array<number>(7).fill(120_000)
 /** After reconnecting the chat first reads what it missed. */
 const reconnect = 1_000;
 /** These change what a send carries, not always visibly. */
-const changes = new Set([
+const changesDraft = new Set([
     'setReply', 'setQuotedReply', 'removeReply', '_startUpload', '_removeUpload', 'reorderUploads', 'applyPhotoEdit',
+    'editMessage', 'editLastMessage', 'toggle',
 ]);
 
 export interface RetryWire {
@@ -23,11 +24,22 @@ export interface RetryWire {
     files: unknown[];
     sendAttempt: string | null;
     replyQuote?: unknown;
+    mentionIds?: number[];
     canSendAgain(text: string, seconds: number): Promise<boolean>;
     $hook?(name: 'morphed', callback: () => void): (() => void) | undefined;
     $interceptAction?(callback: (hooks: { action: { name: string } }) => void): (() => void) | undefined;
     interceptMessage(name: 'canSendAgain', callback: (hooks: { onError(handler: () => void): void }) => void): () => void;
     interceptMessage(callback: (hooks: { message: object; onFinish(handler: () => void): void }) => void): () => void;
+}
+
+export type DraftEvents = Pick<RetryWire, '$hook' | '$interceptAction'>;
+
+/** Both a new send and a network retry expire when their draft or its owner changes. */
+export function watchDraft(wire: DraftEvents, stops: Disposer, cancel: () => void, check: () => void) {
+    stops.on(window, privateEvent, cancel);
+    stops.on(document, 'livewire:navigating', cancel);
+    stops.add(wire.$hook?.('morphed', check));
+    stops.add(wire.$interceptAction?.(({ action }) => { if (changesDraft.has(action.name)) cancel(); }));
 }
 
 interface Composer {
@@ -50,7 +62,7 @@ export function keepResending(input: HTMLTextAreaElement, wire: RetryWire, compo
 
     /** Everything a send carries. The reply is a model, which only the snapshot names. */
     const mark = () => JSON.stringify([
-        input.value, wire.media, wire.files, wire.sendAttempt, wire.replyQuote, wire.__instance.snapshot.data.replyMessage,
+        input.value, wire.media, wire.files, wire.mentionIds, wire.sendAttempt, wire.replyQuote, wire.__instance.snapshot.data.replyMessage,
     ]);
     const disarm = () => {
         clearTimeout(timer);
@@ -109,10 +121,7 @@ export function keepResending(input: HTMLTextAreaElement, wire: RetryWire, compo
         tried = 0;
         later(reconnect);
     });
-    stops.on(window, privateEvent, disarm);
-    stops.on(document, 'livewire:navigating', disarm);
-    stops.add(wire.$hook?.('morphed', check));
-    stops.add(wire.$interceptAction?.(({ action }) => { if (changes.has(action.name)) disarm(); }));
+    watchDraft(wire, stops, disarm, check);
     stops.add(wire.interceptMessage('canSendAgain', ({ onError }) => onError(disarm)));
     stops.add(wire.interceptMessage(({ message, onFinish }) => {
         pending.add(message);

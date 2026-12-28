@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by 님이 :name 님을 추가했습니다',
+    'added_by_you' => ':name 님을 추가했습니다',
+    'added_you' => ':by 님이 회원님을 추가했습니다',
+    'added_unknown' => ':name 님이 추가되었습니다',
+    'added_unknown_you' => '회원님이 추가되었습니다',
+    'approved' => ':name 님이 참여했습니다 (승인: :by)',
+    'approved_by_you' => ':name 님의 요청을 승인했습니다',
+    'approved_you' => ':by 님이 회원님의 요청을 승인했습니다',
+    'approved_unknown' => ':name 님이 승인 후 참여했습니다',
+    'approved_unknown_you' => '참여 요청이 승인되었습니다',
+    'link' => ':name 님이 초대 링크로 참여했습니다',
+    'link_you' => '초대 링크로 참여했습니다',
+    'rejoined' => ':name 님이 다시 참여했습니다',
+    'rejoined_you' => '다시 참여했습니다',
+    'joined' => ':name 님이 참여했습니다',
+    'joined_you' => '참여했습니다',
+    'owner' => ':by 님이 :name 님을 소유자로 지정했습니다',
+    'owner_by_you' => ':name 님을 소유자로 지정했습니다',
+    'owner_you' => ':by 님이 회원님을 소유자로 지정했습니다',
+    'owner_unknown' => '이제 :name 님이 소유자입니다',
+    'owner_unknown_you' => '이제 회원님이 소유자입니다',
+];

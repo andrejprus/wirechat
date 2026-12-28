@@ -1,3 +1,4 @@
+import { focusInPlace } from './dom';
 import { component, type Stop } from './alpine';
 import { followLayer } from './layers';
 import { positionMessageMenu } from './message-menu';
@@ -36,7 +37,7 @@ export function wirechatDropdown() {
             layer?.stop();
         },
         focusTrigger() {
-            this.$refs.trigger?.querySelector<HTMLElement>('button, a[href], [tabindex]')?.focus({ preventScroll: true });
+            focusInPlace(this.$refs.trigger?.querySelector<HTMLElement>('button, a[href], [tabindex]'));
         },
         toggle() {
             this.open = !this.open;

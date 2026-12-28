@@ -445,6 +445,21 @@ class Message extends Model
         return $this->parent()->exists();
     }
 
+    /** A line about a member, such as who joined. */
+    public function isMembershipMessage(): bool
+    {
+        return is_string($this->meta['service']['event'] ?? null);
+    }
+
+    /** Without the lines about members: they are not somebody writing. */
+    public function scopeNotMembership(Builder $query): void
+    {
+        $meta = $query->getQuery()->getGrammar()->wrap($query->qualifyColumn('meta'));
+
+        // json_extract() fails on a `meta` that is no JSON, so it is asked only about the others.
+        $query->whereRaw("case when json_valid($meta) then json_extract($meta, '$.service.event') end is null");
+    }
+
     /** Not a notice the system wrote about the chat. */
     public function scopeNotService(Builder $query): void
     {

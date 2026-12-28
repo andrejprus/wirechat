@@ -1,3 +1,4 @@
+import { containingWidget } from './dom';
 import { component } from './alpine';
 import { headerOf } from './chat-menu';
 
@@ -18,7 +19,7 @@ export function wirechatInfoActions() {
             });
         },
         back(then: (header: HTMLElement) => void) {
-            const header = headerOf(this.$root.dataset.conversation!, this.$root.closest('[data-wc-widget]') ?? document);
+            const header = headerOf(this.$root.dataset.conversation!, containingWidget(this.$root) ?? document);
             if (header) {
                 // The closing panel first returns focus to what opened it: act after that,
                 let fallback = 0;

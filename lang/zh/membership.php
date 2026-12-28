@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by 添加了 :name',
+    'added_by_you' => '你添加了 :name',
+    'added_you' => ':by 添加了你',
+    'added_unknown' => ':name 已被添加',
+    'added_unknown_you' => '你已被添加',
+    'approved' => ':name 已加入，由 :by 批准',
+    'approved_by_you' => '你批准了 :name 的申请',
+    'approved_you' => ':by 批准了你的申请',
+    'approved_unknown' => ':name 经批准后加入',
+    'approved_unknown_you' => '你的加入申请已获批准',
+    'link' => ':name 通过邀请链接加入',
+    'link_you' => '你通过邀请链接加入',
+    'rejoined' => ':name 重新加入',
+    'rejoined_you' => '你已重新加入',
+    'joined' => ':name 已加入',
+    'joined_you' => '你已加入',
+    'owner' => ':by 将 :name 设为群主',
+    'owner_by_you' => '你将 :name 设为群主',
+    'owner_you' => ':by 将你设为群主',
+    'owner_unknown' => ':name 现在是群主',
+    'owner_unknown_you' => '你现在是群主',
+];

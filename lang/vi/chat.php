@@ -1,6 +1,13 @@
 <?php
 
 return [
+
+    'undo_send' => [
+        'pending' => 'Gửi sau :seconds giây',
+        'cancel' => 'Hoàn tác',
+        'now' => 'Gửi ngay',
+        'cancelled' => 'Đã hủy gửi.',
+    ],
     'labels' => [
         'self_read_only' => 'Tin nhắn đã lưu chỉ để lưu trữ: chuyển tiếp tin nhắn vào đây để giữ lại.',
         'only_admins_can_send' => 'Chỉ quản trị viên mới có thể gửi tin nhắn',
@@ -828,6 +835,15 @@ return [
         'busy' => 'Hãy đợi lượt tải lên hiện tại hoàn tất.',
         'unavailable' => 'Bạn không thể đính kèm tệp ở đây.',
     ],
+    'important' => [
+        'mark' => 'Đánh dấu quan trọng',
+        'unmark' => 'Bỏ đánh dấu',
+        'badge' => 'Quan trọng',
+        'title' => 'Tin nhắn quan trọng',
+        'empty' => 'Tin nhắn bạn đánh dấu quan trọng sẽ xuất hiện ở đây. Chỉ bạn nhìn thấy.',
+        'more' => 'Xem thêm',
+    ],
+
     'pins' => [
         'title' => 'Tin nhắn đã ghim',
         'pin' => 'Ghim',

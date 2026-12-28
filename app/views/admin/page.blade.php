@@ -1,8 +1,4 @@
-@extends('wirechat::layouts.app')
-
-@push('wirechat-banner')
-    @include('app::banner')
-@endpush
+@extends('app::layouts.chat')
 
 @section('content')
     <div class="wc-console flex h-full min-w-0 flex-col bg-zinc-50 text-zinc-900 lg:flex-row dark:bg-zinc-950 dark:text-zinc-100">

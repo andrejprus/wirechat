@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'label' => 'Mot de passe',
+    'optional' => 'Facultatif : les personnes qui rejoignent via un lien d’invitation devront le saisir',
+    'title' => 'Mot de passe du salon',
+    'on' => 'Mot de passe requis pour rejoindre',
+    'off' => 'Aucun mot de passe',
+    'hint' => 'Les personnes qui rejoignent via un lien d’invitation doivent le saisir. Les membres actuels restent, et les personnes ajoutées par un membre n’en ont pas besoin.',
+    'new' => 'Nouveau mot de passe',
+    'save' => 'Enregistrer le mot de passe',
+    'remove' => 'Supprimer le mot de passe',
+    'remove_confirm' => 'Supprimer le mot de passe ? Toute personne ayant un lien d’invitation pourra rejoindre sans lui.',
+    'saved' => 'Mot de passe enregistré',
+    'removed' => 'Mot de passe supprimé',
+    'set' => 'Un mot de passe est défini',
+    'created' => 'Salon créé',
+    'created_hint' => 'Partagez ce lien avec le mot de passe. Le mot de passe ne sera plus affiché.',
+    'open_group' => 'Ouvrir le groupe',
+    'enter' => 'Saisissez le mot de passe',
+    'join_hint' => 'Ce groupe est protégé par un mot de passe.',
+    'wrong' => 'Mot de passe incorrect',
+    'required' => 'Saisissez le mot de passe pour rejoindre.',
+    'too_many' => 'Trop de tentatives. Réessayez dans :seconds secondes.',
+    'min' => 'Le mot de passe doit contenir au moins :min caractères.',
+    'max' => 'Le mot de passe est trop long.',
+];

@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'added' => ':by ने :name को जोड़ा',
+    'added_by_you' => 'आपने :name को जोड़ा',
+    'added_you' => ':by ने आपको जोड़ा',
+    'added_unknown' => ':name को जोड़ा गया',
+    'added_unknown_you' => 'आपको जोड़ा गया',
+    'approved' => ':name जुड़े, मंज़ूरी :by ने दी',
+    'approved_by_you' => 'आपने :name का अनुरोध मंज़ूर किया',
+    'approved_you' => ':by ने आपका अनुरोध मंज़ूर किया',
+    'approved_unknown' => ':name मंज़ूरी के बाद जुड़े',
+    'approved_unknown_you' => 'आपका अनुरोध मंज़ूर हुआ',
+    'link' => ':name आमंत्रण लिंक से जुड़े',
+    'link_you' => 'आप आमंत्रण लिंक से जुड़े',
+    'rejoined' => ':name फिर से जुड़े',
+    'rejoined_you' => 'आप फिर से जुड़े',
+    'joined' => ':name जुड़े',
+    'joined_you' => 'आप जुड़े',
+    'owner' => ':by ने :name को स्वामी बनाया',
+    'owner_by_you' => 'आपने :name को स्वामी बनाया',
+    'owner_you' => ':by ने आपको स्वामी बनाया',
+    'owner_unknown' => ':name अब स्वामी हैं',
+    'owner_unknown_you' => 'अब आप स्वामी हैं',
+];
