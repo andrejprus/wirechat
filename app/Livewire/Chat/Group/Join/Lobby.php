@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group\Join;
 
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Livewire\Attributes\Locked;
+use Wirechat\Wirechat\Events\MemberJoinedByInvite;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Group\ChecksInviteContext;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
@@ -214,7 +215,7 @@ class Lobby extends ModalComponent
                 $this->group->requestToJoin($auth, $invite);
             }
 
-            $this->conversation->join($auth);
+            MemberJoinedByInvite::dispatch($this->conversation->join($auth), $invite);
 
             if (! $hadPendingJoinRequest) {
                 $invite->markUsed();

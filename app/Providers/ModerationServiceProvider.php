@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Moderation\Appeal;
 use App\Moderation\Enforcement;
 use App\Moderation\GroupSettings;
+use App\Moderation\InviteJoins;
 use App\Moderation\Restriction;
 use App\Moderation\Restrictions;
 use App\Services\Admin\Alerts;
@@ -23,6 +24,7 @@ use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Enums\MessageType;
+use Wirechat\Wirechat\Events\MemberJoinedByInvite;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Conversation;
@@ -127,6 +129,16 @@ class ModerationServiceProvider extends ServiceProvider
             if ($actor !== null && (string) $member->participantable_id !== (string) $actor->getAuthIdentifier()
                 && $member->conversation->type === ConversationType::GROUP) {
                 $refuse('invitations');
+            }
+        });
+
+        // Whose link a member came in through: directly, or after a request was accepted.
+        Event::listen(MemberJoinedByInvite::class, static fn (MemberJoinedByInvite $joined) => InviteJoins::record($joined->participant, $joined->invite));
+        $this->on('updated', Wirechat::joinRequestModelClass(), InviteJoins::approved(...));
+        // Back after leaving: how they came in this time replaces the old answer.
+        $this->on('updated', Wirechat::participantModelClass(), static function (Participant $member): void {
+            if ($member->wasChanged('exited_at') && $member->exited_at === null) {
+                InviteJoins::forget($member);
             }
         });
 

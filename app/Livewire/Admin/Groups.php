@@ -122,10 +122,10 @@ class Groups extends Component
         }
 
         $columns = $this->listingMembers()
-            ? ['email', 'role', 'member_status', 'joined', 'added_by', 'left', 'removed_by', 'limit']
+            ? ['email', 'role', 'member_status', 'joined', 'added_by', 'invited_by', 'left', 'removed_by', 'limit']
             : ['id', 'type', 'owner', 'members', 'admins', 'messages', 'files', 'complaints', 'created', 'activity', 'status'];
 
-        return collect($columns)->mapWithKeys(fn (string $column): array => [$column => __('account::groups.columns.'.$column)])->all();
+        return collect($columns)->mapWithKeys(fn (string $column): array => [$column => __($column === 'invited_by' ? 'account::extras.invited_by' : 'account::groups.columns.'.$column)])->all();
     }
 
     /** @return Builder<covariant Model> */

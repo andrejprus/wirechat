@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Moderation\Csv;
 use App\Moderation\GroupMemberLimit;
 use App\Moderation\GroupSettings;
+use App\Moderation\InviteJoins;
 use App\Moderation\Journal;
 use App\Moderation\JournalEntry;
 use App\Moderation\Reasons;
@@ -491,12 +492,16 @@ trait ManagesGroup
         $limits = GroupMemberLimit::query()->where('conversation_id', $group->conversation_id)
             ->scopes(['inForce'])->get()->keyBy('user_id');
         $adds = DB::table('group_member_adds')->whereIn('participant_id', $records->modelKeys())->pluck('added_by', 'participant_id');
-        $adders = Avatars::accounts($adds->values());
+        $links = InviteJoins::available() ? DB::table('group_member_invites')->whereIn('participant_id', $records->modelKeys())->get()->keyBy('participant_id') : collect();
+        $person = static fn (mixed $link): mixed => $link?->invited_by_type === (new User)->getMorphClass() ? $link->invited_by_id : null;
+        $adders = Avatars::accounts($adds->values()->merge($links->map($person)->values()));
+        Refs::for($this->administrator())->prime('invite', $links->pluck('invite_id'));
+        Refs::for($this->administrator())->prime('user', $links->map($person)->values());
         $canManage = $this->administrator()->canAdminister('groups.manage');
 
         Refs::for($this->administrator())->prime('user', $records->map(static fn (Model $member): mixed => $member->getAttribute('actions')?->first()?->getAttribute('actor_id')));
 
-        return $records->map(function (Model $record) use ($date, $limits, $adds, $adders, $canManage): array {
+        return $records->map(function (Model $record) use ($date, $limits, $adds, $adders, $links, $person, $canManage): array {
             abort_unless($record instanceof Participant, 404);
             $member = $record;
             $id = (int) $member->getKey();
@@ -541,7 +546,11 @@ trait ManagesGroup
                 'id' => $id,
                 'title' => $account === null ? __('account::admin.groups.deleted_account') : $account->name,
                 'url' => $account === null || ! $this->administrator()->canAdminister('users.view') ? null : Refs::url('user', $account->getKey()),
-                'links' => $remover instanceof User ? array_filter([Refs::for($this->administrator())->one('user', $remover->getKey())]) : [],
+                'links' => array_values(array_filter([
+                    $remover instanceof User ? Refs::for($this->administrator())->one('user', $remover->getKey()) : null,
+                    Refs::for($this->administrator())->one('invite', $links->get($id)?->invite_id),
+                    Refs::for($this->administrator())->one('user', $person($links->get($id))),
+                ])),
                 'subtitle' => $role.' · '.$status,
                 'avatar' => Avatars::user($account),
                 'badges' => $limit === null ? [] : [['label' => __('account::restrictions.types.read_only'), 'icon' => 'lock', 'tone' => 'warning']],
@@ -551,6 +560,12 @@ trait ManagesGroup
                     'member_status' => $status,
                     'joined' => $date($member->created_at),
                     'added_by' => $adders->get((int) $adds->get($id))?->name,
+                    // Joins from before this was remembered cannot be told apart.
+                    'invited_by' => match (true) {
+                        $links->has($id) => $adders->get((int) $person($links->get($id)))->name ?? __('account::system.unknown'),
+                        $adds->has($id) || $member->role->value === 'owner' => null,
+                        default => __('account::system.unknown'),
+                    },
                     'left' => $date($member->exited_at ?? $removal?->created_at),
                     'removed_by' => $remover instanceof Participant ? $remover->getRelationValue('participantable')?->getAttribute('name') : $remover?->getAttribute('name'),
                     'limit' => $limit === null ? null : ($limit->ends_at === null ? __('account::restrictions.forever') : $date($limit->ends_at)),
