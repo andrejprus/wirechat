@@ -10,6 +10,7 @@ use App\Moderation\RecipientLocale;
 use App\Moderation\Removal;
 use App\Moderation\Restriction;
 use App\Moderation\ViewerZone;
+use App\Services\Account\BirthDate;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -118,7 +119,8 @@ class RestrictionController
         return response()->streamDownload(static function () use ($user): void {
             $data = [
                 'account' => ['id' => $user->getKey(), 'name' => $user->name, 'email' => $user->email, 'created_at' => $user->created_at?->toIso8601String()],
-                'profile' => $user->profile?->only($user->profile->getFillable()),
+                'profile' => $user->profile === null ? null
+                    : $user->profile->only($user->profile->getFillable()) + ['birth_date' => BirthDate::of($user)?->format('Y-m-d')],
                 'restrictions' => Restriction::query()->where('subject_type', 'user')->where('subject_id', $user->getKey())->get()
                     ->map(static fn (Restriction $case): array => ['case' => $case->id, 'type' => $case->type, 'reason' => $case->explanation(), 'comment' => $case->comment, 'starts_at' => $case->starts_at->toIso8601String(), 'ends_at' => $case->ends_at?->toIso8601String()])->all(),
             ];

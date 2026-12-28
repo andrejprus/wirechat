@@ -3,6 +3,7 @@
 namespace App\Livewire\Account;
 
 use App\Models\User;
+use App\Services\Account\BirthDate;
 use App\Services\Account\ProfileDetails;
 use App\Services\Account\ProfileForm;
 use App\Services\Account\ProfilePhoto;
@@ -16,6 +17,7 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chats\Settings\SettingsPage;
+use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Profile extends SettingsPage
 {
@@ -25,6 +27,13 @@ class Profile extends SettingsPage
 
     #[FlatInput]
     public array $details = [];
+
+    /** Saved by itself: an account sets its birth date once. */
+    #[FlatInput]
+    public mixed $birthDate = '';
+
+    #[Locked]
+    public bool $hasBirthDate = false;
 
     #[Locked]
     public string $owner;
@@ -45,6 +54,7 @@ class Profile extends SettingsPage
         $this->hasProfileDetails = ProfileDetails::available();
         $profile = $this->hasProfileDetails ? $user->profile()->first() : null;
         $this->details = $this->hasProfileDetails ? ProfileDetails::form($profile) : [];
+        $this->hasBirthDate = $profile?->getRawOriginal('birth_date') !== null;
         // The edit version must describe the same values the user will see.
         $this->version = UpdateProfile::versionFor($user, $profile);
     }
@@ -79,6 +89,26 @@ class Profile extends SettingsPage
         $this->skipRender();
     }
 
+    public function saveBirthDate(): void
+    {
+        $user = $this->account()->refresh();
+        abort_unless(ProfileDetails::available(), 404);
+        abort_if($user->isForbidden('profile'), 403, __('account::restrictions.forbidden'));
+        $this->resetValidation('birthDate');
+        $current = $this->version === UpdateProfile::versionFor($user, $user->profile()->first());
+
+        BirthDate::set($user, $this->birthDate, 'birthDate');
+
+        $this->birthDate = '';
+        $this->hasBirthDate = true;
+        // Saving the rest of the form afterwards is not an edit of an older copy.
+        if ($current) {
+            $this->version = UpdateProfile::versionFor($user, $user->profile()->first());
+        }
+
+        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('account::birth.saved'));
+    }
+
     private function account(): User
     {
         $user = auth()->user();
@@ -101,6 +131,9 @@ class Profile extends SettingsPage
             'photoUrl' => $account->wirechat_avatar_url,
             // Without the table there are no optional fields to show.
             'sections' => ProfileForm::sections($account, $this->details, $this->getId(), $this->getErrorBag()),
+            // The details are empty only where there is no table for them.
+            'offersBirthDate' => $this->details !== [],
+            'latestBirthDate' => now()->subDay()->format('Y-m-d'),
         ]);
     }
 }

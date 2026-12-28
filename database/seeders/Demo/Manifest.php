@@ -178,7 +178,7 @@ final class Manifest
             unset($fields['last_seen_at'], $fields['online_until'], $fields['leases'], $fields['delivered_at']);
         } elseif ($kind === 'profile') {
             // Ciphertext differs at every write, so the value itself is compared.
-            foreach (['bio', 'occupation', 'city', 'interests'] as $column) {
+            foreach (['bio', 'occupation', 'city', 'interests', 'birth_date'] as $column) {
                 if (is_string($fields[$column] ?? null)) {
                     $fields[$column] = rescue(static fn (): string => Crypt::decryptString($fields[$column]), $fields[$column], false);
                 }
@@ -207,6 +207,8 @@ final class Manifest
                 'is_staff' => $atDefault('is_staff'),
             ],
             'participant' => ['marked_unread_at' => $atDefault('marked_unread_at')],
+            'group' => ['minimum_age' => $atDefault('minimum_age')],
+            'profile' => ['birth_date' => $atDefault('birth_date')],
             default => [],
         };
         $candidates = [$fields];

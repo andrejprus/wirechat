@@ -16,6 +16,7 @@ use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Services\CountryRestrictions;
 use Wirechat\Wirechat\Services\GroupOwnership;
 use Wirechat\Wirechat\Support\LiveUpdates;
@@ -98,6 +99,9 @@ class GroupManagement
         abort_if(in_array($change, ['remove', 'ban', 'promote', 'demote'], true) && $member->role === ParticipantRole::OWNER, 422, __('account::groups.manage.owner_first'));
         abort_unless($change === 'unban' ? $member->isBannedByAdmin() : $this->isCurrent($member), 409);
 
+        abort_if($change === 'owner' && ! $this->meetsAge($group, $member), 422,
+            __('wirechat::age.owner_refused', ['member' => data_get($member->getRelationValue('participantable'), 'wirechat_name', __('wirechat::chat.labels.user'))]));
+
         // Removing makes an admin a plain member: noted, so that taking it back can restore it.
         $role = $member->role;
 
@@ -161,7 +165,8 @@ class GroupManagement
         foreach ($owned as $membership) {
             $group = $membership->conversation->group;
             $others = fn () => $membership->conversation->participants()->whereKeyNot($membership->getKey())->oldest('id');
-            $next = $group === null ? null : ($others()->where('role', ParticipantRole::ADMIN)->first() ?? $others()->first());
+            $eligible = fn (Participant $candidate): bool => $this->meetsAge($group, $candidate);
+            $next = $group === null ? null : ($others()->where('role', ParticipantRole::ADMIN)->get()->first($eligible) ?? $others()->get()->first($eligible));
 
             if ($next !== null) {
                 DB::transaction(function () use ($administrator, $group, $next): void {
@@ -184,6 +189,33 @@ class GroupManagement
             ->filter(static fn (mixed $account): bool => $account instanceof User && ! $present->has($account->getKey())
                 && ! $restrictions->admits($target, $account))
             ->count();
+    }
+
+    /** Whoever owns a group has to meet its minimum age. */
+    private function meetsAge(Group $group, Participant $member): bool
+    {
+        $account = $member->getRelationValue('participantable');
+
+        return $account === null || app(AgeRestrictions::class)->admits($group, $account);
+    }
+
+    /** How many members of the source the minimum age of the target keeps out. */
+    public function refusedByAge(Group $source, Group $target): int
+    {
+        $restrictions = app(AgeRestrictions::class);
+
+        if ($target->minimumAge() === null) {
+            return 0;
+        }
+
+        $present = Wirechat::participantModelClass()::query()->withoutGlobalScopes()->where('conversation_id', $target->conversation_id)
+            ->where('participantable_type', (new User)->getMorphClass())->pluck('participantable_id')->flip();
+        $accounts = $source->conversation->participants()->with('participantable')->get()
+            ->map(static fn (Participant $member): mixed => $member->getRelationValue('participantable'))
+            ->filter(static fn (mixed $account): bool => $account instanceof User && ! $present->has($account->getKey()));
+        $restrictions->preload($accounts);
+
+        return $accounts->reject(static fn (User $account): bool => $restrictions->admits($target, $account))->count();
     }
 
     /** The members of the source join the target. The source then goes to the bin (GroupRemoval). */

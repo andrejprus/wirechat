@@ -20,6 +20,7 @@ use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Services\CountryRestrictions;
 use Wirechat\Wirechat\Services\MembershipMessages;
 
@@ -183,8 +184,16 @@ class AccountRemoval
             $others = static fn () => Wirechat::participantModelClass()::query()
                 ->where('conversation_id', $membership->conversation_id)->whereKeyNot($membership->getKey())->oldest('id');
             $heir = null;
+            $ages = app(AgeRestrictions::class);
+            $group = $membership->conversation->group;
+            // Whoever owns a group has to meet its minimum age.
+            $eligible = static function (Participant $candidate) use ($ages, $group): bool {
+                $account = $candidate->getRelationValue('participantable');
 
-            if ($successor !== null && ! $successor->is($user)) {
+                return $account === null || $ages->admits($group, $account);
+            };
+
+            if ($successor !== null && ! $successor->is($user) && ($group === null || $ages->admits($group, $successor))) {
                 $heir = Wirechat::participantModelClass()::query()->withoutGlobalScopes()
                     ->where('conversation_id', $membership->conversation_id)
                     ->where('participantable_type', $successor->getMorphClass())->where('participantable_id', $successor->getKey())
@@ -214,7 +223,7 @@ class AccountRemoval
                 }
             }
 
-            $heir ??= $others()->where('role', ParticipantRole::ADMIN)->first() ?? $others()->first();
+            $heir ??= $others()->where('role', ParticipantRole::ADMIN)->get()->first($eligible) ?? $others()->get()->first($eligible);
 
             if ($heir !== null) {
                 $membership->forceFill(['role' => ParticipantRole::PARTICIPANT])->save();

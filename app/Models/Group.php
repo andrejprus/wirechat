@@ -437,9 +437,9 @@ class Group extends Model
             $restrictions->preload($members->map->participantable->filter());
 
             foreach ($members as $member) {
-                $account = $member->participantable;
+                $account = $member->getRelationValue('participantable');
 
-                if ($account !== null && $restrictions->allows($before, $account) !== $restrictions->allows($age, $account)) {
+                if ($account instanceof Model && $restrictions->allows($before, $account) !== $restrictions->allows($age, $account)) {
                     app(LiveUpdates::class)->membership($member);
                 }
             }

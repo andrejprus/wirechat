@@ -28,6 +28,28 @@
                     </div>
                 </fieldset>
             @endforeach
+            @if ($offersBirthDate)
+                <fieldset class="min-w-0" data-wc-section="birth">
+                    <legend class="wc-settings-label">{{ __('account::birth.label') }}</legend>
+                    <div class="wc-settings-group space-y-3 p-4">
+                        @if ($hasBirthDate)
+                            <p class="text-sm" dusk="birth_date_kept">{{ __('account::birth.kept') }}</p>
+                        @else
+                            <x-wirechat::label for="birth-date-{{ $this->getId() }}" class="sr-only">{{ __('account::birth.label') }}</x-wirechat::label>
+                            <x-wirechat::input type="date" id="birth-date-{{ $this->getId() }}" wire:model="birthDate" wire:keydown.enter.prevent="saveBirthDate"
+                                min="1900-01-01" max="{{ $latestBirthDate }}" autocomplete="bday" dusk="birth_date"
+                                class="wc-input w-full rounded-lg border border-zinc-200 bg-inherit p-2 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700 dark:text-white" />
+                            <p class="text-xs text-zinc-600 dark:text-zinc-400">{{ __('account::birth.hint') }}</p>
+                            @error('birthDate')
+                                <x-wirechat::field-error x-init="revealError($el)">{{ $message }}</x-wirechat::field-error>
+                            @enderror
+                            <x-wirechat::button variant="secondary" wire:click="saveBirthDate" wire:loading.attr="disabled" wire:target="saveBirthDate" dusk="save_birth_date" icon="check">
+                                {{ __('account::birth.save') }}
+                            </x-wirechat::button>
+                        @endif
+                    </div>
+                </fieldset>
+            @endif
         </div>
         <x-wirechat::settings-footer class="flex gap-2">
             <x-wirechat::button variant="plain" x-cloak x-show="dirty" x-on:click="discard()" x-bind:disabled="busy || saving" data-wc-discard

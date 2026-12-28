@@ -18,6 +18,7 @@ use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Services\CountryRestrictions;
 
 /**
@@ -204,7 +205,7 @@ class Undo
         if ($entry->action === 'member_remove') {
             $account = $member->getRelationValue('participantable');
 
-            if (! $account instanceof User || ! $member->isRemovedByAdmin() || $member->isBannedByAdmin() || $member->exited_at !== null || ! app(CountryRestrictions::class)->admits($group, $account)) {
+            if (! $account instanceof User || ! $member->isRemovedByAdmin() || $member->isBannedByAdmin() || $member->exited_at !== null || ! app(CountryRestrictions::class)->admits($group, $account) || ! app(AgeRestrictions::class)->admits($group, $account)) {
                 return false;
             }
 

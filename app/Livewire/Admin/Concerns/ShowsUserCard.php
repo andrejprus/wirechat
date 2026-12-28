@@ -23,6 +23,7 @@ use App\Moderation\Restriction;
 use App\Moderation\Restrictions;
 use App\Moderation\SignIn;
 use App\Moderation\ViewerZone;
+use App\Services\Account\BirthDate;
 use App\Services\Account\ProfileDetails;
 use App\Services\Account\ProfileOptions;
 use App\Services\Account\ProfilePhoto;
@@ -62,6 +63,9 @@ trait ShowsUserCard
 
     #[FlatInput]
     public string $tags = '';
+
+    #[FlatInput]
+    public mixed $birthDate = '';
 
     /** @var mixed an uploaded file */
     public $photo = null;
@@ -145,6 +149,22 @@ trait ShowsUserCard
                 $journal->record($administrator, 'user_edited', $user, null, ['fields' => $changed]);
             }
         });
+        $this->done = true;
+    }
+
+    /** The date itself is never shown here, and the journal records only that it changed. */
+    public function correctBirthDate(Journal $journal): void
+    {
+        $administrator = $this->administrator('users.edit');
+        $user = $this->carded();
+        $this->guardAccount($administrator, $user);
+        abort_unless(ProfileDetails::available(), 404);
+
+        $user->getConnection()->transaction(function () use ($user, $administrator, $journal): void {
+            BirthDate::correct($user, $this->birthDate, 'birthDate');
+            $journal->record($administrator, 'user_edited', $user, null, ['fields' => ['birth_date']]);
+        });
+        $this->birthDate = '';
         $this->done = true;
     }
 
@@ -390,6 +410,8 @@ trait ShowsUserCard
             'id' => $id,
             'avatar' => Avatars::user($user),
             'canEdit' => $canEdit,
+            'offersBirthDate' => $canEdit && ProfileDetails::available(),
+            'hasBirthDate' => ProfileDetails::available() && $user->profile()->toBase()->whereNotNull('birth_date')->exists(),
             'canPhoto' => ProfilePhoto::supported() && ProfilePhoto::canEdit($user),
             'hasPhoto' => ProfilePhoto::path($user) !== null,
             'removable' => ! $user->isStaff() && $administrator->canAdminister('users.remove') && ! $held,

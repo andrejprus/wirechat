@@ -4,7 +4,6 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group\Join;
 
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Livewire\Attributes\Locked;
-use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Events\MemberJoinedByInvite;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Group\ChecksInviteContext;
@@ -21,6 +20,7 @@ use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\GroupMembership;
+use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Services\CountryRestrictions;
 use Wirechat\Wirechat\Services\GroupRules;
 use Wirechat\Wirechat\Support\Countries;

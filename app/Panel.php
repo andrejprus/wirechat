@@ -51,6 +51,7 @@ class Panel
 {
     use EvaluatesClosures;
     use HasActions;
+    use HasAgeRestrictions;
     use HasAttachments;
     use HasAuth;
     use HasBroadcasting;
@@ -60,7 +61,6 @@ class Panel
     use HasColors;
     use HasColorTone;
     use HasConversationsQuery;
-    use HasAgeRestrictions;
     use HasCountryRestrictions;
     use HasEmojiPicker;
     use HasFavicon;

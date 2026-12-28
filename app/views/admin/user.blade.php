@@ -170,6 +170,10 @@
             @if ($canEdit)
                 @include('app::admin.user-form')
             @endif
+
+            @if ($offersBirthDate)
+                @include('app::admin.user-birth-date')
+            @endif
         </div>
     </div>
 </div>
