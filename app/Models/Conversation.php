@@ -967,17 +967,10 @@ class Conversation extends Model
      */
     public function scopeWithDeleted(Builder $builder)
     {
-        // Dynamically get the parent model (i.e., the user)
         $user = auth()->user();
 
         if ($user) {
-            // Get the table name for conversations dynamically to avoid hardcoding.
-
-            // Apply the "with deleted conversations" scope
-            $builder->whereHas('participants', function ($query) use ($user) {
-                $query->whereParticipantable($user)
-                    ->orWhereNotNull('conversation_deleted_at');
-            });
+            $builder->whereHas('participants', fn ($query) => $query->whereParticipantable($user));
         }
     }
 
