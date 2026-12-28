@@ -15,7 +15,7 @@ trait MarksReplies
         $participant = $this->conversation->participant($this->auth);
         $marks = app(ReplyMarks::class);
 
-        abort_unless($message->ownedBy($this->auth) && ! isset($message->meta['service'])
+        abort_unless($this->postingAllowed && $message->ownedBy($this->auth) && ! isset($message->meta['service'])
             && $marks->answerable($this->auth, $this->conversation, $participant), 403);
 
         $this->rateLimit();
