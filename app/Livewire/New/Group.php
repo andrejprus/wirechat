@@ -351,26 +351,35 @@ class Group extends ModalComponent
         return $this->panel()->hasGroupInvitations() && $this->panel()->hasGroupPasswords();
     }
 
-    /** False when the typed password cannot be used. Nothing typed keeps the one set before. */
-    private function sealPassword(): bool
+    /** Any request may carry the typed password: seal it, so that no response returns it as typed. */
+    public function updatedPassword(): void
     {
         $password = $this->password;
         $this->password = '';
+
+        if (is_string($password) && $password !== '' && $this->offersPassword()) {
+            $this->sealedPassword = Crypt::encryptString($password);
+        }
+    }
+
+    /** False when the typed password cannot be used. Nothing typed keeps the one set before. */
+    private function sealPassword(): bool
+    {
+        $this->updatedPassword();
         $this->resetValidation('password');
 
-        if (! $this->offersPassword() || $password === '' || $password === null) {
+        if ($this->sealedPassword === null || ! $this->offersPassword()) {
             return true;
         }
 
-        if (($problem = $this->groupPasswordProblem($password)) !== null) {
-            $this->addError('password', $problem);
+        $problem = $this->groupPasswordProblem(Crypt::decryptString($this->sealedPassword));
 
-            return false;
+        if ($problem !== null) {
+            $this->sealedPassword = null;
+            $this->addError('password', $problem);
         }
 
-        $this->sealedPassword = Crypt::encryptString($password);
-
-        return true;
+        return $problem === null;
     }
 
     private function validateGroupDetails(): void

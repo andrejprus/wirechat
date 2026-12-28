@@ -316,6 +316,16 @@ class Lobby extends ModalComponent
         ]);
     }
 
+    protected function holdsLiveUpdatesWhileTyping(): bool
+    {
+        return true;
+    }
+
+    protected function liveTypedProperties(): array
+    {
+        return ['password'];
+    }
+
     protected function liveScopes(): array
     {
         return ['participant' => ['join-request', 'membership']];

@@ -14,6 +14,14 @@ trait ChecksGroupPassword
     #[Locked]
     public bool $requiresPassword = false;
 
+    /** A live update must not send back what is typed and not yet submitted. */
+    public function dehydrateChecksGroupPassword(): void
+    {
+        if ($this->requestIsSingleCall('syncLiveState', ['password'])) {
+            $this->password = '';
+        }
+    }
+
     /** The typed password, taken out of the component so that no response carries it back. */
     protected function pullPassword(): string
     {

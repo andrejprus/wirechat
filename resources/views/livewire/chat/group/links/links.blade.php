@@ -114,6 +114,8 @@
              <p class="text-sm leading-6 text-gray-600 dark:text-gray-300">
                 @if ($requiresAdminApproval)
                     {{ __('wirechat::chat.group.invite_link.labels.group_access_requires_approval') }}
+                @elseif ($hasPassword)
+                    {{ __('wirechat::group_password.on') }}
                 @else
                     {{ __('wirechat::chat.group.invite_link.labels.group_access_open') }}
                 @endif

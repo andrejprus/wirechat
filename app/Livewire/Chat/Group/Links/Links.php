@@ -125,6 +125,7 @@ class Links extends ModalComponent
             'canEditGroupAccess' => Access::group(auth()->user(), 'managePermissions', $this->group, $authParticipant),
             'pendingJoinRequestsCount' => $canManageJoinRequests ? $this->group->pendingJoinRequests()->count() : 0,
             'requiresAdminApproval' => $requiresApproval,
+            'hasPassword' => $this->group->hasPassword(),
         ]);
     }
 
