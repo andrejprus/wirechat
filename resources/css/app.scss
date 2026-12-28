@@ -3120,6 +3120,86 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
 }
 
 /*
+ * One box for every window that lists people: the same size with or without results, the whole
+ * screen on a phone. The list takes what the header and footer leave and an empty state stands in
+ * its middle. Where even that is too little, the window scrolls and nothing is cut off.
+ */
+.wc-people-window {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    block-size: min(32rem, 100dvh - 4rem);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+}
+.wc-people-window > * {
+    flex-shrink: 0;
+}
+.wc-people-window {
+    /* A list with its own scrolling, above a footer. */
+}
+.wc-people-window > .wc-people-scroll {
+    flex: 1 1 0;
+    min-block-size: 6rem;
+}
+
+.wc-people-body,
+.wc-people-results {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+}
+
+.wc-people-results > .wc-empty,
+.wc-people-results > li:has(> .wc-empty),
+.wc-people-results > li > .wc-empty {
+    flex: 1 0 auto;
+}
+
+.wc-people-results > li:has(> .wc-empty) {
+    display: flex;
+    flex-direction: column;
+}
+
+/* A drawer is as high as its chat. */
+[data-wc-dialog].absolute .wc-people-window {
+    block-size: 100%;
+}
+
+@media (width < 48rem) {
+    div:has(> [data-wc-dialog] > [data-wc-pane]:not([style*="display: none"]) .wc-people-window) {
+        min-block-size: 100dvh;
+        padding: 0;
+    }
+    div:has(> [data-wc-dialog] > [data-wc-pane]:not([style*="display: none"]) .wc-people-window) > [data-wc-dialog] {
+        margin: 0;
+        border-radius: 0;
+    }
+    .wc-people-window {
+        block-size: 100dvh;
+        max-block-size: none;
+        padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+        border: 0;
+        border-radius: 0;
+    }
+}
+/* Little height, such as above an open keyboard. */
+@media (height < 34rem) {
+    .wc-people-window .wc-empty {
+        gap: 0.25rem;
+        padding: 0.875rem 0.75rem;
+    }
+    .wc-people-window .wc-empty .wc-empty-art {
+        inline-size: 2.5rem;
+        block-size: 2.5rem;
+        margin-block-end: 0.25rem;
+    }
+    .wc-people-window .wc-empty .wc-empty-icon {
+        inline-size: 1.25rem;
+        block-size: 1.25rem;
+    }
+}
+/*
  * One look for every failure: a whole page, a pane that covers a chat or a widget, and a line
  * inside a list or a form. See components/error-state.
  */

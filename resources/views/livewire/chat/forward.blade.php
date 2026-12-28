@@ -1,4 +1,4 @@
-<div class="wc-gradient-surface flex h-[calc(100vh_-_10rem)] max-h-[calc(100dvh-4rem)] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white sm:h-[520px] dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
+<div class="wc-people-window wc-gradient-surface rounded-2xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
     <header class="border-b border-zinc-200 p-2 dark:border-zinc-700">
         <div class="flex items-center gap-2 pb-2">
             <x-wirechat::actions.close-modal>
@@ -14,7 +14,7 @@
     </header>
 
     <div wire:loading.delay wire:target="search" class="w-full"><x-wirechat::skeleton shape="rows" :count="4" /></div>
-    <ul wire:loading.delay.remove wire:target="search" class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
+    <ul wire:loading.delay.remove wire:target="search" class="wc-people-results wc-people-scroll overflow-y-auto overscroll-contain p-2">
         @if ($targets->isEmpty())
             <li>
                 @if ($ownAccountSearched)

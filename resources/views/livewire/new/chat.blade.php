@@ -1,7 +1,7 @@
 <div id="new-chat-modal ">
 
     <div
-        class="relative w-full h-96 max-h-[calc(100dvh-4rem)] mx-auto overflow-auto dark:border dark:border-zinc-800 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white px-5 sm:max-w-lg rounded-2xl">
+        class="wc-people-window relative mx-auto dark:border dark:border-zinc-800 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white px-5 sm:max-w-lg rounded-2xl">
 
         <header class=" sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] z-10 pt-3 pb-1">
             <div class="flex justify-between items-center justify-between pb-2">
@@ -31,7 +31,7 @@
         </header>
 
         {{-- Rows stick out by their own padding, so avatars line up with the title and the search field. --}}
-        <div class="relative -mx-2">
+        <div class="wc-people-body relative -mx-2">
 
             {{-- New Group button --}}
             @if ($canCreateGroup)
@@ -50,7 +50,7 @@
                 </x-wirechat::actions.new-group>
             @endif
             <div wire:loading.delay wire:target="search" class="w-full"><x-wirechat::skeleton shape="rows" :count="4" /></div>
-            <section wire:loading.delay.remove wire:target="search" class="my-4 grid">
+            <section wire:loading.delay.remove wire:target="search" class="wc-people-results my-2">
                 @if (count($users)!=0)
 
                     <ul class="overflow-auto flex flex-col">

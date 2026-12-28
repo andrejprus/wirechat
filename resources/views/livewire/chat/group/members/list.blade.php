@@ -3,7 +3,7 @@
     x-bind:style="openMemberMenu === null ? {} : { overflow: 'hidden' }"
     @input="closeMemberMenu()"
     @click.outside="closeMemberMenu()"
-    class="h-[calc(100vh_-_6rem)]  sm:h-[450px] max-h-[calc(100dvh-4rem)] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)]  overflow-y-auto overflow-x-hidden overscroll-contain  ">
+    class="wc-people-window bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)]">
 
     @include('wirechat::livewire.scripts')
     <header class=" sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] z-10 p-2">
@@ -44,9 +44,9 @@
         @endif
 
     </header>
-    <div class="relative w-full p-2 ">
+    <div class="wc-people-body relative w-full p-2">
         <div wire:loading.delay wire:target="search" class="w-full"><x-wirechat::skeleton shape="rows" :count="4" /></div>
-        <section wire:loading.delay.remove wire:target="search" class="my-4 grid">
+        <section wire:loading.delay.remove wire:target="search" class="wc-people-results my-2">
             @if (count($participants)!=0)
 
                 <ul x-ref="members" class="flex flex-col">

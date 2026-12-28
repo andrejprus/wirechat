@@ -1,10 +1,10 @@
-<div class="h-[calc(100vh_-_8rem)] rounded-xl sm:h-[450px] max-h-[calc(100dvh-4rem)] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white border border-zinc-200 dark:border-zinc-700 overflow-y-auto overflow-x-hidden overscroll-contain">
+<div class="wc-people-window rounded-xl bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white border border-zinc-200 dark:border-zinc-700">
     <x-wirechat::member-history-header :title="__('wirechat::chat.group.banned_members.heading.label')" :title-id="'wc-title-'.$this->getId()"
         :search-label="__('wirechat::chat.group.banned_members.inputs.search.placeholder')" />
 
-    <div class="relative w-full p-2">
+    <div class="wc-people-body relative w-full p-2">
         <div wire:loading.delay wire:target="search" class="w-full"><x-wirechat::skeleton shape="rows" :count="4" /></div>
-        <section wire:loading.delay.remove wire:target="search" class="my-4">
+        <section wire:loading.delay.remove wire:target="search" class="wc-people-results my-2">
             @if ($bannedMembers->isEmpty())
                 <x-wirechat::empty-state icon="users" :title="__('wirechat::chat.group.banned_members.labels.no_results')" />
             @else

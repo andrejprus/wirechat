@@ -3,7 +3,7 @@
     <h2 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="sr-only">{{ __('wirechat::chats.actions.new_group.label') }}</h2>
 
     <div
-        @class(["relative w-full border overflow-hidden  items-center justify-center border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] overflow-auto bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white sm:max-w-lg max-h-[calc(100dvh-4rem)] rounded-2xl",'h-[490px]' => $passwordOffered, 'h-[410px]' => ! $passwordOffered])>
+        class="wc-people-window relative border border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white sm:max-w-lg rounded-2xl">
 
         @if ($createdInviteUrl)
             <section dusk="room_created" class="flex h-full flex-col gap-4 overflow-y-auto p-6 text-center">
@@ -209,7 +209,7 @@
             x-transition:enter="wc-enter" x-transition:enter-start="opacity-0 translate-x-full"
             x-transition:enter-end="opacity-100 translate-x-0" x-transition:leave="wc-leave"
             x-transition:leave-start="opacity-100 translate-x-0" x-transition:leave-end="opacity-0 translate-x-full"
-            class="px-7 relative h-full overflow-x-hidden ">
+            class="wc-people-body px-7 relative overflow-x-hidden">
 
             <header class=" sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] z-10 py-2">
                 <x-wirechat::header-grid>
@@ -255,9 +255,9 @@
 
 
             {{-- Search --}}
-            <div class="relative w-full">
+            <div class="wc-people-body relative w-full">
                 <div wire:loading.delay wire:target="search" class="w-full"><x-wirechat::skeleton shape="rows" :count="4" /></div>
-                <section wire:loading.delay.remove wire:target="search" class="my-4 grid">
+                <section wire:loading.delay.remove wire:target="search" class="wc-people-results my-2">
                     @if (count($users)!=0)
                         <ul class="overflow-auto flex flex-col">
                             @foreach ($userRows as [

@@ -1,4 +1,4 @@
-<div class="h-[calc(100vh_-_10rem)] sm:h-[450px] max-h-[calc(100dvh-4rem)] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-2xl">
+<div class="wc-people-window bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)] rounded-2xl">
     <header class="sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] z-10 p-2">
         <x-wirechat::header-grid>
             <x-wirechat::actions.close-modal>
@@ -22,9 +22,9 @@
         </section>
     </header>
 
-    <div class="relative w-full p-2">
+    <div class="wc-people-body relative w-full p-2">
         <div wire:loading.delay wire:target="search" class="w-full"><x-wirechat::skeleton shape="rows" :count="4" /></div>
-        <section wire:loading.delay.remove wire:target="search" class="my-4">
+        <section wire:loading.delay.remove wire:target="search" class="wc-people-results my-2">
             @if ($ownAccountSearched)
                 <x-wirechat::empty-state icon="user" dusk="own_account_search">{{ __('wirechat::search.own_account') }}</x-wirechat::empty-state>
             @elseif (filled($search) && collect($users)->isEmpty())

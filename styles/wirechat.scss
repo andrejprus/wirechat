@@ -3506,7 +3506,7 @@ $locale-text: ('.app-locale [data-wc-picker-label]', '.app-locale [data-wc-picke
     @include themed((color: (var(--color-zinc-600), var(--color-zinc-400))));
 }
 
-.wc-empty-compact {
+@mixin empty-compact {
     gap: 0.25rem;
     padding: 0.875rem 0.75rem;
 
@@ -3517,6 +3517,81 @@ $locale-text: ('.app-locale [data-wc-picker-label]', '.app-locale [data-wc-picke
 
     .wc-empty-icon {
         @include square(1.25rem);
+    }
+}
+
+.wc-empty-compact {
+    @include empty-compact;
+}
+
+/*
+ * One box for every window that lists people: the same size with or without results, the whole
+ * screen on a phone. The list takes what the header and footer leave and an empty state stands in
+ * its middle. Where even that is too little, the window scrolls and nothing is cut off.
+ */
+.wc-people-window {
+    @include column;
+    inline-size: 100%;
+    block-size: min(32rem, calc(100dvh - 4rem));
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+
+    > * {
+        flex-shrink: 0;
+    }
+
+    /* A list with its own scrolling, above a footer. */
+    > .wc-people-scroll {
+        flex: 1 1 0;
+        min-block-size: 6rem;
+    }
+}
+
+.wc-people-body,
+.wc-people-results {
+    @include column;
+    flex: 1 0 auto;
+}
+
+.wc-people-results > .wc-empty,
+.wc-people-results > li:has(> .wc-empty),
+.wc-people-results > li > .wc-empty {
+    flex: 1 0 auto;
+}
+
+.wc-people-results > li:has(> .wc-empty) {
+    @include column;
+}
+
+/* A drawer is as high as its chat. */
+[data-wc-dialog].absolute .wc-people-window {
+    block-size: 100%;
+}
+
+@include on('below-tablet') {
+    div:has(> [data-wc-dialog] > [data-wc-pane]:not([style*='display: none']) .wc-people-window) {
+        min-block-size: 100dvh;
+        padding: 0;
+
+        > [data-wc-dialog] {
+            margin: 0;
+            border-radius: 0;
+        }
+    }
+
+    .wc-people-window {
+        block-size: 100dvh;
+        max-block-size: none;
+        padding-block: safe(top) safe(bottom);
+        border: 0;
+        border-radius: 0;
+    }
+}
+
+/* Little height, such as above an open keyboard. */
+@media (height < 34rem) {
+    .wc-people-window .wc-empty {
+        @include empty-compact;
     }
 }
 
