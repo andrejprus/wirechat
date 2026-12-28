@@ -181,6 +181,40 @@ final class Manifest
         return hash('sha256', json_encode($fields, JSON_THROW_ON_ERROR));
     }
 
+    /**
+     * Whether a row still is what was recorded. Accounts gained columns after
+     * datasets were already stored, so a digest may predate any of them. Such a
+     * column is left out only at its default; the language of the last sign-in
+     * is ordinary use, whatever it holds.
+     */
+    public static function unchanged(string $kind, object $row, string $recorded): bool
+    {
+        $candidates = [(array) $row];
+        if ($kind === 'user') {
+            $fields = $candidates[0];
+            $optional = [
+                'last_locale' => [null],
+                'blocked_at' => empty($fields['blocked_at']) ? [] : null,
+                'has_cases' => empty($fields['has_cases']) ? [] : null,
+                'is_staff' => empty($fields['is_staff']) ? [] : null,
+            ];
+            foreach ($optional as $column => $values) {
+                if ($values === null || ! array_key_exists($column, $fields)) {
+                    continue;
+                }
+                foreach ($candidates as $candidate) {
+                    foreach ($values as $value) {
+                        $candidates[] = [$column => $value] + $candidate;
+                    }
+                    unset($candidate[$column]);
+                    $candidates[] = $candidate;
+                }
+            }
+        }
+
+        return array_any($candidates, fn (array $candidate): bool => hash_equals($recorded, self::digest($kind, $candidate)));
+    }
+
     /** Read actual storage values (including defaults and ciphertext) once per chunk. */
     private function flush(): void
     {

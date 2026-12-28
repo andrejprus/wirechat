@@ -74,7 +74,7 @@ final readonly class Ownership
                 $fixture = $row->wc_fixture;
                 $expected = $row->wc_digest;
                 unset($row->wc_fixture, $row->wc_digest);
-                Dataset::ensure(hash_equals($expected, Manifest::digest($kind, $row)),
+                Dataset::ensure(Manifest::unchanged($kind, $row, $expected),
                     "Changed {$kind} #{$row->id} at {$fixture}. Preserving the dataset.");
                 $count++;
             }

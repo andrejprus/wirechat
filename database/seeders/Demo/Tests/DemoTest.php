@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Middleware\DemoCapacity;
 use App\Livewire\Account\Profile;
 use App\Models\User;
+use App\Moderation\RecipientLocale;
 use App\Services\Account\DemoHistory;
 use App\Services\Account\ProfilePhoto;
 use Database\Seeders\ChatHistorySeeder;
@@ -651,6 +652,41 @@ it('removes what was only recorded about its own records and keeps the rest', fu
     foreach ($rows as $table => [$key]) {
         expect(DB::table($table)->pluck($key)->all())->toBe([999_999]);
     }
+});
+
+it('still accepts its accounts after they were used', function () {
+    $runner = new DemoRunner;
+    $runner->run('seed', $this->micro());
+    $m = $this->manifest();
+    RecipientLocale::remember(User::findOrFail($m->rows('user')->value('id')), 'lt');
+
+    $runner->run('seed', ['refresh' => true]);
+    $m = $this->manifest();
+    RecipientLocale::remember(User::findOrFail($m->rows('user')->value('id')), 'lt');
+    $runner->run('cleanup');
+    expect(DB::table('demo_records')->count())->toBe(0);
+});
+
+it('accepts account digests recorded before later account columns existed, but no real change', function () {
+    $runner = new DemoRunner;
+    $runner->run('seed', $this->micro());
+    $m = $this->manifest();
+    foreach ($m->rows('user')->get() as $row) {
+        $before = (array) $row;
+        unset($before['blocked_at'], $before['last_locale'], $before['has_cases'], $before['is_staff']);
+        $m->records('user')->where('record_id', (string) $row->id)->update(['digest' => Manifest::digest('user', $before)]);
+    }
+    $user = User::findOrFail($m->rows('user')->value('id'));
+    RecipientLocale::remember($user, 'lt');
+
+    foreach (['name' => 'Edited', 'blocked_at' => now(), 'has_cases' => true, 'is_staff' => true] as $column => $value) {
+        $original = DB::table('users')->where('id', $user->id)->value($column);
+        DB::table('users')->where('id', $user->id)->update([$column => $value]);
+        expect(fn () => $runner->run('cleanup'))->toThrow(InvalidArgumentException::class, 'Changed user #'.$user->id);
+        DB::table('users')->where('id', $user->id)->update([$column => $original]);
+    }
+    $runner->run('cleanup');
+    expect(DB::table('demo_records')->count())->toBe(0);
 });
 
 it('limits the extra group capacity to an individual demo request and restores it after errors', function () {
