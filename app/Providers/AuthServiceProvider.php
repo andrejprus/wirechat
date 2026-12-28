@@ -18,7 +18,9 @@ use App\View\Composers\AuthIcon;
 use App\View\Composers\AuthIdentity;
 use App\View\Composers\AuthMail;
 use App\View\Composers\AuthProfileEntry;
+use App\View\Composers\Brand;
 use App\View\Composers\LocaleSelector;
+use App\View\Composers\SignInOptions;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Contracts\Http\Kernel;
@@ -45,6 +47,9 @@ class AuthServiceProvider extends ServiceProvider
         $this->loadTranslationsFrom($root.'/app/lang', 'account');
         $this->loadJsonTranslationsFrom($root.'/lang');
         $this->loadViewsFrom($views, 'app');
+        // Registered beside the views they fill, so those render wherever this provider is loaded.
+        View::composer(['app::auth.layout', 'app::layouts.app-shell', 'app::banner'], Brand::class);
+        View::composer(['app::auth.login', 'app::auth.register'], SignInOptions::class);
         View::composer('app::auth.field', AuthField::class);
         View::composer('app::auth.icon', AuthIcon::class);
         View::composer('app::auth.locale', LocaleSelector::class);
