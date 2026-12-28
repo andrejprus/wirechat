@@ -4,6 +4,8 @@
  * popover API the element stays undefined and the native select is shown.
  */
 
+import { followViewport, makeRoom, placePanel } from './place';
+
 /** Longer lists can be searched. */
 const SEARCH_FROM = 13;
 
@@ -187,18 +189,16 @@ function define() {
             if (!open) return;
             this.search.value = '';
             this.render();
+            makeRoom(this.trigger, this.wanted());
             this.place();
         }
 
         private opened(event: ToggleEvent) {
             if (event.newState !== 'open') return;
-            const follow = () => this.place();
-            window.addEventListener('resize', follow);
-            document.addEventListener('scroll', follow, true);
+            const stop = followViewport(() => this.place());
             const release = (closing: Event) => {
                 if ((closing as ToggleEvent).newState !== 'closed') return;
-                window.removeEventListener('resize', follow);
-                document.removeEventListener('scroll', follow, true);
+                stop();
                 this.list.removeEventListener('beforetoggle', release);
             };
             this.list.addEventListener('beforetoggle', release);
@@ -213,27 +213,18 @@ function define() {
         /** Hangs the list from the trigger, on the side with room. It is in the top layer, so nothing clips it. */
         private place() {
             const at = this.trigger.getBoundingClientRect();
-            const height = window.visualViewport?.height ?? window.innerHeight;
             const width = Math.min(Math.max(at.width, 192), window.innerWidth - 16);
-            const below = height - at.bottom - 8;
-            const above = at.top - 8;
-            const wanted = Math.min(this.select.options.length * 40 + 60, 360);
-            const top = below < wanted && above > below;
-            const start = document.dir === 'rtl' ? at.right - width : at.left;
             const attached = Math.abs(width - at.width) < 1;
-            const gap = attached ? 0 : 4;
+            const side = placePanel(this.list, this.trigger, width, this.wanted(), attached ? 0 : 4);
 
             this.list.toggleAttribute('data-wc-attached', attached);
-            if (attached) this.dataset.wcSide = top ? 'top' : 'bottom';
+            if (attached) this.dataset.wcSide = side;
             else delete this.dataset.wcSide;
             this.trigger.toggleAttribute('data-wc-joined', attached);
-            Object.assign(this.list.style, {
-                width: width + 'px',
-                maxHeight: Math.max(120, Math.min(top ? above : below, 360)) + 'px',
-                left: Math.max(8, Math.min(start, window.innerWidth - width - 8)) + 'px',
-                top: top ? 'auto' : at.bottom + gap + 'px',
-                bottom: top ? window.innerHeight - at.top + gap + 'px' : 'auto',
-            });
+        }
+
+        private wanted() {
+            return Math.min(this.select.options.length * 40 + 60, 360);
         }
 
         private rows() {

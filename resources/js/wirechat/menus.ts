@@ -3,6 +3,7 @@ import { component, type Stop } from './alpine';
 import { followLayer } from './layers';
 import { positionMessageMenu } from './message-menu';
 import { markMenuTarget } from './menu-target';
+import { followViewport, roomBeside } from './place';
 
 /** The arrow, Home and End keys move between the radios of a group. */
 export function moveChoice(event: KeyboardEvent) {
@@ -27,11 +28,29 @@ export function wirechatDropdown() {
     let release: Stop | undefined;
     let watching = false;
     let layer: ReturnType<typeof followLayer> | undefined;
+    let unfollow: Stop | undefined;
     return component()({
         open: false,
         init() {
             layer = followLayer(this.$el, () => { this.open = false; });
-            this.$watch('open', () => layer?.set(this.open));
+            this.$watch('open', () => {
+                layer?.set(this.open);
+                this.fitMenu();
+            });
+        },
+        /** No taller than the room beside its trigger. A context menu sizes itself. */
+        fitMenu() {
+            unfollow?.();
+            unfollow = undefined;
+            const panel = this.$root.querySelector<HTMLElement>('.wc-dropdown-panel:not([data-wc-message-menu])');
+            const trigger = this.$refs.trigger;
+            if (!this.open || !panel || !trigger) return;
+            const fit = () => {
+                const { above, below } = roomBeside(trigger);
+                panel.style.maxHeight = Math.max(120, Math.max(above, below)) + 'px';
+            };
+            fit();
+            unfollow = followViewport(fit);
         },
         openMessageMenu(event: CustomEvent<{ x: number; y: number }>) {
             const menu = event.currentTarget as HTMLElement;
@@ -60,6 +79,7 @@ export function wirechatDropdown() {
         },
         destroy() {
             release?.();
+            unfollow?.();
             layer?.stop();
         },
         focusTrigger() {

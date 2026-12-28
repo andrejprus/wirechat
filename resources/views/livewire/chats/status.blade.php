@@ -109,7 +109,7 @@
 
             <form wire:submit="save" class="wc-settings-group flex flex-col gap-3 p-4" novalidate>
                 <div class="flex flex-col gap-2" x-data="wirechatStatusEmoji" x-on:click.outside="emojiOpen = false" x-on:keydown.escape="escapeEmoji($event)">
-                    <div class="flex items-end gap-2">
+                    <div class="flex items-end gap-2" x-ref="span">
                         <div class="flex shrink-0 flex-col gap-1.5">
                             <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300" aria-hidden="true">{{ __('wirechat::status.emoji') }}</span>
                             <div class="flex items-center gap-1">
@@ -132,9 +132,9 @@
                             </x-wirechat::field>
                         </div>
                     </div>
-                    {{-- In the flow of the form, so that no window or group cuts it off. --}}
-                    <div wire:ignore x-cloak x-show="emojiOpen" x-ref="panel" role="group" aria-label="{{ __('wirechat::status.choose_emoji') }}"
-                        class="wc-popup wc-emoji-panel relative flex h-80 w-full origin-top rounded-xl border border-zinc-200 bg-[var(--wc-light-primary)] dark:border-zinc-700 dark:bg-[var(--wc-dark-primary)]">
+                    {{-- In the top layer, so that no window or group cuts it off. --}}
+                    <div wire:ignore popover="manual" x-ref="panel" x-effect="showPanel(emojiOpen)" role="group" aria-label="{{ __('wirechat::status.choose_emoji') }}"
+                        class="wc-emoji-panel fixed inset-auto m-0 overflow-hidden rounded-xl border border-zinc-200 bg-[var(--wc-light-primary)] p-0 text-zinc-900 wc-shadow-raised [&:popover-open]:flex dark:border-zinc-700 dark:bg-[var(--wc-dark-primary)] dark:text-white">
                         @include('wirechat::livewire.chat.partials.emoji-catalog', ['pickerDusk' => 'status-emoji-picker'])
                     </div>
                 </div>

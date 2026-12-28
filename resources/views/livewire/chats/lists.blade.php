@@ -86,8 +86,8 @@
                             class="flex size-11 cursor-pointer items-center justify-center rounded-lg outline-hidden transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-primary-500">
                             <x-wirechat::list-mark :icon="$icon" :colour="$colour" class="!size-11 !text-2xl" />
                         </x-wirechat::button>
-                        <div wire:ignore x-cloak x-show="iconsOpen" x-on:keydown.escape.stop="closeIcons()"
-                            class="wc-popup wc-emoji-panel absolute start-0 top-13 z-30 flex h-80 w-[min(22rem,calc(100vw-4rem))] origin-top rounded-xl border border-zinc-200 bg-[var(--wc-light-primary)] wc-shadow-raised dark:border-zinc-700 dark:bg-[var(--wc-dark-primary)]">
+                        <div wire:ignore popover="manual" x-ref="panel" x-effect="showPanel(iconsOpen)" x-on:keydown.escape.stop="closeIcons()"
+                            class="wc-emoji-panel fixed inset-auto m-0 overflow-hidden rounded-xl border border-zinc-200 bg-[var(--wc-light-primary)] p-0 text-zinc-900 wc-shadow-raised [&:popover-open]:flex dark:border-zinc-700 dark:bg-[var(--wc-dark-primary)] dark:text-white">
                             @include('wirechat::livewire.chat.partials.emoji-catalog', ['pickerDusk' => 'contact-list-emoji'])
                         </div>
                     </div>

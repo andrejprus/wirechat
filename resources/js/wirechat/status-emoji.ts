@@ -1,16 +1,14 @@
 // The emoji of one's own status, chosen in the emoji picker. It is saved with the form.
 import { component } from './alpine';
-import { emojiPicker } from './emoji';
+import { emojiPopover } from './emoji-popover';
 
 export function wirechatStatusEmoji() {
     return component<{ emoji: string }>()({
-        ...emojiPicker(),
+        ...emojiPopover(),
         emojiOpen: false,
         toggleEmoji() {
             this.emojiOpen = !this.emojiOpen;
-            if (!this.emojiOpen) return;
-            this.prepareEmojiPicker();
-            void this.$nextTick(() => this.$refs.panel?.scrollIntoView({ block: 'nearest' }));
+            if (this.emojiOpen) this.prepareEmojiPicker();
         },
         closeEmoji() {
             this.emojiOpen = false;

@@ -1,10 +1,10 @@
 // The picture of a contact list, chosen in the emoji picker.
 import { component } from './alpine';
-import { emojiPicker } from './emoji';
+import { emojiPopover } from './emoji-popover';
 
 export function wirechatListIcon() {
     return component<{ chooseIcon(icon: string): void }>()({
-        ...emojiPicker(),
+        ...emojiPopover(),
         iconsOpen: false,
         toggleIcons() {
             this.iconsOpen = !this.iconsOpen;
