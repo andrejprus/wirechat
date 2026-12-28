@@ -1967,7 +1967,9 @@ class Chat extends Component
         rescue(fn () => $this->conversation->touch());
 
         if ($sender instanceof Model) {
-            $event = new MessageRequestUpdated($sender, $this->conversation->getKey(), MessageRequestStatus::ACCEPTED, $this->panel()->getId());
+            $event = new MessageRequestUpdated($sender, $this->conversation->getKey(), MessageRequestStatus::ACCEPTED, $this->panel()->getId(), $this->auth instanceof Model ? $this->auth : null);
+            // This tab updates itself; the user's other tabs and devices need the event.
+            $event->dontBroadcastToCurrentUser();
             MessageDelivery::requestAfterCommit($this->conversation, static fn () => event($event));
         }
 
@@ -1994,7 +1996,9 @@ class Chat extends Component
         );
 
         if ($sender instanceof Model) {
-            $event = new MessageRequestUpdated($sender, $conversationId, MessageRequestStatus::DISMISSED, $this->panel()->getId());
+            $event = new MessageRequestUpdated($sender, $conversationId, MessageRequestStatus::DISMISSED, $this->panel()->getId(), $this->auth instanceof Model ? $this->auth : null);
+            // This tab updates itself; the user's other tabs and devices need the event.
+            $event->dontBroadcastToCurrentUser();
             MessageDelivery::requestAfterCommit($this->conversation, static fn () => event($event));
         }
 
@@ -2023,7 +2027,13 @@ class Chat extends Component
 
         // A delayed dismissal can follow an acceptance. Recheck access and
         // close only when the conversation is actually gone or no longer visible.
+        $awaitedAnswer = $this->canRespondToMessageRequest;
         $this->refreshConversationContext();
+
+        // Accepted on another device: rows drawn while pending hide their files.
+        if ($awaitedAnswer && ! $this->canRespondToMessageRequest) {
+            $this->windowChanged = true;
+        }
     }
 
     /**

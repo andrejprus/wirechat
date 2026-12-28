@@ -27,7 +27,8 @@ class MessageRequestUpdated implements ShouldBroadcastNow
         public Model $participantable,
         public int|string $conversationId,
         MessageRequestStatus|string $status,
-        ?string $panel = null
+        ?string $panel = null,
+        public ?Model $decidedBy = null
     ) {
         $this->participantType = $participantable->getMorphClass();
         $this->participantId = $participantable->getKey();
@@ -44,10 +45,15 @@ class MessageRequestUpdated implements ShouldBroadcastNow
     #[\Override]
     public function broadcastOn(): array
     {
-        $encodedType = MorphClassResolver::encode($this->participantType);
         $panelId = $this->getPanel()->getId();
 
-        return [new PrivateChannel("{$panelId}.participant.{$encodedType}.{$this->participantId}")];
+        // Whoever decided the request is told too, for their other devices.
+        return array_map(
+            static fn (Model $model): PrivateChannel => new PrivateChannel(
+                "{$panelId}.participant.".MorphClassResolver::encode($model->getMorphClass()).".{$model->getKey()}"
+            ),
+            array_filter([$this->participantable, $this->decidedBy]),
+        );
     }
 
     public function broadcastWith(): array

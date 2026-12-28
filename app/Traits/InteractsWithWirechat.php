@@ -237,7 +237,7 @@ trait InteractsWithWirechat
         $sender = $incomingRequest->sender;
         $conversation->acceptMessageRequestFor($this, $this);
         $conversation->touch();
-        MessageDelivery::requestAfterCommit($conversation, fn () => $this->dispatchMessageRequestRealtimeUpdate($sender, $conversation, MessageRequestStatus::ACCEPTED));
+        MessageDelivery::requestAfterCommit($conversation, fn () => $this->dispatchMessageRequestRealtimeUpdate($sender, $conversation, MessageRequestStatus::ACCEPTED, $this));
 
         return $conversation->fresh();
     }
@@ -259,7 +259,8 @@ trait InteractsWithWirechat
     protected function dispatchMessageRequestRealtimeUpdate(
         ?Model $participantable,
         Conversation $conversation,
-        MessageRequestStatus $status
+        MessageRequestStatus $status,
+        ?Model $decidedBy = null
     ): void {
         if (! $participantable) {
             return;
@@ -275,7 +276,7 @@ trait InteractsWithWirechat
             }
         }
 
-        event(new MessageRequestUpdated($participantable, $conversation->getKey(), $status, $panelId));
+        event(new MessageRequestUpdated($participantable, $conversation->getKey(), $status, $panelId, $decidedBy));
     }
 
     /**
