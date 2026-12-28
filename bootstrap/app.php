@@ -26,5 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Passwords are left out already. A reset token and a second-step code
+        // must not wait in the session with the rest of a refused form either.
+        $exceptions->dontFlash(['token', 'code']);
     })->create();
