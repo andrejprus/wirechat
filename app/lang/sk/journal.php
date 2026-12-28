@@ -4,6 +4,7 @@ return [
     'results' => ['success' => 'Vykonané', 'refused' => 'Odmietnuté'],
     'subjects' => ['user' => 'Účet', 'group' => 'Skupina', 'report' => 'Hlásenie', 'role' => 'Rola', 'setting' => 'Nastavenie', 'reason' => 'Dôvod', 'announcement' => 'Oznámenie'],
     'actions' => [
+        'action_undone' => 'Akcia vrátená späť',
         'sessions_ended' => 'Relácie ukončené',
         'announcement_saved' => 'Oznámenie uložené', 'announcement_sent' => 'Oznámenie odoslané', 'announcement_withdrawn' => 'Oznámenie stiahnuté',
         'storage_cleared' => 'Súbory vyčistené', 'job_retried' => 'Úloha spustená znova', 'job_deleted' => 'Úloha odstránená',

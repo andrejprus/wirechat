@@ -4,6 +4,7 @@ return [
     'results' => ['success' => 'Erledigt', 'refused' => 'Abgelehnt'],
     'subjects' => ['user' => 'Konto', 'group' => 'Gruppe', 'report' => 'Meldung', 'role' => 'Rolle', 'setting' => 'Einstellung', 'reason' => 'Grund', 'announcement' => 'Ankündigung'],
     'actions' => [
+        'action_undone' => 'Aktion rückgängig gemacht',
         'sessions_ended' => 'Sitzungen beendet',
         'announcement_saved' => 'Ankündigung gespeichert', 'announcement_sent' => 'Ankündigung gesendet', 'announcement_withdrawn' => 'Ankündigung zurückgezogen',
         'storage_cleared' => 'Dateien bereinigt', 'job_retried' => 'Aufgabe erneut ausgeführt', 'job_deleted' => 'Aufgabe gelöscht',

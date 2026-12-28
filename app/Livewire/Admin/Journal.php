@@ -6,23 +6,65 @@ use App\Admin\Avatars;
 use App\Admin\Device;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
+use App\Livewire\Admin\Concerns\ConfirmsPassword;
 use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Models\User;
 use App\Moderation\JournalEntry;
 use App\Moderation\Reasons;
 use App\Moderation\ViewerZone;
+use App\Services\Admin\Undo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Support\Like;
 
 class Journal extends Component
 {
     /** @use ListsRecords<JournalEntry> */
-    use AuthorizesAdministrator, ListsRecords;
+    use AuthorizesAdministrator, ConfirmsPassword, ListsRecords;
 
     public const array SUBJECTS = ['user', 'group', 'report', 'role', 'setting', 'reason', 'announcement'];
+
+    /** The entry the viewer was asked to confirm taking back. */
+    #[Locked]
+    public ?int $undoing = null;
+
+    public string $password = '';
+
+    /** "undone" or "cannot_undo" after the confirmation. */
+    #[Locked]
+    public ?string $outcome = null;
+
+    public function askUndo(mixed $id, Undo $undo): void
+    {
+        $administrator = $this->administrator();
+        $entry = JournalEntry::query()->findOrFail($this->recordId($id));
+        abort_unless($undo->offered($administrator, $entry), 403);
+        $this->undoing = (int) $entry->id;
+        $this->reset('password', 'outcome');
+        $this->resetValidation();
+    }
+
+    public function cancelUndo(): void
+    {
+        $this->administrator();
+        $this->reset('undoing', 'password');
+    }
+
+    public function undo(Undo $undo): void
+    {
+        $administrator = $this->administrator();
+        $entry = JournalEntry::query()->findOrFail((int) $this->undoing);
+
+        if ($undo->needsPassword($entry)) {
+            $this->confirmPassword($administrator, $this->password, 'password', 'action_undone');
+        }
+
+        $this->outcome = $undo->run($administrator, $entry) ? 'undone' : 'cannot_undo';
+        $this->reset('undoing', 'password');
+    }
 
     protected function ability(): string
     {
@@ -116,7 +158,11 @@ class Journal extends Component
             }
         }
 
-        return $records->map(function (JournalEntry $entry) use ($zone, $actors, $refs): array {
+        $undo = app(Undo::class);
+        $administrator = $this->administrator();
+        $undone = $undo->undone($records->map(static fn (JournalEntry $entry): int => (int) $entry->id)->all());
+
+        return $records->map(function (JournalEntry $entry) use ($zone, $actors, $refs, $undo, $administrator, $undone): array {
             $actor = $actors->get((int) $entry->actor_id);
             $refused = $entry->result !== 'success';
             $result = __('account::journal.results.'.($refused ? 'refused' : 'success'));
@@ -127,12 +173,18 @@ class Journal extends Component
                 'url' => Refs::url('entry', $entry->id),
                 'links' => array_values(array_filter([
                     $refs->one('user', $entry->actor_id),
-                    isset(Refs::KINDS[$entry->subject_type]) && $entry->subject_type !== 'reason' ? $refs->one($entry->subject_type, $entry->subject_id) : null,
+                    isset(Refs::KINDS[(string) $entry->subject_type]) && $entry->subject_type !== 'reason' ? $refs->one($entry->subject_type, $entry->subject_id) : null,
                     $entry->reason_code !== null && Reasons::has($entry->reason_code) ? $refs->one('reason', $entry->reason_code) : null,
                 ])),
                 'subtitle' => $entry->actor_label,
                 'avatar' => Avatars::user($actor instanceof User ? $actor : null),
-                'badges' => [['label' => $result, 'icon' => $refused ? 'ban' : 'check', 'tone' => $refused ? 'danger' : 'muted']],
+                'badges' => array_filter([
+                    ['label' => $result, 'icon' => $refused ? 'ban' : 'check', 'tone' => $refused ? 'danger' : 'muted'],
+                    isset($undone[(int) $entry->id]) ? ['label' => __('account::extras.undone'), 'icon' => 'reply', 'tone' => 'muted'] : null,
+                ]),
+                'actions' => ! isset($undone[(int) $entry->id]) && $undo->offered($administrator, $entry)
+                    ? [['label' => __('account::extras.undo'), 'icon' => 'reply', 'click' => 'askUndo('.(int) $entry->id.')']]
+                    : [],
                 'cells' => [
                     'number' => $entry->id,
                     'time' => $entry->created_at->copy()->setTimezone($zone)->isoFormat('LL LTS'),
@@ -154,8 +206,14 @@ class Journal extends Component
     public function render(): View
     {
         $this->administrator();
+        $entry = $this->undoing === null ? null : JournalEntry::query()->find($this->undoing);
 
-        return $this->listView();
+        return $this->listView([
+            'before' => 'app::admin.journal-undo',
+            'undoEntry' => $entry,
+            'askPassword' => $entry !== null && app(Undo::class)->needsPassword($entry),
+            'undoLabel' => $entry === null ? '' : JournalEntry::label($entry->action).': '.$entry->subject_label,
+        ]);
     }
 
     private function reasonLabel(string $code): string

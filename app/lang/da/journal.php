@@ -4,6 +4,7 @@ return [
     'results' => ['success' => 'Udført', 'refused' => 'Afvist'],
     'subjects' => ['user' => 'Konto', 'group' => 'Gruppe', 'report' => 'Anmeldelse', 'role' => 'Rolle', 'setting' => 'Indstilling', 'reason' => 'Årsag', 'announcement' => 'Meddelelse'],
     'actions' => [
+        'action_undone' => 'Handling fortrudt',
         'sessions_ended' => 'Sessioner afsluttet',
         'announcement_saved' => 'Meddelelse gemt', 'announcement_sent' => 'Meddelelse sendt', 'announcement_withdrawn' => 'Meddelelse trukket tilbage',
         'storage_cleared' => 'Filer ryddet op', 'job_retried' => 'Job kørt igen', 'job_deleted' => 'Job slettet',

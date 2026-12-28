@@ -4,6 +4,7 @@ return [
     'results' => ['success' => 'Gelukt', 'refused' => 'Geweigerd'],
     'subjects' => ['user' => 'Account', 'group' => 'Groep', 'report' => 'Klacht', 'role' => 'Rol', 'setting' => 'Instelling', 'reason' => 'Reden', 'announcement' => 'Aankondiging'],
     'actions' => [
+        'action_undone' => 'Actie ongedaan gemaakt',
         'sessions_ended' => 'Sessies beëindigd',
         'announcement_saved' => 'Aankondiging opgeslagen', 'announcement_sent' => 'Aankondiging verzonden', 'announcement_withdrawn' => 'Aankondiging ingetrokken',
         'storage_cleared' => 'Bestanden opgeruimd', 'job_retried' => 'Taak opnieuw uitgevoerd', 'job_deleted' => 'Taak verwijderd',

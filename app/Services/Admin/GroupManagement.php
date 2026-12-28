@@ -117,9 +117,11 @@ class GroupManagement
 
     public function readOnly(User $administrator, Group $group, User $user, ?Carbon $until): void
     {
+        // A limit that was already there is noted: taking this one back would not restore it.
+        $earlier = DB::table('group_member_limits')->where('conversation_id', $group->conversation_id)->where('user_id', $user->getKey())->first();
         DB::table('group_member_limits')->updateOrInsert(['conversation_id' => $group->conversation_id, 'user_id' => $user->getKey()],
             ['ends_at' => $until?->toDateTimeString(), 'created_by' => $administrator->getKey(), 'created_at' => now()]);
-        $this->journal->record($administrator, 'member_read_only', $group, null, ['account' => $user->getKey(), 'until' => $until?->toIso8601String()]);
+        $this->journal->record($administrator, 'member_read_only', $group, $earlier === null ? null : ['until' => $earlier->ends_at], ['account' => $user->getKey(), 'until' => $until?->toIso8601String()]);
     }
 
     public function writeAgain(User $administrator, Group $group, User $user): void

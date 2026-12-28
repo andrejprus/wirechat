@@ -4,6 +4,7 @@ return [
     'results' => ['success' => 'Hecho', 'refused' => 'Rechazado'],
     'subjects' => ['user' => 'Cuenta', 'group' => 'Grupo', 'report' => 'Denuncia', 'role' => 'Rol', 'setting' => 'Ajuste', 'reason' => 'Motivo', 'announcement' => 'Anuncio'],
     'actions' => [
+        'action_undone' => 'Acción deshecha',
         'sessions_ended' => 'Sesiones cerradas',
         'announcement_saved' => 'Anuncio guardado', 'announcement_sent' => 'Anuncio enviado', 'announcement_withdrawn' => 'Anuncio retirado',
         'storage_cleared' => 'Archivos limpiados', 'job_retried' => 'Tarea reintentada', 'job_deleted' => 'Tarea eliminada',

@@ -4,6 +4,7 @@ return [
     'results' => ['success' => 'Valmis', 'refused' => 'Hylätty'],
     'subjects' => ['user' => 'Tili', 'group' => 'Ryhmä', 'report' => 'Ilmoitus', 'role' => 'Rooli', 'setting' => 'Asetus', 'reason' => 'Syy', 'announcement' => 'Tiedote'],
     'actions' => [
+        'action_undone' => 'Toiminto kumottu',
         'sessions_ended' => 'Istunnot päätetty',
         'announcement_saved' => 'Tiedote tallennettu', 'announcement_sent' => 'Tiedote lähetetty', 'announcement_withdrawn' => 'Tiedote vedetty takaisin',
         'storage_cleared' => 'Tiedostot siivottu', 'job_retried' => 'Työ suoritettu uudelleen', 'job_deleted' => 'Työ poistettu',

@@ -4,6 +4,7 @@ return [
     'results' => ['success' => 'Виконано', 'refused' => 'Відмовлено'],
     'subjects' => ['user' => 'Обліковий запис', 'group' => 'Група', 'report' => 'Скарга', 'role' => 'Роль', 'setting' => 'Налаштування', 'reason' => 'Причина', 'announcement' => 'Оголошення'],
     'actions' => [
+        'action_undone' => 'Дію скасовано',
         'sessions_ended' => 'Сеанси завершено',
         'announcement_saved' => 'Оголошення збережено', 'announcement_sent' => 'Оголошення надіслано', 'announcement_withdrawn' => 'Оголошення відкликано',
         'storage_cleared' => 'Файли очищено', 'job_retried' => 'Завдання запущено повторно', 'job_deleted' => 'Завдання видалено',

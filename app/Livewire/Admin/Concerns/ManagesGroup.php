@@ -386,9 +386,14 @@ trait ManagesGroup
 
         foreach ($this->groups()->whereKey($ids)->get() as $group) {
             $settings = GroupSettings::of($group);
+
+            if ($settings->archived === $archived) {
+                continue;
+            }
+
             $settings->archived = $archived;
             $settings->save();
-            app(Journal::class)->record($administrator, 'group_edited', $group, null, ['fields' => ['archived']]);
+            app(Journal::class)->record($administrator, 'group_edited', $group, ['archived' => ! $archived], ['fields' => ['archived'], 'archived' => $archived]);
         }
     }
 

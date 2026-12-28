@@ -4,6 +4,7 @@ return [
     'results' => ['success' => 'Выполнено', 'refused' => 'Отказано'],
     'subjects' => ['user' => 'Аккаунт', 'group' => 'Группа', 'report' => 'Жалоба', 'role' => 'Роль', 'setting' => 'Настройка', 'reason' => 'Причина', 'announcement' => 'Объявление'],
     'actions' => [
+        'action_undone' => 'Действие отменено',
         'sessions_ended' => 'Сеансы завершены',
         'announcement_saved' => 'Объявление сохранено', 'announcement_sent' => 'Объявление отправлено', 'announcement_withdrawn' => 'Объявление отозвано',
         'storage_cleared' => 'Файлы очищены', 'job_retried' => 'Задание запущено повторно', 'job_deleted' => 'Задание удалено',

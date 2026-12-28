@@ -4,6 +4,7 @@ return [
     'results' => ['success' => '已完成', 'refused' => '已拒绝'],
     'subjects' => ['user' => '账号', 'group' => '群组', 'report' => '举报', 'role' => '角色', 'setting' => '设置', 'reason' => '原因', 'announcement' => '公告'],
     'actions' => [
+        'action_undone' => '已撤销操作',
         'sessions_ended' => '已结束会话',
         'announcement_saved' => '公告已保存', 'announcement_sent' => '公告已发送', 'announcement_withdrawn' => '公告已撤回',
         'storage_cleared' => '文件已清理', 'job_retried' => '任务已重试', 'job_deleted' => '任务已删除',
