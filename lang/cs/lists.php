@@ -83,4 +83,6 @@ return [
     'delete_all_confirm' => 'Smazat tento seznam i všechny vnořené? Chaty se nemažou.',
     'inner_too' => 'Včetně vnořených seznamů.',
     'inner_up' => 'Vnořené seznamy se posunou výš.',
+    'search_groups' => 'Hledat ve skupinových chatech',
+    'no_groups' => 'Žádné skupinové chaty nenalezeny',
 ];

@@ -83,4 +83,6 @@ return [
     'delete_all_confirm' => '¿Eliminar esta lista y todas sus sublistas? No se elimina ningún chat.',
     'inner_too' => 'Incluye las sublistas.',
     'inner_up' => 'Sus sublistas suben de nivel.',
+    'search_groups' => 'Buscar chats de grupo',
+    'no_groups' => 'No se encontraron chats de grupo',
 ];

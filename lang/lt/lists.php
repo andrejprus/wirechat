@@ -83,4 +83,6 @@ return [
     'delete_all_confirm' => 'Ištrinti šį sąrašą ir visus vidinius? Pokalbiai netrinami.',
     'inner_too' => 'Įskaitant vidinius sąrašus.',
     'inner_up' => 'Vidiniai sąrašai pakils aukščiau.',
+    'search_groups' => 'Ieškoti grupės pokalbių',
+    'no_groups' => 'Grupės pokalbių nerasta',
 ];

@@ -83,4 +83,6 @@ return [
     'delete_all_confirm' => 'Eliminar esta lista e todas as sublistas? Nenhuma conversa é eliminada.',
     'inner_too' => 'Inclui as sublistas.',
     'inner_up' => 'As sublistas sobem de nível.',
+    'search_groups' => 'Procurar conversas de grupo',
+    'no_groups' => 'Nenhuma conversa de grupo encontrada',
 ];

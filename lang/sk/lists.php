@@ -83,4 +83,6 @@ return [
     'delete_all_confirm' => 'Vymazať tento zoznam aj všetky vnorené? Čety sa nemažú.',
     'inner_too' => 'Vrátane vnorených zoznamov.',
     'inner_up' => 'Vnorené zoznamy sa posunú vyššie.',
+    'search_groups' => 'Hľadať v skupinových četoch',
+    'no_groups' => 'Nenašli sa žiadne skupinové čety',
 ];

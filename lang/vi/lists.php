@@ -83,4 +83,6 @@ return [
     'delete_all_confirm' => 'Xóa danh sách này và mọi danh sách con? Không xóa trò chuyện.',
     'inner_too' => 'Gồm cả danh sách con.',
     'inner_up' => 'Danh sách con chuyển lên trên.',
+    'search_groups' => 'Tìm trò chuyện nhóm',
+    'no_groups' => 'Không tìm thấy trò chuyện nhóm',
 ];

@@ -83,4 +83,6 @@ return [
     'delete_all_confirm' => 'Ta bort listan och alla underlistor? Inga chattar tas bort.',
     'inner_too' => 'Underlistor ingår.',
     'inner_up' => 'Underlistorna flyttas upp.',
+    'search_groups' => 'Sök gruppchattar',
+    'no_groups' => 'Inga gruppchattar hittades',
 ];

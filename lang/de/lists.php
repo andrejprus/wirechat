@@ -83,4 +83,6 @@ return [
     'delete_all_confirm' => 'Diese Liste und alle Unterlisten löschen? Chats bleiben erhalten.',
     'inner_too' => 'Unterlisten sind eingeschlossen.',
     'inner_up' => 'Unterlisten rücken nach oben.',
+    'search_groups' => 'Gruppenchats durchsuchen',
+    'no_groups' => 'Keine Gruppenchats gefunden',
 ];

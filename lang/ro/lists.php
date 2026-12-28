@@ -83,4 +83,6 @@ return [
     'delete_all_confirm' => 'Ștergeți lista și toate sublistele? Nicio conversație nu se șterge.',
     'inner_too' => 'Inclusiv sublistele.',
     'inner_up' => 'Sublistele urcă un nivel.',
+    'search_groups' => 'Caută conversații de grup',
+    'no_groups' => 'Nu s-au găsit conversații de grup',
 ];

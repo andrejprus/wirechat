@@ -83,4 +83,6 @@ return [
     'delete_all_confirm' => 'Dzēst šo sarakstu un visus iekšējos? Tērzēšanas netiek dzēstas.',
     'inner_too' => 'Ieskaitot iekšējos sarakstus.',
     'inner_up' => 'Iekšējie saraksti pacelsies augstāk.',
+    'search_groups' => 'Meklēt grupu tērzēšanās',
+    'no_groups' => 'Grupu tērzēšanas netika atrastas',
 ];

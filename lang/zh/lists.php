@@ -83,4 +83,6 @@ return [
     'delete_all_confirm' => '删除此列表及其所有子列表？不会删除聊天。',
     'inner_too' => '包括子列表。',
     'inner_up' => '子列表将上移。',
+    'search_groups' => '搜索群聊',
+    'no_groups' => '未找到群聊',
 ];

@@ -83,4 +83,6 @@ return [
     'delete_all_confirm' => 'Hapus daftar ini dan semua subdaftarnya? Obrolan tidak dihapus.',
     'inner_too' => 'Termasuk subdaftar.',
     'inner_up' => 'Subdaftar naik tingkat.',
+    'search_groups' => 'Cari obrolan grup',
+    'no_groups' => 'Obrolan grup tidak ditemukan',
 ];

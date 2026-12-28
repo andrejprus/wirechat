@@ -83,4 +83,6 @@ return [
     'delete_all_confirm' => 'Törlöd a listát és minden allistáját? Csevegés nem törlődik.',
     'inner_too' => 'Az allistákra is vonatkozik.',
     'inner_up' => 'Az allisták feljebb kerülnek.',
+    'search_groups' => 'Keresés a csoportos csevegések között',
+    'no_groups' => 'Nincs ilyen csoportos csevegés',
 ];

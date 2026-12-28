@@ -83,4 +83,6 @@ return [
     'delete_all_confirm' => 'Deze lijst en alle sublijsten verwijderen? Chats blijven bestaan.',
     'inner_too' => 'Sublijsten tellen mee.',
     'inner_up' => 'Sublijsten schuiven omhoog.',
+    'search_groups' => 'Groepschats zoeken',
+    'no_groups' => 'Geen groepschats gevonden',
 ];

@@ -83,4 +83,6 @@ return [
     'delete_all_confirm' => 'Slet denne liste og alle underlister? Ingen chats slettes.',
     'inner_too' => 'Underlister er med.',
     'inner_up' => 'Underlisterne rykker op.',
+    'search_groups' => 'Søg i gruppechats',
+    'no_groups' => 'Ingen gruppechats fundet',
 ];

@@ -83,4 +83,6 @@ return [
     'delete_all_confirm' => 'Delete this list and every list inside it? No chats are deleted.',
     'inner_too' => 'The lists inside it are included.',
     'inner_up' => 'Lists inside them move up.',
+    'search_groups' => 'Search group chats',
+    'no_groups' => 'No group chats found',
 ];

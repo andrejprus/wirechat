@@ -83,4 +83,6 @@ return [
     'delete_all_confirm' => 'Usunąć tę listę i wszystkie wewnętrzne? Czaty nie są usuwane.',
     'inner_too' => 'Dotyczy też list wewnętrznych.',
     'inner_up' => 'Listy wewnętrzne przejdą wyżej.',
+    'search_groups' => 'Szukaj czatów grupowych',
+    'no_groups' => 'Nie znaleziono czatów grupowych',
 ];

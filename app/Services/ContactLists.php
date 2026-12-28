@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Models\ContactList;
 use Wirechat\Wirechat\Models\ContactListChat;
 use Wirechat\Wirechat\Models\ContactListMember;
@@ -385,6 +386,21 @@ class ContactLists
         }
     }
 
+    /** The person behind a key of the picker, if the owner has a private chat with them. */
+    public function partner(Model $owner, string $key): ?Model
+    {
+        [$type, $id] = array_pad(explode('.', $key, 2), 2, '');
+
+        if ($id === '' || ! ctype_xdigit($type) || strlen($type) % 2 !== 0) {
+            return null;
+        }
+
+        $others = $this->others($owner);
+        $others->where('participantable_type', MorphClassResolver::decode($type))->where('participantable_id', $id);
+
+        return $others->with('participantable')->first()?->getRelation('participantable');
+    }
+
     /** Only somebody the owner has a private chat with can be put into a list. */
     public function add(Model $owner, ContactList $list, Model $peer): void
     {
@@ -412,8 +428,17 @@ class ContactLists
     /** @return Collection<int, ContactListMember> With their people; an account that is gone is left out. */
     public function members(ContactList $list): Collection
     {
-        return $list->members()->with('peer')->orderBy('id')->get()
+        $members = $list->members()->with('peer')->orderBy('id')->get()
             ->filter(fn (ContactListMember $member): bool => $member->peer !== null)->values();
+
+        // Usernames are searched and can live in a relation: one query for each kind of account.
+        foreach ($members->pluck('peer')->groupBy(fn (Model $peer): string => $peer::class) as $class => $peers) {
+            if (method_exists($class, 'wirechatIdentityRelations')) {
+                (new EloquentCollection($peers->all()))->loadMissing($class::wirechatIdentityRelations());
+            }
+        }
+
+        return $members;
     }
 
     /** @return EloquentCollection<int, ContactList> The owner's lists this person is in. */
@@ -472,7 +497,16 @@ class ContactLists
                 return in_array($field, $columns[$table], true);
             });
 
-        return $this->people($others->whereHas('participantable', $matching->apply(...)));
+        $username = ltrim(mb_substr($search, 0, 100), '@');
+
+        return $this->people($others->whereHas('participantable', fn (Builder $accounts) => $accounts->where(function (Builder $either) use ($matching, $username): void {
+            $matching->apply($either);
+            $account = $either->getModel();
+
+            if ($username !== '' && method_exists($account, 'applyWirechatUsernameSearch')) {
+                $account->applyWirechatUsernameSearch($either, $username);
+            }
+        })));
     }
 
     /** @return Collection<int, Model> */

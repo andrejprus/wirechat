@@ -83,4 +83,6 @@ return [
     'delete_all_confirm' => 'Poistetaanko lista ja kaikki sen alalistat? Keskusteluja ei poisteta.',
     'inner_too' => 'Koskee myös alalistoja.',
     'inner_up' => 'Alalistat siirtyvät ylemmäs.',
+    'search_groups' => 'Hae ryhmäkeskusteluja',
+    'no_groups' => 'Ryhmäkeskusteluja ei löytynyt',
 ];

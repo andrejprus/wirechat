@@ -83,4 +83,6 @@ return [
     'delete_all_confirm' => '이 목록과 모든 하위 목록을 삭제할까요? 채팅은 삭제되지 않습니다.',
     'inner_too' => '하위 목록도 포함됩니다.',
     'inner_up' => '하위 목록은 위로 올라갑니다.',
+    'search_groups' => '그룹 채팅 검색',
+    'no_groups' => '그룹 채팅이 없습니다',
 ];

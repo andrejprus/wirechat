@@ -301,31 +301,60 @@
                 </section>
 
                 <section class="wc-settings-group shrink-0 overflow-hidden" aria-label="{{ __('wirechat::lists.group_chats') }}">
-                    <h3 class="px-4 pt-4 pb-2 text-sm font-semibold">{{ __('wirechat::lists.group_chats') }}</h3>
-                    <ul>
-                        @foreach ($groups as $group)
-                            <li wire:key="held-{{ $group['id'] }}" class="flex min-h-14 items-center gap-3 px-4">
-                                <x-wirechat::glyph name="users" bare class="mx-2 size-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                                <span class="min-w-0 flex-1 truncate" dir="auto">{{ $group['name'] }}</span>
-                                <x-wirechat::header-button wire:click="toggleGroup('{{ $group['id'] }}')" wire:loading.attr="disabled" wire:target="toggleGroup"
-                                    aria-label="{{ __('wirechat::lists.remove_person', ['name' => $group['name']]) }}" title="{{ __('wirechat::lists.remove_person', ['name' => $group['name']]) }}">
-                                    <x-wirechat::glyph name="x" bare class="size-4" />
-                                </x-wirechat::header-button>
-                            </li>
-                        @endforeach
-                    </ul>
-                    <ul class="max-h-48 overflow-y-auto border-t border-zinc-200 dark:border-zinc-700">
-                        @foreach ($otherGroups as $group)
-                            <li wire:key="group-{{ $group['id'] }}">
-                                <x-wirechat::info.row class="min-h-14" wire:click="toggleGroup('{{ $group['id'] }}')" wire:loading.attr="disabled" wire:target="toggleGroup"
-                                    aria-label="{{ __('wirechat::lists.add_person', ['name' => $group['name']]) }}">
-                                    <x-wirechat::glyph name="users" bare class="mx-2 size-5 shrink-0 text-zinc-500" />
-                                    <span class="min-w-0 flex-1 truncate" dir="auto">{{ $group['name'] }}</span>
-                                    <span class="grid size-9 shrink-0 place-items-center"><x-wirechat::glyph name="plus" bare class="size-4" /></span>
-                                </x-wirechat::info.row>
-                            </li>
-                        @endforeach
-                    </ul>
+                    <div class="flex flex-col gap-3 p-4">
+                        <h3 class="text-sm font-semibold">{{ __('wirechat::lists.group_chats') }}</h3>
+                        @if ($groupCount > 0)
+                            <x-wirechat::input type="search" wire:model.live.debounce.300ms="groupSearch" maxlength="100" dusk="contact-list-group-search"
+                                placeholder="{{ __('wirechat::lists.search_groups') }}" aria-label="{{ __('wirechat::lists.search_groups') }}" class="h-11 w-full min-w-0 rounded-lg border border-zinc-300 bg-transparent px-3 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600" />
+                        @endif
+                        @if (! $groupsFound)
+                            <p class="text-sm text-zinc-500 dark:text-zinc-400" role="status">{{ __('wirechat::lists.no_groups') }}</p>
+                        @endif
+                    </div>
+                    @if ($groups->isNotEmpty())
+                        <ul class="max-h-60 overflow-y-auto border-t border-zinc-200 dark:border-zinc-700">
+                            @foreach ($groups as $group)
+                                <li wire:key="held-{{ $group['id'] }}" class="flex min-h-14 items-center gap-3 px-4">
+                                    <x-wirechat::label class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 self-stretch">
+                                        <x-wirechat::checkbox wire:model.live="pickedGroups" value="{{ $group['id'] }}" aria-label="{{ __('wirechat::lists.select_person', ['name' => $group['name']]) }}" />
+                                        <span class="grid size-9 shrink-0 place-items-center"><x-wirechat::glyph name="users" bare class="size-5 text-emerald-600 dark:text-emerald-400" /></span>
+                                        <span class="min-w-0 flex-1 truncate" dir="auto">{{ $group['name'] }}</span>
+                                    </x-wirechat::label>
+                                    <x-wirechat::header-button wire:click="toggleGroup('{{ $group['id'] }}')" wire:loading.attr="disabled" wire:target="toggleGroup"
+                                        aria-label="{{ __('wirechat::lists.remove_person', ['name' => $group['name']]) }}" title="{{ __('wirechat::lists.remove_person', ['name' => $group['name']]) }}">
+                                        <x-wirechat::glyph name="x" bare class="size-4" />
+                                    </x-wirechat::header-button>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                    @if ($otherGroups->isNotEmpty())
+                        <ul class="max-h-60 overflow-y-auto border-t border-zinc-200 dark:border-zinc-700">
+                            @foreach ($otherGroups as $group)
+                                <li wire:key="group-{{ $group['id'] }}" class="flex min-h-14 items-center gap-3 px-4">
+                                    <x-wirechat::label class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 self-stretch">
+                                        <x-wirechat::checkbox wire:model.live="pickedGroups" value="{{ $group['id'] }}" aria-label="{{ __('wirechat::lists.select_person', ['name' => $group['name']]) }}" />
+                                        <span class="grid size-9 shrink-0 place-items-center"><x-wirechat::glyph name="users" bare class="size-5 text-zinc-500" /></span>
+                                        <span class="min-w-0 flex-1 truncate" dir="auto">{{ $group['name'] }}</span>
+                                    </x-wirechat::label>
+                                    <x-wirechat::header-button wire:click="toggleGroup('{{ $group['id'] }}')" wire:loading.attr="disabled" wire:target="toggleGroup"
+                                        aria-label="{{ __('wirechat::lists.add_person', ['name' => $group['name']]) }}" title="{{ __('wirechat::lists.add_person', ['name' => $group['name']]) }}">
+                                        <x-wirechat::glyph name="plus" bare class="size-4" />
+                                    </x-wirechat::header-button>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                    @if ($pickedGroupsIn + $pickedGroupsOut > 0)
+                        <div class="flex flex-col gap-2 border-t border-zinc-200 p-4 dark:border-zinc-700">
+                            @if ($pickedGroupsOut > 0)
+                                <x-wirechat::button variant="primary" full-width icon="plus" wire:click="addPickedGroups" wire:loading.attr="disabled" wire:target="addPickedGroups" dusk="contact-list-add-groups">{{ __('wirechat::lists.add_selected', ['count' => $pickedGroupsOut]) }}</x-wirechat::button>
+                            @endif
+                            @if ($pickedGroupsIn > 0)
+                                <x-wirechat::button variant="danger" full-width icon="trash" wire:click="removePickedGroups" wire:loading.attr="disabled" wire:target="removePickedGroups" data-wc-danger dusk="contact-list-remove-groups">{{ __('wirechat::lists.remove') }} ({{ $pickedGroupsIn }})</x-wirechat::button>
+                            @endif
+                        </div>
+                    @endif
                 </section>
 
                 <div class="flex shrink-0 flex-col gap-2">

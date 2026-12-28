@@ -83,4 +83,6 @@ return [
     'delete_all_confirm' => 'Bu liste ve tüm alt listeleri silinsin mi? Sohbetler silinmez.',
     'inner_too' => 'Alt listeler de dahildir.',
     'inner_up' => 'Alt listeler yukarı çıkar.',
+    'search_groups' => 'Grup sohbetlerinde ara',
+    'no_groups' => 'Grup sohbeti bulunamadı',
 ];

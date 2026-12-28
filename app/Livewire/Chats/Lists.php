@@ -32,6 +32,9 @@ class Lists extends ModalComponent
     use ReauthorizesDialog;
     use Widget;
 
+    /** How many group chats outside the list are offered at once; the search finds the others. */
+    private const GROUPS_OFFERED = 50;
+
     /** Narrow screens show the lists or one editor; this is the editor of a new list. */
     #[Locked]
     public bool $creating = false;
@@ -82,6 +85,13 @@ class Lists extends ModalComponent
 
     #[FlatInput]
     public mixed $memberFilter = 'all';
+
+    /** Text to look for among the group chats, in the list and outside it. */
+    #[FlatInput]
+    public mixed $groupSearch = '';
+
+    /** Ids of the picked group chats. */
+    public mixed $pickedGroups = [];
 
     /** Ids of the picked members of the open list. */
     public mixed $picked = [];
@@ -148,7 +158,8 @@ class Lists extends ModalComponent
     public function back(): void
     {
         $this->reset('creating', 'editing', 'name', 'icon', 'colour', 'description', 'parent', 'showsChip', 'isDefault',
-            'search', 'memberSearch', 'memberFilter', 'picked', 'adding', 'target');
+            'search', 'memberSearch', 'memberFilter', 'groupSearch',
+            'picked', 'pickedGroups', 'adding', 'target');
         $this->resetValidation();
     }
 
@@ -272,15 +283,46 @@ class Lists extends ModalComponent
         $this->changed();
     }
 
+    public function addPickedGroups(): void
+    {
+        $this->changePickedGroups(true);
+    }
+
+    public function removePickedGroups(): void
+    {
+        $this->changePickedGroups(false);
+    }
+
+    /** Puts the picked group chats that are not in the list into it, or takes out those that are. */
+    private function changePickedGroups(bool $add): void
+    {
+        $list = $this->current();
+        $held = $list->chats()->pluck('conversation_id')->map(strval(...))->all();
+        $groups = app(ListChats::class)->of($this->owner(), $this->panel())
+            ->only($this->strings($this->pickedGroups))
+            ->filter(fn (array $chat, int|string $id): bool => $chat['peer'] === null && in_array((string) $id, $held, true) !== $add);
+        abort_if($groups->isEmpty(), 422);
+
+        foreach ($groups as $entry) {
+            $this->lists()->toggleChat($this->owner(), $list, $entry['chat']);
+        }
+
+        $this->reset('pickedGroups');
+        $this->changed();
+    }
+
     public function addChosenPeople(): void
     {
-        $found = $this->found()->only($this->strings($this->adding));
-        abort_if($found->isEmpty(), 422);
+        $owner = $this->owner();
+        // Looked up by key: a person picked before the search changed is still added.
+        $people = collect($this->strings($this->adding))->take(ContactLists::MAX_MEMBERS)
+            ->map(fn (string $key): ?Model => $this->lists()->partner($owner, $key))->filter();
+        abort_if($people->isEmpty(), 422);
 
         $list = $this->current();
 
-        foreach ($found as $peer) {
-            $this->lists()->add($this->owner(), $list, $peer);
+        foreach ($people as $peer) {
+            $this->lists()->add($owner, $list, $peer);
         }
 
         $this->reset('adding', 'search');
@@ -322,7 +364,9 @@ class Lists extends ModalComponent
     /** Picks every member that the search and the filter leave. */
     public function pickShown(): void
     {
-        $this->picked = $this->shownMembers($this->current())->map(fn (ContactListMember $member): string => (string) $member->getKey())->values()->all();
+        $shown = $this->shownMembers($this->current())->map(fn (ContactListMember $member): string => (string) $member->getKey())->all();
+        // What was picked under another search stays picked.
+        $this->picked = array_values(array_unique([...$this->strings($this->picked), ...$shown]));
     }
 
     public function render()
@@ -349,14 +393,22 @@ class Lists extends ModalComponent
             'name' => (string) ($chat['chat']->isGroup() ? $chat['chat']->group?->name : $owner->getAttribute('wirechat_name')),
         ]);
         $held = $current === null ? collect() : $lists->firstWhere('id', $current->getKey())->chats->pluck('conversation_id');
+        $groupSearch = $this->text($this->groupSearch);
+        $foundGroups = $groupSearch === '' ? $groups : $groups->filter(fn (array $group): bool => Str::contains($group['name'], $groupSearch, ignoreCase: true));
+        $pickedGroups = $this->strings($this->pickedGroups);
+        $pickedIn = $groups->only($held->all())->keys()->filter(fn (int|string $id): bool => in_array((string) $id, $pickedGroups, true))->count();
 
         return view('wirechat::livewire.chats.lists', [
             'rows' => array_values(array_filter($this->lists()->tree($lists), fn (array $row): bool => in_array($row['list']->getKey(), $matching, true))),
             'matches' => count($matching),
             'parents' => $this->lists()->parentsFor($lists, $current),
             'hasInner' => $current !== null && $lists->contains('parent_id', $current->getKey()),
-            'groups' => $groups->only($held->all())->filter(fn (array $group): bool => Str::contains($group['name'], $this->text($this->memberSearch), ignoreCase: true) || $this->text($this->memberSearch) === ''),
-            'otherGroups' => $groups->except($held->all()),
+            'groups' => $foundGroups->only($held->all()),
+            'otherGroups' => $foundGroups->except($held->all())->take(self::GROUPS_OFFERED),
+            'groupCount' => $groups->count(),
+            'groupsFound' => $foundGroups->isNotEmpty(),
+            'pickedGroupsIn' => $pickedIn,
+            'pickedGroupsOut' => $groups->except($held->all())->keys()->filter(fn (int|string $id): bool => in_array((string) $id, $pickedGroups, true))->count(),
             'listCount' => $lists->count(),
             'listing' => ! $this->selecting && $this->text($this->listSearch) === '',
             'totals' => $totals,
@@ -404,7 +456,8 @@ class Lists extends ModalComponent
         $filter = in_array($this->memberFilter, ['unread', 'muted', 'archived'], true) ? $this->memberFilter : null;
         $states = $filter === null ? collect() : ($chats ?? app(ListChats::class)->of($this->owner(), $this->panel()))->keyBy('peer');
 
-        return $this->lists()->members($list)->filter(fn (ContactListMember $member): bool => ($search === '' || Str::contains((string) $member->peer?->getAttribute('wirechat_name'), $search, ignoreCase: true))
+        return $this->lists()->members($list)->filter(fn (ContactListMember $member): bool => ($search === '' || Str::contains((string) $member->peer?->getAttribute('wirechat_name'), $search, ignoreCase: true)
+            || (ltrim($search, '@') !== '' && Str::contains((string) $member->peer?->getAttribute('wirechat_username'), ltrim($search, '@'), ignoreCase: true)))
             && ($filter === null || (bool) ($states[ListChats::key($member->peer_type, $member->peer_id)][$filter] ?? false)))->values();
     }
 

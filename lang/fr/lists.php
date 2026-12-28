@@ -83,4 +83,6 @@ return [
     'delete_all_confirm' => 'Supprimer cette liste et toutes ses sous-listes ? Aucune discussion n’est supprimée.',
     'inner_too' => 'Les sous-listes sont comprises.',
     'inner_up' => 'Leurs sous-listes remontent.',
+    'search_groups' => 'Rechercher des discussions de groupe',
+    'no_groups' => 'Aucune discussion de groupe trouvée',
 ];
