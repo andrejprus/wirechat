@@ -29,6 +29,8 @@ return [
         'result' => 'Sonuç',
     ],
     'actions' => [
+        'user_restricted' => 'Kullanıcı kısıtlandı',
+        'user_unrestricted' => 'Kullanıcı kısıtlaması kaldırıldı',
         'group_blocked' => 'Grup kısıtlandı',
         'group_unblocked' => 'Grup kısıtlaması kaldırıldı',
         'appeal_decided' => 'İtiraz karara bağlandı',

@@ -29,6 +29,8 @@ return [
         'result' => 'परिणाम',
     ],
     'actions' => [
+        'user_restricted' => 'उपयोगकर्ता पर प्रतिबंध',
+        'user_unrestricted' => 'उपयोगकर्ता का प्रतिबंध हटा',
         'group_blocked' => 'समूह पर प्रतिबंध',
         'group_unblocked' => 'समूह का प्रतिबंध हटा',
         'appeal_decided' => 'अपील पर निर्णय',

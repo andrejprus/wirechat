@@ -29,6 +29,8 @@ return [
         'result' => 'Rezultat',
     ],
     'actions' => [
+        'user_restricted' => 'Utilizator restricționat',
+        'user_unrestricted' => 'Restricția utilizatorului ridicată',
         'group_blocked' => 'Grup restricționat',
         'group_unblocked' => 'Restricția grupului ridicată',
         'appeal_decided' => 'Contestație soluționată',

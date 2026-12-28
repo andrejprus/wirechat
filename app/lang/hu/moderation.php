@@ -29,6 +29,8 @@ return [
         'result' => 'Eredmény',
     ],
     'actions' => [
+        'user_restricted' => 'Felhasználó korlátozva',
+        'user_unrestricted' => 'Felhasználói korlátozás feloldva',
         'group_blocked' => 'Csoport korlátozva',
         'group_unblocked' => 'Csoportkorlátozás feloldva',
         'appeal_decided' => 'Fellebbezés elbírálva',

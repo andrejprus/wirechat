@@ -29,6 +29,8 @@ return [
         'result' => 'Resultado',
     ],
     'actions' => [
+        'user_restricted' => 'Utilizador restringido',
+        'user_unrestricted' => 'Restrição do utilizador levantada',
         'group_blocked' => 'Grupo restringido',
         'group_unblocked' => 'Restrição do grupo levantada',
         'appeal_decided' => 'Contestação decidida',

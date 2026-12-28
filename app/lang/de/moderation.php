@@ -29,6 +29,8 @@ return [
         'result' => 'Ergebnis',
     ],
     'actions' => [
+        'user_restricted' => 'Benutzer eingeschränkt',
+        'user_unrestricted' => 'Benutzereinschränkung aufgehoben',
         'group_blocked' => 'Gruppe eingeschränkt',
         'group_unblocked' => 'Gruppeneinschränkung aufgehoben',
         'appeal_decided' => 'Über Einspruch entschieden',

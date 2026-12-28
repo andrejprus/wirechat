@@ -29,6 +29,8 @@ return [
         'result' => '结果',
     ],
     'actions' => [
+        'user_restricted' => '用户已限制',
+        'user_unrestricted' => '用户限制已解除',
         'group_blocked' => '群组已限制',
         'group_unblocked' => '群组限制已解除',
         'appeal_decided' => '申诉已处理',

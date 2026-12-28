@@ -29,6 +29,8 @@ return [
         'result' => 'Resultat',
     ],
     'actions' => [
+        'user_restricted' => 'Bruger begrænset',
+        'user_unrestricted' => 'Brugerbegrænsning ophævet',
         'group_blocked' => 'Gruppe begrænset',
         'group_unblocked' => 'Gruppebegrænsning ophævet',
         'appeal_decided' => 'Anke afgjort',

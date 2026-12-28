@@ -29,6 +29,8 @@ return [
         'result' => 'Tulos',
     ],
     'actions' => [
+        'user_restricted' => 'Käyttäjää rajoitettu',
+        'user_unrestricted' => 'Käyttäjän rajoitus kumottu',
         'group_blocked' => 'Ryhmää rajoitettu',
         'group_unblocked' => 'Ryhmän rajoitus kumottu',
         'appeal_decided' => 'Valitus ratkaistu',

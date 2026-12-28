@@ -29,6 +29,8 @@ return [
         'result' => '결과',
     ],
     'actions' => [
+        'user_restricted' => '사용자 제한됨',
+        'user_unrestricted' => '사용자 제한 해제됨',
         'group_blocked' => '그룹 제한됨',
         'group_unblocked' => '그룹 제한 해제됨',
         'appeal_decided' => '이의 제기 처리됨',

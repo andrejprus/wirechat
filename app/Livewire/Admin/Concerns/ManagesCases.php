@@ -105,8 +105,8 @@ trait ManagesCases
 
         $id = (int) $this->recordId($id);
         abort_if($this->caseSubject($id) === null, 404);
-        $this->resetForm();
         $this->managingId = $id;
+        $this->resetForm();
     }
 
     public function closeCase(): void
@@ -163,7 +163,8 @@ trait ManagesCases
             'type' => ['required', Rule::in($this->caseTypes())],
             'duration' => [Rule::requiredIf($timed), Rule::in(array_keys(self::DURATIONS))],
             'until' => [Rule::requiredIf($timed && $this->duration === 'date'), 'nullable', 'date_format:Y-m-d', 'after:today'],
-            'startsOn' => ['nullable', 'date_format:Y-m-d', 'after:today'],
+            // Confirming the address is asked for at once.
+            'startsOn' => $this->type === 'email' ? ['prohibited'] : ['nullable', 'date_format:Y-m-d', 'after:today'],
             'reason' => ['required', Rule::in(Reasons::codes())],
             'customReason' => [Rule::requiredIf($this->reason === Reasons::OTHER), 'string', 'max:500'],
             'comment' => ['string', 'max:2000'],
@@ -262,6 +263,8 @@ trait ManagesCases
     {
         $this->reset('type', 'duration', 'until', 'startsOn', 'reasonSearch', 'reason', 'customReason', 'comment', 'note', 'notify',
             'appealable', 'appealUntil', 'banEmail', 'banDomain', 'banIp', 'forbidden', 'evidence', 'password', 'liftReason');
+        // What the list shows as chosen is what is sent.
+        $this->type = $this->caseTypes()[0];
         $this->resetValidation();
     }
 

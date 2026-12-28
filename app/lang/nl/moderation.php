@@ -29,6 +29,8 @@ return [
         'result' => 'Resultaat',
     ],
     'actions' => [
+        'user_restricted' => 'Gebruiker beperkt',
+        'user_unrestricted' => 'Gebruikersbeperking opgeheven',
         'group_blocked' => 'Groep beperkt',
         'group_unblocked' => 'Groepsbeperking opgeheven',
         'appeal_decided' => 'Beroep beoordeeld',

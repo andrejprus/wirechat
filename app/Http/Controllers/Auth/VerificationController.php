@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Moderation\Restriction;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,7 +16,13 @@ class VerificationController extends AuthController
             return redirect()->intended('/test');
         }
 
-        return view('app::auth.verify-email', ['email' => $request->user()->email]);
+        $case = Restriction::available() ? $request->user()->liveRestrictions->firstWhere('type', 'email') : null;
+
+        return view('app::auth.verify-email', [
+            'email' => $request->user()->email,
+            'reason' => $case?->reason(),
+            'comment' => $case?->comment,
+        ]);
     }
 
     /** The request checks that the link belongs to the signed-in user. */

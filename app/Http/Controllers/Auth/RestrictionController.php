@@ -40,7 +40,7 @@ class RestrictionController
         if ($user === null || $cases->isEmpty()) {
             $request->session()->forget(self::KEY);
 
-            return redirect()->route($request->user() ? 'home' : 'login');
+            return $request->user() ? redirect('/') : redirect()->route('login');
         }
 
         // Without a choice made on this device, the language of the account.
@@ -89,7 +89,7 @@ class RestrictionController
 
         Restriction::query()->whereKey($this->cases($user)->modelKeys())->whereNull('acknowledged_at')->update(['acknowledged_at' => now()]);
 
-        return redirect()->route('home');
+        return redirect('/');
     }
 
     /** The account's own data: what it is, its cases and what it wrote. */

@@ -29,6 +29,8 @@ return [
         'result' => 'Rezultāts',
     ],
     'actions' => [
+        'user_restricted' => 'Lietotājs ierobežots',
+        'user_unrestricted' => 'Lietotāja ierobežojums atcelts',
         'group_blocked' => 'Grupa ierobežota',
         'group_unblocked' => 'Grupas ierobežojums atcelts',
         'appeal_decided' => 'Pieņemts lēmums par apelāciju',

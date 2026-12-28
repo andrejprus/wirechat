@@ -8,13 +8,15 @@
                 </p>
                 <p class="text-zinc-500 dark:text-zinc-400">{{ __('account::restrictions.types.'.$appeal['type']) }} · {{ $appeal['reason'] }} · {{ $appeal['sent'] }}</p>
                 <p dir="auto" class="whitespace-pre-line">{{ $appeal['body'] }}</p>
-                @if ($appeal['status'] === 'new')
+                @if ($appeal['status'] === 'new' && $this->openId !== $appeal['id'])
+                    <x-wirechat::button size="sm" class="self-start" wire:click="open({{ $appeal['id'] }})">{{ __('account::restrictions.answer') }}</x-wirechat::button>
+                @elseif ($appeal['status'] === 'new')
                     @include('app::admin.field', ['name' => 'answer', 'label' => __('account::restrictions.answer'), 'long' => true])
                     @include('app::admin.field', ['name' => 'newEnd', 'label' => __('account::restrictions.new_end'), 'long' => false, 'inputType' => 'date'])
                     <div class="flex flex-wrap gap-2">
-                        <x-wirechat::button size="sm" wire:click="decide({{ $appeal['id'] }}, 'upheld')" wire:loading.attr="disabled">{{ __('account::restrictions.uphold') }}</x-wirechat::button>
-                        <x-wirechat::button size="sm" wire:click="decide({{ $appeal['id'] }}, 'shortened')" wire:loading.attr="disabled">{{ __('account::restrictions.shorten') }}</x-wirechat::button>
-                        <x-wirechat::button size="sm" wire:click="decide({{ $appeal['id'] }}, 'revoked')" wire:loading.attr="disabled">{{ __('account::restrictions.lift') }}</x-wirechat::button>
+                        <x-wirechat::button size="sm" wire:click="decide('upheld')" wire:loading.attr="disabled">{{ __('account::restrictions.uphold') }}</x-wirechat::button>
+                        <x-wirechat::button size="sm" wire:click="decide('shortened')" wire:loading.attr="disabled">{{ __('account::restrictions.shorten') }}</x-wirechat::button>
+                        <x-wirechat::button size="sm" wire:click="decide('revoked')" wire:loading.attr="disabled">{{ __('account::restrictions.lift') }}</x-wirechat::button>
                     </div>
                 @else
                     <p dir="auto">{{ $appeal['answer'] }}</p>

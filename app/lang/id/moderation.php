@@ -29,6 +29,8 @@ return [
         'result' => 'Hasil',
     ],
     'actions' => [
+        'user_restricted' => 'Pengguna dibatasi',
+        'user_unrestricted' => 'Pembatasan pengguna dicabut',
         'group_blocked' => 'Grup dibatasi',
         'group_unblocked' => 'Pembatasan grup dicabut',
         'appeal_decided' => 'Banding diputuskan',

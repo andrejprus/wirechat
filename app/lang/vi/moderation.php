@@ -29,6 +29,8 @@ return [
         'result' => 'Kết quả',
     ],
     'actions' => [
+        'user_restricted' => 'Đã hạn chế người dùng',
+        'user_unrestricted' => 'Đã gỡ hạn chế người dùng',
         'group_blocked' => 'Đã hạn chế nhóm',
         'group_unblocked' => 'Đã gỡ hạn chế nhóm',
         'appeal_decided' => 'Đã quyết định khiếu nại',

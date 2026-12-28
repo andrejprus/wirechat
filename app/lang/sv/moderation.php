@@ -29,6 +29,8 @@ return [
         'result' => 'Resultat',
     ],
     'actions' => [
+        'user_restricted' => 'Användare begränsad',
+        'user_unrestricted' => 'Användarbegränsning hävd',
         'group_blocked' => 'Grupp begränsad',
         'group_unblocked' => 'Gruppbegränsning hävd',
         'appeal_decided' => 'Överklagande avgjort',

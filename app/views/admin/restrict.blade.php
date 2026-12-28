@@ -68,8 +68,12 @@
                         @include('app::admin.field', ['name' => 'until', 'label' => __('account::restrictions.durations.date'), 'long' => false, 'inputType' => 'date'])
                     @endif
                 @endif
-                @include('app::admin.field', ['name' => 'startsOn', 'label' => __('account::restrictions.starts_on').' ('.$zone.')', 'long' => false, 'inputType' => 'date'])
+                @if ($selected !== 'email')
+                    @include('app::admin.field', ['name' => 'startsOn', 'label' => __('account::restrictions.starts_on').' ('.$zone.')', 'long' => false, 'inputType' => 'date'])
+                @endif
             </div>
+
+            @error('type') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
 
             @if ($selected === 'partial')
                 <fieldset class="flex flex-wrap gap-x-4 gap-y-2 text-sm">

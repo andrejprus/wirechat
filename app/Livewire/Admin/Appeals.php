@@ -9,11 +9,13 @@ use App\Moderation\Appeal;
 use App\Moderation\AppealNotice;
 use App\Moderation\Journal;
 use App\Moderation\RecipientLocale;
+use App\Moderation\RegistrationBan;
 use App\Moderation\Restrictions;
 use App\Moderation\ViewerZone;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 
@@ -22,13 +24,26 @@ class Appeals extends Component
 {
     use AuthorizesAdministrator, PagesResults;
 
+    /** The one appeal whose answer is being written. */
+    #[Locked]
+    public ?int $openId = null;
+
     #[FlatInput]
     public string $answer = '';
 
     #[FlatInput]
     public string $newEnd = '';
 
-    public function decide(mixed $id, mixed $decision, Restrictions $restrictions, Journal $journal): void
+    public function open(mixed $id): void
+    {
+        $this->administrator();
+
+        $this->openId = (int) $this->recordId($id);
+        $this->reset('answer', 'newEnd');
+        $this->resetValidation();
+    }
+
+    public function decide(mixed $decision, Restrictions $restrictions, Journal $journal): void
     {
         $administrator = $this->administrator();
         abort_unless(in_array($decision, ['upheld', 'shortened', 'revoked'], true), 422);
@@ -37,7 +52,7 @@ class Appeals extends Component
             'newEnd' => [$decision === 'shortened' ? 'required' : 'nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
         ]);
 
-        $appeal = Appeal::query()->where('status', 'new')->with('restriction')->findOrFail($this->recordId($id));
+        $appeal = Appeal::query()->where('status', 'new')->with('restriction')->findOrFail($this->openId);
         $case = $appeal->restriction;
         $user = $case?->subject_type === 'user' ? User::query()->find($case->subject_id) : null;
         abort_if($case === null || $user === null, 404);
@@ -50,6 +65,7 @@ class Appeals extends Component
                 abort_if($case->ends_at !== null && $end >= $case->ends_at, 422, __('account::restrictions.not_shorter'));
                 // A case for good becomes a temporary one.
                 $case->update(['ends_at' => $end] + ($case->type === 'permanent' ? ['type' => 'temporary'] : []));
+                RegistrationBan::query()->where('restriction_id', $case->id)->update(['ends_at' => $end]);
             }
 
             $appeal->update(['status' => $decision, 'answer' => trim($this->answer), 'reviewed_by' => $administrator->getKey(), 'reviewed_at' => now()]);
@@ -57,7 +73,7 @@ class Appeals extends Component
         });
 
         rescue(fn () => $user->notify((new AppealNotice($appeal))->locale(RecipientLocale::of($user))));
-        $this->reset('answer', 'newEnd');
+        $this->reset('openId', 'answer', 'newEnd');
     }
 
     public function render(): View

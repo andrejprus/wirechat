@@ -29,6 +29,8 @@ return [
         'result' => 'Result',
     ],
     'actions' => [
+        'user_restricted' => 'User restricted',
+        'user_unrestricted' => 'User restriction lifted',
         'group_blocked' => 'Group restricted',
         'group_unblocked' => 'Group restriction lifted',
         'appeal_decided' => 'Appeal decided',

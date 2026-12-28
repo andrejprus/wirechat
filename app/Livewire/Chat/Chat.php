@@ -1604,14 +1604,16 @@ class Chat extends Component
         }
 
         if ($this->conversation->isPrivate()) {
-            return $this->canSendMessage();
+            return $this->canSendMessage()
+                && Access::conversation($this->auth, 'sendMessage', $this->conversation, $participant, $this->receiver instanceof Model ? $this->receiver : null);
         }
 
         if ($this->conversation->isSelf() && ! $this->panel()->hasSelfMessaging()) {
             return false;
         }
 
-        return $this->conversation->acceptsPostsFrom($participant);
+        return $this->conversation->acceptsPostsFrom($participant)
+            && Access::conversation($this->auth, 'sendMessage', $this->conversation, $participant);
     }
 
     /**

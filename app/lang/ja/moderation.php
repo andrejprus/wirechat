@@ -29,6 +29,8 @@ return [
         'result' => '結果',
     ],
     'actions' => [
+        'user_restricted' => 'ユーザーを制限',
+        'user_unrestricted' => 'ユーザーの制限を解除',
         'group_blocked' => 'グループを制限',
         'group_unblocked' => 'グループの制限を解除',
         'appeal_decided' => '異議申し立てを処理',

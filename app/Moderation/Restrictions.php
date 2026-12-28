@@ -26,7 +26,24 @@ class Restrictions
 
         $restriction = DB::transaction(function () use ($administrator, $subject, $case, $bans): Restriction {
             $replaced = $this->unfinished($subject)->whereIn('type', Restriction::replacedBy($case['type']))->latest('id')->first();
-            $this->close($this->unfinished($subject)->whereIn('type', Restriction::replacedBy($case['type'])), $administrator->getKey(), null);
+            $starts = $case['starts_at'] ?? now();
+
+            if ($starts->isFuture()) {
+                // What applies now stays until the new case begins.
+                $this->unfinished($subject)->whereIn('type', Restriction::replacedBy($case['type']))->where('starts_at', '<', $starts)
+                    ->where(fn (Builder $ends) => $ends->whereNull('ends_at')->orWhere('ends_at', '>', $starts))
+                    ->get()->each(function (Restriction $old) use ($starts): void {
+                        $old->update(['ends_at' => $starts]);
+                        RegistrationBan::query()->where('restriction_id', $old->getKey())->update(['ends_at' => $starts]);
+                    });
+                $this->close($this->unfinished($subject)->whereIn('type', Restriction::replacedBy($case['type']))->where('starts_at', '>=', $starts), $administrator->getKey(), null);
+            } else {
+                $this->close($this->unfinished($subject)->whereIn('type', Restriction::replacedBy($case['type'])), $administrator->getKey(), null);
+            }
+
+            if ($case['type'] === 'email' && $subject instanceof User) {
+                $case['previous_verified_at'] = $subject->email_verified_at ?? $replaced?->previous_verified_at;
+            }
 
             $restriction = Restriction::query()->create($case + [
                 'subject_type' => $this->typeOf($subject),
@@ -52,7 +69,7 @@ class Restrictions
                 $subject->unsetRelation('liveRestrictions');
             }
 
-            $this->journal->record($administrator, $this->typeOf($subject).'_blocked', $subject,
+            $this->journal->record($administrator, $this->action($subject, $restriction->type, false), $subject,
                 $replaced ? $this->summary($replaced) : null, $this->summary($restriction), $restriction->reason_code);
 
             return $restriction;
@@ -78,10 +95,15 @@ class Restrictions
             $this->close($this->unfinished($subject)->whereKey($case), $administrator->getKey(), $why);
 
             if ($subject instanceof User) {
+                if ($restriction->type === 'email' && $restriction->previous_verified_at !== null) {
+                    User::query()->whereKey($subject->getKey())->whereNull('email_verified_at')->toBase()
+                        ->update(['email_verified_at' => $restriction->previous_verified_at]);
+                }
+
                 $subject->unsetRelation('liveRestrictions');
             }
 
-            $this->journal->record($administrator, $this->typeOf($subject).'_unblocked', $subject,
+            $this->journal->record($administrator, $this->action($subject, $restriction->type, true), $subject,
                 $this->summary($restriction), filled($why) ? ['why' => $why] : null, $restriction->reason_code);
         });
     }
@@ -98,6 +120,16 @@ class Restrictions
         if (Restriction::available()) {
             $this->fulfilled($user, 'password');
         }
+    }
+
+    /** Keeping an account out is "blocked"; a warning or a limit is only "restricted". */
+    private function action(User|Group $subject, string $type, bool $lifted): string
+    {
+        if ($subject instanceof Group || in_array($type, Restriction::BLOCKING, true)) {
+            return $this->typeOf($subject).($lifted ? '_unblocked' : '_blocked');
+        }
+
+        return $lifted ? 'user_unrestricted' : 'user_restricted';
     }
 
     /** @return Builder<Restriction> */

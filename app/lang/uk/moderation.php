@@ -29,6 +29,8 @@ return [
         'result' => 'Результат',
     ],
     'actions' => [
+        'user_restricted' => 'Користувача обмежено',
+        'user_unrestricted' => 'Обмеження користувача знято',
         'group_blocked' => 'Групу обмежено',
         'group_unblocked' => 'Обмеження групи знято',
         'appeal_decided' => 'Рішення щодо апеляції',

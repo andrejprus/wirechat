@@ -29,6 +29,8 @@ return [
         'result' => 'Výsledek',
     ],
     'actions' => [
+        'user_restricted' => 'Uživatel omezen',
+        'user_unrestricted' => 'Omezení uživatele zrušeno',
         'group_blocked' => 'Skupina omezena',
         'group_unblocked' => 'Omezení skupiny zrušeno',
         'appeal_decided' => 'Rozhodnuto o odvolání',

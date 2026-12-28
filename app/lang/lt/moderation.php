@@ -29,6 +29,8 @@ return [
         'result' => 'Rezultatas',
     ],
     'actions' => [
+        'user_restricted' => 'Naudotojas apribotas',
+        'user_unrestricted' => 'Naudotojo apribojimas panaikintas',
         'group_blocked' => 'Grupė apribota',
         'group_unblocked' => 'Grupės apribojimas panaikintas',
         'appeal_decided' => 'Priimtas sprendimas dėl apeliacijos',

@@ -27,6 +27,7 @@ class RestrictionNotice extends Notification
             ->line(__('account::restrictions.case', ['number' => $restriction->getKey()]))
             ->line(__('account::restrictions.type').': '.__('account::restrictions.types.'.$restriction->type))
             ->line(__('account::restrictions.reason').': '.$restriction->reason())
+            ->line(__('account::restrictions.started').': '.$restriction->starts_at->locale(app()->getLocale())->isoFormat('LLL z'))
             ->line(__('account::restrictions.ends').': '.$until);
 
         if ($forbidden = $restriction->forbidden()) {
