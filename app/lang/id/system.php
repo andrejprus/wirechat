@@ -18,7 +18,7 @@ return [
     'find_orphans' => 'Cari berkas tanpa catatan',
     'orphans' => 'Berkas tanpa catatan: :count',
     'services' => 'Layanan',
-    'service' => ['queue' => 'Antrean', 'scheduler' => 'Penjadwal terakhir berjalan', 'reverb' => 'Reverb', 'mail' => 'Pengiriman email', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => 'Pekerja antrean terakhir bekerja', 'queue' => 'Antrean', 'scheduler' => 'Penjadwal terakhir berjalan', 'reverb' => 'Reverb', 'mail' => 'Pengiriman email', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => 'Tidak diketahui',
     'waiting' => 'Tugas menunggu',
     'failed_jobs' => 'Tugas gagal',

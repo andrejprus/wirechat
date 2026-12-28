@@ -18,7 +18,7 @@ return [
     'find_orphans' => 'Etsi tiedostot, joilta puuttuu tietue',
     'orphans' => 'Tiedostot ilman tietuetta: :count',
     'services' => 'Palvelut',
-    'service' => ['queue' => 'Jono', 'scheduler' => 'Ajastin suoritettu viimeksi', 'reverb' => 'Reverb', 'mail' => 'Sähköpostin lähetys', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => 'Jonotyöntekijä toimi viimeksi', 'queue' => 'Jono', 'scheduler' => 'Ajastin suoritettu viimeksi', 'reverb' => 'Reverb', 'mail' => 'Sähköpostin lähetys', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => 'Tuntematon',
     'waiting' => 'Odottavat työt',
     'failed_jobs' => 'Epäonnistuneet työt',

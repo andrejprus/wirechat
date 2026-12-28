@@ -18,7 +18,7 @@ return [
     'find_orphans' => 'Caută fișiere fără înregistrare',
     'orphans' => 'Fișiere fără înregistrare: :count',
     'services' => 'Servicii',
-    'service' => ['queue' => 'Coadă', 'scheduler' => 'Ultima rulare a planificatorului', 'reverb' => 'Reverb', 'mail' => 'Transport e-mail', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => 'Procesul cozii a lucrat ultima dată', 'queue' => 'Coadă', 'scheduler' => 'Ultima rulare a planificatorului', 'reverb' => 'Reverb', 'mail' => 'Transport e-mail', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => 'Necunoscut',
     'waiting' => 'Sarcini în așteptare',
     'failed_jobs' => 'Sarcini eșuate',

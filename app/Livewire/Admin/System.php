@@ -160,7 +160,7 @@ class System extends Component
                 'id' => $job->id,
                 'queue' => $job->queue,
                 'class' => class_basename((string) (json_decode($job->payload, true)['displayName'] ?? '')),
-                'attempts' => json_decode($job->payload, true)['attempts'] ?? json_decode($job->payload, true)['maxTries'] ?? null,
+                'attempts' => json_decode($job->payload, true)['attempts'] ?? null,
                 'failed' => $job->failed_at,
                 // The first line only: the rest can quote data.
                 'error' => mb_substr((string) strtok((string) $job->exception, "\n"), 0, 200),

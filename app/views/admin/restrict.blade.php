@@ -169,7 +169,7 @@
                     <p>{{ __('account::restrictions.forbidden_actions') }}: {{ implode(', ', array_map(fn (string $action): string => __('account::restrictions.actions.'.$action), $case['actions'])) }}</p>
                 @endif
                 <p class="text-zinc-500 dark:text-zinc-400">{{ $case['starts'] }} – {{ $case['ends'] ?? __('account::restrictions.forever') }}</p>
-                <p class="text-zinc-500 dark:text-zinc-400">{{ __('account::restrictions.imposed', ['name' => $case['by'] ?? '—', 'time' => $case['at']]) }}</p>
+                <p class="text-zinc-500 dark:text-zinc-400">{{ __('account::restrictions.imposed', ['name' => $case['by'] ?? '—', 'time' => $case['at']]) }}{{ $case['language'] ? ' · '.$case['language'] : '' }}</p>
                 @if ($case['report'])
                     <p><x-wirechat::link class="underline" :href="route('admin.reports', ['open' => $case['report']])">{{ __('account::reports.number', ['number' => $case['report']]) }}</x-wirechat::link></p>
                 @endif

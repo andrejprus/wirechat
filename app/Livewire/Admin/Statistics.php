@@ -95,7 +95,7 @@ class Statistics extends Component
             'figures' => $figures,
             'days' => array_reverse($days, true),
             'charts' => $charts,
-            'reasons' => collect($period->byReason($from, $to))->mapWithKeys(static fn (int $total, string $code): array => [Reasons::has($code) ? Reasons::label($code) : $code => $total])->all(),
+            'reasons' => collect($period->byReason($from, $to, $this->language, $this->country))->mapWithKeys(static fn (int $total, string $code): array => [Reasons::has($code) ? Reasons::label($code) : $code => $total])->all(),
             'languages' => $period->byProfile('locale'),
             'countries' => $period->byProfile('country_code'),
         ]);

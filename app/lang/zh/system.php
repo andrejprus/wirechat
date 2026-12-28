@@ -18,7 +18,7 @@ return [
     'find_orphans' => '查找无记录的文件',
     'orphans' => '无记录的文件：:count',
     'services' => '服务',
-    'service' => ['queue' => '队列', 'scheduler' => '计划任务上次运行', 'reverb' => 'Reverb', 'mail' => '邮件发送方式', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => '队列处理器上次工作时间', 'queue' => '队列', 'scheduler' => '计划任务上次运行', 'reverb' => 'Reverb', 'mail' => '邮件发送方式', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => '未知',
     'waiting' => '等待中的任务',
     'failed_jobs' => '失败的任务',

@@ -18,7 +18,7 @@ return [
     'find_orphans' => '기록 없는 파일 찾기',
     'orphans' => '기록 없는 파일: :count',
     'services' => '서비스',
-    'service' => ['queue' => '대기열', 'scheduler' => '스케줄러 마지막 실행', 'reverb' => 'Reverb', 'mail' => '메일 전송 방식', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => '큐 작업자가 마지막으로 작동한 시각', 'queue' => '대기열', 'scheduler' => '스케줄러 마지막 실행', 'reverb' => 'Reverb', 'mail' => '메일 전송 방식', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => '알 수 없음',
     'waiting' => '대기 중인 작업',
     'failed_jobs' => '실패한 작업',

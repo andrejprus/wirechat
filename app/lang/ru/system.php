@@ -18,7 +18,7 @@ return [
     'find_orphans' => 'Найти файлы без записи',
     'orphans' => 'Файлов без записи: :count',
     'services' => 'Службы',
-    'service' => ['queue' => 'Очередь', 'scheduler' => 'Последний запуск планировщика', 'reverb' => 'Reverb', 'mail' => 'Почтовый транспорт', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => 'Обработчик очереди работал в последний раз', 'queue' => 'Очередь', 'scheduler' => 'Последний запуск планировщика', 'reverb' => 'Reverb', 'mail' => 'Почтовый транспорт', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => 'Неизвестно',
     'waiting' => 'Заданий в ожидании',
     'failed_jobs' => 'Невыполненные задания',

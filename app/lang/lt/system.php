@@ -18,7 +18,7 @@ return [
     'find_orphans' => 'Rasti failus be įrašo',
     'orphans' => 'Failų be įrašo: :count',
     'services' => 'Paslaugos',
-    'service' => ['queue' => 'Eilė', 'scheduler' => 'Paskutinis planuoklio paleidimas', 'reverb' => 'Reverb', 'mail' => 'Pašto perdavimas', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => 'Eilės vykdyklė paskutinį kartą dirbo', 'queue' => 'Eilė', 'scheduler' => 'Paskutinis planuoklio paleidimas', 'reverb' => 'Reverb', 'mail' => 'Pašto perdavimas', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => 'Nežinoma',
     'waiting' => 'Laukiančios užduotys',
     'failed_jobs' => 'Nepavykusios užduotys',

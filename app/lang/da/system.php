@@ -18,7 +18,7 @@ return [
     'find_orphans' => 'Find filer uden registrering',
     'orphans' => 'Filer uden registrering: :count',
     'services' => 'Tjenester',
-    'service' => ['queue' => 'Kø', 'scheduler' => 'Planlæggeren kørte sidst', 'reverb' => 'Reverb', 'mail' => 'Mailtransport', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => 'Køarbejderen arbejdede sidst', 'queue' => 'Kø', 'scheduler' => 'Planlæggeren kørte sidst', 'reverb' => 'Reverb', 'mail' => 'Mailtransport', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => 'Ukendt',
     'waiting' => 'Ventende job',
     'failed_jobs' => 'Mislykkede job',

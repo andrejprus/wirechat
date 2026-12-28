@@ -323,7 +323,7 @@ trait ManagesGroup
         }
 
         foreach ($statistics['perDay'] as $day => $total) {
-            $rows[] = [$day, $total, $statistics['joined'][$day], $statistics['left'][$day]];
+            $rows[] = [$day, $total, $statistics['members'][$day], $statistics['left'][$day]];
         }
 
         return Csv::download('group-'.$group->getKey().'.csv', ['', '', '', ''], $rows);
@@ -576,7 +576,8 @@ trait ManagesGroup
             $accounts = Avatars::accounts($invites->pluck('created_by_id')->merge($requests->pluck('requester_id'))->merge($requests->pluck('reviewed_by_id')));
             $data['invites'] = $invites->map(fn ($invite): array => [
                 'id' => $invite->id,
-                'link' => $invite->name ?: '…'.substr($invite->token, -6),
+                'name' => $invite->name,
+                'link' => route(Wirechat::getDefaultPanel()->generateRouteName('invite.show'), ['token' => $invite->token]),
                 'by' => $accounts->get((int) $invite->created_by_id)?->name,
                 'avatar' => Avatars::user($accounts->get((int) $invite->created_by_id)),
                 'created' => $date($invite->created_at),
@@ -605,7 +606,7 @@ trait ManagesGroup
             $statistics = app(GroupDirectory::class)->statistics($group, $zone);
             $label = static fn (array $values, callable $name): array => collect($values)->mapWithKeys(static fn (mixed $value, mixed $key): array => [$name($key) => $value])->all();
             $data['charts'] = [
-                __('account::groups.statistics.members') => $statistics['joined'],
+                __('account::groups.statistics.members') => $statistics['members'],
                 __('account::groups.statistics.left') => $statistics['left'],
                 __('account::groups.statistics.per_day') => $statistics['perDay'],
                 __('account::groups.statistics.per_hour') => $label($statistics['perHour'], static fn (int $hour): string => sprintf('%02d:00', $hour)),

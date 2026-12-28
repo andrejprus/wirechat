@@ -18,7 +18,7 @@ return [
     'find_orphans' => 'Trova file senza registrazione',
     'orphans' => 'File senza registrazione: :count',
     'services' => 'Servizi',
-    'service' => ['queue' => 'Coda', 'scheduler' => 'Ultima esecuzione dello scheduler', 'reverb' => 'Reverb', 'mail' => 'Trasporto della posta', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => 'Ultima attività del worker di coda', 'queue' => 'Coda', 'scheduler' => 'Ultima esecuzione dello scheduler', 'reverb' => 'Reverb', 'mail' => 'Trasporto della posta', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => 'Sconosciuto',
     'waiting' => 'Processi in attesa',
     'failed_jobs' => 'Processi non riusciti',

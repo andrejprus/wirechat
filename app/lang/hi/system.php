@@ -18,7 +18,7 @@ return [
     'find_orphans' => 'बिना रिकॉर्ड वाली फ़ाइलें खोजें',
     'orphans' => 'बिना रिकॉर्ड वाली फ़ाइलें: :count',
     'services' => 'सेवाएँ',
-    'service' => ['queue' => 'कतार', 'scheduler' => 'शेड्यूलर पिछली बार चला', 'reverb' => 'Reverb', 'mail' => 'मेल ट्रांसपोर्ट', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => 'कतार वर्कर ने आख़िरी बार काम किया', 'queue' => 'कतार', 'scheduler' => 'शेड्यूलर पिछली बार चला', 'reverb' => 'Reverb', 'mail' => 'मेल ट्रांसपोर्ट', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => 'अज्ञात',
     'waiting' => 'प्रतीक्षारत कार्य',
     'failed_jobs' => 'विफल कार्य',

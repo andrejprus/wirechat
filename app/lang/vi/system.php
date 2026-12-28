@@ -18,7 +18,7 @@ return [
     'find_orphans' => 'Tìm tệp không có bản ghi',
     'orphans' => 'Tệp không có bản ghi: :count',
     'services' => 'Dịch vụ',
-    'service' => ['queue' => 'Hàng đợi', 'scheduler' => 'Lần chạy cuối của bộ lập lịch', 'reverb' => 'Reverb', 'mail' => 'Phương thức gửi thư', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => 'Tiến trình hàng đợi chạy lần cuối', 'queue' => 'Hàng đợi', 'scheduler' => 'Lần chạy cuối của bộ lập lịch', 'reverb' => 'Reverb', 'mail' => 'Phương thức gửi thư', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => 'Không rõ',
     'waiting' => 'Tác vụ đang chờ',
     'failed_jobs' => 'Tác vụ thất bại',

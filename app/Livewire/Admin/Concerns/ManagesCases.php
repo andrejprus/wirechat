@@ -4,7 +4,7 @@ namespace App\Livewire\Admin\Concerns;
 
 use App\Admin\Avatars;
 use App\Admin\Editing;
-use App\Admin\SessionRegistry;
+use App\Http\Middleware\SetLocale;
 use App\Models\User;
 use App\Moderation\Ladder;
 use App\Moderation\Reasons;
@@ -153,9 +153,23 @@ trait ManagesCases
                 // A length the list does not offer is filled in as a date.
                 $listed = isset(self::DURATIONS[$days.'d']);
                 $this->duration = $listed ? $days.'d' : 'date';
-                $this->until = $listed ? $this->until : now()->addDays($days)->toDateString();
+                $this->until = $listed ? $this->until : now(ViewerZone::of($this->administrator()))->addDays($days)->format('Y-m-d\TH:i');
             }
         }
+    }
+
+    /** The time typed is the administrator's own; a date alone lasts until its end. */
+    private function ahead(): \Closure
+    {
+        $zone = ViewerZone::of($this->administrator());
+
+        return static function (string $attribute, mixed $value, \Closure $fail) use ($zone): void {
+            $time = is_string($value) && strtotime($value) !== false ? Carbon::parse($value, $zone) : null;
+
+            if ($time === null || (strlen((string) $value) === 10 ? $time->endOfDay() : $time)->isPast()) {
+                $fail(__('validation.after', ['attribute' => $attribute, 'date' => now($zone)->format('Y-m-d H:i')]));
+            }
+        };
     }
 
     /** @return list<string> a limit can stand until it is lifted, a temporary block cannot */
@@ -197,9 +211,9 @@ trait ManagesCases
         $this->validate([
             'type' => ['required', Rule::in($this->caseTypes())],
             'duration' => [Rule::requiredIf($timed), Rule::in($this->durations())],
-            'until' => [Rule::requiredIf($timed && $this->duration === 'date'), 'nullable', 'date_format:Y-m-d,Y-m-d\\TH:i', 'after:now'],
+            'until' => [Rule::requiredIf($timed && $this->duration === 'date'), 'nullable', 'date_format:Y-m-d,Y-m-d\\TH:i', $this->ahead()],
             // Confirming the address is asked for at once.
-            'startsOn' => $this->type === 'email' ? ['prohibited'] : ['nullable', 'date_format:Y-m-d,Y-m-d\\TH:i', 'after:now'],
+            'startsOn' => $this->type === 'email' ? ['prohibited'] : ['nullable', 'date_format:Y-m-d,Y-m-d\\TH:i', $this->ahead()],
             'reportId' => ['nullable', 'integer', 'exists:reports,id'],
             'banDays' => ['nullable', 'integer', 'between:1,3650'],
             'endSessions' => ['boolean'],
@@ -247,17 +261,9 @@ trait ManagesCases
             'evidence_path' => $file?->store('moderation/evidence', 'local') ?: null,
             'evidence_name' => $file ? mb_substr($file->getClientOriginalName(), -120) : null,
             'report_id' => $this->reportId === '' ? null : (int) $this->reportId,
-        ], $this->notify, $bans);
-
-        // The ban on registering may run for its own time.
-        if ($bans !== [] && $this->banDays !== '') {
-            RegistrationBan::query()->whereIn('restriction_id', Restriction::query()->where('subject_type', 'user')->where('subject_id', $subject->getKey())->latest('id')->limit(1)->pluck('id'))
-                ->update(['ends_at' => $starts->copy()->addDays((int) $this->banDays)]);
-        }
-
-        if ($this->endSessions && $subject instanceof User) {
-            app(SessionRegistry::class)->end($subject);
-        }
+        ], $this->notify, $bans,
+            banDays: $bans === [] || $this->banDays === '' ? null : (int) $this->banDays,
+            endSessions: $this->endSessions && $subject instanceof User);
 
         $this->resetForm();
     }
@@ -362,6 +368,7 @@ trait ManagesCases
                 'at' => $case->created_at?->copy()->setTimezone($zone)->isoFormat('LLL'),
                 'liftedBy' => $authors->get($case->lifted_by),
                 'report' => $case->report_id,
+                'language' => $case->locale === null ? null : (SetLocale::LOCALES[$case->locale] ?? $case->locale),
                 'id' => $case->id,
                 'state' => $case->state(),
                 'open' => in_array($case->state(), ['active', 'scheduled'], true),

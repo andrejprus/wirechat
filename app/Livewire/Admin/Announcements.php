@@ -101,7 +101,7 @@ class Announcements extends Component
             'channels' => ['required', 'array'],
             'channels.*' => [Rule::in(Announcement::CHANNELS)],
             'form.starts' => ['nullable', 'date'],
-            'form.ends' => ['nullable', 'date', 'after:now'],
+            'form.ends' => ['nullable', 'date'],
             'form.importance' => ['required', 'integer', 'between:1,3'],
         ]);
         $this->knownAudience((string) $this->form['audience'], trim((string) ($this->form['audience_value'] ?? '')));
@@ -109,11 +109,17 @@ class Announcements extends Component
         $time = fn (string $field): ?Carbon => trim((string) ($this->form[$field] ?? '')) === '' ? null : Carbon::parse((string) $this->form[$field], $zone)->utc();
         $texts = static fn (array $values): array => array_filter(array_intersect_key(array_map(static fn (mixed $text): string => trim((string) $text), $values), SetLocale::LOCALES));
         $one = $this->editingId === 0 ? new Announcement(['created_by' => $administrator->getKey()]) : Announcement::query()->whereNull('sent_at')->findOrFail($this->editingId);
+        if ($time('ends')?->isPast()) {
+            throw ValidationException::withMessages(['form.ends' => __('validation.after', ['attribute' => __('account::announcements.columns.ends'), 'date' => now($zone)->format('Y-m-d H:i')])]);
+        }
+
+        $confirm = filter_var($this->form['needs_confirmation'] ?? false, FILTER_VALIDATE_BOOL);
         $one->fill([
             'titles' => $texts($this->titles), 'bodies' => $texts($this->bodies), 'audience' => $this->form['audience'],
             'audience_value' => $this->form['audience'] === 'all' ? null : trim((string) $this->form['audience_value']),
-            'channels' => array_values($this->channels), 'starts_at' => $time('starts'), 'ends_at' => $time('ends'),
-            'importance' => (int) $this->form['importance'], 'needs_confirmation' => filter_var($this->form['needs_confirmation'] ?? false, FILTER_VALIDATE_BOOL),
+            // Only a banner can ask to be confirmed and counts who did.
+            'channels' => array_values(array_unique($confirm ? [...$this->channels, 'banner'] : $this->channels)), 'starts_at' => $time('starts'), 'ends_at' => $time('ends'),
+            'importance' => (int) $this->form['importance'], 'needs_confirmation' => $confirm,
         ])->save();
         $journal->record($administrator, 'announcement_saved', $one);
         $this->editingId = null;

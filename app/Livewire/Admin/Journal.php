@@ -85,7 +85,12 @@ class Journal extends Component
         $like($query, 'after', $this->filterValue('after'));
         $same($query, 'action', $this->filterValue('action'));
         $same($query, 'role', $this->filterValue('role'));
-        $same($query, 'subject_type', $this->filterValue('subject'));
+        // Settings and reasons are not records: their entries are told apart by the action.
+        if (in_array($subject = $this->filterValue('subject'), ['setting', 'reason'], true)) {
+            $query->where('action', 'like', $subject.'%');
+        } else {
+            $same($query, 'subject_type', $subject);
+        }
         $same($query, 'subject_id', $this->filterValue('subject_id'));
         $same($query, 'reason_code', $this->filterValue('reason'));
         $same($query, 'result', $this->filterValue('result'));

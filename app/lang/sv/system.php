@@ -18,7 +18,7 @@ return [
     'find_orphans' => 'Hitta filer utan post',
     'orphans' => 'Filer utan post: :count',
     'services' => 'Tjänster',
-    'service' => ['queue' => 'Kö', 'scheduler' => 'Schemaläggaren kördes senast', 'reverb' => 'Reverb', 'mail' => 'E-posttransport', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => 'Köarbetaren arbetade senast', 'queue' => 'Kö', 'scheduler' => 'Schemaläggaren kördes senast', 'reverb' => 'Reverb', 'mail' => 'E-posttransport', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => 'Okänt',
     'waiting' => 'Väntande jobb',
     'failed_jobs' => 'Misslyckade jobb',

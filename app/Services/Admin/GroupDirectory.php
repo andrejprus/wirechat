@@ -15,6 +15,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
@@ -112,7 +113,7 @@ class GroupDirectory
     /**
      * What happened in one group over the last thirty days, and what it holds.
      *
-     * @return array{joined: array<string, int>, left: array<string, int>, perDay: array<string, int>, perHour: array<int, int>, active: list<array{user: ?User, total: int}>, languages: array<string, int>, files: array<string, array{int, int}>, risks: array<string, int>}
+     * @return array{members: array<string, int>, left: array<string, int>, perDay: array<string, int>, perHour: array<int, int>, active: list<array{user: ?User, total: int}>, languages: array<string, int>, files: array<string, array{int, int}>, risks: array<string, int>}
      */
     public function statistics(Group $group, string $zone): array
     {
@@ -137,6 +138,11 @@ class GroupDirectory
             return $days;
         };
         $everyone = Wirechat::participantModelClass()::query()->withoutGlobalScopes()->where('conversation_id', $conversation);
+        $joined = (clone $everyone)->toBase()->pluck('created_at', 'id');
+        // Who left, by their own choice or removed by an administrator, with the first such time.
+        $removed = Wirechat::actionModelClass()::query()->where('actionable_type', (new (Wirechat::participantModelClass()))->getMorphClass())
+            ->whereIn('actionable_id', $joined->keys()->all())->where('type', Actions::REMOVED_BY_ADMIN)->toBase()->pluck('created_at', 'actionable_id');
+        $gone = (clone $everyone)->whereNotNull('exited_at')->toBase()->pluck('exited_at', 'id')->union($removed);
         $messages = $this->messages()->where('conversation_id', $conversation);
         $recent = (clone $messages)->where('created_at', '>=', $since->copy()->utc())->toBase()->pluck('created_at');
         $perHour = array_fill(0, 24, 0);
@@ -157,8 +163,8 @@ class GroupDirectory
             ->groupBy('kind')->get();
 
         return [
-            'joined' => $byDay((clone $everyone)->where('created_at', '>=', $since->copy()->utc())->toBase()->pluck('created_at')),
-            'left' => $byDay((clone $everyone)->whereNotNull('exited_at')->where('exited_at', '>=', $since->copy()->utc())->toBase()->pluck('exited_at')),
+            'members' => $this->membersByDay($joined, $gone, array_keys($days), $zone),
+            'left' => $byDay($gone->values()),
             'perDay' => $byDay($recent),
             'perHour' => $perHour,
             'active' => $top->map(static fn (mixed $total, mixed $id): array => ['user' => $accounts->get($id), 'total' => (int) $total])->values()->all(),
@@ -173,6 +179,26 @@ class GroupDirectory
                 'new_accounts' => User::query()->whereKey($memberIds->all())->where('created_at', '>=', now()->subDays(7))->count(),
             ],
         ];
+    }
+
+    /**
+     * How many belonged to the group at the end of each day.
+     *
+     * @param  Collection<array-key, mixed>  $joined  participant => time
+     * @param  Collection<array-key, mixed>  $gone  participant => time
+     * @param  list<string>  $days
+     * @return array<string, int>
+     */
+    private function membersByDay(Collection $joined, Collection $gone, array $days, string $zone): array
+    {
+        $counts = [];
+
+        foreach ($days as $day) {
+            $end = Carbon::parse($day, $zone)->endOfDay()->utc()->toDateTimeString();
+            $counts[$day] = $joined->filter(static fn (mixed $at, mixed $id): bool => $at <= $end && (! $gone->has($id) || $gone->get($id) > $end))->count();
+        }
+
+        return $counts;
     }
 
     /** Messages of everybody, whatever the viewer deleted for themselves. */

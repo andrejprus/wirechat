@@ -18,7 +18,7 @@ return [
     'find_orphans' => 'Trouver les fichiers sans enregistrement',
     'orphans' => 'Fichiers sans enregistrement : :count',
     'services' => 'Services',
-    'service' => ['queue' => 'File d’attente', 'scheduler' => 'Dernier passage du planificateur', 'reverb' => 'Reverb', 'mail' => 'Transport des e-mails', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => 'Dernière activité du processus de file', 'queue' => 'File d’attente', 'scheduler' => 'Dernier passage du planificateur', 'reverb' => 'Reverb', 'mail' => 'Transport des e-mails', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => 'Inconnu',
     'waiting' => 'Tâches en attente',
     'failed_jobs' => 'Tâches en échec',

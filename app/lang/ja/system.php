@@ -18,7 +18,7 @@ return [
     'find_orphans' => '記録のないファイルを探す',
     'orphans' => '記録のないファイル：:count',
     'services' => 'サービス',
-    'service' => ['queue' => 'キュー', 'scheduler' => 'スケジューラーの最終実行', 'reverb' => 'Reverb', 'mail' => 'メール送信方式', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => 'キューワーカーの最終稼働', 'queue' => 'キュー', 'scheduler' => 'スケジューラーの最終実行', 'reverb' => 'Reverb', 'mail' => 'メール送信方式', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => '不明',
     'waiting' => '待機中のジョブ',
     'failed_jobs' => '失敗したジョブ',

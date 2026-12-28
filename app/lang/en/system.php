@@ -18,7 +18,7 @@ return [
     'find_orphans' => 'Find files without a record',
     'orphans' => 'Files without a record: :count',
     'services' => 'Services',
-    'service' => ['queue' => 'Queue', 'scheduler' => 'Scheduler last ran', 'reverb' => 'Reverb', 'mail' => 'Mail transport', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['queue' => 'Queue', 'scheduler' => 'Scheduler last ran', 'worker' => 'Queue worker last worked', 'reverb' => 'Reverb', 'mail' => 'Mail transport', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => 'Unknown',
     'waiting' => 'Jobs waiting',
     'failed_jobs' => 'Failed jobs',

@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Models\Attachment;
+use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 
 /** Counts over a period of days (UTC). No content is read. */
@@ -22,20 +24,20 @@ class PeriodStatistics
     public function figures(Carbon $from, Carbon $to, string $language = '', string $country = ''): array
     {
         $range = [$from, $to];
-        $hours = Report::query()->whereBetween('handled_at', $range)->toBase()
+        $hours = $this->reports($language, $country)->whereBetween('handled_at', $range)->toBase()
             ->selectRaw('avg((julianday(handled_at) - julianday(created_at)) * 24) as hours')->value('hours');
 
         return [
             'new_users' => $this->users($language, $country)->whereBetween('created_at', $range)->count(),
             'active_day' => $this->active($to->copy()->subDay(), $to, $language, $country),
             'active_month' => $this->active($to->copy()->subDays(30), $to, $language, $country),
-            'messages' => $this->messages()->whereBetween('created_at', $range)->count(),
-            'files' => $this->files()->whereBetween('created_at', $range)->count(),
-            'bytes' => (int) $this->files()->whereBetween('created_at', $range)->toBase()->selectRaw("coalesce(sum(json_extract(meta, '$.size')), 0) as bytes")->value('bytes'),
-            'reports' => Report::query()->whereBetween('created_at', $range)->count(),
+            'messages' => $this->messages($language, $country)->whereBetween('created_at', $range)->count(),
+            'files' => $this->files($language, $country)->whereBetween('created_at', $range)->count(),
+            'bytes' => (int) $this->files($language, $country)->whereBetween('created_at', $range)->toBase()->selectRaw("coalesce(sum(json_extract(meta, '$.size')), 0) as bytes")->value('bytes'),
+            'reports' => $this->reports($language, $country)->whereBetween('created_at', $range)->count(),
             'response_hours' => round((float) $hours, 1),
-            'restrictions' => Restriction::query()->whereBetween('created_at', $range)->count(),
-            'appeals' => Appeal::query()->whereBetween('created_at', $range)->count(),
+            'restrictions' => $this->restrictions($language, $country)->whereBetween('created_at', $range)->count(),
+            'appeals' => $this->appeals($language, $country)->whereBetween('created_at', $range)->count(),
         ];
     }
 
@@ -52,10 +54,10 @@ class PeriodStatistics
     {
         $series = [
             'new_users' => $this->users($language, $country),
-            'messages' => $this->messages(),
-            'reports' => Report::query(),
-            'restrictions' => Restriction::query(),
-            'appeals' => Appeal::query(),
+            'messages' => $this->messages($language, $country),
+            'reports' => $this->reports($language, $country),
+            'restrictions' => $this->restrictions($language, $country),
+            'appeals' => $this->appeals($language, $country),
         ];
         $days = [];
 
@@ -75,9 +77,9 @@ class PeriodStatistics
     }
 
     /** @return array<string, int> reason code => restrictions */
-    public function byReason(Carbon $from, Carbon $to): array
+    public function byReason(Carbon $from, Carbon $to, string $language = '', string $country = ''): array
     {
-        return Restriction::query()->whereBetween('created_at', [$from, $to])->toBase()->selectRaw('reason_code, count(*) as total')
+        return $this->restrictions($language, $country)->whereBetween('created_at', [$from, $to])->toBase()->selectRaw('reason_code, count(*) as total')
             ->groupBy('reason_code')->orderByDesc('total')->pluck('total', 'reason_code')->map(static fn (mixed $total): int => (int) $total)->all();
     }
 
@@ -124,13 +126,64 @@ class PeriodStatistics
         return $users;
     }
 
-    private function messages(): Builder
+    /** @return Builder<Message> written by the accounts asked for */
+    private function messages(string $language, string $country): Builder
     {
-        return Wirechat::messageModelClass()::query()->withoutGlobalScope(WithoutRemovedMessages::class);
+        $messages = Wirechat::messageModelClass()::query()->withoutGlobalScope(WithoutRemovedMessages::class);
+
+        if ($language.$country !== '') {
+            $messages->whereIn('participant_id', Wirechat::participantModelClass()::query()->withoutGlobalScopes()
+                ->where('participantable_type', (new User)->getMorphClass())->whereIn('participantable_id', $this->users($language, $country)->select('id'))->select('id'));
+        }
+
+        return $messages;
     }
 
-    private function files(): Builder
+    /** @return Builder<Attachment> */
+    private function files(string $language, string $country): Builder
     {
-        return Wirechat::attachmentModelClass()::query()->where('attachable_type', Wirechat::messageModel()->getMorphClass());
+        $files = Wirechat::attachmentModelClass()::query()->where('attachable_type', Wirechat::messageModel()->getMorphClass());
+
+        if ($language.$country !== '') {
+            $files->whereIn('attachable_id', $this->messages($language, $country)->select('id'));
+        }
+
+        return $files;
+    }
+
+    /** @return Builder<Report> about the accounts asked for */
+    private function reports(string $language, string $country): Builder
+    {
+        $reports = Report::query();
+
+        if ($language.$country !== '') {
+            $reports->whereIn('reported_user_id', $this->users($language, $country)->select('id'));
+        }
+
+        return $reports;
+    }
+
+    /** @return Builder<Restriction> */
+    private function restrictions(string $language, string $country): Builder
+    {
+        $cases = Restriction::query();
+
+        if ($language.$country !== '') {
+            $cases->where('subject_type', 'user')->whereIn('subject_id', $this->users($language, $country)->select('id'));
+        }
+
+        return $cases;
+    }
+
+    /** @return Builder<Appeal> */
+    private function appeals(string $language, string $country): Builder
+    {
+        $appeals = Appeal::query();
+
+        if ($language.$country !== '') {
+            $appeals->whereIn('restriction_id', $this->restrictions($language, $country)->select('id'));
+        }
+
+        return $appeals;
     }
 }

@@ -25,7 +25,7 @@ class AdminPage
         'approvals' => ['account::approvals.nav', 'check', 'users.restrict'],
         'roles' => ['account::roles.nav', 'shield', 'roles.manage'],
         'reasons' => ['account::reasons_admin.nav', 'list', 'reasons.manage'],
-        'system' => ['account::system.nav', 'database', 'storage.manage'],
+        'system' => ['account::system.nav', 'database', 'storage.manage|jobs.manage'],
         'settings' => ['account::settings.nav', 'sliders', 'settings.manage'],
     ];
 
@@ -36,7 +36,7 @@ class AdminPage
         $links = [];
 
         foreach (self::PAGES as $page => [$label, $icon, $ability]) {
-            if ($page === $current || ($user instanceof User && $user->canAdminister($ability))) {
+            if ($page === $current || ($user instanceof User && array_any(explode('|', $ability), $user->canAdminister(...)))) {
                 $links[] = ['url' => route('admin.'.$page), 'label' => __($label), 'icon' => $icon, 'current' => $page === $current];
             }
         }

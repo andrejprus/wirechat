@@ -2,6 +2,7 @@
 
 namespace App\Moderation;
 
+use App\Admin\SessionRegistry;
 use App\Models\User;
 use App\Services\Admin\Approvals;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,17 +23,18 @@ class Restrictions
      * @param  list<array{kind: string, value: string}>  $bans  what may not register while the case lasts
      * @param  bool  $approved  the action this is part of asked for the second approval itself
      */
-    public function restrict(User $administrator, User|Group $subject, array $case, bool $notify = false, array $bans = [], bool $approved = false): Restriction
+    public function restrict(User $administrator, User|Group $subject, array $case, bool $notify = false, array $bans = [], bool $approved = false, ?int $banDays = null, bool $endSessions = false): Restriction
     {
         abort_if($subject instanceof User && ($subject->is($administrator) || $subject->isStaff()), 403);
 
         if ($case['type'] === 'permanent' && ! $approved) {
             app(Approvals::class)->hold($administrator, 'restrict', 'users.restrict', (string) $subject->getAttribute('name').': permanent',
                 ['type' => $subject instanceof User ? 'user' : 'group', 'subject' => $subject->getKey(), 'notify' => $notify, 'bans' => $bans,
+                    'banDays' => $banDays, 'endSessions' => $endSessions,
                     'case' => ['starts_at' => ($case['starts_at'] ?? null)?->toIso8601String()] + $case]);
         }
 
-        $restriction = DB::transaction(function () use ($administrator, $subject, $case, $bans): Restriction {
+        $restriction = DB::transaction(function () use ($administrator, $subject, $case, $bans, $banDays): Restriction {
             $replaced = $this->unfinished($subject)->whereIn('type', Restriction::replacedBy($case['type']))->latest('id')->first();
             $starts = $case['starts_at'] ?? now();
 
@@ -70,10 +72,11 @@ class Restrictions
                 'subject_id' => $subject->getKey(),
                 'starts_at' => now(),
                 'created_by' => $administrator->getKey(),
+                'locale' => $subject instanceof User ? RecipientLocale::of($subject) : null,
             ]);
 
             foreach ($bans as $ban) {
-                RegistrationBan::query()->create($ban + ['restriction_id' => $restriction->getKey(), 'ends_at' => $restriction->ends_at]);
+                RegistrationBan::query()->create($ban + ['restriction_id' => $restriction->getKey(), 'ends_at' => $banDays === null ? $restriction->ends_at : $restriction->starts_at->copy()->addDays($banDays)]);
             }
 
             if ($subject instanceof User) {
@@ -98,6 +101,10 @@ class Restrictions
         });
 
         $this->forgetCases();
+
+        if ($endSessions && $subject instanceof User) {
+            app(SessionRegistry::class)->end($subject);
+        }
 
         if ($notify && $subject instanceof User) {
             // A mail server that is down must not undo the restriction.
@@ -191,7 +198,11 @@ class Restrictions
         $ids = $cases->pluck('id')->all();
 
         if ($ids !== []) {
-            Restriction::query()->whereKey($ids)->update(['lifted_at' => now(), 'lifted_by' => $by, 'lift_reason' => $why] + ($superseded ? ['superseded' => true] : []));
+            Restriction::query()->whereKey($ids)->update(['lifted_at' => now(), 'lifted_by' => $by, 'lift_reason' => $why]);
+
+            if ($superseded) {
+                Restriction::query()->whereKey($ids)->where('starts_at', '<=', now())->update(['superseded' => true]);
+            }
             RegistrationBan::query()->whereIn('restriction_id', $ids)->delete();
         }
     }

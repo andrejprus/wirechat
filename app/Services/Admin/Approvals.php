@@ -110,7 +110,8 @@ class Approvals
             ],
             'restrict' => app(Restrictions::class)->restrict($approver,
                 $payload['type'] === 'group' ? $group($payload['subject']) : User::query()->findOrFail($payload['subject']),
-                $this->scheduled($payload['case']), $payload['notify'], $payload['bans']),
+                $this->scheduled($payload['case']), $payload['notify'], $payload['bans'],
+                banDays: $payload['banDays'] ?? null, endSessions: $payload['endSessions'] ?? false),
             'appeal' => app(AppealDecisions::class)->decide($approver, $payload['appeal'], $payload['decision'], $payload['answer'], null, $payload['type']),
             default => abort(422),
         };

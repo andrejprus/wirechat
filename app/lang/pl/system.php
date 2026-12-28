@@ -18,7 +18,7 @@ return [
     'find_orphans' => 'Znajdź pliki bez wpisu',
     'orphans' => 'Pliki bez wpisu: :count',
     'services' => 'Usługi',
-    'service' => ['queue' => 'Kolejka', 'scheduler' => 'Harmonogram ostatnio uruchomiony', 'reverb' => 'Reverb', 'mail' => 'Transport poczty', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => 'Ostatnia praca procesu kolejki', 'queue' => 'Kolejka', 'scheduler' => 'Harmonogram ostatnio uruchomiony', 'reverb' => 'Reverb', 'mail' => 'Transport poczty', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => 'Nieznane',
     'waiting' => 'Oczekujące zadania',
     'failed_jobs' => 'Nieudane zadania',

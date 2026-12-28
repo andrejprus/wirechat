@@ -18,7 +18,7 @@ return [
     'find_orphans' => 'Знайти файли без запису',
     'orphans' => 'Файли без запису: :count',
     'services' => 'Служби',
-    'service' => ['queue' => 'Черга', 'scheduler' => 'Останній запуск планувальника', 'reverb' => 'Reverb', 'mail' => 'Спосіб надсилання пошти', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => 'Обробник черги працював востаннє', 'queue' => 'Черга', 'scheduler' => 'Останній запуск планувальника', 'reverb' => 'Reverb', 'mail' => 'Спосіб надсилання пошти', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => 'Невідомо',
     'waiting' => 'Завдання в черзі',
     'failed_jobs' => 'Невдалі завдання',

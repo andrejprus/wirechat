@@ -18,7 +18,7 @@ return [
     'find_orphans' => 'Procurar ficheiros sem registo',
     'orphans' => 'Ficheiros sem registo: :count',
     'services' => 'Serviços',
-    'service' => ['queue' => 'Fila', 'scheduler' => 'Última execução do agendador', 'reverb' => 'Reverb', 'mail' => 'Transporte de correio', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => 'Última atividade do processo da fila', 'queue' => 'Fila', 'scheduler' => 'Última execução do agendador', 'reverb' => 'Reverb', 'mail' => 'Transporte de correio', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => 'Desconhecido',
     'waiting' => 'Tarefas em espera',
     'failed_jobs' => 'Tarefas falhadas',

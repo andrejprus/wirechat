@@ -18,7 +18,7 @@ return [
     'find_orphans' => 'Kaydı olmayan dosyaları bul',
     'orphans' => 'Kaydı olmayan dosyalar: :count',
     'services' => 'Hizmetler',
-    'service' => ['queue' => 'Kuyruk', 'scheduler' => 'Zamanlayıcının son çalışması', 'reverb' => 'Reverb', 'mail' => 'Posta aktarımı', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => 'Kuyruk işçisi son çalıştı', 'queue' => 'Kuyruk', 'scheduler' => 'Zamanlayıcının son çalışması', 'reverb' => 'Reverb', 'mail' => 'Posta aktarımı', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => 'Bilinmiyor',
     'waiting' => 'Bekleyen görevler',
     'failed_jobs' => 'Başarısız görevler',

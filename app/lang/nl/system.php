@@ -18,7 +18,7 @@ return [
     'find_orphans' => 'Bestanden zonder record zoeken',
     'orphans' => 'Bestanden zonder record: :count',
     'services' => 'Diensten',
-    'service' => ['queue' => 'Wachtrij', 'scheduler' => 'Planner laatst uitgevoerd', 'reverb' => 'Reverb', 'mail' => 'Mailtransport', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => 'Wachtrijwerker laatst actief', 'queue' => 'Wachtrij', 'scheduler' => 'Planner laatst uitgevoerd', 'reverb' => 'Reverb', 'mail' => 'Mailtransport', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => 'Onbekend',
     'waiting' => 'Wachtende taken',
     'failed_jobs' => 'Mislukte taken',

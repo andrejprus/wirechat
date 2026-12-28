@@ -68,7 +68,11 @@ Artisan::command('admin:digest', function (Settings $settings, Alerts $alerts): 
 Schedule::command('admin:digest')->dailyAt('07:00')->withoutOverlapping();
 
 // The administration shows when the scheduler last ran.
-Schedule::call(static fn () => Cache::forever('scheduler-seen', now()->timestamp))->everyMinute()->name('admin:heartbeat');
+Schedule::call(static function (): void {
+    Cache::forever('scheduler-seen', now()->timestamp);
+    // Only a running worker carries this out.
+    dispatch(static fn () => Cache::forever('worker-seen', now()->timestamp));
+})->everyMinute()->name('admin:heartbeat');
 
 // Warnings about space and the queue, at most once a day.
 Artisan::command('admin:watch', function (Settings $settings, SystemReport $report, Alerts $alerts): void {

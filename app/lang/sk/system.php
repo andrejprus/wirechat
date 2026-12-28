@@ -18,7 +18,7 @@ return [
     'find_orphans' => 'Nájsť súbory bez záznamu',
     'orphans' => 'Súbory bez záznamu: :count',
     'services' => 'Služby',
-    'service' => ['queue' => 'Fronta', 'scheduler' => 'Posledné spustenie plánovača', 'reverb' => 'Reverb', 'mail' => 'Spôsob odosielania pošty', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => 'Pracovník frontu naposledy bežal', 'queue' => 'Fronta', 'scheduler' => 'Posledné spustenie plánovača', 'reverb' => 'Reverb', 'mail' => 'Spôsob odosielania pošty', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => 'Neznáme',
     'waiting' => 'Čakajúce úlohy',
     'failed_jobs' => 'Zlyhané úlohy',

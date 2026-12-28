@@ -158,6 +158,7 @@ class SystemReport
         return [
             'queue' => (string) config('queue.default'),
             'scheduler' => $seen === null ? null : Carbon::createFromTimestamp($seen)->diffForHumans(),
+            'worker' => ($worked = Cache::get('worker-seen')) === null ? null : Carbon::createFromTimestamp($worked)->diffForHumans(),
             'reverb' => $reachable,
             'mail' => (string) config('mail.default'),
             'php' => PHP_VERSION,

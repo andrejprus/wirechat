@@ -18,7 +18,7 @@ return [
     'find_orphans' => 'Atrast failus bez ieraksta',
     'orphans' => 'Faili bez ieraksta: :count',
     'services' => 'Pakalpojumi',
-    'service' => ['queue' => 'Rinda', 'scheduler' => 'Plānotājs pēdējoreiz darbojās', 'reverb' => 'Reverb', 'mail' => 'Pasta transports', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => 'Rindas apstrādātājs pēdējoreiz strādāja', 'queue' => 'Rinda', 'scheduler' => 'Plānotājs pēdējoreiz darbojās', 'reverb' => 'Reverb', 'mail' => 'Pasta transports', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => 'Nezināms',
     'waiting' => 'Gaidošie uzdevumi',
     'failed_jobs' => 'Neizdevušies uzdevumi',

@@ -18,7 +18,7 @@ return [
     'find_orphans' => 'Nyilvántartás nélküli fájlok keresése',
     'orphans' => 'Nyilvántartás nélküli fájlok: :count',
     'services' => 'Szolgáltatások',
-    'service' => ['queue' => 'Sor', 'scheduler' => 'Az ütemező utolsó futása', 'reverb' => 'Reverb', 'mail' => 'Levélküldés', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => 'A sorfeldolgozó utoljára dolgozott', 'queue' => 'Sor', 'scheduler' => 'Az ütemező utolsó futása', 'reverb' => 'Reverb', 'mail' => 'Levélküldés', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => 'Ismeretlen',
     'waiting' => 'Várakozó feladatok',
     'failed_jobs' => 'Sikertelen feladatok',

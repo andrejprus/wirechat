@@ -18,7 +18,7 @@ return [
     'find_orphans' => 'Dateien ohne Eintrag suchen',
     'orphans' => 'Dateien ohne Eintrag: :count',
     'services' => 'Dienste',
-    'service' => ['queue' => 'Warteschlange', 'scheduler' => 'Scheduler zuletzt ausgeführt', 'reverb' => 'Reverb', 'mail' => 'E-Mail-Versand', 'php' => 'PHP', 'laravel' => 'Laravel'],
+    'service' => ['worker' => 'Warteschlangen-Worker zuletzt aktiv', 'queue' => 'Warteschlange', 'scheduler' => 'Scheduler zuletzt ausgeführt', 'reverb' => 'Reverb', 'mail' => 'E-Mail-Versand', 'php' => 'PHP', 'laravel' => 'Laravel'],
     'unknown' => 'Unbekannt',
     'waiting' => 'Wartende Aufgaben',
     'failed_jobs' => 'Fehlgeschlagene Aufgaben',
