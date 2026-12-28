@@ -5,7 +5,7 @@
         <x-wirechat::icons.sending-clock />
         <span>{{ __('wirechat::presence.resend.waiting') }}</span>
     </span>
-    <x-wirechat::button variant="link" dusk="resend-cancel" x-on:click="resending = false" class="shrink-0">
+    <x-wirechat::button icon="x" variant="link" dusk="resend-cancel" x-on:click="resending = false" class="shrink-0">
         {{ __('wirechat::presence.resend.cancel') }}
     </x-wirechat::button>
 </div>

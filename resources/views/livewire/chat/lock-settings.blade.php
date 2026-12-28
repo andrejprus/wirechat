@@ -12,7 +12,7 @@
             @error('pin')
                 <x-wirechat::field-error class="wc-lock-error" wire:key="pin-error-{{ str()->random(6) }}">{{ $message }}</x-wirechat::field-error>
             @enderror
-            <x-wirechat::button type="submit" variant="primary" :full-width="true" x-bind:disabled="busy" dusk="chat-pin-set">{{ __('wirechat::chat_lock.set') }}</x-wirechat::button>
+            <x-wirechat::button icon="lock" type="submit" variant="primary" :full-width="true" x-bind:disabled="busy" dusk="chat-pin-set">{{ __('wirechat::chat_lock.set') }}</x-wirechat::button>
         </form>
     @else
         <form wire:key="change" x-on:submit.prevent="submit($event)" data-method="changePin" class="flex flex-col gap-3" autocomplete="off">
@@ -24,7 +24,7 @@
                     <x-wirechat::field-error class="wc-lock-error" wire:key="{{ $field }}-error-{{ str()->random(6) }}">{{ $message }}</x-wirechat::field-error>
                 @enderror
             @endforeach
-            <x-wirechat::button type="submit" variant="primary" :full-width="true" x-bind:disabled="busy" dusk="chat-pin-change">{{ __('wirechat::chat_lock.change') }}</x-wirechat::button>
+            <x-wirechat::button icon="check" type="submit" variant="primary" :full-width="true" x-bind:disabled="busy" dusk="chat-pin-change">{{ __('wirechat::chat_lock.change') }}</x-wirechat::button>
         </form>
 
         <form wire:key="remove" x-on:submit.prevent="submit($event)" data-method="removePin" class="flex flex-col gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-700" autocomplete="off">
@@ -32,7 +32,7 @@
             @error('remove')
                 <x-wirechat::field-error class="wc-lock-error" wire:key="remove-error-{{ str()->random(6) }}">{{ $message }}</x-wirechat::field-error>
             @enderror
-            <x-wirechat::button type="submit" variant="danger" :full-width="true" x-bind:disabled="busy" dusk="chat-pin-remove">{{ __('wirechat::chat_lock.remove') }}</x-wirechat::button>
+            <x-wirechat::button icon="trash" type="submit" variant="danger" :full-width="true" x-bind:disabled="busy" dusk="chat-pin-remove">{{ __('wirechat::chat_lock.remove') }}</x-wirechat::button>
         </form>
     @endif
 </div>

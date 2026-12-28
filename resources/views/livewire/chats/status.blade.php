@@ -52,7 +52,7 @@
                 <section class="space-y-1" dusk="status-recent">
                     <div class="flex min-h-9 items-center justify-between gap-2 px-3">
                         <h3 class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">{{ __('wirechat::status.recent') }}</h3>
-                        <x-wirechat::button variant="link" wire:click="clearRecent" wire:confirm="{{ __('wirechat::status.clear_recent_confirm') }}" data-wc-danger dusk="status-recent-clear">
+                        <x-wirechat::button icon="broom" variant="link" wire:click="clearRecent" wire:confirm="{{ __('wirechat::status.clear_recent_confirm') }}" data-wc-danger dusk="status-recent-clear">
                             {{ __('wirechat::status.clear_recent') }}
                         </x-wirechat::button>
                     </div>

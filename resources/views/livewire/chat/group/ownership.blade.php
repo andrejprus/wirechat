@@ -22,7 +22,7 @@
                             @endunless
                         </span>
                         @if ($eligible)
-                            <x-wirechat::button variant="outline" size="sm" class="shrink-0" dusk="make_owner_{{ $id }}" wire:click="makeOwner({{ $id }})"
+                            <x-wirechat::button icon="user" variant="outline" size="sm" class="shrink-0" dusk="make_owner_{{ $id }}" wire:click="makeOwner({{ $id }})"
                                 data-wc-danger wire:confirm="{{ __('wirechat::ownership.confirm', ['name' => $name]) }}" wire:loading.attr="disabled" wire:target="makeOwner">
                                 {{ __('wirechat::ownership.make') }}
                             </x-wirechat::button>

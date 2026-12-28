@@ -15,7 +15,7 @@
             @if ($group)
                 {{-- Members, adding, removing and leaving are those of every group. --}}
                 <x-wirechat::actions.open-modal component="wirechat.chat.group.info" :conversation="$conversationId" :panel="$panel->getId()">
-                    <x-wirechat::button size="sm">{{ __('wirechat::secret.group_info') }}</x-wirechat::button>
+                    <x-wirechat::button icon="info" size="sm">{{ __('wirechat::secret.group_info') }}</x-wirechat::button>
                 </x-wirechat::actions.open-modal>
             @endif
         </header>
@@ -40,7 +40,7 @@
         <section data-secret="setup" hidden class="space-y-4 overflow-y-auto p-4">
             <p>{{ __('wirechat::secret.setup_intro') }}</p>
             <p data-secret="code" dir="ltr" translate="no" class="rounded-lg bg-zinc-100 p-3 text-center font-mono text-lg break-words select-all dark:bg-zinc-800"></p>
-            <x-wirechat::button variant="primary" data-secret="setup-next">{{ __('wirechat::secret.setup_continue') }}</x-wirechat::button>
+            <x-wirechat::button icon="next" variant="primary" data-secret="setup-next">{{ __('wirechat::secret.setup_continue') }}</x-wirechat::button>
         </section>
 
         @foreach (['confirm' => ['confirm_intro', 'confirm'], 'restore' => ['restore_intro', 'restore']] as $form => [$intro, $action])
@@ -54,9 +54,9 @@
                 </x-wirechat::label>
                 <p data-secret="{{ $form }}-error" role="alert" hidden class="text-sm text-red-700 dark:text-red-400">{{ __('wirechat::secret.wrong_code') }}</p>
                 <div class="flex flex-wrap gap-2">
-                    <x-wirechat::button type="submit" variant="primary">{{ __('wirechat::secret.'.$action) }}</x-wirechat::button>
+                    <x-wirechat::button type="submit" variant="primary" icon="lock">{{ __('wirechat::secret.'.$action) }}</x-wirechat::button>
                     @if ($form === 'restore')
-                        <x-wirechat::button variant="link" data-secret="reset">{{ __('wirechat::secret.reset') }}</x-wirechat::button>
+                        <x-wirechat::button icon="reset" variant="link" data-secret="reset">{{ __('wirechat::secret.reset') }}</x-wirechat::button>
                     @endif
                 </div>
             </form>
@@ -65,23 +65,23 @@
         <section data-secret="chat" hidden class="flex min-h-0 flex-1 flex-col">
             <div data-secret="warning" role="alert" hidden class="space-y-2 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
                 <p data-secret="warning-text">{{ __('wirechat::secret.key_changed') }}</p>
-                <x-wirechat::button size="sm" data-secret="trust">{{ __('wirechat::secret.trust') }}</x-wirechat::button>
+                <x-wirechat::button icon="shield" size="sm" data-secret="trust">{{ __('wirechat::secret.trust') }}</x-wirechat::button>
             </div>
             <div data-secret="locked" hidden class="px-4 py-2 text-sm">
-                <x-wirechat::button variant="link" data-secret="unlock">{{ __('wirechat::secret.restore_intro') }}</x-wirechat::button>
+                <x-wirechat::button icon="unlock" variant="link" data-secret="unlock">{{ __('wirechat::secret.restore_intro') }}</x-wirechat::button>
             </div>
 
             <ol data-secret="list" role="log" aria-live="polite" class="min-h-0 flex-1 space-y-2 overflow-y-auto p-4"></ol>
 
             <div data-secret="context" hidden class="flex items-center gap-2 px-4 py-1 text-sm text-zinc-500 dark:text-zinc-400">
                 <p data-secret="context-text" dir="auto" class="min-w-0 flex-1 truncate"></p>
-                <x-wirechat::button variant="link" data-secret="cancel">{{ __('wirechat::secret.cancel') }}</x-wirechat::button>
+                <x-wirechat::button icon="x" variant="link" data-secret="cancel">{{ __('wirechat::secret.cancel') }}</x-wirechat::button>
             </div>
             <form data-secret="form" autocomplete="off" class="flex items-end gap-2 border-t border-zinc-200 p-3 dark:border-zinc-700">
                 <x-wirechat::textarea data-secret="input" rows="1" disabled maxlength="{{ $config['maxLength'] }}" autocomplete="off" dir="auto"
                     aria-label="{{ __('wirechat::secret.encrypted_message') }}" placeholder="{{ __('wirechat::secret.encrypted_message') }}"
                     class="max-h-40 min-w-0 flex-1 resize-y rounded-2xl border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-600"></x-wirechat::textarea>
-                <x-wirechat::button type="submit" variant="primary" data-secret="send" disabled>{{ __('wirechat::secret.send') }}</x-wirechat::button>
+                <x-wirechat::button icon="send" type="submit" variant="primary" data-secret="send" disabled>{{ __('wirechat::secret.send') }}</x-wirechat::button>
             </form>
         </section>
     </div>

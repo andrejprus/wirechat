@@ -28,7 +28,7 @@
                         <x-wirechat::input type="text" x-model="draft" x-on:keydown.enter.prevent="addText()" maxlength="100" dir="auto" dusk="photo-text"
                             aria-label="{{ __('wirechat::media.editor.text') }}" placeholder="{{ __('wirechat::media.editor.text') }}"
                             class="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100" />
-                        <x-wirechat::button variant="secondary" x-on:click="addText()" x-bind:disabled="!draft.trim()" dusk="photo-add-text">{{ __('wirechat::media.editor.add_text') }}</x-wirechat::button>
+                        <x-wirechat::button icon="plus" variant="secondary" x-on:click="addText()" x-bind:disabled="!draft.trim()" dusk="photo-add-text">{{ __('wirechat::media.editor.add_text') }}</x-wirechat::button>
                     </div>
                     <div class="flex flex-wrap items-center gap-2" role="group" aria-label="{{ __('wirechat::media.editor.emoji') }}">
                         <x-wirechat::button variant="secondary" x-on:click="showEmojis()" aria-haspopup="dialog" dusk="photo-emoji-button"
@@ -102,7 +102,7 @@
 
             <div class="flex justify-end gap-2">
                 <x-wirechat::button variant="secondary" icon="x" x-on:click="close()" dusk="photo-cancel">{{ __('wirechat::media.editor.cancel') }}</x-wirechat::button>
-                <x-wirechat::button variant="primary" x-on:click="save()" x-bind:disabled="saving" dusk="photo-done">{{ __('wirechat::media.editor.done') }}</x-wirechat::button>
+                <x-wirechat::button icon="check" variant="primary" x-on:click="save()" x-bind:disabled="saving" dusk="photo-done">{{ __('wirechat::media.editor.done') }}</x-wirechat::button>
             </div>
         </div>
     </x-wirechat::native-dialog>

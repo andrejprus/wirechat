@@ -26,8 +26,8 @@
             @error('pin')
                 <x-wirechat::field-error class="wc-lock-error" wire:key="pin-error-{{ str()->random(6) }}">{{ $message }}</x-wirechat::field-error>
             @enderror
-            <x-wirechat::button type="submit" variant="primary" :full-width="true" x-bind:disabled="busy" dusk="chat-unlock">{{ __('wirechat::chat_lock.unlock') }}</x-wirechat::button>
-            <x-wirechat::button variant="link" x-on:click="toggle()">{{ __('wirechat::chat_lock.forgot') }}</x-wirechat::button>
+            <x-wirechat::button icon="unlock" type="submit" variant="primary" :full-width="true" x-bind:disabled="busy" dusk="chat-unlock">{{ __('wirechat::chat_lock.unlock') }}</x-wirechat::button>
+            <x-wirechat::button icon="info" variant="link" x-on:click="toggle()">{{ __('wirechat::chat_lock.forgot') }}</x-wirechat::button>
         </form>
 
         <form x-cloak x-show="forgot" x-on:submit.prevent="submit($event)" data-method="forgot" class="wc-lock-form">
@@ -38,8 +38,8 @@
             @error('password')
                 <x-wirechat::field-error class="wc-lock-error" wire:key="password-error-{{ str()->random(6) }}">{{ $message }}</x-wirechat::field-error>
             @enderror
-            <x-wirechat::button type="submit" variant="danger" :full-width="true" x-bind:disabled="busy">{{ __('wirechat::chat_lock.remove_with_password') }}</x-wirechat::button>
-            <x-wirechat::button variant="link" x-on:click="toggle()">{{ __('wirechat::chat.accessibility.back') }}</x-wirechat::button>
+            <x-wirechat::button icon="trash" type="submit" variant="danger" :full-width="true" x-bind:disabled="busy">{{ __('wirechat::chat_lock.remove_with_password') }}</x-wirechat::button>
+            <x-wirechat::button icon="previous" variant="link" x-on:click="toggle()">{{ __('wirechat::chat.accessibility.back') }}</x-wirechat::button>
         </form>
     </div>
 </div>

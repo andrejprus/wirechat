@@ -224,10 +224,10 @@
                                 </x-wirechat::select>
                             </div>
                             <div class="flex min-h-7 flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-                                <x-wirechat::button variant="link" wire:click="pickShown" dusk="contact-list-pick-shown">{{ __('wirechat::lists.select_shown') }}</x-wirechat::button>
+                                <x-wirechat::button icon="select" variant="link" wire:click="pickShown" dusk="contact-list-pick-shown">{{ __('wirechat::lists.select_shown') }}</x-wirechat::button>
                                 @if (count((array) $this->picked) > 0)
                                     <span class="text-zinc-500 dark:text-zinc-400">{{ __('wirechat::lists.picked', ['count' => count((array) $this->picked)]) }}</span>
-                                    <x-wirechat::button variant="link" wire:click="$set('picked', [])">{{ __('wirechat::lists.cancel') }}</x-wirechat::button>
+                                    <x-wirechat::button icon="x" variant="link" wire:click="$set('picked', [])">{{ __('wirechat::lists.cancel') }}</x-wirechat::button>
                                 @endif
                             </div>
                         @endif

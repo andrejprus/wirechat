@@ -18,7 +18,7 @@
                 </li>
             @endforeach
         </ul>
-        <x-wirechat::button variant="link" wire:click="clearCountries" class="self-start">{{ __('wirechat::countries.clear') }}</x-wirechat::button>
+        <x-wirechat::button icon="x" variant="link" wire:click="clearCountries" class="self-start">{{ __('wirechat::countries.clear') }}</x-wirechat::button>
     @endif
 
     <x-wirechat::input type="search" wire:model.live.debounce="countrySearch" autocomplete="off"
