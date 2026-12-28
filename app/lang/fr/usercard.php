@@ -27,4 +27,5 @@ return [
     'done' => 'Terminé',
     'tags' => 'Étiquettes',
     'save' => 'Enregistrer',
+    'not_sent' => 'L’e-mail n’a pas été envoyé. Réessayez plus tard.',
 ];

@@ -27,4 +27,5 @@ return [
     'done' => 'Gotowe',
     'tags' => 'Etykiety',
     'save' => 'Zapisz',
+    'not_sent' => 'Nie wysłano wiadomości. Spróbuj później.',
 ];

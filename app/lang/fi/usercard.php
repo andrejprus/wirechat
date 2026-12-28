@@ -27,4 +27,5 @@ return [
     'done' => 'Valmis',
     'tags' => 'Tunnisteet',
     'save' => 'Tallenna',
+    'not_sent' => 'Viestiä ei lähetetty. Yritä myöhemmin.',
 ];

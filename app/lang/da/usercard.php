@@ -27,4 +27,5 @@ return [
     'done' => 'Udført',
     'tags' => 'Mærker',
     'save' => 'Gem',
+    'not_sent' => 'Mailen blev ikke sendt. Prøv igen senere.',
 ];

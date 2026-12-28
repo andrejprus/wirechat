@@ -27,4 +27,5 @@ return [
     'done' => 'Gata',
     'tags' => 'Etichete',
     'save' => 'Salvează',
+    'not_sent' => 'E-mailul nu a fost trimis. Încearcă mai târziu.',
 ];

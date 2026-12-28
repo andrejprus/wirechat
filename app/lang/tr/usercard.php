@@ -27,4 +27,5 @@ return [
     'done' => 'Tamam',
     'tags' => 'Etiketler',
     'save' => 'Kaydet',
+    'not_sent' => 'E-posta gönderilemedi. Daha sonra deneyin.',
 ];

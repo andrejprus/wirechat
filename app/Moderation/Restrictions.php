@@ -29,14 +29,26 @@ class Restrictions
             $starts = $case['starts_at'] ?? now();
 
             if ($starts->isFuture()) {
+                $same = fn (): Builder => $this->unfinished($subject)->whereIn('type', Restriction::replacedBy($case['type']));
+                // Cases scheduled for later give way; what they had cut short is kept.
+                $later = $same()->where('starts_at', '>=', $starts)->get();
+                $cut = [];
+
+                foreach ($later as $old) {
+                    $cut += $old->replaced ?? [];
+                }
+
+                $this->close($same()->where('starts_at', '>=', $starts), $administrator->getKey(), null);
+
                 // What applies now stays until the new case begins.
-                $this->unfinished($subject)->whereIn('type', Restriction::replacedBy($case['type']))->where('starts_at', '<', $starts)
-                    ->where(fn (Builder $ends) => $ends->whereNull('ends_at')->orWhere('ends_at', '>', $starts))
-                    ->get()->each(function (Restriction $old) use ($starts): void {
-                        $old->update(['ends_at' => $starts]);
-                        RegistrationBan::query()->where('restriction_id', $old->getKey())->update(['ends_at' => $starts]);
-                    });
-                $this->close($this->unfinished($subject)->whereIn('type', Restriction::replacedBy($case['type']))->where('starts_at', '>=', $starts), $administrator->getKey(), null);
+                foreach ($same()->where('starts_at', '<', $starts)->get() as $old) {
+                    if ($old->ends_at === null || $old->ends_at > $starts) {
+                        $cut += [$old->getKey() => $old->ends_at?->toDateTimeString()];
+                        $this->end($old, $starts->toDateTimeString());
+                    }
+                }
+
+                $case['replaced'] = $cut ?: null;
             } else {
                 $this->close($this->unfinished($subject)->whereIn('type', Restriction::replacedBy($case['type'])), $administrator->getKey(), null);
             }
@@ -94,6 +106,13 @@ class Restrictions
 
             $this->close($this->unfinished($subject)->whereKey($case), $administrator->getKey(), $why);
 
+            // A case called off before it began gives back what it had cut short.
+            if ($restriction->starts_at->isFuture()) {
+                foreach (Restriction::query()->whereKey(array_keys($restriction->replaced ?? []))->whereNull('lifted_at')->get() as $old) {
+                    $this->end($old, $restriction->replaced[$old->getKey()]);
+                }
+            }
+
             if ($subject instanceof User) {
                 if ($restriction->type === 'email' && $restriction->previous_verified_at !== null) {
                     User::query()->whereKey($subject->getKey())->whereNull('email_verified_at')->toBase()
@@ -120,6 +139,13 @@ class Restrictions
         if (Restriction::available()) {
             $this->fulfilled($user, 'password');
         }
+    }
+
+    /** Moves the end of a case, and of what it bans from registering. */
+    private function end(Restriction $case, ?string $at): void
+    {
+        $case->update(['ends_at' => $at]);
+        RegistrationBan::query()->where('restriction_id', $case->getKey())->update(['ends_at' => $at]);
     }
 
     /** Keeping an account out is "blocked"; a warning or a limit is only "restricted". */

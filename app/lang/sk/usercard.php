@@ -27,4 +27,5 @@ return [
     'done' => 'Hotovo',
     'tags' => 'Štítky',
     'save' => 'Uložiť',
+    'not_sent' => 'E-mail nebol odoslaný. Skúste to neskôr.',
 ];

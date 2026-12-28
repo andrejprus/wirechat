@@ -27,4 +27,5 @@ return [
     'done' => 'Kész',
     'tags' => 'Címkék',
     'save' => 'Mentés',
+    'not_sent' => 'A levél nem lett elküldve. Próbáld később.',
 ];

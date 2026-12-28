@@ -27,4 +27,5 @@ return [
     'done' => 'Xong',
     'tags' => 'Nhãn',
     'save' => 'Lưu',
+    'not_sent' => 'Chưa gửi được thư. Hãy thử lại sau.',
 ];

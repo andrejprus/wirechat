@@ -9,6 +9,8 @@ use App\Moderation\Journal;
 use App\Moderation\JournalEntry;
 use App\Moderation\Reasons;
 use App\Moderation\RecipientLocale;
+use App\Moderation\Restriction;
+use App\Moderation\Restrictions;
 use App\Moderation\SignIn;
 use App\Moderation\ViewerZone;
 use App\Services\Account\ProfileDetails;
@@ -32,6 +34,9 @@ trait ShowsUserCard
     #[Locked]
     public bool $done = false;
 
+    #[Locked]
+    public bool $failed = false;
+
     #[FlatInput]
     public string $editName = '';
 
@@ -54,6 +59,7 @@ trait ShowsUserCard
         $user = User::query()->findOrFail($this->recordId($id));
         $this->cardId = (int) $user->getKey();
         $this->done = false;
+        $this->failed = false;
         $this->fill($this->cardFields($user));
         $this->resetValidation();
     }
@@ -95,21 +101,27 @@ trait ShowsUserCard
             $after = $this->cardFields($user->unsetRelation('profile'));
             $changed = array_keys(array_diff_assoc($after, $before));
 
+            // Only which fields: the journal cannot be corrected or erased later.
             if ($changed !== []) {
-                $journal->record($administrator, 'user_edited', $user, array_intersect_key($before, array_flip($changed)), array_intersect_key($after, array_flip($changed)));
+                $journal->record($administrator, 'user_edited', $user, null, ['fields' => $changed]);
             }
         });
         $this->done = true;
     }
 
     /** For an owner who cannot receive the letter. */
-    public function verifyNow(Journal $journal): void
+    public function verifyNow(Journal $journal, Restrictions $restrictions): void
     {
         $administrator = $this->administrator();
         $user = $this->carded();
 
         if (! $user->hasVerifiedEmail()) {
             $user->markEmailAsVerified();
+            // No Verified event here: a case waiting for the address ends now.
+            if (Restriction::available()) {
+                $restrictions->fulfilled($user, 'email');
+            }
+
             $journal->record($administrator, 'user_verified', $user);
         }
 
@@ -119,15 +131,19 @@ trait ShowsUserCard
     /** The password is never seen or set here: the owner gets the usual link. */
     public function sendReset(Journal $journal): void
     {
-        $this->mail($journal, 'reset_sent', static fn (User $user) => Password::sendResetLink(['email' => $user->email]));
+        $this->mail($journal, 'reset_sent', static fn (User $user): bool => Password::sendResetLink(['email' => $user->email]) === Password::RESET_LINK_SENT);
     }
 
     public function resendVerification(Journal $journal): void
     {
-        $this->mail($journal, 'verification_sent', static function (User $user): void {
-            if (! $user->hasVerifiedEmail()) {
-                $user->sendEmailVerificationNotification();
+        $this->mail($journal, 'verification_sent', static function (User $user): bool {
+            if ($user->hasVerifiedEmail()) {
+                return false;
             }
+
+            $user->sendEmailVerificationNotification();
+
+            return true;
         });
     }
 
@@ -142,13 +158,18 @@ trait ShowsUserCard
         App::setLocale(RecipientLocale::of($user));
 
         try {
-            $send($user);
+            // A mail server that is down is an answer, not a broken page.
+            $sent = rescue(static fn (): bool => $send($user), false);
         } finally {
             App::setLocale($own);
         }
 
-        $journal->record($administrator, $action, $user);
-        $this->done = true;
+        $this->done = $sent;
+        $this->failed = ! $sent;
+
+        if ($sent) {
+            $journal->record($administrator, $action, $user);
+        }
     }
 
     private function carded(): User

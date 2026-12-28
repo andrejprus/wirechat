@@ -27,4 +27,5 @@ return [
     'done' => 'Gatavs',
     'tags' => 'Birkas',
     'save' => 'Saglabāt',
+    'not_sent' => 'Vēstule netika nosūtīta. Mēģiniet vēlāk.',
 ];

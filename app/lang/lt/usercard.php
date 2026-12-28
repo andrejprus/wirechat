@@ -27,4 +27,5 @@ return [
     'done' => 'Atlikta',
     'tags' => 'Žymos',
     'save' => 'Išsaugoti',
+    'not_sent' => 'Laiškas neišsiųstas. Bandykite vėliau.',
 ];

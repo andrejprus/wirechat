@@ -27,4 +27,5 @@ return [
     'done' => 'Klaar',
     'tags' => 'Labels',
     'save' => 'Opslaan',
+    'not_sent' => 'De e-mail is niet verstuurd. Probeer het later.',
 ];

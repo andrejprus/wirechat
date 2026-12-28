@@ -27,4 +27,5 @@ return [
     'done' => 'Selesai',
     'tags' => 'Tag',
     'save' => 'Simpan',
+    'not_sent' => 'Email tidak terkirim. Coba lagi nanti.',
 ];

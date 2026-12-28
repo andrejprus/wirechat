@@ -27,4 +27,5 @@ return [
     'done' => 'Erledigt',
     'tags' => 'Markierungen',
     'save' => 'Speichern',
+    'not_sent' => 'Die E-Mail wurde nicht gesendet. Versuche es später.',
 ];

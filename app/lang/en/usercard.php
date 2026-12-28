@@ -27,4 +27,5 @@ return [
     'done' => 'Done',
     'tags' => 'Tags',
     'save' => 'Save',
+    'not_sent' => 'The letter was not sent. Try again later.',
 ];

@@ -12,6 +12,10 @@
         <p role="status" class="rounded-lg bg-zinc-100 p-3 dark:bg-zinc-800">{{ __('account::usercard.done') }}</p>
     @endif
 
+    @if ($this->failed)
+        <x-wirechat::field-error>{{ __('account::usercard.not_sent') }}</x-wirechat::field-error>
+    @endif
+
     <dl class="grid gap-x-4 gap-y-2 sm:grid-cols-2">
         @foreach ($facts as $label => $value)
             <div>

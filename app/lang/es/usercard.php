@@ -27,4 +27,5 @@ return [
     'done' => 'Hecho',
     'tags' => 'Etiquetas',
     'save' => 'Guardar',
+    'not_sent' => 'No se envió el correo. Inténtalo más tarde.',
 ];

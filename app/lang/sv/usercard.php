@@ -27,4 +27,5 @@ return [
     'done' => 'Klart',
     'tags' => 'Etiketter',
     'save' => 'Spara',
+    'not_sent' => 'Mejlet skickades inte. Försök igen senare.',
 ];

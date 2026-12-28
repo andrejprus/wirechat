@@ -33,6 +33,7 @@ use Illuminate\Support\Facades\Schema;
  * @property string|null $evidence_path
  * @property string|null $evidence_name
  * @property Carbon|null $previous_verified_at
+ * @property array<int, string|null>|null $replaced
  */
 class Restriction extends Model
 {
@@ -60,7 +61,7 @@ class Restriction extends Model
     #[\Override]
     protected $casts = [
         'starts_at' => 'datetime', 'ends_at' => 'datetime', 'lifted_at' => 'datetime', 'acknowledged_at' => 'datetime',
-        'appeal_until' => 'datetime', 'previous_verified_at' => 'datetime', 'appealable' => 'boolean', 'actions' => 'array',
+        'appeal_until' => 'datetime', 'previous_verified_at' => 'datetime', 'appealable' => 'boolean', 'actions' => 'array', 'replaced' => 'array',
     ];
 
     /** An installation without the application's migrations has no restrictions. */
