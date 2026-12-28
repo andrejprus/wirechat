@@ -77,8 +77,6 @@ class ChatPanelProvider extends PanelProvider
             ->secretChats()
             // Each member may set a PIN on any of their chats.
             ->chatLocks()
-            // New groups can be made end-to-end encrypted too.
-            ->secretGroups()
             // Nobody writes to themselves: there is no chat with oneself at all.
             ->selfMessaging(false)
             ->createGroupAction()

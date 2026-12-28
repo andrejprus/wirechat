@@ -54,7 +54,6 @@ class SecretChatController extends Controller
 
         $id = $chat->getKey();
         $url = static fn (string $name, array $arguments = []): string => route('wirechat.secret.'.$panel->getId().'.'.$name, $arguments, false);
-        $title = $peer === null ? __('wirechat::secret.group_title') : __('wirechat::secret.title');
 
         return view('wirechat::pages.secret-chat', [
             'pageLayout' => $panel->getLayout(),
@@ -380,11 +379,7 @@ class SecretChatController extends Controller
         return $envelope;
     }
 
-    /**
-     * The other side of a secret chat, or null for a group.
-     *
-     * @return array{0: Conversation, 1: Model, 2: ?Model}
-     */
+    /** @return array{0: Conversation, 1: Model, 2: Model} */
     private function chat(string $conversation, bool $closed = false): array
     {
         abort_unless($this->secrets->ready() && $this->secrets->isSecret($conversation), 404);
@@ -392,18 +387,10 @@ class SecretChatController extends Controller
         $chat = Wirechat::conversationModelClass()::query()->findOrFail($conversation);
         abort_unless(Access::viewChat($user, $chat) && $user->belongsToConversation($chat), 403);
         $participant = $chat->participant($user);
-        abort_unless($participant !== null, 403);
+        $peer = $chat->peerParticipant($user)?->participantable;
+        abort_unless($participant !== null && $peer instanceof Model, 403);
         // Only the page itself answers a closed chat, with the PIN screen.
         abort_if(! $closed && app(ChatLocks::class)->isClosed($chat->getKey(), $user), 423);
-
-        if ($this->secrets->isGroup($chat->getKey())) {
-            abort_unless($this->panel()->hasSecretGroups() && $chat->isGroup(), 404);
-
-            return [$chat, $participant, null];
-        }
-
-        $peer = $chat->peerParticipant($user)?->participantable;
-        abort_unless($peer instanceof Model, 403);
 
         return [$chat, $participant, $peer];
     }

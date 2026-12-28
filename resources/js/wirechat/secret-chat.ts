@@ -178,15 +178,8 @@ function controller(root: HTMLElement) {
         device ??= await read<LocalDevice>(at('device'));
         if (!device) return;
         const visible = read_up_to > seen && document.visibilityState === 'visible';
-        let next: State;
-        try {
-            next = await call<State>('GET', `${config.urls.state}?device=${device.uuid}${visible ? '&visible=1' : ''}${used ? '&active=1' : ''}`);
+        const next = await call<State>('GET', `${config.urls.state}?device=${device.uuid}${visible ? '&visible=1' : ''}${used ? '&active=1' : ''}`);
         used = false;
-        } catch (error) {
-            if (error instanceof Refused && (error.status === 403 || error.status === 404)) removed();
-
-            throw error;
-        }
         if (visible) seen = read_up_to;
 
         const mine = next.identities[config.me];
@@ -339,21 +332,10 @@ function controller(root: HTMLElement) {
             const target = { conversation: config.conversation, version, recipient };
             wraps.push(await wrapChatKey(raw, target, await publicFor(recipient, state), device));
         }
-        const needed = config.group ? [config.me] : [config.me, config.peer];
-        if (!needed.every(owner => state!.recipients.includes(`recovery:${owner}`))) throw new Refused(409);
+        if (![config.me, config.peer].every(owner => state!.recipients.includes(`recovery:${owner}`))) throw new Refused(409);
         const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
-        const check = await keyCheck(config.conversation, version, raw);
         raw.fill(0);
-        let epoch = {};
-        if (config.group) {
-            const made = {
-                version, members: state.members, recipients: state.recipients, commitment: check,
-                signer: config.me, signerDevice: device.uuid,
-            };
-            epoch = { members: state.members, commitment: check, signature: await signEpoch(config.conversation, made, device.sign) };
-        }
-        await call('POST', config.urls.keys, { version, device: device.uuid, wraps, ...epoch });
-        await write(at('check', config.conversation, version), check);
+        await call('POST', config.urls.keys, { version, device: device.uuid, wraps });
         await write(at('key', config.conversation, version), key);
         await write(at('top', config.conversation), version);
 
