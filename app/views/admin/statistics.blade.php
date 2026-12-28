@@ -60,6 +60,10 @@
         </details>
     @endforeach
 
+    @foreach ($charts as $title => $values)
+        @include('app::admin.chart')
+    @endforeach
+
     <details class="rounded-lg border border-zinc-200 p-2 dark:border-zinc-700">
         <summary class="flex cursor-pointer items-center gap-2"><x-wirechat::glyph name="calendar" />{{ __('account::statistics.by_day') }}</summary>
         <div class="mt-2 overflow-x-auto">

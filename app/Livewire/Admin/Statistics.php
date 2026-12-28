@@ -79,12 +79,21 @@ class Statistics extends Component
             $figures[] = ['label' => __('account::statistics.figures.'.$name), 'value' => $format($name, $value), 'before' => $format($name, $before[$name])];
         }
 
+        $days = $period->daily($from, $to, $this->language, $this->country);
+        $charts = [];
+
+        foreach (['new_users', 'messages', 'reports'] as $name) {
+            // A chart of the last weeks; the table below has the whole period.
+            $charts[__('account::statistics.figures.'.$name)] = array_slice(array_map(static fn (array $counts): int => $counts[$name], $days), -31, preserve_keys: true);
+        }
+
         return view('app::admin.statistics', [
             'attention' => $this->attention($administrator, $system),
             'tiles' => $tiles,
             'chats' => $period->chats(),
             'figures' => $figures,
-            'days' => array_reverse($period->daily($from, $to, $this->language, $this->country), true),
+            'days' => array_reverse($days, true),
+            'charts' => $charts,
             'reasons' => collect($period->byReason($from, $to))->mapWithKeys(static fn (int $total, string $code): array => [Reasons::has($code) ? Reasons::label($code) : $code => $total])->all(),
             'languages' => $period->byProfile('locale'),
             'countries' => $period->byProfile('country_code'),
