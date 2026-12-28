@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Support\FileName;
 
 /** Space, jobs and services of the installation. */
 class SystemReport
@@ -101,7 +102,7 @@ class SystemReport
     public function largest(): array
     {
         return $this->files()->selectRaw("file.original_name, file.mime_type, coalesce(json_extract(file.meta, '$.size'), 0) as bytes")->orderByDesc('bytes')->limit(20)->get()
-            ->map(static fn (object $row): array => ['name' => (string) $row->original_name, 'bytes' => (int) $row->bytes, 'type' => (string) $row->mime_type])->all();
+            ->map(static fn (object $row): array => ['name' => FileName::clean((string) $row->original_name), 'bytes' => (int) $row->bytes, 'type' => (string) $row->mime_type])->all();
     }
 
     /** @return list<string> files on the disk that no record points to */

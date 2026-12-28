@@ -246,7 +246,7 @@ class MediaOptimizer
     {
         $name = $file->getClientOriginalName();
 
-        return str_ends_with($path, '.webp') && self::isPicture($file) ? pathinfo($name, PATHINFO_FILENAME).'.webp' : $name;
+        return FileName::safe(str_ends_with($path, '.webp') && self::isPicture($file) ? pathinfo($name, PATHINFO_FILENAME).'.webp' : $name, null, $path);
     }
 
     /** The configured or found ffmpeg or ffprobe; null when the server has none. */

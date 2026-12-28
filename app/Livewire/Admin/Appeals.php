@@ -24,6 +24,7 @@ use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Support\FileName;
 use Wirechat\Wirechat\Support\Like;
 
 /** Appeals against restrictions, the waiting ones first. */
@@ -196,7 +197,7 @@ class Appeals extends Component
                     'by' => $users->get((int) $appeal->reviewed_by)?->name,
                 ],
                 'actions' => array_values(array_filter([
-                    $appeal->file_path === null ? null : ['label' => $appeal->file_name, 'icon' => 'download', 'href' => route('admin.appeal-file', ['appeal' => $appeal->id])],
+                    $appeal->file_path === null ? null : ['label' => FileName::safe((string) $appeal->file_name, null, $appeal->file_path), 'icon' => 'download', 'href' => route('admin.appeal-file', ['appeal' => $appeal->id])],
                     $waiting && $case !== null && $this->openId !== $appeal->id ? ['label' => __('account::restrictions.answer'), 'icon' => 'reply', 'click' => "open({$appeal->id})"] : null,
                 ])),
                 'detail' => $waiting && $this->openId === $appeal->id ? 'app::admin.appeal' : null,

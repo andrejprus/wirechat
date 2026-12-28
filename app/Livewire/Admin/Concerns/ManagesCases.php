@@ -25,6 +25,7 @@ use Livewire\Attributes\Locked;
 use Livewire\WithFileUploads;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Models\Group;
+use Wirechat\Wirechat\Support\FileName;
 use Wirechat\Wirechat\Support\MediaOptimizer;
 
 /** The form and history of the cases of one account or group. */
@@ -386,7 +387,7 @@ trait ManagesCases
                 'liftReason' => $case->lift_reason,
                 'seen' => $date($case->acknowledged_at),
                 'evidence' => $case->evidence_path ? route('admin.evidence', ['case' => $case->id]) : null,
-                'evidenceName' => $case->evidence_name,
+                'evidenceName' => $case->evidence_path === null ? $case->evidence_name : FileName::safe((string) $case->evidence_name, null, $case->evidence_path),
                 'appeal' => $case->appeals->first()?->status,
             ])->all(),
         ]);

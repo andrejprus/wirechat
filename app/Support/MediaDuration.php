@@ -12,6 +12,9 @@ use Throwable;
  */
 class MediaDuration
 {
+    /** The containers ffprobe may take a file for: none of those that name further files. */
+    public const string PROBED = 'mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi,ogg,mp3,wav,flac,aac,aiff';
+
     public static function probe(string|false|null $path): ?int
     {
         if (! is_string($path) || $path === '' || ! is_file($path)) {
@@ -260,9 +263,12 @@ class MediaDuration
             return null;
         }
 
-        return self::last([$ffprobe, '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', $path])
+        // An upload is not to make ffprobe open other files or addresses.
+        $probe = [$ffprobe, '-v', 'error', '-protocol_whitelist', 'file', '-format_whitelist', self::PROBED];
+
+        return self::last([...$probe, '-show_entries', 'format=duration', '-of', 'csv=p=0', $path])
             // A recorder's WebM states no length: its last packet tells.
-            ?? self::last([$ffprobe, '-v', 'error', '-show_entries', 'packet=pts_time', '-of', 'csv=p=0', $path]);
+            ?? self::last([...$probe, '-show_entries', 'packet=pts_time', '-of', 'csv=p=0', $path]);
     }
 
     /**

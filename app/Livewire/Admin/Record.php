@@ -33,6 +33,7 @@ use Livewire\Component;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
+use Wirechat\Wirechat\Support\FileName;
 
 /**
  * One record that has no card of its own elsewhere: what it says about itself
@@ -232,7 +233,7 @@ class Record extends Component
                 $this->fact('language', $case->locale === null ? null : (SetLocale::LOCALES[$case->locale] ?? $case->locale)),
                 $this->fact('bans', RegistrationBan::query()->where('restriction_id', $case->id)->get()->map(fn (RegistrationBan $ban): string => $ban->kind.': '.$ban->value)->implode(', ')),
             ],
-            'download' => $case->evidence_path === null ? null : ['url' => route('admin.evidence', ['case' => $case->id]), 'label' => __('account::restrictions.evidence').': '.$case->evidence_name],
+            'download' => $case->evidence_path === null ? null : ['url' => route('admin.evidence', ['case' => $case->id]), 'label' => __('account::restrictions.evidence').': '.FileName::safe((string) $case->evidence_name, null, $case->evidence_path)],
             'related' => [
                 $this->section('appeals', 'appeal', Appeal::query()->where('restriction_id', $case->id)->pluck('id')),
                 $this->section('cases', 'case', $others),
@@ -259,7 +260,7 @@ class Record extends Component
                 $this->link('reviewed_by', 'user', $appeal->reviewed_by),
                 $this->fact('reviewed', $this->time($appeal->reviewed_at)),
             ],
-            'download' => $appeal->file_path === null ? null : ['url' => route('admin.appeal-file', ['appeal' => $appeal->id]), 'label' => (string) $appeal->file_name],
+            'download' => $appeal->file_path === null ? null : ['url' => route('admin.appeal-file', ['appeal' => $appeal->id]), 'label' => FileName::safe((string) $appeal->file_name, null, $appeal->file_path)],
         ];
     }
 

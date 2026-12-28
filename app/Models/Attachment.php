@@ -22,6 +22,7 @@ use Wirechat\Wirechat\Models\Concerns\HasTypedColumns;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Support\AttachmentMeta;
+use Wirechat\Wirechat\Support\FileName;
 use Wirechat\Wirechat\Support\Like;
 use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\MediaDuration;
@@ -138,10 +139,18 @@ class Attachment extends Model
         return $tampered;
     }
 
-    /** A name that fails its signature is never shown. */
+    /**
+     * A name that fails its signature is never shown. The sender chose the rest, so
+     * it is shown and saved only in a form that fits what is stored.
+     */
     public function getOriginalNameAttribute(?string $value): ?string
     {
-        return $this->isTampered() ? __('wirechat::chat.labels.attachment') : $value;
+        if ($this->isTampered()) {
+            return __('wirechat::chat.labels.attachment');
+        }
+
+        return $value === null ? null
+            : FileName::safe($value, $this->attributes['mime_type'] ?? null, $this->attributes['file_name'] ?? $this->attributes['file_path'] ?? null);
     }
 
     #[\Override]
@@ -471,7 +480,9 @@ class Attachment extends Model
     {
         $stored = $this->typed_meta->duration();
 
-        if ($stored !== null || ! $this->exists || ! ($this->isVoiceMessage() || $this->isAudio() || $this->isVideo())) {
+        // Only what was detected as sound or film is opened, whatever it is called.
+        if ($stored !== null || ! $this->exists || ! ($this->isVoiceMessage() || $this->isAudio() || $this->isVideo())
+            || preg_match('#\A(?:(?:audio|video)/|application/ogg\z)#', (string) $this->mime_type) !== 1) {
             return $stored;
         }
 
