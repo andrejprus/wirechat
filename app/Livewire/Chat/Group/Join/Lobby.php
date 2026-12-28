@@ -22,6 +22,7 @@ use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\GroupMembership;
 use Wirechat\Wirechat\Services\CountryRestrictions;
+use Wirechat\Wirechat\Services\GroupRules;
 use Wirechat\Wirechat\Support\Countries;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\WriteTransaction;
@@ -290,6 +291,8 @@ class Lobby extends ModalComponent
     {
         if ($this->conversation === null) {
             return view('wirechat::livewire.chat.group.join.lobby', [
+                'rules' => [],
+                'rulesUrl' => null,
                 'membersPreview' => collect(),
                 'remainingMembersCount' => 0,
             ]);
@@ -303,7 +306,11 @@ class Lobby extends ModalComponent
         $membersPreview = GroupMembership::preview($this->conversation)->with('participantable')->get();
         $remainingMembersCount = max($this->conversation->participants_count - $membersPreview->count(), 0);
 
+        $rules = $this->panel()->hasGroupRules() && ! $this->requiresPassword ? $this->group?->rules : null;
+
         return view('wirechat::livewire.chat.group.join.lobby', [
+            'rules' => app(GroupRules::class)->segments($rules),
+            'rulesUrl' => filled($rules) ? $this->panel()->inviteRulesRouteIfRegistered($this->token) : null,
             'membersPreview' => $membersPreview,
             'remainingMembersCount' => $remainingMembersCount,
         ]);

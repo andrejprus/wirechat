@@ -70,6 +70,18 @@
             </div>
         @endif
 
+        @if ($rules !== [])
+            <section aria-label="{{ __('wirechat::group_rules.title') }}" class="flex flex-col gap-2" dusk="join_rules">
+                <h5 class="text-sm font-semibold">{{ __('wirechat::group_rules.read_before') }}</h5>
+                <div tabindex="0" class="max-h-40 overflow-y-auto rounded-xl border border-zinc-200 px-4 py-3 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700">
+                    <x-wirechat::group-rules :segments="$rules" />
+                </div>
+                @if ($rulesUrl)
+                    <x-wirechat::link :href="$rulesUrl" target="_blank" rel="noopener" class="text-sm font-medium text-primary-600 dark:text-primary-400">{{ __('wirechat::group_rules.open_page') }}</x-wirechat::link>
+                @endif
+            </section>
+        @endif
+
         <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
     
             <x-wirechat::button

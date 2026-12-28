@@ -78,6 +78,14 @@ class GroupPolicy
     }
 
     /**
+     * Write the group's rules.
+     */
+    public function manageRules($user, Group $group, ?Participant $actorParticipant = null): bool
+    {
+        return $this->isAdmin($user, $group, $actorParticipant);
+    }
+
+    /**
      * Choose the countries the group is open to.
      */
     public function manageCountries($user, Group $group, ?Participant $actorParticipant = null): bool

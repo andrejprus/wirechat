@@ -56,6 +56,10 @@ trait HasRoutes
      */
     public const string INVITE_JOIN_ROUTE_NAME = 'invite.join';
 
+    public const string GROUP_RULES_ROUTE_NAME = 'rules';
+
+    public const string INVITE_RULES_ROUTE_NAME = 'invite.rules';
+
     /**
      * Check if panel has registered routes
      */
@@ -235,6 +239,8 @@ trait HasRoutes
     {
         return match ($name) {
             self::INVITE_SHOW_ROUTE_NAME, self::INVITE_JOIN_ROUTE_NAME => $this->shouldRegisterInviteRoutes(),
+            self::INVITE_RULES_ROUTE_NAME => $this->shouldRegisterInviteRoutes() && $this->hasGroupRules(),
+            self::GROUP_RULES_ROUTE_NAME => $this->hasRoutes() && $this->hasGroupRules(),
             default => $this->hasRoutes(),
         };
     }
@@ -316,6 +322,17 @@ trait HasRoutes
     public function inviteRouteIfRegistered(mixed $token, bool $absolute = true): ?string
     {
         return $this->routeIfRegistered(self::INVITE_SHOW_ROUTE_NAME, ['token' => $token], $absolute);
+    }
+
+    /** The page of a group's rules, for those who may read it without an invite. */
+    public function groupRulesRouteIfRegistered(mixed $conversation, bool $absolute = true): ?string
+    {
+        return $this->routeIfRegistered(self::GROUP_RULES_ROUTE_NAME, ['conversation' => $conversation], $absolute);
+    }
+
+    public function inviteRulesRouteIfRegistered(mixed $token, bool $absolute = true): ?string
+    {
+        return $this->routeIfRegistered(self::INVITE_RULES_ROUTE_NAME, ['token' => $token], $absolute);
     }
 
     /**

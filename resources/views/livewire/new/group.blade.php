@@ -95,6 +95,18 @@
                             <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error>
                         @enderror
 
+                        @if ($rulesEnabled)
+                            <x-wirechat::label class="my-2" for="{{ $this->getId() }}-rules">{{ __('wirechat::group_rules.create_label') }}</x-wirechat::label>
+                            <x-wirechat::textarea id="{{ $this->getId() }}-rules" wire:model="groupRules" rows="3" maxlength="{{ $rulesMaxLength }}" dusk="new_group_rules"
+                                placeholder="{{ __('wirechat::group_rules.placeholder') }}"
+                                class="wc-textarea w-full resize-y rounded-lg border-[var(--wc-light-border)] bg-inherit p-2 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-[var(--wc-dark-border)] dark:text-white">
+                            </x-wirechat::textarea>
+
+                            @error('groupRules')
+                                <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error>
+                            @enderror
+                        @endif
+
                     </div>
 
                 </div>

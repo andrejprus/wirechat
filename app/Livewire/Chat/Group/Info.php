@@ -397,6 +397,9 @@ class Info extends ModalComponent
             'minimumAge' => $agesEnabled ? $group?->minimumAge() : null,
             'canManageAgeLimit' => $agesEnabled && Access::group(auth()->user(), 'manageAgeLimit', $group, $participant),
             'countryNames' => Countries::names($countries),
+            'rulesEnabled' => $this->panel()->hasGroupRules(),
+            'hasRules' => filled($group?->rules),
+            'canManageRules' => $this->panel()->hasGroupRules() && Access::group(auth()->user(), 'manageRules', $group, $participant),
             'canManagePassword' => $hasInvitations && $this->panel()->hasGroupPasswords()
                 && Access::group(auth()->user(), 'manageInvites', $group, $participant),
             'hasPassword' => (bool) $group?->hasPassword(),

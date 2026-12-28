@@ -24,6 +24,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Services\CountryRestrictions;
+use Wirechat\Wirechat\Services\GroupRules;
 use Wirechat\Wirechat\Support\Countries;
 use Wirechat\Wirechat\Support\JoinRequestData;
 use Wirechat\Wirechat\Support\Like;
@@ -44,6 +45,7 @@ use Wirechat\Wirechat\Support\WriteTransaction;
  * @property int $admins_must_approve_new_members when turned on, admins must approve anyone who wants to join group
  * @property array<string, mixed>|null $meta
  * @property list<string>|null $allowed_countries
+ * @property string|null $rules
  * @property int|null $minimum_age
  * @property string|null $password a hash; not mass assignable
  * @property string|null $deleted_at
@@ -114,7 +116,7 @@ class Group extends Model
     protected static function booted(): void
     {
         static::updated(function (self $group): void {
-            if ($group->wasChanged(['name', 'description', 'avatar_url'])) {
+            if ($group->wasChanged(['name', 'description', 'avatar_url', 'rules'])) {
                 app(LiveUpdates::class)->conversation($group, $group->conversation_id, 'info');
             }
 
@@ -317,6 +319,12 @@ class Group extends Model
     public function allowsMembersToEditGroupInfo(): bool
     {
         return $this->allow_members_to_edit_group_info == true;
+    }
+
+    /** Null or blank text removes the rules. */
+    public function setRules(?string $rules): void
+    {
+        $this->forceFill(['rules' => app(GroupRules::class)->normalize($rules)])->save();
     }
 
     public function isPublic(): bool

@@ -19,6 +19,10 @@
             <p class="text-sm">{{ __('wirechat::chat.group.invite_link.page.messages.invited_to_join_at', ['app' => config('app.name')]) }}</p>
 
 
+            @isset($rulesUrl)
+                <x-wirechat::link :href="$rulesUrl" dusk="invite_rules" icon="list" class="inline-flex items-center justify-center gap-1 text-sm font-medium text-primary-600 dark:text-primary-400">{{ __('wirechat::group_rules.read_before') }}</x-wirechat::link>
+            @endisset
+
             <div class="flex flex-col gap-3 justify-center">
                 <form method="POST" action="{{ $joinUrl }}">
                     @csrf

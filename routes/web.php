@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Wirechat\Wirechat\Http\Controllers\AttachmentController;
 use Wirechat\Wirechat\Http\Controllers\AttachmentImageController;
+use Wirechat\Wirechat\Http\Controllers\GroupRulesController;
 use Wirechat\Wirechat\Http\Controllers\InviteController;
 use Wirechat\Wirechat\Http\Controllers\MediaController;
 use Wirechat\Wirechat\Http\Controllers\PresenceController;
@@ -46,7 +47,7 @@ Route::name('wirechat.')
                         'web',
                         "wirechat.setPanel:{$panel->getId()}",
                     ])
-                    ->group(function () {
+                    ->group(function () use ($panel) {
                         Route::get('/invites/{token}', [InviteController::class, 'show'])
                             ->middleware('throttle:wirechat-invite')
                             ->where('token', '[A-Za-z0-9]{16,64}')
@@ -55,6 +56,13 @@ Route::name('wirechat.')
                             ->middleware('throttle:wirechat-invite')
                             ->where('token', '[A-Za-z0-9]{16,64}')
                             ->name('invite.join');
+
+                        if ($panel->hasGroupRules()) {
+                            Route::get('/invites/{token}/rules', [GroupRulesController::class, 'invite'])
+                                ->middleware('throttle:wirechat-invite')
+                                ->where('token', '[A-Za-z0-9]{16,64}')
+                                ->name('invite.rules');
+                        }
                     });
             }
 
@@ -116,6 +124,11 @@ Route::name('wirechat.')
                 ->group(function () use ($panel) {
                     Route::view('/', 'wirechat::pages.chats', ['panel' => $panel->getId()])
                         ->name('chats');
+
+                    if ($panel->hasGroupRules()) {
+                        Route::get('/{conversation}/rules', [GroupRulesController::class, 'show'])
+                            ->name('rules');
+                    }
 
                     Route::view('/{conversation}', 'wirechat::pages.chat', ['panel' => $panel->getId()])
                         ->middleware($panel->getChatMiddleware())

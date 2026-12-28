@@ -20,6 +20,7 @@ use Wirechat\Wirechat\Panel\Concerns\HasFavicon;
 use Wirechat\Wirechat\Panel\Concerns\HasGroupActions;
 use Wirechat\Wirechat\Panel\Concerns\HasGroupInvitations;
 use Wirechat\Wirechat\Panel\Concerns\HasGroupPasswords;
+use Wirechat\Wirechat\Panel\Concerns\HasGroupRules;
 use Wirechat\Wirechat\Panel\Concerns\HasGroups;
 use Wirechat\Wirechat\Panel\Concerns\HasHeading;
 use Wirechat\Wirechat\Panel\Concerns\HasHeart;
@@ -66,6 +67,7 @@ class Panel
     use HasGroupActions;
     use HasGroupInvitations;
     use HasGroupPasswords;
+    use HasGroupRules;
     use HasGroups;
     use HasHeading;
     use HasHeart;

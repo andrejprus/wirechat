@@ -31,6 +31,7 @@ use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Services\CountryRestrictions;
+use Wirechat\Wirechat\Services\GroupRules;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Countries;
 use Wirechat\Wirechat\Support\Enums\ToastType;
@@ -68,6 +69,8 @@ class Group extends ModalComponent
     #[Validate('max:500')]
     #[FlatInput]
     public $description;
+
+    public mixed $groupRules = '';
 
     #[Validate('image|max:12024|nullable|mimes:png,jpg,jpeg,webp')]
     public $photo = null;
@@ -310,13 +313,30 @@ class Group extends ModalComponent
     {
         $this->validateGroupDetails();
 
-        if (! $this->ageSuitsCreator()) {
+        if (! $this->rulesFit() || ! $this->ageSuitsCreator()) {
             return;
         }
 
         if ($this->sealPassword()) {
             $this->showAddMembers = true;
         }
+    }
+
+    private function rulesFit(): bool
+    {
+        $this->resetValidation('groupRules');
+
+        if (! is_string($this->groupRules)) {
+            $this->groupRules = '';
+        }
+
+        if (mb_strlen((string) app(GroupRules::class)->normalize($this->groupRules)) <= GroupRules::MAX_LENGTH) {
+            return true;
+        }
+
+        $this->addError('groupRules', __('wirechat::validation.max.string', ['attribute' => __('wirechat::group_rules.title'), 'max' => GroupRules::MAX_LENGTH]));
+
+        return false;
     }
 
     public function removePassword(): void
@@ -382,6 +402,12 @@ class Group extends ModalComponent
 
         $this->validateGroupDetails();
 
+        if (! $this->rulesFit()) {
+            $this->showAddMembers = false;
+
+            return;
+        }
+
         if (! $this->sealPassword()) {
             $this->showAddMembers = false;
 
@@ -435,6 +461,10 @@ class Group extends ModalComponent
         // create group
         $conversation = DB::connection(Wirechat::conversationModel()->getConnectionName())->transaction(function () use ($password, &$invite) {
             $conversation = auth()->user()->createGroup($this->name, $this->description, $this->photo);
+
+            if ($this->panel()->hasGroupRules() && app(GroupRules::class)->normalize($this->groupRules) !== null) {
+                $conversation->group->setRules($this->groupRules);
+            }
 
             if ($this->allowedCountries !== []) {
                 $conversation->group->restrictToCountries($this->allowedCountries);
@@ -557,6 +587,8 @@ class Group extends ModalComponent
         return [
             ...($this->showCountries ? $this->countryPickerData() : ['countryRows' => [], 'chosenCountries' => []]),
             'countriesEnabled' => $countriesEnabled,
+            'rulesEnabled' => $this->panel()->hasGroupRules(),
+            'rulesMaxLength' => GroupRules::MAX_LENGTH,
             'ageEnabled' => app(AgeRestrictions::class)->enabled(),
             'ages' => AgeRestrictions::AGES,
             'passwordOffered' => $this->offersPassword(),

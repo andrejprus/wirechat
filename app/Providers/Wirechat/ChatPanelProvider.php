@@ -65,6 +65,8 @@ class ChatPanelProvider extends PanelProvider
             ->createGroupAction()
             // "Anna added Ben" and its like in a group's history.
             ->membershipMessages()
+            // Each group can write its own rules, on a page of its own.
+            ->groupRules()
             // A group can be limited to countries; an account's is the one in its profile.
             ->countryRestrictions(static fn (Model $participant): ?string => $participant instanceof User && ProfileDetails::available()
                 ? $participant->profile?->country_code : null)
