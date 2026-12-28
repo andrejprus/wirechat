@@ -167,7 +167,7 @@ class Statistics extends Component
         }
 
         if ($administrator->canAdminister('appeals.handle')) {
-            $add('appeals', Appeal::query()->whereNull('reviewed_at')->count(), 'document', 'appeals');
+            $add('appeals', Appeal::query()->whereNull('reviewed_at')->count(), 'reply', 'appeals');
         }
 
         if ($administrator->canAdminister('users.restrict') && Schema::hasTable('admin_approvals')) {
