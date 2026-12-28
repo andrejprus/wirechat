@@ -20,7 +20,9 @@ class SecurityHeaders
         $nonce = Vite::useCspNonce();
         $response = $next($request);
 
-        $response->headers->set('Content-Security-Policy', $this->policy($request, $response, $nonce));
+        // Only reported in the administration until a staff account has seen it run clean there.
+        $header = $request->is('admin', 'admin/*') ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy';
+        $response->headers->set($header, $this->policy($request, $response, $nonce));
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         // Invite and password reset addresses hold a secret.
