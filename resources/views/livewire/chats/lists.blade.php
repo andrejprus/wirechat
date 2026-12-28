@@ -73,6 +73,9 @@
 
         <div @class(['relative min-w-0 grow flex-col gap-4 overflow-y-auto p-4 @3xl/wc-settings:flex [&>:not(button)]:mx-auto [&>:not(button)]:w-full [&>:not(button)]:max-w-2xl', 'flex' => $creating || $editing !== null, 'hidden' => ! $creating && $editing === null])>
             <x-wirechat::button variant="link" wire:click="back" icon="previous" class="self-start @3xl/wc-settings:hidden" dusk="contact-list-back">{{ __('wirechat::lists.back') }}</x-wirechat::button>
+            @if ($creating || $editing !== null)
+                <div hidden x-data="wirechatBackStep" wire:key="contact-list-step"></div>
+            @endif
 
             <form wire:submit="save" class="wc-settings-group flex shrink-0 flex-col gap-4 overflow-visible! p-4">
                 <x-wirechat::label for="{{ $this->getId() }}-name" class="text-sm font-semibold">

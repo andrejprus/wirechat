@@ -1,4 +1,4 @@
-<x-wirechat::settings-page x-data="wirechatPinForm" :title="__('wirechat::chat_lock.title')" :title-id="'wc-title-'.$this->getId()" close="closeWirechatModal" :home="true" dusk="chat-lock-settings">
+<x-wirechat::settings-page x-data="wirechatPinForm" :title="__('wirechat::chat_lock.title')" :title-id="'wc-title-'.$this->getId()" close="closeWirechatModal" dusk="chat-lock-settings">
     @include('wirechat::livewire.scripts')
 
     <div class="wc-settings-body space-y-4">
