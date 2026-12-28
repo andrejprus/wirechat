@@ -16,7 +16,7 @@ class Avatars
     /** @return array{src: ?string, group: bool} */
     public static function user(?User $user): array
     {
-        $path = $user === null ? null : ProfilePhoto::path($user);
+        $path = $user === null || ! self::may('users.view') ? null : ProfilePhoto::path($user);
 
         return ['src' => $path === null ? null : route('admin.photo', ['kind' => 'user', 'id' => $user->getKey(), 'v' => pathinfo($path, PATHINFO_FILENAME)], false), 'group' => false];
     }
@@ -24,9 +24,15 @@ class Avatars
     /** Eager load "cover" for a list. @return array{src: ?string, group: bool} */
     public static function group(?Group $group): array
     {
-        $cover = $group?->cover;
+        $cover = self::may('groups.view') ? $group?->cover : null;
 
         return ['src' => $cover === null ? null : route('admin.photo', ['kind' => 'group', 'id' => $group->getKey(), 'v' => $cover->getKey()], false), 'group' => true];
+    }
+
+    /** The photo route refuses the others: they get the placeholder. */
+    private static function may(string $ability): bool
+    {
+        return (bool) auth()->user()?->canAdminister($ability);
     }
 
     /**
