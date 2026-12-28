@@ -1,8 +1,7 @@
 @include('app::admin.group-head')
 
-<details class="rounded-lg border border-zinc-200 p-2 text-sm dark:border-zinc-700" @if ($errors->has('confirmReason') || $errors->has('confirmSecret') || $errors->has('confirmComment')) open @endif>
-    <summary class="flex cursor-pointer items-center gap-2"><x-wirechat::glyph name="lock" />{{ __('account::groups.manage.member_confirm') }}</summary>
-    <div class="mt-2 flex flex-col gap-2">
+<x-wirechat::disclosure :title="__('account::groups.manage.member_confirm')" icon="lock" :open="$errors->has('confirmReason') || $errors->has('confirmSecret') || $errors->has('confirmComment')" wire:key="member-confirm-{{ $errors->has('confirmReason') || $errors->has('confirmSecret') || $errors->has('confirmComment') ? 'refused' : 'ready' }}">
+    <div class="flex max-w-2xl flex-col gap-3">
         @include('app::admin.confirm')
     </div>
-</details>
+</x-wirechat::disclosure>

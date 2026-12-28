@@ -1,18 +1,17 @@
-<div class="flex flex-col gap-4 text-sm wrap-anywhere">
+<div class="flex min-w-0 max-w-3xl flex-col gap-4 text-sm wrap-anywhere">
     @include('app::admin.loading')
     @include('app::admin.field', ['name' => 'q', 'label' => __('account::find.label'), 'long' => false, 'live' => true])
 
     @forelse ($sections as $title => $rows)
-        <section wire:key="found-{{ $title }}">
-            <h2 class="font-semibold">{{ __('account::find.'.$title) }}</h2>
-            <ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
+        <x-wirechat::card :title="__('account::find.'.$title)" flush wire:key="found-{{ $title }}">
+            <ul class="divide-y divide-zinc-200 dark:divide-zinc-800">
                 @foreach ($rows as $row)
                     <li wire:key="found-{{ $title }}-{{ $loop->index }}">
-                        <x-wirechat::link :href="$row['url']" class="flex items-center gap-3 py-2">
+                        <x-wirechat::link :href="$row['url']" class="flex items-center gap-3 px-4 py-2.5 outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-inset dark:hover:bg-zinc-800">
                             @if ($row['avatar'])
                                 <x-wirechat::avatar :src="$row['avatar']['src']" class="size-9" />
                             @else
-                                <x-wirechat::glyph name="document" />
+                                <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-zinc-100 dark:bg-zinc-800"><x-wirechat::glyph name="file" /></span>
                             @endif
                             <span class="min-w-0">
                                 <span class="block font-medium" dir="auto">{{ $row['label'] }}</span>
@@ -22,10 +21,10 @@
                     </li>
                 @endforeach
             </ul>
-        </section>
+        </x-wirechat::card>
     @empty
         @if ($searched)
-            <p class="py-6 text-center text-zinc-500 dark:text-zinc-400">{{ __('account::admin.empty') }}</p>
+            <x-wirechat::card><x-wirechat::empty-state icon="search">{{ __('account::admin.empty') }}</x-wirechat::empty-state></x-wirechat::card>
         @endif
     @endforelse
 </div>

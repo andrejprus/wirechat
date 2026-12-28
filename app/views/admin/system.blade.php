@@ -1,103 +1,104 @@
-<div class="flex flex-col gap-5 text-sm wrap-anywhere">
+<div class="flex min-w-0 flex-col gap-4 text-sm wrap-anywhere">
     @include('app::admin.loading')
     @if ($this->notice)
-        <p role="status" class="flex items-center gap-2 rounded-lg bg-zinc-100 p-3 dark:bg-zinc-800"><x-wirechat::glyph name="check" />{{ __('account::usercard.done') }}</p>
+        <x-wirechat::notice>{{ __('account::usercard.done') }}</x-wirechat::notice>
     @endif
 
     @if ($canStorage)
-    <section class="flex flex-col gap-2">
-        <h2 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="database" />{{ __('account::system.space') }}</h2>
-        <progress class="h-2 w-full accent-primary-600" max="100" value="{{ $used }}" aria-label="{{ __('account::system.used', ['percent' => $used]) }}"></progress>
-        <p>{{ __('account::system.used', ['percent' => $used]) }}</p>
-        <dl class="grid gap-2 sm:grid-cols-2">
-            @foreach ($space as $label => $value)
-                <div><dt class="text-zinc-500 dark:text-zinc-400">{{ $label }}</dt><dd class="font-medium">{{ $value }}</dd></div>
+        <x-wirechat::card :title="__('account::system.space')" icon="database">
+            <div class="flex flex-col gap-2">
+                <p @class(['text-base font-semibold', 'text-amber-700 dark:text-amber-300' => $used >= 90, 'text-red-700 dark:text-red-400' => $used >= 97])>{{ __('account::system.used', ['percent' => $used]) }}</p>
+                <x-wirechat::meter :value="$used" :label="__('account::system.used', ['percent' => $used])" :tone="$used >= 97 ? 'danger' : ($used >= 90 ? 'warning' : 'accent')" />
+            </div>
+            <x-wirechat::facts>
+                @foreach ($space as $label => $value)
+                    <x-wirechat::fact :label="$label">{{ $value }}</x-wirechat::fact>
+                @endforeach
+            </x-wirechat::facts>
+        </x-wirechat::card>
+
+        <div class="grid min-w-0 items-start gap-4 @4xl:grid-cols-3">
+            @foreach (['by_user' => $byUser, 'by_group' => $byGroup, 'largest' => $largest] as $title => $rows)
+                <x-wirechat::card :title="__('account::system.'.$title)" icon="list" wire:key="list-{{ $title }}">
+                    <ul class="divide-y divide-zinc-200 dark:divide-zinc-800">
+                        @forelse ($rows as [$name, $value])
+                            <li class="flex justify-between gap-3 py-1.5"><span class="min-w-0" dir="auto">{{ $name }}</span><span class="shrink-0 tabular-nums">{{ $value }}</span></li>
+                        @empty
+                            <li class="py-1.5 text-zinc-500 dark:text-zinc-400">{{ __('account::admin.empty') }}</li>
+                        @endforelse
+                    </ul>
+                </x-wirechat::card>
             @endforeach
-        </dl>
-    </section>
-
-    @foreach (['by_user' => $byUser, 'by_group' => $byGroup, 'largest' => $largest] as $title => $rows)
-        <details wire:key="list-{{ $title }}" class="rounded-lg border border-zinc-200 p-2 dark:border-zinc-700">
-            <summary class="flex cursor-pointer items-center gap-2"><x-wirechat::glyph name="list" />{{ __('account::system.'.$title) }}</summary>
-            <ul class="mt-2">
-                @forelse ($rows as [$name, $value])
-                    <li class="flex justify-between gap-3"><span dir="auto">{{ $name }}</span><span>{{ $value }}</span></li>
-                @empty
-                    <li class="text-zinc-500 dark:text-zinc-400">{{ __('account::admin.empty') }}</li>
-                @endforelse
-            </ul>
-        </details>
-    @endforeach
-
-    <section class="flex flex-col gap-3 rounded-xl border border-red-300 p-3 dark:border-red-800">
-        <h2 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="broom" />{{ __('account::system.cleanup') }}</h2>
-        <p>{{ __('account::system.cleanup_help') }}</p>
-        <div class="flex flex-wrap items-end gap-2">
-            @include('app::admin.field', ['name' => 'days', 'label' => __('account::system.older_than'), 'long' => false, 'inputType' => 'number'])
-            <x-wirechat::label class="flex flex-col gap-1">
-                {{ __('account::lists.kind') }}
-                <x-wirechat::select wire:model.live="kind" class="rounded-lg border border-zinc-200 bg-white py-1.5 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
-                    @foreach ($kinds as $name)
-                        <option value="{{ $name }}">{{ __('account::users.file_kinds.'.$name) }}</option>
-                    @endforeach
-                </x-wirechat::select>
-            </x-wirechat::label>
-            <x-wirechat::button size="sm" icon="search" wire:click="look" wire:loading.attr="disabled">{{ __('account::system.preview') }}</x-wirechat::button>
         </div>
-        @include('app::admin.field', ['name' => 'password', 'label' => __('account::restrictions.password'), 'long' => false, 'inputType' => 'password'])
-        @if ($found)
-            <p role="status">{{ $found }}</p>
-            <x-wirechat::button size="sm" icon="trash" class="self-start !text-red-700 dark:!text-red-400" wire:click="clean" wire:confirm="{{ __('account::system.cleanup') }}?" wire:loading.attr="disabled">{{ __('account::system.delete') }}</x-wirechat::button>
+    @endif
+
+    <x-wirechat::card :title="__('account::system.services')" icon="info">
+        <x-wirechat::facts>
+            @foreach ($services as $name => $value)
+                <x-wirechat::fact :label="__('account::system.service.'.$name)">{{ $value ?? __('account::system.unknown') }}</x-wirechat::fact>
+            @endforeach
+            <x-wirechat::fact :label="__('account::system.waiting')">{{ $waiting ?? __('account::system.unknown') }}</x-wirechat::fact>
+        </x-wirechat::facts>
+        @if ($canJobs)
+            <x-wirechat::link :href="route('admin.jobs')" class="inline-flex items-center gap-1 self-start underline"><x-wirechat::glyph name="warning" />{{ __('account::system.failed_jobs') }}</x-wirechat::link>
         @endif
-        <div class="flex flex-wrap items-center gap-2">
-            <x-wirechat::button size="sm" icon="search" wire:click="findOrphans" wire:loading.attr="disabled">{{ __('account::system.find_orphans') }}</x-wirechat::button>
-            @if ($this->orphanCount !== null)
-                <span role="status">{{ __('account::system.orphans', ['count' => $this->orphanCount]) }}</span>
-                @if ($this->orphanCount > 0)
+    </x-wirechat::card>
+
+    @if ($canJobs && $pending)
+        <x-wirechat::card :title="__('account::system.waiting')" icon="clock">
+            <ul class="divide-y divide-zinc-200 dark:divide-zinc-800">
+                @foreach ($pending as $job)
+                    <li wire:key="pending-{{ $job['id'] }}" class="flex items-center justify-between gap-3 py-1">
+                        <span class="min-w-0">#{{ $job['id'] }}, {{ $job['class'] }}, {{ $job['queue'] }}, {{ __('account::system.attempts') }}: {{ $job['attempts'] }}, {{ $job['created'] }}</span>
+                        <x-wirechat::button variant="icon" icon="trash" wire:click="dropJob({{ (int) $job['id'] }})" wire:confirm="{{ __('account::system.delete') }}?" wire:loading.attr="disabled"
+                            aria-label="{{ __('account::system.delete') }}: #{{ $job['id'] }}" title="{{ __('account::system.delete') }}"></x-wirechat::button>
+                    </li>
+                @endforeach
+            </ul>
+        </x-wirechat::card>
+    @endif
+
+    @if ($canStorage)
+        <x-wirechat::card :title="__('account::system.cleanup')" icon="broom" tone="danger">
+            <p>{{ __('account::system.cleanup_help') }}</p>
+            <div class="flex flex-wrap items-end gap-2">
+                <div class="w-40">@include('app::admin.field', ['name' => 'days', 'label' => __('account::system.older_than'), 'long' => false, 'inputType' => 'number'])</div>
+                <x-wirechat::field :label="__('account::lists.kind')">
+                    <x-wirechat::select wire:model.live="kind" class="wc-select">
+                        @foreach ($kinds as $name)
+                            <option value="{{ $name }}">{{ __('account::users.file_kinds.'.$name) }}</option>
+                        @endforeach
+                    </x-wirechat::select>
+                </x-wirechat::field>
+                <x-wirechat::button size="sm" icon="search" class="min-h-10" wire:click="look" wire:loading.attr="disabled">{{ __('account::system.preview') }}</x-wirechat::button>
+            </div>
+            <div class="max-w-xs">@include('app::admin.field', ['name' => 'password', 'label' => __('account::restrictions.password'), 'long' => false, 'inputType' => 'password'])</div>
+            @if ($found)
+                <p role="status">{{ $found }}</p>
+                <x-wirechat::button size="sm" variant="danger" icon="trash" class="self-start" wire:click="clean" wire:confirm="{{ __('account::system.cleanup') }}?" wire:loading.attr="disabled">{{ __('account::system.delete') }}</x-wirechat::button>
+            @endif
+            <div class="flex flex-wrap items-center gap-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
+                <x-wirechat::button size="sm" icon="search" wire:click="findOrphans" wire:loading.attr="disabled">{{ __('account::system.find_orphans') }}</x-wirechat::button>
+                @if ($this->orphanCount !== null)
+                    <span role="status">{{ __('account::system.orphans', ['count' => $this->orphanCount]) }}</span>
+                    @if ($this->orphanCount > 0)
+                        <ul class="w-full text-xs">
+                            @foreach ($this->orphanFiles as $path)
+                                <li>{{ $path }}</li>
+                            @endforeach
+                        </ul>
+                        <x-wirechat::button size="sm" variant="danger" icon="trash" wire:click="deleteOrphans" wire:confirm="{{ __('account::system.delete') }}?" wire:loading.attr="disabled">{{ __('account::system.delete') }}</x-wirechat::button>
+                    @endif
+                @endif
+                @if ($this->missingCount !== null)
+                    <span role="status" class="w-full">{{ __('account::extras.missing_files', ['count' => $this->missingCount]) }}</span>
                     <ul class="w-full text-xs">
-                        @foreach ($this->orphanFiles as $path)
+                        @foreach ($this->missingFiles as $path)
                             <li>{{ $path }}</li>
                         @endforeach
                     </ul>
-                    <x-wirechat::button size="sm" icon="trash" wire:click="deleteOrphans" wire:confirm="{{ __('account::system.delete') }}?" wire:loading.attr="disabled">{{ __('account::system.delete') }}</x-wirechat::button>
                 @endif
-            @endif
-            @if ($this->missingCount !== null)
-                <span role="status" class="w-full">{{ __('account::extras.missing_files', ['count' => $this->missingCount]) }}</span>
-                <ul class="w-full text-xs">
-                    @foreach ($this->missingFiles as $path)
-                        <li>{{ $path }}</li>
-                    @endforeach
-                </ul>
-            @endif
-        </div>
-    </section>
-    @endif
-
-    <section>
-        <h2 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="info" />{{ __('account::system.services') }}</h2>
-        <dl class="grid gap-2 sm:grid-cols-2">
-            @foreach ($services as $name => $value)
-                <div><dt class="text-zinc-500 dark:text-zinc-400">{{ __('account::system.service.'.$name) }}</dt><dd class="font-medium">{{ $value ?? __('account::system.unknown') }}</dd></div>
-            @endforeach
-            <div><dt class="text-zinc-500 dark:text-zinc-400">{{ __('account::system.waiting') }}</dt><dd class="font-medium">{{ $waiting ?? __('account::system.unknown') }}</dd></div>
-        </dl>
-    </section>
-
-    @if ($canJobs && $pending)
-        <section>
-            <h2 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="clock" />{{ __('account::system.waiting') }}</h2>
-            <ul>
-                @foreach ($pending as $job)
-                    <li wire:key="pending-{{ $job['id'] }}">#{{ $job['id'] }} · {{ $job['class'] }} · {{ $job['queue'] }} · {{ __('account::system.attempts') }}: {{ $job['attempts'] }} · {{ $job['created'] }}
-                        <x-wirechat::button variant="icon" icon="trash" wire:click="dropJob({{ (int) $job['id'] }})" wire:confirm="{{ __('account::system.delete') }}?" wire:loading.attr="disabled"
-                            aria-label="{{ __('account::system.delete') }}: #{{ $job['id'] }}" title="{{ __('account::system.delete') }}"></x-wirechat::button></li>
-                @endforeach
-            </ul>
-        </section>
-    @endif
-
-    @if ($canJobs)
-        <x-wirechat::link :href="route('admin.jobs')" class="inline-flex items-center gap-1 self-start underline"><x-wirechat::glyph name="warning" />{{ __('account::system.failed_jobs') }}</x-wirechat::link>
+            </div>
+        </x-wirechat::card>
     @endif
 </div>

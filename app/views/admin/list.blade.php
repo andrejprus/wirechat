@@ -138,11 +138,11 @@
                                                 <p class="text-zinc-500 dark:text-zinc-400" dir="auto">{{ $row['subtitle'] }}</p>
                                             @endif
                                             @if ($row['links'] ?? [])
-                                                <p class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
                                                     @foreach ($row['links'] as $ref)
                                                         @include('app::admin.ref')
                                                     @endforeach
-                                                </p>
+                                                </div>
                                             @endif
                                             @if ($row['badges'] ?? [])
                                                 <p class="flex flex-wrap gap-1">

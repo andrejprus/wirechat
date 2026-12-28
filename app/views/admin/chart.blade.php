@@ -1,17 +1,26 @@
-<section>
-    <h3 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="chart" />{{ $title }}</h3>
-    <table class="w-full text-xs">
-        <caption class="sr-only">{{ $title }}</caption>
+{{-- One series over time: columns for the eye, the same values as a table for screen readers. --}}
+<x-wirechat::card :title="$title" icon="chart">
+    @if ($values && max($values) > 0)
+        <div aria-hidden="true">
+            <p class="text-xs text-zinc-500 tabular-nums dark:text-zinc-400">{{ max($values) }}</p>
+            <div class="mt-1 flex h-32 items-end gap-0.5 border-t border-b border-t-zinc-100 border-b-zinc-300 dark:border-t-zinc-800 dark:border-b-zinc-700">
+                @foreach ($values as $label => $value)
+                    <div class="group flex h-full min-w-0 flex-1 items-end" title="{{ $label }}: {{ $value }}">
+                        <div class="w-full rounded-t-sm bg-primary-600 group-hover:bg-primary-800 dark:bg-primary-400 dark:group-hover:bg-primary-200" style="height: {{ round($value / max($values) * 100, 1) }}%"></div>
+                    </div>
+                @endforeach
+            </div>
+            <p class="mt-1 flex justify-between gap-2 text-xs text-zinc-500 tabular-nums dark:text-zinc-400"><span>{{ array_key_first($values) }}</span><span>{{ array_key_last($values) }}</span></p>
+        </div>
+    @else
+        <x-wirechat::empty-state icon="chart">{{ __('account::admin.empty') }}</x-wirechat::empty-state>
+    @endif
+    <table class="sr-only">
+        <caption>{{ $title }}</caption>
         <tbody>
-            @forelse ($values as $label => $value)
-                <tr>
-                    <th scope="row" class="w-28 pe-2 text-start font-normal text-zinc-500 dark:text-zinc-400">{{ $label }}</th>
-                    <td><progress class="h-2 w-full accent-primary-600" max="{{ max(1, ...array_values($values)) }}" value="{{ $value }}" aria-hidden="true"></progress></td>
-                    <td class="w-12 ps-2 text-end">{{ $value }}</td>
-                </tr>
-            @empty
-                <tr><td class="text-zinc-500 dark:text-zinc-400">{{ __('account::admin.empty') }}</td></tr>
-            @endforelse
+            @foreach ($values as $label => $value)
+                <tr><th scope="row">{{ $label }}</th><td>{{ $value }}</td></tr>
+            @endforeach
         </tbody>
     </table>
-</section>
+</x-wirechat::card>

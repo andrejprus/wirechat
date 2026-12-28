@@ -1,60 +1,51 @@
-<div class="flex flex-col gap-4">
-    <div class="flex flex-wrap items-center gap-3">
-        <x-wirechat::button size="sm" icon="previous" wire:click="cancelRemoval">{{ __('account::restrictions.back') }}</x-wirechat::button>
-        <x-wirechat::avatar :src="$avatar['src']" class="size-12" />
-        <div class="min-w-0">
-            <h2 class="font-semibold wrap-anywhere" dir="auto">{{ $name }}</h2>
-            <p class="text-sm text-zinc-500 wrap-anywhere dark:text-zinc-400">{{ $email }}</p>
-        </div>
-    </div>
+<div class="flex min-w-0 flex-col gap-4 text-sm">
+    <x-wirechat::subject-header :title="$name">
+        <x-slot:back>
+            <x-wirechat::button size="sm" variant="subtle" icon="previous" wire:click="cancelRemoval">{{ __('account::restrictions.back') }}</x-wirechat::button>
+        </x-slot:back>
+        <x-slot:picture>
+            <x-wirechat::avatar :src="$avatar['src']" class="size-14" />
+        </x-slot:picture>
+        <p class="text-zinc-500 wrap-anywhere dark:text-zinc-400">{{ $email }}</p>
+    </x-wirechat::subject-header>
 
-    <dl class="grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
-        @foreach ($numbers as $label => $value)
-            <div class="rounded-lg border border-zinc-200 p-2 dark:border-zinc-700">
-                <dt class="text-zinc-500 dark:text-zinc-400">{{ $label }}</dt>
-                <dd class="font-semibold">{{ $value }}</dd>
-            </div>
-        @endforeach
-    </dl>
+    <x-wirechat::card>
+        <x-wirechat::facts>
+            @foreach ($numbers as $label => $value)
+                <x-wirechat::fact :label="$label">{{ $value }}</x-wirechat::fact>
+            @endforeach
+        </x-wirechat::facts>
+    </x-wirechat::card>
 
-    <form wire:submit="removeAccount" class="flex flex-col gap-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-700">
-        <h3 class="font-semibold">{{ __('account::removal.title') }}</h3>
-        <x-wirechat::label class="flex flex-col gap-1 text-sm">
-            {{ __('account::removal.variant') }}
-            <x-wirechat::select wire:model.live="variant" class="rounded-lg border border-zinc-200 bg-white py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900">
-                @foreach ($variants as $value)
-                    <option value="{{ $value }}">{{ __('account::removal.variants.'.$value) }}</option>
-                @endforeach
-            </x-wirechat::select>
-        </x-wirechat::label>
-        <p class="text-sm" role="status">{{ __('account::removal.happens.'.$this->variant) }}</p>
+    <form wire:submit="removeAccount" class="max-w-2xl">
+        <x-wirechat::card :title="__('account::removal.title')" icon="trash" tone="danger">
+            <x-wirechat::field :label="__('account::removal.variant')">
+                <x-wirechat::select wire:model.live="variant" class="wc-select">
+                    @foreach ($variants as $value)
+                        <option value="{{ $value }}">{{ __('account::removal.variants.'.$value) }}</option>
+                    @endforeach
+                </x-wirechat::select>
+            </x-wirechat::field>
+            <x-wirechat::notice tone="warning" icon="warning">{{ __('account::removal.happens.'.$this->variant) }}</x-wirechat::notice>
 
-        @include('app::admin.field', ['name' => 'transferTo', 'label' => __('account::removal.transfer_to'), 'long' => false, 'inputType' => 'email'])
+            @include('app::admin.field', ['name' => 'transferTo', 'label' => __('account::removal.transfer_to'), 'long' => false, 'inputType' => 'email'])
 
-        @if (! $keepsData)
-            @if ($full)
-                <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('account::removal.everything_goes') }}</p>
-            @else
-                <x-wirechat::label class="flex items-center gap-2 text-sm">
-                    <x-wirechat::input type="checkbox" wire:model="deleteMessages" class="size-4 accent-primary-600" />
-                    {{ __('account::removal.delete_messages') }}
-                </x-wirechat::label>
-                <x-wirechat::label class="flex items-center gap-2 text-sm">
-                    <x-wirechat::input type="checkbox" wire:model="deleteFiles" class="size-4 accent-primary-600" />
-                    {{ __('account::removal.delete_files') }}
-                </x-wirechat::label>
+            @if (! $keepsData)
+                @if ($full)
+                    <p class="text-zinc-500 dark:text-zinc-400">{{ __('account::removal.everything_goes') }}</p>
+                @else
+                    <x-wirechat::check wire:model="deleteMessages">{{ __('account::removal.delete_messages') }}</x-wirechat::check>
+                    <x-wirechat::check wire:model="deleteFiles">{{ __('account::removal.delete_files') }}</x-wirechat::check>
+                @endif
             @endif
-        @endif
 
-        <x-wirechat::label class="flex items-center gap-2 text-sm">
-            <x-wirechat::input type="checkbox" wire:model="notifyOwner" class="size-4 accent-primary-600" />
-            {{ __('account::restrictions.notify') }}
-        </x-wirechat::label>
+            <x-wirechat::check wire:model="notifyOwner">{{ __('account::restrictions.notify') }}</x-wirechat::check>
 
-        @include('app::admin.confirm')
-        @include('app::admin.field', ['name' => 'confirmEmail', 'label' => __('account::removal.confirm_email'), 'long' => false])
+            @include('app::admin.confirm')
+            @include('app::admin.field', ['name' => 'confirmEmail', 'label' => __('account::removal.confirm_email'), 'long' => false])
 
-        <x-wirechat::button type="submit" size="sm" icon="trash" class="self-start !text-red-700 dark:!text-red-400" wire:loading.attr="disabled"
-            wire:confirm="{{ __('account::removal.confirm') }}">{{ __('account::removal.title') }}</x-wirechat::button>
+            <x-wirechat::button type="submit" size="sm" variant="danger" icon="trash" class="self-start" wire:loading.attr="disabled"
+                wire:confirm="{{ __('account::removal.confirm') }}">{{ __('account::removal.title') }}</x-wirechat::button>
+        </x-wirechat::card>
     </form>
 </div>
