@@ -1,4 +1,5 @@
 <div class="flex min-w-0 flex-col gap-4 text-sm">
+    @include('app::admin.loading', ['target' => 'cancelRemoval'])
     <x-wirechat::subject-header :title="$name">
         <x-slot:back>
             <x-wirechat::button size="sm" variant="subtle" icon="previous" wire:click="cancelRemoval">{{ __('account::restrictions.back') }}</x-wirechat::button>

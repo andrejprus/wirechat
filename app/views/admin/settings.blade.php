@@ -1,5 +1,4 @@
 <div class="flex min-w-0 flex-col gap-4 text-sm">
-    @include('app::admin.loading')
     <div class="grid min-w-0 items-start gap-4 @4xl:grid-cols-[14rem_minmax(0,1fr)]">
         <nav aria-label="{{ __('account::settings.nav') }}" class="flex min-w-0 gap-1 overflow-x-auto pb-1 @4xl:flex-col @4xl:overflow-visible">
             @foreach ($groups as $name)
@@ -11,11 +10,12 @@
         </nav>
 
         <div class="flex min-w-0 max-w-3xl flex-col gap-3">
+            @include('app::admin.loading', ['target' => 'open', 'except' => 'open'])
             @if ($this->notice)
                 <x-wirechat::notice>{{ __('account::settings.notices.'.$this->notice) }}</x-wirechat::notice>
             @endif
 
-            <form wire:submit="save">
+            <form wire:submit="save" wire:loading.delay.remove wire:target="open">
                 <x-wirechat::card :title="__('account::settings.groups.'.$this->group)" icon="sliders" flush>
                     <div class="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
                         @foreach ($fields as $field)

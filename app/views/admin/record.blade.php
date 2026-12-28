@@ -1,5 +1,4 @@
 <div class="flex min-w-0 flex-col gap-4 text-sm wrap-anywhere">
-    @include('app::admin.loading')
     <x-wirechat::subject-header :title="$title">
         <x-slot:picture>
             @if ($avatar)

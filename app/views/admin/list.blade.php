@@ -94,12 +94,12 @@
             </div>
         @endif
 
-        <div wire:loading.delay wire:target="search, sort, perPage, filters, hidden, applyView, clearFilters, previousPage, nextPage" class="w-full">
+        <div wire:loading.delay wire:target="search, sort, perPage, filters, hidden, applyView, clearFilters, previousPage, nextPage, open, show, manage, startRemoval, edit, editTemplate" class="w-full">
             <x-wirechat::skeleton shape="table" :count="6" />
         </div>
 
         @if ($rows)
-            <div class="wc-table-wrap" wire:loading.delay.remove wire:target="search, sort, perPage, filters, hidden, applyView, clearFilters, previousPage, nextPage">
+            <div class="wc-table-wrap" wire:loading.delay.remove wire:target="search, sort, perPage, filters, hidden, applyView, clearFilters, previousPage, nextPage, open, show, manage, startRemoval, edit, editTemplate">
                 <table class="wc-table" role="table">
                     <thead role="rowgroup">
                         <tr role="row">

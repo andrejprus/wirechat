@@ -1,5 +1,5 @@
 <div class="flex min-w-0 flex-col gap-4 text-sm wrap-anywhere">
-    @include('app::admin.loading')
+    @include('app::admin.loading', ['except' => 'look, findOrphans'])
     @if ($this->notice)
         <x-wirechat::notice>{{ __('account::usercard.done') }}</x-wirechat::notice>
     @endif
@@ -74,13 +74,15 @@
                 </x-wirechat::field>
                 <x-wirechat::button size="sm" icon="search" class="min-h-10" wire:click="look" wire:loading.attr="disabled">{{ __('account::system.preview') }}</x-wirechat::button>
             </div>
+            @include('app::admin.loading', ['target' => 'look'])
             <div class="max-w-xs">@include('app::admin.field', ['name' => 'password', 'label' => __('account::restrictions.password'), 'long' => false, 'inputType' => 'password'])</div>
             @if ($found)
-                <p role="status">{{ $found }}</p>
+                <p role="status" wire:loading.delay.remove wire:target="look">{{ $found }}</p>
                 <x-wirechat::button size="sm" variant="danger" icon="trash" class="self-start" wire:click="clean" wire:confirm="{{ __('account::system.cleanup') }}?" wire:loading.attr="disabled">{{ __('account::system.delete') }}</x-wirechat::button>
             @endif
             <div class="flex flex-wrap items-center gap-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
                 <x-wirechat::button size="sm" icon="search" wire:click="findOrphans" wire:loading.attr="disabled">{{ __('account::system.find_orphans') }}</x-wirechat::button>
+                @include('app::admin.loading', ['target' => 'findOrphans'])
                 @if ($this->orphanCount !== null)
                     <span role="status">{{ __('account::system.orphans', ['count' => $this->orphanCount]) }}</span>
                     @if ($this->orphanCount > 0)
