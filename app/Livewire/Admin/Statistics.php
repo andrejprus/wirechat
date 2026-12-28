@@ -3,21 +3,63 @@
 namespace App\Livewire\Admin;
 
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
+use App\Models\User;
+use App\Moderation\Appeal;
+use App\Moderation\Csv;
+use App\Moderation\Reasons;
+use App\Moderation\Report;
+use App\Services\Admin\PeriodStatistics;
 use App\Services\Admin\SiteStatistics;
+use App\Services\Admin\SystemReport;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Number;
 use Illuminate\View\View;
 use Livewire\Component;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 
 class Statistics extends Component
 {
     use AuthorizesAdministrator;
+
+    #[FlatInput]
+    public string $from = '';
+
+    #[FlatInput]
+    public string $to = '';
+
+    #[FlatInput]
+    public string $language = '';
+
+    #[FlatInput]
+    public string $country = '';
+
+    public function mount(): void
+    {
+        $this->to = now()->toDateString();
+        $this->from = now()->subDays(29)->toDateString();
+    }
+
+    public function export(PeriodStatistics $period): StreamedResponse
+    {
+        $this->administrator();
+        [$from, $to] = $this->range();
+        $days = $period->daily($from, $to, $this->language, $this->country);
+        $header = [__('account::statistics.day'), ...array_map(static fn (string $name): string => __('account::statistics.figures.'.$name), array_keys((array) reset($days)))];
+
+        return Csv::download('statistics.csv', $header, array_map(static fn (string $day, array $counts): array => [$day, ...array_values($counts)], array_keys($days), $days));
+    }
 
     protected function ability(): string
     {
         return 'statistics.view';
     }
 
-    public function render(SiteStatistics $statistics): View
+    public function render(SiteStatistics $statistics, PeriodStatistics $period, SystemReport $system): View
     {
+        $administrator = $this->administrator();
         $tiles = [];
 
         foreach ($statistics->totals() as $name => $total) {
@@ -25,6 +67,79 @@ class Statistics extends Component
             $tiles[$name] = ['label' => __('account::admin.statistics.'.$name), 'value' => number_format($total, 0, '.', ' '), 'icon' => $icon];
         }
 
-        return view('app::admin.statistics', ['tiles' => $tiles]);
+        [$from, $to] = $this->range();
+        // The period of the same length just before, to compare with.
+        $length = (int) $from->diffInDays($to) + 1;
+        $now = $period->figures($from, $to, $this->language, $this->country);
+        $before = $period->figures($from->copy()->subDays($length), $to->copy()->subDays($length), $this->language, $this->country);
+        $format = static fn (string $name, int|float $value): string => $name === 'bytes' ? (string) Number::fileSize((int) $value, 1) : (string) $value;
+        $figures = [];
+
+        foreach ($now as $name => $value) {
+            $figures[] = ['label' => __('account::statistics.figures.'.$name), 'value' => $format($name, $value), 'before' => $format($name, $before[$name])];
+        }
+
+        return view('app::admin.statistics', [
+            'attention' => $this->attention($administrator, $system),
+            'tiles' => $tiles,
+            'chats' => $period->chats(),
+            'figures' => $figures,
+            'days' => array_reverse($period->daily($from, $to, $this->language, $this->country), true),
+            'reasons' => collect($period->byReason($from, $to))->mapWithKeys(static fn (int $total, string $code): array => [Reasons::has($code) ? Reasons::label($code) : $code => $total])->all(),
+            'languages' => $period->byProfile('locale'),
+            'countries' => $period->byProfile('country_code'),
+        ]);
+    }
+
+    /** @return list<array{label: string, count: int, icon: string, url: string}> */
+    private function attention(User $administrator, SystemReport $system): array
+    {
+        $items = [];
+        $add = static function (string $name, int $count, string $icon, string $page) use (&$items): void {
+            if ($count > 0) {
+                $items[] = ['label' => __('account::statistics.attention.'.$name), 'count' => $count, 'icon' => $icon, 'url' => route('admin.'.$page)];
+            }
+        };
+
+        if ($administrator->canAdminister('reports.view')) {
+            $add('reports', Report::query()->whereNull('handled_at')->count(), 'flag', 'reports');
+        }
+
+        if ($administrator->canAdminister('appeals.handle')) {
+            $add('appeals', Appeal::query()->whereNull('reviewed_at')->count(), 'document', 'appeals');
+        }
+
+        if ($administrator->canAdminister('users.restrict') && Schema::hasTable('admin_approvals')) {
+            $add('approvals', DB::table('admin_approvals')->whereNull('decided_at')->count(), 'check', 'approvals');
+        }
+
+        if ($administrator->canAdminister('jobs.manage')) {
+            $add('jobs', count($system->failedJobs()), 'warning', 'system');
+        }
+
+        if ($administrator->canAdminister('storage.manage') && ($used = $system->usedPercent()) >= 90) {
+            $add('disk', $used, 'database', 'system');
+        }
+
+        return $items;
+    }
+
+    /** @return array{Carbon, Carbon} */
+    private function range(): array
+    {
+        $day = static fn (string $value): ?Carbon => preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $part)
+            && checkdate((int) $part[2], (int) $part[3], (int) $part[1]) ? Carbon::parse($value) : null;
+        $to = ($day($this->to) ?? now())->copy()->endOfDay();
+        $from = ($day($this->from) ?? $to->copy()->subDays(29))->copy()->startOfDay();
+        // A year at most: the table has a row for every day.
+        $earliest = $to->copy()->subDays(365)->startOfDay();
+
+        if ($from < $earliest) {
+            $from = $earliest;
+        } elseif ($from > $to) {
+            $from = $to->copy()->startOfDay();
+        }
+
+        return [$from, $to];
     }
 }
