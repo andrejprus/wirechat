@@ -16,6 +16,7 @@ return [
         'numeric' => ':attribute: :minから:maxの間にしてください。',
     ],
     'in' => ':attribute: 選択した値は使用できません。',
+    'enum' => ':attribute: 選択した値は使用できません。',
     'email' => ':attribute: 有効なメールアドレスを入力してください。',
     'date' => ':attribute: 有効な日付を入力してください。',
     'date_format' => ':attribute: :format の形式で入力してください。',

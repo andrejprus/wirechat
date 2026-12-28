@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Moderation\Appeal;
 use App\Moderation\RecipientLocale;
 use App\Moderation\Restriction;
+use App\Moderation\RestrictionType;
 use App\Moderation\ViewerZone;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -114,6 +115,6 @@ class RestrictionController
     /** @return Collection<int, Restriction> */
     private function cases(User $user): Collection
     {
-        return $user->liveRestrictions()->with('appeals')->get()->reject(static fn (Restriction $case): bool => $case->type === 'email')->values();
+        return $user->liveRestrictions()->with('appeals')->get()->reject(static fn (Restriction $case): bool => $case->type === RestrictionType::Email->value)->values();
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Moderation\Restriction;
+use App\Moderation\RestrictionType;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,7 +17,7 @@ class VerificationController extends AuthController
             return redirect()->intended($this->chats());
         }
 
-        $case = Restriction::available() ? $request->user()->liveRestrictions->firstWhere('type', 'email') : null;
+        $case = Restriction::available() ? $request->user()->liveRestrictions->firstWhere('type', RestrictionType::Email->value) : null;
 
         return view('app::auth.verify-email', [
             'email' => $request->user()->email,

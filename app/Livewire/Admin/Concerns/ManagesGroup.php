@@ -7,6 +7,7 @@ use App\Admin\Chart;
 use App\Admin\Refs;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
+use App\Moderation\ApprovalKind;
 use App\Moderation\GroupMemberLimit;
 use App\Moderation\GroupSettings;
 use App\Moderation\InviteJoins;
@@ -265,7 +266,7 @@ trait ManagesGroup
 
         // The source is removed like any other group, so its name is asked for too.
         $this->checkName($source);
-        app(Approvals::class)->hold($administrator, 'group_merge', 'groups.remove', $this->title($source).' -> '.$this->title($target),
+        app(Approvals::class)->hold($administrator, ApprovalKind::GroupMerge->value, 'groups.remove', $this->title($source).' -> '.$this->title($target),
             ['group' => $source->getKey(), 'into' => $target->getKey(), 'reason' => $reason, 'comment' => $comment]);
         DB::transaction(function () use ($groups, $removal, $administrator, $source, $target, $reason, $comment): void {
             $groups->moveMembers($administrator, $source, $target);

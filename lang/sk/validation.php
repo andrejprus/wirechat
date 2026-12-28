@@ -16,6 +16,7 @@ return [
         'numeric' => ':attribute: musí byť od :min do :max.',
     ],
     'in' => ':attribute: zvolená hodnota nie je povolená.',
+    'enum' => ':attribute: zvolená hodnota nie je povolená.',
     'email' => ':attribute: zadajte platnú e-mailovú adresu.',
     'date' => ':attribute: zadajte platný dátum.',
     'date_format' => ':attribute: použite formát :format.',

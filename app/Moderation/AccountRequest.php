@@ -54,7 +54,7 @@ class AccountRequest extends Model
         // SQLite's IMMEDIATE transaction serializes submissions from two devices.
         DB::transaction(static function () use ($owner): void {
             self::query()->firstOrCreate(
-                ['user_id' => $owner->getKey(), 'status' => 'new'],
+                ['user_id' => $owner->getKey(), 'status' => AccountRequestStatus::New->value],
                 ['due_at' => now()->addDays(self::DAYS)],
             );
         });
@@ -93,12 +93,12 @@ class AccountRequest extends Model
     /** @param Builder<AccountRequest> $query */
     public function scopePendingFirst(Builder $query): void
     {
-        $query->orderByRaw("status = 'new' desc");
+        $query->orderByRaw("status = '".AccountRequestStatus::New->value."' desc");
     }
 
     /** @param Builder<AccountRequest> $query */
     public function scopePending(Builder $query): void
     {
-        $query->where('status', 'new');
+        $query->where('status', AccountRequestStatus::New->value);
     }
 }

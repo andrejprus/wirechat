@@ -16,6 +16,7 @@ return [
         'numeric' => ':attribute: :min에서 :max 사이여야 합니다.',
     ],
     'in' => ':attribute: 선택한 값은 사용할 수 없습니다.',
+    'enum' => ':attribute: 선택한 값은 사용할 수 없습니다.',
     'email' => ':attribute: 올바른 이메일 주소를 입력하세요.',
     'date' => ':attribute: 올바른 날짜를 입력하세요.',
     'date_format' => ':attribute: :format 형식을 사용하세요.',

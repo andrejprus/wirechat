@@ -22,7 +22,7 @@ use Illuminate\Support\Carbon;
  */
 class Appeal extends Model
 {
-    public const array STATUSES = ['new', 'upheld', 'shortened', 'replaced', 'revoked'];
+    public const array STATUSES = [AppealStatus::New->value, AppealStatus::Upheld->value, AppealStatus::Shortened->value, AppealStatus::Replaced->value, AppealStatus::Revoked->value];
 
     #[\Override]
     protected $guarded = [];

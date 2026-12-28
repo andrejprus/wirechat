@@ -14,6 +14,7 @@ use App\Moderation\Reasons;
 use App\Moderation\RecipientLocale;
 use App\Moderation\Report;
 use App\Moderation\ReportNotice;
+use App\Moderation\ReportStatus;
 use App\Moderation\Restriction;
 use App\Moderation\Template;
 use App\Moderation\ViewerZone;
@@ -102,14 +103,14 @@ class Reports extends Component
             'form.assignee' => ['nullable', Rule::in(array_map(strval(...), array_keys($this->moderators())))],
             'form.due' => ['nullable', 'date_format:Y-m-d'],
             'form.note' => ['nullable', 'string', 'max:5000'],
-            'form.decision' => [Rule::requiredIf(in_array($this->form['status'] ?? '', ['resolved', 'rejected'], true)), 'nullable', 'string', 'max:2000'],
+            'form.decision' => [Rule::requiredIf(in_array($this->form['status'] ?? '', [ReportStatus::Resolved->value, ReportStatus::Rejected->value], true)), 'nullable', 'string', 'max:2000'],
             'form.answer_reporter' => ['nullable', 'string', 'max:2000'],
             'form.answer_reported' => ['nullable', 'string', 'max:2000'],
             'form.unfounded' => ['boolean'],
         ]);
         $text = fn (string $field): ?string => trim((string) ($this->form[$field] ?? '')) ?: null;
         $status = (string) $this->form['status'];
-        $closed = in_array($status, ['resolved', 'rejected'], true);
+        $closed = in_array($status, [ReportStatus::Resolved->value, ReportStatus::Rejected->value], true);
         $answers = ['reporter' => $text('answer_reporter'), 'reported' => $text('answer_reported')];
 
         DB::transaction(function () use ($journal, $administrator, $report, $status, $closed, $text, $answers): void {
@@ -117,7 +118,7 @@ class Reports extends Component
             $report->update([
                 'status' => $status, 'priority' => (int) $this->form['priority'], 'assignee_id' => $text('assignee'), 'due_at' => $text('due'),
                 'note' => $text('note'), 'decision' => $text('decision'),
-                'unfounded' => $status === 'rejected' && filter_var($this->form['unfounded'] ?? false, FILTER_VALIDATE_BOOL),
+                'unfounded' => $status === ReportStatus::Rejected->value && filter_var($this->form['unfounded'] ?? false, FILTER_VALIDATE_BOOL),
                 'handled_by' => $closed ? $administrator->getKey() : null, 'handled_at' => $closed ? now() : null,
             ] + array_filter(['answer_reporter' => $answers['reporter'], 'answer_reported' => $answers['reported']]));
             $journal->record($administrator, 'report_'.($closed ? $status : 'updated'), $report, ['status' => $before], ['status' => $status]);
@@ -204,7 +205,7 @@ class Reports extends Component
             'due' => $query->orderByRaw('due_at is null')->orderBy('due_at')->orderBy('id'),
             'newest' => $query->latest('id'),
             'oldest' => $query->oldest('id'),
-            default => $query->orderByRaw("status in ('resolved', 'rejected')")->orderByDesc('priority')->orderBy('id'),
+            default => $query->orderByRaw("status in ('".ReportStatus::Resolved->value."', '".ReportStatus::Rejected->value."')")->orderByDesc('priority')->orderBy('id'),
         };
 
         return $query;
@@ -228,7 +229,7 @@ class Reports extends Component
             abort_unless($record instanceof Report, 404);
             $reported = $accounts->get((int) $record->reported_user_id);
             $group = $groups->get((int) $record->reported_group_id);
-            $overdue = in_array($record->status, ['new', 'working'], true) && $record->due_at?->isPast();
+            $overdue = in_array($record->status, [ReportStatus::New->value, ReportStatus::Working->value], true) && $record->due_at?->isPast();
             $actions = [['label' => __('account::usercard.open'), 'icon' => 'open', 'click' => "show({$record->id})"]];
 
             if ($canHandle && $record->assignee_id === null) {
@@ -338,7 +339,7 @@ class Reports extends Component
     private function assign(User $administrator, Report $report): void
     {
         DB::transaction(static function () use ($administrator, $report): void {
-            $report->update(['assignee_id' => $administrator->getKey(), 'status' => $report->status === 'new' ? 'working' : $report->status]);
+            $report->update(['assignee_id' => $administrator->getKey(), 'status' => $report->status === ReportStatus::New->value ? ReportStatus::Working->value : $report->status]);
             app(Journal::class)->record($administrator, 'report_taken', $report);
         });
     }

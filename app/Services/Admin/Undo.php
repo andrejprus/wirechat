@@ -5,6 +5,7 @@ namespace App\Services\Admin;
 use App\Admin\SettingsCatalogue;
 use App\Models\User;
 use App\Moderation\AccountRequest;
+use App\Moderation\AccountRequestStatus;
 use App\Moderation\GroupSettings;
 use App\Moderation\Journal;
 use App\Moderation\JournalEntry;
@@ -261,7 +262,7 @@ class Undo
             return false;
         }
 
-        return $request->update(['status' => 'new', 'handled_by' => null, 'handled_at' => null]);
+        return $request->update(['status' => AccountRequestStatus::New->value, 'handled_by' => null, 'handled_at' => null]);
     }
 
     private function subject(JournalEntry $entry): ?Model

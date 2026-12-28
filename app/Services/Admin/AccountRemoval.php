@@ -4,12 +4,14 @@ namespace App\Services\Admin;
 
 use App\Models\User;
 use App\Moderation\AccountRequest;
+use App\Moderation\ApprovalKind;
 use App\Moderation\Journal;
 use App\Moderation\RecipientLocale;
 use App\Moderation\Removal;
 use App\Moderation\RemovalNotice;
 use App\Moderation\Restriction;
 use App\Moderation\Restrictions;
+use App\Moderation\RestrictionType;
 use App\Services\Account\ProfilePhoto;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -67,7 +69,7 @@ class AccountRemoval
         abort_if($user->is($administrator) || $user->isStaff(), 403);
         abort_if(Removal::query()->scopes(['open'])->scopes(['ofKind' => ['user']])->where('subject_id', $user->getKey())->exists(), 409);
 
-        app(Approvals::class)->hold($administrator, 'account_remove', 'users.remove', $user->name.' <'.$user->email.'>: '.$variant,
+        app(Approvals::class)->hold($administrator, ApprovalKind::AccountRemove->value, 'users.remove', $user->name.' <'.$user->email.'>: '.$variant,
             ['user' => $user->getKey(), 'variant' => $variant, 'reason' => $reason, 'comment' => $comment, 'options' => $options, 'notify' => $notify]);
 
         // Full deletion leaves nothing behind.
@@ -78,7 +80,7 @@ class AccountRemoval
         $removal = DB::transaction(function () use ($administrator, $user, $variant, $reason, $comment, $options): Removal {
             $previous = $user->blockingRestriction();
             $case = $this->restrictions->restrict($administrator, $user, [
-                'type' => 'permanent', 'reason_code' => $reason, 'comment' => $comment, 'appealable' => false,
+                'type' => RestrictionType::Permanent->value, 'reason_code' => $reason, 'comment' => $comment, 'appealable' => false,
             ], approved: true);
             $removal = Removal::query()->create([
                 'kind' => 'user',

@@ -13,6 +13,7 @@ use App\Moderation\RecipientLocale;
 use App\Moderation\RegistrationBan;
 use App\Moderation\Restriction;
 use App\Moderation\Restrictions;
+use App\Moderation\RestrictionType;
 use App\Moderation\SignIn;
 use App\Moderation\Template;
 use App\Moderation\ViewerZone;
@@ -131,8 +132,8 @@ trait ManagesCases
         }
 
         // A hijacked account is its owner's: locked until the password changes.
-        if (in_array($this->reason, ['account.compromised', 'account.suspicious_sign_in'], true) && in_array('password', $this->caseTypes(), true)) {
-            $this->type = 'password';
+        if (in_array($this->reason, ['account.compromised', 'account.suspicious_sign_in'], true) && in_array(RestrictionType::Password->value, $this->caseTypes(), true)) {
+            $this->type = RestrictionType::Password->value;
 
             return;
         }
@@ -171,7 +172,7 @@ trait ManagesCases
     {
         $listed = array_keys(self::DURATIONS);
 
-        return $this->type === 'temporary' || ($this->type === '' && $this->caseTypes()[0] === 'temporary') ? $listed : [...$listed, 'forever'];
+        return $this->type === RestrictionType::Temporary->value || ($this->type === '' && $this->caseTypes()[0] === RestrictionType::Temporary->value) ? $listed : [...$listed, 'forever'];
     }
 
     /** Fills the comment with a saved template. */
@@ -207,7 +208,7 @@ trait ManagesCases
             'duration' => [Rule::requiredIf($timed), Rule::in($this->durations())],
             'until' => [Rule::requiredIf($timed && $this->duration === 'date'), 'nullable', 'date_format:Y-m-d,Y-m-d\\TH:i', $this->ahead()],
             // Confirming the address is asked for at once.
-            'startsOn' => $this->type === 'email' ? ['prohibited'] : ['nullable', 'date_format:Y-m-d,Y-m-d\\TH:i', $this->ahead()],
+            'startsOn' => $this->type === RestrictionType::Email->value ? ['prohibited'] : ['nullable', 'date_format:Y-m-d,Y-m-d\\TH:i', $this->ahead()],
             'reportId' => ['nullable', 'integer', 'exists:reports,id'],
             'banDays' => ['nullable', 'integer', 'between:1,3650'],
             'endSessions' => ['boolean'],
@@ -215,7 +216,7 @@ trait ManagesCases
             'customReason' => [Rule::requiredIf($this->reason === Reasons::OTHER), 'string', 'max:500'],
             'comment' => [Rule::requiredIf($this->reason !== Reasons::OTHER && Reasons::commentRequired($this->reason)), 'string', 'max:2000'],
             'note' => ['string', 'max:2000'],
-            'forbidden' => [Rule::requiredIf($this->type === 'partial'), 'array'],
+            'forbidden' => [Rule::requiredIf($this->type === RestrictionType::Partial->value), 'array'],
             'forbidden.*' => ['string', Rule::in(Restriction::ACTIONS)],
             'appealUntil' => ['nullable', 'date_format:Y-m-d', 'after:'.today()->toDateString()],
             'evidence' => ['nullable', 'file', 'max:10240', 'mimes:jpg,jpeg,png,webp,pdf,txt'],
@@ -247,7 +248,7 @@ trait ManagesCases
             'custom_reason' => $this->reason === Reasons::OTHER ? trim($this->customReason) : null,
             'comment' => trim($this->comment) ?: null,
             'note' => trim($this->note) ?: null,
-            'actions' => $this->type === 'partial' ? array_values($this->forbidden) : null,
+            'actions' => $this->type === RestrictionType::Partial->value ? array_values($this->forbidden) : null,
             'starts_at' => $starts,
             'ends_at' => $ends,
             'appealable' => $subject instanceof User && $this->appealable,

@@ -16,6 +16,7 @@ return [
         'numeric' => ':attribute: skal være mellem :min og :max.',
     ],
     'in' => ':attribute: den valgte værdi er ikke tilladt.',
+    'enum' => ':attribute: den valgte værdi er ikke tilladt.',
     'email' => ':attribute: indtast en gyldig e-mailadresse.',
     'date' => ':attribute: indtast en gyldig dato.',
     'date_format' => ':attribute: brug formatet :format.',

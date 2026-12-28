@@ -35,7 +35,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class Report extends Model
 {
-    public const array STATUSES = ['new', 'working', 'resolved', 'rejected'];
+    public const array STATUSES = [ReportStatus::New->value, ReportStatus::Working->value, ReportStatus::Resolved->value, ReportStatus::Rejected->value];
 
     public const array TARGETS = ['message', 'user', 'group'];
 
@@ -56,7 +56,7 @@ class Report extends Model
     /** @param Builder<Report> $query */
     public function scopeWaiting(Builder $query): void
     {
-        $query->whereIn('status', ['new', 'working']);
+        $query->whereIn('status', [ReportStatus::New->value, ReportStatus::Working->value]);
     }
 
     /** @param Builder<Report> $query */

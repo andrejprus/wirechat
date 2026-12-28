@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Moderation\Removal;
 use App\Moderation\Report;
 use App\Moderation\Restriction;
+use App\Moderation\RestrictionType;
 use App\Moderation\SignIn;
 use App\Services\Account\ProfileDetails;
 use Illuminate\Database\Eloquent\Builder;
@@ -120,7 +121,7 @@ class UserDirectory
             'bytes' => $sent()->join($attachment->getTable().' as file', static fn ($join) => $join->on('file.attachable_id', '=', 'message.id')->where('file.attachable_type', $message->getMorphClass()))
                 ->selectRaw("{$members}.participantable_id as id, sum(json_extract(file.meta, '$.size')) as total")->pluck('total', 'id'),
             'complaints' => Report::query()->whereIn('reported_user_id', $ids)->toBase()->groupBy('reported_user_id')->selectRaw('reported_user_id as id, count(*) as total')->pluck('total', 'id'),
-            'violations' => Restriction::query()->where('subject_type', 'user')->whereIn('subject_id', $ids)->whereNotIn('type', ['password', 'email'])
+            'violations' => Restriction::query()->where('subject_type', 'user')->whereIn('subject_id', $ids)->whereNotIn('type', [RestrictionType::Password->value, RestrictionType::Email->value])
                 ->toBase()->groupBy('subject_id')->selectRaw('subject_id as id, count(*) as total')->pluck('total', 'id'),
         ];
     }

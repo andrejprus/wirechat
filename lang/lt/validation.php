@@ -27,6 +27,7 @@ return [
         'numeric' => ':attribute: turi būti nuo :min iki :max.',
     ],
     'in' => ':attribute: pasirinkta reikšmė neleidžiama.',
+    'enum' => ':attribute: pasirinkta reikšmė neleidžiama.',
     'email' => ':attribute: įveskite galiojantį el. pašto adresą.',
     'date' => ':attribute: įveskite galiojančią datą.',
     'date_format' => ':attribute: naudokite formatą :format.',

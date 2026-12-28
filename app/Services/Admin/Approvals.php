@@ -4,6 +4,7 @@ namespace App\Services\Admin;
 
 use App\Admin\Approval;
 use App\Models\User;
+use App\Moderation\ApprovalKind;
 use App\Moderation\Journal;
 use App\Moderation\Restrictions;
 use Illuminate\Support\Carbon;
@@ -103,18 +104,18 @@ class Approvals
         $group = static fn (mixed $id) => Wirechat::groupModelClass()::query()->findOrFail($id);
 
         match ($kind) {
-            'account_remove' => app(AccountRemoval::class)->start($approver, User::query()->findOrFail($payload['user']),
+            ApprovalKind::AccountRemove->value => app(AccountRemoval::class)->start($approver, User::query()->findOrFail($payload['user']),
                 $payload['variant'], $payload['reason'], $payload['comment'], $payload['options'], $payload['notify']),
-            'group_remove' => app(GroupRemoval::class)->start($approver, $group($payload['group']), $payload['reason'], $payload['comment'], $payload['notify']),
-            'group_merge' => [
+            ApprovalKind::GroupRemove->value => app(GroupRemoval::class)->start($approver, $group($payload['group']), $payload['reason'], $payload['comment'], $payload['notify']),
+            ApprovalKind::GroupMerge->value => [
                 app(GroupManagement::class)->moveMembers($approver, $group($payload['group']), $group($payload['into'])),
                 app(GroupRemoval::class)->start($approver, $group($payload['group']), $payload['reason'], $payload['comment'], false),
             ],
-            'restrict' => app(Restrictions::class)->restrict($approver,
+            ApprovalKind::Restrict->value => app(Restrictions::class)->restrict($approver,
                 $payload['type'] === 'group' ? $group($payload['subject']) : User::query()->findOrFail($payload['subject']),
                 $this->scheduled($payload['case']), $payload['notify'], $payload['bans'],
                 banDays: $payload['banDays'] ?? null, endSessions: $payload['endSessions'] ?? false),
-            'appeal' => app(AppealDecisions::class)->decide($approver, $payload['appeal'], $payload['decision'], $payload['answer'], null, $payload['type']),
+            ApprovalKind::Appeal->value => app(AppealDecisions::class)->decide($approver, $payload['appeal'], $payload['decision'], $payload['answer'], null, $payload['type']),
             default => abort(422),
         };
     }

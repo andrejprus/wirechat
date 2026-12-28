@@ -45,7 +45,7 @@ class Enforcement
             : null;
 
         // A closed group opens to nobody, administrators included.
-        if ($state === 'closed') {
+        if ($state === RestrictionType::Closed->value) {
             return false;
         }
 
@@ -61,7 +61,7 @@ class Enforcement
             return false;
         }
 
-        return $state === 'read_only' && $ability !== 'viewChat' ? false : null;
+        return $state === RestrictionType::ReadOnly->value && $ability !== 'viewChat' ? false : null;
     }
 
     /** Refuses the write of the person acting. Without one (queues, the console) nothing is refused. */
@@ -144,13 +144,13 @@ class Enforcement
     /** Nobody joins a closed group, whichever way they try. */
     public function refuseClosed(int $conversationId): void
     {
-        abort_if($this->groupState($conversationId) === 'closed', 403, __('account::restrictions.group_frozen'));
+        abort_if($this->groupState($conversationId) === RestrictionType::Closed->value, 403, __('account::restrictions.group_frozen'));
     }
 
     /** @return list<int> The conversations of the groups that open to nobody. */
     public function closedConversations(): array
     {
-        return array_keys($this->groupStates(), 'closed', true);
+        return array_keys($this->groupStates(), RestrictionType::Closed->value, true);
     }
 
     private function groupState(int $conversationId): ?string

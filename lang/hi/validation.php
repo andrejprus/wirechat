@@ -16,6 +16,7 @@ return [
         'numeric' => ':attribute: :min और :max के बीच होना चाहिए।',
     ],
     'in' => ':attribute: चुना गया मान मान्य नहीं है।',
+    'enum' => ':attribute: चुना गया मान मान्य नहीं है।',
     'email' => ':attribute: मान्य ईमेल पता दर्ज करें।',
     'date' => ':attribute: मान्य तारीख दर्ज करें।',
     'date_format' => ':attribute: :format प्रारूप का उपयोग करें।',

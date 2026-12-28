@@ -9,6 +9,7 @@ use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Livewire\Admin\Concerns\NotifiesAdmin;
 use App\Models\User;
 use App\Moderation\AccountRequest;
+use App\Moderation\AccountRequestStatus;
 use App\Moderation\Journal;
 use App\Moderation\ViewerZone;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,12 +24,12 @@ class Requests extends Component
 
     use NotifiesAdmin;
 
-    private const array STATUSES = ['new', 'done', 'rejected'];
+    private const array STATUSES = [AccountRequestStatus::New->value, AccountRequestStatus::Done->value, AccountRequestStatus::Rejected->value];
 
     public function answer(mixed $id, mixed $status, Journal $journal): void
     {
         $administrator = $this->administrator('users.remove');
-        abort_unless(in_array($status, ['done', 'rejected'], true), 422);
+        abort_unless(in_array($status, [AccountRequestStatus::Done->value, AccountRequestStatus::Rejected->value], true), 422);
         $answered = AccountRequest::answerPending($administrator, [$this->recordId($id)], $status, $journal);
         abort_if($answered === 0, 404);
         $this->notifyRecorded('request_answered');
@@ -66,7 +67,7 @@ class Requests extends Component
 
         return [
             'done' => ['label' => __('account::removal.request_states.done'), 'icon' => 'check'],
-            'rejected' => ['label' => __('account::removal.request_states.rejected'), 'icon' => 'x', 'danger' => true],
+            AccountRequestStatus::Rejected->value => ['label' => __('account::removal.request_states.rejected'), 'icon' => 'x', 'danger' => true],
         ];
     }
 
@@ -79,7 +80,7 @@ class Requests extends Component
     /** @param list<int|string> $ids */
     protected function bulkRejected(array $ids): void
     {
-        $this->answerAll($ids, 'rejected');
+        $this->answerAll($ids, AccountRequestStatus::Rejected->value);
     }
 
     /**
@@ -117,7 +118,7 @@ class Requests extends Component
         $canAnswer = $administrator->canAdminister('users.remove');
 
         return $records->map(function (AccountRequest $entry) use ($date, $users, $refs, $canAnswer): array {
-            $waiting = $entry->status === 'new';
+            $waiting = $entry->status === AccountRequestStatus::New->value;
             $late = $waiting && $entry->due_at->isPast();
             $user = $users->get($entry->user_id);
 

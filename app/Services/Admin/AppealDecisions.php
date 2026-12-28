@@ -5,11 +5,14 @@ namespace App\Services\Admin;
 use App\Models\User;
 use App\Moderation\Appeal;
 use App\Moderation\AppealNotice;
+use App\Moderation\AppealStatus;
 use App\Moderation\Journal;
 use App\Moderation\RecipientLocale;
 use App\Moderation\RegistrationBan;
 use App\Moderation\Restriction;
+use App\Moderation\RestrictionAction;
 use App\Moderation\Restrictions;
+use App\Moderation\RestrictionType;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -20,26 +23,26 @@ class AppealDecisions
 
     public function decide(User $administrator, int $id, string $decision, string $answer, ?Carbon $end, string $type): void
     {
-        $appeal = Appeal::query()->scopes(['withStatus' => ['new']])->with('restriction')->findOrFail($id);
+        $appeal = Appeal::query()->scopes(['withStatus' => [AppealStatus::New->value]])->with('restriction')->findOrFail($id);
         $case = $appeal->restriction;
         $user = $case?->subject_type === 'user' ? User::query()->find($case->subject_id) : null;
         abort_if($case === null || $user === null, 404);
 
         // Asked before the transaction, so the request stays when the decision stops here.
-        if ($decision === 'replaced' && $type === 'permanent') {
+        if ($decision === AppealStatus::Replaced->value && $type === RestrictionType::Permanent->value) {
             app(Approvals::class)->hold($administrator, 'appeal', 'users.restrict', $user->name.': appeal '.$appeal->id,
                 ['appeal' => $appeal->id, 'decision' => $decision, 'answer' => $answer, 'type' => $type]);
         }
 
         DB::transaction(function () use ($administrator, $appeal, $case, $user, $decision, $answer, $end, $type): void {
-            if ($decision === 'revoked') {
+            if ($decision === AppealStatus::Revoked->value) {
                 $this->restrictions->lift($administrator, $user, $case->id, $answer);
-            } elseif ($decision === 'shortened') {
+            } elseif ($decision === AppealStatus::Shortened->value) {
                 abort_if($case->ends_at !== null && $end >= $case->ends_at, 422, __('account::restrictions.not_shorter'));
                 // A case for good becomes a temporary one.
-                $case->update(['ends_at' => $end] + ($case->type === 'permanent' ? ['type' => 'temporary'] : []));
+                $case->update(['ends_at' => $end] + ($case->type === RestrictionType::Permanent->value ? ['type' => RestrictionType::Temporary->value] : []));
                 RegistrationBan::query()->where('restriction_id', $case->id)->update(['ends_at' => $end]);
-            } elseif ($decision === 'replaced') {
+            } elseif ($decision === AppealStatus::Replaced->value) {
                 abort_if(in_array($type, Restriction::TIMED, true) && $end === null, 422, __('account::appeals.end_needed'));
                 $this->restrictions->lift($administrator, $user, $case->id, $answer);
                 $this->restrictions->restrict($administrator, $user, [
@@ -47,7 +50,7 @@ class AppealDecisions
                     'reason_code' => $case->reason_code,
                     'custom_reason' => $case->custom_reason,
                     'comment' => $answer,
-                    'actions' => $type === 'partial' ? ($case->actions ?: ['messages']) : null,
+                    'actions' => $type === RestrictionType::Partial->value ? ($case->actions ?: [RestrictionAction::Messages->value]) : null,
                     'ends_at' => in_array($type, Restriction::TIMED, true) ? $end : null,
                     'appealable' => false,
                 ], approved: true);

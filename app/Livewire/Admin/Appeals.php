@@ -9,6 +9,7 @@ use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Livewire\Admin\Concerns\NotifiesAdmin;
 use App\Models\User;
 use App\Moderation\Appeal;
+use App\Moderation\AppealStatus;
 use App\Moderation\RecipientLocale;
 use App\Moderation\Restriction;
 use App\Moderation\Template;
@@ -33,7 +34,7 @@ class Appeals extends Component
 
     use NotifiesAdmin;
 
-    private const array DECISIONS = ['upheld', 'shortened', 'replaced', 'revoked'];
+    private const array DECISIONS = [AppealStatus::Upheld->value, AppealStatus::Shortened->value, AppealStatus::Replaced->value, AppealStatus::Revoked->value];
 
     /** The one appeal whose answer is being written. */
     #[Locked]
@@ -63,9 +64,9 @@ class Appeals extends Component
         $administrator = $this->administrator();
         $this->validate(['bulkAnswer' => ['required', 'string', 'max:2000']]);
 
-        foreach (Appeal::query()->scopes(['withStatus' => ['new']])->with('restriction')->whereKey($ids)->get() as $appeal) {
+        foreach (Appeal::query()->scopes(['withStatus' => [AppealStatus::New->value]])->with('restriction')->whereKey($ids)->get() as $appeal) {
             if ($appeal->restriction?->subject_type === 'user' && User::query()->whereKey($appeal->restriction->subject_id)->exists()) {
-                app(AppealDecisions::class)->decide($administrator, $appeal->id, 'upheld', trim($this->bulkAnswer), null, '');
+                app(AppealDecisions::class)->decide($administrator, $appeal->id, AppealStatus::Upheld->value, trim($this->bulkAnswer), null, '');
             }
         }
 
@@ -87,8 +88,8 @@ class Appeals extends Component
         abort_unless(in_array($decision, self::DECISIONS, true), 422);
         $this->validate([
             'answer' => ['required', 'string', 'max:2000'],
-            'newEnd' => [$decision === 'shortened' ? 'required' : 'nullable', 'date_format:Y-m-d', 'after_or_equal:'.today()->toDateString()],
-            'newType' => $decision === 'replaced' ? ['required', Rule::in(Restriction::REPLACEMENTS)] : ['nullable'],
+            'newEnd' => [$decision === AppealStatus::Shortened->value ? 'required' : 'nullable', 'date_format:Y-m-d', 'after_or_equal:'.today()->toDateString()],
+            'newType' => $decision === AppealStatus::Replaced->value ? ['required', Rule::in(Restriction::REPLACEMENTS)] : ['nullable'],
         ]);
         $end = $this->newEnd === '' ? null : Carbon::parse($this->newEnd, ViewerZone::of($administrator))->endOfDay()->utc();
 
@@ -150,7 +151,7 @@ class Appeals extends Component
                     $match->orWhere('restriction_id', (int) $needle);
                 }
             }))
-            ->orderByRaw("status = 'new' desc");
+            ->orderByRaw("status = '".AppealStatus::New->value."' desc");
 
         return $this->sorting() === 'oldest' ? $query->oldest('id') : $query->latest('id');
     }
@@ -171,7 +172,7 @@ class Appeals extends Component
         return $records->map(function (Appeal $appeal) use ($zone, $users, $refs): array {
             $case = $appeal->restriction;
             $user = $users->get((int) $case?->subject_id);
-            $waiting = $appeal->status === 'new';
+            $waiting = $appeal->status === AppealStatus::New->value;
 
             return [
                 'id' => $appeal->id,

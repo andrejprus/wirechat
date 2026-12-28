@@ -27,6 +27,7 @@ return [
         'numeric' => ':attribute: должно быть от :min до :max.',
     ],
     'in' => ':attribute: выбранное значение недопустимо.',
+    'enum' => ':attribute: выбранное значение недопустимо.',
     'email' => ':attribute: введите действительный адрес почты.',
     'date' => ':attribute: введите действительную дату.',
     'date_format' => ':attribute: используйте формат :format.',

@@ -31,7 +31,7 @@ use Wirechat\Wirechat\Models\Setting;
  */
 class Announcement extends Model
 {
-    public const array AUDIENCES = ['all', 'locale', 'country', 'group'];
+    public const array AUDIENCES = [AnnouncementAudience::All->value, AnnouncementAudience::Locale->value, AnnouncementAudience::Country->value, AnnouncementAudience::Group->value];
 
     public const array CHANNELS = ['banner', 'chat', 'mail'];
 
@@ -57,9 +57,9 @@ class Announcement extends Model
         $users = User::query()->scopes(['verified']);
 
         return match ($this->audience) {
-            'locale' => ProfileDetails::available() ? $users->whereHas('profile', fn (Builder $profile) => $profile->where('locale', $this->audience_value)) : $users->whereRaw('0'),
-            'country' => ProfileDetails::available() ? $users->whereHas('profile', fn (Builder $profile) => $profile->where('country_code', $this->audience_value)) : $users->whereRaw('0'),
-            'group' => $users->whereIn('id', Wirechat::participantModelClass()::query()->where('participantable_type', (new User)->getMorphClass())
+            AnnouncementAudience::Locale->value => ProfileDetails::available() ? $users->whereHas('profile', fn (Builder $profile) => $profile->where('locale', $this->audience_value)) : $users->whereRaw('0'),
+            AnnouncementAudience::Country->value => ProfileDetails::available() ? $users->whereHas('profile', fn (Builder $profile) => $profile->where('country_code', $this->audience_value)) : $users->whereRaw('0'),
+            AnnouncementAudience::Group->value => $users->whereIn('id', Wirechat::participantModelClass()::query()->where('participantable_type', (new User)->getMorphClass())
                 ->whereIn('conversation_id', Wirechat::groupModelClass()::query()->whereKey((int) $this->audience_value)->select('conversation_id'))->select('participantable_id')),
             default => $users,
         };

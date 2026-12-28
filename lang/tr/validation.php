@@ -27,6 +27,7 @@ return [
         'numeric' => ':attribute: :min ile :max arasında olmalı.',
     ],
     'in' => ':attribute: seçilen değere izin verilmiyor.',
+    'enum' => ':attribute: seçilen değere izin verilmiyor.',
     'email' => ':attribute: geçerli bir e-posta adresi girin.',
     'date' => ':attribute: geçerli bir tarih girin.',
     'date_format' => ':attribute: :format biçimini kullanın.',

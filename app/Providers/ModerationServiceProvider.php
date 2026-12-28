@@ -11,6 +11,7 @@ use App\Moderation\GroupSettings;
 use App\Moderation\InviteJoins;
 use App\Moderation\Restriction;
 use App\Moderation\Restrictions;
+use App\Moderation\RestrictionType;
 use App\Services\Admin\Alerts;
 use App\Services\Admin\CreationRights;
 use App\Services\Admin\GroupManagement;
@@ -190,7 +191,7 @@ class ModerationServiceProvider extends ServiceProvider
         // A case waiting for the address to be confirmed ends when it is.
         Event::listen(Verified::class, static function (Verified $event): void {
             if ($event->user instanceof User && Restriction::available()) {
-                app(Restrictions::class)->fulfilled($event->user, 'email');
+                app(Restrictions::class)->fulfilled($event->user, RestrictionType::Email->value);
             }
         });
     }

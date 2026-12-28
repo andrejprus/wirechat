@@ -10,6 +10,7 @@ use App\Livewire\Admin\Concerns\ConfirmsPassword;
 use App\Livewire\Admin\Concerns\HoldsPassword;
 use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Livewire\Admin\Concerns\NotifiesAdmin;
+use App\Moderation\ApprovalKind;
 use App\Moderation\ViewerZone;
 use App\Services\Admin\Approvals as Queue;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,7 +28,7 @@ class Approvals extends Component
 
     use NotifiesAdmin;
 
-    private const array KINDS = ['account_remove', 'group_remove', 'group_merge', 'restrict', 'appeal'];
+    private const array KINDS = [ApprovalKind::AccountRemove->value, ApprovalKind::GroupRemove->value, ApprovalKind::GroupMerge->value, ApprovalKind::Restrict->value, ApprovalKind::Appeal->value];
 
     public function decide(mixed $id, mixed $approve, Queue $queue): void
     {

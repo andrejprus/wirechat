@@ -3,11 +3,13 @@
 namespace App\Services\Admin;
 
 use App\Models\User;
+use App\Moderation\ApprovalKind;
 use App\Moderation\GroupNotice;
 use App\Moderation\Journal;
 use App\Moderation\RecipientLocale;
 use App\Moderation\Removal;
 use App\Moderation\Restrictions;
+use App\Moderation\RestrictionType;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -32,12 +34,12 @@ class GroupRemoval
         abort_if($group->conversation === null, 404);
         abort_if(Removal::query()->scopes(['open'])->scopes(['ofKind' => ['group']])->where('subject_id', $group->getKey())->exists(), 409);
 
-        app(Approvals::class)->hold($administrator, 'group_remove', 'groups.remove', (string) $group->name,
+        app(Approvals::class)->hold($administrator, ApprovalKind::GroupRemove->value, 'groups.remove', (string) $group->name,
             ['group' => $group->getKey(), 'reason' => $reason, 'comment' => $comment, 'notify' => $notify]);
 
         $removal = DB::transaction(function () use ($administrator, $group, $reason, $comment): Removal {
             $case = $this->restrictions->restrict($administrator, $group, [
-                'type' => 'closed', 'reason_code' => $reason, 'comment' => $comment, 'appealable' => false,
+                'type' => RestrictionType::Closed->value, 'reason_code' => $reason, 'comment' => $comment, 'appealable' => false,
             ]);
             $removal = Removal::query()->create([
                 'kind' => 'group',

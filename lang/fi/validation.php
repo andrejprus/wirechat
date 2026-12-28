@@ -16,6 +16,7 @@ return [
         'numeric' => ':attribute: on oltava välillä :min–:max.',
     ],
     'in' => ':attribute: valittu arvo ei ole sallittu.',
+    'enum' => ':attribute: valittu arvo ei ole sallittu.',
     'email' => ':attribute: anna kelvollinen sähköpostiosoite.',
     'date' => ':attribute: anna kelvollinen päivämäärä.',
     'date_format' => ':attribute: käytä muotoa :format.',

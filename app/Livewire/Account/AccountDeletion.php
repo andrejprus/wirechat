@@ -4,6 +4,7 @@ namespace App\Livewire\Account;
 
 use App\Models\User;
 use App\Moderation\AccountRequest;
+use App\Moderation\AccountRequestStatus;
 use App\Moderation\ViewerZone;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -36,7 +37,7 @@ class AccountDeletion extends Component
         $requests = $this->history($this->account());
 
         return view('app::settings.account-deletion', [
-            'pending' => ($requests[0]['status'] ?? null) === 'new',
+            'pending' => ($requests[0]['status'] ?? null) === AccountRequestStatus::New->value,
             'requests' => $requests,
         ]);
     }
@@ -57,7 +58,7 @@ class AccountDeletion extends Component
             'id' => $entry->id,
             'status' => $entry->status,
             'sent' => $date($entry->created_at),
-            'due' => $entry->status === 'new' ? $date($entry->due_at) : null,
+            'due' => $entry->status === AccountRequestStatus::New->value ? $date($entry->due_at) : null,
         ])->all();
     }
 

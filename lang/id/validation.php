@@ -16,6 +16,7 @@ return [
         'numeric' => ':attribute: harus antara :min dan :max.',
     ],
     'in' => ':attribute: nilai yang dipilih tidak diizinkan.',
+    'enum' => ':attribute: nilai yang dipilih tidak diizinkan.',
     'email' => ':attribute: masukkan alamat email yang valid.',
     'date' => ':attribute: masukkan tanggal yang valid.',
     'date_format' => ':attribute: gunakan format :format.',

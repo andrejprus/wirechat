@@ -16,6 +16,7 @@ return [
         'numeric' => ':attribute: jābūt no :min līdz :max.',
     ],
     'in' => ':attribute: izvēlētā vērtība nav atļauta.',
+    'enum' => ':attribute: izvēlētā vērtība nav atļauta.',
     'email' => ':attribute: ievadiet derīgu e-pasta adresi.',
     'date' => ':attribute: ievadiet derīgu datumu.',
     'date_format' => ':attribute: izmantojiet formātu :format.',

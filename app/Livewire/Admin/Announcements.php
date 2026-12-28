@@ -11,6 +11,7 @@ use App\Livewire\Admin\Concerns\HoldsPassword;
 use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Livewire\Admin\Concerns\NotifiesAdmin;
 use App\Moderation\Announcement;
+use App\Moderation\AnnouncementAudience;
 use App\Moderation\Journal;
 use App\Moderation\ViewerZone;
 use App\Services\Account\ProfileOptions;
@@ -71,7 +72,7 @@ class Announcements extends Component
         $this->bodies = $one->bodies ?? [];
         $this->channels = $one->channels ?? ['banner'];
         $this->form = [
-            'audience' => $one->audience ?? 'all', 'audience_value' => (string) $one?->audience_value,
+            'audience' => $one->audience ?? AnnouncementAudience::All->value, 'audience_value' => (string) $one?->audience_value,
             'starts' => $time($one?->starts_at), 'ends' => $time($one?->ends_at),
             'importance' => $one->importance ?? 1, 'needs_confirmation' => $one->needs_confirmation ?? false,
         ];
@@ -114,7 +115,7 @@ class Announcements extends Component
         $confirm = filter_var($this->form['needs_confirmation'] ?? false, FILTER_VALIDATE_BOOL);
         $one->fill([
             'titles' => $texts($this->titles), 'bodies' => $texts($this->bodies), 'audience' => $this->form['audience'],
-            'audience_value' => $this->form['audience'] === 'all' ? null : trim((string) $this->form['audience_value']),
+            'audience_value' => $this->form['audience'] === AnnouncementAudience::All->value ? null : trim((string) $this->form['audience_value']),
             // A chat message cannot ask to be confirmed: a banner or a letter can.
             'channels' => array_values(array_unique($confirm && array_intersect($this->channels, ['banner', 'mail']) === [] ? [...$this->channels, 'banner'] : $this->channels)), 'starts_at' => $time('starts'), 'ends_at' => $time('ends'),
             'importance' => (int) $this->form['importance'], 'needs_confirmation' => $confirm,
@@ -127,9 +128,9 @@ class Announcements extends Component
     private function knownAudience(string $audience, string $value): void
     {
         $known = match ($audience) {
-            'locale' => isset(SetLocale::LOCALES[$value]),
-            'country' => in_array($value, array_column(ProfileOptions::list('countries'), 'value'), true),
-            'group' => ctype_digit($value) && Wirechat::groupModelClass()::query()->whereKey((int) $value)->exists(),
+            AnnouncementAudience::Locale->value => isset(SetLocale::LOCALES[$value]),
+            AnnouncementAudience::Country->value => in_array($value, array_column(ProfileOptions::list('countries'), 'value'), true),
+            AnnouncementAudience::Group->value => ctype_digit($value) && Wirechat::groupModelClass()::query()->whereKey((int) $value)->exists(),
             default => true,
         };
 
@@ -245,7 +246,7 @@ class Announcements extends Component
         $refs = Refs::for($this->administrator());
 
         $refs->prime('user', $records->pluck('created_by'));
-        $refs->prime('group', $records->where('audience', 'group')->pluck('audience_value')->map(static fn (mixed $id): int => (int) $id));
+        $refs->prime('group', $records->where('audience', AnnouncementAudience::Group->value)->pluck('audience_value')->map(static fn (mixed $id): int => (int) $id));
 
         $reads = Announcement::readNumbers(array_values($records->whereNotNull('sent_at')->modelKeys()));
 
@@ -272,7 +273,7 @@ class Announcements extends Component
                 'url' => Refs::url('announcement', $record->id),
                 'links' => array_values(array_filter([
                     $refs->one('user', $record->created_by),
-                    $record->audience === 'group' ? $refs->one('group', (int) $record->audience_value) : null,
+                    $record->audience === AnnouncementAudience::Group->value ? $refs->one('group', (int) $record->audience_value) : null,
                 ])),
                 'badges' => array_filter([
                     $draft ? ['label' => __('account::announcements.draft'), 'icon' => 'edit', 'tone' => 'muted'] : ['label' => __('account::announcements.sent').' '.$date($record->sent_at), 'icon' => 'check', 'tone' => 'accent'],

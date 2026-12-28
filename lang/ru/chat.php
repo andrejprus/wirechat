@@ -77,7 +77,7 @@ return [
             'Тёмный',
         ],
         'categories' => [
-            'custom' => 'Пользовательский',
+            'custom' => 'Пользовательские',
             'smileys-emotion' => 'Смайлы и эмоции',
             'people-body' => 'Люди',
             'animals-nature' => 'Животные и природа',

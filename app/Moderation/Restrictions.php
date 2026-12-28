@@ -29,8 +29,8 @@ class Restrictions
     {
         abort_if($subject instanceof User && ($subject->is($administrator) || $subject->isStaff()), 403);
 
-        if ($case['type'] === 'permanent' && ! $approved) {
-            app(Approvals::class)->hold($administrator, 'restrict', 'users.restrict', (string) $subject->getAttribute('name').': permanent',
+        if ($case['type'] === RestrictionType::Permanent->value && ! $approved) {
+            app(Approvals::class)->hold($administrator, ApprovalKind::Restrict->value, 'users.restrict', (string) $subject->getAttribute('name').': permanent',
                 ['type' => $subject instanceof User ? 'user' : 'group', 'subject' => $subject->getKey(), 'notify' => $notify, 'bans' => $bans,
                     'banDays' => $banDays, 'endSessions' => $endSessions,
                     'case' => ['starts_at' => ($case['starts_at'] ?? null)?->toIso8601String()] + $case]);
@@ -65,7 +65,7 @@ class Restrictions
                 $this->close($this->unfinished($subject)->whereIn('type', Restriction::replacedBy($case['type'])), $administrator->getKey(), null, superseded: true);
             }
 
-            if ($case['type'] === 'email' && $subject instanceof User) {
+            if ($case['type'] === RestrictionType::Email->value && $subject instanceof User) {
                 $case['previous_verified_at'] = $subject->email_verified_at ?? $replaced?->previous_verified_at;
             }
 
@@ -86,7 +86,7 @@ class Restrictions
                     // A new token ends every "remember me" cookie. Open sessions end
                     // on their next request (SignOutBlockedUsers).
                     $subject->forceFill(['remember_token' => Str::random(60)])->save();
-                } elseif ($restriction->type === 'email') {
+                } elseif ($restriction->type === RestrictionType::Email->value) {
                     // The "verified" middleware holds the account until the link is used.
                     User::query()->whereKey($subject->getKey())->toBase()->update(['email_verified_at' => null]);
                 }
@@ -144,7 +144,7 @@ class Restrictions
             }
 
             if ($subject instanceof User) {
-                if ($restriction->type === 'email' && $restriction->previous_verified_at !== null) {
+                if ($restriction->type === RestrictionType::Email->value && $restriction->previous_verified_at !== null) {
                     User::query()->whereKey($subject->getKey())->scopes(['unverified'])->toBase()
                         ->update(['email_verified_at' => $restriction->previous_verified_at]);
                 }
@@ -169,7 +169,7 @@ class Restrictions
     public function passwordChanged(User $user): void
     {
         if (Restriction::available()) {
-            $this->fulfilled($user, 'password');
+            $this->fulfilled($user, RestrictionType::Password->value);
         }
     }
 

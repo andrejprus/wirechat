@@ -152,7 +152,7 @@ class Reasons
         $type = self::setting($code)['type'] ?? null;
 
         if ($type !== null) {
-            return $type === 'permanent' ? null : (self::setting($code)['days'] ?? 7);
+            return $type === RestrictionType::Permanent->value ? null : (self::setting($code)['days'] ?? 7);
         }
 
         return self::setting($code)['days'] ?? self::CATALOGUE[explode('.', $code, 2)[0]][2] ?? null;
@@ -160,7 +160,7 @@ class Reasons
 
     public static function suggestedType(string $code): string
     {
-        return self::setting($code)['type'] ?? (self::suggestedDays($code) === null ? 'permanent' : 'temporary');
+        return self::setting($code)['type'] ?? (self::suggestedDays($code) === null ? RestrictionType::Permanent->value : RestrictionType::Temporary->value);
     }
 
     public static function commentRequired(string $code): bool

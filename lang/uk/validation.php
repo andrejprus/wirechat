@@ -16,6 +16,7 @@ return [
         'numeric' => ':attribute: має бути від :min до :max.',
     ],
     'in' => ':attribute: вибране значення неприпустиме.',
+    'enum' => ':attribute: вибране значення неприпустиме.',
     'email' => ':attribute: введіть дійсну адресу пошти.',
     'date' => ':attribute: введіть дійсну дату.',
     'date_format' => ':attribute: використовуйте формат :format.',

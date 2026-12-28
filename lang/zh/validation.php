@@ -16,6 +16,7 @@ return [
         'numeric' => ':attribute: 必须在 :min 到 :max 之间。',
     ],
     'in' => ':attribute: 所选的值不允许使用。',
+    'enum' => ':attribute: 所选的值不允许使用。',
     'email' => ':attribute: 请输入有效的邮箱地址。',
     'date' => ':attribute: 请输入有效的日期。',
     'date_format' => ':attribute: 请使用 :format 格式。',

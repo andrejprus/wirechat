@@ -16,6 +16,7 @@ return [
         'numeric' => ':attribute: :min és :max között legyen.',
     ],
     'in' => ':attribute: a választott érték nem megengedett.',
+    'enum' => ':attribute: a választott érték nem megengedett.',
     'email' => ':attribute: érvényes e-mail-címet adjon meg.',
     'date' => ':attribute: érvényes dátumot adjon meg.',
     'date_format' => ':attribute: ezt a formátumot használja: :format.',
