@@ -1,5 +1,5 @@
 <form method="POST" action="{{ route('locale.update') }}" class="flex items-center justify-center gap-2"
-    @if ($inSettings ?? false) x-show="!term || matches($el.querySelector('label'))" @endif>
+    @if ($inSettings ?? false) data-wc-setting="language" x-show="!term || matches($el.querySelector('label'))" @endif>
     @csrf
     <x-wirechat::label @class([
             'wc-settings-row cursor-pointer' => $inSettings ?? false,
