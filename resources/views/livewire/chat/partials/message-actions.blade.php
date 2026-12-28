@@ -43,7 +43,10 @@
     'canSelectMessage' => $canSelectMessage ?? $canForwardMessage,
     'canQuoteMessage' => $canQuoteMessage,
     'canReplyToMessage' => $canReplyToMessage,
-    'canShowReadInfo' => $canShowReadInfo,
 ]) }}
+
+@if ($canShowReadInfo)
+    @include('wirechat::livewire.chat.partials.read-info')
+@endif
 
 @include('wirechat::livewire.chat.partials.message-actions-extra')

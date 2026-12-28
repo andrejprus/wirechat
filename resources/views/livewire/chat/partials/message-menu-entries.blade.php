@@ -104,7 +104,3 @@
     @lang('wirechat::chat.actions.reply.label')
 </x-wirechat::dropdown-item>
 @endif
-
-@if ($canShowReadInfo)
-    @include('wirechat::livewire.chat.partials.read-info')
-@endif
