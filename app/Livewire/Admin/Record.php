@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\AdminAddresses;
 use App\Admin\Approval;
+use App\Admin\Avatars;
 use App\Admin\Device;
 use App\Admin\Refs;
 use App\Admin\Role;
@@ -28,6 +29,7 @@ use Illuminate\Support\Number;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 
@@ -49,7 +51,7 @@ class Record extends Component
 
     public function mount(string $kind, string $record): void
     {
-        abort_unless(isset(Refs::KINDS[$kind]) && ! in_array($kind, ['user', 'group', 'report'], true), 404);
+        abort_unless(isset(Refs::KINDS[$kind]), 404);
         abort_unless($kind === 'reason' ? Reasons::has($record) : ctype_digit($record), 404);
         $this->kind = $kind;
         $this->record = $record;
@@ -126,6 +128,79 @@ class Record extends Component
     private function yes(mixed $value): string
     {
         return __($value ? 'account::users.yes' : 'account::users.no');
+    }
+
+    /**
+     * Accounts, groups and reports have cards of their own; this is the short
+     * form the side card of a list shows.
+     *
+     * @return array<string, mixed>
+     */
+    private function user(): array
+    {
+        $user = User::query()->findOrFail($this->record);
+        $id = (int) $user->getKey();
+
+        return [
+            'title' => $user->name,
+            'avatar' => Avatars::user($user),
+            'facts' => [
+                $this->fact('email', $user->email),
+                $this->fact('state', __('account::users.statuses.'.match (true) {
+                    $user->isBlocked() => 'blocked',
+                    $user->cases()->isNotEmpty() => 'limited',
+                    ! $user->hasVerifiedEmail() => 'unverified',
+                    default => 'active',
+                })),
+                $this->fact('created', $this->time($user->created_at)),
+            ],
+            'related' => [
+                $this->section('cases', 'case', Restriction::query()->where('subject_type', 'user')->where('subject_id', $id)->latest('id')->limit(5)->pluck('id')),
+                $this->section('reports', 'report', Report::query()->where('reported_user_id', $id)->latest('id')->limit(5)->pluck('id')),
+            ],
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function group(): array
+    {
+        $group = Wirechat::groupModelClass()::query()->with('cover', 'conversation')->whereHas('conversation')->findOrFail($this->record);
+        $owner = $group->conversation->participants()->where('role', ParticipantRole::OWNER)->first();
+
+        return [
+            'title' => (string) $group->name,
+            'avatar' => Avatars::group($group),
+            'facts' => [
+                $this->fact('type', __('account::groups.states.'.($group->isPublic() ? 'public' : 'private'))),
+                $this->fact('participants', $group->conversation->participants()->count()),
+                $this->link('by', 'user', $owner === null ? null : $this->account($owner->participantable_type, $owner->participantable_id)),
+                $this->fact('created', $this->time($group->created_at)),
+                $this->fact('text', $group->description),
+            ],
+            'related' => [
+                $this->section('cases', 'case', Restriction::query()->where('subject_type', 'group')->where('subject_id', $group->getKey())->latest('id')->limit(5)->pluck('id')),
+                $this->section('reports', 'report', Report::query()->where('reported_group_id', $group->getKey())->latest('id')->limit(5)->pluck('id')),
+            ],
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function report(): array
+    {
+        $report = Report::query()->findOrFail($this->record);
+
+        return [
+            'title' => __('account::reports.number', ['number' => $report->id]),
+            'facts' => [
+                $this->fact('state', __('account::users.report_states.'.$report->status)),
+                $this->fact('reason', Reasons::has($report->reason_code) ? Reasons::label($report->reason_code) : $report->reason_code),
+                $this->link('by', 'user', $report->reporter_id),
+                $this->link('account', 'user', $report->reported_user_id),
+                $this->link('group', 'group', $report->reported_group_id),
+                $this->fact('comment', $report->getAttribute('comment')),
+                $this->fact('created', $this->time($report->getAttribute('created_at'))),
+            ],
+        ];
     }
 
     /** @return array<string, mixed> */

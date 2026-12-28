@@ -31,6 +31,11 @@ trait ListsRecords
 
     private const int BULK_LIMIT = 500;
 
+    /** list => the kind of record its rows are, for the side card */
+    private const array KINDS_OF_LISTS = ['users' => 'user', 'groups' => 'group', 'reports' => 'report', 'cases' => 'case', 'appeals' => 'appeal',
+        'journal' => 'entry', 'sign-ins' => 'signin', 'bin' => 'removal', 'requests' => 'request', 'approvals' => 'approval', 'announcements' => 'announcement',
+        'roles' => 'role', 'reasons' => 'reason', 'conversations' => 'conversation', 'files' => 'file', 'group-invites' => 'invite', 'group-requests' => 'join'];
+
     #[FlatInput]
     public string $sort = '';
 
@@ -311,6 +316,7 @@ trait ListsRecords
         return view('app::admin.list', $extra + [
             'pager' => $pager,
             'rows' => $this->listRows($records),
+            'peekKind' => self::KINDS_OF_LISTS[$this->listKey()] ?? null,
             'sorts' => $this->sorts(),
             'sizes' => self::PAGE_SIZES,
             'fields' => $this->filterFields(),

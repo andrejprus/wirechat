@@ -141,6 +141,10 @@
                     </dl>
                 </div>
                 <div class="flex flex-wrap gap-2">
+                    @if ($peekKind)
+                        <x-wirechat::button variant="icon" icon="info" wire:click="$dispatch('admin-peek', { kind: '{{ $peekKind }}', record: '{{ $row['id'] }}' })"
+                            aria-label="{{ __('account::extras.peek') }}: {{ $row['title'] }}" title="{{ __('account::extras.peek') }}"></x-wirechat::button>
+                    @endif
                     @foreach ($row['actions'] ?? [] as $action)
                         @if ($action['href'] ?? null)
                             <x-wirechat::link :href="$action['href']" class="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm underline">

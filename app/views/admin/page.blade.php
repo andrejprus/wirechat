@@ -30,6 +30,7 @@
 
             <div>
                 @livewire($component, $arguments)
+                @livewire('app.admin.peek')
             </div>
         </div>
     </div>

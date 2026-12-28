@@ -12,6 +12,7 @@ use App\Livewire\Admin\Files;
 use App\Livewire\Admin\Groups;
 use App\Livewire\Admin\Jobs;
 use App\Livewire\Admin\Journal;
+use App\Livewire\Admin\Peek;
 use App\Livewire\Admin\Reasons;
 use App\Livewire\Admin\Record;
 use App\Livewire\Admin\Reports;
@@ -66,6 +67,7 @@ class AdminServiceProvider extends ServiceProvider
         Livewire::component('app.admin.reasons', Reasons::class);
         Livewire::component('app.admin.system', System::class);
         Livewire::component('app.admin.jobs', Jobs::class);
+        Livewire::component('app.admin.peek', Peek::class);
         Livewire::component('app.admin.requests', Requests::class);
         Livewire::component('app.admin.templates', Templates::class);
         Livewire::component('app.admin.announcements', Announcements::class);
