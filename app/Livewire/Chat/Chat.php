@@ -3,41 +3,29 @@
 namespace Wirechat\Wirechat\Livewire\Chat;
 
 use Illuminate\Contracts\Auth\Authenticatable;
-use Illuminate\Contracts\Cache\LockProvider;
-use Illuminate\Contracts\Cache\LockTimeoutException;
-use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Js;
-use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
-use League\Flysystem\FilesystemException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Renderless;
 use Livewire\Component;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
-use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
-use Wirechat\Wirechat\Enums\MessageType;
-use Wirechat\Wirechat\Enums\PrivacySetting;
 use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\MessageDeleted;
 use Wirechat\Wirechat\Events\MessageReactionUpdated;
 use Wirechat\Wirechat\Events\MessageRequestUpdated;
 use Wirechat\Wirechat\Events\MessageUpdated;
 use Wirechat\Wirechat\Events\NotifyParticipant;
-use Wirechat\Wirechat\Exceptions\MessageWriteCancelled;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Helpers\Helper;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
@@ -45,6 +33,9 @@ use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Concerns\ChecksUploadProperties;
+use Wirechat\Wirechat\Livewire\Concerns\ComposesReplies;
+use Wirechat\Wirechat\Livewire\Concerns\ComposesUploads;
+use Wirechat\Wirechat\Livewire\Concerns\EditsMessages;
 use Wirechat\Wirechat\Livewire\Concerns\ExtendsReactions;
 use Wirechat\Wirechat\Livewire\Concerns\HandlesWirechatActionErrors;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
@@ -56,6 +47,8 @@ use Wirechat\Wirechat\Livewire\Concerns\PinsMessages;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\RechecksOpenChat;
+use Wirechat\Wirechat\Livewire\Concerns\SendsMessages;
+use Wirechat\Wirechat\Livewire\Concerns\SendsRecordings;
 use Wirechat\Wirechat\Livewire\Concerns\ShowsReadTimes;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Attachment;
@@ -63,20 +56,14 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Message;
-use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Queries\MessageHistory;
 use Wirechat\Wirechat\Services\MessageForwarder;
-use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Support\Access;
-use Wirechat\Wirechat\Support\AttachmentMeta;
 use Wirechat\Wirechat\Support\Enums\ToastType;
-use Wirechat\Wirechat\Support\ImageMetadata;
-use Wirechat\Wirechat\Support\Mentions;
 use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\MessageWindow;
 use Wirechat\Wirechat\Support\Mute;
-use Wirechat\Wirechat\View\Composers\ChatFooter;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 /**
@@ -94,6 +81,9 @@ use Wirechat\Wirechat\View\Composers\ComponentViewData;
 class Chat extends Component
 {
     use ChecksUploadProperties;
+    use ComposesReplies;
+    use ComposesUploads;
+    use EditsMessages;
     use ExtendsReactions;
     use HandlesWirechatActionErrors;
     use HasPanel;
@@ -105,6 +95,8 @@ class Chat extends Component
     use RateLimitsActions;
     use ReceivesLiveUpdates;
     use RechecksOpenChat;
+    use SendsMessages;
+    use SendsRecordings;
     use ShowsReadTimes;
     use Widget;
     use WithFileUploads;
@@ -418,200 +410,6 @@ class Chat extends Component
         $this->refreshConversationList();
     }
 
-    public function setReply(string $id): void
-    {
-        abort_unless($this->panel()->hasMessageReplyAction(), 403);
-
-        $query = Wirechat::messageModelClass()::query();
-        $message = $query->whereKey($this->decryptRecordKey($id, $query->getModel()))
-            ->where('conversation_id', $this->conversation->id)
-            ->firstOrFail();
-
-        abort_unless($this->auth->belongsToConversation($this->conversation), 403);
-        abort_unless(Access::message($this->auth, 'reply', $message, $this->conversation, $this->authParticipant), 403);
-
-        $this->replyMessage = $message;
-        $this->replyQuote = null;
-        $this->dispatch('focus-input-field');
-        $this->refreshComposerPreviews();
-    }
-
-    /**
-     * Reply to a part of a message. The browser only says which part: the text
-     * is taken only if the message has it, else this is a plain reply.
-     */
-    public function setQuotedReply(string $id, mixed $quote = null, mixed $offset = 0): void
-    {
-        abort_unless($this->panel()->hasMessageQuoteAction(), 403);
-        $this->setReply($id);
-
-        if (is_string($quote) && ($found = $this->replyMessage->findQuote($quote, is_int($offset) ? $offset : 0))) {
-            $this->replyQuote = ['id' => (int) $this->replyMessage->getKey(), 'text' => $found['text'], 'offset' => $found['offset']];
-            $this->refreshComposerPreviews();
-        }
-    }
-
-    public function removeReply()
-    {
-        $this->replyMessage = null;
-        $this->replyQuote = null;
-        $this->refreshComposerPreviews();
-    }
-
-    /**
-     * Whether a text left behind while it was being sent did arrive, so that the
-     * browser does not offer it again as a draft. Looks only at the viewer's own
-     * messages in this chat since the send began.
-     */
-    #[Renderless]
-    public function wasSent(mixed $text, mixed $seconds): bool
-    {
-        if (! is_string($text) || ! is_int($seconds) || $seconds < 0 || ! $this->authParticipant || ! $this->canStillRead()) {
-            return false;
-        }
-
-        // Bodies may be encrypted, so they are compared after reading.
-        return $this->conversation->messages()
-            ->where('participant_id', $this->authParticipant->getKey())
-            ->where('created_at', '>=', now()->subSeconds(min($seconds, 31_536_000) + 60))
-            ->latest('id')->limit(20)->get()
-            ->contains(fn (Message $message): bool => trim((string) $message->body) === trim($text));
-    }
-
-    public function resetAttachmentErrors()
-    {
-        $this->resetErrorBag(['media', 'media.*', 'files', 'files.*']);
-        $this->refreshComposerPreviews();
-    }
-
-    public function updatedRecording(): void
-    {
-        $this->resetErrorBag('recording');
-
-        // The local recorder owns the preview. Livewire still returns the
-        // upload event and file reference. Sending needs the entire window.
-        if ($this->recording instanceof TemporaryUploadedFile
-            && ($this->panel()->hasVoiceMessages() || $this->panel()->hasVideoMessages())
-            && $this->canKeepChatWindow(['_finishUpload']) && $this->postingAllowed) {
-            $this->skipRender();
-        }
-    }
-
-    /**
-     * Puts the pending attachments of one kind in the order of the given temporary
-     * file names. Anything but each current name exactly once changes nothing.
-     */
-    public function reorderUploads(mixed $field, mixed $names): void
-    {
-        abort_unless(in_array($field, ['files', 'media'], true) && is_array($names), 422);
-
-        $uploads = [];
-        foreach ($this->{$field} as $upload) {
-            if ($upload instanceof TemporaryUploadedFile) {
-                $uploads[$upload->getFilename()] = $upload;
-            }
-        }
-
-        $ordered = [];
-        foreach ($names as $name) {
-            if (is_string($name) && isset($uploads[$name])) {
-                $ordered[$name] = $uploads[$name];
-            }
-        }
-
-        // A list from before another upload or removal is not applied.
-        if (count($names) === count($this->{$field}) && count($ordered) === count($names)) {
-            $this->{$field} = array_values($ordered);
-        }
-
-        $this->refreshComposerPreviews();
-    }
-
-    public function updatedFiles(): void
-    {
-        $this->checkUploads('files', updated: true);
-        $this->refreshComposerPreviews();
-    }
-
-    public function updatedMedia(): void
-    {
-        $this->checkUploads('media', updated: true);
-        $this->refreshComposerPreviews();
-    }
-
-    /**
-     * Keep mutations on the ordinary component request queue. In particular,
-     * removeReply() also runs inside send and delete, which need a full render.
-     */
-    private function refreshComposerPreviews(): void
-    {
-        $methods = [
-            'setReply', 'setQuotedReply', 'removeReply', 'resetAttachmentErrors', '_finishUpload', '_removeUpload', 'reorderUploads',
-        ];
-        if (! $this->canKeepChatWindow($methods)) {
-            return;
-        }
-
-        if (! $this->postingAllowed) {
-            return;
-        }
-
-        $this->renderIsland('composer-previews', with: ['onlyPreviews' => true]);
-    }
-
-    /** @param  list<string>  $methods */
-    private function canKeepChatWindow(array $methods): bool
-    {
-        return static::class === self::class
-            && ! $this->uploadFailed && ! $this->canRespondToMessageRequest && ! $this->hasPendingOutgoingMessageRequest
-            && $this->requestCanRenderIsland($methods, $this->liveTypedProperties())
-            && ChatFooter::canKeepWindow()
-            && $this->liveViewIsCurrent();
-    }
-
-    /**
-     * Only the shipped island opts out of the parent render. A published view
-     * without this boundary still gets the entire component through render().
-     */
-    protected function showComposerPreviews(bool $onlyPreviews): bool
-    {
-        if ($onlyPreviews) {
-            $this->skipRender();
-        }
-
-        return ! $this->conversationUnavailable && ! $this->canRespondToMessageRequest
-            && ($this->replyMessage || $this->files || $this->media || $this->getErrorBag()->hasAny(['files', 'files.*', 'media', 'media.*']))
-            && $this->postingAllowed;
-    }
-
-    /** An expired selection must neither break the preview nor send its caption alone. */
-    private function checkUploads(string $field, bool $updated = false): void
-    {
-        if ($updated) {
-            $this->resetErrorBag([$field, $field.'.*']);
-        }
-
-        $uploads = $this->{$field};
-        $available = array_filter($uploads, static function ($file): bool {
-            try {
-                return $file instanceof TemporaryUploadedFile && $file->exists();
-            } catch (FilesystemException $e) {
-                report($e);
-
-                return false;
-            }
-        });
-
-        $this->{$field} = array_values($available);
-        if (count($available) !== count($uploads)) {
-            $this->uploadFailed = true;
-            $message = __('wirechat::chat.labels.upload_failed');
-            $this->addError($field, $message);
-            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: $message);
-        }
-
-    }
-
     /**
      * Delete conversation  */
     public function deleteConversation()
@@ -739,589 +537,6 @@ class Chat extends Component
         RateLimiter::increment($key);
     }
 
-    /**
-     * Send a message  */
-    public function sendMessage()
-    {
-        $this->authorizeSend();
-
-        if ($this->uploadFailed) {
-            return;
-        }
-
-        // The upload buttons are only hidden in the browser, so check the panel here too.
-        abort_if($this->media !== [] && ! $this->panel()->hasMediaUploads(), 403);
-        abort_if($this->files !== [] && ! $this->panel()->hasFileAttachments(), 403);
-
-        $attachments = array_merge($this->media, $this->files);
-
-        return $this->sendWithRetryProtection(
-            $this->sendRetryKey($attachments),
-            fn (?\Closure $remember = null) => $this->sendNewMessage($attachments, $remember),
-            function (): void {
-                $this->reloadLoadedWindow();
-                $this->finishSend();
-            },
-        );
-    }
-
-    /**
-     * Send the uploaded recording as a voice message. The typed draft and the
-     * selected files stay as they are. The token identifies the recording, so
-     * that a repeated request cannot send it twice.
-     */
-    public function sendVoiceMessage(mixed $duration = null, mixed $token = null): bool
-    {
-        return $this->sendRecording('voice', $duration, $token);
-    }
-
-    public function sendVideoMessage(mixed $duration = null, mixed $token = null): bool
-    {
-        return $this->sendRecording('video_message', $duration, $token);
-    }
-
-    private function authorizeSend(): void
-    {
-        abort_unless(auth()->check(), 401);
-        abort_unless($this->authParticipant !== null, 403, __('wirechat::chat.message_request.messages.accept_required'));
-
-        if ($this->conversation->isPrivate() && $this->receiver instanceof Model) {
-            abort_unless($this->canSendMessage(), 403, __('wirechat::errors.cannot_message_user'));
-        }
-
-        // Membership, role and group settings may have changed since the chat was opened.
-        $this->authParticipant = $this->resolvePostingParticipant();
-
-        if ($this->replyMessage !== null) {
-            abort_unless($this->panel()->hasMessageReplyAction()
-                && Access::message($this->auth, 'reply', $this->replyMessage, $this->conversation, $this->authParticipant), 403);
-        }
-    }
-
-    /** @return array{id: int, text: string, offset: int}|null */
-    private function activeQuote(): ?array
-    {
-        return $this->replyQuote !== null && $this->replyQuote['id'] === (int) $this->replyMessage?->getKey()
-            ? $this->replyQuote
-            : null;
-    }
-
-    /**
-     * The `meta` entry for the reply being sent. A quote that left the original
-     * since it was chosen is dropped, and the reply goes without it.
-     *
-     * @return array<string, mixed>
-     */
-    private function quoteForSend(): array
-    {
-        $quote = $this->activeQuote();
-        if ($quote === null || ! $this->panel()->hasMessageQuoteAction()) {
-            return [];
-        }
-
-        $query = Wirechat::messageModelClass()::query();
-        $found = $query->whereKey($quote['id'])->where('conversation_id', $this->conversation->id)
-            ->first()?->findQuote($quote['text'], $quote['offset']);
-
-        return $found ? Wirechat::messageModelClass()::quoteMeta($found) : [];
-    }
-
-    private function sendRecording(string $kind, mixed $duration, mixed $token): bool
-    {
-        $this->authorizeSend();
-
-        $panel = $this->panel();
-        abort_unless($kind === 'voice' ? $panel->hasVoiceMessages() : $panel->hasVideoMessages(), 403);
-
-        if ($this->conversation->isPrivate() && $this->receiver instanceof Model && $this->auth instanceof Model
-            && ! app(Privacy::class)->allows($this->receiver, $this->auth, PrivacySetting::VOICE_MESSAGES)) {
-            return $this->rejectRecording(__('wirechat::privacy.voice_refused'));
-        }
-        abort_unless(is_string($token) && Str::isUuid($token), 422);
-
-        $maxDuration = $kind === 'voice' ? $panel->getVoiceMessageMaxDuration() : $panel->getVideoMessageMaxDuration();
-        // Reported by the browser, so only used for display and kept within the limit.
-        $seconds = is_numeric($duration) && $duration > 0 ? (int) min($maxDuration, max(1, round((float) $duration))) : null;
-
-        $key = 'wirechat:send-retry:'.hash('sha256', serialize([
-            'recording', $kind, strtolower($token), $this->conversation->getKey(), $this->authParticipant->getKey(),
-        ]));
-
-        return (bool) $this->sendWithRetryProtection(
-            $key,
-            fn (?\Closure $remember = null) => $this->sendNewRecording($kind, $seconds, $remember),
-            function (): bool {
-                $this->reloadLoadedWindow();
-                $this->finishRecording();
-
-                return true;
-            },
-        );
-    }
-
-    private function sendNewRecording(string $kind, ?int $duration, ?\Closure $rememberSend): bool
-    {
-        $this->rateLimit();
-        $this->resetErrorBag('recording');
-
-        $upload = $this->recording;
-        $label = __($kind === 'voice' ? 'wirechat::chat.recording.voice_message' : 'wirechat::chat.recording.video_message');
-
-        if (! $upload instanceof TemporaryUploadedFile || ! $upload->exists()) {
-            return $this->rejectRecording(__('wirechat::chat.labels.upload_failed'));
-        }
-
-        $max = $kind === 'voice' ? $this->panel()->getVoiceMessageMaxUploadSize() : $this->panel()->getVideoMessageMaxUploadSize();
-
-        if ($upload->getSize() > $max * 1024) {
-            return $this->rejectRecording(__('wirechat::validation.max.file', ['attribute' => $label, 'max' => $max]));
-        }
-
-        // Judged by the file's contents. Browsers record audio into WebM and MP4
-        // containers, which are detected as video.
-        $types = $kind === 'voice' ? [
-            'audio/webm' => ['audio/webm', 'webm'], 'video/webm' => ['audio/webm', 'webm'],
-            'audio/mp4' => ['audio/mp4', 'm4a'], 'video/mp4' => ['audio/mp4', 'm4a'],
-            'audio/x-m4a' => ['audio/mp4', 'm4a'], 'audio/m4a' => ['audio/mp4', 'm4a'],
-            'audio/ogg' => ['audio/ogg', 'ogg'], 'application/ogg' => ['audio/ogg', 'ogg'],
-            'audio/mpeg' => ['audio/mpeg', 'mp3'],
-        ] : [
-            'video/webm' => ['video/webm', 'webm'], 'video/x-matroska' => ['video/webm', 'webm'],
-            'video/mp4' => ['video/mp4', 'mp4'], 'video/x-m4v' => ['video/mp4', 'mp4'],
-            'video/quicktime' => ['video/quicktime', 'mov'], 'video/3gpp' => ['video/3gpp', '3gp'],
-        ];
-
-        if (($type = $types[$upload->getMimeType()] ?? null) === null) {
-            return $this->rejectRecording(__('wirechat::validation.mimes', [
-                'attribute' => $label,
-                'values' => implode(', ', array_unique(array_column($types, 1))),
-            ]));
-        }
-
-        $request = $this->conversation->pendingRequestLimiting($this->auth, $this->panel());
-
-        if ($request && ! $this->reservePendingSlots($request, 1)) {
-            return false;
-        }
-
-        try {
-            $this->persistSend([$upload], $rememberSend, [
-                'kind' => $kind,
-                'duration' => $duration,
-                'mime' => $type[0],
-                'extension' => $type[1],
-                'name' => ($kind === 'voice' ? 'voice-message.' : 'video-message.').$type[1],
-            ]);
-        } catch (\Throwable $failure) {
-            $this->handleSendFailure($failure, $request, 1);
-
-            return false;
-        }
-
-        $this->finishRecording();
-
-        return true;
-    }
-
-    private function rejectRecording(string $message): bool
-    {
-        $this->addError('recording', $message);
-        $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: $message);
-
-        return false;
-    }
-
-    private function finishRecording(): void
-    {
-        $this->refreshConversationList();
-        $this->reset('recording');
-        $this->resetErrorBag('recording');
-        $this->dispatch('scroll-bottom');
-        $this->removeReply();
-    }
-
-    /**
-     * @param  \Closure(?\Closure=): mixed  $send  stores and delivers, calling its argument once committed
-     * @param  \Closure(): mixed  $alreadySent
-     */
-    private function sendWithRetryProtection(string $key, \Closure $send, \Closure $alreadySent)
-    {
-        // A caller-owned transaction can outlive this request's cache lock.
-        if (Wirechat::messageModel()->getConnection()->transactionLevel() > 0) {
-            return $send();
-        }
-
-        $cache = rescue(static fn () => Cache::store(), report: false);
-        $store = $cache?->getStore();
-
-        if (! $store instanceof LockProvider) {
-            return $send();
-        }
-
-        try {
-            $lock = $store->lock($key.':lock', 120);
-            $lock->block(10);
-        } catch (LockTimeoutException) {
-            abort(429, __('wirechat::chat.messages.rate_limit'));
-        } catch (\Throwable) {
-            return $send();
-        }
-
-        try {
-            if (rescue(static fn () => $cache->get($key) === true, false, report: false)) {
-                return $alreadySent();
-            }
-
-            return $send(static fn () => rescue(
-                static fn () => $cache->put($key, true, 600),
-                report: false
-            ));
-        } finally {
-            rescue(static fn () => $lock->release(), report: false);
-        }
-    }
-
-    private function sendNewMessage(array $attachments, ?\Closure $rememberSend = null)
-    {
-        $this->rateLimit();
-
-        $maxLength = $this->panel()->getMaxMessageLength();
-
-        if ($attachments === []) {
-            $this->validateOnly('body', ['body' => "required|string|max:$maxLength"]);
-        } else {
-            $panel = $this->panel();
-            $maxUploads = $panel->getMaxUploads();
-
-            try {
-                if ($maxUploads !== null && count($attachments) > $maxUploads) {
-                    $field = $this->files === [] ? 'media' : 'files';
-                    throw ValidationException::withMessages([$field => __('wirechat::validation.max.array', [
-                        'attribute' => __("wirechat::chat.inputs.{$field}.label"),
-                        'max' => $maxUploads,
-                    ])]);
-                }
-
-                $editErrors = $this->getErrorBag()->get('editBody');
-                $this->validate([
-                    'body' => "nullable|string|max:$maxLength",
-                    'files.*' => ['file', 'max:'.$panel->getFileMaxUploadSize(), 'mimes:'.implode(',', $panel->getFileMimes())],
-                    'media.*' => ['file', 'max:'.$panel->getMediaUploadMaxSize(), 'mimes:'.implode(',', $panel->getMediaUploadMimes())],
-                ], $this->attachmentValidationMessages($maxLength));
-                foreach ($editErrors as $error) {
-                    $this->addError('editBody', $error);
-                }
-            } catch (ValidationException $exception) {
-                // Ignored by Laravel unless the application stops ignoring ValidationException.
-                report($exception);
-
-                foreach ($exception->errors() as $field => $messages) {
-                    $this->addError($field, $messages[0]);
-                }
-
-                // Not the exception's message: that appends an English count of the other errors.
-                return $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: $exception->validator->errors()->first());
-            }
-        }
-
-        // Claimed before any file is stored. A multi-file send creates several messages.
-        $count = count($attachments) + (filled($this->body) ? 1 : 0);
-        $request = $this->conversation->pendingRequestLimiting($this->auth, $this->panel());
-
-        if ($request && ! $this->reservePendingSlots($request, $count)) {
-            return;
-        }
-
-        try {
-            $this->persistSend($attachments, $rememberSend);
-        } catch (\Throwable $failure) {
-            $this->handleSendFailure($failure, $request, $count);
-
-            return;
-        }
-
-        $this->finishSend();
-    }
-
-    private function handleSendFailure(\Throwable $failure, ?MessageRequest $request, int $count): void
-    {
-        $request?->releasePendingMessages($count);
-
-        if (! $failure instanceof MessageWriteCancelled) {
-            throw $failure;
-        }
-
-        $this->notifyIncompleteAction();
-    }
-
-    /**
-     * The package's own translations: the application need not have any for these rules.
-     *
-     * @return array<string, string>
-     */
-    private function attachmentValidationMessages(int $maxLength): array
-    {
-        $messages = [
-            'body.max' => __('wirechat::validation.max.string', ['attribute' => __('wirechat::chat.accessibility.message'), 'max' => $maxLength]),
-        ];
-
-        foreach (['files' => 'upload_file', 'media' => 'upload_media'] as $field => $label) {
-            $attribute = ['attribute' => __("wirechat::chat.actions.$label.label")];
-
-            $messages["$field.max"] = __('wirechat::validation.max.array', $attribute);
-            $messages["$field.*.max"] = __('wirechat::validation.max.file', $attribute);
-            $messages["$field.*.mimes"] = __('wirechat::validation.mimes', $attribute);
-        }
-
-        return $messages;
-    }
-
-    private function reservePendingSlots(MessageRequest $request, int $count): bool
-    {
-        $limit = $this->conversation->pendingMessageLimit($this->panel());
-
-        if ($request->reservePendingMessages($count, $limit)) {
-            return true;
-        }
-
-        $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: __('wirechat::chat.message_request.messages.pending_limit', [
-            'limit' => $limit,
-            'remaining' => max(0, $limit - $request->usedPendingMessages()),
-        ]));
-
-        return false;
-    }
-
-    private function finishSend(): void
-    {
-        $this->resetSentDraft();
-        $this->unreadBelow = 0;
-        $this->refreshConversationList();
-        $this->dispatch('scroll-bottom');
-    }
-
-    /** @param array<mixed> $keep Selections made after restoring an in-flight send. */
-    private function resetSentDraft(array $keep = []): void
-    {
-        $this->sendAttempt = (string) Str::uuid();
-        $this->reset('body', 'mentionIds');
-        $this->resetErrorBag('body');
-        foreach (['media', 'files'] as $field) {
-            $this->{$field} = array_values(array_filter(
-                $this->{$field},
-                static fn ($index) => ($keep[$field][$index] ?? null) === true,
-                ARRAY_FILTER_USE_KEY
-            ));
-            if ($this->{$field} === []) {
-                $this->resetErrorBag([$field, $field.'.*']);
-            }
-        }
-        if (($keep['reply'] ?? null) !== true) {
-            $this->removeReply();
-        }
-    }
-
-    /** @param array<mixed> $uploads */
-    private function sendRetryKey(array $uploads): string
-    {
-        $uploadNames = array_map(
-            fn ($upload) => $upload instanceof TemporaryUploadedFile ? $upload->getFilename() : null,
-            $uploads
-        );
-        // The same files in another order are still the same send.
-        sort($uploadNames);
-
-        return 'wirechat:send-retry:'.hash('sha256', serialize([
-            $this->sendAttempt ?? $this->getId(),
-            $this->conversation->getKey(),
-            $this->authParticipant->getKey(),
-            $this->replyMessage?->getKey(),
-            $this->activeQuote()['text'] ?? null,
-            $this->body,
-            $uploadNames,
-        ]));
-    }
-
-    /**
-     * @param  array<TemporaryUploadedFile>  $uploads
-     * @param  array{kind: string, duration: ?int, mime: string, extension: string, name: string}|null  $recorded  for a recording, which is sent without the draft
-     */
-    private function persistSend(array $uploads, ?\Closure $rememberSend, ?array $recorded = null): void
-    {
-        $messageModel = Wirechat::messageModelClass();
-        $connection = (new $messageModel)->getConnection();
-        $diskName = Wirechat::storage()->disk();
-        $disk = null;
-        $directory = Wirechat::storage()->attachmentsDirectory();
-        $paths = [];
-        $attachments = [];
-        $tiles = [];
-
-        try {
-            // Stage uploads before opening the database transaction.
-            foreach ($uploads as $upload) {
-                $disk ??= Storage::disk($diskName);
-                $extension = $recorded['extension'] ?? $upload->guessExtension();
-                $fileName = Str::random(40).($extension ? '.'.$extension : '');
-                $path = trim($directory.'/'.$fileName, '/');
-                $stream = $upload->readStream();
-
-                if (! is_resource($stream)) {
-                    throw new RuntimeException('Unable to read a chat attachment.');
-                }
-
-                $paths[] = $path;
-
-                // Only what was sent as a photo: files stay as they are.
-                $cleaned = $recorded === null && $this->panel()->hasPhotoCompression() && in_array($upload, $this->media, true)
-                    ? ImageMetadata::stripped($upload->get())
-                    : null;
-
-                try {
-                    if (! $disk->put($path, $cleaned ?? $stream)) {
-                        throw new RuntimeException('Unable to store a chat attachment.');
-                    }
-                } finally {
-                    // A storage adapter may close the stream after writing it.
-                    if (get_resource_type($stream) === 'stream') {
-                        fclose($stream);
-                    }
-                }
-
-                $mimeType = $recorded['mime'] ?? Wirechat::attachmentModelClass()::resolveMimeType($upload, $path, $diskName);
-                $meta = AttachmentMeta::fromUploadedFile($upload, $mimeType);
-
-                if ($cleaned !== null) {
-                    $meta = AttachmentMeta::fromArray(['size' => strlen($cleaned)] + $meta->toArray());
-                }
-
-                if ($recorded !== null) {
-                    $meta = $meta->withRecording($recorded['kind'], $recorded['duration']);
-                }
-
-                if ($recorded === null && in_array($upload, $this->media, true)
-                    && (str_starts_with((string) $mimeType, 'image/') || str_starts_with((string) $mimeType, 'video/'))) {
-                    $tiles[] = count($attachments);
-                }
-
-                $attachments[] = [
-                    'file_path' => $path,
-                    'file_name' => $fileName,
-                    'original_name' => $recorded['name'] ?? $upload->getClientOriginalName(),
-                    'mime_type' => $mimeType,
-                    'url' => $disk->url($path),
-                    'meta' => $meta->toArray(),
-                ];
-            }
-
-            // Photos and videos sent together are shown as one album.
-            $album = count($tiles) > 1 ? ['album' => Str::random(16)] : [];
-
-            $messages = $connection->transaction(function () use ($messageModel, $attachments, $album, $tiles, $connection, $disk, $rememberSend, $recorded, &$paths) {
-                $connection->afterCommit(static function () use ($rememberSend, &$paths): void {
-                    $paths = [];
-                    $rememberSend?->__invoke();
-                });
-
-                $messages = [];
-                // Stored once: with the text if there is one, else with the first file.
-                $quote = $this->quoteForSend();
-                $hasText = $recorded === null && filled($this->body);
-                $attributes = [
-                    'conversation_id' => $this->conversation->id,
-                    'participant_id' => $this->authParticipant->getKey(),
-                ];
-
-                foreach ($attachments as $index => $attachment) {
-                    $meta = ($index === 0 && ! $hasText ? $quote : []) + (in_array($index, $tiles, true) ? $album : []);
-                    $message = $messageModel::create($attributes + [
-                        'reply_id' => $index === 0 ? $this->replyMessage?->id : null,
-                        'type' => MessageType::ATTACHMENT,
-                    ] + ($meta === [] ? [] : ['meta' => $meta]));
-
-                    if (! $message->exists || ! $message->attachment()->create($attachment)->exists) {
-                        throw new MessageWriteCancelled;
-                    }
-
-                    $messages[] = $message;
-                }
-
-                if ($hasText) {
-                    $meta = $quote + $this->mentionsForSend()
-                        + ($messages === [] ? [] : ['caption_of' => array_map(fn ($file) => $file->getKey(), $messages)]);
-                    $message = $messageModel::create($attributes + [
-                        'reply_id' => $this->replyMessage?->id,
-                        'body' => $this->body,
-                        'type' => MessageType::TEXT,
-                        // The media viewer shows this text under these files.
-                    ] + ($meta === [] ? [] : ['meta' => $meta]));
-
-                    if (! $message->exists) {
-                        throw new MessageWriteCancelled;
-                    }
-
-                    $messages[] = $message;
-                }
-
-                $this->conversation->touch();
-
-                if ($disk !== null && $connection->transactionLevel() > 1) {
-                    $cleanup = function () use ($disk, &$paths): void {
-                        $this->deleteFailedAttachments($disk, $paths);
-                        $paths = [];
-                    };
-
-                    // Laravel drops rollback callbacks from committed savepoints.
-                    foreach (app('db.transactions')->getPendingTransactions() as $transaction) {
-                        if ($transaction->connection === $connection->getName()) {
-                            $transaction->addCallbackForRollback($cleanup);
-                        }
-                    }
-                }
-
-                return $messages;
-            });
-        } catch (\Throwable $failure) {
-            if ($disk !== null) {
-                $this->deleteFailedAttachments($disk, $paths);
-                $paths = [];
-            }
-
-            throw $failure;
-        }
-
-        $attachmentCount = count($attachments);
-        $textMessage = $messages[$attachmentCount] ?? null;
-
-        // Attachment hooks run before anything from this send is added to the chat.
-        foreach (array_slice($messages, 0, $attachmentCount) as $message) {
-            MessageDelivery::afterCommit($message, fn () => $this->dispatchMessageCreatedEvent($message));
-        }
-
-        $this->pushMessages($messages);
-
-        if ($textMessage !== null) {
-            MessageDelivery::afterCommit($textMessage, fn () => $this->dispatchMessageCreatedEvent($textMessage));
-        }
-    }
-
-    /** @param list<string> $paths */
-    private function deleteFailedAttachments(Filesystem $disk, array $paths): void
-    {
-        foreach ($paths as $path) {
-            try {
-                if (! $disk->delete($path)) {
-                    throw new RuntimeException('The storage disk could not delete the file.');
-                }
-            } catch (\Throwable $failure) {
-                Log::warning('Unable to clean up a failed Wirechat attachment.', [
-                    'path' => $path,
-                    'exception' => $failure,
-                ]);
-            }
-        }
-    }
-
     private function resolveDeletionTarget(string $id): Message
     {
         abort_unless($this->panel()->hasDeleteMessageActions(), 403);
@@ -1401,76 +616,6 @@ class Chat extends Component
         abort_if($attachment === null, 404);
 
         return $this->completeDownload((int) $attachment->getKey());
-    }
-
-    public function startEditingMessage(string $id): void
-    {
-        $message = $this->resolveEditableMessage($id);
-
-        $this->resetErrorBag('editBody');
-        $this->editingMessageId = (int) $message->getKey();
-        $this->editBody = (string) $message->body;
-        $this->editMentionIds = [];
-        $this->focusMessageEditor = true;
-    }
-
-    public function cancelEditingMessage(): void
-    {
-        $this->resetErrorBag('editBody');
-        unset($this->errorsBeforeUpload['editBody']);
-        $this->editingMessageId = null;
-        $this->editBody = '';
-        $this->editMentionIds = [];
-    }
-
-    /**
-     * Save the message opened with startEditingMessage().
-     */
-    public function updateMessage(): void
-    {
-        abort_unless($this->editingMessageId !== null, 404);
-
-        $message = $this->resolveEditableMessage(encrypt($this->editingMessageId));
-
-        $this->validateOnly('editBody', ['editBody' => 'required|string|max:'.$this->panel()->getMaxMessageLength()]);
-
-        $mentions = Mentions::resolve($this->conversation, $this->editMentionIds, $this->editBody);
-        $current = $message->meta['mentions'] ?? [];
-
-        if ($this->editBody === (string) $message->body && Mentions::merge($current, $mentions) === Mentions::merge($current, [])) {
-            $this->cancelEditingMessage();
-
-            return;
-        }
-
-        $this->rateLimit();
-
-        // While a request is pending, new text counts like a new message.
-        $request = $this->conversation->pendingRequestLimiting($this->auth, $this->panel());
-
-        if ($request && ! $this->reservePendingSlots($request, 1)) {
-            return;
-        }
-
-        $saved = false;
-        try {
-            $saved = $message->editBody($this->editBody, $mentions);
-        } finally {
-            if (! $saved) {
-                $request?->releasePendingMessages(1);
-            }
-        }
-
-        if (! $saved) {
-            $this->notifyIncompleteAction();
-
-            return;
-        }
-
-        $this->cancelEditingMessage();
-        $this->syncLoadedMessage($message);
-        $this->refreshConversationList();
-        $this->broadcastMessageChange(new MessageUpdated($message, $this->panel()->getId()));
     }
 
     /**
@@ -1642,20 +787,6 @@ class Chat extends Component
         abort_unless(Access::conversation($this->auth, 'sendMessage', $this->conversation, $participant, $this->receiver instanceof Model ? $this->receiver : null), 403);
 
         return $participant;
-    }
-
-    private function resolveEditableMessage(string $id): Message
-    {
-        abort_unless(auth()->check(), 401);
-        abort_unless($this->panel()->hasEditMessageAction(), 403);
-
-        $message = $this->resolveActionableMessage($id);
-        $this->resolvePostingParticipant();
-
-        abort_unless($message->ownedBy($this->auth), 403);
-        abort_if($message->isAttachment() || blank($message->body), 403);
-
-        return $message;
     }
 
     /**
@@ -2120,67 +1251,6 @@ class Chat extends Component
         } catch (\Throwable $failure) {
             MessageDelivery::reportFailure(MessageCreated::class, $failure);
         }
-    }
-
-    /** Send Like as  message */
-    public function sendLike()
-    {
-        abort_unless($this->panel()->hasHeart(), 403);
-        abort_unless($this->authParticipant !== null, 403, __('wirechat::chat.message_request.messages.accept_required'));
-
-        if ($this->conversation->isPrivate() && $this->receiver instanceof Model) {
-            abort_unless($this->canSendMessage(), 403, __('wirechat::errors.cannot_message_user'));
-        }
-
-        $this->authParticipant = $this->resolvePostingParticipant();
-
-        // rate limit
-        $this->rateLimit();
-
-        $request = $this->conversation->pendingRequestLimiting($this->auth, $this->panel());
-
-        if ($request && ! $this->reservePendingSlots($request, 1)) {
-            return;
-        }
-
-        $messageModel = Wirechat::messageModelClass();
-        $connection = (new $messageModel)->getConnection();
-
-        try {
-            $message = $connection->transaction(function () use ($messageModel) {
-                $message = $messageModel::create([
-                    'conversation_id' => $this->conversation->id,
-                    'participant_id' => $this->authParticipant->getKey(),
-                    'body' => '❤️',
-                    'type' => MessageType::TEXT,
-                ]);
-
-                if (! $message->exists) {
-                    throw new MessageWriteCancelled;
-                }
-
-                // update the conversation model - for sorting in chatlist
-                $this->conversation->updated_at = now();
-                $this->conversation->save();
-
-                return $message;
-            });
-        } catch (\Throwable $failure) {
-            $this->handleSendFailure($failure, $request, 1);
-
-            return;
-        }
-
-        // push the message
-        $this->pushMessages([$message]);
-
-        // dispatch event 'refresh ' to chatlist
-        $this->refreshConversationList();
-
-        // scroll to bottom
-        $this->dispatch('scroll-bottom');
-
-        MessageDelivery::afterCommit($message, fn () => $this->dispatchMessageCreatedEvent($message));
     }
 
     /**
