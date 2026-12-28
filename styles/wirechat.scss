@@ -2111,18 +2111,31 @@ $pair-offset: calc(var(--wc-tile) + var(--wc-album-gap));
     line-height: inherit;
 }
 
-/* The same palettes work on the page and on each individual swatch. */
+/* The same palettes work on the page and on each individual swatch. A swatch lies inside a
+   page with the same attribute, so each one starts from the defaults, not from the page. */
+[data-wc-chat-background] {
+    --app-chroma: 1;
+    --app-chat-angle: 135deg;
+    --app-chat-swatch-size: initial;
+}
+
 @each $name, $paper in $wallpapers {
     [data-wc-chat-background="#{$name}"] {
         --app-hue: #{map.get($paper, 'hue')};
-        --app-chroma: #{map.get($paper, 'chroma')};
+
+        @if map.get($paper, 'chroma') != 1 {
+            --app-chroma: #{map.get($paper, 'chroma')};
+        }
         --app-chat-light: #{map.get($paper, 'light')};
         --app-chat-dark: #{map.get($paper, 'dark')};
 
         @if map.has-key($paper, 'art') {
             $width: map.get($paper, 'width');
             $height: map.get($paper, 'height');
-            --app-chat-angle: #{map.get($paper, 'angle')};
+
+            @if map.get($paper, 'angle') != 135deg {
+                --app-chat-angle: #{map.get($paper, 'angle')};
+            }
             --app-chat-pattern: #{tile($width, $height, map.get($paper, 'art'), map.get($paper, 'drawing'))};
             --app-chat-size: #{$width}px #{$height}px;
 
