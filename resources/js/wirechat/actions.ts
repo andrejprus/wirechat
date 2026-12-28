@@ -30,6 +30,16 @@ export function onMessagesRemoved(chat: Element, removed: (ids: number[]) => voi
     return () => chat.removeEventListener('wc-messages-removed', listener);
 }
 
+/** Follows the messages of one chat that somebody changed after they were shown. */
+export function onMessageChanged(chat: Element, changed: (id: number) => void): Stop {
+    const listener = (event: Event) => {
+        if (event.target === chat) changed((event as CustomEvent<{ id: number }>).detail.id);
+    };
+    chat.addEventListener('wc-message-changed', listener);
+
+    return () => chat.removeEventListener('wc-message-changed', listener);
+}
+
 export function scopeChat(event: ChatEvent, widgetId?: string) {
     if (widgetId && event.detail?.conversation != null) {
         event.detail.arguments = { ...event.detail.arguments, widgetId };

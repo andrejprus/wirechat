@@ -37,6 +37,8 @@ class RefusesUnbindableArguments
             return;
         }
 
+        // Livewire would answer a helper the browser cannot call with a server error.
+        abort_unless((new ReflectionMethod($component, $method))->isPublic(), 403);
         abort_if($this->isTraitHook($component, $method), 403);
         $this->check($component, $method, $params);
     }

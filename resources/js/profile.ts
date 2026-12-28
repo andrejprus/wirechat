@@ -1,6 +1,7 @@
 import { showLanguage } from './language-picker';
 import { appPicker } from './picker';
 import { component, register } from './wirechat/alpine';
+import { containingWidget, focusInPlace } from './wirechat/dom';
 import { getJson } from './wirechat/request';
 import { escapeSelect } from './wirechat/settings';
 
@@ -21,6 +22,29 @@ const directions: Record<string, [number, number]> = {
     ArrowUp: [0, -1],
     ArrowDown: [0, 1],
 };
+
+/** Where the editor is opened from, the nearest first: its pencil, else the account menu. */
+const openers = ['[data-wc-opens="app.settings.profile"]', '[dusk="signed-in-account-menu"]', '[dusk="return_to_home_button_dispatch"]', '#chatReturn'];
+
+const onShow = (element: Element) => element.getClientRects().length > 0
+    && element.checkVisibility?.({ visibilityProperty: true, checkVisibilityCSS: true }) !== false;
+
+/**
+ * A save closes the editor. Its window returns focus to what opened it, which
+ * can be gone by then, such as an item of a closed menu. Focus that was left
+ * nowhere goes to a control that leads back. Runs after the editor is destroyed.
+ */
+function keepFocus(editor: HTMLElement, host: ParentNode) {
+    // Longer than the fade of the closing window.
+    window.setTimeout(() => {
+        const active = document.activeElement;
+        if ((editor.isConnected && onShow(editor)) || (active && active !== document.body && onShow(active))) return;
+        for (const selector of openers) {
+            const target = [...host.querySelectorAll<HTMLElement>(selector)].find(onShow);
+            if (target) return focusInPlace(target);
+        }
+    }, 400);
+}
 
 function WirechatProfileEditor() {
     let image: HTMLImageElement | null = null;
@@ -198,6 +222,8 @@ function WirechatProfileEditor() {
         async saveProfile() {
             if (this.busy || this.saving || this.invalid) return;
             this.saving = true;
+            const editor = this.$root;
+            const host = containingWidget(editor) ?? document;
             try {
                 await lookup;
                 const photo = this.editing ? this.$refs.crop.toDataURL('image/jpeg', 0.92)
@@ -206,6 +232,7 @@ function WirechatProfileEditor() {
             } finally {
                 this.saving = false;
             }
+            keepFocus(editor, host);
 
             // Firefox can leave focus on the submit button when it is disabled.
             // Wait for Livewire to render the error before focusing the field.

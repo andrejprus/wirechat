@@ -1,4 +1,4 @@
-import { onMessagesRemoved, widgetOwner } from './actions';
+import { onMessageChanged, onMessagesRemoved, widgetOwner } from './actions';
 import { component, type Stop } from './alpine';
 import { disposer } from './disposer';
 import { pauseOthers } from './media';
@@ -45,6 +45,8 @@ export function wirechatMediaViewer(config: ViewerConfig) {
     let menuLayer: Stop | undefined;
     let menuAt: { left?: string; top?: string } = {};
     const withdrawn = new Set<number>();
+    // Changes that arrived while a page was on its way, which may predate them.
+    const changed = new Set<number>();
     const unavailable = (item: Item) => (item.messageId != null && withdrawn.has(item.messageId))
         || (item.captionMessageId != null && withdrawn.has(item.captionMessageId));
     let swipe: { x: number; y: number } | null = null;
@@ -53,6 +55,7 @@ export function wirechatMediaViewer(config: ViewerConfig) {
         active?.abort();
         active = undefined;
         withdrawn.clear();
+        changed.clear();
         loading = false;
         swipe = null;
         if (player) {
@@ -100,6 +103,12 @@ export function wirechatMediaViewer(config: ViewerConfig) {
                 for (const id of ids) withdrawn.add(id);
                 if (this.items.some(unavailable)) this.close();
                 else if (this.items.length && !loading) withdrawn.clear();
+            }));
+            // Nor would it see that somebody edited a caption.
+            stops.add(onMessageChanged(chat, (id) => {
+                if (!active) return;
+                if (loading || !this.items.length) changed.add(id);
+                this.refreshCaption(id);
             }));
             // The info panel of this chat stands outside it.
             stops.on<CustomEvent<{ conversation: string | number; id: number }>>(window, 'wc-view-media', ({ detail }) => {
@@ -170,6 +179,7 @@ export function wirechatMediaViewer(config: ViewerConfig) {
                 this.earlier = page.earlier;
                 this.later = page.later;
                 this.load();
+                this.catchUp();
                 this.extend();
             } catch {
                 if (!signal.aborted) this.failed = true;
@@ -199,10 +209,34 @@ export function wirechatMediaViewer(config: ViewerConfig) {
                     this.later = page.later;
                 }
                 this.total = page.total;
+                this.catchUp();
             } catch {
                 // What is loaded stays usable; the next move asks again.
             } finally {
                 if (!signal.aborted) loading = false;
+            }
+        },
+
+        catchUp() {
+            const ids = [...changed];
+            changed.clear();
+            for (const id of ids) this.refreshCaption(id);
+        },
+
+        /** Reads the words under a file again. The file itself stays as it is, and plays on. */
+        async refreshCaption(id: number) {
+            const shown = this.items.find(item => item.captionMessageId === id);
+            if (!shown || !active) return;
+            const { signal } = active;
+            try {
+                const page = await fetchPage(shown.id, null, signal);
+                if (signal.aborted) return;
+                for (const fresh of page.items) {
+                    const held = this.items.find(item => item.id === fresh.id);
+                    if (held) Object.assign(held, { caption: fresh.caption, captionMessageId: fresh.captionMessageId, tags: fresh.tags });
+                }
+            } catch {
+                // The words shown stay; reopening the viewer reads them again.
             }
         },
 

@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use JsonSerializable;
 use Livewire\Component;
+use Livewire\Livewire;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Panel;
 
@@ -118,6 +119,7 @@ abstract class ModalComponent extends Component implements JsonSerializable
 
             $params = is_array($params) ? $params : iterator_to_array($params);
             $this->refuseUnspreadableParams($params);
+            abort_unless(is_numeric($component) || $component === '' || Livewire::exists($component), 422);
             $dispatches[] = [$component, $event, $params];
         }
 

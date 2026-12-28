@@ -749,6 +749,9 @@ class Chat extends Component
             return;
         }
 
+        // The photo viewer keeps its own copy of captions, also of files outside the window.
+        $this->dispatch('wc-message-changed', id: $id)->self();
+
         // Visible rows already have current attributes from the scoped window.
         // A parent outside the window is loaded by the reply relation at render.
         $affectsWindow = $this->flattenLoadedMessages()->contains(
