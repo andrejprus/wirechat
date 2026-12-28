@@ -37,4 +37,5 @@ return [
     'answer_reported' => '给被举报人的答复（通过邮件发送）',
     'unfounded' => '该举报不属实',
     'mail_subject' => '关于举报 #:number',
+    'handled' => '处理人',
 ];

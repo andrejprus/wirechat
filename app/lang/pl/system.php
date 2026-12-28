@@ -27,4 +27,5 @@ return [
     'warning_subject' => 'Administracja: ostrzeżenie',
     'warning_disk' => 'Dysk jest zapełniony w :percent%.',
     'warning_queue' => 'Oczekujące zadania: :count.',
+    'all_files' => 'Wszystkie pliki',
 ];

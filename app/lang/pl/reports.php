@@ -37,4 +37,5 @@ return [
     'answer_reported' => 'Odpowiedź dla zgłoszonej osoby (wysyłana e-mailem)',
     'unfounded' => 'Zgłoszenie było bezzasadne',
     'mail_subject' => 'W sprawie zgłoszenia nr :number',
+    'handled' => 'Obsłużone przez',
 ];

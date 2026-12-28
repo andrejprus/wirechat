@@ -37,4 +37,5 @@ return [
     'answer_reported' => 'Jawaban untuk orang yang dilaporkan (dikirim lewat email)',
     'unfounded' => 'Laporan tidak berdasar',
     'mail_subject' => 'Tentang laporan #:number',
+    'handled' => 'Ditangani oleh',
 ];

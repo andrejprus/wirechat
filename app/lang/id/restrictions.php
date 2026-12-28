@@ -17,6 +17,7 @@ return [
     ],
     'duration' => 'Durasi',
     'durations' => [
+        'forever' => 'Sampai dicabut',
         '1h' => '1 jam',
         '1d' => '1 hari',
         '3d' => '3 hari',
@@ -103,4 +104,9 @@ return [
     'new_end' => 'Tanggal akhir baru',
     'not_shorter' => 'Akhir yang baru harus lebih awal dari yang sekarang.',
     'appeal_mail_subject' => 'Jawaban atas banding Anda',
+    'report_number' => 'Laporan terkait (nomor)',
+    'end_sessions' => 'Keluarkan dari semua sesi sekarang',
+    'ban_days' => 'Larangan pendaftaran, hari (kosong: selama kasus berlaku)',
+    'imposed' => 'Dijatuhkan oleh :name, :time',
+    'mail_appeal' => 'Anda dapat mengajukan banding: masuk lalu buka pemberitahuan tentang kasus ini.',
 ];

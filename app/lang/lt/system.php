@@ -27,4 +27,5 @@ return [
     'warning_subject' => 'Administravimas: įspėjimas',
     'warning_disk' => 'Diskas užpildytas :percent%.',
     'warning_queue' => 'Laukiančių užduočių: :count.',
+    'all_files' => 'Visi failai',
 ];

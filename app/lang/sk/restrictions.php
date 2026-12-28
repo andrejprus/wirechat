@@ -17,6 +17,7 @@ return [
     ],
     'duration' => 'Trvanie',
     'durations' => [
+        'forever' => 'Do zrušenia',
         '1h' => '1 hodina',
         '1d' => '1 deň',
         '3d' => '3 dni',
@@ -103,4 +104,9 @@ return [
     'new_end' => 'Nový dátum konca',
     'not_shorter' => 'Nový koniec musí byť skorší ako súčasný.',
     'appeal_mail_subject' => 'Odpoveď na vaše odvolanie',
+    'report_number' => 'Súvisiace hlásenie (číslo)',
+    'end_sessions' => 'Ihneď odhlásiť zo všetkých relácií',
+    'ban_days' => 'Zákaz registrácie, dni (prázdne: počas trvania prípadu)',
+    'imposed' => 'Uložil(a) :name, :time',
+    'mail_appeal' => 'Môžete sa odvolať: prihláste sa a otvorte upozornenie k tomuto prípadu.',
 ];

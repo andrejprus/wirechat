@@ -17,6 +17,7 @@ return [
     ],
     'duration' => 'Kesto',
     'durations' => [
+        'forever' => 'Kunnes kumotaan',
         '1h' => '1 tunti',
         '1d' => '1 päivä',
         '3d' => '3 päivää',
@@ -103,4 +104,9 @@ return [
     'new_end' => 'Uusi päättymispäivä',
     'not_shorter' => 'Uuden päättymisajan on oltava nykyistä aikaisempi.',
     'appeal_mail_subject' => 'Vastaus valitukseesi',
+    'report_number' => 'Liittyvä ilmoitus (numero)',
+    'end_sessions' => 'Kirjaa heti ulos kaikista istunnoista',
+    'ban_days' => 'Rekisteröitymisesto päivinä (tyhjä: yhtä pitkä kuin tapaus)',
+    'imposed' => 'Asettanut :name, :time',
+    'mail_appeal' => 'Voit tehdä valituksen: kirjaudu sisään ja avaa tätä tapausta koskeva ilmoitus.',
 ];

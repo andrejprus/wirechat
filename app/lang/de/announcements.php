@@ -22,4 +22,5 @@ return [
     'confirm' => 'Ich habe es gelesen',
     'close' => 'Schließen',
     'cancel' => 'Abbrechen',
+    'unknown_audience' => 'Diese Sprache, dieses Land oder diese Gruppe gibt es nicht.',
 ];

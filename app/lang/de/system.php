@@ -27,4 +27,5 @@ return [
     'warning_subject' => 'Verwaltung: Warnung',
     'warning_disk' => 'Der Datenträger ist zu :percent% belegt.',
     'warning_queue' => ':count Aufgaben warten.',
+    'all_files' => 'Alle Dateien',
 ];

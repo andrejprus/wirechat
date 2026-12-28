@@ -17,6 +17,7 @@ return [
     ],
     'duration' => 'Varighed',
     'durations' => [
+        'forever' => 'Indtil den ophæves',
         '1h' => '1 time',
         '1d' => '1 dag',
         '3d' => '3 dage',
@@ -103,4 +104,9 @@ return [
     'new_end' => 'Ny slutdato',
     'not_shorter' => 'Den nye slutdato skal være tidligere end den nuværende.',
     'appeal_mail_subject' => 'Svaret på din anke',
+    'report_number' => 'Tilknyttet anmeldelse (nummer)',
+    'end_sessions' => 'Log ud af alle sessioner nu',
+    'ban_days' => 'Registreringsforbud, dage (tomt: lige så længe som sagen)',
+    'imposed' => 'Pålagt af :name, :time',
+    'mail_appeal' => 'Du kan anke: log ind, og åbn meddelelsen om denne sag.',
 ];

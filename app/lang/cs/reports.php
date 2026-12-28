@@ -37,4 +37,5 @@ return [
     'answer_reported' => 'Odpověď nahlášené osobě (odešle se e-mailem)',
     'unfounded' => 'Nahlášení bylo neopodstatněné',
     'mail_subject' => 'K nahlášení č. :number',
+    'handled' => 'Vyřídil(a)',
 ];

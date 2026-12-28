@@ -10,6 +10,7 @@ return [
     'statuses' => ['active' => 'सक्रिय', 'blocked' => 'अवरुद्ध', 'limited' => 'सीमित', 'unverified' => 'ईमेल सत्यापित नहीं', 'binned' => 'बिन में'],
     'sorts' => ['newest' => 'नए पहले', 'oldest' => 'पुराने पहले', 'name' => 'नाम', 'seen' => 'अंतिम साइन इन', 'messages' => 'सबसे अधिक संदेश', 'files' => 'सबसे बड़ी फ़ाइलें'],
     'columns' => [
+        'status' => 'स्थिति',
         'id' => 'ID', 'email' => 'ईमेल', 'username' => 'उपनाम', 'role' => 'भूमिका', 'country' => 'देश', 'language' => 'भाषा',
         'groups' => 'समूह', 'chats' => 'चैट', 'messages' => 'संदेश', 'files' => 'फ़ाइलें', 'complaints' => 'रिपोर्ट', 'violations' => 'उल्लंघन',
         'registered' => 'पंजीकरण', 'seen' => 'अंतिम साइन इन',
@@ -33,4 +34,5 @@ return [
     'report_sent' => 'उनके द्वारा भेजी गई',
     'report_received' => 'उनके बारे में',
     'report_states' => ['new' => 'नई', 'working' => 'प्रगति में', 'resolved' => 'सुलझाई गई', 'rejected' => 'अस्वीकृत'],
+    'profile' => ['username' => 'उपयोगकर्ता नाम', 'about' => 'परिचय', 'occupation' => 'पेशा', 'interests' => 'रुचियाँ', 'country_code' => 'देश', 'city' => 'शहर', 'timezone' => 'समय क्षेत्र', 'locale' => 'भाषा'],
 ];

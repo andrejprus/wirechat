@@ -10,6 +10,7 @@ return [
     'statuses' => ['active' => '활성', 'blocked' => '차단됨', 'limited' => '제한됨', 'unverified' => '이메일 미인증', 'binned' => '휴지통에 있음'],
     'sorts' => ['newest' => '최신순', 'oldest' => '오래된순', 'name' => '이름', 'seen' => '마지막 로그인', 'messages' => '메시지 많은 순', 'files' => '파일 큰 순'],
     'columns' => [
+        'status' => '상태',
         'id' => 'ID', 'email' => '이메일', 'username' => '사용자 이름', 'role' => '역할', 'country' => '국가', 'language' => '언어',
         'groups' => '그룹', 'chats' => '채팅', 'messages' => '메시지', 'files' => '파일', 'complaints' => '신고', 'violations' => '위반',
         'registered' => '가입일', 'seen' => '마지막 로그인',
@@ -33,4 +34,5 @@ return [
     'report_sent' => '보낸 신고',
     'report_received' => '받은 신고',
     'report_states' => ['new' => '신규', 'working' => '처리 중', 'resolved' => '해결됨', 'rejected' => '거절됨'],
+    'profile' => ['username' => '사용자 이름', 'about' => '소개', 'occupation' => '직업', 'interests' => '관심사', 'country_code' => '국가', 'city' => '도시', 'timezone' => '시간대', 'locale' => '언어'],
 ];

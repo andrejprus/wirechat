@@ -17,6 +17,7 @@ return [
     ],
     'duration' => '时长',
     'durations' => [
+        'forever' => '直到解除',
         '1h' => '1 小时',
         '1d' => '1 天',
         '3d' => '3 天',
@@ -103,4 +104,9 @@ return [
     'new_end' => '新的结束日期',
     'not_shorter' => '新的结束时间必须早于当前时间。',
     'appeal_mail_subject' => '您的申诉回复',
+    'report_number' => '关联的举报（编号）',
+    'end_sessions' => '立即退出所有会话',
+    'ban_days' => '禁止注册天数（留空：与案件期限相同）',
+    'imposed' => '由 :name 处置，:time',
+    'mail_appeal' => '您可以申诉：请登录并打开有关此案件的通知。',
 ];

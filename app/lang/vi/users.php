@@ -10,6 +10,7 @@ return [
     'statuses' => ['active' => 'Đang hoạt động', 'blocked' => 'Bị chặn', 'limited' => 'Bị hạn chế', 'unverified' => 'Chưa xác nhận email', 'binned' => 'Trong thùng rác'],
     'sorts' => ['newest' => 'Mới nhất trước', 'oldest' => 'Cũ nhất trước', 'name' => 'Tên', 'seen' => 'Lần đăng nhập cuối', 'messages' => 'Nhiều tin nhắn nhất', 'files' => 'Tệp lớn nhất'],
     'columns' => [
+        'status' => 'Trạng thái',
         'id' => 'ID', 'email' => 'Email', 'username' => 'Biệt danh', 'role' => 'Vai trò', 'country' => 'Quốc gia', 'language' => 'Ngôn ngữ',
         'groups' => 'Nhóm', 'chats' => 'Trò chuyện', 'messages' => 'Tin nhắn', 'files' => 'Tệp', 'complaints' => 'Báo cáo', 'violations' => 'Vi phạm',
         'registered' => 'Đăng ký', 'seen' => 'Lần đăng nhập cuối',
@@ -33,4 +34,5 @@ return [
     'report_sent' => 'do người này gửi',
     'report_received' => 'về người này',
     'report_states' => ['new' => 'Mới', 'working' => 'Đang xử lý', 'resolved' => 'Đã giải quyết', 'rejected' => 'Đã bác'],
+    'profile' => ['username' => 'Tên người dùng', 'about' => 'Giới thiệu', 'occupation' => 'Nghề nghiệp', 'interests' => 'Sở thích', 'country_code' => 'Quốc gia', 'city' => 'Thành phố', 'timezone' => 'Múi giờ', 'locale' => 'Ngôn ngữ'],
 ];

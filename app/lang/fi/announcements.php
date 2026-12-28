@@ -22,4 +22,5 @@ return [
     'confirm' => 'Olen lukenut sen',
     'close' => 'Sulje',
     'cancel' => 'Peruuta',
+    'unknown_audience' => 'Tällaista kieltä, maata tai ryhmää ei ole.',
 ];

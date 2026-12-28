@@ -37,4 +37,5 @@ return [
     'answer_reported' => 'Válasz a bejelentett személynek (e-mailben megy)',
     'unfounded' => 'A bejelentés megalapozatlan volt',
     'mail_subject' => 'A(z) #:number. bejelentésről',
+    'handled' => 'Intézte',
 ];

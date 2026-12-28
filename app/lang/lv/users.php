@@ -10,6 +10,7 @@ return [
     'statuses' => ['active' => 'Aktīvs', 'blocked' => 'Bloķēts', 'limited' => 'Ierobežots', 'unverified' => 'E-pasts nav apstiprināts', 'binned' => 'Atkritnē'],
     'sorts' => ['newest' => 'Jaunākie vispirms', 'oldest' => 'Vecākie vispirms', 'name' => 'Pēc vārda', 'seen' => 'Pēdējā pierakstīšanās', 'messages' => 'Visvairāk ziņu', 'files' => 'Lielākie faili'],
     'columns' => [
+        'status' => 'Statuss',
         'id' => 'ID', 'email' => 'E-pasts', 'username' => 'Segvārds', 'role' => 'Loma', 'country' => 'Valsts', 'language' => 'Valoda',
         'groups' => 'Grupas', 'chats' => 'Sarunas', 'messages' => 'Ziņas', 'files' => 'Faili', 'complaints' => 'Sūdzības', 'violations' => 'Pārkāpumi',
         'registered' => 'Reģistrēts', 'seen' => 'Pēdējā pierakstīšanās',
@@ -33,4 +34,5 @@ return [
     'report_sent' => 'lietotāja nosūtīta',
     'report_received' => 'par lietotāju',
     'report_states' => ['new' => 'Jauna', 'working' => 'Izskatīšanā', 'resolved' => 'Atrisināta', 'rejected' => 'Noraidīta'],
+    'profile' => ['username' => 'Lietotājvārds', 'about' => 'Par mani', 'occupation' => 'Nodarbošanās', 'interests' => 'Intereses', 'country_code' => 'Valsts', 'city' => 'Pilsēta', 'timezone' => 'Laika josla', 'locale' => 'Valoda'],
 ];

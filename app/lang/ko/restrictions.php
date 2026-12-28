@@ -17,6 +17,7 @@ return [
     ],
     'duration' => '기간',
     'durations' => [
+        'forever' => '해제할 때까지',
         '1h' => '1시간',
         '1d' => '1일',
         '3d' => '3일',
@@ -103,4 +104,9 @@ return [
     'new_end' => '새 종료일',
     'not_shorter' => '새 종료일은 현재보다 빨라야 합니다.',
     'appeal_mail_subject' => '이의 제기에 대한 답변',
+    'report_number' => '연결된 신고(번호)',
+    'end_sessions' => '지금 모든 세션에서 로그아웃',
+    'ban_days' => '가입 차단 기간(일, 비워 두면 사건 기간과 동일)',
+    'imposed' => ':name 님이 부과, :time',
+    'mail_appeal' => '이의를 제기할 수 있습니다. 로그인한 후 이 사건에 관한 알림을 열어 주세요.',
 ];

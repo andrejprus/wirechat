@@ -27,4 +27,5 @@ return [
     'warning_subject' => 'Administración: aviso',
     'warning_disk' => 'El disco está al :percent%.',
     'warning_queue' => 'Hay :count tareas en espera.',
+    'all_files' => 'Todos los archivos',
 ];

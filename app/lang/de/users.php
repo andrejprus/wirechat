@@ -10,6 +10,7 @@ return [
     'statuses' => ['active' => 'Aktiv', 'blocked' => 'Gesperrt', 'limited' => 'Eingeschränkt', 'unverified' => 'E-Mail nicht bestätigt', 'binned' => 'Im Papierkorb'],
     'sorts' => ['newest' => 'Neueste zuerst', 'oldest' => 'Älteste zuerst', 'name' => 'Name', 'seen' => 'Letzte Anmeldung', 'messages' => 'Meiste Nachrichten', 'files' => 'Größte Dateien'],
     'columns' => [
+        'status' => 'Status',
         'id' => 'ID', 'email' => 'E-Mail', 'username' => 'Nickname', 'role' => 'Rolle', 'country' => 'Land', 'language' => 'Sprache',
         'groups' => 'Gruppen', 'chats' => 'Chats', 'messages' => 'Nachrichten', 'files' => 'Dateien', 'complaints' => 'Meldungen', 'violations' => 'Verstöße',
         'registered' => 'Registriert', 'seen' => 'Letzte Anmeldung',
@@ -33,4 +34,5 @@ return [
     'report_sent' => 'von dieser Person gesendet',
     'report_received' => 'über diese Person',
     'report_states' => ['new' => 'Neu', 'working' => 'In Bearbeitung', 'resolved' => 'Erledigt', 'rejected' => 'Abgelehnt'],
+    'profile' => ['username' => 'Benutzername', 'about' => 'Über mich', 'occupation' => 'Beruf', 'interests' => 'Interessen', 'country_code' => 'Land', 'city' => 'Stadt', 'timezone' => 'Zeitzone', 'locale' => 'Sprache'],
 ];

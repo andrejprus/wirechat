@@ -17,6 +17,7 @@ return [
     ],
     'duration' => 'Durata',
     'durations' => [
+        'forever' => 'Fino alla revoca',
         '1h' => '1 ora',
         '1d' => '1 giorno',
         '3d' => '3 giorni',
@@ -103,4 +104,9 @@ return [
     'new_end' => 'Nuova data di fine',
     'not_shorter' => 'La nuova fine deve precedere quella attuale.',
     'appeal_mail_subject' => 'La risposta al tuo ricorso',
+    'report_number' => 'Segnalazione collegata (numero)',
+    'end_sessions' => 'Disconnetti subito da tutte le sessioni',
+    'ban_days' => 'Blocco della registrazione, giorni (vuoto: quanto dura il caso)',
+    'imposed' => 'Imposta da :name, :time',
+    'mail_appeal' => 'Puoi presentare ricorso: accedi e apri l’avviso su questo caso.',
 ];

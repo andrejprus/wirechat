@@ -22,4 +22,5 @@ return [
     'confirm' => '読みました',
     'close' => '閉じる',
     'cancel' => 'キャンセル',
+    'unknown_audience' => 'その言語、国、またはグループは存在しません。',
 ];

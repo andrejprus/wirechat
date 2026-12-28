@@ -27,4 +27,5 @@ return [
     'warning_subject' => 'Administrēšana: brīdinājums',
     'warning_disk' => 'Disks ir aizpildīts par :percent%.',
     'warning_queue' => 'Gaidošie uzdevumi: :count.',
+    'all_files' => 'Visi faili',
 ];

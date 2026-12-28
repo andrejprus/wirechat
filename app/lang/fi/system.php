@@ -27,4 +27,5 @@ return [
     'warning_subject' => 'Ylläpito: varoitus',
     'warning_disk' => 'Levystä on käytössä :percent%.',
     'warning_queue' => 'Odottavia töitä: :count.',
+    'all_files' => 'Kaikki tiedostot',
 ];

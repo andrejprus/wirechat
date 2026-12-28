@@ -37,4 +37,5 @@ return [
     'answer_reported' => 'Trả lời người bị báo cáo (gửi qua email)',
     'unfounded' => 'Báo cáo không có cơ sở',
     'mail_subject' => 'Về báo cáo số :number',
+    'handled' => 'Người xử lý',
 ];

@@ -37,4 +37,5 @@ return [
     'answer_reported' => 'Svar till den anmälda (skickas via e-post)',
     'unfounded' => 'Anmälan var ogrundad',
     'mail_subject' => 'Om anmälan nr :number',
+    'handled' => 'Hanterad av',
 ];

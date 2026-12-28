@@ -27,4 +27,5 @@ return [
     'warning_subject' => 'Beheer: waarschuwing',
     'warning_disk' => 'De schijf is :percent% vol.',
     'warning_queue' => 'Wachtende taken: :count.',
+    'all_files' => 'Alle bestanden',
 ];

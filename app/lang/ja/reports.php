@@ -37,4 +37,5 @@ return [
     'answer_reported' => '通報された人への回答（メールで送信）',
     'unfounded' => '根拠のない通報でした',
     'mail_subject' => '通報 #:number について',
+    'handled' => '対応者',
 ];

@@ -27,4 +27,5 @@ return [
     'warning_subject' => 'Адміністрування: попередження',
     'warning_disk' => 'Диск заповнений на :percent%.',
     'warning_queue' => 'Завдань у черзі: :count.',
+    'all_files' => 'Усі файли',
 ];

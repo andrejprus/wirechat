@@ -17,6 +17,7 @@ return [
     ],
     'duration' => 'Duración',
     'durations' => [
+        'forever' => 'Hasta que se levante',
         '1h' => '1 hora',
         '1d' => '1 día',
         '3d' => '3 días',
@@ -103,4 +104,9 @@ return [
     'new_end' => 'Nueva fecha de fin',
     'not_shorter' => 'El nuevo fin debe ser anterior al actual.',
     'appeal_mail_subject' => 'La respuesta a tu apelación',
+    'report_number' => 'Denuncia vinculada (número)',
+    'end_sessions' => 'Cerrar ahora todas las sesiones',
+    'ban_days' => 'Bloqueo de registro, días (vacío: mientras dure el caso)',
+    'imposed' => 'Impuesta por :name, :time',
+    'mail_appeal' => 'Puedes apelar: inicia sesión y abre el aviso sobre este caso.',
 ];

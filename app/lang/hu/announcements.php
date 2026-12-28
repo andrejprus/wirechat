@@ -22,4 +22,5 @@ return [
     'confirm' => 'Elolvastam',
     'close' => 'Bezárás',
     'cancel' => 'Mégse',
+    'unknown_audience' => 'Nincs ilyen nyelv, ország vagy csoport.',
 ];

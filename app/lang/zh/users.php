@@ -10,6 +10,7 @@ return [
     'statuses' => ['active' => '正常', 'blocked' => '已封禁', 'limited' => '受限', 'unverified' => '邮箱未验证', 'binned' => '在回收站中'],
     'sorts' => ['newest' => '最新优先', 'oldest' => '最早优先', 'name' => '名称', 'seen' => '上次登录', 'messages' => '消息最多', 'files' => '文件最大'],
     'columns' => [
+        'status' => '状态',
         'id' => 'ID', 'email' => '邮箱', 'username' => '昵称', 'role' => '角色', 'country' => '国家/地区', 'language' => '语言',
         'groups' => '群组', 'chats' => '聊天', 'messages' => '消息', 'files' => '文件', 'complaints' => '举报', 'violations' => '违规',
         'registered' => '注册时间', 'seen' => '上次登录',
@@ -33,4 +34,5 @@ return [
     'report_sent' => '由其提交',
     'report_received' => '针对该用户',
     'report_states' => ['new' => '新', 'working' => '处理中', 'resolved' => '已解决', 'rejected' => '已驳回'],
+    'profile' => ['username' => '用户名', 'about' => '简介', 'occupation' => '职业', 'interests' => '兴趣', 'country_code' => '国家/地区', 'city' => '城市', 'timezone' => '时区', 'locale' => '语言'],
 ];

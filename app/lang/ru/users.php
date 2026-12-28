@@ -10,6 +10,7 @@ return [
     'statuses' => ['active' => 'Активен', 'blocked' => 'Заблокирован', 'limited' => 'С ограничениями', 'unverified' => 'Email не подтверждён', 'binned' => 'В корзине'],
     'sorts' => ['newest' => 'Сначала новые', 'oldest' => 'Сначала старые', 'name' => 'По имени', 'seen' => 'По последнему входу', 'messages' => 'Больше всего сообщений', 'files' => 'Самые большие файлы'],
     'columns' => [
+        'status' => 'Статус',
         'id' => 'ID', 'email' => 'Email', 'username' => 'Никнейм', 'role' => 'Роль', 'country' => 'Страна', 'language' => 'Язык',
         'groups' => 'Группы', 'chats' => 'Чаты', 'messages' => 'Сообщения', 'files' => 'Файлы', 'complaints' => 'Жалобы', 'violations' => 'Нарушения',
         'registered' => 'Регистрация', 'seen' => 'Последний вход',
@@ -33,4 +34,5 @@ return [
     'report_sent' => 'отправлена этим пользователем',
     'report_received' => 'на этого пользователя',
     'report_states' => ['new' => 'Новая', 'working' => 'В работе', 'resolved' => 'Решена', 'rejected' => 'Отклонена'],
+    'profile' => ['username' => 'Имя пользователя', 'about' => 'О себе', 'occupation' => 'Профессия', 'interests' => 'Интересы', 'country_code' => 'Страна', 'city' => 'Город', 'timezone' => 'Часовой пояс', 'locale' => 'Язык'],
 ];

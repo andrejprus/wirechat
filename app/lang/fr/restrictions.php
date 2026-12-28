@@ -17,6 +17,7 @@ return [
     ],
     'duration' => 'Durée',
     'durations' => [
+        'forever' => 'Jusqu’à sa levée',
         '1h' => '1 heure',
         '1d' => '1 jour',
         '3d' => '3 jours',
@@ -103,4 +104,9 @@ return [
     'new_end' => 'Nouvelle date de fin',
     'not_shorter' => 'La nouvelle fin doit précéder la fin actuelle.',
     'appeal_mail_subject' => 'La réponse à votre recours',
+    'report_number' => 'Signalement lié (numéro)',
+    'end_sessions' => 'Déconnecter de toutes les sessions maintenant',
+    'ban_days' => 'Interdiction d’inscription, en jours (vide : aussi longtemps que le dossier)',
+    'imposed' => 'Imposée par :name, :time',
+    'mail_appeal' => 'Vous pouvez faire un recours : connectez-vous et ouvrez l’avis concernant ce dossier.',
 ];

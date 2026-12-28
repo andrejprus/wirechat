@@ -37,4 +37,5 @@ return [
     'answer_reported' => 'Antwort an die gemeldete Person (per E-Mail)',
     'unfounded' => 'Die Meldung war unbegründet',
     'mail_subject' => 'Zu Meldung Nr. :number',
+    'handled' => 'Bearbeitet von',
 ];

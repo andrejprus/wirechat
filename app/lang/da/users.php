@@ -10,6 +10,7 @@ return [
     'statuses' => ['active' => 'Aktiv', 'blocked' => 'Blokeret', 'limited' => 'Begrænset', 'unverified' => 'E-mail ikke bekræftet', 'binned' => 'I papirkurven'],
     'sorts' => ['newest' => 'Nyeste først', 'oldest' => 'Ældste først', 'name' => 'Navn', 'seen' => 'Seneste login', 'messages' => 'Flest beskeder', 'files' => 'Største filer'],
     'columns' => [
+        'status' => 'Status',
         'id' => 'ID', 'email' => 'E-mail', 'username' => 'Kaldenavn', 'role' => 'Rolle', 'country' => 'Land', 'language' => 'Sprog',
         'groups' => 'Grupper', 'chats' => 'Chats', 'messages' => 'Beskeder', 'files' => 'Filer', 'complaints' => 'Anmeldelser', 'violations' => 'Overtrædelser',
         'registered' => 'Registreret', 'seen' => 'Seneste login',
@@ -33,4 +34,5 @@ return [
     'report_sent' => 'sendt af brugeren',
     'report_received' => 'om brugeren',
     'report_states' => ['new' => 'Ny', 'working' => 'Under behandling', 'resolved' => 'Løst', 'rejected' => 'Afvist'],
+    'profile' => ['username' => 'Brugernavn', 'about' => 'Om', 'occupation' => 'Beskæftigelse', 'interests' => 'Interesser', 'country_code' => 'Land', 'city' => 'By', 'timezone' => 'Tidszone', 'locale' => 'Sprog'],
 ];

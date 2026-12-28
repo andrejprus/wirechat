@@ -37,4 +37,5 @@ return [
     'answer_reported' => 'Şikâyet edilen kişiye yanıt (e-postayla gönderilir)',
     'unfounded' => 'Şikâyet asılsızdı',
     'mail_subject' => ':number numaralı şikâyet hakkında',
+    'handled' => 'İşlemi yapan',
 ];

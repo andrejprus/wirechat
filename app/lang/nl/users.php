@@ -10,6 +10,7 @@ return [
     'statuses' => ['active' => 'Actief', 'blocked' => 'Geblokkeerd', 'limited' => 'Beperkt', 'unverified' => 'E-mail niet bevestigd', 'binned' => 'In de prullenbak'],
     'sorts' => ['newest' => 'Nieuwste eerst', 'oldest' => 'Oudste eerst', 'name' => 'Naam', 'seen' => 'Laatste aanmelding', 'messages' => 'Meeste berichten', 'files' => 'Grootste bestanden'],
     'columns' => [
+        'status' => 'Status',
         'id' => 'ID', 'email' => 'E-mail', 'username' => 'Bijnaam', 'role' => 'Rol', 'country' => 'Land', 'language' => 'Taal',
         'groups' => 'Groepen', 'chats' => 'Chats', 'messages' => 'Berichten', 'files' => 'Bestanden', 'complaints' => 'Klachten', 'violations' => 'Overtredingen',
         'registered' => 'Geregistreerd', 'seen' => 'Laatste aanmelding',
@@ -33,4 +34,5 @@ return [
     'report_sent' => 'door deze gebruiker verstuurd',
     'report_received' => 'over deze gebruiker',
     'report_states' => ['new' => 'Nieuw', 'working' => 'In behandeling', 'resolved' => 'Opgelost', 'rejected' => 'Afgewezen'],
+    'profile' => ['username' => 'Gebruikersnaam', 'about' => 'Over mij', 'occupation' => 'Beroep', 'interests' => 'Interesses', 'country_code' => 'Land', 'city' => 'Plaats', 'timezone' => 'Tijdzone', 'locale' => 'Taal'],
 ];

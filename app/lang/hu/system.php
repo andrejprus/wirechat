@@ -27,4 +27,5 @@ return [
     'warning_subject' => 'Adminisztráció: figyelmeztetés',
     'warning_disk' => 'A lemez :percent%-ban tele van.',
     'warning_queue' => ':count feladat várakozik.',
+    'all_files' => 'Minden fájl',
 ];

@@ -10,6 +10,7 @@ return [
     'statuses' => ['active' => 'Активний', 'blocked' => 'Заблокований', 'limited' => 'З обмеженнями', 'unverified' => 'Email не підтверджено', 'binned' => 'У кошику'],
     'sorts' => ['newest' => 'Спочатку нові', 'oldest' => 'Спочатку старі', 'name' => 'За іменем', 'seen' => 'За останнім входом', 'messages' => 'Найбільше повідомлень', 'files' => 'Найбільші файли'],
     'columns' => [
+        'status' => 'Статус',
         'id' => 'ID', 'email' => 'Email', 'username' => 'Нікнейм', 'role' => 'Роль', 'country' => 'Країна', 'language' => 'Мова',
         'groups' => 'Групи', 'chats' => 'Чати', 'messages' => 'Повідомлення', 'files' => 'Файли', 'complaints' => 'Скарги', 'violations' => 'Порушення',
         'registered' => 'Реєстрація', 'seen' => 'Останній вхід',
@@ -33,4 +34,5 @@ return [
     'report_sent' => 'надіслані користувачем',
     'report_received' => 'про користувача',
     'report_states' => ['new' => 'Нова', 'working' => 'У роботі', 'resolved' => 'Вирішена', 'rejected' => 'Відхилена'],
+    'profile' => ['username' => 'Ім’я користувача', 'about' => 'Про себе', 'occupation' => 'Професія', 'interests' => 'Інтереси', 'country_code' => 'Країна', 'city' => 'Місто', 'timezone' => 'Часовий пояс', 'locale' => 'Мова'],
 ];

@@ -10,6 +10,7 @@ return [
     'statuses' => ['active' => 'Aktiivinen', 'blocked' => 'Estetty', 'limited' => 'Rajoitettu', 'unverified' => 'Sähköpostia ei ole vahvistettu', 'binned' => 'Roskakorissa'],
     'sorts' => ['newest' => 'Uusimmat ensin', 'oldest' => 'Vanhimmat ensin', 'name' => 'Nimi', 'seen' => 'Viimeisin kirjautuminen', 'messages' => 'Eniten viestejä', 'files' => 'Suurimmat tiedostot'],
     'columns' => [
+        'status' => 'Tila',
         'id' => 'ID', 'email' => 'Sähköposti', 'username' => 'Nimimerkki', 'role' => 'Rooli', 'country' => 'Maa', 'language' => 'Kieli',
         'groups' => 'Ryhmät', 'chats' => 'Keskustelut', 'messages' => 'Viestit', 'files' => 'Tiedostot', 'complaints' => 'Ilmoitukset', 'violations' => 'Rikkomukset',
         'registered' => 'Rekisteröitynyt', 'seen' => 'Viimeisin kirjautuminen',
@@ -33,4 +34,5 @@ return [
     'report_sent' => 'käyttäjän lähettämät',
     'report_received' => 'käyttäjästä tehdyt',
     'report_states' => ['new' => 'Uusi', 'working' => 'Käsittelyssä', 'resolved' => 'Ratkaistu', 'rejected' => 'Hylätty'],
+    'profile' => ['username' => 'Käyttäjänimi', 'about' => 'Tietoja', 'occupation' => 'Ammatti', 'interests' => 'Kiinnostuksen kohteet', 'country_code' => 'Maa', 'city' => 'Kaupunki', 'timezone' => 'Aikavyöhyke', 'locale' => 'Kieli'],
 ];

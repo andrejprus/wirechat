@@ -10,6 +10,7 @@ return [
     'statuses' => ['active' => 'Aktif', 'blocked' => 'Diblokir', 'limited' => 'Dibatasi', 'unverified' => 'Email belum diverifikasi', 'binned' => 'Di tempat sampah'],
     'sorts' => ['newest' => 'Terbaru dulu', 'oldest' => 'Terlama dulu', 'name' => 'Nama', 'seen' => 'Masuk terakhir', 'messages' => 'Pesan terbanyak', 'files' => 'Berkas terbesar'],
     'columns' => [
+        'status' => 'Status',
         'id' => 'ID', 'email' => 'Email', 'username' => 'Nama pengguna', 'role' => 'Peran', 'country' => 'Negara', 'language' => 'Bahasa',
         'groups' => 'Grup', 'chats' => 'Obrolan', 'messages' => 'Pesan', 'files' => 'Berkas', 'complaints' => 'Laporan', 'violations' => 'Pelanggaran',
         'registered' => 'Terdaftar', 'seen' => 'Masuk terakhir',
@@ -33,4 +34,5 @@ return [
     'report_sent' => 'dikirim olehnya',
     'report_received' => 'tentang dia',
     'report_states' => ['new' => 'Baru', 'working' => 'Diproses', 'resolved' => 'Diselesaikan', 'rejected' => 'Ditolak'],
+    'profile' => ['username' => 'Nama pengguna', 'about' => 'Tentang', 'occupation' => 'Pekerjaan', 'interests' => 'Minat', 'country_code' => 'Negara', 'city' => 'Kota', 'timezone' => 'Zona waktu', 'locale' => 'Bahasa'],
 ];

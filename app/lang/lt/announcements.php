@@ -22,4 +22,5 @@ return [
     'confirm' => 'Perskaičiau',
     'close' => 'Užverti',
     'cancel' => 'Atšaukti',
+    'unknown_audience' => 'Tokios kalbos, šalies ar grupės nėra.',
 ];

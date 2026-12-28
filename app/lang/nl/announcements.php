@@ -22,4 +22,5 @@ return [
     'confirm' => 'Ik heb het gelezen',
     'close' => 'Sluiten',
     'cancel' => 'Annuleren',
+    'unknown_audience' => 'Die taal, dat land of die groep bestaat niet.',
 ];

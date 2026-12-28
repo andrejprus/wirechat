@@ -27,4 +27,5 @@ return [
     'warning_subject' => '관리: 경고',
     'warning_disk' => '디스크가 :percent% 찼습니다.',
     'warning_queue' => '작업 :count개가 대기 중입니다.',
+    'all_files' => '모든 파일',
 ];

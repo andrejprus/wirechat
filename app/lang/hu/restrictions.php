@@ -17,6 +17,7 @@ return [
     ],
     'duration' => 'Időtartam',
     'durations' => [
+        'forever' => 'A feloldásig',
         '1h' => '1 óra',
         '1d' => '1 nap',
         '3d' => '3 nap',
@@ -103,4 +104,9 @@ return [
     'new_end' => 'Új befejezési dátum',
     'not_shorter' => 'Az új végnek korábbinak kell lennie a jelenleginél.',
     'appeal_mail_subject' => 'Válasz a fellebbezésedre',
+    'report_number' => 'Kapcsolódó bejelentés (szám)',
+    'end_sessions' => 'Azonnali kijelentkeztetés minden munkamenetből',
+    'ban_days' => 'Regisztrációs tilalom napokban (üresen: az ügy időtartamára)',
+    'imposed' => 'Kiszabta: :name, :time',
+    'mail_appeal' => 'Fellebbezhetsz: jelentkezz be, és nyisd meg az ügyről szóló értesítést.',
 ];

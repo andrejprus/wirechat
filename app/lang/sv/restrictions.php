@@ -17,6 +17,7 @@ return [
     ],
     'duration' => 'Varaktighet',
     'durations' => [
+        'forever' => 'Tills den hävs',
         '1h' => '1 timme',
         '1d' => '1 dag',
         '3d' => '3 dagar',
@@ -103,4 +104,9 @@ return [
     'new_end' => 'Nytt slutdatum',
     'not_shorter' => 'Det nya slutet måste vara tidigare än det nuvarande.',
     'appeal_mail_subject' => 'Svaret på ditt överklagande',
+    'report_number' => 'Kopplad anmälan (nummer)',
+    'end_sessions' => 'Logga ut från alla sessioner nu',
+    'ban_days' => 'Registreringsförbud, dagar (tomt: lika länge som ärendet)',
+    'imposed' => 'Infört av :name, :time',
+    'mail_appeal' => 'Du kan överklaga: logga in och öppna meddelandet om det här ärendet.',
 ];

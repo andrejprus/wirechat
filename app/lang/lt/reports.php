@@ -37,4 +37,5 @@ return [
     'answer_reported' => 'Atsakymas apskųstam asmeniui (siunčiamas el. paštu)',
     'unfounded' => 'Skundas buvo nepagrįstas',
     'mail_subject' => 'Dėl skundo Nr. :number',
+    'handled' => 'Nagrinėjo',
 ];

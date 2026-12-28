@@ -17,6 +17,7 @@ return [
     ],
     'duration' => 'Durată',
     'durations' => [
+        'forever' => 'Până la ridicare',
         '1h' => '1 oră',
         '1d' => '1 zi',
         '3d' => '3 zile',
@@ -103,4 +104,9 @@ return [
     'new_end' => 'Noua dată de sfârșit',
     'not_shorter' => 'Noul sfârșit trebuie să fie mai devreme decât cel actual.',
     'appeal_mail_subject' => 'Răspunsul la contestația ta',
+    'report_number' => 'Raportare asociată (număr)',
+    'end_sessions' => 'Deconectează acum din toate sesiunile',
+    'ban_days' => 'Interdicție de înregistrare, zile (gol: cât durează cazul)',
+    'imposed' => 'Impusă de :name, :time',
+    'mail_appeal' => 'Poți contesta: autentifică-te și deschide notificarea despre acest caz.',
 ];

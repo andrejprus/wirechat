@@ -27,4 +27,5 @@ return [
     'warning_subject' => 'Quản trị: cảnh báo',
     'warning_disk' => 'Ổ đĩa đã đầy :percent%.',
     'warning_queue' => ':count tác vụ đang chờ.',
+    'all_files' => 'Tất cả tệp',
 ];

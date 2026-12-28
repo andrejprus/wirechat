@@ -10,6 +10,7 @@ return [
     'statuses' => ['active' => 'Aktyvus', 'blocked' => 'Užblokuotas', 'limited' => 'Apribotas', 'unverified' => 'El. paštas nepatvirtintas', 'binned' => 'Šiukšlinėje'],
     'sorts' => ['newest' => 'Naujausi pirmi', 'oldest' => 'Seniausi pirmi', 'name' => 'Pagal vardą', 'seen' => 'Paskutinis prisijungimas', 'messages' => 'Daugiausia žinučių', 'files' => 'Didžiausi failai'],
     'columns' => [
+        'status' => 'Būsena',
         'id' => 'ID', 'email' => 'El. paštas', 'username' => 'Naudotojo vardas', 'role' => 'Vaidmuo', 'country' => 'Šalis', 'language' => 'Kalba',
         'groups' => 'Grupės', 'chats' => 'Pokalbiai', 'messages' => 'Žinutės', 'files' => 'Failai', 'complaints' => 'Skundai', 'violations' => 'Pažeidimai',
         'registered' => 'Registracija', 'seen' => 'Paskutinis prisijungimas',
@@ -33,4 +34,5 @@ return [
     'report_sent' => 'išsiųsti naudotojo',
     'report_received' => 'apie naudotoją',
     'report_states' => ['new' => 'Naujas', 'working' => 'Nagrinėjamas', 'resolved' => 'Išspręstas', 'rejected' => 'Atmestas'],
+    'profile' => ['username' => 'Naudotojo vardas', 'about' => 'Apie', 'occupation' => 'Profesija', 'interests' => 'Pomėgiai', 'country_code' => 'Šalis', 'city' => 'Miestas', 'timezone' => 'Laiko juosta', 'locale' => 'Kalba'],
 ];

@@ -27,4 +27,5 @@ return [
     'warning_subject' => 'Yönetim: uyarı',
     'warning_disk' => 'Diskin doluluk oranı: %:percent.',
     'warning_queue' => ':count görev bekliyor.',
+    'all_files' => 'Tüm dosyalar',
 ];

@@ -37,4 +37,5 @@ return [
     'answer_reported' => 'Risposta alla persona segnalata (inviata per email)',
     'unfounded' => 'La segnalazione era infondata',
     'mail_subject' => 'Informazioni sulla segnalazione n. :number',
+    'handled' => 'Gestita da',
 ];

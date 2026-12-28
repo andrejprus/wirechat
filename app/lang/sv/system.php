@@ -27,4 +27,5 @@ return [
     'warning_subject' => 'Administration: varning',
     'warning_disk' => 'Disken är till :percent % full.',
     'warning_queue' => ':count jobb väntar.',
+    'all_files' => 'Alla filer',
 ];

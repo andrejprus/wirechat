@@ -37,4 +37,5 @@ return [
     'answer_reported' => 'Antwoord aan de gemelde persoon (per e-mail)',
     'unfounded' => 'De klacht was ongegrond',
     'mail_subject' => 'Over klacht nr. :number',
+    'handled' => 'Behandeld door',
 ];

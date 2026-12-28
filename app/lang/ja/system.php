@@ -27,4 +27,5 @@ return [
     'warning_subject' => '管理：警告',
     'warning_disk' => 'ディスク使用率は:percent%です。',
     'warning_queue' => ':count件のジョブが待機中です。',
+    'all_files' => 'すべてのファイル',
 ];

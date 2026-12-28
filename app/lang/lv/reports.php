@@ -37,4 +37,5 @@ return [
     'answer_reported' => 'Atbilde personai, par kuru sūdzas (nosūta e-pastā)',
     'unfounded' => 'Sūdzība bija nepamatota',
     'mail_subject' => 'Par sūdzību Nr. :number',
+    'handled' => 'Izskatīja',
 ];

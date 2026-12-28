@@ -37,4 +37,5 @@ return [
     'answer_reported' => 'Vastaus ilmoitetulle henkilölle (lähetetään sähköpostilla)',
     'unfounded' => 'Ilmoitus oli aiheeton',
     'mail_subject' => 'Tietoa ilmoituksesta nro :number',
+    'handled' => 'Käsitellyt',
 ];

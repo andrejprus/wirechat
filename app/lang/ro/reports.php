@@ -37,4 +37,5 @@ return [
     'answer_reported' => 'Răspuns către persoana raportată (trimis prin e-mail)',
     'unfounded' => 'Raportarea a fost neîntemeiată',
     'mail_subject' => 'Despre raportarea nr. :number',
+    'handled' => 'Soluționată de',
 ];

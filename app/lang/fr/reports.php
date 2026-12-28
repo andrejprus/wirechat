@@ -37,4 +37,5 @@ return [
     'answer_reported' => 'Réponse à la personne signalée (envoyée par e-mail)',
     'unfounded' => 'Le signalement était infondé',
     'mail_subject' => 'À propos du signalement n° :number',
+    'handled' => 'Traité par',
 ];

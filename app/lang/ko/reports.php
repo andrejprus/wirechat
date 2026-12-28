@@ -37,4 +37,5 @@ return [
     'answer_reported' => '신고된 사람에게 보내는 답변(이메일 발송)',
     'unfounded' => '근거 없는 신고였습니다',
     'mail_subject' => '신고 #:number 안내',
+    'handled' => '처리자',
 ];

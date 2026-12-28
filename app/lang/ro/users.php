@@ -10,6 +10,7 @@ return [
     'statuses' => ['active' => 'Activ', 'blocked' => 'Blocat', 'limited' => 'Limitat', 'unverified' => 'E-mail neverificat', 'binned' => 'În coș'],
     'sorts' => ['newest' => 'Cele mai noi', 'oldest' => 'Cele mai vechi', 'name' => 'Nume', 'seen' => 'Ultima autentificare', 'messages' => 'Cele mai multe mesaje', 'files' => 'Cele mai mari fișiere'],
     'columns' => [
+        'status' => 'Stare',
         'id' => 'ID', 'email' => 'E-mail', 'username' => 'Pseudonim', 'role' => 'Rol', 'country' => 'Țară', 'language' => 'Limbă',
         'groups' => 'Grupuri', 'chats' => 'Conversații', 'messages' => 'Mesaje', 'files' => 'Fișiere', 'complaints' => 'Raportări', 'violations' => 'Abateri',
         'registered' => 'Înregistrat', 'seen' => 'Ultima autentificare',
@@ -33,4 +34,5 @@ return [
     'report_sent' => 'trimisă de acest utilizator',
     'report_received' => 'despre acest utilizator',
     'report_states' => ['new' => 'Nouă', 'working' => 'În lucru', 'resolved' => 'Rezolvată', 'rejected' => 'Respinsă'],
+    'profile' => ['username' => 'Nume de utilizator', 'about' => 'Despre', 'occupation' => 'Ocupație', 'interests' => 'Interese', 'country_code' => 'Țară', 'city' => 'Oraș', 'timezone' => 'Fus orar', 'locale' => 'Limbă'],
 ];

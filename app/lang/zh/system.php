@@ -27,4 +27,5 @@ return [
     'warning_subject' => '管理后台：警告',
     'warning_disk' => '磁盘已使用 :percent%。',
     'warning_queue' => '有 :count 个任务正在等待。',
+    'all_files' => '所有文件',
 ];

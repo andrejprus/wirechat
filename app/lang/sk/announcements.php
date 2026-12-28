@@ -22,4 +22,5 @@ return [
     'confirm' => 'Prečítal(a) som si to',
     'close' => 'Zavrieť',
     'cancel' => 'Zrušiť',
+    'unknown_audience' => 'Taký jazyk, krajina ani skupina neexistuje.',
 ];

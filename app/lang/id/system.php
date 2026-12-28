@@ -27,4 +27,5 @@ return [
     'warning_subject' => 'Administrasi: peringatan',
     'warning_disk' => 'Disk terisi :percent%.',
     'warning_queue' => ':count tugas sedang menunggu.',
+    'all_files' => 'Semua berkas',
 ];

@@ -22,4 +22,5 @@ return [
     'confirm' => 'Saya sudah membacanya',
     'close' => 'Tutup',
     'cancel' => 'Batal',
+    'unknown_audience' => 'Bahasa, negara, atau grup tersebut tidak ada.',
 ];

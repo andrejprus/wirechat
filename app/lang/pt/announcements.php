@@ -22,4 +22,5 @@ return [
     'confirm' => 'Li',
     'close' => 'Fechar',
     'cancel' => 'Cancelar',
+    'unknown_audience' => 'Não existe esse idioma, país ou grupo.',
 ];

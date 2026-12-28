@@ -17,6 +17,7 @@ return [
     ],
     'duration' => 'Süre',
     'durations' => [
+        'forever' => 'Kaldırılana kadar',
         '1h' => '1 saat',
         '1d' => '1 gün',
         '3d' => '3 gün',
@@ -103,4 +104,9 @@ return [
     'new_end' => 'Yeni bitiş tarihi',
     'not_shorter' => 'Yeni bitiş mevcut olandan önce olmalıdır.',
     'appeal_mail_subject' => 'İtirazınıza yanıt',
+    'report_number' => 'Bağlantılı şikâyet (numara)',
+    'end_sessions' => 'Tüm oturumlardan şimdi çıkış yaptır',
+    'ban_days' => 'Kayıt yasağı, gün (boş: dosya süresince)',
+    'imposed' => 'Uygulayan: :name, :time',
+    'mail_appeal' => 'İtiraz edebilirsiniz: giriş yapın ve bu dosyayla ilgili bildirimi açın.',
 ];

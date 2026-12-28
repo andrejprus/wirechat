@@ -10,6 +10,7 @@ return [
     'statuses' => ['active' => 'Etkin', 'blocked' => 'Engellendi', 'limited' => 'Kısıtlandı', 'unverified' => 'E-posta doğrulanmadı', 'binned' => 'Çöp kutusunda'],
     'sorts' => ['newest' => 'Önce en yeni', 'oldest' => 'Önce en eski', 'name' => 'Ad', 'seen' => 'Son giriş', 'messages' => 'En çok mesaj', 'files' => 'En büyük dosyalar'],
     'columns' => [
+        'status' => 'Durum',
         'id' => 'ID', 'email' => 'E-posta', 'username' => 'Takma ad', 'role' => 'Rol', 'country' => 'Ülke', 'language' => 'Dil',
         'groups' => 'Gruplar', 'chats' => 'Sohbetler', 'messages' => 'Mesajlar', 'files' => 'Dosyalar', 'complaints' => 'Şikâyetler', 'violations' => 'İhlaller',
         'registered' => 'Kayıt', 'seen' => 'Son giriş',
@@ -33,4 +34,5 @@ return [
     'report_sent' => 'kullanıcının gönderdiği',
     'report_received' => 'kullanıcı hakkında',
     'report_states' => ['new' => 'Yeni', 'working' => 'İşlemde', 'resolved' => 'Çözüldü', 'rejected' => 'Reddedildi'],
+    'profile' => ['username' => 'Kullanıcı adı', 'about' => 'Hakkında', 'occupation' => 'Meslek', 'interests' => 'İlgi alanları', 'country_code' => 'Ülke', 'city' => 'Şehir', 'timezone' => 'Saat dilimi', 'locale' => 'Dil'],
 ];

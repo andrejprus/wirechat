@@ -27,4 +27,5 @@ return [
     'warning_subject' => 'प्रशासन: चेतावनी',
     'warning_disk' => 'डिस्क :percent% भरी है।',
     'warning_queue' => ':count कार्य प्रतीक्षा में हैं।',
+    'all_files' => 'सभी फ़ाइलें',
 ];

@@ -22,4 +22,5 @@ return [
     'confirm' => 'Okudum',
     'close' => 'Kapat',
     'cancel' => 'İptal',
+    'unknown_audience' => 'Böyle bir dil, ülke veya grup yok.',
 ];

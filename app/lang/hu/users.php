@@ -10,6 +10,7 @@ return [
     'statuses' => ['active' => 'Aktív', 'blocked' => 'Letiltva', 'limited' => 'Korlátozva', 'unverified' => 'Az e-mail nincs megerősítve', 'binned' => 'A lomtárban'],
     'sorts' => ['newest' => 'Legújabbak elöl', 'oldest' => 'Legrégebbiek elöl', 'name' => 'Név', 'seen' => 'Utolsó bejelentkezés', 'messages' => 'Legtöbb üzenet', 'files' => 'Legnagyobb fájlok'],
     'columns' => [
+        'status' => 'Állapot',
         'id' => 'Azonosító', 'email' => 'E-mail', 'username' => 'Felhasználónév', 'role' => 'Szerepkör', 'country' => 'Ország', 'language' => 'Nyelv',
         'groups' => 'Csoportok', 'chats' => 'Csevegések', 'messages' => 'Üzenetek', 'files' => 'Fájlok', 'complaints' => 'Bejelentések', 'violations' => 'Szabálysértések',
         'registered' => 'Regisztrált', 'seen' => 'Utolsó bejelentkezés',
@@ -33,4 +34,5 @@ return [
     'report_sent' => 'általa küldött',
     'report_received' => 'róla szóló',
     'report_states' => ['new' => 'Új', 'working' => 'Folyamatban', 'resolved' => 'Megoldva', 'rejected' => 'Elutasítva'],
+    'profile' => ['username' => 'Felhasználónév', 'about' => 'Bemutatkozás', 'occupation' => 'Foglalkozás', 'interests' => 'Érdeklődési körök', 'country_code' => 'Ország', 'city' => 'Város', 'timezone' => 'Időzóna', 'locale' => 'Nyelv'],
 ];

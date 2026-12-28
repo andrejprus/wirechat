@@ -22,4 +22,5 @@ return [
     'confirm' => 'Esmu izlasījis',
     'close' => 'Aizvērt',
     'cancel' => 'Atcelt',
+    'unknown_audience' => 'Šādas valodas, valsts vai grupas nav.',
 ];

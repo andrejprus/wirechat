@@ -27,4 +27,5 @@ return [
     'warning_subject' => 'Správa: varování',
     'warning_disk' => 'Disk je zaplněn z :percent%.',
     'warning_queue' => 'Čekající úlohy: :count.',
+    'all_files' => 'Všechny soubory',
 ];

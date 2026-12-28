@@ -17,6 +17,7 @@ return [
     ],
     'duration' => 'Czas trwania',
     'durations' => [
+        'forever' => 'Do odwołania',
         '1h' => '1 godzina',
         '1d' => '1 dzień',
         '3d' => '3 dni',
@@ -103,4 +104,9 @@ return [
     'new_end' => 'Nowa data zakończenia',
     'not_shorter' => 'Nowy koniec musi być wcześniejszy niż obecny.',
     'appeal_mail_subject' => 'Odpowiedź na Twoje odwołanie',
+    'report_number' => 'Powiązane zgłoszenie (numer)',
+    'end_sessions' => 'Wyloguj teraz ze wszystkich sesji',
+    'ban_days' => 'Zakaz rejestracji, dni (puste: tak długo jak sprawa)',
+    'imposed' => 'Nałożone przez: :name, :time',
+    'mail_appeal' => 'Możesz się odwołać: zaloguj się i otwórz informację o tej sprawie.',
 ];

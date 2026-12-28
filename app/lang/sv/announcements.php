@@ -22,4 +22,5 @@ return [
     'confirm' => 'Jag har läst det',
     'close' => 'Stäng',
     'cancel' => 'Avbryt',
+    'unknown_audience' => 'Det finns inget sådant språk, land eller någon sådan grupp.',
 ];

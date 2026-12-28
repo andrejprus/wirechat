@@ -17,6 +17,7 @@ return [
     ],
     'duration' => 'Dauer',
     'durations' => [
+        'forever' => 'Bis zur Aufhebung',
         '1h' => '1 Stunde',
         '1d' => '1 Tag',
         '3d' => '3 Tage',
@@ -103,4 +104,9 @@ return [
     'new_end' => 'Neues Enddatum',
     'not_shorter' => 'Das neue Ende muss vor dem bisherigen liegen.',
     'appeal_mail_subject' => 'Die Antwort auf deinen Einspruch',
+    'report_number' => 'Verknüpfte Meldung (Nummer)',
+    'end_sessions' => 'Sofort aus allen Sitzungen abmelden',
+    'ban_days' => 'Registrierungssperre, Tage (leer: so lange wie der Fall)',
+    'imposed' => 'Verhängt von :name, :time',
+    'mail_appeal' => 'Du kannst Einspruch einlegen: Melde dich an und öffne den Hinweis zu diesem Fall.',
 ];

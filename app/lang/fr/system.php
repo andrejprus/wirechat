@@ -27,4 +27,5 @@ return [
     'warning_subject' => 'Administration : alerte',
     'warning_disk' => 'Le disque est rempli à :percent%.',
     'warning_queue' => ':count tâches sont en attente.',
+    'all_files' => 'Tous les fichiers',
 ];

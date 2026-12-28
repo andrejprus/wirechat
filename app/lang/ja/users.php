@@ -10,6 +10,7 @@ return [
     'statuses' => ['active' => '有効', 'blocked' => '停止中', 'limited' => '制限中', 'unverified' => 'メール未確認', 'binned' => 'ゴミ箱内'],
     'sorts' => ['newest' => '新しい順', 'oldest' => '古い順', 'name' => '名前', 'seen' => '最終ログイン', 'messages' => 'メッセージが多い順', 'files' => 'ファイルが大きい順'],
     'columns' => [
+        'status' => '状態',
         'id' => 'ID', 'email' => 'メール', 'username' => 'ユーザー名', 'role' => '役割', 'country' => '国', 'language' => '言語',
         'groups' => 'グループ', 'chats' => 'チャット', 'messages' => 'メッセージ', 'files' => 'ファイル', 'complaints' => '通報', 'violations' => '違反',
         'registered' => '登録日', 'seen' => '最終ログイン',
@@ -33,4 +34,5 @@ return [
     'report_sent' => '本人が送信',
     'report_received' => '本人が対象',
     'report_states' => ['new' => '新規', 'working' => '対応中', 'resolved' => '解決済み', 'rejected' => '却下'],
+    'profile' => ['username' => 'ユーザー名', 'about' => '自己紹介', 'occupation' => '職業', 'interests' => '興味・関心', 'country_code' => '国', 'city' => '市区町村', 'timezone' => 'タイムゾーン', 'locale' => '言語'],
 ];

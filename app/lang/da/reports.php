@@ -37,4 +37,5 @@ return [
     'answer_reported' => 'Svar til den anmeldte (sendes på e-mail)',
     'unfounded' => 'Anmeldelsen var ubegrundet',
     'mail_subject' => 'Om anmeldelse nr. :number',
+    'handled' => 'Behandlet af',
 ];

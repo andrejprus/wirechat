@@ -27,4 +27,5 @@ return [
     'warning_subject' => 'Administrare: avertisment',
     'warning_disk' => 'Discul este plin în proporție de :percent%.',
     'warning_queue' => 'Sarcini în așteptare: :count.',
+    'all_files' => 'Toate fișierele',
 ];

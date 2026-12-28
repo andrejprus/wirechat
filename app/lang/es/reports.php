@@ -37,4 +37,5 @@ return [
     'answer_reported' => 'Respuesta a la persona denunciada (se envía por correo)',
     'unfounded' => 'La denuncia era infundada',
     'mail_subject' => 'Sobre la denuncia n.º :number',
+    'handled' => 'Gestionada por',
 ];

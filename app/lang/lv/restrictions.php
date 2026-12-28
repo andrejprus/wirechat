@@ -17,6 +17,7 @@ return [
     ],
     'duration' => 'Ilgums',
     'durations' => [
+        'forever' => 'Līdz atcelšanai',
         '1h' => '1 stunda',
         '1d' => '1 diena',
         '3d' => '3 dienas',
@@ -103,4 +104,9 @@ return [
     'new_end' => 'Jauns beigu datums',
     'not_shorter' => 'Jaunajām beigām jābūt agrākām par pašreizējām.',
     'appeal_mail_subject' => 'Atbilde uz jūsu apelāciju',
+    'report_number' => 'Saistītā sūdzība (numurs)',
+    'end_sessions' => 'Tūlīt izrakstīt no visām sesijām',
+    'ban_days' => 'Reģistrācijas liegums dienās (tukšs: tikpat ilgi kā lieta)',
+    'imposed' => 'Piemēroja :name, :time',
+    'mail_appeal' => 'Jūs varat iesniegt apelāciju: pierakstieties un atveriet paziņojumu par šo lietu.',
 ];

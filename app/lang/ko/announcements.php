@@ -22,4 +22,5 @@ return [
     'confirm' => '읽었습니다',
     'close' => '닫기',
     'cancel' => '취소',
+    'unknown_audience' => '해당하는 언어, 국가 또는 그룹이 없습니다.',
 ];

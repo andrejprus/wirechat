@@ -17,6 +17,7 @@ return [
     ],
     'duration' => 'Duur',
     'durations' => [
+        'forever' => 'Tot opheffing',
         '1h' => '1 uur',
         '1d' => '1 dag',
         '3d' => '3 dagen',
@@ -103,4 +104,9 @@ return [
     'new_end' => 'Nieuwe einddatum',
     'not_shorter' => 'Het nieuwe einde moet vóór het huidige liggen.',
     'appeal_mail_subject' => 'Het antwoord op je beroep',
+    'report_number' => 'Gekoppelde klacht (nummer)',
+    'end_sessions' => 'Nu uit alle sessies afmelden',
+    'ban_days' => 'Registratieverbod, dagen (leeg: zo lang als de zaak)',
+    'imposed' => 'Opgelegd door :name, :time',
+    'mail_appeal' => 'Je kunt in beroep gaan: meld je aan en open de melding over deze zaak.',
 ];

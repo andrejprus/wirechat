@@ -17,6 +17,7 @@ return [
     ],
     'duration' => 'Trukmė',
     'durations' => [
+        'forever' => 'Kol bus panaikinta',
         '1h' => '1 valanda',
         '1d' => '1 diena',
         '3d' => '3 dienos',
@@ -103,4 +104,9 @@ return [
     'new_end' => 'Nauja pabaigos data',
     'not_shorter' => 'Nauja pabaiga turi būti ankstesnė už dabartinę.',
     'appeal_mail_subject' => 'Atsakymas į jūsų apeliaciją',
+    'report_number' => 'Susijęs skundas (numeris)',
+    'end_sessions' => 'Iškart atjungti nuo visų seansų',
+    'ban_days' => 'Registracijos draudimas dienomis (tuščia: tiek, kiek trunka byla)',
+    'imposed' => 'Paskyrė :name, :time',
+    'mail_appeal' => 'Galite pateikti apeliaciją: prisijunkite ir atverkite pranešimą apie šią bylą.',
 ];

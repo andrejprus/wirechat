@@ -10,6 +10,7 @@ return [
     'statuses' => ['active' => 'Aktívny', 'blocked' => 'Zablokovaný', 'limited' => 'Obmedzený', 'unverified' => 'E-mail neoverený', 'binned' => 'V koši'],
     'sorts' => ['newest' => 'Najnovšie prvé', 'oldest' => 'Najstaršie prvé', 'name' => 'Meno', 'seen' => 'Posledné prihlásenie', 'messages' => 'Najviac správ', 'files' => 'Najväčšie súbory'],
     'columns' => [
+        'status' => 'Stav',
         'id' => 'ID', 'email' => 'E-mail', 'username' => 'Prezývka', 'role' => 'Rola', 'country' => 'Krajina', 'language' => 'Jazyk',
         'groups' => 'Skupiny', 'chats' => 'Čety', 'messages' => 'Správy', 'files' => 'Súbory', 'complaints' => 'Hlásenia', 'violations' => 'Porušenia',
         'registered' => 'Registrácia', 'seen' => 'Posledné prihlásenie',
@@ -33,4 +34,5 @@ return [
     'report_sent' => 'podané používateľom',
     'report_received' => 'o používateľovi',
     'report_states' => ['new' => 'Nové', 'working' => 'Rieši sa', 'resolved' => 'Vyriešené', 'rejected' => 'Zamietnuté'],
+    'profile' => ['username' => 'Používateľské meno', 'about' => 'O mne', 'occupation' => 'Povolanie', 'interests' => 'Záujmy', 'country_code' => 'Krajina', 'city' => 'Mesto', 'timezone' => 'Časové pásmo', 'locale' => 'Jazyk'],
 ];

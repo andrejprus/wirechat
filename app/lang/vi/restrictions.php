@@ -17,6 +17,7 @@ return [
     ],
     'duration' => 'Thời hạn',
     'durations' => [
+        'forever' => 'Cho đến khi được gỡ',
         '1h' => '1 giờ',
         '1d' => '1 ngày',
         '3d' => '3 ngày',
@@ -103,4 +104,9 @@ return [
     'new_end' => 'Ngày kết thúc mới',
     'not_shorter' => 'Thời điểm mới phải sớm hơn thời điểm hiện tại.',
     'appeal_mail_subject' => 'Phản hồi cho khiếu nại của bạn',
+    'report_number' => 'Báo cáo liên quan (số)',
+    'end_sessions' => 'Đăng xuất khỏi mọi phiên ngay',
+    'ban_days' => 'Cấm đăng ký, số ngày (để trống: bằng thời hạn hồ sơ)',
+    'imposed' => 'Do :name áp dụng, :time',
+    'mail_appeal' => 'Bạn có thể khiếu nại: hãy đăng nhập và mở thông báo về hồ sơ này.',
 ];
