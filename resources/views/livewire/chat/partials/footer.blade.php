@@ -33,20 +33,16 @@
                 </div>
             </div>
         </div>
-    @elseif (! $canCompose && $conversation->isGroup())
-        <div
-            class="dark:bg-[var(--wc-dark-secondary)]  bg-[var(--wc-light-secondary)] w-full text-center text-gray-600 dark:text-gray-200 justify-center text-sm flex py-4 ">
-            {{ __('wirechat::chat.labels.only_admins_can_send') }}
-        </div>
-    @elseif (! $canCompose && $selfReadOnly)
-        <div dusk="self-read-only"
-            class="dark:bg-[var(--wc-dark-secondary)] bg-[var(--wc-light-secondary)] w-full px-4 text-center text-gray-600 dark:text-gray-200 justify-center text-sm flex py-4">
-            {{ __('wirechat::chat.labels.self_read_only') }}
-        </div>
     @elseif (! $canCompose)
-        <div
-            class="dark:bg-[var(--wc-dark-secondary)] bg-[var(--wc-light-secondary)] w-full text-center text-gray-600 dark:text-gray-200 justify-center text-sm flex py-4">
-            {{ __('wirechat::chat.messages.replies_unavailable') }}
+        <div @if ($selfReadOnly && ! $conversation->isGroup()) dusk="self-read-only" @endif
+            class="dark:bg-[var(--wc-dark-secondary)] bg-[var(--wc-light-secondary)] w-full px-4 text-center text-gray-600 dark:text-gray-200 justify-center text-sm flex py-4">
+            @if ($conversation->isGroup())
+                {{ __('wirechat::chat.labels.only_admins_can_send') }}
+            @elseif ($selfReadOnly)
+                {{ __('wirechat::chat.labels.self_read_only') }}
+            @else
+                {{ __('wirechat::chat.messages.replies_unavailable') }}
+            @endif
         </div>
     @elseif ($hasPendingOutgoingMessageRequest)
         <div class="border-t border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200">
@@ -206,38 +202,14 @@
                     @if ($recorderOptions)
                         <div class="flex shrink-0 items-center gap-1">
                             @if ($recorderOptions['voice'])
-                                @if ($voiceRefused ?? false)
-                                    <x-wirechat::button variant="plain" dusk="record-voice-button"
-                                        aria-disabled="true" data-message="{{ __('wirechat::privacy.voice_refused') }}" x-on:click="$dispatch('wirechat-toast', { type: 'warning', message: $el.dataset.message })"
-                                        aria-label="{{ __('wirechat::privacy.voice_refused') }}" title="{{ __('wirechat::privacy.voice_refused') }}"
-                                        class="grid size-9 cursor-pointer place-items-center rounded-full text-zinc-600 outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-default disabled:opacity-40 aria-disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800">
-                                        <x-wirechat::icons.microphone class="size-6" />
-                                    </x-wirechat::button>
-                                @else
-                                    <x-wirechat::button variant="plain" dusk="record-voice-button"
-                                        x-on:click="openRecorder('voice')" x-bind:disabled="busy()"
-                                        aria-label="{{ __('wirechat::chat.recording.record_voice') }}" title="{{ __('wirechat::chat.recording.record_voice') }}"
-                                        class="grid size-9 cursor-pointer place-items-center rounded-full text-zinc-600 outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-default disabled:opacity-40 aria-disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800">
-                                        <x-wirechat::icons.microphone class="size-6" />
-                                    </x-wirechat::button>
-                                @endif
+                                <x-wirechat::record-button kind="voice" :refused="$voiceRefused ?? false">
+                                    <x-wirechat::icons.microphone class="size-6" />
+                                </x-wirechat::record-button>
                             @endif
                             @if ($recorderOptions['video'])
-                                @if ($voiceRefused ?? false)
-                                    <x-wirechat::button variant="plain" dusk="record-video-button"
-                                        aria-disabled="true" data-message="{{ __('wirechat::privacy.voice_refused') }}" x-on:click="$dispatch('wirechat-toast', { type: 'warning', message: $el.dataset.message })"
-                                        aria-label="{{ __('wirechat::privacy.voice_refused') }}" title="{{ __('wirechat::privacy.voice_refused') }}"
-                                        class="grid size-9 cursor-pointer place-items-center rounded-full text-zinc-600 outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-default disabled:opacity-40 aria-disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800">
-                                        <x-wirechat::icons.video-camera class="size-6" />
-                                    </x-wirechat::button>
-                                @else
-                                    <x-wirechat::button variant="plain" dusk="record-video-button"
-                                        x-on:click="openRecorder('video')" x-bind:disabled="busy()"
-                                        aria-label="{{ __('wirechat::chat.recording.record_video') }}" title="{{ __('wirechat::chat.recording.record_video') }}"
-                                        class="grid size-9 cursor-pointer place-items-center rounded-full text-zinc-600 outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-default disabled:opacity-40 aria-disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800">
-                                        <x-wirechat::icons.video-camera class="size-6" />
-                                    </x-wirechat::button>
-                                @endif
+                                <x-wirechat::record-button kind="video" :refused="$voiceRefused ?? false">
+                                    <x-wirechat::icons.video-camera class="size-6" />
+                                </x-wirechat::record-button>
                             @endif
                         </div>
                     @endif

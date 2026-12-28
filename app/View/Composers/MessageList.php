@@ -60,6 +60,7 @@ class MessageList extends Composer
                 'components.avatar', 'components.dropdown', 'components.dropdown-item', 'components.icon',
                 'components.actions.copy', 'components.attachment-bubble', 'components.video', 'components.recording-player',
                 'components.receipt', 'components.audio-player', 'components.player-icons',
+                'components.button', 'components.glyph', 'components.unread-divider', 'livewire.chat.partials.message-actions',
             );
         if ($usesHistoryViewport) {
             $title = $context['isGroup'] ? $conversation->group?->name : $component->receiver?->wirechat_name;

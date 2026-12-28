@@ -97,19 +97,17 @@
             {{-- Header Actions --}}
             <div class="ms-auto flex shrink-0 items-center gap-1">
                 @if ($this->panel()->hasMessageSearch())
-                    <x-wirechat::button variant="plain" dusk="chat-search-button" data-wc-header-search x-on:click="$dispatch('wc-search-open')"
-                        aria-label="{{ __('wirechat::chat.search.title') }}" title="{{ __('wirechat::chat.search.title') }}"
-                        class="cursor-pointer inline-flex size-9 items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
+                    <x-wirechat::header-button dusk="chat-search-button" data-wc-header-search x-on:click="$dispatch('wc-search-open')"
+                        aria-label="{{ __('wirechat::chat.search.title') }}" title="{{ __('wirechat::chat.search.title') }}">
                         <x-wirechat::glyph name="search" bare class="size-5" stroke="1.9" />
-                    </x-wirechat::button>
+                    </x-wirechat::header-button>
                 @endif
                 @if ($muted)
                     {{-- Says that the chat is muted, and undoes it. --}}
-                    <x-wirechat::button variant="plain" dusk="chat-muted-button" wire:click="unmuteConversation"
-                        aria-label="{{ __('wirechat::chat.mute.muted') }}. {{ __('wirechat::chat.mute.unmute') }}" title="{{ __('wirechat::chat.mute.muted') }}. {{ __('wirechat::chat.mute.unmute') }}"
-                        class="cursor-pointer inline-flex size-9 items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
+                    <x-wirechat::header-button dusk="chat-muted-button" wire:click="unmuteConversation"
+                        aria-label="{{ __('wirechat::chat.mute.muted') }}. {{ __('wirechat::chat.mute.unmute') }}" title="{{ __('wirechat::chat.mute.muted') }}. {{ __('wirechat::chat.mute.unmute') }}">
                         <x-wirechat::icons.bell-slash />
-                    </x-wirechat::button>
+                    </x-wirechat::header-button>
                 @endif
                 @if (! $hasChatMenu)
                     <div class="wc-single-action">
@@ -127,12 +125,11 @@
                 @else
                 <x-wirechat::dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <x-wirechat::button variant="plain" aria-label="{{ __('wirechat::chat.accessibility.chat_options') }}" aria-expanded="false" x-bind:aria-expanded="open.toString()"
-                            class="cursor-pointer inline-flex size-9 items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
+                        <x-wirechat::header-button aria-label="{{ __('wirechat::chat.accessibility.chat_options') }}" aria-expanded="false" x-bind:aria-expanded="open.toString()">
                             {{-- The dots take the button's colour, not the icon's own. --}}
                             <x-wirechat::icons.ellipsis-vertical class="dark:text-inherit!" />
 
-                        </x-wirechat::button>
+                        </x-wirechat::header-button>
                     </x-slot>
                     <x-slot name="content">
 
