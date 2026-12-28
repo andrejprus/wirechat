@@ -27,26 +27,42 @@
         @endforeach
 
         <div class="wc-settings-group">
-            <x-wirechat::label data-wc-setting="content" tabindex="-1"
+            <div data-wc-setting="content" tabindex="-1"
                 @class(['wc-settings-row flex-wrap', 'opacity-50' => ! $this->enabled])>
                 <span class="min-w-0 flex-1">
-                    {{ __('wirechat::chats.settings.notifications.content.label') }}
+                    <span id="wc-{{ $this->getId() }}-content-label">{{ __('wirechat::chats.settings.notifications.content.label') }}</span>
                     <small id="wc-{{ $this->getId() }}-content">
                         {{ __('wirechat::chats.settings.notifications.content.'.($content === 'hidden' ? 'hidden_hint' : 'description')) }}
                     </small>
                 </span>
-                <x-wirechat::select dusk="settings-notifications-content" :disabled="! $this->enabled"
-                    wire:change="setNotificationContent($event.target.value)"
-                    wire:loading.attr="disabled" wire:target="setNotificationContent"
-                    aria-describedby="wc-{{ $this->getId() }}-content"
-                    class="min-h-11 w-full rounded-lg border border-zinc-200 bg-white p-2 text-base outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
-                    @foreach ($contentChoices as $choice)
-                        <option value="{{ $choice }}" wire:key="content-{{ $choice }}" @selected($content === $choice)>
-                            {{ __('wirechat::chats.settings.notifications.content.'.$choice) }}
-                        </option>
-                    @endforeach
-                </x-wirechat::select>
-            </x-wirechat::label>
+                <x-wirechat::dropdown class="w-72!">
+                    <x-slot name="trigger" class="w-full">
+                        <x-wirechat::button variant="plain" dusk="settings-notifications-content" :disabled="! $this->enabled"
+                            wire:loading.attr="disabled" wire:target="setNotificationContent"
+                            aria-expanded="false" x-bind:aria-expanded="open.toString()" x-on:keydown.down.prevent="openChoices"
+                            aria-labelledby="wc-{{ $this->getId() }}-content-label wc-{{ $this->getId() }}-content-value"
+                            aria-describedby="wc-{{ $this->getId() }}-content"
+                            class="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-start text-base outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-default dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
+                            <x-wirechat::glyph :name="$contentGlyphs[$content]" />
+                            <span id="wc-{{ $this->getId() }}-content-value" class="min-w-0 flex-1">{{ __('wirechat::chats.settings.notifications.content.'.$content) }}</span>
+                            <x-wirechat::icons.chevron-down-bold class="size-4 shrink-0 text-zinc-500 dark:text-zinc-400" />
+                        </x-wirechat::button>
+                    </x-slot>
+                    <x-slot name="content">
+                        <div role="radiogroup" aria-labelledby="wc-{{ $this->getId() }}-content-label" x-on:keydown="moveChoice($event)">
+                            @foreach ($contentChoices as $choice)
+                                <x-wirechat::dropdown-item role="radio" aria-checked="{{ $content === $choice ? 'true' : 'false' }}"
+                                    tabindex="{{ $content === $choice ? 0 : -1 }}" wire:key="content-{{ $choice }}"
+                                    wire:click="setNotificationContent('{{ $choice }}')" dusk="settings-notifications-content-{{ $choice }}">
+                                    <x-wirechat::glyph :name="$contentGlyphs[$choice]" />
+                                    <span class="min-w-0 flex-1">{{ __('wirechat::chats.settings.notifications.content.'.$choice) }}</span>
+                                    <x-wirechat::glyph name="check" @class(['text-wc-brand', 'invisible' => $content !== $choice]) />
+                                </x-wirechat::dropdown-item>
+                            @endforeach
+                        </div>
+                    </x-slot>
+                </x-wirechat::dropdown>
+            </div>
         </div>
     </div>
 

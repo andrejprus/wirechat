@@ -1,4 +1,5 @@
 import { component, type Stop } from './alpine';
+import { moveChoice } from './menus';
 
 interface PrivacyWire {
     interceptMessage(callback: (hooks: {
@@ -97,23 +98,7 @@ export function wirechatPrivacy() {
                 picker.querySelector<HTMLElement>('[data-wc-people-search]')?.focus();
             }));
         },
-        moveChoice(event: KeyboardEvent) {
-            const group = event.currentTarget as HTMLElement;
-            const radios = [...group.querySelectorAll<HTMLElement>('[role="radio"]')];
-            const current = radios.indexOf(event.target as HTMLElement);
-            if (current < 0) return;
-            const forward = document.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
-            const back = document.dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
-            let next: number;
-            if (event.key === 'ArrowDown' || event.key === forward) next = (current + 1) % radios.length;
-            else if (event.key === 'ArrowUp' || event.key === back) next = (current + radios.length - 1) % radios.length;
-            else if (event.key === 'Home') next = 0;
-            else if (event.key === 'End') next = radios.length - 1;
-            else return;
-            event.preventDefault();
-            radios.forEach((radio, index) => radio.setAttribute('tabindex', index === next ? '0' : '-1'));
-            radios[next]?.focus();
-        },
+        moveChoice,
         rememberRemoval(button: HTMLElement) {
             const row = button.closest<HTMLElement>('[data-wc-screen]');
             if (!row?.dataset.wcScreen) return;

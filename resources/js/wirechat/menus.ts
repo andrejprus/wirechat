@@ -3,6 +3,25 @@ import { component, type Stop } from './alpine';
 import { followLayer } from './layers';
 import { positionMessageMenu } from './message-menu';
 
+/** The arrow, Home and End keys move between the radios of a group. */
+export function moveChoice(event: KeyboardEvent) {
+    const group = event.currentTarget as HTMLElement;
+    const radios = [...group.querySelectorAll<HTMLElement>('[role="radio"]')];
+    const current = radios.indexOf(event.target as HTMLElement);
+    if (current < 0) return;
+    const forward = document.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+    const back = document.dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+    let next: number;
+    if (event.key === 'ArrowDown' || event.key === forward) next = (current + 1) % radios.length;
+    else if (event.key === 'ArrowUp' || event.key === back) next = (current + radios.length - 1) % radios.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = radios.length - 1;
+    else return;
+    event.preventDefault();
+    radios.forEach((radio, index) => radio.setAttribute('tabindex', index === next ? '0' : '-1'));
+    radios[next]?.focus();
+}
+
 export function wirechatDropdown() {
     let release: Stop | undefined;
     let watching = false;
@@ -38,6 +57,14 @@ export function wirechatDropdown() {
         },
         focusTrigger() {
             focusInPlace(this.$refs.trigger?.querySelector<HTMLElement>('button, a[href], [tabindex]'));
+        },
+        moveChoice,
+        /** Opens a list of choices from its trigger, on the chosen one. */
+        openChoices() {
+            this.open = true;
+            this.$nextTick(() => requestAnimationFrame(() => {
+                this.$root.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')?.focus();
+            }));
         },
         toggle() {
             this.open = !this.open;

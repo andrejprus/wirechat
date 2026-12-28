@@ -117,6 +117,13 @@ class Notifications extends SettingsPage
 
         return view('wirechat::livewire.chats.settings.notifications', [
             'contentChoices' => array_column(NotificationContent::cases(), 'value'),
+            'contentGlyphs' => [
+                NotificationContent::NAME_AND_TEXT->value => 'chat',
+                NotificationContent::NAME->value => 'user',
+                NotificationContent::COUNT->value => 'list',
+                NotificationContent::GENERIC->value => 'bell',
+                NotificationContent::HIDDEN->value => 'lock',
+            ],
             'offerBrowserNotifications' => $this->enabled && $panel?->hasWebPushNotifications() && $panel->hasBroadcasting(),
         ]);
     }
