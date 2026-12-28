@@ -19,6 +19,9 @@ interface Anchor {
     search: string | null;
 }
 
+/** How far each list was scrolled when its page was left. A page change renders the list anew, from the top. */
+const leftAt = new Map<string, number>();
+
 export function wirechatChats(pendingId: Id | null, inviteToken: string | null, panel: string, widget: boolean) {
     const stops = disposer();
     return component<Chats>()({
@@ -84,6 +87,22 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
         keepScrollPosition() {
             const container = this.$refs.chatList;
             if (!container) return;
+
+            const left = leftAt.get(container.id);
+            if (left) {
+                // Right after the swap the new page may not be laid out yet, and nothing can scroll.
+                const putBack = (frames: number) => {
+                    if (container.clientHeight) container.scrollTop = left;
+                    else if (frames) requestAnimationFrame(() => putBack(frames - 1));
+                };
+                putBack(30);
+            }
+            if (typeof document !== 'undefined') {
+                stops.on(document, 'livewire:navigating', () => {
+                    // A list hidden beside an open chat on a phone has no position to tell.
+                    if (container.clientHeight) leftAt.set(container.id, container.scrollTop);
+                });
+            }
 
             const capture = () => this.captureAnchor();
             // A reader who scrolls has taken over from a pending jump to the selected chat.
@@ -169,6 +188,8 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
 
                 const box = row.getBoundingClientRect();
                 const top = box.top - container.getBoundingClientRect().top + container.scrollTop;
+                // A row already in view stays where it is.
+                if (top >= container.scrollTop && top + box.height <= container.scrollTop + container.clientHeight) return;
                 const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
                 container.scrollTo({ top: top - (container.clientHeight - box.height) / 2, behavior });
             }, delay);
