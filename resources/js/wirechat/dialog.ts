@@ -260,11 +260,15 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             if (layers.has(id)) {
                 dropLayers(id);
             } else if (!entry.modalAttributes.widgetId && ![true, 1, '1'].includes(entry.arguments?.widget ?? false)) {
-                layers.set(id, addLayer(this.$el, () => {
+                const cover = () => layers.set(id, addLayer(this.$el, () => {
                     layers.delete(id);
+                    if (this.activeId !== id) return;
                     // Back is one step, also where Escape closes the whole stack.
-                    if (this.activeId === id && this.closingModal('closingModalOnEscape')) this.closeDialog(false, 0, false, null, true);
+                    if (this.closingModal('closingModalOnEscape')) this.closeDialog(false, 0, false, null, true);
+                    // A child that refuses to close keeps its entry, or the next Back would leave the page.
+                    else cover();
                 }));
+                cover();
             }
             this.watchRedirect(id);
             if (!automatic) this.focusComponent(id, back ? null : attributes.focusSetting);
