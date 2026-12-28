@@ -1,5 +1,6 @@
 {{-- Text, emoji and "@" tags on a photo that is not sent yet. --}}
-<div x-data="wirechatPhotoEditor(@js($editor))" wire:ignore wire:key="wc-photo-editor-{{ $conversation->getKey() }}" data-wc-photo-editor data-remove-tag="{{ __('wirechat::media.editor.remove_tag') }}">
+{{-- No box of its own: while closed it must not take room above the input. --}}
+<div class="contents" x-data="wirechatPhotoEditor(@js($editor))" wire:ignore wire:key="wc-photo-editor-{{ $conversation->getKey() }}" data-wc-photo-editor data-remove-tag="{{ __('wirechat::media.editor.remove_tag') }}">
     <x-wirechat::native-dialog x-ref="dialog" aria-labelledby="{{ $this->wirechatElementId('photo-editor-title') }}" dusk="photo-editor"
         stop-escape x-on:paste="$event.stopPropagation()" x-on:drop.prevent="$event.stopPropagation()"
         class="max-h-[calc(100dvh-1rem)] w-[min(40rem,calc(100vw-1rem))] overflow-y-auto p-0 text-start dark:bg-zinc-800 dark:text-zinc-100">
