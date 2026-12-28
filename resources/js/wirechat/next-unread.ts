@@ -1,5 +1,6 @@
 import { component } from './alpine';
 import { disposer } from './disposer';
+import { fromEnd } from './scroll';
 
 interface Wire {
     $el: HTMLElement;
@@ -24,8 +25,7 @@ export function wirechatNextUnread() {
         init() {
             const list = this.$wire.$el.querySelector<HTMLElement>('[data-wc-chat-body]');
             if (!list) return;
-            const atEnd = () => !this.$wire.canLoadNewer && list.clientHeight > 0
-                && list.scrollHeight - list.clientHeight - list.scrollTop <= 1;
+            const atEnd = () => !this.$wire.canLoadNewer && list.clientHeight > 0 && fromEnd(list) <= 1;
             const cancel = () => {
                 start = undefined;
                 this.pulled = 0;

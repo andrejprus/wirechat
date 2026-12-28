@@ -5,6 +5,7 @@ import { historyViewport, type MorphWire } from './history-viewport';
 import { localizeChatTimes } from './local-time';
 import { messageActions } from './message-actions';
 import { messageGestures } from './message-menu';
+import { fromEnd } from './scroll';
 
 interface HistoryWire extends MorphWire {
     reactToMessage(token: string, emoji: string): Promise<void>;
@@ -46,7 +47,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
     let viewport: ReturnType<typeof historyViewport>;
 
     function atBottom(el: HTMLElement): boolean {
-        return el.scrollHeight - el.clientHeight - el.scrollTop <= 1;
+        return fromEnd(el) <= 1;
     }
 
     // The mounted band can end above the latest server row. The
@@ -479,7 +480,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
 
         isNearBottom() {
             const c = this.el;
-            return c && (c.scrollHeight - (c.scrollTop + c.clientHeight)) <= 30 && !this.loadingNewer;
+            return c && fromEnd(c) <= 30 && !this.loadingNewer;
         },
 
         async loadOlderWithStableScroll() {

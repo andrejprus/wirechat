@@ -1,5 +1,6 @@
 import { component, type Stop } from './alpine';
 import { disposer } from './disposer';
+import { fromEnd } from './scroll';
 
 interface Wire {
     $el: HTMLElement;
@@ -24,7 +25,7 @@ export function wirechatScrollLatest() {
             if (!list) return;
             const update = () => {
                 // A hidden widget has no geometry; keep what was last seen.
-                if (list?.clientHeight) this.away = list.scrollHeight - list.clientHeight - list.scrollTop > distance;
+                if (list?.clientHeight) this.away = fromEnd(list) > distance;
             };
             stops.on(list, 'scroll', update, { passive: true });
             if ('ResizeObserver' in window) {

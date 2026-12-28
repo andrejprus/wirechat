@@ -1,5 +1,6 @@
 import type { Id, Stop } from './alpine';
 import { localizeChatTimes } from './local-time';
+import { fromEnd } from './scroll';
 
 interface Row {
     id: string;
@@ -518,7 +519,7 @@ export function historyViewport(el: HTMLElement, wire: MorphWire, position: Posi
             (range.end === rows.length || last < range.end - 3)) return;
 
         const next = present(first, direction, last - first + 1);
-        const end = el.scrollHeight - el.clientHeight - el.scrollTop <= 1;
+        const end = fromEnd(el) <= 1;
         const anchor = el.querySelectorAll<HTMLElement>(item)[first - range.start];
         const offset = anchor?.getBoundingClientRect().top;
         const previous = el.scrollTop;

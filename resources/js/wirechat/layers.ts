@@ -12,7 +12,6 @@ interface Mark {
     depth: number;
 }
 
-/** A close that answers false keeps the layer open. */
 type Close = () => unknown;
 
 const open: { close: Close }[] = [];
