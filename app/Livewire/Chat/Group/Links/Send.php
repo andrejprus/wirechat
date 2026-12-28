@@ -17,11 +17,13 @@ use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\RestoresSelectedMembers;
+use Wirechat\Wirechat\Livewire\Concerns\ShowsPresence;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\MessageDelivery;
@@ -35,6 +37,7 @@ class Send extends ModalComponent
     use ReauthorizesDialog;
     use ResolvesPanelSearchResults;
     use RestoresSelectedMembers;
+    use ShowsPresence;
 
     #[Locked]
     public Conversation $conversation;
@@ -80,9 +83,11 @@ class Send extends ModalComponent
             ->keyBy(fn (Participant $participant): string => $this->participantKey($participant->participantable_type, $participant->participantable_id))
             ->all();
 
+        $texts = $this->textStatuses($results->pluck('resource'));
+
         $this->users = $results
             ->filter(fn ($resource) => $this->canReceiveInviteLink($resource->resource))
-            ->map(function ($resource) {
+            ->map(function ($resource) use ($texts) {
                 $model = $resource->resource;
 
                 return [
@@ -91,6 +96,7 @@ class Send extends ModalComponent
                     'wirechat_name' => $model->wirechat_name,
                     'wirechat_avatar_url' => $model->wirechat_avatar_url,
                     'wirechat_subtitle' => data_get($model, 'wirechat_visible_subtitle'),
+                    'text_status' => $texts[PresenceAudience::key($model)] ?? null,
                 ];
             })
             ->values();

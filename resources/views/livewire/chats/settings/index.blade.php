@@ -1,7 +1,7 @@
 <x-wirechat::settings-page data-wc-settings-index
     x-data="wirechatSettings"
     x-on:keydown.escape="escapeSearch($event)"
-    x-on:wc-profile-updated.window="{{ isset($profileEditor) ? '$wire.$refresh()' : '' }}"
+    x-on:wc-profile-updated.window="{{ isset($profileEditor) || $hasStatuses ? '$wire.$refresh()' : '' }}"
     :home="true" :title="__('wirechat::chats.settings.heading')"
     :title-id="'wc-title-'.$this->getId()" heading-dusk="settings-heading">
     @include('wirechat::livewire.scripts')
@@ -46,6 +46,9 @@
                 <h3 class="text-xl leading-6 font-semibold" dusk="settings-name" dir="auto">{{ $profileName }}</h3>
                 @if (filled($profileSubtitle))
                     <p class="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400" dir="auto">{{ $profileSubtitle }}</p>
+                @endif
+                @if ($hasStatuses)
+                    <x-wirechat::status-entry :status="$ownStatus" :widget="$this->isWidget()" :panel="$this->panel" class="mt-2 flex justify-center" />
                 @endif
             </div>
         </div>

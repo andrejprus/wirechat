@@ -388,6 +388,7 @@ class Members extends ModalComponent
             'isGroup' => $this->conversation->isGroup(),
             'memberRows' => $this->memberRows($authIsAdminInGroup, $authIsOwner),
             'memberStatuses' => $this->memberStatuses(),
+            'memberTexts' => $this->memberTexts(),
         ];
     }
 
@@ -401,6 +402,19 @@ class Members extends ModalComponent
             $status = $account instanceof Model ? ($statuses[PresenceAudience::key($account)] ?? null) : null;
 
             return $status === null ? [] : [$participant->getKey() => $status];
+        })->all();
+    }
+
+    /** @return array<int|string, array{text: string, emoji: ?string, ends: ?int}> keyed by participant id */
+    private function memberTexts(): array
+    {
+        $texts = $this->textStatuses($this->participants->map->participantable);
+
+        return $this->participants->mapWithKeys(function (Participant $participant) use ($texts): array {
+            $account = $participant->getRelationValue('participantable');
+            $text = $account instanceof Model ? ($texts[PresenceAudience::key($account)] ?? null) : null;
+
+            return $text === null ? [] : [$participant->getKey() => $text];
         })->all();
     }
 
@@ -461,7 +475,7 @@ class Members extends ModalComponent
 
     protected function liveScopes(): array
     {
-        return ['conversation' => ['members', 'permissions']];
+        return ['conversation' => ['members', 'permissions', 'status']];
     }
 
     protected function liveThrottleFactor(): int

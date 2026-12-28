@@ -159,6 +159,7 @@ class Group extends ModalComponent
 
             $models = $this->groupAddableSearchResultModels();
             $statuses = $this->presenceStatuses($models);
+            $texts = $this->textStatuses($models);
             $this->users = $models
                 ->map(fn ($model): array => array_merge(
                     (new WirechatUserResource($model))->resolve(),
@@ -167,6 +168,7 @@ class Group extends ModalComponent
                         'outside_limits' => ! $this->admitsChosen($model),
                         'limit_label' => $this->limitLabel($model),
                         'presence' => $statuses[PresenceAudience::key($model)] ?? null,
+                        'text_status' => $texts[PresenceAudience::key($model)] ?? null,
                     ]
                 ))
                 ->all();

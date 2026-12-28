@@ -12,6 +12,14 @@
             @error('photo') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
         @endif
 
+        @if ($textStatus !== '')
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="min-w-0 flex-1 wrap-anywhere" dir="auto">{{ __('wirechat::status.title') }}: {{ $textStatus }}</span>
+                <x-wirechat::button size="sm" icon="trash" wire:click="removeStatus" data-wc-danger wire:loading.attr="disabled"
+                    wire:confirm="{{ __('wirechat::status.clear') }}?">{{ __('wirechat::status.clear') }}</x-wirechat::button>
+            </div>
+        @endif
+
         @foreach (['name' => __('app::auth.fields.name'), 'username' => __('account::profile.username'), 'email' => __('app::auth.fields.email'), 'city' => __('account::profile.city'), 'bio' => __('account::profile.bio'), 'interests' => __('account::profile.interests')] as $field => $label)
             <x-wirechat::field :label="$label" wire:key="card-{{ $field }}">
                 <x-wirechat::input type="text" wire:model="card.{{ $field }}" maxlength="500" autocomplete="off" class="wc-input" />

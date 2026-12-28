@@ -17,6 +17,7 @@ return [
         'member_ban' => 'Member banned', 'member_unban' => 'Member unbanned', 'member_promote' => 'Member made admin', 'member_demote' => 'Admin rights removed',
         'member_owner' => 'Owner changed', 'member_read_only' => 'Member made read-only', 'member_writes_again' => 'Member may write again',
         'invite_revoked' => 'Invite link revoked', 'request_approve' => 'Join request approved', 'request_reject' => 'Join request rejected',
+        'status_removed' => 'Status removed',
         'two_factor_reset' => 'Two-factor sign-in reset',
         'group_removed' => 'Group put in the bin',
         'group_restored' => 'Group restored from the bin',

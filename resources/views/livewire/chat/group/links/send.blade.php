@@ -37,7 +37,7 @@
                                 <div class="min-w-0 flex-1">
                                     <p class="transition-all truncate group-hover:underline">{{ $user['wirechat_name'] }}</p>
 
-                                    <x-wirechat::person-about :subtitle="$user['wirechat_subtitle'] ?? null" />
+                                    <x-wirechat::person-about :subtitle="$user['wirechat_subtitle'] ?? null" :text-status="$user['text_status'] ?? null" />
                                 </div>
 
                                 <div class="ml-auto shrink-0">

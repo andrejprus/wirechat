@@ -101,7 +101,7 @@
                             @class(['transition-all truncate', 'group-hover:underline ' => !$isAlreadyAParticipant && ! $needsContact && ! $outsideLimits])>
                                 {{ $user['wirechat_name'] }}</p>
 
-                            <x-wirechat::person-about :subtitle="$user['wirechat_subtitle'] ?? null" :status="$user['presence'] ?? null" />
+                            <x-wirechat::person-about :subtitle="$user['wirechat_subtitle'] ?? null" :status="$user['presence'] ?? null" :text-status="$user['text_status'] ?? null" />
 
                              <span
                              @class(['text-gray-600 dark:text-gray-400 text-sm'])>

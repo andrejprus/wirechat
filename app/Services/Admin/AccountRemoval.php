@@ -257,7 +257,7 @@ class AccountRemoval
         };
 
         // The members of the lists go with them.
-        foreach (['presences', 'privacy_rules', 'privacy_exceptions', 'contact_lists', 'settings'] as $table) {
+        foreach (['presences', 'privacy_rules', 'privacy_exceptions', 'contact_lists', 'statuses', 'settings'] as $table) {
             $delete(Wirechat::formatTableName($table), 'owner_id', 'owner_type');
         }
 

@@ -85,6 +85,7 @@
                                         @include('wirechat::livewire.chat.partials.receiver-name')
                                     </span>
                                     @include('wirechat::livewire.chat.partials.status')
+                                    <x-wirechat::user-status :status="$peerStatus ?? null" class="text-xs leading-4" />
                                 </span>
                             </x-wirechat::button>
                         </x-wirechat::actions.show-chat-info>

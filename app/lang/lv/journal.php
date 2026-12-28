@@ -17,6 +17,7 @@ return [
         'member_ban' => 'Dalībnieks bloķēts', 'member_unban' => 'Dalībnieks atbloķēts', 'member_promote' => 'Dalībnieks iecelts par administratoru', 'member_demote' => 'Administratora tiesības atņemtas',
         'member_owner' => 'Īpašnieks mainīts', 'member_read_only' => 'Dalībniekam atstāta tikai lasīšana', 'member_writes_again' => 'Dalībnieks atkal drīkst rakstīt',
         'invite_revoked' => 'Uzaicinājuma saite atsaukta', 'request_approve' => 'Pievienošanās pieprasījums apstiprināts', 'request_reject' => 'Pievienošanās pieprasījums noraidīts',
+        'status_removed' => 'Statuss noņemts',
         'two_factor_reset' => 'Divfaktoru pierakstīšanās atiestatīta',
         'group_removed' => 'Grupa pārvietota uz atkritni',
         'group_restored' => 'Grupa atjaunota no atkritnes',

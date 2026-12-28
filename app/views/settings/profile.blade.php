@@ -8,7 +8,10 @@
         data-zone-url="{{ route('account.zone') }}"
         x-bind:aria-busy="busy || saving ? 'true' : 'false'" x-bind:data-wc-unsaved="dirty"
         class="flex min-h-0 flex-1 flex-col" novalidate>
-        <div class="wc-settings-body space-y-4">
+        <div class="wc-settings-body space-y-4" x-on:wc-profile-updated.window="$wire.$refresh()">
+            @if ($hasStatuses)
+                <x-wirechat::status-entry :status="$ownStatus" :widget="$this->isWidget()" :panel="$this->panel" class="flex justify-center px-3" />
+            @endif
             @if ($canChoosePhoto || $photoUrl)
                 @include('app::settings.photo')
             @endif

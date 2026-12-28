@@ -17,6 +17,7 @@ return [
         'member_ban' => 'メンバーの参加を禁止', 'member_unban' => 'メンバーの参加禁止を解除', 'member_promote' => 'メンバーを管理者に変更', 'member_demote' => '管理者権限を解除',
         'member_owner' => 'オーナーを変更', 'member_read_only' => 'メンバーを閲覧のみに変更', 'member_writes_again' => 'メンバーの書き込みを再許可',
         'invite_revoked' => '招待リンクを無効化', 'request_approve' => '参加リクエストを承認', 'request_reject' => '参加リクエストを拒否',
+        'status_removed' => 'ステータスを削除',
         'two_factor_reset' => '二要素認証をリセット',
         'group_removed' => 'グループをゴミ箱に移動',
         'group_restored' => 'グループをゴミ箱から復元',

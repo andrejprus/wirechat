@@ -33,6 +33,7 @@ import { wirechatNextUnread } from './wirechat/next-unread';
 import { wirechatNotificationPermission, wirechatNotifications } from './wirechat/notifications';
 import { wirechatMediaViewer } from './wirechat/media-viewer';
 import { wirechatMemberCount } from './wirechat/member-count';
+import { wirechatStatusExpiry } from './wirechat/status-expiry';
 import { wirechatActivity, wirechatPresence } from './wirechat/presence';
 import { wirechatPlayer } from './wirechat/player';
 import { wirechatRecorder } from './wirechat/recorder';
@@ -95,6 +96,7 @@ register({
     wirechatPresence,
     wirechatMediaViewer,
     wirechatMemberCount,
+    wirechatStatusExpiry,
     wirechatActivity,
     wirechatRecorder,
     wirechatScrollLatest,

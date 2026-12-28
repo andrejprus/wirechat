@@ -1,6 +1,7 @@
 <div id="{{ $this->wirechatElementId('info-modal') }}" data-wc-presence-scope="{{ $this->panel()->getId() }}:{{ $this->wirechatViewer }}"
     class="flex min-h-full flex-col gap-3 bg-[var(--wc-light-secondary)] pb-4 dark:bg-[var(--wc-dark-primary)]">
 
+    <x-wirechat::live :config="$this->liveUpdatesConfig()" />
     <x-wirechat::info.header :title="__('wirechat::chat.info.heading.label')" :title-id="'wc-title-'.$this->getId()" />
 
     <header class="-mt-3 flex min-w-0 flex-col items-center px-4 pb-1 text-center">
@@ -14,6 +15,7 @@
         <div class="w-full [&_span.wc-status]:mx-auto">
             @include('wirechat::livewire.chat.partials.status', ['centered' => true])
         </div>
+        <x-wirechat::user-status :status="$peerStatus ?? null" class="mt-1 text-sm" />
     </header>
 
     <x-wirechat::info.actions :conversation="$conversation->getKey()" :write="$canWrite" :search="$canSearch" :danger="$dangerActions" />

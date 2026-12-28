@@ -17,6 +17,7 @@ return [
         'member_ban' => '已封禁成员', 'member_unban' => '已解封成员', 'member_promote' => '成员已设为管理员', 'member_demote' => '已取消管理员权限',
         'member_owner' => '群主已更换', 'member_read_only' => '成员已设为只读', 'member_writes_again' => '成员可再次发言',
         'invite_revoked' => '邀请链接已撤销', 'request_approve' => '入群申请已批准', 'request_reject' => '入群申请已拒绝',
+        'status_removed' => '状态已删除',
         'two_factor_reset' => '两步验证登录已重置',
         'group_removed' => '群组已移入回收站',
         'group_restored' => '群组已从回收站恢复',

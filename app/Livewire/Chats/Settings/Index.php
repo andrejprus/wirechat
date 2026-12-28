@@ -4,6 +4,8 @@ namespace Wirechat\Wirechat\Livewire\Chats\Settings;
 
 use Illuminate\Support\Str;
 use Wirechat\Wirechat\Enums\NotificationSetting;
+use Wirechat\Wirechat\Queries\PresenceAudience;
+use Wirechat\Wirechat\Services\Statuses;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 class Index extends SettingsPage
@@ -58,7 +60,12 @@ class Index extends SettingsPage
             $privacy['last-seen'] = __('wirechat::presence.settings.heading');
         }
 
+        $hasStatuses = $this->panel()->hasStatuses();
+
         return [
+            'hasStatuses' => $hasStatuses,
+            'ownStatus' => $hasStatuses && $user !== null
+                ? app(Statuses::class)->forPeople($user, [$user])[PresenceAudience::key($user)] ?? null : null,
             'profileName' => $name,
             'profileAvatar' => data_get($user, 'wirechat_avatar_url'),
             'profileSubtitle' => data_get($user, 'wirechat_subtitle'),

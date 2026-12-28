@@ -62,8 +62,10 @@ use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Queries\MessageHistory;
+use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\MessageForwarder;
+use Wirechat\Wirechat\Services\Statuses;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\MessageDelivery;
@@ -2239,6 +2241,7 @@ class Chat extends Component
         $this->loadWindowRelations();
 
         return [
+            'peerStatus' => $this->peerStatus(),
             'hasEmojiPicker' => $this->panel()->hasEmojiPicker(),
             'hasChatLock' => app(ChatLocks::class)->has($this->conversationId, $this->auth),
             'historyWindowLimit' => $this->windowLimit(),
@@ -2255,12 +2258,25 @@ class Chat extends Component
     protected function liveScopes(): array
     {
         if (! $this->conversation->isGroup()) {
-            return [];
+            // The other person's status arrives on the viewer's own channel.
+            return $this->panel()->hasStatuses() ? ['participant' => ['details']] : [];
         }
 
         $requests = $this->reviewsJoinRequests($this->conversation->group, $this->authParticipant) ? ['join-requests'] : [];
 
         return ['conversation' => ['info', 'members', 'permissions', 'deleted', ...$requests]];
+    }
+
+    /** @return array{text: string, emoji: ?string, ends: ?int}|null */
+    private function peerStatus(): ?array
+    {
+        $receiver = $this->conversation->isPrivate() ? $this->receiver : null;
+
+        if (! $receiver instanceof Model || ! $this->panel()->hasStatuses()) {
+            return null;
+        }
+
+        return app(Statuses::class)->forPeople(auth()->user(), [$receiver])[PresenceAudience::key($receiver)] ?? null;
     }
 
     protected function liveTypedProperties(): array
@@ -2323,6 +2339,7 @@ class Chat extends Component
             $this->conversation->hasDisappearingTurnedOn(),
             $this->receiver->wirechat_name ?? null,
             $this->receiver->wirechat_avatar_url ?? null,
+            $this->peerStatus(),
             $group?->getAttributes(),
             // Not its address, which may carry an expiry.
             $group?->cover?->file_path,

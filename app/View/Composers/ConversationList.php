@@ -3,15 +3,18 @@
 namespace Wirechat\Wirechat\View\Composers;
 
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\View\View;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Queries\RecordingPreviews;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\MembershipMessages;
 use Wirechat\Wirechat\Services\MessageReceipts;
 use Wirechat\Wirechat\Services\SecretChats;
+use Wirechat\Wirechat\Services\Statuses;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
 use Wirechat\Wirechat\Support\Mute;
 
@@ -47,6 +50,8 @@ class ConversationList extends Composer
     public static function signature(Chats $component, iterable $conversations, array $labels, ?string $previous = null): string
     {
         $panel = $component->panel();
+        $conversations = collect($conversations);
+        $statuses = self::statuses($component, $conversations);
         $signature = $previous ?? hash('xxh128', serialize([
             $panel->hasUnreadIndicator(), $panel->getUnreadIndicatorType(), $component->selectedConversationId,
         ]));
@@ -65,11 +70,37 @@ class ConversationList extends Composer
                 app(ChatLocks::class)->has($chat->getKey(), $component->auth),
                 $message?->getKey(), $message?->body, $message?->isAttachment(), $message?->belongsToAuth(),
                 $labels[$chat->getKey()] ?? null,
+                $statuses[$chat->getKey()] ?? null,
                 $group ? $message?->sendable?->wirechat_name : null, $message ? self::previewTime($message->created_at) : null,
             ]));
         }
 
         return $signature;
+    }
+
+    /**
+     * The other people's statuses of the private chats, read together.
+     *
+     * @param  iterable<Conversation>  $conversations
+     * @return array<int|string, array{text: string, emoji: ?string, ends: ?int}> by conversation
+     */
+    private static function statuses(Chats $component, iterable $conversations): array
+    {
+        if (! $component->panel()->hasStatuses() || ! $component->auth instanceof Model) {
+            return [];
+        }
+
+        $peers = [];
+        foreach ($conversations as $chat) {
+            $peer = $chat->isPrivate() ? $chat->peer_participant?->participantable : null;
+            if ($peer instanceof Model) {
+                $peers[$chat->getKey()] = $peer;
+            }
+        }
+
+        $found = app(Statuses::class)->forPeople($component->auth, $peers);
+
+        return array_filter(array_map(static fn (Model $peer): ?array => $found[PresenceAudience::key($peer)] ?? null, $peers));
     }
 
     public static function previewTime(?CarbonInterface $createdAt): string
@@ -113,6 +144,7 @@ class ConversationList extends Composer
             }
         }
         $marks = app(MessageReceipts::class)->watermarks($component->auth, $own, $peers);
+        $statuses = self::statuses($component, $data['conversations']);
 
         foreach ($data['conversations'] as $key => $conversation) {
             $isGroup = $conversation->isGroup();
@@ -128,6 +160,7 @@ class ConversationList extends Composer
             $rows[] = [
                 'key' => $key,
                 'conversation' => $conversation,
+                'status' => $statuses[$conversation->getKey()] ?? null,
                 'secret' => app(SecretChats::class)->isSecret($conversation->getKey()),
                 'group' => $isGroup ? $conversation->group : null,
                 'receiver' => match (true) {

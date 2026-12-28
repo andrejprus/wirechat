@@ -17,6 +17,7 @@ return [
         'member_ban' => 'Jäsen estetty', 'member_unban' => 'Jäsenen esto poistettu', 'member_promote' => 'Jäsenestä tehty ylläpitäjä', 'member_demote' => 'Ylläpito-oikeudet poistettu',
         'member_owner' => 'Omistaja vaihdettu', 'member_read_only' => 'Jäsen asetettu vain lukemaan', 'member_writes_again' => 'Jäsen saa taas kirjoittaa',
         'invite_revoked' => 'Kutsulinkki mitätöity', 'request_approve' => 'Liittymispyyntö hyväksytty', 'request_reject' => 'Liittymispyyntö hylätty',
+        'status_removed' => 'Tila poistettu',
         'two_factor_reset' => 'Kaksivaiheinen kirjautuminen nollattu',
         'group_removed' => 'Ryhmä siirretty roskakoriin',
         'group_restored' => 'Ryhmä palautettu roskakorista',

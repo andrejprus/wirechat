@@ -17,6 +17,7 @@ return [
         'member_ban' => 'Membru blocat', 'member_unban' => 'Membru deblocat', 'member_promote' => 'Membru făcut administrator', 'member_demote' => 'Drepturi de administrator retrase',
         'member_owner' => 'Proprietar schimbat', 'member_read_only' => 'Membru trecut pe doar citire', 'member_writes_again' => 'Membrul poate scrie din nou',
         'invite_revoked' => 'Link de invitație revocat', 'request_approve' => 'Cerere de înscriere aprobată', 'request_reject' => 'Cerere de înscriere respinsă',
+        'status_removed' => 'Stare eliminată',
         'two_factor_reset' => 'Autentificarea în doi pași resetată',
         'group_removed' => 'Grup mutat în coș',
         'group_restored' => 'Grup restaurat din coș',

@@ -17,6 +17,7 @@ return [
         'member_ban' => 'Tag kitiltva', 'member_unban' => 'Tag kitiltása feloldva', 'member_promote' => 'Tag adminisztrátorrá téve', 'member_demote' => 'Adminisztrátori jog elvéve',
         'member_owner' => 'Tulajdonos megváltoztatva', 'member_read_only' => 'Tag csak olvasásra állítva', 'member_writes_again' => 'A tag újra írhat',
         'invite_revoked' => 'Meghívólink visszavonva', 'request_approve' => 'Csatlakozási kérelem jóváhagyva', 'request_reject' => 'Csatlakozási kérelem elutasítva',
+        'status_removed' => 'Állapot eltávolítva',
         'two_factor_reset' => 'Kétlépcsős bejelentkezés alaphelyzetbe állítva',
         'group_removed' => 'Csoport a lomtárba helyezve',
         'group_restored' => 'Csoport visszaállítva a lomtárból',

@@ -60,9 +60,10 @@ class Chat extends ModalComponent
         } else {
             $models = $this->messageableSearchResultModels();
             $statuses = $this->presenceStatuses($models);
+            $texts = $this->textStatuses($models);
             $this->users = $models->map(fn (Model $model): array => array_merge(
                 (new WirechatUserResource($model))->resolve(),
-                ['presence' => $statuses[PresenceAudience::key($model)] ?? null],
+                ['presence' => $statuses[PresenceAudience::key($model)] ?? null, 'text_status' => $texts[PresenceAudience::key($model)] ?? null],
             ))->all();
         }
     }

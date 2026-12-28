@@ -17,6 +17,7 @@ return [
         'member_ban' => 'Lid verbannen', 'member_unban' => 'Ban van lid opgeheven', 'member_promote' => 'Lid beheerder gemaakt', 'member_demote' => 'Beheerdersrechten ingetrokken',
         'member_owner' => 'Eigenaar gewijzigd', 'member_read_only' => 'Lid op alleen lezen gezet', 'member_writes_again' => 'Lid mag weer schrijven',
         'invite_revoked' => 'Uitnodigingslink ingetrokken', 'request_approve' => 'Lidmaatschapsverzoek goedgekeurd', 'request_reject' => 'Lidmaatschapsverzoek afgewezen',
+        'status_removed' => 'Status verwijderd',
         'two_factor_reset' => 'Tweestapsverificatie gereset',
         'group_removed' => 'Groep in de prullenbak geplaatst',
         'group_restored' => 'Groep hersteld uit de prullenbak',

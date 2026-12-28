@@ -17,6 +17,7 @@ return [
         'member_ban' => 'Anggota diblokir', 'member_unban' => 'Blokir anggota dibuka', 'member_promote' => 'Anggota dijadikan admin', 'member_demote' => 'Hak admin dicabut',
         'member_owner' => 'Pemilik diganti', 'member_read_only' => 'Anggota dijadikan hanya baca', 'member_writes_again' => 'Anggota boleh menulis lagi',
         'invite_revoked' => 'Tautan undangan dicabut', 'request_approve' => 'Permintaan bergabung disetujui', 'request_reject' => 'Permintaan bergabung ditolak',
+        'status_removed' => 'Status dihapus',
         'two_factor_reset' => 'Verifikasi dua langkah diatur ulang',
         'group_removed' => 'Grup dipindahkan ke tempat sampah',
         'group_restored' => 'Grup dipulihkan dari tempat sampah',

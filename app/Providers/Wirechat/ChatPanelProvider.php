@@ -6,6 +6,7 @@ use App\Http\Middleware\WelcomeChatMember;
 use App\Models\User;
 use App\Moderation\Enforcement;
 use App\Moderation\Removal;
+use App\Moderation\ViewerZone;
 use App\Providers\AppServiceProvider;
 use App\Services\Account\BirthDate;
 use App\Services\Account\Discovery;
@@ -118,6 +119,11 @@ class ChatPanelProvider extends PanelProvider
             // Bio, occupation, interests, city and birthday: everybody, or confirmed friends.
             ->profilePrivacy()
             ->maritalStatusPrivacy()
+            // A short text with an emoji that expires by itself, for those who may see the profile.
+            ->statuses(
+                timezone: static fn (Model $person): ?string => $person instanceof User ? ViewerZone::of($person) : null,
+                allows: static fn (Model $person): bool => ! $person instanceof User || ! $person->isForbidden('profile'),
+            )
             // Photos lose the place they were taken unless the sender says otherwise.
             // Every picture is kept as WebP with no metadata at all.
             ->copyMessageAction()

@@ -1,0 +1,186 @@
+<?php
+
+namespace Wirechat\Wirechat\Livewire\Chats;
+
+use Carbon\CarbonImmutable;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
+use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
+use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\Widget;
+use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Services\Statuses;
+
+/** The viewer's own status: write one, pick how long it stays, or clear it. */
+class Status extends ModalComponent
+{
+    use HasPanel;
+    use RateLimitsActions;
+    use ReauthorizesDialog;
+    use Widget;
+
+    /** Ready statuses: each fills the form, which may still be changed. */
+    private const array PRESETS = [
+        'meeting' => ['emoji' => '📅', 'duration' => '1h', 'glyph' => 'calendar', 'colour' => 'text-sky-600 dark:text-sky-400'],
+        'busy' => ['emoji' => '⛔', 'duration' => '1h', 'glyph' => 'ban', 'colour' => 'text-red-600 dark:text-red-400'],
+        'lunch' => ['emoji' => '🍽️', 'duration' => '1h', 'glyph' => 'clock', 'colour' => 'text-amber-600 dark:text-amber-400'],
+        'remote' => ['emoji' => '🏠', 'duration' => 'today', 'glyph' => 'globe', 'colour' => 'text-emerald-600 dark:text-emerald-400'],
+        'commuting' => ['emoji' => '🚌', 'duration' => '30m', 'glyph' => 'send', 'colour' => 'text-violet-600 dark:text-violet-400'],
+        'vacation' => ['emoji' => '🌴', 'duration' => 'week', 'glyph' => 'star', 'colour' => 'text-orange-600 dark:text-orange-400'],
+        'sick' => ['emoji' => '🤒', 'duration' => 'today', 'glyph' => 'heart', 'colour' => 'text-pink-600 dark:text-pink-400'],
+    ];
+
+    private const string LOCAL = 'Y-m-d\TH:i';
+
+    #[FlatInput]
+    public mixed $text = '';
+
+    #[FlatInput]
+    public mixed $emoji = '';
+
+    #[FlatInput]
+    public mixed $duration = '1h';
+
+    /** A time of the viewer's own zone, for the "custom" duration. */
+    #[FlatInput]
+    public mixed $until = '';
+
+    #[\Override]
+    public static function modalAttributes(): array
+    {
+        return [
+            'settingsWindow' => true,
+            'closeOnEscape' => true,
+            'closeOnEscapeIsForceful' => false,
+            'destroyOnClose' => true,
+            'closeOnClickAway' => true,
+        ];
+    }
+
+    public function mount(): void
+    {
+        $this->initializePanel($this->panel);
+        abort_unless(auth()->check(), 401);
+        $this->authorizeDialog();
+
+        $status = app(Statuses::class)->of(auth()->user());
+
+        if ($status !== null) {
+            $this->text = $status->text;
+            $this->emoji = (string) $status->emoji;
+            $this->duration = $status->expires_at === null ? 'never' : 'custom';
+            $this->until = (string) $status->expires_at?->setTimezone($this->zone())->format(self::LOCAL);
+        }
+    }
+
+    public function choosePreset(mixed $key): void
+    {
+        abort_unless(is_string($key) && isset(self::PRESETS[$key]), 422);
+        $this->authorizeDialog();
+
+        $this->text = __('wirechat::status.presets.'.$key);
+        $this->emoji = self::PRESETS[$key]['emoji'];
+        $this->duration = self::PRESETS[$key]['duration'];
+        $this->resetValidation();
+    }
+
+    public function save(): void
+    {
+        abort_unless(auth()->check(), 401);
+        $this->authorizeDialog();
+        abort_unless($this->panel()->allowsStatusOf(auth()->user()), 403, __('wirechat::status.not_allowed'));
+
+        $text = is_string($this->text) ? trim((string) preg_replace('/[\s\p{Cc}]+/u', ' ', $this->text)) : '';
+        $emoji = is_string($this->emoji) ? trim($this->emoji) : '';
+
+        validator(['text' => $text, 'duration' => $this->duration], [
+            'text' => ['required', 'string', 'max:'.Statuses::TEXT_LENGTH],
+            'duration' => ['required', Rule::in(Statuses::DURATIONS)],
+        ], attributes: ['text' => __('wirechat::status.text'), 'duration' => __('wirechat::status.expires')])->validate();
+
+        if ($emoji !== '' && ! Statuses::isEmoji($emoji)) {
+            throw ValidationException::withMessages(['emoji' => __('wirechat::status.errors.emoji')]);
+        }
+
+        $end = app(Statuses::class)->endOf($this->duration, $this->zone(), $this->duration === 'custom' ? $this->customEnd() : null);
+
+        if (! $this->withinRateLimit('status')) {
+            return;
+        }
+
+        app(Statuses::class)->set(auth()->user(), $text, $emoji === '' ? null : $emoji, $end);
+
+        $this->text = $text;
+        $this->resetValidation();
+        $this->dispatch('wc-profile-updated');
+    }
+
+    public function clear(): void
+    {
+        abort_unless(auth()->check(), 401);
+        $this->authorizeDialog();
+
+        if (! $this->withinRateLimit('status')) {
+            return;
+        }
+
+        app(Statuses::class)->clear(auth()->user());
+
+        $this->reset('text', 'emoji', 'duration', 'until');
+        $this->resetValidation();
+        $this->dispatch('wc-profile-updated');
+    }
+
+    public function render(): View
+    {
+        $user = auth()->user();
+        $statuses = app(Statuses::class);
+        $status = $statuses->of($user);
+        $zone = $this->zone();
+
+        return view('wirechat::livewire.chats.status', [
+            'current' => $status === null ? null : ['text' => $status->text, 'emoji' => $status->emoji, 'ends' => $status->expires_at?->getTimestamp()],
+            'currentUntil' => $status?->expires_at?->setTimezone($zone)->locale(app()->getLocale())->isoFormat('LLL'),
+            'allowed' => $this->panel()->allowsStatusOf($user),
+            'presets' => self::PRESETS,
+            'durations' => Statuses::DURATIONS,
+            'maxLength' => Statuses::TEXT_LENGTH,
+            'zone' => $zone,
+            'earliest' => CarbonImmutable::now($zone)->format(self::LOCAL),
+        ]);
+    }
+
+    #[\Override]
+    protected function authorizeDialog(): void
+    {
+        self::authorizeDialogAccess($this->panel(), []);
+    }
+
+    #[\Override]
+    public static function authorizeDialogAccess(Panel $panel, array $arguments): void
+    {
+        abort_unless($panel->hasStatuses() && auth()->check(), 403, __('wirechat::errors.resource_forbidden'));
+    }
+
+    private function zone(): string
+    {
+        return $this->panel()->getStatusTimezone(auth()->user());
+    }
+
+    /** @throws ValidationException when it is no time within a year from now */
+    private function customEnd(): CarbonImmutable
+    {
+        $until = is_string($this->until) && preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d$/', $this->until)
+            ? CarbonImmutable::createFromFormat('!'.self::LOCAL, $this->until, $this->zone()) : null;
+
+        if ($until === null || $until->isPast() || $until->greaterThan(CarbonImmutable::now()->addYear())) {
+            throw ValidationException::withMessages(['until' => __('wirechat::status.errors.until')]);
+        }
+
+        return $until;
+    }
+}

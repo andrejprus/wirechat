@@ -3,10 +3,22 @@
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Wirechat\Wirechat\Services\Presence;
+use Wirechat\Wirechat\Services\Statuses;
 
-/** "online" and "last seen" for the people a list shows. */
+/** "online", "last seen" and the text status of the people a list shows. */
 trait ShowsPresence
 {
+    /**
+     * @param  iterable<mixed>  $people
+     * @return array<string, array{text: string, emoji: ?string, ends: ?int}> keyed by PresenceAudience::key()
+     */
+    protected function textStatuses(iterable $people): array
+    {
+        $viewer = auth()->user();
+
+        return $viewer !== null && $this->panel()->hasStatuses() ? app(Statuses::class)->forPeople($viewer, $people) : [];
+    }
+
     /**
      * @param  iterable<mixed>  $people
      * @return array<string, array{online: bool, text: string}> keyed by PresenceAudience::key()

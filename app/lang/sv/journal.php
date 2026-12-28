@@ -17,6 +17,7 @@ return [
         'member_ban' => 'Medlem avstängd', 'member_unban' => 'Medlems avstängning hävd', 'member_promote' => 'Medlem gjord till administratör', 'member_demote' => 'Administratörsrättigheter borttagna',
         'member_owner' => 'Ägare bytt', 'member_read_only' => 'Medlem satt till endast läsning', 'member_writes_again' => 'Medlem får skriva igen',
         'invite_revoked' => 'Inbjudningslänk återkallad', 'request_approve' => 'Medlemsansökan godkänd', 'request_reject' => 'Medlemsansökan avslagen',
+        'status_removed' => 'Status borttagen',
         'two_factor_reset' => 'Tvåfaktorsinloggning återställd',
         'group_removed' => 'Grupp lagd i papperskorgen',
         'group_restored' => 'Grupp återställd från papperskorgen',

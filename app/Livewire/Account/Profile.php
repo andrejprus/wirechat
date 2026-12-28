@@ -18,6 +18,8 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chats\Settings\SettingsPage;
+use Wirechat\Wirechat\Queries\PresenceAudience;
+use Wirechat\Wirechat\Services\Statuses;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Profile extends SettingsPage
@@ -144,7 +146,11 @@ class Profile extends SettingsPage
 
         $country = is_string($this->details['country_code'] ?? null) ? $this->details['country_code'] : '';
 
+        $hasStatuses = $this->panel()->hasStatuses();
+
         return view('app::settings.profile', [
+            'hasStatuses' => $hasStatuses,
+            'ownStatus' => $hasStatuses ? app(Statuses::class)->forPeople($account, [$account])[PresenceAudience::key($account)] ?? null : null,
             'offersPhone' => Discovery::available(),
             'diallingCode' => Discovery::diallingCode($country) ?: '+…',
             'account' => $account,

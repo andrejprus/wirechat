@@ -45,6 +45,8 @@
     @endif
    </div>
 
+   <x-wirechat::user-status :status="$row['status'] ?? null" class="text-xs" />
+
    {{-- Replaces the preview while somebody is typing. --}}
    @if ($row['showTyping'])
     <span class="wc-typing block truncate text-[13px]" data-wc-typing="{{ $row['conversation']->id }}" data-wc-group="{{ $row['group'] ? 1 : 0 }}" wire:ignore hidden></span>

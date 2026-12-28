@@ -17,6 +17,7 @@ return [
         'member_ban' => 'Đã cấm thành viên', 'member_unban' => 'Đã bỏ cấm thành viên', 'member_promote' => 'Đã đặt thành viên làm quản trị viên', 'member_demote' => 'Đã gỡ quyền quản trị',
         'member_owner' => 'Đã đổi chủ sở hữu', 'member_read_only' => 'Đã đặt thành viên ở chế độ chỉ đọc', 'member_writes_again' => 'Thành viên được viết lại',
         'invite_revoked' => 'Đã thu hồi liên kết mời', 'request_approve' => 'Đã duyệt yêu cầu tham gia', 'request_reject' => 'Đã từ chối yêu cầu tham gia',
+        'status_removed' => 'Đã xóa trạng thái',
         'two_factor_reset' => 'Đã đặt lại đăng nhập hai lớp',
         'group_removed' => 'Đã chuyển nhóm vào thùng rác',
         'group_restored' => 'Đã khôi phục nhóm từ thùng rác',

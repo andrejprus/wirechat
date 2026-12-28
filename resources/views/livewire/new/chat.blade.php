@@ -68,7 +68,7 @@
                                         <span class="block group-hover:underline transition-all truncate">
                                             {{ $user['wirechat_name'] }}</span>
 
-                                        <x-wirechat::person-about :subtitle="$user['wirechat_subtitle'] ?? null" :status="$user['presence'] ?? null" />
+                                        <x-wirechat::person-about :subtitle="$user['wirechat_subtitle'] ?? null" :status="$user['presence'] ?? null" :text-status="$user['text_status'] ?? null" />
                                     </span>
                                 </x-wirechat::button>
 

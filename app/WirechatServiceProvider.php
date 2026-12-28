@@ -64,6 +64,7 @@ use Wirechat\Wirechat\Livewire\Chats\Requests as ChatsRequests;
 use Wirechat\Wirechat\Livewire\Chats\Settings\Index as ChatsSettings;
 use Wirechat\Wirechat\Livewire\Chats\Settings\Notifications as ChatsSettingsNotifications;
 use Wirechat\Wirechat\Livewire\Chats\Settings\SecurityPrivacy as ChatsSettingsSecurityPrivacy;
+use Wirechat\Wirechat\Livewire\Chats\Status as ChatsStatus;
 use Wirechat\Wirechat\Livewire\Modals\Modal;
 use Wirechat\Wirechat\Livewire\New\Chat as NewChat;
 use Wirechat\Wirechat\Livewire\New\Group as NewGroup;
@@ -123,6 +124,7 @@ use Wirechat\Wirechat\View\Composers\RecordingPlayer;
 use Wirechat\Wirechat\View\Composers\ReplyPreview;
 use Wirechat\Wirechat\View\Composers\SharedMediaData;
 use Wirechat\Wirechat\View\Composers\UploadEdit;
+use Wirechat\Wirechat\View\Composers\UserStatus;
 use Wirechat\Wirechat\View\Composers\VideoPlayer;
 
 use function Livewire\before;
@@ -327,6 +329,7 @@ class WirechatServiceProvider extends ServiceProvider
         Livewire::component('wirechat.chats.lists', ChatsLists::class);
         Livewire::component('wirechat.chats.requests', ChatsRequests::class);
         Livewire::component('wirechat.chats.settings', ChatsSettings::class);
+        Livewire::component('wirechat.chats.status', ChatsStatus::class);
         Livewire::component('wirechat.chats.settings.notifications', ChatsSettingsNotifications::class);
         Livewire::component('wirechat.chats.settings.security-privacy', ChatsSettingsSecurityPrivacy::class);
 
@@ -455,6 +458,7 @@ class WirechatServiceProvider extends ServiceProvider
             'components.glyph' => Glyph::class,
             'components.icon' => Icon::class,
             'components.recording-player' => RecordingPlayer::class,
+            'components.user-status' => UserStatus::class,
             'components.video' => VideoPlayer::class,
             'layouts.app' => AppLayout::class,
             'pages.chat' => PageLayout::class,

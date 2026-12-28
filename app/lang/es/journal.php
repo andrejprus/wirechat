@@ -17,6 +17,7 @@ return [
         'member_ban' => 'Miembro vetado', 'member_unban' => 'Veto del miembro retirado', 'member_promote' => 'Miembro nombrado administrador', 'member_demote' => 'Permisos de administrador retirados',
         'member_owner' => 'Propietario cambiado', 'member_read_only' => 'Miembro puesto en solo lectura', 'member_writes_again' => 'El miembro puede volver a escribir',
         'invite_revoked' => 'Enlace de invitación revocado', 'request_approve' => 'Solicitud para unirse aprobada', 'request_reject' => 'Solicitud para unirse rechazada',
+        'status_removed' => 'Estado eliminado',
         'two_factor_reset' => 'Verificación en dos pasos restablecida',
         'group_removed' => 'Grupo enviado a la papelera',
         'group_restored' => 'Grupo restaurado de la papelera',

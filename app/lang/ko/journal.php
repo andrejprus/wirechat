@@ -17,6 +17,7 @@ return [
         'member_ban' => '멤버 참여 차단됨', 'member_unban' => '멤버 차단 해제됨', 'member_promote' => '멤버를 관리자로 지정함', 'member_demote' => '관리자 권한 해제됨',
         'member_owner' => '소유자 변경됨', 'member_read_only' => '멤버를 읽기 전용으로 지정함', 'member_writes_again' => '멤버의 글쓰기 다시 허용됨',
         'invite_revoked' => '초대 링크 폐기됨', 'request_approve' => '참여 요청 승인됨', 'request_reject' => '참여 요청 거절됨',
+        'status_removed' => '상태 삭제됨',
         'two_factor_reset' => '2단계 인증 재설정됨',
         'group_removed' => '그룹을 휴지통으로 이동함',
         'group_restored' => '휴지통에서 그룹 복원됨',

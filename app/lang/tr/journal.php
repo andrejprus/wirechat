@@ -17,6 +17,7 @@ return [
         'member_ban' => 'Üye yasaklandı', 'member_unban' => 'Üyenin yasağı kaldırıldı', 'member_promote' => 'Üye yönetici yapıldı', 'member_demote' => 'Yönetici hakları kaldırıldı',
         'member_owner' => 'Sahip değiştirildi', 'member_read_only' => 'Üye salt okunur yapıldı', 'member_writes_again' => 'Üye yeniden yazabilir',
         'invite_revoked' => 'Davet bağlantısı iptal edildi', 'request_approve' => 'Katılma isteği onaylandı', 'request_reject' => 'Katılma isteği reddedildi',
+        'status_removed' => 'Durum kaldırıldı',
         'two_factor_reset' => 'İki adımlı giriş sıfırlandı',
         'group_removed' => 'Grup çöp kutusuna taşındı',
         'group_restored' => 'Grup çöp kutusundan geri yüklendi',

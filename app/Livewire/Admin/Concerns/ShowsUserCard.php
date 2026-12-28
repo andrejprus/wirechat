@@ -44,6 +44,7 @@ use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Services\Statuses;
 use Wirechat\Wirechat\Support\MediaOptimizer;
 
 /** One account: what is in it, its sign-ins and what may be done for its owner. */
@@ -254,6 +255,21 @@ trait ShowsUserCard
         $this->replacePhoto($journal, $administrator, $user, null);
     }
 
+    /** A status is profile text too: whoever moderates the account may take it down. */
+    public function removeStatus(Journal $journal): void
+    {
+        $administrator = $this->administrator('users.edit');
+        $user = $this->carded();
+        $this->guardAccount($administrator, $user);
+        abort_unless(app(Statuses::class)->of($user) !== null, 404);
+
+        $user->getConnection()->transaction(static function () use ($administrator, $user, $journal): void {
+            app(Statuses::class)->clear($user);
+            $journal->record($administrator, 'status_removed', $user);
+        });
+        $this->done = true;
+    }
+
     public function endSession(mixed $id, SessionRegistry $sessions, Journal $journal): void
     {
         $this->endSessionsOf($this->recordId($id), $sessions, $journal);
@@ -434,7 +450,16 @@ trait ShowsUserCard
         $status = $fields['card']['marital_status'] ?? '';
         $facts[__('account::background.marital_status')] = $status === '' ? '' : __('account::background.statuses.'.$status);
 
+        $facts[__('wirechat::status.title')] = $this->statusLine($user);
+
         return $facts + [__('account::usercard.tags') => $fields['tags'], __('account::restrictions.note') => $fields['notes']];
+    }
+
+    private function statusLine(User $user): string
+    {
+        $status = app(Statuses::class)->of($user);
+
+        return $status === null ? '' : trim($status->emoji.' '.$status->text);
     }
 
     private function cardView(User $user, UserDirectory $directory): View
@@ -502,6 +527,7 @@ trait ShowsUserCard
             'zones' => $choices('timezones'),
             'locales' => SetLocale::LOCALES,
             'statuses' => ProfileBackground::statuses(),
+            'textStatus' => $this->statusLine($user),
             'entries' => array_map(
                 fn (string $list): array => ProfileBackground::details($list, ProfileBackground::decode($this->card[$list] ?? '')),
                 array_combine($lists = array_keys(ProfileBackground::LISTS), $lists),

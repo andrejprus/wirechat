@@ -130,12 +130,13 @@ class AddMembers extends ModalComponent
             ->keyBy(fn (Participant $participant): string => $this->participantKey($participant->participantable_type, $participant->participantable_id));
 
         $statuses = $this->presenceStatuses($models);
+        $texts = $this->textStatuses($models);
         $this->users = $models
             ->map(fn (Model $model): array => $this->formatSearchResult(
                 $model,
                 $membership,
                 $records->get($this->participantKey($model->getMorphClass(), $model->getKey())),
-            ) + ['presence' => $statuses[PresenceAudience::key($model)] ?? null])
+            ) + ['presence' => $statuses[PresenceAudience::key($model)] ?? null, 'text_status' => $texts[PresenceAudience::key($model)] ?? null])
             ->values();
 
         return $models;

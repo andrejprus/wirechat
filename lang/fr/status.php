@@ -1,0 +1,37 @@
+<?php
+
+return [
+    'title' => 'Statut',
+    'hint' => 'Une courte ligne à côté de votre nom pour ceux qui peuvent voir votre profil.',
+    'set' => 'Définir un statut',
+    'text' => 'Texte du statut',
+    'emoji' => 'Emoji',
+    'expires' => 'Effacer après',
+    'clear' => 'Effacer le statut',
+    'save' => 'Enregistrer le statut',
+    'until' => 'Jusqu’au :time',
+    'custom' => 'Date et heure (:zone)',
+    'not_allowed' => 'Vous ne pouvez pas modifier votre statut pour le moment.',
+    'errors' => [
+        'emoji' => 'Choisissez un seul emoji.',
+        'until' => 'Choisissez un moment futur, dans l’année à venir.',
+    ],
+    'durations' => [
+        '30m' => '30 minutes',
+        '1h' => '1 heure',
+        '4h' => '4 heures',
+        'today' => 'Aujourd’hui',
+        'week' => 'Cette semaine',
+        'custom' => 'Choisir l’heure',
+        'never' => 'Jamais',
+    ],
+    'presets' => [
+        'meeting' => 'En réunion',
+        'busy' => 'Occupé',
+        'lunch' => 'Au déjeuner',
+        'remote' => 'En télétravail',
+        'commuting' => 'En trajet',
+        'vacation' => 'En vacances',
+        'sick' => 'Malade',
+    ],
+];

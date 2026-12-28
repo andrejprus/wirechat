@@ -17,6 +17,7 @@ return [
         'member_ban' => 'Mitglied gesperrt', 'member_unban' => 'Mitglied entsperrt', 'member_promote' => 'Mitglied zum Admin gemacht', 'member_demote' => 'Adminrechte entzogen',
         'member_owner' => 'Inhaber geändert', 'member_read_only' => 'Mitglied auf Nur-Lesen gesetzt', 'member_writes_again' => 'Mitglied darf wieder schreiben',
         'invite_revoked' => 'Einladungslink widerrufen', 'request_approve' => 'Beitrittsanfrage angenommen', 'request_reject' => 'Beitrittsanfrage abgelehnt',
+        'status_removed' => 'Status entfernt',
         'two_factor_reset' => 'Zwei-Faktor-Anmeldung zurückgesetzt',
         'group_removed' => 'Gruppe in den Papierkorb verschoben',
         'group_restored' => 'Gruppe aus dem Papierkorb wiederhergestellt',

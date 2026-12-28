@@ -17,6 +17,7 @@ return [
         'member_ban' => 'Narys užblokuotas', 'member_unban' => 'Narys atblokuotas', 'member_promote' => 'Narys paskirtas administratoriumi', 'member_demote' => 'Administratoriaus teisės atimtos',
         'member_owner' => 'Savininkas pakeistas', 'member_read_only' => 'Nariui nustatytas tik skaitymas', 'member_writes_again' => 'Narys vėl gali rašyti',
         'invite_revoked' => 'Kvietimo nuoroda panaikinta', 'request_approve' => 'Prašymas prisijungti patvirtintas', 'request_reject' => 'Prašymas prisijungti atmestas',
+        'status_removed' => 'Būsena pašalinta',
         'two_factor_reset' => 'Dviejų veiksnių prisijungimas nustatytas iš naujo',
         'group_removed' => 'Grupė perkelta į šiukšlinę',
         'group_restored' => 'Grupė atkurta iš šiukšlinės',

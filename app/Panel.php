@@ -47,6 +47,7 @@ use Wirechat\Wirechat\Panel\Concerns\HasRoutes;
 use Wirechat\Wirechat\Panel\Concerns\HasSearchableAttributes;
 use Wirechat\Wirechat\Panel\Concerns\HasSecretChats;
 use Wirechat\Wirechat\Panel\Concerns\HasSettings;
+use Wirechat\Wirechat\Panel\Concerns\HasStatuses;
 use Wirechat\Wirechat\Panel\Concerns\HasUnreadIndicator;
 use Wirechat\Wirechat\Panel\Concerns\HasUsersSearch;
 use Wirechat\Wirechat\Panel\Concerns\HasWebPushNotifications;
@@ -99,6 +100,7 @@ class Panel
     use HasSearchableAttributes;
     use HasSecretChats;
     use HasSettings;
+    use HasStatuses;
     use HasUnreadIndicator;
     use HasUsersSearch;
     use HasWebPushNotifications;

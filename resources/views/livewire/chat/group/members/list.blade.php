@@ -101,6 +101,7 @@
                                             <p class="col-start-1 min-w-0 truncate text-sm text-gray-600 dark:text-gray-400">
                                                 {{ $participant->participantable?->wirechat_visible_subtitle }}</p>
                                         @endif
+                                        <x-wirechat::user-status :status="$memberTexts[$participant->getKey()] ?? null" class="col-start-1 text-sm" />
                                         <x-wirechat::person-status :status="$memberStatuses[$participant->getKey()] ?? null" class="col-start-1" />
 
                                 </div>

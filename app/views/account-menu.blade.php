@@ -21,6 +21,18 @@
                             <p class="truncate text-xs text-zinc-600 dark:text-zinc-400" dir="ltr" title="{{ $viewerIdentity['email'] }}">{{ $viewerIdentity['email'] }}</p>
                         @endif
                     </div>
+                    @if ($hasStatuses)
+                        <x-wirechat::actions.open-chats-drawer component="wirechat.chats.status" :widget="$this->isWidget()" :panel="$this->panel">
+                            <x-wirechat::dropdown-item dusk="signed-in-account-status">
+                                @if ($ownStatus)
+                                    <x-wirechat::user-status :status="$ownStatus" />
+                                @else
+                                    <x-wirechat::glyph name="smile" bare class="size-4 text-amber-600 dark:text-amber-400" />
+                                    {{ __('wirechat::status.set') }}
+                                @endif
+                            </x-wirechat::dropdown-item>
+                        </x-wirechat::actions.open-chats-drawer>
+                    @endif
                     @if ($this->panel()->hasSettings())
                         @if ($viewerIdentity['editor'])
                             <x-wirechat::actions.open-chats-drawer :component="$viewerIdentity['editor']" :widget="$this->isWidget()" :panel="$this->panel" with-list>

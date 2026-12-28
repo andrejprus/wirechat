@@ -17,6 +17,7 @@ return [
         'member_ban' => 'Člen zablokovaný', 'member_unban' => 'Člen odblokovaný', 'member_promote' => 'Člen vymenovaný za správcu', 'member_demote' => 'Správcovské práva odobraté',
         'member_owner' => 'Vlastník zmenený', 'member_read_only' => 'Člen prepnutý na iba čítanie', 'member_writes_again' => 'Člen môže znova písať',
         'invite_revoked' => 'Platnosť odkazu s pozvánkou zrušená', 'request_approve' => 'Žiadosť o pripojenie schválená', 'request_reject' => 'Žiadosť o pripojenie zamietnutá',
+        'status_removed' => 'Stav odstránený',
         'two_factor_reset' => 'Dvojfaktorové prihlásenie resetované',
         'group_removed' => 'Skupina presunutá do koša',
         'group_restored' => 'Skupina obnovená z koša',

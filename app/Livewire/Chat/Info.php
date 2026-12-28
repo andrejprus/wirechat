@@ -9,17 +9,21 @@ use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\ContactList;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\ContactLists;
+use Wirechat\Wirechat\Services\Statuses;
 use Wirechat\Wirechat\Support\Access;
 
 class Info extends ModalComponent
 {
     use HasPanel;
     use ReauthorizesDialog;
+    use ReceivesLiveUpdates;
     use Widget;
 
     #[Locked]
@@ -81,6 +85,12 @@ class Info extends ModalComponent
         $this->dispatch('wirechat-lists-changed');
     }
 
+    protected function liveScopes(): array
+    {
+        return $this->panel()->hasStatuses() && ! $this->conversation->isSelfConversation()
+            ? ['participant' => ['details']] : [];
+    }
+
     public function placeholder()
     {
         return <<<'HTML'
@@ -118,6 +128,8 @@ class Info extends ModalComponent
             // Saved messages has no composer where people may not write to themselves.
             'canWrite' => ! $this->conversation->isSelfConversation() || $this->panel()->hasSelfMessaging(),
             'canSearch' => $this->panel()->hasMessageSearch(),
+            'peerStatus' => $receiver !== null && $this->panel()->hasStatuses()
+                ? app(Statuses::class)->forPeople(auth()->user(), [$receiver])[PresenceAudience::key($receiver)] ?? null : null,
             'dangerActions' => $this->dangerActions(),
             ...$this->contactListData($receiver),
         ]);

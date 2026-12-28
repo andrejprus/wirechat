@@ -17,6 +17,7 @@ return [
         'member_ban' => 'Medlem udelukket', 'member_unban' => 'Medlems udelukkelse ophævet', 'member_promote' => 'Medlem gjort til administrator', 'member_demote' => 'Administratorrettigheder fjernet',
         'member_owner' => 'Ejer skiftet', 'member_read_only' => 'Medlem sat til kun læsning', 'member_writes_again' => 'Medlem må skrive igen',
         'invite_revoked' => 'Invitationslink tilbagekaldt', 'request_approve' => 'Anmodning om medlemskab godkendt', 'request_reject' => 'Anmodning om medlemskab afvist',
+        'status_removed' => 'Status fjernet',
         'two_factor_reset' => 'Totrinslogin nulstillet',
         'group_removed' => 'Gruppe lagt i papirkurven',
         'group_restored' => 'Gruppe gendannet fra papirkurven',

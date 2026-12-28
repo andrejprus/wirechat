@@ -17,6 +17,7 @@ return [
         'member_ban' => 'Membro bloccato', 'member_unban' => 'Membro sbloccato', 'member_promote' => 'Membro reso amministratore', 'member_demote' => 'Diritti di amministratore revocati',
         'member_owner' => 'Proprietario cambiato', 'member_read_only' => 'Membro messo in sola lettura', 'member_writes_again' => 'Il membro può di nuovo scrivere',
         'invite_revoked' => 'Link di invito revocato', 'request_approve' => 'Richiesta di accesso approvata', 'request_reject' => 'Richiesta di accesso rifiutata',
+        'status_removed' => 'Stato rimosso',
         'two_factor_reset' => 'Accesso a due fattori reimpostato',
         'group_removed' => 'Gruppo spostato nel cestino',
         'group_restored' => 'Gruppo ripristinato dal cestino',

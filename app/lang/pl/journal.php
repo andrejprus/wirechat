@@ -17,6 +17,7 @@ return [
         'member_ban' => 'Zablokowano członka', 'member_unban' => 'Odblokowano członka', 'member_promote' => 'Członek mianowany administratorem', 'member_demote' => 'Odebrano uprawnienia administratora',
         'member_owner' => 'Zmieniono właściciela', 'member_read_only' => 'Członkowi ustawiono tylko odczyt', 'member_writes_again' => 'Członek może znów pisać',
         'invite_revoked' => 'Unieważniono link z zaproszeniem', 'request_approve' => 'Zatwierdzono prośbę o dołączenie', 'request_reject' => 'Odrzucono prośbę o dołączenie',
+        'status_removed' => 'Usunięto status',
         'two_factor_reset' => 'Zresetowano logowanie dwuskładnikowe',
         'group_removed' => 'Grupa przeniesiona do kosza',
         'group_restored' => 'Grupa przywrócona z kosza',

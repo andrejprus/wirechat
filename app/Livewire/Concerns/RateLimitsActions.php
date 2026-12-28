@@ -17,6 +17,7 @@ trait RateLimitsActions
         $default = match ($action) {
             'invite_links' => 30,
             'mentions' => 120,
+            'status' => 20,
             default => 0,
         };
 

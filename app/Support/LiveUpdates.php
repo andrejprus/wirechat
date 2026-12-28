@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\Support;
 
 use Illuminate\Database\Eloquent\Model;
+use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Events\ConversationStateChanged;
 use Wirechat\Wirechat\Events\ParticipantStateChanged;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -93,6 +94,34 @@ class LiveUpdates
         $this->afterCommit($source, function () use ($conversationId): void {
             $this->renamed[$conversationId] = true;
         });
+    }
+
+    /**
+     * A person's status changed. It shows in their private chats and in the
+     * member lists of their groups; only the fact is sent, never the text.
+     */
+    public function status(Model $source, Model $owner): void
+    {
+        $participants = Wirechat::participantModelClass()::query()->withoutGlobalScopes();
+        $own = (clone $participants)->where('participantable_type', $owner->getMorphClass())->where('participantable_id', $owner->getKey())
+            ->whereNull('exited_at')->pluck('conversation_id');
+
+        if ($own->isEmpty()) {
+            return;
+        }
+
+        $conversations = Wirechat::conversationModelClass()::query()->withoutGlobalScopes()->whereKey($own->all())
+            ->toBase()->get(['id', 'type']);
+        [$groups, $private] = $conversations->partition(fn (object $row): bool => $row->type === ConversationType::GROUP->value);
+
+        foreach ($groups as $group) {
+            $this->conversation($source, $group->id, 'status');
+        }
+
+        foreach ((clone $participants)->whereIn('conversation_id', $private->pluck('id'))->toBase()
+            ->get(['conversation_id', 'participantable_type', 'participantable_id']) as $row) {
+            $this->participant($source, (string) $row->participantable_type, $row->participantable_id, $row->conversation_id, 'details');
+        }
     }
 
     /**
