@@ -152,3 +152,5 @@
 @if ($canShowReadInfo)
     @include('wirechat::livewire.chat.partials.read-info')
 @endif
+
+@include('wirechat::livewire.chat.partials.message-actions-extra')

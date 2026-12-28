@@ -1,5 +1,3 @@
-@include('wirechat-package::livewire.chat.partials.message-actions')
-
 @if (! $belongsToAuth)
     <span x-data="wirechatActions" class="contents">
         <x-wirechat::dropdown-item dusk="report_message_button"
