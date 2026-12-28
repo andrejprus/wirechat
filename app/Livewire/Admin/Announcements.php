@@ -195,11 +195,12 @@ class Announcements extends Component
 
             if ($draft) {
                 $actions[] = ['label' => __('account::roles.edit'), 'icon' => 'edit', 'click' => "edit({$record->id})"];
-                $actions[] = ['label' => __('account::announcements.send'), 'icon' => 'send', 'click' => "send({$record->id})"];
+                $actions[] = ['label' => __('account::announcements.send'), 'icon' => 'send', 'click' => "send({$record->id})", 'confirm' => __('account::announcements.send').'?'];
             }
 
             if ($draft || $record->ends_at === null || $record->ends_at->isFuture()) {
-                $actions[] = ['label' => __($draft ? 'account::announcements.discard' : 'account::announcements.stop'), 'icon' => $draft ? 'trash' : 'stop', 'click' => "withdraw({$record->id})", 'danger' => true];
+                $actions[] = ['label' => __($draft ? 'account::announcements.discard' : 'account::announcements.stop'), 'icon' => $draft ? 'trash' : 'stop', 'click' => "withdraw({$record->id})", 'danger' => true,
+                    'confirm' => __($draft ? 'account::announcements.discard' : 'account::announcements.stop').'?'];
             }
 
             return [

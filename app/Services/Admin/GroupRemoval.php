@@ -85,7 +85,7 @@ class GroupRemoval
      * Irreversible: the package's own deletion. Messages, files, members, invite
      * links and join requests go with the conversation.
      */
-    public function purge(Removal $removal, ?User $administrator = null, ?string $reason = null): void
+    public function purge(Removal $removal, ?User $administrator = null, ?string $reason = null, ?string $comment = null): void
     {
         if ($removal->kind !== 'group' || $removal->restored_at !== null || $removal->purged_at !== null) {
             return;
@@ -98,7 +98,7 @@ class GroupRemoval
             $this->announce($group);
         }
 
-        DB::transaction(function () use ($removal, $administrator, $group, $conversation, $reason): void {
+        DB::transaction(function () use ($removal, $administrator, $group, $conversation, $reason, $comment): void {
             $removal->update(['purged_at' => now(), 'purged_by' => $administrator?->getKey()]);
 
             if ($group === null || $conversation === null) {
@@ -106,7 +106,7 @@ class GroupRemoval
             }
 
             if ($administrator !== null) {
-                $this->journal->record($administrator, 'group_deleted', $group, ['members' => $conversation->participants()->count()], null, $reason ?? $removal->reason_code);
+                $this->journal->record($administrator, 'group_deleted', $group, ['members' => $conversation->participants()->count()], $comment === null ? null : ['comment' => $comment], $reason ?? $removal->reason_code);
             }
 
             DeleteConversationJob::dispatchSync($conversation, Wirechat::getDefaultPanel()->getId());

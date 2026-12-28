@@ -139,7 +139,12 @@ trait ManagesCases
 
         if (in_array($type, $this->caseTypes(), true)) {
             $this->type = $type;
-            $this->duration = $days === null || ! isset(self::DURATIONS[$days.'d']) ? $this->duration : $days.'d';
+            if ($days !== null) {
+                // A length the list does not offer is filled in as a date.
+                $listed = isset(self::DURATIONS[$days.'d']);
+                $this->duration = $listed ? $days.'d' : 'date';
+                $this->until = $listed ? $this->until : now()->addDays($days)->toDateString();
+            }
         }
     }
 
@@ -227,6 +232,8 @@ trait ManagesCases
         abort_if($subject === null, 404);
         $administrator = $this->administrator($subject instanceof User ? 'users.restrict' : 'groups.manage');
 
+        $this->validate(['password' => ['required', 'string']]);
+        $this->confirmPassword($administrator, $this->password, 'password', 'user_unblocked');
         $restrictions->lift($administrator, $subject, (int) $this->recordId($case), trim($this->liftReason));
         $this->resetForm();
     }

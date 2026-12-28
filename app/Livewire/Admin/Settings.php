@@ -94,7 +94,15 @@ class Settings extends Component
 
             $value = $this->typed($definition, $this->form[$field] ?? null);
 
-            if ($value !== $this->typed($definition, $store->get($key, $this->standard($key)))) {
+            $current = $this->typed($definition, $store->get($key, $this->standard($key)));
+
+            // An emptied field means the standard value, not an empty one.
+            if ($definition['type'] !== 'bool' && ($value === '' || $value === [])) {
+                $value = null;
+                $current = $current === '' || $current === [] ? null : $current;
+            }
+
+            if ($value !== $current) {
                 $changes[$key] = $value;
             }
         }
@@ -125,6 +133,11 @@ class Settings extends Component
     {
         $administrator = $this->administrator();
         abort_unless(is_string($key) && isset(SettingsCatalogue::all()[$key]), 422);
+
+        if (SettingsCatalogue::all()[$key]['group'] === 'security') {
+            $this->confirmPassword($administrator, $this->password, 'password', 'settings_changed');
+        }
+
         $before = $store->get($key);
         $store->forget($key);
         $journal->record($administrator, 'setting_reset', null, [$key => $before]);

@@ -21,7 +21,7 @@ class Reasons extends Component
 {
     use AuthorizesAdministrator;
 
-    private const array TYPES = ['warning', 'temporary', 'partial', 'readonly', 'permanent'];
+    private const array TYPES = ['warning', 'temporary', 'partial', 'read_only', 'permanent'];
 
     #[FlatInput]
     public string $search = '';

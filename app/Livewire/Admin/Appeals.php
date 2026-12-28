@@ -7,19 +7,16 @@ use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Models\User;
 use App\Moderation\Appeal;
-use App\Moderation\AppealNotice;
-use App\Moderation\Journal;
 use App\Moderation\RecipientLocale;
-use App\Moderation\RegistrationBan;
 use App\Moderation\Restriction;
-use App\Moderation\Restrictions;
 use App\Moderation\Template;
 use App\Moderation\ViewerZone;
+use App\Services\Admin\AppealDecisions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -56,7 +53,7 @@ class Appeals extends Component
         $this->resetValidation();
     }
 
-    public function decide(mixed $decision, Restrictions $restrictions, Journal $journal): void
+    public function decide(mixed $decision, AppealDecisions $appeals): void
     {
         $administrator = $this->administrator();
         abort_unless(in_array($decision, self::DECISIONS, true), 422);
@@ -65,40 +62,15 @@ class Appeals extends Component
             'newEnd' => [$decision === 'shortened' ? 'required' : 'nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
             'newType' => $decision === 'replaced' ? ['required', Rule::in(array_diff(Restriction::TYPES, ['email', 'password']))] : ['nullable'],
         ]);
-
-        $appeal = Appeal::query()->where('status', 'new')->with('restriction')->findOrFail($this->openId);
-        $case = $appeal->restriction;
-        $user = $case?->subject_type === 'user' ? User::query()->find($case->subject_id) : null;
-        abort_if($case === null || $user === null, 404);
         $end = $this->newEnd === '' ? null : Carbon::parse($this->newEnd, ViewerZone::of($administrator))->endOfDay()->utc();
 
-        DB::transaction(function () use ($administrator, $appeal, $case, $user, $decision, $end, $restrictions, $journal): void {
-            if ($decision === 'revoked') {
-                $restrictions->lift($administrator, $user, $case->id, trim($this->answer));
-            } elseif ($decision === 'shortened') {
-                abort_if($case->ends_at !== null && $end >= $case->ends_at, 422, __('account::restrictions.not_shorter'));
-                // A case for good becomes a temporary one.
-                $case->update(['ends_at' => $end] + ($case->type === 'permanent' ? ['type' => 'temporary'] : []));
-                RegistrationBan::query()->where('restriction_id', $case->id)->update(['ends_at' => $end]);
-            } elseif ($decision === 'replaced') {
-                abort_if(in_array($this->newType, Restriction::TIMED, true) && $end === null, 422, __('account::appeals.end_needed'));
-                $restrictions->lift($administrator, $user, $case->id, trim($this->answer));
-                $restrictions->restrict($administrator, $user, [
-                    'type' => $this->newType,
-                    'reason_code' => $case->reason_code,
-                    'custom_reason' => $case->custom_reason,
-                    'comment' => trim($this->answer),
-                    'actions' => $this->newType === 'partial' ? ($case->actions ?: ['messages']) : null,
-                    'ends_at' => in_array($this->newType, Restriction::TIMED, true) ? $end : null,
-                    'appealable' => false,
-                ]);
-            }
+        try {
+            $appeals->decide($administrator, (int) $this->openId, $decision, trim($this->answer), $end, $this->newType);
+        } catch (ValidationException $held) {
+            // Waiting for a second administrator is told under the answer.
+            throw ValidationException::withMessages(['answer' => $held->validator->errors()->first()]);
+        }
 
-            $appeal->update(['status' => $decision, 'answer' => trim($this->answer), 'reviewed_by' => $administrator->getKey(), 'reviewed_at' => now()]);
-            $journal->record($administrator, 'appeal_decided', $user, null, ['case' => $case->id, 'decision' => $decision], $case->reason_code);
-        });
-
-        rescue(fn () => $user->notify((new AppealNotice($appeal))->locale(RecipientLocale::of($user))));
         $this->reset('openId', 'answer', 'newEnd', 'newType');
     }
 

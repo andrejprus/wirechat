@@ -155,7 +155,7 @@ class Reasons
             return $type === 'permanent' ? null : (self::setting($code)['days'] ?? 7);
         }
 
-        return self::CATALOGUE[explode('.', $code, 2)[0]][2] ?? null;
+        return self::setting($code)['days'] ?? self::CATALOGUE[explode('.', $code, 2)[0]][2] ?? null;
     }
 
     public static function suggestedType(string $code): string

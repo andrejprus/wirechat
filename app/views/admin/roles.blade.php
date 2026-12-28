@@ -45,7 +45,9 @@
         <x-wirechat::button size="sm" icon="plus" class="self-start" wire:click="edit(0)">{{ __('account::roles.create') }}</x-wirechat::button>
     @else
         <form wire:submit="saveRole" class="flex flex-col gap-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-700">
-            @include('app::admin.field', ['name' => 'form.name', 'label' => __('account::roles.name'), 'long' => false])
+            @if ($editingCustom)
+                @include('app::admin.field', ['name' => 'form.name', 'label' => __('account::roles.name'), 'long' => false])
+            @endif
             @include('app::admin.field', ['name' => 'form.description', 'label' => __('account::roles.description'), 'long' => true])
             <fieldset class="grid gap-2 sm:grid-cols-2">
                 <legend class="mb-1 font-medium">{{ __('account::roles.rights') }}</legend>

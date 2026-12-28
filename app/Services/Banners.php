@@ -60,7 +60,7 @@ class Banners
                 }
 
                 $rows = Announcement::query()->whereNotNull('sent_at')->where(static fn ($ends) => $ends->whereNull('ends_at')->orWhere('ends_at', '>', now()))
-                    ->orderByDesc('importance')->latest('id')->limit(5)->get()->filter(static fn (Announcement $one): bool => in_array('banner', $one->channels, true))
+                    ->whereJsonContains('channels', 'banner')->orderByDesc('importance')->latest('id')->limit(5)->get()
                     ->map(static fn (Announcement $one): array => $one->getAttributes())->values()->all();
                 Cache::forever(self::CACHE, $rows);
             }

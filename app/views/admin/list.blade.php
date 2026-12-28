@@ -134,7 +134,7 @@
                                 <x-wirechat::glyph :name="$action['icon']" />{{ $action['label'] }}
                             </x-wirechat::link>
                         @else
-                            <x-wirechat::button size="sm" :icon="$action['icon']" wire:click="{{ $action['click'] }}" wire:loading.attr="disabled"
+                            <x-wirechat::button size="sm" :icon="$action['icon']" wire:click="{{ $action['click'] }}" wire:loading.attr="disabled" :wire:confirm="$action['confirm'] ?? null"
                                 @class(['!text-red-700 dark:!text-red-400' => $action['danger'] ?? false])>{{ $action['label'] }}</x-wirechat::button>
                         @endif
                     @endforeach

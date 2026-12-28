@@ -60,11 +60,11 @@ class Bin extends Component
         $removal = Removal::query()->scopes(['open'])->findOrFail($this->purgingId);
         abort_if($removal->variant === 'deactivate', 422);
         $administrator = $this->administrator($this->rightFor($removal));
-        ['reason' => $reason] = $this->confirmed($administrator, $removal->kind === 'group' ? 'group_deleted' : 'account_purged');
+        ['reason' => $reason, 'comment' => $comment] = $this->confirmed($administrator, $removal->kind === 'group' ? 'group_deleted' : 'account_purged');
 
         $removal->kind === 'group'
-            ? $groups->purge($removal, $administrator, $reason)
-            : $accounts->purge($removal, $administrator);
+            ? $groups->purge($removal, $administrator, $reason, $comment)
+            : $accounts->purge($removal, $administrator, $reason, $comment);
 
         $this->purgingId = null;
         $this->resetConfirmation();

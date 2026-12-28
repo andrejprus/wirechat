@@ -20,15 +20,16 @@ class Restrictions
      *
      * @param  array<string, mixed>  $case  the columns the administrator decides
      * @param  list<array{kind: string, value: string}>  $bans  what may not register while the case lasts
+     * @param  bool  $approved  the action this is part of asked for the second approval itself
      */
-    public function restrict(User $administrator, User|Group $subject, array $case, bool $notify = false, array $bans = []): Restriction
+    public function restrict(User $administrator, User|Group $subject, array $case, bool $notify = false, array $bans = [], bool $approved = false): Restriction
     {
         abort_if($subject instanceof User && ($subject->is($administrator) || $subject->isStaff()), 403);
 
-        if ($case['type'] === 'permanent') {
+        if ($case['type'] === 'permanent' && ! $approved) {
             app(Approvals::class)->hold($administrator, 'restrict', 'users.restrict', (string) $subject->getAttribute('name').': permanent',
                 ['type' => $subject instanceof User ? 'user' : 'group', 'subject' => $subject->getKey(), 'notify' => $notify, 'bans' => $bans,
-                    'case' => array_diff_key($case, ['starts_at' => null])]);
+                    'case' => ['starts_at' => ($case['starts_at'] ?? null)?->toIso8601String()] + $case]);
         }
 
         $restriction = DB::transaction(function () use ($administrator, $subject, $case, $bans): Restriction {
@@ -45,7 +46,7 @@ class Restrictions
                     $cut += $old->replaced ?? [];
                 }
 
-                $this->close($same()->where('starts_at', '>=', $starts), $administrator->getKey(), null);
+                $this->close($same()->where('starts_at', '>=', $starts), $administrator->getKey(), null, superseded: true);
 
                 // What applies now stays until the new case begins.
                 foreach ($same()->where('starts_at', '<', $starts)->get() as $old) {
@@ -57,7 +58,7 @@ class Restrictions
 
                 $case['replaced'] = $cut ?: null;
             } else {
-                $this->close($this->unfinished($subject)->whereIn('type', Restriction::replacedBy($case['type'])), $administrator->getKey(), null);
+                $this->close($this->unfinished($subject)->whereIn('type', Restriction::replacedBy($case['type'])), $administrator->getKey(), null, superseded: true);
             }
 
             if ($case['type'] === 'email' && $subject instanceof User) {
@@ -185,12 +186,12 @@ class Restrictions
     }
 
     /** @param Builder<Restriction> $cases */
-    private function close(Builder $cases, ?int $by, ?string $why): void
+    private function close(Builder $cases, ?int $by, ?string $why, bool $superseded = false): void
     {
         $ids = $cases->pluck('id')->all();
 
         if ($ids !== []) {
-            Restriction::query()->whereKey($ids)->update(['lifted_at' => now(), 'lifted_by' => $by, 'lift_reason' => $why]);
+            Restriction::query()->whereKey($ids)->update(['lifted_at' => now(), 'lifted_by' => $by, 'lift_reason' => $why] + ($superseded ? ['superseded' => true] : []));
             RegistrationBan::query()->whereIn('restriction_id', $ids)->delete();
         }
     }

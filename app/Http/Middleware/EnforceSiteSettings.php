@@ -54,7 +54,10 @@ class EnforceSiteSettings
                 return redirect()->route('login');
             }
 
-            $request->session()->put('seen_at', now()->timestamp);
+            // A tab left open reports presence by itself: that is nobody at work.
+            if ($seen === 0 || ! $request->is('wirechat/presence/*')) {
+                $request->session()->put('seen_at', now()->timestamp);
+            }
         }
 
         if ($user instanceof User && ($challenge = $this->secondFactor($request, $user)) !== null) {

@@ -3,6 +3,7 @@
         <p role="status" class="flex items-center gap-2 rounded-lg bg-zinc-100 p-3 dark:bg-zinc-800"><x-wirechat::glyph name="check" />{{ __('account::usercard.done') }}</p>
     @endif
 
+    @if ($canStorage)
     <section class="flex flex-col gap-2">
         <h2 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="database" />{{ __('account::system.space') }}</h2>
         <progress class="h-2 w-full accent-primary-600" max="100" value="{{ $used }}" aria-label="{{ __('account::system.used', ['percent' => $used]) }}"></progress>
@@ -57,6 +58,7 @@
             @endif
         </div>
     </section>
+    @endif
 
     <section>
         <h2 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="info" />{{ __('account::system.services') }}</h2>

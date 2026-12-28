@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
+use App\Models\User;
 use App\Moderation\Journal;
 use App\Services\Admin\SystemReport;
 use Illuminate\Support\Facades\Artisan;
@@ -55,14 +56,14 @@ class System extends Component
 
     public function look(SystemReport $report): void
     {
-        $this->administrator();
+        $this->administrator('storage.manage');
         $this->chosen();
         $this->preview = $report->preview((int) $this->days, $this->kind);
     }
 
     public function clean(SystemReport $report, Journal $journal): void
     {
-        $administrator = $this->administrator();
+        $administrator = $this->administrator('storage.manage');
         $this->chosen();
         // Only what was previewed is deleted.
         abort_if($this->preview === null, 409);
@@ -75,13 +76,13 @@ class System extends Component
 
     public function findOrphans(SystemReport $report): void
     {
-        $this->administrator();
+        $this->administrator('storage.manage');
         $this->orphanCount = count($report->orphans());
     }
 
     public function deleteOrphans(SystemReport $report, Journal $journal): void
     {
-        $administrator = $this->administrator();
+        $administrator = $this->administrator('storage.manage');
         $this->confirmPassword($administrator, $this->password, 'password', 'storage_cleared');
         $orphans = $report->orphans();
         Storage::disk(Wirechat::storage()->disk())->delete($orphans);
@@ -108,9 +109,12 @@ class System extends Component
         $journal->record($administrator, 'job_deleted', null, null, ['job' => $job->id]);
     }
 
+    /** Either right opens the page; each part asks for its own. */
     protected function ability(): string
     {
-        return 'storage.manage';
+        $user = auth()->user();
+
+        return $user instanceof User && ! $user->canAdminister('storage.manage') ? 'jobs.manage' : 'storage.manage';
     }
 
     public function render(SystemReport $report): View
@@ -119,6 +123,7 @@ class System extends Component
         $size = static fn (int $bytes): string => Number::fileSize($bytes, 1);
         $disk = $report->disk();
         $canJobs = $administrator->canAdminister('jobs.manage');
+        $canStorage = $administrator->canAdminister('storage.manage');
 
         return view('app::admin.system', [
             'space' => [
@@ -134,6 +139,7 @@ class System extends Component
             'services' => $report->services(),
             'waiting' => $report->waitingJobs(),
             'canJobs' => $canJobs,
+            'canStorage' => $canStorage,
             'jobs' => $canJobs ? array_map(static fn (object $job): array => [
                 'id' => $job->id,
                 'queue' => $job->queue,

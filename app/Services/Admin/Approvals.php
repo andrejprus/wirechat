@@ -5,6 +5,7 @@ namespace App\Services\Admin;
 use App\Models\User;
 use App\Moderation\Journal;
 use App\Moderation\Restrictions;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -79,6 +80,21 @@ class Approvals
         });
     }
 
+    /**
+     * A start still ahead is kept; one that has passed means now.
+     *
+     * @param  array<string, mixed>  $case
+     * @return array<string, mixed>
+     */
+    private function scheduled(array $case): array
+    {
+        $starts = isset($case['starts_at']) ? Carbon::parse($case['starts_at']) : null;
+        $case['starts_at'] = $starts?->isFuture() ? $starts : now();
+        $case['ends_at'] = isset($case['ends_at']) ? Carbon::parse($case['ends_at']) : null;
+
+        return $case;
+    }
+
     /** @param array<string, mixed> $payload */
     private function carryOut(User $approver, string $kind, array $payload): void
     {
@@ -94,7 +110,8 @@ class Approvals
             ],
             'restrict' => app(Restrictions::class)->restrict($approver,
                 $payload['type'] === 'group' ? $group($payload['subject']) : User::query()->findOrFail($payload['subject']),
-                $payload['case'], $payload['notify'], $payload['bans']),
+                $this->scheduled($payload['case']), $payload['notify'], $payload['bans']),
+            'appeal' => app(AppealDecisions::class)->decide($approver, $payload['appeal'], $payload['decision'], $payload['answer'], null, $payload['type']),
             default => abort(422),
         };
     }

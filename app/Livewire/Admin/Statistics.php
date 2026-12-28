@@ -9,6 +9,7 @@ use App\Moderation\Csv;
 use App\Moderation\Reasons;
 use App\Moderation\Report;
 use App\Services\Admin\PeriodStatistics;
+use App\Services\Admin\Settings;
 use App\Services\Admin\SiteStatistics;
 use App\Services\Admin\SystemReport;
 use Illuminate\Support\Carbon;
@@ -126,7 +127,7 @@ class Statistics extends Component
             $add('jobs', count($system->failedJobs()), 'warning', 'system');
         }
 
-        if ($administrator->canAdminister('storage.manage') && ($used = $system->usedPercent()) >= 90) {
+        if ($administrator->canAdminister('storage.manage') && ($used = $system->usedPercent()) >= (int) app(Settings::class)->get('storage.warn_disk_percent', 90)) {
             $add('disk', $used, 'database', 'system');
         }
 

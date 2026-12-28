@@ -214,7 +214,9 @@ trait ManagesGroup
             return;
         }
 
-        $groups->member($administrator, $group, $member, $change);
+        $reason = in_array($change, ['remove', 'ban', 'owner'], true) ? $this->confirmed($administrator, 'member_'.$change)['reason'] : null;
+        $groups->member($administrator, $group, $member, $change, $reason);
+        $this->resetConfirmation();
     }
 
     public function sendMessage(mixed $event, GroupManagement $groups): void
@@ -256,12 +258,12 @@ trait ManagesGroup
     {
         $administrator = $this->administrator('groups.remove');
         $group = $this->openGroup();
-        ['reason' => $reason] = $this->confirmed($administrator, 'group_cleared', [
+        ['reason' => $reason, 'comment' => $comment] = $this->confirmed($administrator, 'group_cleared', [
             'clearFrom' => ['required', 'date_format:Y-m-d'],
             'clearTo' => ['required', 'date_format:Y-m-d', 'after_or_equal:clearFrom'],
         ]);
         $zone = ViewerZone::of($administrator);
-        $groups->clear($administrator, $group, Carbon::parse($this->clearFrom, $zone)->startOfDay()->utc(), Carbon::parse($this->clearTo, $zone)->endOfDay()->utc(), $reason);
+        $groups->clear($administrator, $group, Carbon::parse($this->clearFrom, $zone)->startOfDay()->utc(), Carbon::parse($this->clearTo, $zone)->endOfDay()->utc(), $reason, $comment);
         $this->reset('clearFrom', 'clearTo');
         $this->resetConfirmation();
         $this->saved = true;
@@ -501,7 +503,8 @@ trait ManagesGroup
             $role = __('account::admin.roles.'.$member->role->value);
             $current = ! $banned && $removal === null && $member->exited_at === null;
             $remover = $removal?->getRelationValue('actor');
-            $button = static fn (string $change, string $icon, bool $danger = false): array => ['label' => __('account::groups.member_actions.'.$change), 'icon' => $icon, 'click' => "changeMember({$id}, '{$change}')", 'danger' => $danger];
+            $button = static fn (string $change, string $icon, bool $danger = false): array => ['label' => __('account::groups.member_actions.'.$change), 'icon' => $icon, 'click' => "changeMember({$id}, '{$change}')", 'danger' => $danger,
+                'confirm' => $danger || $change === 'owner' ? __('account::groups.member_actions.'.$change).'?' : null];
 
             $actions = [];
 
@@ -563,7 +566,7 @@ trait ManagesGroup
         ];
 
         if ($tab === 'members') {
-            return $this->listView($data + ['before' => 'app::admin.group-head']);
+            return $this->listView($data + ['before' => 'app::admin.member-confirm']);
         }
 
         if ($tab === 'invites') {

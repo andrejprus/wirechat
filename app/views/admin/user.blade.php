@@ -58,7 +58,7 @@
                         <span class="block text-xs text-zinc-500 dark:text-zinc-400">{{ __('account::users.session_started') }}: {{ $session['started'] }} · {{ __('account::users.last_activity') }}: {{ $session['seen'] }}</span>
                     </p>
                     @if ($canEdit)
-                        <x-wirechat::button size="sm" icon="logout" wire:click="endSession({{ $session['id'] }})" wire:loading.attr="disabled">{{ __('account::users.end_session') }}</x-wirechat::button>
+                        <x-wirechat::button size="sm" icon="logout" wire:click="endSession({{ $session['id'] }})" wire:loading.attr="disabled" wire:confirm="{{ __('account::users.end_session') }}?">{{ __('account::users.end_session') }}</x-wirechat::button>
                     @endif
                 </li>
             @empty

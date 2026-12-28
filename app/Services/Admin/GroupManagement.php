@@ -90,13 +90,13 @@ class GroupManagement
     }
 
     /** @param  string  $change  "remove", "ban", "unban", "promote", "demote" or "owner" */
-    public function member(User $administrator, Group $group, Participant $member, string $change): void
+    public function member(User $administrator, Group $group, Participant $member, string $change, ?string $reason = null): void
     {
         abort_if($member->conversation_id !== $group->conversation_id, 404);
         abort_if(in_array($change, ['remove', 'ban', 'promote', 'demote'], true) && $member->role === ParticipantRole::OWNER, 422, __('account::groups.manage.owner_first'));
         abort_unless($change === 'unban' ? $member->isBannedByAdmin() : $this->isCurrent($member), 409);
 
-        DB::transaction(function () use ($administrator, $group, $member, $change): void {
+        DB::transaction(function () use ($administrator, $group, $member, $change, $reason): void {
             match ($change) {
                 'remove' => $this->exclude($group, $member, Actions::REMOVED_BY_ADMIN),
                 'ban' => $this->ban($group, $member),
@@ -106,7 +106,7 @@ class GroupManagement
                 'owner' => $this->handOver($group, $member),
                 default => abort(422),
             };
-            $this->journal->record($administrator, 'member_'.$change, $group, null, ['member' => $member->getKey(), 'account' => $member->participantable_id]);
+            $this->journal->record($administrator, 'member_'.$change, $group, null, ['member' => $member->getKey(), 'account' => $member->participantable_id], $reason);
         });
     }
 
@@ -192,7 +192,7 @@ class GroupManagement
     }
 
     /** Deletes the messages of a period, with their files. This cannot be undone. */
-    public function clear(User $administrator, Group $group, Carbon $from, Carbon $to, string $reason): int
+    public function clear(User $administrator, Group $group, Carbon $from, Carbon $to, string $reason, ?string $comment = null): int
     {
         $count = 0;
         $messages = Wirechat::messageModelClass()::query()->withoutGlobalScopes()
@@ -204,7 +204,7 @@ class GroupManagement
             $count++;
         }
 
-        $this->journal->record($administrator, 'group_cleared', $group, null, ['from' => $from->toDateString(), 'to' => $to->toDateString(), 'messages' => $count], $reason);
+        $this->journal->record($administrator, 'group_cleared', $group, null, array_filter(['from' => $from->toDateString(), 'to' => $to->toDateString(), 'messages' => $count, 'comment' => $comment], static fn (mixed $value): bool => $value !== null), $reason);
 
         return $count;
     }

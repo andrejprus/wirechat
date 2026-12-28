@@ -75,7 +75,7 @@ class AccountRemoval
             $previous = $user->blockingRestriction();
             $case = $this->restrictions->restrict($administrator, $user, [
                 'type' => 'permanent', 'reason_code' => $reason, 'comment' => $comment, 'appealable' => false,
-            ]);
+            ], approved: true);
             $removal = Removal::query()->create([
                 'kind' => 'user',
                 'subject_id' => $user->getKey(),
@@ -125,7 +125,7 @@ class AccountRemoval
     }
 
     /** Irreversible. Only what is in the bin and marked for it can get here. */
-    public function purge(Removal $removal, ?User $administrator = null): void
+    public function purge(Removal $removal, ?User $administrator = null, ?string $reason = null, ?string $comment = null): void
     {
         if ($removal->kind !== 'user' || $removal->variant === 'deactivate' || $removal->restored_at !== null || $removal->purged_at !== null) {
             return;
@@ -137,7 +137,7 @@ class AccountRemoval
         // An administrator's account is never removed, however it got into the bin.
         abort_if($user?->isStaff() === true, 403);
 
-        DB::transaction(function () use ($removal, $administrator, $user, $options): void {
+        DB::transaction(function () use ($removal, $administrator, $user, $options, $reason, $comment): void {
             if ($user !== null) {
                 $this->transferGroups($user, $options['transfer_to'] ?? null);
                 $this->removeMessages($user, (bool) ($options['delete_messages'] ?? false), (bool) ($options['delete_files'] ?? false));
@@ -148,7 +148,7 @@ class AccountRemoval
             $removal->update(['purged_at' => now(), 'purged_by' => $administrator?->getKey(), 'label' => '#'.$removal->subject_id]);
 
             if ($administrator !== null) {
-                $this->journal->record($administrator, 'account_purged', null, null, ['account' => $removal->subject_id, 'variant' => $removal->variant]);
+                $this->journal->record($administrator, 'account_purged', null, null, array_filter(['account' => $removal->subject_id, 'variant' => $removal->variant, 'comment' => $comment]), $reason);
             }
         });
     }

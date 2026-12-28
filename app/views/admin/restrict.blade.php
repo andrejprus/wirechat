@@ -177,7 +177,8 @@
                     <p class="text-zinc-500 dark:text-zinc-400" dir="auto">{{ __('account::restrictions.states.lifted') }}: {{ $case['lifted'] }} {{ $case['liftReason'] }}</p>
                 @endif
                 @if ($restrictable && $case['open'])
-                    <x-wirechat::button size="sm" class="self-start" icon="unlock" wire:click="lift({{ $case['id'] }})" wire:loading.attr="disabled">{{ __('account::restrictions.lift') }}</x-wirechat::button>
+                    @error('password') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
+                    <x-wirechat::button size="sm" class="self-start" icon="unlock" wire:click="lift({{ $case['id'] }})" wire:loading.attr="disabled" wire:confirm="{{ __('account::restrictions.lift') }}?">{{ __('account::restrictions.lift') }}</x-wirechat::button>
                 @endif
             </li>
         @empty

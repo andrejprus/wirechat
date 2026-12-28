@@ -12,7 +12,7 @@ class Journal
 {
     /** Actions that cannot easily be undone, or change who may do what. */
     public const array DANGEROUS = ['account_deactivate', 'account_anonymise', 'account_delete', 'account_purged', 'user_blocked', 'group_blocked',
-        'group_removed', 'group_deleted', 'group_cleared', 'group_merged', 'role_assigned', 'role_revoked', 'role_saved', 'role_removed', 'setting_changed', 'storage_cleared'];
+        'group_removed', 'group_deleted', 'group_cleared', 'group_merged', 'role_assigned', 'role_revoked', 'role_saved', 'role_removed', 'setting_changed', 'setting_reset', 'two_factor_reset', 'storage_cleared'];
 
     /**
      * Call inside the transaction of the action, so neither is stored alone.

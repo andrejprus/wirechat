@@ -135,6 +135,10 @@ class Roles extends Component
         abort_unless($this->mayGrant($administrator, $role->abilities), 403);
         $expires = trim((string) ($this->assign['expires'] ?? ''));
 
+        if ($expires !== '' && $role->key === 'administrator' && $this->lastFullAdministrator((int) $role->id, (int) $user->getKey())) {
+            throw ValidationException::withMessages(['assign.expires' => __('account::roles.last_administrator')]);
+        }
+
         DB::transaction(function () use ($journal, $administrator, $user, $role, $expires): void {
             RoleAssignment::query()->updateOrCreate(['role_id' => $role->id, 'user_id' => $user->getKey()], [
                 'assigned_by' => $administrator->getKey(),
@@ -157,8 +161,7 @@ class Roles extends Component
         abort_if($held->user_id === (int) $administrator->getKey() || ! $this->mayGrant($administrator, $role->abilities ?? []), 403);
 
         // Without an administrator in the environment file, the last full one stays.
-        if ($role?->key === 'administrator' && ! User::query()->whereIn(DB::raw('lower(email)'), array_map(mb_strtolower(...), (array) config('admin.emails')))->exists()
-            && RoleAssignment::query()->scopes(['current'])->where('role_id', $held->role_id)->count() <= 1) {
+        if ($role?->key === 'administrator' && $this->lastFullAdministrator($held->role_id, $held->user_id)) {
             throw ValidationException::withMessages(['password' => __('account::roles.last_administrator')]);
         }
 
@@ -185,6 +188,7 @@ class Roles extends Component
         $accounts = Avatars::accounts($held->pluck('user_id')->merge($held->pluck('assigned_by')));
 
         return view('app::admin.roles', [
+            'editingCustom' => $this->editingId === 0 || $roles->firstWhere('id', $this->editingId)?->key === null,
             'roles' => $roles->map(fn (Role $role): array => [
                 'id' => $role->id, 'name' => $role->label(), 'description' => $role->description, 'builtIn' => $role->key !== null,
                 'editable' => $role->key !== 'administrator',
@@ -201,6 +205,13 @@ class Roles extends Component
             ])->all(),
             'abilities' => collect(Abilities::ALL)->mapWithKeys(static fn (string $ability): array => [$ability => __('account::roles.abilities.'.$ability)])->all(),
         ]);
+    }
+
+    /** Without an administrator in the environment file, one assignment without an end must stay. */
+    private function lastFullAdministrator(int $role, int $user): bool
+    {
+        return ! User::query()->whereIn(DB::raw('lower(email)'), array_map(mb_strtolower(...), (array) config('admin.emails')))->exists()
+            && RoleAssignment::query()->where('role_id', $role)->where('user_id', '!=', $user)->whereNull('expires_at')->doesntExist();
     }
 
     /** @param array<int, string> $abilities */
