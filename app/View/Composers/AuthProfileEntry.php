@@ -2,6 +2,7 @@
 
 namespace App\View\Composers;
 
+use App\Android\Release;
 use App\Models\User;
 use App\Services\Admin\Settings;
 use Illuminate\View\View;
@@ -13,7 +14,12 @@ class AuthProfileEntry
     {
         $user = auth()->user();
 
+        // What this phone runs, not what the server offers. The build numbers an APK by its version without the dot.
+        $appVersion = Release::installed(request()->userAgent());
+
         $view->with([
+            'appVersion' => $appVersion,
+            'appCode' => $appVersion === null ? null : (int) str_replace('.', '', $appVersion),
             'profileEditor' => $user instanceof User && $user->hasVerifiedEmail() ? 'app.settings.profile' : null,
             'profileKeywords' => __('app::auth.fields.name').' '.__('app::auth.photo.label'),
             'profileSubtitle' => $user->email ?? $view->getData()['profileSubtitle'] ?? null,

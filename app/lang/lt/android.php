@@ -6,4 +6,5 @@ return [
     'download' => 'Atsisiųsti naujinį',
     'install' => 'Atsisiuntę atverkite įrašytą failą ir leiskite įdiegti.',
     'browser' => 'Jei atsisiuntimas neprasideda, atverkite šį adresą telefono naršyklėje:',
+    'installed' => 'Programėlės versija :version (:code)',
 ];

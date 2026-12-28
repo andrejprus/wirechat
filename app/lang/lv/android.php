@@ -6,4 +6,5 @@ return [
     'download' => 'Lejupielādēt atjauninājumu',
     'install' => 'Pēc lejupielādes atveriet saglabāto failu un atļaujiet instalēšanu.',
     'browser' => 'Ja lejupielāde nesākas, atveriet šo adresi tālruņa pārlūkā:',
+    'installed' => 'Lietotnes versija :version (:code)',
 ];

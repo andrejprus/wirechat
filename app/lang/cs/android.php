@@ -6,4 +6,5 @@ return [
     'download' => 'Stáhnout aktualizaci',
     'install' => 'Po stažení otevřete uložený soubor a povolte instalaci.',
     'browser' => 'Pokud se stahování nespustí, otevřete tuto adresu v prohlížeči telefonu:',
+    'installed' => 'Verze aplikace :version (:code)',
 ];

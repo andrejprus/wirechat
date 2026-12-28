@@ -6,4 +6,5 @@ return [
     'download' => 'Transferir a atualização',
     'install' => 'Após a transferência, abra o ficheiro guardado e permita a instalação.',
     'browser' => 'Se a transferência não começar, abra este endereço no navegador do telefone:',
+    'installed' => 'Versão da aplicação :version (:code)',
 ];

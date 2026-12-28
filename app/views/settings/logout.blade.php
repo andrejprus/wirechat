@@ -21,3 +21,8 @@
         {{ __('app::auth.logout') }}
     </x-wirechat::button>
 </form>
+@isset ($appVersion)
+    <p class="px-4 py-3 text-center text-sm text-zinc-500 dark:text-zinc-400" dir="auto" dusk="settings-app-version">
+        {{ __('account::android.installed', ['version' => $appVersion, 'code' => $appCode]) }}
+    </p>
+@endisset

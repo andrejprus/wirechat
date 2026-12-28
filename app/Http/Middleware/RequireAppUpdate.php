@@ -43,8 +43,10 @@ class RequireAppUpdate
     /** The version of the app that asks, 0 for the first one, which did not tell, and null for anything else. */
     private function installed(Request $request): ?int
     {
-        if (preg_match('~WirechatApp/('.Release::VERSION.')(?![\d.])~', (string) $request->userAgent(), $match) === 1) {
-            return $this->number($match[1]);
+        $version = Release::installed($request->userAgent());
+
+        if ($version !== null) {
+            return $this->number($version);
         }
 
         // A WebView names its app here. The app's background requests say XMLHttpRequest instead.

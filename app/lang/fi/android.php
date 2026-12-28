@@ -6,4 +6,5 @@ return [
     'download' => 'Lataa päivitys',
     'install' => 'Avaa latauksen jälkeen tallennettu tiedosto ja salli asennus.',
     'browser' => 'Jos lataus ei käynnisty, avaa tämä osoite puhelimen selaimessa:',
+    'installed' => 'Sovelluksen versio :version (:code)',
 ];

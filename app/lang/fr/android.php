@@ -6,4 +6,5 @@ return [
     'download' => 'Télécharger la mise à jour',
     'install' => 'Après le téléchargement, ouvrez le fichier enregistré et autorisez l’installation.',
     'browser' => 'Si le téléchargement ne démarre pas, ouvrez cette adresse dans le navigateur du téléphone :',
+    'installed' => 'Version de l’application :version (:code)',
 ];

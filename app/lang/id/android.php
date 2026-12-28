@@ -6,4 +6,5 @@ return [
     'download' => 'Unduh pembaruan',
     'install' => 'Setelah diunduh, buka berkas yang disimpan dan izinkan pemasangan.',
     'browser' => 'Jika unduhan tidak dimulai, buka alamat ini di browser ponsel:',
+    'installed' => 'Versi aplikasi :version (:code)',
 ];

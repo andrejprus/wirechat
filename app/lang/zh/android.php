@@ -6,4 +6,5 @@ return [
     'download' => '下载更新',
     'install' => '下载完成后，打开保存的文件并允许安装。',
     'browser' => '如果下载没有开始，请在手机浏览器中打开此地址：',
+    'installed' => '应用版本 :version (:code)',
 ];

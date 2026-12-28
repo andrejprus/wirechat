@@ -11,6 +11,12 @@ class Release
     /** An x.xx version, as in the release file and in the app's User-Agent. */
     public const string VERSION = '\d+\.\d{2}';
 
+    /** The version the Android app names in its User-Agent, null for anything else. */
+    public static function installed(?string $userAgent): ?string
+    {
+        return preg_match('~WirechatApp/('.self::VERSION.')(?![\d.])~', (string) $userAgent, $match) === 1 ? $match[1] : null;
+    }
+
     public function apk(): string
     {
         return base_path('android/apk/Wirechat.apk');

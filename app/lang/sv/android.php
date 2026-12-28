@@ -6,4 +6,5 @@ return [
     'download' => 'Hämta uppdateringen',
     'install' => 'Öppna den sparade filen efter hämtningen och tillåt installationen.',
     'browser' => 'Om hämtningen inte startar, öppna den här adressen i telefonens webbläsare:',
+    'installed' => 'Appversion :version (:code)',
 ];

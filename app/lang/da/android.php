@@ -6,4 +6,5 @@ return [
     'download' => 'Hent opdateringen',
     'install' => 'Når filen er hentet, skal du åbne den gemte fil og tillade installationen.',
     'browser' => 'Hvis hentningen ikke starter, så åbn denne adresse i telefonens browser:',
+    'installed' => 'Appversion :version (:code)',
 ];
