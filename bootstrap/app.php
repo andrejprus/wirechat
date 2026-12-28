@@ -5,6 +5,7 @@
  */
 
 use App\Application;
+use App\Http\Middleware\CompressLivewireUpdates;
 use App\Http\Middleware\RequireAppUpdate;
 use App\Http\Middleware\SecurityHeaders;
 use App\Moderation\ViewerZone;
@@ -33,6 +34,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: [ViewerZone::COOKIE]);
         // Global, so that error pages and file responses carry them too.
         $middleware->append(SecurityHeaders::class);
+        // Outermost, so that it compresses the reply as it leaves.
+        $middleware->prepend(CompressLivewireUpdates::class);
         // An outdated Android app stops here: the language is known by now, and
         // neither sign-in nor maintenance mode has answered in its place.
         $middleware->web(append: [RequireAppUpdate::class]);
