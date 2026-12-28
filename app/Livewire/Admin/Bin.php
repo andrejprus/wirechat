@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
+use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsAction;
 use App\Livewire\Admin\Concerns\ListsRecords;
@@ -143,7 +144,9 @@ class Bin extends Component
         $users = Avatars::accounts($records->pluck('created_by')->merge($records->where('kind', 'user')->pluck('subject_id')));
         $groups = Wirechat::groupModelClass()::query()->with('cover')->whereKey($records->where('kind', 'group')->pluck('subject_id')->all())->get()->keyBy('id');
 
-        return $records->map(function (Removal $removal) use ($date, $users, $groups): array {
+        $refs = Refs::for($this->administrator());
+
+        return $records->map(function (Removal $removal) use ($date, $users, $groups, $refs): array {
             $group = $removal->kind === 'group';
             $variant = $group ? __('account::admin.nav.groups') : __('account::removal.variants.'.$removal->variant);
             $actions = [['label' => __('account::removal.restore'), 'icon' => 'reset', 'click' => "restore({$removal->id})"]];
@@ -155,6 +158,12 @@ class Bin extends Component
             return [
                 'id' => $removal->id,
                 'title' => $removal->label,
+                'url' => Refs::url('removal', $removal->id),
+                'links' => array_values(array_filter([
+                    $refs->one($removal->kind, $removal->subject_id),
+                    $refs->one('user', $removal->created_by),
+                    Reasons::has($removal->reason_code) ? $refs->one('reason', $removal->reason_code) : null,
+                ])),
                 'subtitle' => $variant,
                 'avatar' => $group ? Avatars::group($groups->get($removal->subject_id)) : Avatars::user($users->get($removal->subject_id)),
                 'badges' => [],

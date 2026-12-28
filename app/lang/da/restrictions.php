@@ -85,6 +85,7 @@ return [
     'seen' => 'Læst af brugeren',
     'appeal' => 'Anke',
     'appeal_states' => [
+        'replaced' => 'Erstattet',
         'new' => 'Under behandling',
         'upheld' => 'Afvist',
         'shortened' => 'Forkortet',

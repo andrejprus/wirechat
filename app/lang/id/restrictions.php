@@ -85,6 +85,7 @@ return [
     'seen' => 'Sudah dibaca pengguna',
     'appeal' => 'Banding',
     'appeal_states' => [
+        'replaced' => 'Diganti',
         'new' => 'Sedang ditinjau',
         'upheld' => 'Ditolak',
         'shortened' => 'Dipersingkat',

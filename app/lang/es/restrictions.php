@@ -85,6 +85,7 @@ return [
     'seen' => 'Leído por el usuario',
     'appeal' => 'Apelación',
     'appeal_states' => [
+        'replaced' => 'Sustituido',
         'new' => 'En revisión',
         'upheld' => 'Rechazada',
         'shortened' => 'Reducida',

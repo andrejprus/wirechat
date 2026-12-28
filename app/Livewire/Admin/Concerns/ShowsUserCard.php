@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Concerns;
 
 use App\Admin\Avatars;
 use App\Admin\Device;
+use App\Admin\Refs;
 use App\Admin\SessionRegistry;
 use App\Admin\TwoFactorSecret;
 use App\Http\Middleware\SetLocale;
@@ -36,6 +37,7 @@ use Illuminate\Support\Number;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
+use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 
@@ -349,6 +351,7 @@ trait ShowsUserCard
 
     private function cardView(User $user, UserDirectory $directory): View
     {
+        $refs = Refs::for($this->administrator());
         $administrator = $this->administrator();
         $zone = ViewerZone::of($administrator);
         $date = static fn (mixed $at): ?string => $at === null ? null : Carbon::parse($at, 'UTC')->setTimezone($zone)->isoFormat('LLL');
@@ -402,31 +405,41 @@ trait ShowsUserCard
             'twoFactor' => TwoFactorSecret::query()->where('user_id', $id)->scopes(['confirmed'])->exists(),
             'sessions' => array_map(fn (object $session): array => [
                 'id' => $session->id, 'ip' => $session->ip, 'device' => Device::describe($session->device),
+                'ref' => $refs->one('session', $session->id),
                 'started' => $date($session->created_at), 'seen' => $date($session->last_seen_at),
             ], app(SessionRegistry::class)->of($user)),
+            'conversations' => array_values($refs->many('conversation', Wirechat::conversationModelClass()::query()->withoutGlobalScopes()
+                ->whereIn('id', Wirechat::participantModelClass()::query()->withoutGlobalScopes()->where('participantable_type', $user->getMorphClass())->where('participantable_id', $id)->select('conversation_id'))
+                ->where('type', '!=', ConversationType::GROUP->value)->latest('id')->limit(50)->pluck('id'))),
             'groups' => $groups->map(fn ($group): array => [
+                'ref' => $refs->one('group', $group->getKey()),
                 'name' => filled($group->name) ? $group->name : __('account::admin.groups.unnamed'),
                 'avatar' => Avatars::group($group),
                 'role' => __('account::admin.roles.'.$roles[$group->conversation_id]->role->value),
             ])->all(),
             'signIns' => SignIn::query()->where('user_id', $id)->latest('id')->limit(10)->get()->map(fn (SignIn $entry): array => [
+                'ref' => $refs->one('signin', $entry->id),
                 'time' => $date($entry->created_at), 'ok' => $entry->succeeded, 'ip' => $entry->ip, 'device' => Device::describe($entry->device),
             ])->all(),
             'failures' => SignIn::query()->where('user_id', $id)->where('succeeded', false)->latest('id')->limit(10)->get()->map(fn (SignIn $entry): array => [
                 'time' => $date($entry->created_at), 'ip' => $entry->ip,
             ])->all(),
             'cases' => $cases->map(fn (Restriction $case): array => [
+                'ref' => $refs->one('case', $case->id),
                 'line' => __('account::restrictions.case', ['number' => $case->id]).' · '.__('account::restrictions.types.'.$case->type).' · '.$case->reason(),
                 'state' => __('account::restrictions.states.'.$case->state()),
                 'appeal' => ($status = $case->appeals->first()?->status) ? __('account::restrictions.appeal_states.'.$status) : null,
             ])->all(),
             'reports' => $reports->map(fn (Report $report): array => [
+                'ref' => $refs->one('report', $report->id),
                 'line' => '#'.$report->id.' · '.__($report->reporter_id === $id ? 'account::users.report_sent' : 'account::users.report_received')
                     .' · '.(Reasons::has($report->reason_code) ? Reasons::label($report->reason_code) : $report->reason_code),
                 'status' => __('account::users.report_states.'.$report->status),
             ])->all(),
             'actions' => JournalEntry::query()->where('subject_type', 'user')->where('subject_id', $id)->latest('id')->limit(20)->get()
                 ->map(fn (JournalEntry $entry): array => [
+                    'ref' => $refs->one('entry', $entry->id),
+                    'by' => $refs->one('user', $entry->actor_id),
                     'time' => $date($entry->created_at),
                     'action' => JournalEntry::label($entry->action),
                     'actor' => $entry->actor_label,

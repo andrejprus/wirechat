@@ -85,6 +85,7 @@ return [
     'seen' => 'Läst av användaren',
     'appeal' => 'Överklagande',
     'appeal_states' => [
+        'replaced' => 'Ersatt',
         'new' => 'Granskas',
         'upheld' => 'Avslaget',
         'shortened' => 'Förkortad',

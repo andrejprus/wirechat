@@ -85,6 +85,7 @@ return [
     'seen' => 'Lietotājs izlasījis',
     'appeal' => 'Apelācija',
     'appeal_states' => [
+        'replaced' => 'Aizstāts',
         'new' => 'Izskatīšanā',
         'upheld' => 'Noraidīta',
         'shortened' => 'Saīsināts',

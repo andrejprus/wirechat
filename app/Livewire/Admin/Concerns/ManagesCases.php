@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Concerns;
 
 use App\Admin\Avatars;
 use App\Admin\Editing;
+use App\Admin\Refs;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
 use App\Moderation\Ladder;
@@ -341,7 +342,7 @@ trait ManagesCases
         $cases = Restriction::query()->where('subject_type', $isUser ? 'user' : 'group')->where('subject_id', $subject->getKey())
             ->with('appeals')->latest('id')->limit(50)->get();
         $date = static fn (?Carbon $at): ?string => $at?->copy()->setTimezone($zone)->isoFormat('LLL');
-        $authors = User::query()->whereKey($cases->pluck('created_by')->merge($cases->pluck('lifted_by'))->filter()->unique()->all())->pluck('name', 'id');
+        $refs = Refs::for($this->administrator());
 
         return view('app::admin.restrict', [
             'busy' => Editing::open(($isUser ? 'user:' : 'group:').$subject->getKey(), $administrator),
@@ -364,9 +365,10 @@ trait ManagesCases
             'groups' => $groups,
             'custom' => $this->reason === Reasons::OTHER,
             'cases' => $cases->map(fn (Restriction $case): array => [
-                'by' => $authors->get($case->created_by),
+                'ref' => $refs->one('case', $case->id),
+                'by' => $refs->one('user', $case->created_by),
                 'at' => $case->created_at?->copy()->setTimezone($zone)->isoFormat('LLL'),
-                'liftedBy' => $authors->get($case->lifted_by),
+                'liftedBy' => $refs->one('user', $case->lifted_by),
                 'report' => $case->report_id,
                 'language' => $case->locale === null ? null : (SetLocale::LOCALES[$case->locale] ?? $case->locale),
                 'id' => $case->id,

@@ -85,6 +85,7 @@ return [
     'seen' => 'Citit de utilizator',
     'appeal' => 'Contestație',
     'appeal_states' => [
+        'replaced' => 'Înlocuit',
         'new' => 'În analiză',
         'upheld' => 'Respinsă',
         'shortened' => 'Scurtată',

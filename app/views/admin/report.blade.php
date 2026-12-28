@@ -17,13 +17,18 @@
             <div wire:key="side-{{ $side }}">
                 <dt class="text-zinc-500 dark:text-zinc-400">{{ __('account::reports.'.$side) }}</dt>
                 <dd class="flex items-center gap-2">
-                    <x-wirechat::avatar :src="$person['avatar']['src']" class="size-9" />
-                    @if ($person['user'])
-                        <x-wirechat::link :href="route('admin.users', ['open' => $person['user']->getKey()])" class="inline-flex items-center gap-1 underline" dir="auto"><x-wirechat::glyph name="user" />{{ $person['user']->name }}</x-wirechat::link>
+                    @if ($person['ref'])
+                        @include('app::admin.ref', ['ref' => $person['ref']])
                     @else
                         —
                     @endif
                 </dd>
+            </div>
+        @endforeach
+        @foreach ($people as $label => $ref)
+            <div wire:key="person-{{ $loop->index }}">
+                <dt class="text-zinc-500 dark:text-zinc-400">{{ $label }}</dt>
+                <dd>@include('app::admin.ref')</dd>
             </div>
         @endforeach
         <div>
@@ -36,10 +41,12 @@
                 <dd class="whitespace-pre-line" dir="auto">{{ $value }}</dd>
             </div>
         @endforeach
-        <div>
-            <dt class="text-zinc-500 dark:text-zinc-400">{{ __('account::restrictions.reason') }}</dt>
-            <dd>{{ $reason }}</dd>
-        </div>
+        @unless (isset($people[__('account::restrictions.reason')]))
+            <div>
+                <dt class="text-zinc-500 dark:text-zinc-400">{{ __('account::restrictions.reason') }}</dt>
+                <dd>{{ $reason }}</dd>
+            </div>
+        @endunless
         <div>
             <dt class="text-zinc-500 dark:text-zinc-400">{{ __('account::reports.columns.created') }}</dt>
             <dd>{{ $created }}</dd>
@@ -86,7 +93,7 @@
         <h3 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="shield" />{{ __('account::reports.history') }}</h3>
         <ul>
             @forelse ($history as $case)
-                <li>{{ __('account::restrictions.types.'.$case['type']) }} · {{ $case['reason'] }} · {{ $case['at'] }}</li>
+                <li>@include('app::admin.ref', ['ref' => $case['ref']]) · {{ __('account::restrictions.types.'.$case['type']) }} · {{ $case['reason'] }} · {{ $case['at'] }}</li>
             @empty
                 <li class="text-zinc-500 dark:text-zinc-400">{{ __('account::admin.empty') }}</li>
             @endforelse

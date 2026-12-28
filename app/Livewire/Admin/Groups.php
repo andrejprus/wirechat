@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
+use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsAction;
 use App\Livewire\Admin\Concerns\ListsRecords;
@@ -136,7 +137,9 @@ class Groups extends Component
         $numbers = app(GroupDirectory::class)->numbers($records);
         $date = static fn (mixed $at): ?string => $at === null ? null : Carbon::parse($at, 'UTC')->isoFormat('LL');
 
-        return $records->map(function (Model $record) use ($numbers, $date): array {
+        $refs = Refs::for($this->administrator());
+
+        return $records->map(function (Model $record) use ($numbers, $date, $refs): array {
             /** @var Group $group */
             $group = $record;
             $id = (int) $group->getKey();
@@ -158,6 +161,8 @@ class Groups extends Component
                 'title' => $this->title($group),
                 'subtitle' => __('account::groups.states.'.$group->type->value).' · '.__('account::admin.groups.members_count', ['count' => $members]),
                 'avatar' => Avatars::group($group),
+                'url' => Refs::url('group', $id),
+                'links' => array_filter([$refs->one('user', $owner?->getKey())]),
                 'badges' => $badges,
                 'cells' => [
                     'id' => $id,

@@ -102,9 +102,22 @@
                     </span>
                 @endisset
                 <div class="min-w-0 flex-1 text-sm wrap-anywhere">
-                    <p class="text-base font-medium" dir="auto">{{ $row['title'] }}</p>
+                    <p class="text-base font-medium" dir="auto">
+                        @if ($row['url'] ?? null)
+                            <x-wirechat::link :href="$row['url']" class="underline-offset-2 hover:underline">{{ $row['title'] }}</x-wirechat::link>
+                        @else
+                            {{ $row['title'] }}
+                        @endif
+                    </p>
                     @if ($row['subtitle'] ?? null)
                         <p class="text-zinc-500 dark:text-zinc-400" dir="auto">{{ $row['subtitle'] }}</p>
+                    @endif
+                    @if ($row['links'] ?? [])
+                        <p class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                            @foreach ($row['links'] as $ref)
+                                @include('app::admin.ref')
+                            @endforeach
+                        </p>
                     @endif
                     @if ($row['badges'] ?? [])
                         <p class="flex flex-wrap gap-2 text-xs font-medium">

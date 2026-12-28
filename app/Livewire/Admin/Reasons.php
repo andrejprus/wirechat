@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Admin\Refs;
 use App\Http\Middleware\SetLocale;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Moderation\Journal;
@@ -226,6 +227,7 @@ class Reasons extends Component
             }
 
             $rows[] = [
+                'ref' => Refs::for($this->administrator())->one('reason', $code),
                 'code' => $code,
                 'name' => Catalogue::label($code),
                 'enabled' => $setting['enabled'] ?? true,

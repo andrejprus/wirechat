@@ -55,7 +55,7 @@
         <ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
             @forelse ($sessions as $session)
                 <li wire:key="session-{{ $session['id'] }}" class="flex flex-wrap items-center gap-2 py-2">
-                    <p class="min-w-0 flex-1">{{ $session['device'] }} · {{ $session['ip'] }}
+                    <p class="min-w-0 flex-1">@include('app::admin.ref', ['ref' => $session['ref']]) · {{ $session['ip'] }}
                         <span class="block text-xs text-zinc-500 dark:text-zinc-400">{{ __('account::users.session_started') }}: {{ $session['started'] }} · {{ __('account::users.last_activity') }}: {{ $session['seen'] }}</span>
                     </p>
                     @if ($canEdit)
@@ -80,6 +80,15 @@
         @endif
     </section>
 
+    @if ($conversations)
+        <section class="flex flex-col gap-1">
+            <h3 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="chat" />{{ __('account::records.related.conversations') }}</h3>
+            @foreach ($conversations as $ref)
+                @include('app::admin.ref')
+            @endforeach
+        </section>
+    @endif
+
     @if ($canEdit)
         @include('app::admin.user-form')
     @endif
@@ -90,8 +99,8 @@
             <ul class="flex flex-col gap-2">
                 @foreach ($groups as $group)
                     <li class="flex items-center gap-2">
-                        <x-wirechat::avatar :src="$group['avatar']['src']" group class="size-8" />
-                        <span dir="auto">{{ $group['name'] }} · {{ $group['role'] }}</span>
+                        @include('app::admin.ref', ['ref' => $group['ref']])
+                        <span>{{ $group['role'] }}</span>
                     </li>
                 @endforeach
             </ul>
@@ -102,7 +111,7 @@
         <h3 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="ban" />{{ __('account::restrictions.history') }}</h3>
         <ul>
             @forelse ($cases as $case)
-                <li>{{ $case['line'] }} · {{ $case['state'] }} @if ($case['appeal'])· {{ __('account::restrictions.appeal') }}: {{ $case['appeal'] }}@endif</li>
+                <li>@include('app::admin.ref', ['ref' => $case['ref']]) · {{ $case['line'] }} · {{ $case['state'] }} @if ($case['appeal'])· {{ __('account::restrictions.appeal') }}: {{ $case['appeal'] }}@endif</li>
             @empty
                 <li class="py-2 text-zinc-500 dark:text-zinc-400">{{ __('account::admin.empty') }}</li>
             @endforelse
@@ -113,7 +122,7 @@
         <h3 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="flag" />{{ __('account::users.complaints') }}</h3>
         <ul>
             @forelse ($reports as $report)
-                <li>{{ $report['line'] }} · {{ $report['status'] }}</li>
+                <li>@include('app::admin.ref', ['ref' => $report['ref']]) · {{ $report['line'] }} · {{ $report['status'] }}</li>
             @empty
                 <li class="py-2 text-zinc-500 dark:text-zinc-400">{{ __('account::admin.empty') }}</li>
             @endforelse
@@ -126,6 +135,7 @@
             @forelse ($signIns as $entry)
                 <li class="flex items-center gap-2 py-1">
                     <x-wirechat::glyph :name="$entry['ok'] ? 'check' : 'warning'" />
+                    @include('app::admin.ref', ['ref' => $entry['ref']])
                     <span>{{ $entry['time'] }} · {{ __($entry['ok'] ? 'account::moderation.signins.success' : 'account::moderation.signins.failed') }} · {{ $entry['ip'] }} · {{ $entry['device'] }}</span>
                 </li>
             @empty
@@ -139,7 +149,7 @@
             <h3 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="list" />{{ __('account::moderation.nav.journal') }}</h3>
             <ul>
                 @foreach ($actions as $entry)
-                    <li>{{ $entry['time'] }} · {{ $entry['action'] }} · {{ $entry['actor'] }} @if ($entry['reason'])· {{ $entry['reason'] }}@endif</li>
+                    <li>{{ $entry['time'] }} · @include('app::admin.ref', ['ref' => $entry['ref']]) · @if ($entry['by']) @include('app::admin.ref', ['ref' => $entry['by']]) @else {{ $entry['actor'] }} @endif @if ($entry['reason'])· {{ $entry['reason'] }}@endif</li>
                 @endforeach
             </ul>
         </section>

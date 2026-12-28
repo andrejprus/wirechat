@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
 use App\Admin\Editing;
+use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Models\User;
@@ -214,7 +215,9 @@ class Reports extends Component
         $date = static fn (?Carbon $at): ?string => $at?->copy()->setTimezone($zone)->isoFormat('LLL');
         $canHandle = $this->administrator()->canAdminister('reports.handle');
 
-        return $records->map(function (Model $record) use ($accounts, $groups, $date, $canHandle): array {
+        $refs = Refs::for($this->administrator());
+
+        return $records->map(function (Model $record) use ($accounts, $groups, $date, $canHandle, $refs): array {
             abort_unless($record instanceof Report, 404);
             $reported = $accounts->get((int) $record->reported_user_id);
             $group = $groups->get((int) $record->reported_group_id);
@@ -230,6 +233,14 @@ class Reports extends Component
                 'title' => __('account::reports.number', ['number' => $record->id]).' · '.__('account::reports.targets.'.$record->target_type).': '
                     .($record->target_type === 'group' ? ($group->name ?? '—') : ($reported->name ?? '—')),
                 'subtitle' => Reasons::label($record->reason_code),
+                'url' => Refs::url('report', $record->id),
+                'links' => array_values(array_filter([
+                    $refs->one('user', $record->reported_user_id),
+                    $refs->one('group', $record->reported_group_id),
+                    $refs->one('user', $record->reporter_id),
+                    $refs->one('user', $record->assignee_id),
+                    Reasons::has($record->reason_code) ? $refs->one('reason', $record->reason_code) : null,
+                ])),
                 'avatar' => $record->target_type === 'group' ? Avatars::group($group) : Avatars::user($reported),
                 'badges' => array_values(array_filter([
                     $record->priority === 3 ? ['label' => __('account::reports.priorities.3'), 'icon' => 'warning', 'tone' => 'danger'] : null,
@@ -261,7 +272,6 @@ class Reports extends Component
 
         $zone = ViewerZone::of($this->administrator());
         $date = static fn (mixed $at): ?string => $at === null ? null : Carbon::parse($at, 'UTC')->setTimezone($zone)->isoFormat('LLL');
-        $accounts = Avatars::accounts([$report->reporter_id, $report->reported_user_id]);
         $similar = Report::query()->whereKeyNot($report->id)->where(static function (Builder $same) use ($report): void {
             $same->where(static fn (Builder $target) => $target->where('target_type', $report->target_type)->where('target_id', $report->target_id));
 
@@ -276,29 +286,35 @@ class Reports extends Component
             }
         })->latest('id')->limit(20)->get();
 
+        $refs = Refs::for($this->administrator());
+
         return view('app::admin.report', [
+            'people' => array_filter([
+                __('account::reports.assignee') => $refs->one('user', $report->assignee_id),
+                __('account::reports.handled') => $refs->one('user', $report->handled_by),
+                __('account::restrictions.reason') => Reasons::has($report->reason_code) ? $refs->one('reason', $report->reason_code) : null,
+            ]),
             'report' => $report,
             'canHandle' => $this->administrator()->canAdminister('reports.handle'),
             'busy' => Editing::open('report:'.$report->id, $this->administrator()),
             'templates' => Template::options('report'),
             'reason' => Reasons::label($report->reason_code),
             'created' => $date($report->created_at),
-            'reporter' => ['user' => $accounts->get($report->reporter_id), 'avatar' => Avatars::user($accounts->get($report->reporter_id))],
-            'reported' => ['user' => $accounts->get((int) $report->reported_user_id), 'avatar' => Avatars::user($accounts->get((int) $report->reported_user_id))],
+            'reporter' => ['ref' => $refs->one('user', $report->reporter_id)],
+            'reported' => ['ref' => $refs->one('user', $report->reported_user_id)],
             'outcome' => array_filter([
                 __('account::users.status') => __('account::reports.statuses.'.$report->status),
                 __('account::reports.priority') => __('account::reports.priorities.'.$report->priority),
-                __('account::reports.assignee') => User::query()->find($report->assignee_id)?->name,
                 __('account::reports.due') => $date($report->due_at),
                 __('account::reports.decision') => $report->decision,
                 __('account::reports.note') => $report->note,
                 __('account::reports.answer_reporter') => $report->answer_reporter,
                 __('account::reports.answer_reported') => $report->answer_reported,
-                __('account::reports.handled') => $report->handled_at === null ? null : User::query()->find($report->handled_by)?->name.' · '.$date($report->handled_at),
+                __('account::reports.handled').' ('.__('account::records.fields.time').')' => $date($report->handled_at),
             ], filled(...)),
             'unfoundedCount' => Report::query()->where('reporter_id', $report->reporter_id)->scopes(['unfounded'])->count(),
             'similar' => $similar->map(static fn (Report $other): array => ['id' => $other->id, 'reason' => Reasons::label($other->reason_code), 'status' => $other->status, 'at' => $date($other->created_at)])->all(),
-            'history' => $history->map(static fn (Restriction $case): array => ['type' => $case->type, 'reason' => Reasons::label($case->reason_code), 'at' => $date($case->created_at)])->all(),
+            'history' => $history->map(static fn (Restriction $case): array => ['ref' => $refs->one('case', $case->id), 'type' => $case->type, 'reason' => Reasons::label($case->reason_code), 'at' => $date($case->created_at)])->all(),
             'moderators' => $this->moderators(),
             'statuses' => Report::STATUSES,
         ]);

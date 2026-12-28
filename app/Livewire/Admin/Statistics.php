@@ -65,7 +65,16 @@ class Statistics extends Component
 
         foreach ($statistics->totals() as $name => $total) {
             $icon = ['users' => 'users', 'blocked' => 'ban', 'conversations' => 'chat', 'groups' => 'users', 'messages' => 'send', 'attachments' => 'file'][$name];
-            $tiles[$name] = ['label' => __('account::admin.statistics.'.$name), 'value' => number_format($total, 0, '.', ' '), 'icon' => $icon];
+            $tiles[$name] = ['label' => __('account::admin.statistics.'.$name), 'value' => number_format($total, 0, '.', ' '), 'icon' => $icon,
+                // What was written is never listed.
+                'url' => match ($name) {
+                    'users' => $this->listed($administrator, 'users'),
+                    'blocked' => $this->listed($administrator, 'users', ['status' => 'blocked']),
+                    'conversations' => $this->listed($administrator, 'conversations'),
+                    'groups' => $this->listed($administrator, 'groups'),
+                    'attachments' => $this->listed($administrator, 'files'),
+                    default => null,
+                }];
         }
 
         [$from, $to] = $this->range();
@@ -75,9 +84,18 @@ class Statistics extends Component
         $before = $period->figures($from->copy()->subDays($length), $to->copy()->subDays($length), $this->language, $this->country);
         $format = static fn (string $name, int|float $value): string => $name === 'bytes' ? (string) Number::fileSize((int) $value, 1) : (string) $value;
         $figures = [];
+        $dates = ['from' => $from->toDateString(), 'to' => $to->toDateString()];
 
         foreach ($now as $name => $value) {
-            $figures[] = ['label' => __('account::statistics.figures.'.$name), 'value' => $format($name, $value), 'before' => $format($name, $before[$name])];
+            $figures[] = ['label' => __('account::statistics.figures.'.$name), 'value' => $format($name, $value), 'before' => $format($name, $before[$name]),
+                'url' => match ($name) {
+                    'new_users' => $this->listed($administrator, 'users', $dates),
+                    'files', 'bytes' => $this->listed($administrator, 'files', $dates),
+                    'reports' => $this->listed($administrator, 'reports', $dates),
+                    'restrictions' => $this->listed($administrator, 'cases', $dates),
+                    'appeals' => $this->listed($administrator, 'appeals', $dates),
+                    default => null,
+                }];
         }
 
         $days = $period->daily($from, $to, $this->language, $this->country);
@@ -99,6 +117,18 @@ class Statistics extends Component
             'languages' => $period->byProfile('locale'),
             'countries' => $period->byProfile('country_code'),
         ]);
+    }
+
+    /**
+     * The list behind a figure, for whoever may open it.
+     *
+     * @param  array<string, string>  $filters
+     */
+    private function listed(User $administrator, string $page, array $filters = []): ?string
+    {
+        $ability = ['groups' => 'groups.view', 'reports' => 'reports.view', 'appeals' => 'appeals.handle'][$page] ?? 'users.view';
+
+        return $administrator->canAdminister($ability) ? route('admin.'.$page, $filters === [] ? [] : ['f' => $filters]) : null;
     }
 
     /** @return list<array{label: string, count: int, icon: string, url: string}> */

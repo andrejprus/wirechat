@@ -169,7 +169,9 @@
                     <p>{{ __('account::restrictions.forbidden_actions') }}: {{ implode(', ', array_map(fn (string $action): string => __('account::restrictions.actions.'.$action), $case['actions'])) }}</p>
                 @endif
                 <p class="text-zinc-500 dark:text-zinc-400">{{ $case['starts'] }} – {{ $case['ends'] ?? __('account::restrictions.forever') }}</p>
-                <p class="text-zinc-500 dark:text-zinc-400">{{ __('account::restrictions.imposed', ['name' => $case['by'] ?? '—', 'time' => $case['at']]) }}{{ $case['language'] ? ' · '.$case['language'] : '' }}</p>
+                <p class="text-zinc-500 dark:text-zinc-400">{{ __('account::restrictions.imposed', ['name' => $case['by']['label'] ?? '—', 'time' => $case['at']]) }}{{ $case['language'] ? ' · '.$case['language'] : '' }}
+                    @include('app::admin.ref', ['ref' => $case['ref']])
+                    @include('app::admin.ref', ['ref' => $case['by']])</p>
                 @if ($case['report'])
                     <p><x-wirechat::link class="inline-flex items-center gap-1 underline" :href="route('admin.reports', ['open' => $case['report']])"><x-wirechat::glyph name="flag" />{{ __('account::reports.number', ['number' => $case['report']]) }}</x-wirechat::link></p>
                 @endif
@@ -189,7 +191,7 @@
                     <p>{{ __('account::restrictions.appeal') }}: {{ __('account::restrictions.appeal_states.'.$case['appeal']) }}</p>
                 @endif
                 @if ($case['lifted'])
-                    <p class="text-zinc-500 dark:text-zinc-400" dir="auto">{{ __('account::restrictions.states.lifted') }}: {{ $case['lifted'] }} · {{ $case['liftedBy'] }} {{ $case['liftReason'] }}</p>
+                    <p class="text-zinc-500 dark:text-zinc-400" dir="auto">{{ __('account::restrictions.states.lifted') }}: {{ $case['lifted'] }} · @include('app::admin.ref', ['ref' => $case['liftedBy']]) {{ $case['liftReason'] }}</p>
                 @endif
                 @if ($restrictable && $case['open'])
                     @error('password') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror

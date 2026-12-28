@@ -85,6 +85,7 @@ return [
     'seen' => 'ユーザーが確認済み',
     'appeal' => '異議申し立て',
     'appeal_states' => [
+        'replaced' => '置き換え',
         'new' => '審査中',
         'upheld' => '却下',
         'shortened' => '期間短縮',

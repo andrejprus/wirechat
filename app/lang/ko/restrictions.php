@@ -85,6 +85,7 @@ return [
     'seen' => '사용자가 확인함',
     'appeal' => '이의 제기',
     'appeal_states' => [
+        'replaced' => '대체됨',
         'new' => '검토 중',
         'upheld' => '기각',
         'shortened' => '기간 단축',

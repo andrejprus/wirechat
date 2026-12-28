@@ -85,6 +85,7 @@ return [
     'seen' => 'Naudotojas perskaitė',
     'appeal' => 'Apeliacija',
     'appeal_states' => [
+        'replaced' => 'Pakeista',
         'new' => 'Nagrinėjama',
         'upheld' => 'Atmesta',
         'shortened' => 'Sutrumpinta',

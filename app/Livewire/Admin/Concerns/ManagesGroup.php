@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Concerns;
 
 use App\Admin\Avatars;
+use App\Admin\Refs;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
 use App\Moderation\Csv;
@@ -534,6 +535,8 @@ trait ManagesGroup
             return [
                 'id' => $id,
                 'title' => $account === null ? __('account::admin.groups.deleted_account') : $account->name,
+                'url' => $account === null || ! $this->administrator()->canAdminister('users.view') ? null : Refs::url('user', $account->getKey()),
+                'links' => $remover instanceof User ? array_filter([Refs::for($this->administrator())->one('user', $remover->getKey())]) : [],
                 'subtitle' => $role.' · '.$status,
                 'avatar' => Avatars::user($account),
                 'badges' => $limit === null ? [] : [['label' => __('account::restrictions.types.read_only'), 'icon' => 'lock', 'tone' => 'warning']],
@@ -575,7 +578,10 @@ trait ManagesGroup
             $invites = $group->inviteLinks()->latest('id')->limit(100)->get();
             $requests = $group->joinRequests()->latest('id')->limit(100)->get();
             $accounts = Avatars::accounts($invites->pluck('created_by_id')->merge($requests->pluck('requester_id'))->merge($requests->pluck('reviewed_by_id')));
+            $refs = Refs::for($administrator);
             $data['invites'] = $invites->map(fn ($invite): array => [
+                'ref' => $refs->one('invite', $invite->id),
+                'creator' => $refs->one('user', $invite->created_by_id),
                 'id' => $invite->id,
                 'name' => $invite->name,
                 'link' => route(Wirechat::getDefaultPanel()->generateRouteName('invite.show'), ['token' => $invite->token]),
@@ -589,6 +595,9 @@ trait ManagesGroup
                 'active' => $invite->revoked_at === null && ($invite->expires_at === null || $invite->expires_at->isFuture()) && ($invite->limit === null || $invite->usages < $invite->limit),
             ])->all();
             $data['requests'] = $requests->map(fn ($request): array => [
+                'ref' => $refs->one('join', $request->id),
+                'requester' => $refs->one('user', $request->requester_id),
+                'reviewer' => $refs->one('user', $request->reviewed_by_id),
                 'id' => $request->id,
                 'name' => $accounts->get((int) $request->requester_id)?->name,
                 'avatar' => Avatars::user($accounts->get((int) $request->requester_id)),
@@ -613,7 +622,8 @@ trait ManagesGroup
                 __('account::groups.statistics.per_hour') => $label($statistics['perHour'], static fn (int $hour): string => sprintf('%02d:00', $hour)),
                 __('account::groups.statistics.languages') => $label($statistics['languages'], static fn (string $code): string => SetLocale::LOCALES[$code] ?? $code),
             ];
-            $data['active'] = array_map(static fn (array $entry): array => ['name' => $entry['user']?->name, 'avatar' => Avatars::user($entry['user']), 'total' => $entry['total']], $statistics['active']);
+            $refs = Refs::for($administrator);
+            $data['active'] = array_map(static fn (array $entry): array => ['ref' => $refs->one('user', $entry['user']?->getKey()), 'name' => $entry['user']?->name, 'avatar' => Avatars::user($entry['user']), 'total' => $entry['total']], $statistics['active']);
             $data['files'] = $label(array_map(static fn (array $kind): string => $kind[0].' · '.Number::fileSize($kind[1], 1), $statistics['files']), static fn (string $kind): string => __('account::users.file_kinds.'.$kind));
             $data['space'] = Number::fileSize(array_sum(array_column($statistics['files'], 1)), 1);
             $data['risks'] = $label($statistics['risks'], static fn (string $risk): string => __('account::groups.statistics.risks.'.$risk));
@@ -625,16 +635,18 @@ trait ManagesGroup
             'ID' => $group->getKey(),
             __('account::groups.columns.created') => $date($group->created_at),
             __('account::groups.columns.activity') => $date(Wirechat::messageModelClass()::query()->withoutGlobalScopes()->where('conversation_id', $group->conversation_id)->max('created_at')),
-            __('account::admin.roles.owner') => $group->conversation->participants()->where('role', ParticipantRole::OWNER)->first()?->getRelationValue('participantable')?->getAttribute('name'),
             __('account::groups.fields.link') => ($link = $group->inviteLinks()->scopes(['unrevoked'])->latest('is_primary')->first()) === null
                 ? __('account::users.no') : route(Wirechat::getDefaultPanel()->generateRouteName('invite.show'), ['token' => $link->token]),
         ] + ($data['canManage'] ? [] : $this->readOnlyFacts($group)), filled(...));
+        $refs = Refs::for($administrator);
+        $data['owner'] = $refs->one('user', $group->conversation->participants()->where('role', ParticipantRole::OWNER)->first()?->getAttribute('participantable_id'));
+        $data['conversation'] = $refs->one('conversation', $group->conversation_id);
         $data['rights'] = GroupManagement::RIGHTS;
         $data['slowModes'] = GroupSettings::SLOW_MODES;
         $data['lifetimes'] = GroupManagement::LIFETIMES;
         $data['maxMembers'] = Wirechat::getDefaultPanel()->getMaxGroupMembers();
         $data['history'] = JournalEntry::query()->where('subject_type', 'group')->where('subject_id', $group->getKey())->latest('id')->limit(15)->get()
-            ->map(static fn (JournalEntry $entry): array => ['time' => $date($entry->created_at), 'action' => JournalEntry::label($entry->action), 'actor' => $entry->actor_label])->all();
+            ->map(static fn (JournalEntry $entry): array => ['time' => $date($entry->created_at), 'ref' => $refs->one('entry', $entry->id), 'by' => $refs->one('user', $entry->actor_id), 'actor' => $entry->actor_label])->all();
 
         return view('app::admin.group', $data);
     }

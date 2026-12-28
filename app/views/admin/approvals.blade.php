@@ -4,10 +4,9 @@
     <ul class="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-700">
         @forelse ($requests as $request)
             <li wire:key="approval-{{ $request['id'] }}" class="flex flex-wrap items-center gap-3 py-3">
-                <x-wirechat::avatar :src="$request['avatar']['src']" class="size-9" />
-                <p class="min-w-0 flex-1">
-                    <span class="font-medium" dir="auto">{{ $request['kind'] }}: {{ $request['label'] }}</span>
-                    <span class="block text-xs text-zinc-500 dark:text-zinc-400">{{ $request['by'] }} · {{ $request['at'] }}</span>
+                <p class="flex min-w-0 flex-1 flex-col">
+                    @include('app::admin.ref', ['ref' => $request['ref']])
+                    <span class="flex flex-wrap items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">@include('app::admin.ref', ['ref' => $request['requester']]) · {{ $request['at'] }}</span>
                 </p>
                 @if ($request['open'])
                     @if ($request['allowed'] && ! $request['own'])
@@ -17,7 +16,7 @@
                         <x-wirechat::button size="sm" icon="x" wire:click="decide({{ $request['id'] }}, false)" wire:loading.attr="disabled">{{ __($request['own'] ? 'account::approvals.withdraw' : 'account::approvals.refuse') }}</x-wirechat::button>
                     @endif
                 @else
-                    <span class="flex items-center gap-1"><x-wirechat::glyph :name="$request['approved'] ? 'check' : 'ban'" />{{ __($request['approved'] ? 'account::approvals.approved' : 'account::approvals.refused') }} · {{ $request['decider'] }}</span>
+                    <span class="flex items-center gap-1"><x-wirechat::glyph :name="$request['approved'] ? 'check' : 'ban'" />{{ __($request['approved'] ? 'account::approvals.approved' : 'account::approvals.refused') }} · @include('app::admin.ref', ['ref' => $request['reviewer']])</span>
                 @endif
             </li>
         @empty

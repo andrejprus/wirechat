@@ -85,6 +85,7 @@ return [
     'seen' => 'Uživatel si přečetl',
     'appeal' => 'Odvolání',
     'appeal_states' => [
+        'replaced' => 'Nahrazeno',
         'new' => 'Posuzuje se',
         'upheld' => 'Zamítnuto',
         'shortened' => 'Zkráceno',

@@ -85,6 +85,7 @@ return [
     'seen' => '用户已阅读',
     'appeal' => '申诉',
     'appeal_states' => [
+        'replaced' => '已替换',
         'new' => '审核中',
         'upheld' => '已驳回',
         'shortened' => '已缩短',

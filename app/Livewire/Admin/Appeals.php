@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
+use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Models\User;
@@ -132,7 +133,9 @@ class Appeals extends Component
         $zone = ViewerZone::of($this->administrator());
         $users = Avatars::accounts($records->map(static fn (Appeal $appeal) => $appeal->restriction?->subject_id)->merge($records->pluck('reviewed_by')));
 
-        return $records->map(function (Appeal $appeal) use ($zone, $users): array {
+        $refs = Refs::for($this->administrator());
+
+        return $records->map(function (Appeal $appeal) use ($zone, $users, $refs): array {
             $case = $appeal->restriction;
             $user = $users->get((int) $case?->subject_id);
             $waiting = $appeal->status === 'new';
@@ -141,6 +144,12 @@ class Appeals extends Component
                 'id' => $appeal->id,
                 'title' => $user === null ? __('account::admin.groups.deleted_account') : $user->name,
                 'subtitle' => $case === null ? null : __('account::restrictions.case', ['number' => $case->id]),
+                'url' => Refs::url('appeal', $appeal->id),
+                'links' => array_values(array_filter([
+                    $refs->one($case->subject_type ?? 'user', $case?->subject_id),
+                    $refs->one('case', $case?->id),
+                    $refs->one('user', $appeal->reviewed_by),
+                ])),
                 'avatar' => Avatars::user($user),
                 'badges' => [['label' => __('account::restrictions.appeal_states.'.$appeal->status), 'icon' => $waiting ? 'clock' : 'check', 'tone' => $waiting ? 'warning' : 'muted']],
                 'cells' => [

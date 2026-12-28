@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
+use App\Admin\Refs;
 use App\Admin\Role;
 use App\Admin\RoleAssignment;
 use App\Http\Middleware\SetLocale;
@@ -142,6 +143,7 @@ class Users extends Component
                 'title' => $user->name,
                 'subtitle' => $user->email,
                 'avatar' => Avatars::user($user),
+                'url' => Refs::url('user', $id),
                 'badges' => $badges,
                 'cells' => [
                     'id' => $id,

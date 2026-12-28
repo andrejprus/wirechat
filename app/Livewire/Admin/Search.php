@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
+use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Models\User;
 use App\Moderation\Reasons;
@@ -71,7 +72,7 @@ class Search extends Component
             if ($number !== null) {
                 $sections['cases'] = Restriction::query()->whereKey($number)->whereIn('subject_type', ['user', 'group'])->get()->map(static fn (Restriction $case): array => [
                     'label' => __('account::restrictions.case', ['number' => $case->id]), 'detail' => $case->reason(), 'avatar' => null,
-                    'url' => route($case->subject_type === 'user' ? 'admin.users' : 'admin.groups', ['open' => $case->subject_id]),
+                    'url' => Refs::url('case', $case->id),
                 ])->all();
             }
         }

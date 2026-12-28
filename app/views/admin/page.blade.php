@@ -29,7 +29,7 @@
             <x-wirechat::failure-notice page />
 
             <div>
-                @livewire($component)
+                @livewire($component, $arguments)
             </div>
         </div>
     </div>

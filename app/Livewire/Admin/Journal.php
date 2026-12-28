@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
 use App\Admin\Device;
+use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Models\User;
@@ -105,7 +106,9 @@ class Journal extends Component
         $zone = ViewerZone::of($this->administrator());
         $actors = Avatars::accounts($records->pluck('actor_id'));
 
-        return $records->map(function (JournalEntry $entry) use ($zone, $actors): array {
+        $refs = Refs::for($this->administrator());
+
+        return $records->map(function (JournalEntry $entry) use ($zone, $actors, $refs): array {
             $actor = $actors->get((int) $entry->actor_id);
             $refused = $entry->result !== 'success';
             $result = __('account::journal.results.'.($refused ? 'refused' : 'success'));
@@ -113,6 +116,12 @@ class Journal extends Component
             return [
                 'id' => $entry->id,
                 'title' => JournalEntry::label($entry->action),
+                'url' => Refs::url('entry', $entry->id),
+                'links' => array_values(array_filter([
+                    $refs->one('user', $entry->actor_id),
+                    isset(Refs::KINDS[$entry->subject_type]) && $entry->subject_type !== 'reason' ? $refs->one($entry->subject_type, $entry->subject_id) : null,
+                    $entry->reason_code !== null && Reasons::has($entry->reason_code) ? $refs->one('reason', $entry->reason_code) : null,
+                ])),
                 'subtitle' => $entry->actor_label,
                 'avatar' => Avatars::user($actor instanceof User ? $actor : null),
                 'badges' => [['label' => $result, 'icon' => $refused ? 'ban' : 'check', 'tone' => $refused ? 'danger' : 'muted']],

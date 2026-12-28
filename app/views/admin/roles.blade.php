@@ -10,7 +10,7 @@
         @foreach ($roles as $role)
             <li wire:key="role-{{ $role['id'] }}" class="flex flex-col gap-2 rounded-xl border border-zinc-200 p-3 dark:border-zinc-700">
                 <div class="flex flex-wrap items-center gap-2">
-                    <h3 class="flex min-w-0 flex-1 items-center gap-2 font-semibold"><x-wirechat::glyph name="shield" />{{ $role['name'] }}</h3>
+                    <h3 class="flex min-w-0 flex-1 items-center gap-2 font-semibold">@include('app::admin.ref', ['ref' => $role['ref']])</h3>
                     @if ($role['editable'])
                         <x-wirechat::button size="sm" icon="edit" wire:click="edit({{ $role['id'] }})">{{ __('account::roles.edit') }}</x-wirechat::button>
                     @endif
@@ -25,11 +25,11 @@
                 <ul class="flex flex-col gap-1">
                     @foreach ($role['members'] as $member)
                         <li wire:key="held-{{ $member['id'] }}" class="flex flex-wrap items-center gap-2">
-                            <x-wirechat::avatar :src="$member['avatar']['src']" class="size-8" />
-                            <span class="min-w-0 flex-1">
-                                <span class="font-medium" dir="auto">{{ $member['name'] }}</span>
+                            <span class="flex min-w-0 flex-1 flex-col">
+                                @include('app::admin.ref', ['ref' => $member['ref']])
                                 <span class="block text-xs text-zinc-500 dark:text-zinc-400">
                                     {{ __('account::roles.assigned', ['name' => $member['by'] ?? '—', 'date' => $member['at']]) }}
+                                    @include('app::admin.ref', ['ref' => $member['assigner']])
                                     @if ($member['until']) · {{ __('account::roles.until', ['date' => $member['until']]) }} @endif
                                     @if ($member['expired']) · {{ __('account::roles.expired') }} @endif
                                 </span>

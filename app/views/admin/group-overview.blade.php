@@ -7,6 +7,13 @@
     @endforeach
 </dl>
 
+<p class="flex flex-wrap items-center gap-x-4 gap-y-1">
+    @if ($owner)
+        <span class="inline-flex items-center gap-1">{{ __('account::admin.roles.owner') }}: @include('app::admin.ref', ['ref' => $owner])</span>
+    @endif
+    @include('app::admin.ref', ['ref' => $conversation])
+</p>
+
 @if ($canManage)
     <form wire:submit="save" class="flex flex-col gap-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-700">
         @include('app::admin.field', ['name' => 'form.name', 'label' => __('account::groups.fields.name'), 'long' => false])
@@ -91,7 +98,7 @@
         <h3 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="list" />{{ __('account::moderation.nav.journal') }}</h3>
         <ul>
             @foreach ($history as $entry)
-                <li>{{ $entry['time'] }} · {{ $entry['action'] }} · {{ $entry['actor'] }}</li>
+                <li>{{ $entry['time'] }} · @include('app::admin.ref', ['ref' => $entry['ref']]) · @if ($entry['by']) @include('app::admin.ref', ['ref' => $entry['by']]) @else {{ $entry['actor'] }} @endif</li>
             @endforeach
         </ul>
     </section>

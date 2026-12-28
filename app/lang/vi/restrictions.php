@@ -85,6 +85,7 @@ return [
     'seen' => 'Người dùng đã đọc',
     'appeal' => 'Khiếu nại',
     'appeal_states' => [
+        'replaced' => 'Đã thay thế',
         'new' => 'Đang xem xét',
         'upheld' => 'Bị bác bỏ',
         'shortened' => 'Đã rút ngắn',

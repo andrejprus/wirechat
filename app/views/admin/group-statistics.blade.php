@@ -20,7 +20,7 @@
     <h3 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="users" />{{ __('account::groups.statistics.active') }}</h3>
     <ol class="flex flex-col gap-1">
         @forelse ($active as $entry)
-            <li class="flex items-center gap-2"><x-wirechat::avatar :src="$entry['avatar']['src']" class="size-7" /><span dir="auto">{{ $entry['name'] }}</span> · {{ $entry['total'] }}</li>
+            <li class="flex items-center gap-2">@include('app::admin.ref', ['ref' => $entry['ref']]) · {{ $entry['total'] }}</li>
         @empty
             <li class="text-zinc-500 dark:text-zinc-400">{{ __('account::admin.empty') }}</li>
         @endforelse

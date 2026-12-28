@@ -13,7 +13,13 @@
     <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
         @foreach ($tiles as $name => $tile)
             <div wire:key="tile-{{ $name }}" dusk="admin-statistic-{{ $name }}" class="grid">
-                <x-wirechat::stat-tile :label="$tile['label']" :value="$tile['value']" :icon="$tile['icon']" />
+                @if ($tile['url'])
+                    <x-wirechat::link :href="$tile['url']" class="grid rounded-xl outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
+                        <x-wirechat::stat-tile :label="$tile['label']" :value="$tile['value']" :icon="$tile['icon']" />
+                    </x-wirechat::link>
+                @else
+                    <x-wirechat::stat-tile :label="$tile['label']" :value="$tile['value']" :icon="$tile['icon']" />
+                @endif
             </div>
         @endforeach
     </div>
@@ -21,8 +27,8 @@
 
     <section class="flex flex-col gap-3">
         <div class="flex flex-wrap items-end gap-2">
-            @include('app::admin.field', ['name' => 'from', 'label' => __('account::lists.from'), 'long' => false, 'inputType' => 'date'])
-            @include('app::admin.field', ['name' => 'to', 'label' => __('account::lists.to'), 'long' => false, 'inputType' => 'date'])
+            @include('app::admin.field', ['name' => 'from', 'label' => __('account::moderation.filters.from'), 'long' => false, 'inputType' => 'date'])
+            @include('app::admin.field', ['name' => 'to', 'label' => __('account::moderation.filters.to'), 'long' => false, 'inputType' => 'date'])
             @include('app::admin.field', ['name' => 'language', 'label' => __('account::statistics.language'), 'long' => false])
             @include('app::admin.field', ['name' => 'country', 'label' => __('account::statistics.country'), 'long' => false])
             <x-wirechat::button size="sm" icon="search" wire:click="$refresh">{{ __('account::statistics.show') }}</x-wirechat::button>
@@ -39,7 +45,13 @@
             <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
                 @foreach ($figures as $figure)
                     <tr>
-                        <th class="py-1 text-start font-normal">{{ $figure['label'] }}</th>
+                        <th class="py-1 text-start font-normal">
+                            @if ($figure['url'])
+                                <x-wirechat::link :href="$figure['url']" class="underline">{{ $figure['label'] }}</x-wirechat::link>
+                            @else
+                                {{ $figure['label'] }}
+                            @endif
+                        </th>
                         <td class="text-end font-semibold">{{ $figure['value'] }}</td>
                         <td class="text-end">{{ $figure['before'] }}</td>
                     </tr>

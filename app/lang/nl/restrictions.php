@@ -85,6 +85,7 @@ return [
     'seen' => 'Gelezen door de gebruiker',
     'appeal' => 'Beroep',
     'appeal_states' => [
+        'replaced' => 'Vervangen',
         'new' => 'In behandeling',
         'upheld' => 'Afgewezen',
         'shortened' => 'Ingekort',

@@ -91,6 +91,15 @@ trait ListsRecords
         return [];
     }
 
+    /** A link from another page arrives already narrowed: ?q=…&f[name]=value. */
+    public function mountListsRecords(): void
+    {
+        $filters = request()->query('f');
+        $search = request()->query('q');
+        $this->filters = is_array($filters) ? array_filter($filters, is_string(...)) : $this->filters;
+        $this->search = is_string($search) ? mb_substr($search, 0, 100) : $this->search;
+    }
+
     public function updatedSort(): void
     {
         $this->page = 1;

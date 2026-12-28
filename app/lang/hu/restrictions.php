@@ -85,6 +85,7 @@ return [
     'seen' => 'A felhasználó elolvasta',
     'appeal' => 'Fellebbezés',
     'appeal_states' => [
+        'replaced' => 'Lecserélve',
         'new' => 'Elbírálás alatt',
         'upheld' => 'Elutasítva',
         'shortened' => 'Lerövidítve',

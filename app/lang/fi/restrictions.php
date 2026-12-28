@@ -85,6 +85,7 @@ return [
     'seen' => 'Käyttäjä on lukenut',
     'appeal' => 'Valitus',
     'appeal_states' => [
+        'replaced' => 'Korvattu',
         'new' => 'Käsittelyssä',
         'upheld' => 'Hylätty',
         'shortened' => 'Lyhennetty',

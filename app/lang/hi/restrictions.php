@@ -85,6 +85,7 @@ return [
     'seen' => 'उपयोगकर्ता ने पढ़ लिया',
     'appeal' => 'अपील',
     'appeal_states' => [
+        'replaced' => 'बदला गया',
         'new' => 'विचाराधीन',
         'upheld' => 'अस्वीकृत',
         'shortened' => 'अवधि घटाई गई',

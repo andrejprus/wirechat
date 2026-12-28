@@ -85,6 +85,7 @@ return [
     'seen' => 'Kullanıcı okudu',
     'appeal' => 'İtiraz',
     'appeal_states' => [
+        'replaced' => 'Değiştirildi',
         'new' => 'İnceleniyor',
         'upheld' => 'Reddedildi',
         'shortened' => 'Kısaltıldı',

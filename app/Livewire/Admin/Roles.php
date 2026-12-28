@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Abilities;
 use App\Admin\Avatars;
+use App\Admin\Refs;
 use App\Admin\Role;
 use App\Admin\RoleAssignment;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
@@ -193,7 +194,10 @@ class Roles extends Component
                 'id' => $role->id, 'name' => $role->label(), 'description' => $role->description, 'builtIn' => $role->key !== null,
                 'editable' => $role->key !== 'administrator',
                 'abilities' => array_map(static fn (string $ability): string => __('account::roles.abilities.'.$ability), $role->abilities),
-                'members' => $held->where('role_id', $role->id)->map(static fn (RoleAssignment $one): array => [
+                'ref' => Refs::for($this->administrator())->one('role', $role->id),
+                'members' => $held->where('role_id', $role->id)->map(fn (RoleAssignment $one): array => [
+                    'ref' => Refs::for($this->administrator())->one('user', $one->user_id),
+                    'assigner' => Refs::for($this->administrator())->one('user', $one->assigned_by),
                     'id' => $one->id,
                     'name' => $accounts->get($one->user_id)?->name,
                     'avatar' => Avatars::user($accounts->get($one->user_id)),

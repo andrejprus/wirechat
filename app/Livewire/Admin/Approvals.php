@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
+use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
 use App\Moderation\ViewerZone;
@@ -46,7 +47,10 @@ class Approvals extends Component
         $rows = DB::table('admin_approvals')->orderByRaw('decided_at is not null')->orderByDesc('id')->limit(50)->get();
         $accounts = Avatars::accounts($rows->pluck('requested_by')->merge($rows->pluck('decided_by')));
 
-        return view('app::admin.approvals', ['requests' => $rows->map(static fn (object $row): array => [
+        return view('app::admin.approvals', ['requests' => $rows->map(fn (object $row): array => [
+            'ref' => Refs::for($this->administrator())->one('approval', $row->id),
+            'requester' => Refs::for($this->administrator())->one('user', $row->requested_by),
+            'reviewer' => Refs::for($this->administrator())->one('user', $row->decided_by),
             'id' => $row->id,
             'kind' => __('account::approvals.kinds.'.$row->kind),
             'label' => $row->label,

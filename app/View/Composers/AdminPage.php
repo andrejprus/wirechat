@@ -27,6 +27,11 @@ class AdminPage
         'reasons' => ['account::reasons_admin.nav', 'list', 'reasons.manage'],
         'system' => ['account::system.nav', 'database', 'storage.manage|jobs.manage'],
         'settings' => ['account::settings.nav', 'sliders', 'settings.manage'],
+        'cases' => ['account::records.nav.cases', 'ban', 'users.view'],
+        'conversations' => ['account::records.nav.conversations', 'chat', 'users.view'],
+        'files' => ['account::records.nav.files', 'file', 'users.view'],
+        // Opened from a reference, never from the menu.
+        'record' => ['account::records.nav.record', 'info', ''],
     ];
 
     public function compose(View $view): void
@@ -36,13 +41,14 @@ class AdminPage
         $links = [];
 
         foreach (self::PAGES as $page => [$label, $icon, $ability]) {
-            if ($page === $current || ($user instanceof User && array_any(explode('|', $ability), $user->canAdminister(...)))) {
+            if ($page !== 'record' && ($page === $current || ($user instanceof User && array_any(explode('|', $ability), $user->canAdminister(...))))) {
                 $links[] = ['url' => route('admin.'.$page), 'label' => __($label), 'icon' => $icon, 'current' => $page === $current];
             }
         }
 
         $view->with([
             'component' => 'app.admin.'.$current,
+            'arguments' => $current === 'record' ? ['kind' => $view->getData()['kind'], 'record' => $view->getData()['record']] : [],
             'heading' => __(self::PAGES[$current][0]),
             'headingIcon' => self::PAGES[$current][1],
             'links' => $links,

@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
 use App\Admin\Device;
+use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Moderation\SignIn;
@@ -65,13 +66,17 @@ class SignIns extends Component
         $zone = ViewerZone::of($this->administrator());
         $accounts = Avatars::accounts($records->pluck('user_id'));
 
-        return $records->map(static function (SignIn $attempt) use ($zone, $accounts): array {
+        $refs = Refs::for($this->administrator());
+
+        return $records->map(static function (SignIn $attempt) use ($zone, $accounts, $refs): array {
             $account = $accounts->get((int) $attempt->user_id);
 
             return [
                 'id' => $attempt->id,
                 'title' => $account === null ? $attempt->email : $account->name,
                 'subtitle' => $attempt->email,
+                'url' => Refs::url('signin', $attempt->id),
+                'links' => array_filter([$refs->one('user', $attempt->user_id)]),
                 'avatar' => Avatars::user($account),
                 'badges' => [$attempt->succeeded
                     ? ['label' => __('account::moderation.signins.success'), 'icon' => 'login', 'tone' => 'muted']

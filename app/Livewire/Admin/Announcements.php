@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Admin\Refs;
 use App\Http\Middleware\SetLocale;
 use App\Jobs\DeliverAnnouncement;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
@@ -212,7 +213,9 @@ class Announcements extends Component
         $zone = ViewerZone::of($this->administrator());
         $date = static fn (?Carbon $at): ?string => $at?->copy()->setTimezone($zone)->isoFormat('LLL');
 
-        return $records->map(function (Model $record) use ($date): array {
+        $refs = Refs::for($this->administrator());
+
+        return $records->map(function (Model $record) use ($date, $refs): array {
             abort_unless($record instanceof Announcement, 404);
             $draft = $record->sent_at === null;
             $actions = [];
@@ -232,6 +235,11 @@ class Announcements extends Component
                 'title' => $record->title(),
                 'subtitle' => mb_strimwidth($record->body(), 0, 160, '…'),
                 'icon' => 'megaphone',
+                'url' => Refs::url('announcement', $record->id),
+                'links' => array_values(array_filter([
+                    $refs->one('user', $record->created_by),
+                    $record->audience === 'group' ? $refs->one('group', (int) $record->audience_value) : null,
+                ])),
                 'badges' => array_filter([
                     $draft ? ['label' => __('account::announcements.draft'), 'icon' => 'edit', 'tone' => 'muted'] : ['label' => __('account::announcements.sent').' '.$date($record->sent_at), 'icon' => 'check', 'tone' => 'accent'],
                     $record->importance === 3 ? ['label' => __('account::announcements.importances.3'), 'icon' => 'warning', 'tone' => 'danger'] : null,
