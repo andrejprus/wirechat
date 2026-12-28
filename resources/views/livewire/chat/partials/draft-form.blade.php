@@ -81,6 +81,7 @@
                 variant="plain"
                 x-show="hasDraftContent()"
                 ::disabled="!!transfer.field || sending" type="submit"
+                x-on:mousedown.prevent
                 id="{{ $this->wirechatElementId('sendMessageButton') }}" aria-label="{{ __('wirechat::chat.accessibility.send') }}" class="wc-compose-action grid size-10 place-items-center rounded-full bg-(--primary-600) cursor-pointer transition hover:brightness-110 ml-auto disabled:cursor-progress outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2">
 
                 <x-wirechat::icons.send-arrow class="size-4.5 text-white dark:text-gray-200" />
