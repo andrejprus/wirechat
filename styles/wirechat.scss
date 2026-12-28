@@ -2991,6 +2991,15 @@ footer[dusk='signed-in-account'] {
     mask: mask-icon(24, 2, "<path d='M7 3v3M17 3v3M4 9h16M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z'/>") center / contain no-repeat;
 }
 
+/* The date chip is 24px high; on touch and phones the area that takes a tap is 44px. It grows
+   further down than up, as the stuck chip has only 8px above it. */
+@media (pointer: coarse), (max-width: $phone) {
+    [data-wirechat-local-date-separator][role="button"]::after {
+        content: "";
+        @apply absolute inset-x-0 -top-2 h-11;
+    }
+}
+
 /* The only entry of a menu, shown as a button of its own instead of the menu.
    Its text stays as the accessible name. */
 .wc-single-action {

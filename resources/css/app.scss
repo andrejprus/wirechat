@@ -2647,6 +2647,14 @@ footer[dusk="signed-in-account"] {
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3v3M17 3v3M4 9h16M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 
+/* The date chip is 24px high; on touch and phones the area that takes a tap is 44px. It grows
+     further down than up, as the stuck chip has only 8px above it. */
+@media (pointer: coarse), (max-width: 37.5rem) {
+    [data-wirechat-local-date-separator][role="button"]::after {
+        content: "";
+        @apply absolute inset-x-0 -top-2 h-11;
+    }
+}
 /* The only entry of a menu, shown as a button of its own instead of the menu.
      Its text stays as the accessible name. */
 .wc-single-action :is(button, a, label > div) {
