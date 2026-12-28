@@ -157,4 +157,11 @@ return [
             'label' => 'Neue Gruppe',
         ],
     ],
+
+    'reply_marks' => [
+        'badge' => 'Antwort nötig',
+        'mark' => 'Antwort anfordern',
+        'unmark' => 'Antwortmarkierung entfernen',
+        'owed' => 'Wartet auf deine Antwort',
+    ],
 ];

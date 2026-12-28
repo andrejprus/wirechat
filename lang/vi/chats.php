@@ -152,4 +152,11 @@ return [
             'label' => 'Nhóm mới',
         ],
     ],
+
+    'reply_marks' => [
+        'badge' => 'Cần trả lời',
+        'mark' => 'Yêu cầu trả lời',
+        'unmark' => 'Bỏ đánh dấu trả lời',
+        'owed' => 'Đang chờ bạn trả lời',
+    ],
 ];

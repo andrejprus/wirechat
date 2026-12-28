@@ -152,4 +152,11 @@ return [
             'label' => 'Nuevo grupo',
         ],
     ],
+
+    'reply_marks' => [
+        'badge' => 'Requiere respuesta',
+        'mark' => 'Pedir respuesta',
+        'unmark' => 'Quitar marca de respuesta',
+        'owed' => 'Espera tu respuesta',
+    ],
 ];

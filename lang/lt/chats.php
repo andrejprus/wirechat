@@ -157,4 +157,11 @@ return [
             'label' => 'Nauja grupė',
         ],
     ],
+
+    'reply_marks' => [
+        'badge' => 'Reikia atsakymo',
+        'mark' => 'Prašyti atsakymo',
+        'unmark' => 'Pašalinti atsakymo žymą',
+        'owed' => 'Laukiama jūsų atsakymo',
+    ],
 ];

@@ -37,6 +37,7 @@ use Wirechat\Wirechat\Models\MessageReaction;
 use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Models\Pin;
+use Wirechat\Wirechat\Models\ReplyMark;
 
 /**
  * Holds restricted accounts and groups to their cases. Writes are refused where
@@ -129,6 +130,7 @@ class ModerationServiceProvider extends ServiceProvider
         });
         $this->on('creating', Wirechat::inviteModelClass(), static fn (Invite $invite) => $refuse('invitations'));
         $this->on('creating', Pin::class, static fn (Pin $pin) => $refuse('messages', (int) $pin->conversation_id));
+        $this->on('creating', ReplyMark::class, static fn (ReplyMark $mark) => $refuse('messages', (int) $mark->conversation_id));
         // Adding somebody else to a group. One's own joining is not an invitation.
         $this->on('creating', Wirechat::participantModelClass(), static function (Participant $member) use ($refuse): void {
             $actor = Auth::user();

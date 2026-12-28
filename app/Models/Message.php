@@ -26,6 +26,7 @@ use Wirechat\Wirechat\Models\Scopes\WithoutRemovedActionScope;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\UnreadMessages;
+use Wirechat\Wirechat\Services\ReplyMarks;
 use Wirechat\Wirechat\Support\InviteLookups;
 use Wirechat\Wirechat\Support\Mentions;
 use Wirechat\Wirechat\Support\MessageMeta;
@@ -232,8 +233,22 @@ class Message extends Model
             $message->encryptBodyForStorage($body);
         });
 
+        // Every way of sending creates the message here.
+        static::created(function (Message $message): void {
+            $marks = app(ReplyMarks::class);
+
+            if ($marks->enabled()) {
+                $marks->resolve($message);
+            }
+        });
+
         // listen to deleted
         static::deleted(function ($message) {
+
+            // A soft delete does not cascade, and a deleted message asks nothing.
+            if (app(ReplyMarks::class)->enabled()) {
+                app(ReplyMarks::class)->unmark($message);
+            }
 
             $message->attachment?->delete();
 

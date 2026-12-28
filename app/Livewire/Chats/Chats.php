@@ -27,6 +27,7 @@ use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ParticipantSearch;
 use Wirechat\Wirechat\Queries\RecordingPreviews;
+use Wirechat\Wirechat\Services\ReplyMarks;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
 use Wirechat\Wirechat\Support\MarkedUnread;
@@ -404,6 +405,10 @@ class Chats extends Component
             } else {
                 $conversationQuery->withUnreadExistsFor($user);
             }
+        }
+
+        if ($this->panel()->hasReplyMarks()) {
+            $conversationQuery->addSelect(['viewer_owes_reply' => app(ReplyMarks::class)->owedBy($user)]);
         }
 
         $conversations = $conversationQuery

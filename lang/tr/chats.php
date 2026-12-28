@@ -157,4 +157,11 @@ return [
             'label' => 'Yeni Grup',
         ],
     ],
+
+    'reply_marks' => [
+        'badge' => 'Yanıt gerekiyor',
+        'mark' => 'Yanıt iste',
+        'unmark' => 'Yanıt işaretini kaldır',
+        'owed' => 'Yanıtınızı bekliyor',
+    ],
 ];

@@ -157,4 +157,11 @@ return [
             'label' => 'New Group',
         ],
     ],
+
+    'reply_marks' => [
+        'badge' => 'Needs reply',
+        'mark' => 'Ask for a reply',
+        'unmark' => 'Remove reply mark',
+        'owed' => 'Waiting for your reply',
+    ],
 ];

@@ -148,4 +148,11 @@ return [
             'label' => 'Jauna grupa',
         ],
     ],
+
+    'reply_marks' => [
+        'badge' => 'Vajag atbildi',
+        'mark' => 'Lūgt atbildi',
+        'unmark' => 'Noņemt atbildes atzīmi',
+        'owed' => 'Gaida jūsu atbildi',
+    ],
 ];

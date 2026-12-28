@@ -152,4 +152,11 @@ return [
             'label' => 'Nieuwe groep',
         ],
     ],
+
+    'reply_marks' => [
+        'badge' => 'Antwoord nodig',
+        'mark' => 'Om antwoord vragen',
+        'unmark' => 'Antwoordmarkering verwijderen',
+        'owed' => 'Wacht op je antwoord',
+    ],
 ];

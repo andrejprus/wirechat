@@ -33,6 +33,7 @@ use Wirechat\Wirechat\Panel\Concerns\HasPhotoCompression;
 use Wirechat\Wirechat\Panel\Concerns\HasPresence;
 use Wirechat\Wirechat\Panel\Concerns\HasPrivacySettings;
 use Wirechat\Wirechat\Panel\Concerns\HasRecordings;
+use Wirechat\Wirechat\Panel\Concerns\HasReplyMarks;
 use Wirechat\Wirechat\Panel\Concerns\HasRoutes;
 use Wirechat\Wirechat\Panel\Concerns\HasSearchableAttributes;
 use Wirechat\Wirechat\Panel\Concerns\HasSettings;
@@ -74,6 +75,7 @@ class Panel
     use HasPresence;
     use HasPrivacySettings;
     use HasRecordings;
+    use HasReplyMarks;
     use HasRoutes;
     use HasSearchableAttributes;
     use HasSettings;

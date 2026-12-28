@@ -122,7 +122,8 @@ final readonly class Ownership
         }
         foreach (Schema::getTableListing(schemaQualified: false) as $table) {
             // Read times are a by-product of reading and go with their participant.
-            if (isset($tables[$table]) || in_array($table, ['demo_datasets', 'demo_records', 'demo_files', 'demo_checkpoints', Wirechat::formatTableName('reads')], true)) {
+            // A mark asking for a reply goes with its message.
+            if (isset($tables[$table]) || in_array($table, ['demo_datasets', 'demo_records', 'demo_files', 'demo_checkpoints', Wirechat::formatTableName('reads'), Wirechat::formatTableName('reply_marks')], true)) {
                 continue;
             }
             $columns = Schema::getColumnListing($table);

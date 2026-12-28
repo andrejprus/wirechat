@@ -36,6 +36,9 @@
     @if ($row['muted'])
      <span dusk="chat-muted" role="img" aria-label="{{ __('wirechat::chat.mute.muted') }}" title="{{ __('wirechat::chat.mute.muted') }}" class="shrink-0 text-zinc-500 dark:text-zinc-400"><x-wirechat::icons.bell-slash class="size-3.5" /></span>
     @endif
+    @if ($row['owesReply'])
+     <span dusk="chat-owes-reply" role="img" aria-label="{{ __('wirechat::chats.reply_marks.owed') }}" title="{{ __('wirechat::chats.reply_marks.owed') }}" class="shrink-0 text-amber-600 dark:text-amber-400"><x-wirechat::glyph name="reply" bare class="size-3.5" /></span>
+    @endif
    </div>
 
    {{-- Replaces the preview while somebody is typing. --}}

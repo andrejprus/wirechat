@@ -152,4 +152,11 @@ return [
             'label' => 'Ny gruppe',
         ],
     ],
+
+    'reply_marks' => [
+        'badge' => 'Kræver svar',
+        'mark' => 'Bed om svar',
+        'unmark' => 'Fjern svarmarkering',
+        'owed' => 'Venter på dit svar',
+    ],
 ];

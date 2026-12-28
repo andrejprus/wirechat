@@ -152,4 +152,11 @@ return [
             'label' => 'Grup baru',
         ],
     ],
+
+    'reply_marks' => [
+        'badge' => 'Perlu balasan',
+        'mark' => 'Minta balasan',
+        'unmark' => 'Hapus tanda balasan',
+        'owed' => 'Menunggu balasan Anda',
+    ],
 ];

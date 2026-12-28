@@ -148,4 +148,11 @@ return [
             'label' => 'Új csoport',
         ],
     ],
+
+    'reply_marks' => [
+        'badge' => 'Választ vár',
+        'mark' => 'Válasz kérése',
+        'unmark' => 'Válaszjelölés eltávolítása',
+        'owed' => 'A válaszodra vár',
+    ],
 ];

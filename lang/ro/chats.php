@@ -148,4 +148,11 @@ return [
             'label' => 'Grup nou',
         ],
     ],
+
+    'reply_marks' => [
+        'badge' => 'Necesită răspuns',
+        'mark' => 'Cere un răspuns',
+        'unmark' => 'Elimină marcajul de răspuns',
+        'owed' => 'Așteaptă răspunsul tău',
+    ],
 ];

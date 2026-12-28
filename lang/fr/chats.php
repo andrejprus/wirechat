@@ -154,4 +154,12 @@ return [
         'new_group' => [
             'label' => 'Nouveau Groupe',
         ],
-    ], ];
+    ],
+
+    'reply_marks' => [
+        'badge' => 'Réponse attendue',
+        'mark' => 'Demander une réponse',
+        'unmark' => 'Retirer la demande de réponse',
+        'owed' => 'Attend votre réponse',
+    ],
+];

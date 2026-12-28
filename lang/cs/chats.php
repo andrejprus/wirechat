@@ -148,4 +148,11 @@ return [
             'label' => 'Nová skupina',
         ],
     ],
+
+    'reply_marks' => [
+        'badge' => 'Čeká na odpověď',
+        'mark' => 'Vyžádat odpověď',
+        'unmark' => 'Zrušit žádost o odpověď',
+        'owed' => 'Čeká se na vaši odpověď',
+    ],
 ];

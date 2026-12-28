@@ -152,4 +152,11 @@ return [
             'label' => 'Uusi ryhmä',
         ],
     ],
+
+    'reply_marks' => [
+        'badge' => 'Odottaa vastausta',
+        'mark' => 'Pyydä vastausta',
+        'unmark' => 'Poista vastausmerkintä',
+        'owed' => 'Odottaa vastaustasi',
+    ],
 ];
