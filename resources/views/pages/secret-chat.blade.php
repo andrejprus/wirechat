@@ -25,7 +25,7 @@
             @if ($group)
                 <ul data-secret="members" dir="ltr" class="my-2 max-h-48 space-y-2 overflow-y-auto"></ul>
             @else
-                <p data-secret="safety-number" dir="ltr" class="my-2 font-mono break-words"></p>
+                <p data-secret="safety-number" dir="ltr" class="my-2 font-mono break-words select-text"></p>
             @endif
             <p class="text-zinc-500 dark:text-zinc-400">{{ __('wirechat::secret.limits') }}</p>
             @if ($group)

@@ -3597,3 +3597,52 @@ $locale-text: ('.app-locale [data-wc-picker-label]', '.app-locale [data-wc-picke
     font-weight: 600;
     text-decoration: underline;
 }
+
+// ----- Open popups and long presses ------------------------------------------
+
+/* Whatever has a menu, a list or a picker open keeps an outline for as long as it is open, by
+   whatever way that closes. The open state is the trigger's own "aria-expanded", which Alpine and
+   the dropdown's script keep, also across Livewire updates. A section that unfolds in place is
+   no popup. Not in a layer, to win over the utilities that hide outlines. */
+[aria-expanded='true']:not([data-wc-disclosure], [data-wc-unfolds]),
+.app-field:has([aria-expanded='true']),
+body:has(#admin-menu:popover-open) [popovertarget='admin-menu']:not([popovertargetaction]) {
+    outline: 2px solid var(--wc-primary-500);
+    outline-offset: 1px;
+}
+
+/* A field-like trigger or a whole row has no room around it. */
+:is(.wc-choice-trigger, .wc-settings-row, li, [data-wc-member-row])[aria-expanded='true'] {
+    outline-offset: -2px;
+}
+
+.app-field [aria-expanded='true'] {
+    outline: none;
+}
+
+/* A finger held on the chat is a gesture of the app: no text selection, handles, callout,
+   tap flash or dragged picture. Fields keep all of it, and a message is copied from its menu. */
+@include on('coarse') {
+    :is([data-wc-page]:not(:has(#admin-menu)), [data-wc-widget], [data-wc-dialog], [data-wc-chat-menu], .wc-popup, .wc-viewer-menu, .wc-picker-list) {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+
+        :is(img, a, video, canvas, svg) {
+            -webkit-touch-callout: none;
+            -webkit-user-drag: none;
+        }
+
+        :is(input, textarea, [contenteditable]:not([contenteditable='false']), .select-all, .select-text) {
+            -webkit-touch-callout: default;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
+        .select-all {
+            -webkit-user-select: all;
+            user-select: all;
+        }
+    }
+}

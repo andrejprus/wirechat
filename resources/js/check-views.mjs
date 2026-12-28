@@ -243,6 +243,17 @@ test('every choice of a dropdown or a menu has a picture', () => {
     }
 });
 
+test('every dropdown trigger says whether it is open, which outlines it', () => {
+    for (const folder of [new URL('../views/', import.meta.url), new URL('../../app/views/', import.meta.url)]) {
+        for (const file of readdirSync(folder, { recursive: true }).filter(name => name.endsWith('.blade.php'))) {
+            const source = readFileSync(new URL(file, folder), 'utf8').replace(/\{\{--[\s\S]*?--\}\}/g, '');
+            for (const [, trigger] of source.matchAll(/<x-wirechat::dropdown(?![-\w])[\s\S]*?<x-slot name="trigger"([\s\S]*?)<\/x-slot>/g)) {
+                assert.match(trigger, /aria-expanded/, file + ' has a trigger without aria-expanded: ' + trigger);
+            }
+        }
+    }
+});
+
 test('rejects commented-out code in Blade views', () => {
     for (const markup of [
         '{{-- <svg viewBox="0 0 24 24">\n    <path d="m19.5 8.25-7.5 7.5" />\n</svg>   --}}',

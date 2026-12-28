@@ -69,7 +69,7 @@
                     'rounded bg-amber-200/70 px-0.5 dark:bg-amber-400/25' => $segment['is_own'],
                 ])>{{ $segment['text'] }}</span>@else{{ $segment['text'] }}@endif@endforeach</pre>
 @if ($folds)
-    <x-wirechat::button variant="plain" dusk="message-fold" x-on:click="toggle()" x-bind:aria-expanded="open" aria-expanded="false" class="wc-clamp-toggle">
+    <x-wirechat::button variant="plain" dusk="message-fold" data-wc-unfolds x-on:click="toggle()" x-bind:aria-expanded="open" aria-expanded="false" class="wc-clamp-toggle">
         <span x-show="!open">{{ __('wirechat::splitting.show_more') }}</span>
         <span x-show="open" x-cloak>{{ __('wirechat::splitting.show_less') }}</span>
     </x-wirechat::button>

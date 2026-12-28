@@ -4,7 +4,7 @@
         data-today="{{ __('wirechat::chat.read_info.today') }}" data-yesterday="{{ __('wirechat::chat.read_info.yesterday') }}"
         data-on="{{ __('wirechat::chat.read_info.on') }}" data-read="{{ __('wirechat::chat.read_info.read') }}"
         data-seen="{{ __('wirechat::chat.read_info.seen_by') }}" class="border-t border-zinc-200 pt-1 text-xs text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
-        <x-wirechat::button variant="plain" dusk="read-info-line" x-on:click="toggle()" x-text="line" x-bind:aria-expanded="list.length ? expanded.toString() : null"
+        <x-wirechat::button variant="plain" dusk="read-info-line" data-wc-unfolds x-on:click="toggle()" x-text="line" x-bind:aria-expanded="list.length ? expanded.toString() : null"
             class="block min-h-9 w-full cursor-pointer rounded-md px-3 py-1 text-start hover:bg-zinc-100 dark:hover:bg-zinc-800"></x-wirechat::button>
         <ul x-show="expanded" class="max-h-48 overflow-y-auto">
             <template x-for="(reader, index) in list" :key="index">
