@@ -1389,6 +1389,7 @@ header[dusk="header"] {
 [data-wc-ghost] {
     position: absolute;
     inset: 0;
+    z-index: 0;
 }
 
 /* A dialog is as tall as its pages, which share one cell of its grid. */
@@ -1402,11 +1403,8 @@ header[dusk="header"] {
     transition: none !important;
 }
 
-/* A page change or another theme cross-fades the whole page, which stays usable meanwhile. */
-:root[data-wirechat-appearance]::view-transition {
-    pointer-events: none;
-}
-:root[data-wirechat-appearance]::view-transition-old(root), :root[data-wirechat-appearance]::view-transition-new(root) {
+/* A page change or another theme cross-fades the whole page, as briefly as anything else: it takes no clicks meanwhile. */
+:root[data-wirechat-appearance]::view-transition-group(root), :root[data-wirechat-appearance]::view-transition-old(root), :root[data-wirechat-appearance]::view-transition-new(root) {
     animation-duration: var(--wc-fade);
 }
 

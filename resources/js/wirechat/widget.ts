@@ -33,6 +33,9 @@ export function ChatWidget() {
         activeWidgetComponent: '',
         conversation: null as Id | null,
         focusOnClose: null as Id | null,
+        /** The chat that stays on show while its panel fades out. */
+        closingComponent: '',
+        closingTimeout: undefined as number | undefined,
         frame: 0,
         generation: 0,
 
@@ -56,6 +59,9 @@ export function ChatWidget() {
         cancelPending() {
             this.generation++;
             cancelAnimationFrame(this.frame);
+            if (this.closingTimeout !== undefined) clearTimeout(this.closingTimeout);
+            this.closingTimeout = undefined;
+            this.closingComponent = '';
         },
         onWidgetChange(event: CustomEvent<{ id: string }>) {
             if ((event.target === window || event.target === this.$wire.$el) && event.detail?.id) {
@@ -114,6 +120,8 @@ export function ChatWidget() {
             this.focusOnClose = this.$el.contains(document.activeElement) ? conversation : null;
             this.cancelPending();
             this.show = false;
+            this.closingComponent = id;
+            this.closingTimeout = setTimeout(() => { this.closingComponent = ''; }, 240);
             this.activeWidgetComponent = '';
             this.conversation = null;
             this.closeDrawer();

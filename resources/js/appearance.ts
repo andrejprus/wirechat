@@ -24,10 +24,18 @@ export function installAppearance() {
         } catch {}
     };
     /** A theme the reader picks, or the system switches to, cross-fades over the one before. */
+    let coming: boolean | undefined;
     const soften = () => {
-        if (!document.startViewTransition || document.visibilityState === 'hidden'
-            || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
-        document.startViewTransition(apply);
+        const dark = mode === 'dark' || (mode === 'system' && system.matches);
+        // A second transition would cut the first short; it reads the latest choice when it runs.
+        if (dark === coming) return;
+        if (!document.startViewTransition || dark === document.documentElement.classList.contains('dark')
+            || document.visibilityState === 'hidden' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+        coming = dark;
+        document.startViewTransition(() => {
+            coming = undefined;
+            apply();
+        });
     };
     const apply = () => {
         applyBackground();

@@ -1997,6 +1997,7 @@ header[dusk="header"] {
 [data-wc-ghost] {
     position: absolute;
     inset: 0;
+    z-index: 0;
 }
 
 /* A dialog is as tall as its pages, which share one cell of its grid. */
@@ -2010,12 +2011,9 @@ header[dusk="header"] {
     transition: none !important;
 }
 
-/* A page change or another theme cross-fades the whole page, which stays usable meanwhile. */
+/* A page change or another theme cross-fades the whole page, as briefly as anything else: it takes no clicks meanwhile. */
 :root[data-wirechat-appearance] {
-    &::view-transition {
-        pointer-events: none;
-    }
-
+    &::view-transition-group(root),
     &::view-transition-old(root),
     &::view-transition-new(root) {
         animation-duration: var(--wc-fade);

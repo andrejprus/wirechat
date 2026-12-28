@@ -46,7 +46,7 @@
                 x-transition:leave-end="opacity-0 -translate-x-full"
                 class="absolute inset-0" id="chatwidget-container-{{ $this->getId() }}">
                 @foreach($widgetComponents as $id => $component)
-                    <div x-show="activeWidgetComponent === @js($id)"
+                    <div x-show="activeWidgetComponent === @js($id) || closingComponent === @js($id)"
                          x-ref="{{ $id }}"
                          wire:key="key-{{ $id }}"
                          data-wc-pane="{{ $id }}"
