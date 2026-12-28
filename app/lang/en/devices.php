@@ -23,6 +23,8 @@ return [
     'change_password' => 'Change password and sign out other devices',
     'changed' => 'Password changed. Other devices were signed out.',
     'wrong_password' => 'The current password is not right.',
+    'local_network' => 'Local network',
+    'auto_end' => 'Unused devices are signed out after :idle days. Every sign-in ends after :max days.',
     'mail' => [
         'subject' => 'New sign-in to your account',
         'intro' => 'Your account was signed in to from a new device.',

@@ -23,6 +23,8 @@ return [
     'change_password' => 'Byt lösenord och logga ut andra enheter',
     'changed' => 'Lösenordet har bytts. Andra enheter loggades ut.',
     'wrong_password' => 'Det nuvarande lösenordet stämmer inte.',
+    'local_network' => 'Lokalt nätverk',
+    'auto_end' => 'Oanvända enheter loggas ut efter :idle dagar. Varje inloggning upphör efter :max dagar.',
     'mail' => [
         'subject' => 'Ny inloggning på ditt konto',
         'intro' => 'Någon loggade in på ditt konto från en ny enhet.',

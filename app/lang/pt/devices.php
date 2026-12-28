@@ -23,6 +23,8 @@ return [
     'change_password' => 'Alterar a palavra-passe e terminar as outras sessões',
     'changed' => 'Palavra-passe alterada. As outras sessões foram terminadas.',
     'wrong_password' => 'A palavra-passe atual não está correta.',
+    'local_network' => 'Rede local',
+    'auto_end' => 'Os dispositivos sem uso são desligados após :idle dias. Cada sessão termina ao fim de :max dias.',
     'mail' => [
         'subject' => 'Novo início de sessão na sua conta',
         'intro' => 'A sua conta foi acedida a partir de um novo dispositivo.',

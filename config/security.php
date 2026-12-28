@@ -12,4 +12,9 @@ return [
     // The key of the encrypted database backups. It is not the application key.
     'backup_key_file' => env('WIRECHAT_BACKUP_KEY_FILE'),
 
+    // A device is signed out after this many days without use, and this many
+    // days after the password was last given on it. 0 turns a limit off.
+    'device_idle_days' => max(0, (int) env('SESSION_IDLE_DAYS', 30)),
+    'device_max_days' => max(0, (int) env('SESSION_MAX_DAYS', 180)),
+
 ];

@@ -23,6 +23,8 @@ return [
     'change_password' => 'Ubah kata sandi dan keluarkan perangkat lain',
     'changed' => 'Kata sandi diubah. Perangkat lain telah dikeluarkan.',
     'wrong_password' => 'Kata sandi saat ini salah.',
+    'local_network' => 'Jaringan lokal',
+    'auto_end' => 'Perangkat yang tidak dipakai dikeluarkan setelah :idle hari. Setiap sesi masuk berakhir setelah :max hari.',
     'mail' => [
         'subject' => 'Login baru ke akun Anda',
         'intro' => 'Akun Anda dimasuki dari perangkat baru.',

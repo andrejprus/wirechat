@@ -23,6 +23,8 @@ return [
     'change_password' => 'Pakeisti slaptažodį ir atjungti kitus įrenginius',
     'changed' => 'Slaptažodis pakeistas. Kiti įrenginiai atjungti.',
     'wrong_password' => 'Dabartinis slaptažodis neteisingas.',
+    'local_network' => 'Vietinis tinklas',
+    'auto_end' => 'Nenaudojami įrenginiai atjungiami po :idle d. Kiekvienas prisijungimas baigiasi po :max d.',
     'mail' => [
         'subject' => 'Naujas prisijungimas prie jūsų paskyros',
         'intro' => 'Prie jūsų paskyros prisijungta iš naujo įrenginio.',

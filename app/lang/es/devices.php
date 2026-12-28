@@ -23,6 +23,8 @@ return [
     'change_password' => 'Cambiar la contraseña y cerrar las demás sesiones',
     'changed' => 'Contraseña cambiada. Se cerraron las demás sesiones.',
     'wrong_password' => 'La contraseña actual no es correcta.',
+    'local_network' => 'Red local',
+    'auto_end' => 'Los dispositivos sin usar se cierran tras :idle días. Cada inicio de sesión termina a los :max días.',
     'mail' => [
         'subject' => 'Nuevo inicio de sesión en tu cuenta',
         'intro' => 'Se inició sesión en tu cuenta desde un dispositivo nuevo.',

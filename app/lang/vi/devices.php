@@ -23,6 +23,8 @@ return [
     'change_password' => 'Đổi mật khẩu và đăng xuất thiết bị khác',
     'changed' => 'Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.',
     'wrong_password' => 'Mật khẩu hiện tại không đúng.',
+    'local_network' => 'Mạng cục bộ',
+    'auto_end' => 'Thiết bị không dùng sẽ bị đăng xuất sau :idle ngày. Mỗi lần đăng nhập hết hạn sau :max ngày.',
     'mail' => [
         'subject' => 'Đăng nhập mới vào tài khoản của bạn',
         'intro' => 'Tài khoản của bạn vừa được đăng nhập từ một thiết bị mới.',

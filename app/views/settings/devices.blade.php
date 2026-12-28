@@ -18,6 +18,9 @@
                             @if ($device['ip'])
                                 · <span dir="ltr">{{ $device['ip'] }}</span>
                             @endif
+                            @if ($device['place'])
+                                · {{ $device['place'] }}
+                            @endif
                         </p>
                         @if ($device['device'] && $editing === $device['id'])
                             <form wire:submit="rename" class="space-y-2">
@@ -48,6 +51,9 @@
                     </li>
                 @endforeach
             </ul>
+            @if ($idleDays && $maxDays)
+                <p class="mt-2 text-xs text-zinc-600 dark:text-zinc-400">{{ __('account::devices.auto_end', ['idle' => $idleDays, 'max' => $maxDays]) }}</p>
+            @endif
         </fieldset>
 
         <x-wirechat::button variant="secondary" wire:click="endOthers" data-wc-danger wire:confirm="{{ __('account::devices.end_others_confirm') }}"
@@ -65,6 +71,9 @@
                             {{ $signIn['time'] }}
                             @if ($signIn['ip'])
                                 · <span dir="ltr">{{ $signIn['ip'] }}</span>
+                            @endif
+                            @if ($signIn['place'])
+                                · {{ $signIn['place'] }}
                             @endif
                         </p>
                     </li>

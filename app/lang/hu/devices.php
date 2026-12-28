@@ -23,6 +23,8 @@ return [
     'change_password' => 'Jelszó módosítása és a többi eszköz kijelentkeztetése',
     'changed' => 'A jelszó módosult. A többi eszköz kijelentkeztetve.',
     'wrong_password' => 'A jelenlegi jelszó nem megfelelő.',
+    'local_network' => 'Helyi hálózat',
+    'auto_end' => 'A nem használt eszközök :idle nap után kijelentkeznek. Minden bejelentkezés :max nap után lejár.',
     'mail' => [
         'subject' => 'Új bejelentkezés a fiókjába',
         'intro' => 'Új eszközről jelentkeztek be a fiókjába.',

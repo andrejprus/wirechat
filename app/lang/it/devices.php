@@ -23,6 +23,8 @@ return [
     'change_password' => 'Cambia password e disconnetti gli altri dispositivi',
     'changed' => 'Password cambiata. Gli altri dispositivi sono stati disconnessi.',
     'wrong_password' => 'La password attuale non è corretta.',
+    'local_network' => 'Rete locale',
+    'auto_end' => 'I dispositivi inutilizzati vengono disconnessi dopo :idle giorni. Ogni accesso termina dopo :max giorni.',
     'mail' => [
         'subject' => 'Nuovo accesso al tuo account',
         'intro' => 'È stato effettuato un accesso al tuo account da un nuovo dispositivo.',

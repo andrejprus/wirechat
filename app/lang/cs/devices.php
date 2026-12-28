@@ -23,6 +23,8 @@ return [
     'change_password' => 'Změnit heslo a odhlásit ostatní zařízení',
     'changed' => 'Heslo bylo změněno. Ostatní zařízení byla odhlášena.',
     'wrong_password' => 'Současné heslo není správné.',
+    'local_network' => 'Místní síť',
+    'auto_end' => 'Nepoužívaná zařízení: odhlášení po :idle dnech. Každé přihlášení končí po :max dnech.',
     'mail' => [
         'subject' => 'Nové přihlášení k vašemu účtu',
         'intro' => 'K vašemu účtu se někdo přihlásil z nového zařízení.',

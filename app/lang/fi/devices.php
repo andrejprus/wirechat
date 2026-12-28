@@ -23,6 +23,8 @@ return [
     'change_password' => 'Vaihda salasana ja kirjaa muut laitteet ulos',
     'changed' => 'Salasana vaihdettu. Muut laitteet kirjattiin ulos.',
     'wrong_password' => 'Nykyinen salasana on väärä.',
+    'local_network' => 'Lähiverkko',
+    'auto_end' => 'Käyttämättömät laitteet kirjataan ulos :idle päivän jälkeen. Jokainen kirjautuminen päättyy :max päivän jälkeen.',
     'mail' => [
         'subject' => 'Uusi kirjautuminen tilillesi',
         'intro' => 'Tilillesi kirjauduttiin uudelta laitteelta.',

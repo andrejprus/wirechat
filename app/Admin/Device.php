@@ -25,6 +25,9 @@ class Device
             return null;
         };
 
-        return implode(' · ', array_filter([$first(self::BROWSERS), $first(self::SYSTEMS)])) ?: mb_substr($agent, 0, 80);
+        // The Android app says which version it is, inside a browser's user agent.
+        $browser = preg_match('~WirechatApp/([0-9A-Za-z.\-]{1,20})~', $agent, $app) === 1 ? 'Wirechat '.$app[1] : $first(self::BROWSERS);
+
+        return implode(' · ', array_filter([$browser, $first(self::SYSTEMS)])) ?: mb_substr($agent, 0, 80);
     }
 }

@@ -50,7 +50,7 @@ class AdminDataSeeder extends Seeder
     private const int ACCOUNTS = 40;
 
     /** Tables the application writes on its own, and the one that holds the list. */
-    private const array IGNORED = ['app_settings', 'cache', 'cache_locks', 'failed_jobs', 'job_batches', 'jobs', 'migrations', 'sessions', 'user_sessions'];
+    private const array IGNORED = ['app_settings', 'cache', 'cache_locks', 'failed_jobs', 'geoip_places', 'geoip_ranges', 'job_batches', 'jobs', 'migrations', 'sessions', 'user_sessions'];
 
     private const array NAMES = [
         'Ada Berg', 'Boris Lind', 'Clara Novak', 'Daniel Ozola', 'Elena Weiss', 'Felix Moreau', 'Greta Kask', 'Hugo Santos',

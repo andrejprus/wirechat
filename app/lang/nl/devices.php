@@ -23,6 +23,8 @@ return [
     'change_password' => 'Wachtwoord wijzigen en andere apparaten afmelden',
     'changed' => 'Wachtwoord gewijzigd. Andere apparaten zijn afgemeld.',
     'wrong_password' => 'Het huidige wachtwoord klopt niet.',
+    'local_network' => 'Lokaal netwerk',
+    'auto_end' => 'Ongebruikte apparaten worden na :idle dagen uitgelogd. Elke aanmelding verloopt na :max dagen.',
     'mail' => [
         'subject' => 'Nieuwe aanmelding bij je account',
         'intro' => 'Er is vanaf een nieuw apparaat aangemeld bij je account.',

@@ -23,6 +23,8 @@ return [
     'change_password' => 'Mainīt paroli un izrakstīt citas ierīces',
     'changed' => 'Parole nomainīta. Citas ierīces ir izrakstītas.',
     'wrong_password' => 'Pašreizējā parole nav pareiza.',
+    'local_network' => 'Lokālais tīkls',
+    'auto_end' => 'Neizmantotas ierīces tiek izrakstītas pēc :idle dienām. Katra pierakstīšanās beidzas pēc :max dienām.',
     'mail' => [
         'subject' => 'Jauna pieteikšanās jūsu kontā',
         'intro' => 'Jūsu kontā pieteicās no jaunas ierīces.',

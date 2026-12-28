@@ -23,6 +23,8 @@ return [
     'change_password' => 'Passwort ändern und andere Geräte abmelden',
     'changed' => 'Passwort geändert. Andere Geräte wurden abgemeldet.',
     'wrong_password' => 'Das aktuelle Passwort ist nicht richtig.',
+    'local_network' => 'Lokales Netzwerk',
+    'auto_end' => 'Ungenutzte Geräte werden nach :idle Tagen abgemeldet. Jede Anmeldung endet nach :max Tagen.',
     'mail' => [
         'subject' => 'Neue Anmeldung bei deinem Konto',
         'intro' => 'Bei deinem Konto wurde sich von einem neuen Gerät angemeldet.',

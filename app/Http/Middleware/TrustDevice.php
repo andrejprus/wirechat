@@ -27,6 +27,10 @@ class TrustDevice
 
         $id = $this->devices->current($request, $user);
 
+        if ($id !== null && $this->devices->hasExpired($user, $id)) {
+            $this->devices->revoke($user, $id);
+        }
+
         // Ending destroys a session, but a request that was running can write it back.
         if (($id !== null && ! $this->devices->exists($user, $id))
             || Cache::has('session-ended:'.hash('sha256', $request->session()->getId()))) {

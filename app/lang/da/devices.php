@@ -23,6 +23,8 @@ return [
     'change_password' => 'Skift adgangskode og log andre enheder ud',
     'changed' => 'Adgangskoden er skiftet. Andre enheder blev logget ud.',
     'wrong_password' => 'Den nuværende adgangskode er forkert.',
+    'local_network' => 'Lokalt netværk',
+    'auto_end' => 'Ubrugte enheder logges ud efter :idle dage. Hvert login udløber efter :max dage.',
     'mail' => [
         'subject' => 'Nyt login på din konto',
         'intro' => 'Der blev logget ind på din konto fra en ny enhed.',

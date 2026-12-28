@@ -23,6 +23,8 @@ return [
     'change_password' => 'Parolayı değiştir ve diğer cihazların oturumunu kapat',
     'changed' => 'Parola değiştirildi. Diğer cihazların oturumu kapatıldı.',
     'wrong_password' => 'Mevcut parola doğru değil.',
+    'local_network' => 'Yerel ağ',
+    'auto_end' => 'Kullanılmayan cihazlardan :idle gün sonra çıkış yapılır. Her oturum :max gün sonra sona erer.',
     'mail' => [
         'subject' => 'Hesabınızda yeni oturum açma',
         'intro' => 'Hesabınızda yeni bir cihazdan oturum açıldı.',

@@ -1,6 +1,7 @@
 <?php
 
 use App\Android\ServerIdentity;
+use App\Auth\TrustedDevices;
 use App\Models\User;
 use App\Moderation\Appeal;
 use App\Moderation\JournalEntry;
@@ -12,6 +13,7 @@ use App\Services\Admin\GroupRemoval;
 use App\Services\Admin\RecordWorkerSeen;
 use App\Services\Admin\Settings;
 use App\Services\Admin\SystemReport;
+use App\Support\GeoIpImport;
 use Database\Seeders\AdminDataSeeder;
 use Database\Seeders\Demo\Commands;
 use Illuminate\Support\Facades\Artisan;
@@ -149,6 +151,22 @@ Artisan::command('app:prune-stale', function (): void {
 })->purpose('Delete expired sessions, devices, alerts and abandoned uploads');
 
 Schedule::command('app:prune-stale')->daily()->withoutOverlapping();
+
+Artisan::command('devices:expire', function (TrustedDevices $devices): void {
+    if ($devices->available()) {
+        $this->info($devices->revokeExpired().' device(s) signed out.');
+    }
+})->purpose('Sign out devices idle or signed in for too long');
+
+Schedule::command('devices:expire')->hourly()->withoutOverlapping();
+
+Artisan::command('geoip:update', function (GeoIpImport $import): void {
+    $started = microtime(true);
+    $done = $import->run();
+    $this->info(sprintf('Release %s: %d rows read, %d ranges, %d places, %.0f s.', $done['release'], $done['read'], $done['ranges'], $done['places'], microtime(true) - $started));
+})->purpose('Load the monthly database that turns an address into an approximate place');
+
+Schedule::command('geoip:update')->monthlyOn(3, '04:30')->withoutOverlapping();
 Schedule::command('wirechat:delete-expired')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('auth:clear-resets')->daily();
 Schedule::command('queue:prune-failed', ['--hours' => 720])->daily();

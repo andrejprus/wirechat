@@ -70,7 +70,7 @@ final class TrustedDevices
 
         $device = $this->of($user)->where('id', (int) $parts[1])->where('remember', true)->first();
 
-        return $device !== null && $device->epoch === $this->epoch($user) && hash_equals($this->secret('remember', $device), $parts[2])
+        return $device !== null && ! self::expired($device) && $device->epoch === $this->epoch($user) && hash_equals($this->secret('remember', $device), $parts[2])
             ? (int) $device->id : null;
     }
 
@@ -88,6 +88,8 @@ final class TrustedDevices
             $device ??= $this->create($request, $user, Str::random(40));
             $request->session()->put($this->key($user), (int) $device->id);
             $this->identify($user, $device);
+            // The password was just given: both limits count from now.
+            $this->of($user)->where('id', $device->id)->update(['signed_in_at' => now(), 'last_seen_at' => now()]);
 
             if (! $remember) {
                 $this->of($user)->where('id', $device->id)->update(['remember' => false, 'nonce' => Str::random(40)]);
@@ -142,13 +144,49 @@ final class TrustedDevices
 
     public function touch(Request $request, User $user, int $id): void
     {
-        if (Cache::add('device-seen:'.$id, true, 300)) {
+        // A phone asks for its notifications by itself: that is not someone using it.
+        if (! $request->is('wirechat/device/*') && Cache::add('device-seen:'.$id, true, 300)) {
             $this->of($user)->where('id', $id)->update([
                 'last_seen_at' => now(),
                 'ip' => $request->ip() === null ? null : Crypt::encryptString($request->ip()),
                 'agent' => Crypt::encryptString(Str::limit((string) $request->userAgent(), 250, '')),
             ]);
         }
+    }
+
+    /** Whether a device has been idle, or signed in, for longer than allowed. */
+    public function hasExpired(User $user, int $id): bool
+    {
+        $device = $this->of($user)->where('id', $id)->first();
+
+        return $device !== null && self::expired($device);
+    }
+
+    /** Signs out every remembered device past a limit, with its sessions and sockets. */
+    public function revokeExpired(): int
+    {
+        $revoked = 0;
+
+        // Only the remembered ones can still get in. The rest ended with their sessions, and
+        // stay known so that the same browser is not announced as a new one.
+        foreach (DB::table('trusted_devices')->where('remember', true)->get() as $device) {
+            $user = self::expired($device) ? User::query()->find($device->user_id) : null;
+
+            if ($user !== null && $this->revoke($user, (int) $device->id)) {
+                $revoked++;
+            }
+        }
+
+        return $revoked;
+    }
+
+    private static function expired(object $device): bool
+    {
+        $idle = (int) config('security.device_idle_days');
+        $max = (int) config('security.device_max_days');
+
+        return ($idle > 0 && $device->last_seen_at < now()->subDays($idle)->toDateTimeString())
+            || ($max > 0 && ($device->signed_in_at ?? $device->created_at) < now()->subDays($max)->toDateTimeString());
     }
 
     /** Signing out: the device stays known, but nothing of it can sign back in. */

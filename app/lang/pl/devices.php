@@ -23,6 +23,8 @@ return [
     'change_password' => 'Zmień hasło i wyloguj inne urządzenia',
     'changed' => 'Hasło zmienione. Inne urządzenia zostały wylogowane.',
     'wrong_password' => 'Obecne hasło jest nieprawidłowe.',
+    'local_network' => 'Sieć lokalna',
+    'auto_end' => 'Nieużywane urządzenia są wylogowywane po :idle dniach. Każde logowanie wygasa po :max dniach.',
     'mail' => [
         'subject' => 'Nowe logowanie na Twoje konto',
         'intro' => 'Na Twoje konto zalogowano się z nowego urządzenia.',

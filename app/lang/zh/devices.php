@@ -23,6 +23,8 @@ return [
     'change_password' => '修改密码并退出其他设备',
     'changed' => '密码已修改，其他设备已退出登录。',
     'wrong_password' => '当前密码不正确。',
+    'local_network' => '本地网络',
+    'auto_end' => '闲置的设备将在 :idle 天后退出登录。每次登录在 :max 天后失效。',
     'mail' => [
         'subject' => '您的账号有新的登录',
         'intro' => '有人从新设备登录了您的账号。',

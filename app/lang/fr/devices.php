@@ -23,6 +23,8 @@ return [
     'change_password' => 'Changer le mot de passe et déconnecter les autres appareils',
     'changed' => 'Mot de passe modifié. Les autres appareils ont été déconnectés.',
     'wrong_password' => 'Le mot de passe actuel est incorrect.',
+    'local_network' => 'Réseau local',
+    'auto_end' => 'Les appareils inutilisés sont déconnectés après :idle jours. Chaque connexion prend fin après :max jours.',
     'mail' => [
         'subject' => 'Nouvelle connexion à votre compte',
         'intro' => 'Une connexion à votre compte a eu lieu depuis un nouvel appareil.',

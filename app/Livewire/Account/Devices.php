@@ -8,6 +8,7 @@ use App\Auth\TrustedDevices;
 use App\Models\User;
 use App\Moderation\SignIn;
 use App\Moderation\ViewerZone;
+use App\Support\GeoIp;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
@@ -179,13 +180,17 @@ class Devices extends SettingsPage
                     'id' => $entry->id,
                     'title' => TrustedDevices::label($entry->device) ?? __('account::devices.unknown'),
                     'ip' => $entry->ip,
+                    'place' => GeoIp::describe($entry->ip),
                     'time' => $date($entry->created_at),
                 ])->all(),
             'devices' => array_map(static fn (array $device): array => [
                 ...$device,
                 'title' => $device['name'] ?? $device['label'] ?? __('account::devices.unknown'),
                 'time' => $date($device['seen']),
+                'place' => GeoIp::describe($device['ip']),
             ], $this->devices()->list(request(), $user)),
+            'idleDays' => (int) config('security.device_idle_days'),
+            'maxDays' => (int) config('security.device_max_days'),
         ]);
     }
 }

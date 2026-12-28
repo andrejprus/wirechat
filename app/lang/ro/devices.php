@@ -23,6 +23,8 @@ return [
     'change_password' => 'Schimbă parola și deconectează celelalte dispozitive',
     'changed' => 'Parola a fost schimbată. Celelalte dispozitive au fost deconectate.',
     'wrong_password' => 'Parola actuală nu este corectă.',
+    'local_network' => 'Rețea locală',
+    'auto_end' => 'Dispozitivele nefolosite sunt deconectate după :idle zile. Fiecare autentificare expiră după :max zile.',
     'mail' => [
         'subject' => 'Conectare nouă în contul dvs.',
         'intro' => 'Cineva s-a conectat în contul dvs. de pe un dispozitiv nou.',
