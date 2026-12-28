@@ -10,5 +10,4 @@ return [
     'add' => 'Añadir plantilla',
     'save' => 'Guardar',
     'delete' => 'Eliminar',
-    'languages' => 'Idiomas',
 ];

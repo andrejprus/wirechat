@@ -1,3 +1,13 @@
+@isset ($securityFooterComponent)
+    <x-wirechat::actions.open-chats-drawer component="wirechat.chats.settings.security-privacy"
+        :widget="$this->isWidget()" :panel="$this->panel" focus-setting="account-deletion"
+        x-cloak x-show="term && matches($el.firstElementChild)">
+        <x-wirechat::settings-link icon="lock" dusk="settings-result-account-deletion"
+            :label="__('account::removal.title')" :keywords="__('account::removal.ask_deletion')"
+            :description="__('wirechat::chats.settings.options.security_privacy.label')" />
+    </x-wirechat::actions.open-chats-drawer>
+@endisset
+
 @if (! $this->isWidget())
     <x-wirechat::actions.open-chats-drawer component="app.settings.chat-appearance" :panel="$this->panel"
         x-show="!term || matches($el.firstElementChild)">

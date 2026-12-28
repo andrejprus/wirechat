@@ -5,15 +5,16 @@
     <x-slot:picture>
         <x-wirechat::avatar :src="$group['avatar']['src']" group class="size-16" />
     </x-slot:picture>
-    <x-slot:actions>
-        <x-wirechat::button size="sm" icon="download" wire:click="exportGroup" wire:loading.attr="disabled">{{ __('account::moderation.filters.export') }}</x-wirechat::button>
-        @if ($canManage)
-            <x-wirechat::button size="sm" variant="primary" icon="shield" wire:click="manage({{ $group['id'] }})">{{ __('account::restrictions.manage') }}</x-wirechat::button>
-        @endif
-        @if ($canRemove)
-            <x-wirechat::button size="sm" variant="danger" icon="trash" wire:click="askRemove({{ $group['id'] }})">{{ __('account::admin.groups.delete') }}</x-wirechat::button>
-        @endif
-    </x-slot:actions>
+    @if ($canManage || $canRemove)
+        <x-slot:actions>
+            @if ($canManage)
+                <x-wirechat::button size="sm" variant="primary" icon="shield" wire:click="manage({{ $group['id'] }})">{{ __('account::restrictions.manage') }}</x-wirechat::button>
+            @endif
+            @if ($canRemove)
+                <x-wirechat::button size="sm" variant="danger" icon="trash" wire:click="askRemove({{ $group['id'] }})">{{ __('account::admin.groups.delete') }}</x-wirechat::button>
+            @endif
+        </x-slot:actions>
+    @endif
 </x-wirechat::subject-header>
 @if ($this->removingId === $group['id'])
     @include('app::admin.remove-group')

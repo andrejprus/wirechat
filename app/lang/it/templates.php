@@ -10,5 +10,4 @@ return [
     'add' => 'Aggiungi modello',
     'save' => 'Salva',
     'delete' => 'Elimina',
-    'languages' => 'Lingue',
 ];

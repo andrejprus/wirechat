@@ -3,19 +3,17 @@
 namespace App\Livewire\Admin\Concerns;
 
 use App\Admin\SavedView;
-use App\Moderation\Csv;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 
 /**
  * What every list of the administration has: search, filters, sorting, columns,
- * page size, saved views, selection, bulk actions and CSV. Drawn by app::admin.list.
+ * page size, saved views and optional bulk actions. Drawn by app::admin.list.
  *
  * A row is: id, title, avatar (see Avatars) or icon, subtitle, badges
  * [label, icon, tone], cells [column => text] and actions [label, icon, click,
@@ -184,6 +182,7 @@ trait ListsRecords
     public function selectPage(): void
     {
         $this->administrator();
+        abort_if($this->bulkActions() === [], 403);
         $ids = $this->pageRecords($this->size())['rows']->modelKeys();
         $this->selected = array_values(array_unique(array_merge($this->selectedIds(), $ids)));
     }
@@ -233,31 +232,6 @@ trait ListsRecords
             $this->{'bulk'.Str::studly($action)}($ids);
             $this->selected = [];
         }
-    }
-
-    /** Everything the search and the filters show, or the chosen rows, not only this page. */
-    public function export(): StreamedResponse
-    {
-        $this->administrator();
-        $ids = $this->selectedIds();
-        $columns = $this->shownColumns();
-        $rows = (function () use ($ids, $columns) {
-            foreach ($this->recordChunks($ids) as $chunk) {
-                foreach ($this->listRows($chunk) as $row) {
-                    yield array_merge(
-                        [$row['id'], $row['title'], $row['subtitle'] ?? null],
-                        [implode(', ', array_column($row['badges'] ?? [], 'label'))],
-                        array_map(static fn (string $column) => $row['cells'][$column] ?? null, array_keys($columns)),
-                    );
-                }
-            }
-        })();
-
-        return Csv::download(
-            $this->listKey().'-'.now()->format('Y-m-d').'.csv',
-            array_merge(['ID', __('account::lists.record'), __('account::lists.details'), __('account::lists.marks')], array_values($columns)),
-            $rows,
-        );
     }
 
     /** A chosen filter value, or "" when none or not offered. */
@@ -339,27 +313,6 @@ trait ListsRecords
     protected function pageRecords(int $size): array
     {
         return $this->pageOf($this->listQuery(), $size);
-    }
-
-    /**
-     * Everything the list shows, or the chosen ones, a few at a time and in its order.
-     *
-     * @param  list<int|string>  $ids
-     * @return iterable<Collection<int, TRecord>>
-     */
-    protected function recordChunks(array $ids): iterable
-    {
-        $query = $this->listQuery();
-
-        if ($ids !== []) {
-            $query->whereKey($ids);
-        }
-
-        $keys = (clone $query)->pluck($query->getModel()->getQualifiedKeyName())->all();
-
-        foreach (array_chunk($keys, 200) as $chunk) {
-            yield (clone $query)->whereKey($chunk)->get();
-        }
     }
 
     /** @param array<string, mixed> $extra */

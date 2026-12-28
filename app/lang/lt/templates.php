@@ -10,5 +10,4 @@ return [
     'add' => 'Pridėti šabloną',
     'save' => 'Išsaugoti',
     'delete' => 'Ištrinti',
-    'languages' => 'Kalbos',
 ];

@@ -62,7 +62,6 @@
         <p>@include('app::auth.link', ['href' => route('password.request'), 'icon' => 'question', 'label' => __('account::restrictions.reset_password')])</p>
     @endif
     <p>@include('app::auth.link', ['href' => route('rules').'#rule-'.($cases[0]['code'] ?? ''), 'icon' => 'question', 'label' => __('account::restrictions.rules')])</p>
-    <p>@include('app::auth.link', ['href' => route('account.export'), 'icon' => 'question', 'label' => __('account::restrictions.export')])</p>
     @if ($blocked)
         <p>@include('app::auth.link', ['href' => route('login'), 'icon' => 'arrow-left', 'label' => __('app::auth.back')])</p>
     @endif

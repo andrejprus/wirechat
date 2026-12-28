@@ -10,5 +10,4 @@ return [
     'add' => 'Lägg till mall',
     'save' => 'Spara',
     'delete' => 'Ta bort',
-    'languages' => 'Språk',
 ];

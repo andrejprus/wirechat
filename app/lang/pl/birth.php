@@ -10,6 +10,5 @@ return [
     'invalid' => 'Podaj prawdziwą datę z przeszłości, od 1900 roku.',
     'unset' => 'Nie podano',
     'correct' => 'Popraw datę urodzenia',
-    'corrected' => 'Poprawiono datę urodzenia.',
     'owns_limited' => 'Konto jest właścicielem grupy, której ograniczenia wiekowego ta data nie spełnia. Najpierw przekaż własność.',
 ];

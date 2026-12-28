@@ -1,22 +1,8 @@
 <?php
 
 return [
-    'show' => 'Vis',
     'sort' => 'Sortér efter',
     'per_page' => 'Pr. side',
-    'sorts' => [
-        'newest' => 'Nyeste først',
-        'oldest' => 'Ældste først',
-        'name' => 'Navn',
-        'seen' => 'Seneste login',
-    ],
-    'filters' => [
-        'all' => 'Alle',
-        'blocked' => 'Blokerede',
-        'limited' => 'Begrænsede',
-        'unverified' => 'E-mail ikke bekræftet',
-        'administrators' => 'Administratorer',
-    ],
     'open' => 'Kort',
     'registered' => 'Registreret',
     'last_sign_in' => 'Seneste login',

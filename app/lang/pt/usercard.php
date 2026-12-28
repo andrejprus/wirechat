@@ -1,22 +1,8 @@
 <?php
 
 return [
-    'show' => 'Mostrar',
     'sort' => 'Ordenar por',
     'per_page' => 'Por página',
-    'sorts' => [
-        'newest' => 'Mais recentes',
-        'oldest' => 'Mais antigos',
-        'name' => 'Nome',
-        'seen' => 'Último início de sessão',
-    ],
-    'filters' => [
-        'all' => 'Todos',
-        'blocked' => 'Bloqueados',
-        'limited' => 'Limitados',
-        'unverified' => 'Email não verificado',
-        'administrators' => 'Administradores',
-    ],
     'open' => 'Ficha',
     'registered' => 'Registo',
     'last_sign_in' => 'Último início de sessão',

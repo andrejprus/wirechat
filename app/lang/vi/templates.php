@@ -10,5 +10,4 @@ return [
     'add' => 'Thêm mẫu',
     'save' => 'Lưu',
     'delete' => 'Xóa',
-    'languages' => 'Ngôn ngữ',
 ];

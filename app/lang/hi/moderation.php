@@ -10,9 +10,6 @@ return [
         'all' => 'सभी',
         'from' => 'से',
         'to' => 'तक',
-        'export' => 'CSV निर्यात करें',
-        'journal_search' => 'व्यक्ति, वस्तु या IP से खोजें',
-        'signins_search' => 'ईमेल या IP से खोजें',
     ],
     'columns' => [
         'number' => 'क्रमांक',

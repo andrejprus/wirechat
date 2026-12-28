@@ -3,8 +3,6 @@
 return [
     'search' => '搜索',
     'record' => '名称',
-    'details' => '详情',
-    'marks' => '标记',
     'sorts' => ['newest' => '最新优先', 'oldest' => '最早优先'],
     'clear' => '清除',
     'views' => '列和已保存的筛选条件',

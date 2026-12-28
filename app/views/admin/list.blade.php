@@ -22,7 +22,6 @@
                     @endforeach
                 </x-wirechat::select>
             </x-wirechat::field>
-            <x-wirechat::button size="sm" icon="download" wire:click="export" wire:loading.attr="disabled" class="min-h-10">{{ __('account::moderation.filters.export') }}</x-wirechat::button>
         </div>
 
         @if ($fields)
@@ -75,12 +74,12 @@
     </div>
 
     <x-wirechat::card flush class="overflow-clip">
-        @if ($rows || $narrowed)
+        @if (($bulkActions && $rows) || $narrowed)
             <div class="flex min-h-14 flex-wrap items-center gap-2 border-b border-zinc-200 px-3 py-2 text-sm dark:border-zinc-800">
-                @if ($rows)
+                @if ($bulkActions && $rows)
                     <x-wirechat::button size="sm" variant="subtle" icon="select" wire:click="selectPage">{{ __('account::lists.select_page') }}</x-wirechat::button>
                 @endif
-                @if ($this->selected)
+                @if ($bulkActions && $this->selected)
                     <span role="status" class="font-semibold">{{ __('account::lists.selected', ['count' => count($this->selected)]) }}</span>
                     <x-wirechat::button size="sm" variant="subtle" icon="x" wire:click="clearSelection">{{ __('account::lists.clear') }}</x-wirechat::button>
                     @foreach ($bulkActions as $action => $bulk)
@@ -115,8 +114,10 @@
                             <tr role="row" wire:key="row-{{ $row['id'] }}" dusk="admin-row-{{ $row['id'] }}">
                                 <td role="cell" class="wc-table-main">
                                     <div class="flex items-start gap-3">
-                                        <x-wirechat::input type="checkbox" value="{{ $row['id'] }}" wire:model.live="selected" aria-label="{{ __('account::lists.select', ['name' => $row['title']]) }}"
-                                            class="wc-checkbox mt-2.5 size-4 rounded" />
+                                        @if ($bulkActions)
+                                            <x-wirechat::input type="checkbox" value="{{ $row['id'] }}" wire:model.live="selected" aria-label="{{ __('account::lists.select', ['name' => $row['title']]) }}"
+                                                class="wc-checkbox mt-2.5 size-4 rounded" />
+                                        @endif
                                         @isset($row['avatar'])
                                             <x-wirechat::avatar :src="$row['avatar']['src']" :group="$row['avatar']['group']" class="size-9" />
                                         @else

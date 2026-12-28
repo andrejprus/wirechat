@@ -39,7 +39,7 @@ return [
     'off' => 'Av',
     'seconds' => ':count sekunder',
     'days' => ':count dagar',
-    'invites' => ['title' => 'Inbjudningslänkar', 'expires' => 'Går ut', 'used' => 'Använd', 'active' => 'Aktiv', 'inactive' => 'Inte aktiv', 'revoke' => 'Återkalla'],
+    'invites' => ['expires' => 'Går ut', 'used' => 'Använd', 'active' => 'Aktiv', 'inactive' => 'Inte aktiv', 'revoke' => 'Återkalla'],
     'requests' => ['title' => 'Medlemsansökningar', 'approve' => 'Godkänn', 'reject' => 'Avslå', 'reject_reason' => 'Orsak till avslaget', 'states' => ['pending' => 'Väntar', 'accepted' => 'Godkänd', 'dismissed' => 'Avslagen']],
     'statistics' => [
         'members' => 'Nya medlemmar per dag', 'left' => 'Medlemmar som lämnat per dag', 'per_day' => 'Meddelanden per dag', 'per_hour' => 'Meddelanden per timme', 'languages' => 'Medlemmarnas språk',

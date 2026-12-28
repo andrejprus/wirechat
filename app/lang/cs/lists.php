@@ -3,8 +3,6 @@
 return [
     'search' => 'Hledat',
     'record' => 'Jméno',
-    'details' => 'Podrobnosti',
-    'marks' => 'Označení',
     'sorts' => ['newest' => 'Nejnovější první', 'oldest' => 'Nejstarší první'],
     'clear' => 'Vymazat',
     'views' => 'Sloupce a uložené filtry',

@@ -204,7 +204,7 @@ class AdminDataSeeder extends Seeder
                 }
             }
 
-            if ($new = array_values(array_column(array_diff_key($rows, $before[$table]), 'key'))) {
+            if ($new = array_column(array_diff_key($rows, $before[$table]), 'key')) {
                 $added[$table] = $new;
             }
         }
@@ -416,9 +416,9 @@ class AdminDataSeeder extends Seeder
         }
 
         // Warnings over the months, some of them for a report. They replace nothing.
-        $resolved = array_values(array_filter($reports, static fn (Report $report): bool => $report->status === 'resolved' && $report->reported_user_id !== null));
+        $resolved = array_filter($reports, static fn (Report $report): bool => $report->status === 'resolved' && $report->reported_user_id !== null);
 
-        foreach ($resolved as $index => $report) {
+        foreach ($resolved as $report) {
             $about = collect($this->accounts)->firstWhere('id', $report->reported_user_id);
             $days = (int) max(1, $report->handled_at?->diffInDays($this->now) ?? 1);
             $this->restrict($about, 'warning', ++$number, $days, extra: ['report_id' => $report->getKey()]);
@@ -533,7 +533,7 @@ class AdminDataSeeder extends Seeder
             $days = $status === 'new' ? 1 + $number : 20 + $number * 8;
             $created = $this->at($days);
             $request = AccountRequest::query()->create([
-                'user_id' => $this->accounts[3 + ($number * 7) % 30]->getKey(), 'type' => $number % 2 === 0 ? 'export' : 'deletion',
+                'user_id' => $this->accounts[3 + ($number * 7) % 30]->getKey(),
                 'status' => $status, 'due_at' => $created->copy()->addDays(AccountRequest::DAYS),
             ]);
 

@@ -10,5 +10,4 @@ return [
     'add' => 'Pievienot veidni',
     'save' => 'Saglabāt',
     'delete' => 'Dzēst',
-    'languages' => 'Valodas',
 ];

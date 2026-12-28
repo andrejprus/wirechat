@@ -10,6 +10,5 @@ return [
     'invalid' => 'Valódi, múltbeli dátumot adj meg 1900-tól.',
     'unset' => 'Nincs megadva',
     'correct' => 'Születési dátum javítása',
-    'corrected' => 'Születési dátum javítva.',
     'owns_limited' => 'A fiók olyan csoport tulajdonosa, amelynek korhatárának ez a dátum nem felel meg. Előbb add át a tulajdonjogot.',
 ];

@@ -10,6 +10,5 @@ return [
     'invalid' => 'Introduza uma data real no passado, a partir de 1900.',
     'unset' => 'Não indicada',
     'correct' => 'Corrigir data de nascimento',
-    'corrected' => 'Data de nascimento corrigida.',
     'owns_limited' => 'Esta conta é proprietária de um grupo cujo limite de idade esta data não cumpre. Transfira primeiro a propriedade.',
 ];

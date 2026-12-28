@@ -3,8 +3,6 @@
 return [
     'search' => '検索',
     'record' => '名前',
-    'details' => '詳細',
-    'marks' => 'マーク',
     'sorts' => ['newest' => '新しい順', 'oldest' => '古い順'],
     'clear' => 'クリア',
     'views' => '列と保存したフィルター',

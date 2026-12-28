@@ -10,9 +10,6 @@ return [
         'all' => '全部',
         'from' => '从',
         'to' => '到',
-        'export' => '导出 CSV',
-        'journal_search' => '按人员、对象或 IP 搜索',
-        'signins_search' => '按邮箱或 IP 搜索',
     ],
     'columns' => [
         'number' => '编号',

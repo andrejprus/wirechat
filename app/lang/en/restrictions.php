@@ -95,7 +95,6 @@ return [
     'send_appeal' => 'Send appeal',
     'understood' => 'I understand',
     'notice_title' => 'A notice about your account',
-    'export' => 'Download my data',
     'registration_refused' => 'Registration with this address is not possible.',
     'forbidden' => 'This action is restricted for your account.',
     'group_frozen' => 'This group has been restricted by an administrator.',

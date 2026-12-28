@@ -10,9 +10,6 @@ return [
         'all' => 'Tümü',
         'from' => 'Başlangıç',
         'to' => 'Bitiş',
-        'export' => 'CSV dışa aktar',
-        'journal_search' => 'Kişi, nesne veya IP ile ara',
-        'signins_search' => 'E-posta veya IP ile ara',
     ],
     'columns' => [
         'number' => 'Numara',

@@ -95,7 +95,6 @@ return [
     'send_appeal' => 'Beroep versturen',
     'understood' => 'Begrepen',
     'notice_title' => 'Een melding over je account',
-    'export' => 'Mijn gegevens downloaden',
     'registration_refused' => 'Registreren met dit adres is niet mogelijk.',
     'forbidden' => 'Deze actie is voor je account beperkt.',
     'group_frozen' => 'Deze groep is door een beheerder beperkt.',

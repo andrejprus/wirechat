@@ -10,5 +10,4 @@ return [
     'add' => 'Dodaj szablon',
     'save' => 'Zapisz',
     'delete' => 'Usuń',
-    'languages' => 'Języki',
 ];

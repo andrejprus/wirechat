@@ -95,7 +95,6 @@ return [
     'send_appeal' => 'Lähetä valitus',
     'understood' => 'Ymmärrän',
     'notice_title' => 'Ilmoitus tilistäsi',
-    'export' => 'Lataa omat tietoni',
     'registration_refused' => 'Rekisteröityminen tällä osoitteella ei ole mahdollista.',
     'forbidden' => 'Tämä toiminto on rajoitettu tililläsi.',
     'group_frozen' => 'Ylläpitäjä on rajoittanut tätä ryhmää.',

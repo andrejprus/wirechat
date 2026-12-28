@@ -10,6 +10,23 @@
             "app/Support/helpers.php"
         ],
         "exclude-from-classmap": [
+            "/app/Admin/",
+            "/app/Auth/",
+            "/app/Http/Controllers/Admin/",
+            "/app/Http/Controllers/AnnouncementMailController.php",
+            "/app/Http/Controllers/AnnouncementReadController.php",
+            "/app/Http/Controllers/ManifestController.php",
+            "/app/Jobs/DeliverAnnouncement.php",
+            "/app/Livewire/GroupMembers.php",
+            "/app/Livewire/ReportDialog.php",
+            "/app/Services/Banners.php",
+            "/app/Services/Reports.php",
+            "/app/Support/ChatBackgrounds.php",
+            "/app/Support/GeoIp.php",
+            "/app/Support/GeoIpImport.php",
+            "/app/View/Composers/AdminTitle.php",
+            "/app/View/Composers/Brand.php",
+            "/app/View/Composers/SignIn*.php",
             "/app/Android/",
             "/app/Application.php",
             "/app/Broadcasting/",
@@ -81,12 +98,6 @@
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php -r \"is_file('scripts/post-autoload-dump.php') && require 'scripts/post-autoload-dump.php';\""
-        ],
-        "post-install-cmd": [
-            "git config core.hooksPath .githooks || true"
-        ],
-        "post-update-cmd": [
-            "git config core.hooksPath .githooks || true"
         ],
         "serve": [
             "Composer\\Config::disableProcessTimeout",

@@ -95,7 +95,6 @@ return [
     'send_appeal' => '提交申诉',
     'understood' => '我知道了',
     'notice_title' => '关于您账号的通知',
-    'export' => '下载我的数据',
     'registration_refused' => '无法使用该地址注册。',
     'forbidden' => '您的账号无法执行此操作。',
     'group_frozen' => '该群组已被管理员限制。',

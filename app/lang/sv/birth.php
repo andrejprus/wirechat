@@ -10,6 +10,5 @@ return [
     'invalid' => 'Ange ett verkligt datum i det förflutna, från 1900.',
     'unset' => 'Inte angivet',
     'correct' => 'Rätta födelsedatum',
-    'corrected' => 'Födelsedatumet har rättats.',
     'owns_limited' => 'Kontot äger en grupp vars åldersgräns detta datum inte uppfyller. Överför ägarskapet först.',
 ];

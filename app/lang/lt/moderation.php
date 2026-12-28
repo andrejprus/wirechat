@@ -10,9 +10,6 @@ return [
         'all' => 'Visi',
         'from' => 'Nuo',
         'to' => 'Iki',
-        'export' => 'Eksportuoti CSV',
-        'journal_search' => 'Ieškoti pagal asmenį, objektą ar IP',
-        'signins_search' => 'Ieškoti pagal el. paštą ar IP',
     ],
     'columns' => [
         'number' => 'Numeris',

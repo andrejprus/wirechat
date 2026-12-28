@@ -10,6 +10,5 @@ return [
     'invalid' => 'Įveskite tikrą praeities datą, ne ankstesnę nei 1900 m.',
     'unset' => 'Nenurodyta',
     'correct' => 'Pataisyti gimimo datą',
-    'corrected' => 'Gimimo data pataisyta.',
     'owns_limited' => 'Paskyra valdo grupę, kurios amžiaus ribos ši data neatitinka. Pirmiausia perduokite nuosavybę.',
 ];

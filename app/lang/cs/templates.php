@@ -10,5 +10,4 @@ return [
     'add' => 'Přidat šablonu',
     'save' => 'Uložit',
     'delete' => 'Smazat',
-    'languages' => 'Jazyky',
 ];

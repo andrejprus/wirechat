@@ -3,8 +3,6 @@
 return [
     'search' => 'Meklēt',
     'record' => 'Nosaukums',
-    'details' => 'Informācija',
-    'marks' => 'Atzīmes',
     'sorts' => ['newest' => 'Jaunākie vispirms', 'oldest' => 'Vecākie vispirms'],
     'clear' => 'Notīrīt',
     'views' => 'Kolonnas un saglabātie filtri',

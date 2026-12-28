@@ -3,8 +3,6 @@
 return [
     'search' => 'Pesquisar',
     'record' => 'Nome',
-    'details' => 'Detalhes',
-    'marks' => 'Marcas',
     'sorts' => ['newest' => 'Mais recentes', 'oldest' => 'Mais antigos'],
     'clear' => 'Limpar',
     'views' => 'Colunas e filtros guardados',

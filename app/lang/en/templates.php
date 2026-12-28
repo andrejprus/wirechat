@@ -10,5 +10,4 @@ return [
     'add' => 'Add template',
     'save' => 'Save',
     'delete' => 'Delete',
-    'languages' => 'Languages',
 ];

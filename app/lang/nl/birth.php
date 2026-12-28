@@ -10,6 +10,5 @@ return [
     'invalid' => 'Voer een echte datum in het verleden in, vanaf 1900.',
     'unset' => 'Niet opgegeven',
     'correct' => 'Geboortedatum corrigeren',
-    'corrected' => 'Geboortedatum gecorrigeerd.',
     'owns_limited' => 'Dit account is eigenaar van een groep aan wiens leeftijdsgrens deze datum niet voldoet. Draag eerst het eigendom over.',
 ];

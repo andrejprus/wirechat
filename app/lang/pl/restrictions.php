@@ -95,7 +95,6 @@ return [
     'send_appeal' => 'Wyślij odwołanie',
     'understood' => 'Rozumiem',
     'notice_title' => 'Informacja o Twoim koncie',
-    'export' => 'Pobierz moje dane',
     'registration_refused' => 'Rejestracja z tym adresem nie jest możliwa.',
     'forbidden' => 'Ta czynność jest ograniczona na Twoim koncie.',
     'group_frozen' => 'Administrator ograniczył tę grupę.',

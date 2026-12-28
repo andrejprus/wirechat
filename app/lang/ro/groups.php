@@ -39,7 +39,7 @@ return [
     'off' => 'Oprit',
     'seconds' => ':count s',
     'days' => ':count z',
-    'invites' => ['title' => 'Linkuri de invitație', 'expires' => 'Expiră', 'used' => 'Folosit', 'active' => 'Activ', 'inactive' => 'Inactiv', 'revoke' => 'Revocă'],
+    'invites' => ['expires' => 'Expiră', 'used' => 'Folosit', 'active' => 'Activ', 'inactive' => 'Inactiv', 'revoke' => 'Revocă'],
     'requests' => ['title' => 'Cereri de înscriere', 'approve' => 'Aprobă', 'reject' => 'Respinge', 'reject_reason' => 'Motivul respingerii', 'states' => ['pending' => 'În așteptare', 'accepted' => 'Acceptată', 'dismissed' => 'Respinsă']],
     'statistics' => [
         'members' => 'Membri noi pe zi', 'left' => 'Membri care au ieșit pe zi', 'per_day' => 'Mesaje pe zi', 'per_hour' => 'Mesaje pe ore', 'languages' => 'Limbile membrilor',

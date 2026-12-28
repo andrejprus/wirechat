@@ -456,7 +456,7 @@ class Record extends Component
         $request = AccountRequest::query()->findOrFail($this->record);
 
         return [
-            'title' => __('account::removal.request_types.'.$request->type),
+            'title' => __('account::removal.title'),
             'facts' => [
                 $this->link('account', 'user', $request->user_id),
                 $this->fact('state', __('account::removal.request_states.'.$request->status)),

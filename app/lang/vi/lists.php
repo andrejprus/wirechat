@@ -3,8 +3,6 @@
 return [
     'search' => 'Tìm kiếm',
     'record' => 'Tên',
-    'details' => 'Chi tiết',
-    'marks' => 'Đánh dấu',
     'sorts' => ['newest' => 'Mới nhất trước', 'oldest' => 'Cũ nhất trước'],
     'clear' => 'Xóa',
     'views' => 'Cột và bộ lọc đã lưu',

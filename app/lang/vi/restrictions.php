@@ -95,7 +95,6 @@ return [
     'send_appeal' => 'Gửi khiếu nại',
     'understood' => 'Tôi đã hiểu',
     'notice_title' => 'Thông báo về tài khoản của bạn',
-    'export' => 'Tải dữ liệu của tôi',
     'registration_refused' => 'Không thể đăng ký bằng địa chỉ này.',
     'forbidden' => 'Thao tác này bị hạn chế với tài khoản của bạn.',
     'group_frozen' => 'Nhóm này đã bị quản trị viên hạn chế.',

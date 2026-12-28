@@ -1,22 +1,8 @@
 <?php
 
 return [
-    'show' => 'Rādīt',
     'sort' => 'Kārtot',
     'per_page' => 'Lapā',
-    'sorts' => [
-        'newest' => 'Jaunākie vispirms',
-        'oldest' => 'Vecākie vispirms',
-        'name' => 'Pēc vārda',
-        'seen' => 'Pēc pēdējās pierakstīšanās',
-    ],
-    'filters' => [
-        'all' => 'Visi',
-        'blocked' => 'Bloķētie',
-        'limited' => 'Ierobežotie',
-        'unverified' => 'E-pasts nav apstiprināts',
-        'administrators' => 'Administratori',
-    ],
     'open' => 'Kartīte',
     'registered' => 'Reģistrācija',
     'last_sign_in' => 'Pēdējā pierakstīšanās',

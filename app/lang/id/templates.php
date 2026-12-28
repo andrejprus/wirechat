@@ -10,5 +10,4 @@ return [
     'add' => 'Tambah templat',
     'save' => 'Simpan',
     'delete' => 'Hapus',
-    'languages' => 'Bahasa',
 ];

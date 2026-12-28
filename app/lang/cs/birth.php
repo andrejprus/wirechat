@@ -10,6 +10,5 @@ return [
     'invalid' => 'Zadejte skutečné datum v minulosti od roku 1900.',
     'unset' => 'Neuvedeno',
     'correct' => 'Opravit datum narození',
-    'corrected' => 'Datum narození opraveno.',
     'owns_limited' => 'Účet vlastní skupinu, jejíž věkové omezení toto datum nesplňuje. Nejprve předejte vlastnictví.',
 ];

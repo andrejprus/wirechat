@@ -95,7 +95,6 @@ return [
     'send_appeal' => 'Fellebbezés küldése',
     'understood' => 'Megértettem',
     'notice_title' => 'Értesítés a fiókodról',
-    'export' => 'Adataim letöltése',
     'registration_refused' => 'Ezzel a címmel nem lehet regisztrálni.',
     'forbidden' => 'Ez a művelet a fiókodnál korlátozva van.',
     'group_frozen' => 'Ezt a csoportot egy adminisztrátor korlátozta.',

@@ -3,8 +3,6 @@
 return [
     'search' => '검색',
     'record' => '이름',
-    'details' => '세부 정보',
-    'marks' => '표시',
     'sorts' => ['newest' => '최신순', 'oldest' => '오래된순'],
     'clear' => '지우기',
     'views' => '열 및 저장한 필터',

@@ -39,7 +39,7 @@ return [
     'off' => 'Vypnuté',
     'seconds' => 'Počet sekúnd: :count',
     'days' => 'Počet dní: :count',
-    'invites' => ['title' => 'Odkazy s pozvánkou', 'expires' => 'Koniec platnosti', 'used' => 'Použitia', 'active' => 'Aktívny', 'inactive' => 'Neaktívny', 'revoke' => 'Zrušiť platnosť'],
+    'invites' => ['expires' => 'Koniec platnosti', 'used' => 'Použitia', 'active' => 'Aktívny', 'inactive' => 'Neaktívny', 'revoke' => 'Zrušiť platnosť'],
     'requests' => ['title' => 'Žiadosti o pripojenie', 'approve' => 'Schváliť', 'reject' => 'Zamietnuť', 'reject_reason' => 'Dôvod zamietnutia', 'states' => ['pending' => 'Čaká', 'accepted' => 'Prijaté', 'dismissed' => 'Zamietnuté']],
     'statistics' => [
         'members' => 'Noví členovia za deň', 'left' => 'Členovia, ktorí odišli, za deň', 'per_day' => 'Správy za deň', 'per_hour' => 'Správy podľa hodín', 'languages' => 'Jazyky členov',

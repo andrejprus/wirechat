@@ -95,7 +95,6 @@ return [
     'send_appeal' => 'Odoslať odvolanie',
     'understood' => 'Rozumiem',
     'notice_title' => 'Upozornenie k vášmu účtu',
-    'export' => 'Stiahnuť moje údaje',
     'registration_refused' => 'Registrácia s touto adresou nie je možná.',
     'forbidden' => 'Táto akcia je pre váš účet obmedzená.',
     'group_frozen' => 'Túto skupinu obmedzil správca.',

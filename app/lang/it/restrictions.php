@@ -95,7 +95,6 @@ return [
     'send_appeal' => 'Invia ricorso',
     'understood' => 'Ho capito',
     'notice_title' => 'Un avviso sul tuo account',
-    'export' => 'Scarica i miei dati',
     'registration_refused' => 'La registrazione con questo indirizzo non è possibile.',
     'forbidden' => 'Questa azione è limitata per il tuo account.',
     'group_frozen' => 'Questo gruppo è stato limitato da un amministratore.',

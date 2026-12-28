@@ -95,7 +95,6 @@ return [
     'send_appeal' => 'Envoyer le recours',
     'understood' => 'J’ai compris',
     'notice_title' => 'Un avis concernant votre compte',
-    'export' => 'Télécharger mes données',
     'registration_refused' => 'L’inscription avec cette adresse est impossible.',
     'forbidden' => 'Cette action est restreinte pour votre compte.',
     'group_frozen' => 'Ce groupe a été restreint par un administrateur.',

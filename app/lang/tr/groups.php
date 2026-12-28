@@ -39,7 +39,7 @@ return [
     'off' => 'Kapalı',
     'seconds' => ':count saniye',
     'days' => ':count gün',
-    'invites' => ['title' => 'Davet bağlantıları', 'expires' => 'Sona erme', 'used' => 'Kullanım', 'active' => 'Etkin', 'inactive' => 'Etkin değil', 'revoke' => 'İptal et'],
+    'invites' => ['expires' => 'Sona erme', 'used' => 'Kullanım', 'active' => 'Etkin', 'inactive' => 'Etkin değil', 'revoke' => 'İptal et'],
     'requests' => ['title' => 'Katılma istekleri', 'approve' => 'Onayla', 'reject' => 'Reddet', 'reject_reason' => 'Reddetme nedeni', 'states' => ['pending' => 'Bekliyor', 'accepted' => 'Kabul edildi', 'dismissed' => 'Reddedildi']],
     'statistics' => [
         'members' => 'Günlük yeni üyeler', 'left' => 'Günlük ayrılan üyeler', 'per_day' => 'Günlük mesajlar', 'per_hour' => 'Saatlere göre mesajlar', 'languages' => 'Üyelerin dilleri',

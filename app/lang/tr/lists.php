@@ -3,8 +3,6 @@
 return [
     'search' => 'Ara',
     'record' => 'Ad',
-    'details' => 'Ayrıntılar',
-    'marks' => 'İşaretler',
     'sorts' => ['newest' => 'Önce en yeni', 'oldest' => 'Önce en eski'],
     'clear' => 'Temizle',
     'views' => 'Sütunlar ve kayıtlı filtreler',

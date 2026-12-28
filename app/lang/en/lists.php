@@ -3,8 +3,6 @@
 return [
     'search' => 'Search',
     'record' => 'Name',
-    'details' => 'Details',
-    'marks' => 'Marks',
     'sorts' => ['newest' => 'Newest first', 'oldest' => 'Oldest first'],
     'clear' => 'Clear',
     'views' => 'Columns and saved filters',

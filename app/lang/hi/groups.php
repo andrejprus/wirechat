@@ -40,7 +40,7 @@ return [
     'off' => 'बंद',
     'seconds' => ':count सेकंड',
     'days' => ':count दिन',
-    'invites' => ['title' => 'आमंत्रण लिंक', 'expires' => 'समाप्ति', 'used' => 'उपयोग हुआ', 'active' => 'सक्रिय', 'inactive' => 'निष्क्रिय', 'revoke' => 'रद्द करें'],
+    'invites' => ['expires' => 'समाप्ति', 'used' => 'उपयोग हुआ', 'active' => 'सक्रिय', 'inactive' => 'निष्क्रिय', 'revoke' => 'रद्द करें'],
     'requests' => ['title' => 'शामिल होने के अनुरोध', 'approve' => 'स्वीकार करें', 'reject' => 'अस्वीकार करें', 'reject_reason' => 'अस्वीकार करने का कारण', 'states' => ['pending' => 'प्रतीक्षा में', 'accepted' => 'स्वीकृत', 'dismissed' => 'अस्वीकृत']],
     'statistics' => [
         'members' => 'प्रतिदिन नए सदस्य', 'left' => 'प्रतिदिन छोड़ने वाले सदस्य', 'per_day' => 'प्रतिदिन संदेश', 'per_hour' => 'घंटे के अनुसार संदेश', 'languages' => 'सदस्यों की भाषाएँ',

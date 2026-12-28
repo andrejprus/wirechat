@@ -40,7 +40,7 @@ return [
     'off' => 'Ki',
     'seconds' => ':count másodperc',
     'days' => ':count nap',
-    'invites' => ['title' => 'Meghívólinkek', 'expires' => 'Lejárat', 'used' => 'Felhasználva', 'active' => 'Aktív', 'inactive' => 'Nem aktív', 'revoke' => 'Visszavonás'],
+    'invites' => ['expires' => 'Lejárat', 'used' => 'Felhasználva', 'active' => 'Aktív', 'inactive' => 'Nem aktív', 'revoke' => 'Visszavonás'],
     'requests' => ['title' => 'Csatlakozási kérelmek', 'approve' => 'Jóváhagyás', 'reject' => 'Elutasítás', 'reject_reason' => 'Az elutasítás oka', 'states' => ['pending' => 'Várakozik', 'accepted' => 'Elfogadva', 'dismissed' => 'Elutasítva']],
     'statistics' => [
         'members' => 'Új tagok naponta', 'left' => 'Kilépett tagok naponta', 'per_day' => 'Üzenetek naponta', 'per_hour' => 'Üzenetek óránként', 'languages' => 'A tagok nyelvei',

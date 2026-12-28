@@ -10,6 +10,5 @@ return [
     'invalid' => '1900\'den itibaren geçmişte gerçek bir tarih girin.',
     'unset' => 'Belirtilmemiş',
     'correct' => 'Doğum tarihini düzelt',
-    'corrected' => 'Doğum tarihi düzeltildi.',
     'owns_limited' => 'Bu hesap, yaş sınırını bu tarihin karşılamadığı bir grubun sahibi. Önce sahipliği devredin.',
 ];

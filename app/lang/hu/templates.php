@@ -10,5 +10,4 @@ return [
     'add' => 'Sablon hozzáadása',
     'save' => 'Mentés',
     'delete' => 'Törlés',
-    'languages' => 'Nyelvek',
 ];

@@ -39,7 +39,7 @@ return [
     'off' => 'Tắt',
     'seconds' => ':count giây',
     'days' => ':count ngày',
-    'invites' => ['title' => 'Liên kết mời', 'expires' => 'Hết hạn', 'used' => 'Đã dùng', 'active' => 'Đang hoạt động', 'inactive' => 'Không hoạt động', 'revoke' => 'Thu hồi'],
+    'invites' => ['expires' => 'Hết hạn', 'used' => 'Đã dùng', 'active' => 'Đang hoạt động', 'inactive' => 'Không hoạt động', 'revoke' => 'Thu hồi'],
     'requests' => ['title' => 'Yêu cầu tham gia', 'approve' => 'Duyệt', 'reject' => 'Từ chối', 'reject_reason' => 'Lý do từ chối', 'states' => ['pending' => 'Đang chờ', 'accepted' => 'Đã chấp nhận', 'dismissed' => 'Đã từ chối']],
     'statistics' => [
         'members' => 'Thành viên mới mỗi ngày', 'left' => 'Thành viên rời đi mỗi ngày', 'per_day' => 'Tin nhắn mỗi ngày', 'per_hour' => 'Tin nhắn theo giờ', 'languages' => 'Ngôn ngữ của thành viên',

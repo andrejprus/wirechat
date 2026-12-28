@@ -3,8 +3,6 @@
 return [
     'search' => 'Zoeken',
     'record' => 'Naam',
-    'details' => 'Details',
-    'marks' => 'Markeringen',
     'sorts' => ['newest' => 'Nieuwste eerst', 'oldest' => 'Oudste eerst'],
     'clear' => 'Wissen',
     'views' => 'Kolommen en opgeslagen filters',

@@ -10,5 +10,4 @@ return [
     'add' => 'Pridať šablónu',
     'save' => 'Uložiť',
     'delete' => 'Odstrániť',
-    'languages' => 'Jazyky',
 ];

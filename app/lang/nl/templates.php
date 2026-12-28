@@ -10,5 +10,4 @@ return [
     'add' => 'Sjabloon toevoegen',
     'save' => 'Opslaan',
     'delete' => 'Verwijderen',
-    'languages' => 'Talen',
 ];

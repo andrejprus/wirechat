@@ -40,7 +40,7 @@ return [
     'off' => 'Pois',
     'seconds' => ':count sekuntia',
     'days' => ':count päivää',
-    'invites' => ['title' => 'Kutsulinkit', 'expires' => 'Vanhenee', 'used' => 'Käytetty', 'active' => 'Aktiivinen', 'inactive' => 'Ei aktiivinen', 'revoke' => 'Mitätöi'],
+    'invites' => ['expires' => 'Vanhenee', 'used' => 'Käytetty', 'active' => 'Aktiivinen', 'inactive' => 'Ei aktiivinen', 'revoke' => 'Mitätöi'],
     'requests' => ['title' => 'Liittymispyynnöt', 'approve' => 'Hyväksy', 'reject' => 'Hylkää', 'reject_reason' => 'Hylkäämisen syy', 'states' => ['pending' => 'Odottaa', 'accepted' => 'Hyväksytty', 'dismissed' => 'Hylätty']],
     'statistics' => [
         'members' => 'Uusia jäseniä päivässä', 'left' => 'Poistuneita jäseniä päivässä', 'per_day' => 'Viestejä päivässä', 'per_hour' => 'Viestit tunneittain', 'languages' => 'Jäsenten kielet',

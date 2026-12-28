@@ -10,9 +10,6 @@ return [
         'all' => 'Усі',
         'from' => 'З',
         'to' => 'По',
-        'export' => 'Експорт CSV',
-        'journal_search' => 'Пошук за людиною, об’єктом або IP',
-        'signins_search' => 'Пошук за поштою або IP',
     ],
     'columns' => [
         'number' => 'Номер',

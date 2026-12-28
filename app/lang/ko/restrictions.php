@@ -95,7 +95,6 @@ return [
     'send_appeal' => '이의 제기 보내기',
     'understood' => '확인했습니다',
     'notice_title' => '계정 관련 알림',
-    'export' => '내 데이터 내려받기',
     'registration_refused' => '이 주소로는 가입할 수 없습니다.',
     'forbidden' => '이 작업은 회원님의 계정에서 제한되었습니다.',
     'group_frozen' => '관리자가 이 그룹을 제한했습니다.',

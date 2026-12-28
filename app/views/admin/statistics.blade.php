@@ -51,10 +51,7 @@
             @include('app::admin.field', ['name' => 'to', 'label' => __('account::moderation.filters.to'), 'long' => false, 'inputType' => 'date'])
             @include('app::admin.field', ['name' => 'language', 'label' => __('account::statistics.language'), 'long' => false])
             @include('app::admin.field', ['name' => 'country', 'label' => __('account::statistics.country'), 'long' => false])
-            <div class="flex gap-2">
-                <x-wirechat::button size="sm" variant="primary" icon="search" class="min-h-10" wire:click="$refresh">{{ __('account::statistics.show') }}</x-wirechat::button>
-                <x-wirechat::button size="sm" icon="download" class="min-h-10" wire:click="export" wire:loading.attr="disabled">CSV</x-wirechat::button>
-            </div>
+            <x-wirechat::button size="sm" variant="primary" icon="search" class="min-h-10" wire:click="$refresh" wire:loading.attr="disabled">{{ __('account::statistics.show') }}</x-wirechat::button>
         </div>
         <div class="overflow-x-auto border-t border-zinc-200 dark:border-zinc-800">
             <table class="w-full">

@@ -95,7 +95,6 @@ return [
     'send_appeal' => 'Nosūtīt apelāciju',
     'understood' => 'Sapratu',
     'notice_title' => 'Paziņojums par jūsu kontu',
-    'export' => 'Lejupielādēt manus datus',
     'registration_refused' => 'Reģistrācija ar šo adresi nav iespējama.',
     'forbidden' => 'Šī darbība jūsu kontam ir ierobežota.',
     'group_frozen' => 'Šo grupu ierobežojis administrators.',

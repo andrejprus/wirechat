@@ -39,7 +39,7 @@ return [
     'off' => 'Wyłączone',
     'seconds' => ':count s',
     'days' => ':count d',
-    'invites' => ['title' => 'Linki z zaproszeniem', 'expires' => 'Wygasa', 'used' => 'Użyty', 'active' => 'Aktywny', 'inactive' => 'Nieaktywny', 'revoke' => 'Unieważnij'],
+    'invites' => ['expires' => 'Wygasa', 'used' => 'Użyty', 'active' => 'Aktywny', 'inactive' => 'Nieaktywny', 'revoke' => 'Unieważnij'],
     'requests' => ['title' => 'Prośby o dołączenie', 'approve' => 'Zatwierdź', 'reject' => 'Odrzuć', 'reject_reason' => 'Powód odrzucenia', 'states' => ['pending' => 'Oczekuje', 'accepted' => 'Zaakceptowana', 'dismissed' => 'Odrzucona']],
     'statistics' => [
         'members' => 'Nowi członkowie dziennie', 'left' => 'Członkowie, którzy odeszli, dziennie', 'per_day' => 'Wiadomości dziennie', 'per_hour' => 'Wiadomości według godzin', 'languages' => 'Języki członków',

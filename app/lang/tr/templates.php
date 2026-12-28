@@ -10,5 +10,4 @@ return [
     'add' => 'Şablon ekle',
     'save' => 'Kaydet',
     'delete' => 'Sil',
-    'languages' => 'Diller',
 ];

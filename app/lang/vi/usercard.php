@@ -1,22 +1,8 @@
 <?php
 
 return [
-    'show' => 'Hiển thị',
     'sort' => 'Sắp xếp theo',
     'per_page' => 'Mỗi trang',
-    'sorts' => [
-        'newest' => 'Mới nhất trước',
-        'oldest' => 'Cũ nhất trước',
-        'name' => 'Tên',
-        'seen' => 'Lần đăng nhập cuối',
-    ],
-    'filters' => [
-        'all' => 'Tất cả',
-        'blocked' => 'Bị chặn',
-        'limited' => 'Bị hạn chế',
-        'unverified' => 'Chưa xác nhận email',
-        'administrators' => 'Quản trị viên',
-    ],
     'open' => 'Thẻ',
     'registered' => 'Đăng ký',
     'last_sign_in' => 'Lần đăng nhập cuối',

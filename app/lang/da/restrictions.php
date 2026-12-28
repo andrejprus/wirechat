@@ -95,7 +95,6 @@ return [
     'send_appeal' => 'Send anke',
     'understood' => 'Jeg forstår',
     'notice_title' => 'En meddelelse om din konto',
-    'export' => 'Download mine data',
     'registration_refused' => 'Registrering med denne adresse er ikke mulig.',
     'forbidden' => 'Denne handling er begrænset for din konto.',
     'group_frozen' => 'Denne gruppe er begrænset af en administrator.',

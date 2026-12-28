@@ -10,9 +10,6 @@ return [
         'all' => 'Alle',
         'from' => 'Van',
         'to' => 'Tot',
-        'export' => 'CSV exporteren',
-        'journal_search' => 'Zoeken op persoon, object of IP',
-        'signins_search' => 'Zoeken op e-mail of IP',
     ],
     'columns' => [
         'number' => 'Nummer',

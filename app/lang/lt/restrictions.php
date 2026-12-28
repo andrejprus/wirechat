@@ -95,7 +95,6 @@ return [
     'send_appeal' => 'Siųsti apeliaciją',
     'understood' => 'Supratau',
     'notice_title' => 'Pranešimas apie jūsų paskyrą',
-    'export' => 'Atsisiųsti mano duomenis',
     'registration_refused' => 'Registracija šiuo adresu negalima.',
     'forbidden' => 'Šis veiksmas jūsų paskyrai apribotas.',
     'group_frozen' => 'Šią grupę apribojo administratorius.',

@@ -40,7 +40,7 @@ return [
     'off' => 'オフ',
     'seconds' => ':count秒',
     'days' => ':count日',
-    'invites' => ['title' => '招待リンク', 'expires' => '有効期限', 'used' => '使用回数', 'active' => '有効', 'inactive' => '無効', 'revoke' => '無効にする'],
+    'invites' => ['expires' => '有効期限', 'used' => '使用回数', 'active' => '有効', 'inactive' => '無効', 'revoke' => '無効にする'],
     'requests' => ['title' => '参加リクエスト', 'approve' => '承認', 'reject' => '拒否', 'reject_reason' => '拒否する理由', 'states' => ['pending' => '対応待ち', 'accepted' => '承認済み', 'dismissed' => '却下']],
     'statistics' => [
         'members' => '1日あたりの新規メンバー', 'left' => '1日あたりの退出メンバー', 'per_day' => '1日あたりのメッセージ', 'per_hour' => '時間帯別のメッセージ', 'languages' => 'メンバーの言語',

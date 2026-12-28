@@ -10,6 +10,5 @@ return [
     'invalid' => 'Enter a real date in the past, from 1900 on.',
     'unset' => 'Not set',
     'correct' => 'Correct birth date',
-    'corrected' => 'Birth date corrected.',
     'owns_limited' => 'This account owns a group whose age limit this date does not meet. Transfer the ownership first.',
 ];

@@ -10,6 +10,5 @@ return [
     'invalid' => 'Saisissez une vraie date passée, à partir de 1900.',
     'unset' => 'Non indiquée',
     'correct' => 'Corriger la date de naissance',
-    'corrected' => 'Date de naissance corrigée.',
     'owns_limited' => 'Ce compte possède un groupe dont cette date ne respecte pas la limite d\'âge. Transférez d\'abord la propriété.',
 ];

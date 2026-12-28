@@ -6,7 +6,6 @@
 
 use App\Http\Controllers\AnnouncementMailController;
 use App\Http\Controllers\AnnouncementReadController;
-use App\Http\Controllers\Auth\AccountRequestController;
 use App\Http\Controllers\Auth\LocaleController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\ProfilePhotoController;
@@ -52,10 +51,6 @@ Route::middleware('auth')->group(function () {
         ->middleware('verified')
         ->name('profile.photo');
 
-    // Asking for a copy of one's data, or for the account to be deleted.
-    Route::get('/account/requests', [AccountRequestController::class, 'show'])->middleware('verified')->name('account.requests');
-    Route::post('/account/requests', [AccountRequestController::class, 'store'])->middleware(['verified', 'throttle:6,1'])->name('account.requests.store');
-
     Route::get('/email/verify', [VerificationController::class, 'notice'])->name('verification.notice');
     // Signed without the host: the link is built from APP_URL (AuthServiceProvider).
     Route::get('/email/verify/{id}/{hash}', [VerificationController::class, 'verify'])
@@ -69,7 +64,6 @@ Route::controller(RestrictionController::class)->group(function (): void {
     Route::get('/restriction', 'show')->name('account.restriction');
     Route::post('/restriction/acknowledge', 'acknowledge')->name('account.restriction.acknowledge');
     Route::post('/restriction/{case}/appeal', 'appeal')->whereNumber('case')->middleware('throttle:6,1')->name('account.restriction.appeal');
-    Route::get('/restriction/export', 'export')->middleware('throttle:6,1')->name('account.export');
 });
 
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');

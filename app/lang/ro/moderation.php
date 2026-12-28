@@ -10,9 +10,6 @@ return [
         'all' => 'Toate',
         'from' => 'De la',
         'to' => 'Până la',
-        'export' => 'Exportă CSV',
-        'journal_search' => 'Caută după persoană, obiect sau IP',
-        'signins_search' => 'Caută după e-mail sau IP',
     ],
     'columns' => [
         'number' => 'Număr',

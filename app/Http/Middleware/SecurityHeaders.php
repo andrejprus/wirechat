@@ -20,9 +20,7 @@ class SecurityHeaders
         $nonce = Vite::useCspNonce();
         $response = $next($request);
 
-        // Only reported in the administration until a staff account has seen it run clean there.
-        $header = $request->is('admin', 'admin/*') ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy';
-        $response->headers->set($header, $this->policy($request, $response, $nonce));
+        $response->headers->set('Content-Security-Policy', $this->policy($request, $response, $nonce));
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         // Invite and password reset addresses hold a secret.
@@ -52,7 +50,7 @@ class SecurityHeaders
         }
 
         // Only the administration draws charts, with Google's library.
-        $charts = $request->is('admin', 'admin/*') ? ' https://www.gstatic.com' : '';
+        $charts = $request->is('admin', 'admin/*') ? ' https://www.gstatic.com/charts/' : '';
 
         return implode('; ', [
             "default-src 'self'",
@@ -60,8 +58,11 @@ class SecurityHeaders
             "object-src 'none'",
             "frame-ancestors 'self'",
             "form-action 'self'",
-            // Alpine evaluates the expressions of its attributes.
+            // Alpine evaluates the expressions of its attributes, which needs 'unsafe-eval'.
+            // Text of users must therefore never become part of such an expression.
             "script-src 'self' 'nonce-{$nonce}' 'unsafe-eval'{$charts}",
+            // No onclick and its like, whatever the line above allows.
+            "script-src-attr 'none'",
             // Style attributes and the styles Livewire adds to the page.
             "style-src 'self' 'unsafe-inline'{$charts}",
             "img-src 'self' data: blob:",
@@ -69,8 +70,9 @@ class SecurityHeaders
             "font-src 'self' data:",
             // Reverb answers on the same host.
             "connect-src 'self' wss://{$request->getHttpHost()} data: blob:",
-            "worker-src 'self' blob:",
+            "worker-src 'self'",
             "manifest-src 'self'",
+            'report-uri '.route('csp.report', absolute: false),
         ]);
     }
 }

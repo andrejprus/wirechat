@@ -12,12 +12,14 @@ use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\SignOutBlockedUsers;
 use App\Http\Middleware\TrackSession;
 use App\Http\Middleware\TrustDevice;
+use App\Livewire\Account\AccountDeletion;
 use App\Livewire\Account\ChatAppearance;
 use App\Livewire\Account\Devices;
 use App\Livewire\Account\Language;
 use App\Livewire\Account\Menu;
 use App\Livewire\Account\Profile;
 use App\Models\User;
+use App\Moderation\AccountRequest;
 use App\Services\Account\ProfileDetails;
 use App\View\Composers\AppearanceLabels;
 use App\View\Composers\AuthField;
@@ -69,6 +71,16 @@ class AuthServiceProvider extends ServiceProvider
         // The signed-in account in the top corner of the chat screens.
         View::composer('app::account-menu', AuthIdentity::class);
         View::composer('wirechat::livewire.chats.settings.index', AuthProfileEntry::class);
+        // The search result and its destination share the same availability check.
+        View::composer([
+            'wirechat::livewire.chats.settings.index',
+            'wirechat::livewire.chats.settings.security-privacy',
+        ], static function ($view): void {
+            $user = Auth::guard('web')->user();
+            if ($user instanceof User && $user === auth()->user() && $user->hasVerifiedEmail() && AccountRequest::available()) {
+                $view->with('securityFooterComponent', 'app.settings.account-deletion');
+            }
+        });
         // Info::authorizeDialog has already checked private membership. Keep the
         // extended biography out of lists, search results and model payloads.
         View::composer('wirechat::livewire.chat.info', static function ($view): void {
@@ -90,6 +102,7 @@ class AuthServiceProvider extends ServiceProvider
 
         // Account editing and browser preferences belong to this application.
         Livewire::component('app.settings.profile', Profile::class);
+        Livewire::component('app.settings.account-deletion', AccountDeletion::class);
         Livewire::component('app.settings.chat-appearance', ChatAppearance::class);
         Livewire::component('app.settings.language', Language::class);
         Livewire::component('app.settings.devices', Devices::class);

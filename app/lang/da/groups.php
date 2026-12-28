@@ -40,7 +40,7 @@ return [
     'off' => 'Fra',
     'seconds' => ':count sekunder',
     'days' => ':count dage',
-    'invites' => ['title' => 'Invitationslinks', 'expires' => 'Udløber', 'used' => 'Brugt', 'active' => 'Aktiv', 'inactive' => 'Ikke aktiv', 'revoke' => 'Tilbagekald'],
+    'invites' => ['expires' => 'Udløber', 'used' => 'Brugt', 'active' => 'Aktiv', 'inactive' => 'Ikke aktiv', 'revoke' => 'Tilbagekald'],
     'requests' => ['title' => 'Anmodninger om medlemskab', 'approve' => 'Godkend', 'reject' => 'Afvis', 'reject_reason' => 'Årsag til afvisning', 'states' => ['pending' => 'Afventer', 'accepted' => 'Godkendt', 'dismissed' => 'Afvist']],
     'statistics' => [
         'members' => 'Nye medlemmer pr. dag', 'left' => 'Medlemmer, der forlod, pr. dag', 'per_day' => 'Beskeder pr. dag', 'per_hour' => 'Beskeder pr. time', 'languages' => 'Medlemmernes sprog',

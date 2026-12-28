@@ -39,7 +39,7 @@ return [
     'off' => 'Izslēgts',
     'seconds' => ':count s',
     'days' => ':count d.',
-    'invites' => ['title' => 'Uzaicinājuma saites', 'expires' => 'Derīga līdz', 'used' => 'Izmantota', 'active' => 'Aktīva', 'inactive' => 'Neaktīva', 'revoke' => 'Atsaukt'],
+    'invites' => ['expires' => 'Derīga līdz', 'used' => 'Izmantota', 'active' => 'Aktīva', 'inactive' => 'Neaktīva', 'revoke' => 'Atsaukt'],
     'requests' => ['title' => 'Pievienošanās pieprasījumi', 'approve' => 'Apstiprināt', 'reject' => 'Noraidīt', 'reject_reason' => 'Noraidīšanas iemesls', 'states' => ['pending' => 'Gaida', 'accepted' => 'Pieņemts', 'dismissed' => 'Noraidīts']],
     'statistics' => [
         'members' => 'Jauni dalībnieki dienā', 'left' => 'Izgājušie dalībnieki dienā', 'per_day' => 'Ziņas dienā', 'per_hour' => 'Ziņas pa stundām', 'languages' => 'Dalībnieku valodas',

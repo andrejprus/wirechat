@@ -2,6 +2,7 @@
 
 use App\Android\IdentityController;
 use App\Android\ReleaseController;
+use App\Security\CspReport;
 use Illuminate\Support\Facades\Route;
 use Wirechat\Wirechat\Facades\Wirechat;
 
@@ -30,6 +31,10 @@ Route::withoutMiddleware('web')->middleware('throttle:120,1,android-identity')
         Route::get('/android/identity', 'sign')->name('android.identity');
         Route::get('/android/identity/key', 'key')->name('android.identity.key');
     });
+
+// What the Content-Security-Policy refused. A browser sends it without the token of a form.
+Route::post('/csp-report', CspReport::class)->withoutMiddleware('web')
+    ->middleware('throttle:30,1,csp-report')->name('csp.report');
 
 // An unknown address still passes the web middleware, so its error page knows the language and the account.
 Route::fallback(fn () => abort(404));

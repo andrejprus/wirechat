@@ -237,23 +237,15 @@ class Reasons extends Component
 
     protected function pageRecords(int $size): array
     {
-        $all = $this->allRecords([]);
+        $all = $this->allRecords();
         $pages = max(1, (int) ceil($all->count() / $size));
         $this->page = min(max(1, $this->page), $pages);
 
         return ['rows' => $all->forPage($this->page, $size)->values(), 'pager' => ['page' => $this->page, 'pages' => $pages]];
     }
 
-    protected function recordChunks(array $ids): iterable
-    {
-        return $this->allRecords($ids)->chunk(200)->map(static fn (Collection $chunk): Collection => $chunk->values());
-    }
-
-    /**
-     * @param  list<int|string>  $ids
-     * @return Collection<int, ReasonEntry>
-     */
-    private function allRecords(array $ids): Collection
+    /** @return Collection<int, ReasonEntry> */
+    private function allRecords(): Collection
     {
         $needle = mb_strtolower($this->needle());
         $category = $this->filterValue('category');
@@ -265,8 +257,7 @@ class Reasons extends Component
             $setting = Catalogue::setting($code);
             $enabled = (bool) ($setting['enabled'] ?? true);
 
-            if (($ids !== [] && ! in_array($code, $ids, true))
-                || ($category !== '' && explode('.', $code, 2)[0] !== $category)
+            if (($category !== '' && explode('.', $code, 2)[0] !== $category)
                 || ($state !== '' && $enabled !== ($state === 'on'))
                 || ($needle !== '' && ! str_contains(mb_strtolower(Catalogue::label($code).' '.$code.' '.($setting['keywords'] ?? '')), $needle))) {
                 continue;

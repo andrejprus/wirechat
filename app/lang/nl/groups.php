@@ -39,7 +39,7 @@ return [
     'off' => 'Uit',
     'seconds' => ':count s',
     'days' => ':count d',
-    'invites' => ['title' => 'Uitnodigingslinks', 'expires' => 'Verloopt', 'used' => 'Gebruikt', 'active' => 'Actief', 'inactive' => 'Niet actief', 'revoke' => 'Intrekken'],
+    'invites' => ['expires' => 'Verloopt', 'used' => 'Gebruikt', 'active' => 'Actief', 'inactive' => 'Niet actief', 'revoke' => 'Intrekken'],
     'requests' => ['title' => 'Lidmaatschapsverzoeken', 'approve' => 'Goedkeuren', 'reject' => 'Afwijzen', 'reject_reason' => 'Reden van afwijzing', 'states' => ['pending' => 'Wachtend', 'accepted' => 'Geaccepteerd', 'dismissed' => 'Afgewezen']],
     'statistics' => [
         'members' => 'Nieuwe leden per dag', 'left' => 'Vertrokken leden per dag', 'per_day' => 'Berichten per dag', 'per_hour' => 'Berichten per uur', 'languages' => 'Talen van de leden',

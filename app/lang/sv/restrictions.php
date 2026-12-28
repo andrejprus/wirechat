@@ -95,7 +95,6 @@ return [
     'send_appeal' => 'Skicka överklagande',
     'understood' => 'Jag förstår',
     'notice_title' => 'Ett meddelande om ditt konto',
-    'export' => 'Ladda ner mina uppgifter',
     'registration_refused' => 'Det går inte att registrera sig med den här adressen.',
     'forbidden' => 'Den här åtgärden är begränsad för ditt konto.',
     'group_frozen' => 'Gruppen har begränsats av en administratör.',

@@ -24,6 +24,7 @@ use Illuminate\Broadcasting\BroadcastManager;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Console\ConfigCacheCommand;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
@@ -185,6 +186,10 @@ class AppServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(database_path('app-migrations'));
 
         $this->serveMinifiedLivewire();
+
+        // Notification letters are Markdown, and names, reasons and answers go into
+        // their lines: "[...](address)" must stay text and not become a link or image.
+        Markdown::withSecuredEncoding();
 
         // The application's Vite entry is SCSS.
         config(['wirechat.stylesheet' => 'resources/css/app.scss']);

@@ -124,6 +124,9 @@ class Restrictions
 
     public function lift(User $administrator, User|Group $subject, int $case, ?string $why): void
     {
+        // Nobody lifts their own case, and only an ADMIN_EMAILS administrator that of other staff.
+        abort_if($subject instanceof User && ($subject->is($administrator) || ($subject->isStaff() && ! $administrator->isAdministrator())), 403);
+
         DB::transaction(function () use ($administrator, $subject, $case, $why): void {
             $restriction = $this->unfinished($subject)->find($case);
 

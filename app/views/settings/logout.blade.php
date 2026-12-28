@@ -6,12 +6,6 @@
         {{ __('account::settings.two_factor.title') }}
     </x-wirechat::link>
 @endif
-<x-wirechat::link :href="route('account.requests')" class="wc-settings-row">
-    <span class="inline-flex size-8 shrink-0 items-center justify-center">
-        <x-wirechat::settings-icon name="person" />
-    </span>
-    {{ __('account::removal.my_data') }}
-</x-wirechat::link>
 <form method="POST" action="{{ route('logout') }}" data-wc-sign-out>
     @csrf
     <x-wirechat::button variant="plain" type="submit" dusk="logout" class="wc-settings-row text-red-600 dark:text-red-400">

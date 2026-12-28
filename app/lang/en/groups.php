@@ -40,7 +40,7 @@ return [
     'off' => 'Off',
     'seconds' => ':count seconds',
     'days' => ':count days',
-    'invites' => ['title' => 'Invite links', 'expires' => 'Expires', 'used' => 'Used', 'active' => 'Active', 'inactive' => 'Not active', 'revoke' => 'Revoke'],
+    'invites' => ['expires' => 'Expires', 'used' => 'Used', 'active' => 'Active', 'inactive' => 'Not active', 'revoke' => 'Revoke'],
     'requests' => ['title' => 'Join requests', 'approve' => 'Approve', 'reject' => 'Reject', 'reject_reason' => 'Reason for rejecting', 'states' => ['pending' => 'Waiting', 'accepted' => 'Accepted', 'dismissed' => 'Rejected']],
     'statistics' => [
         'members' => 'New members per day', 'left' => 'Members who left per day', 'per_day' => 'Messages per day', 'per_hour' => 'Messages by hour', 'languages' => 'Languages of members',

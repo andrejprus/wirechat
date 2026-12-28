@@ -10,6 +10,5 @@ return [
     'invalid' => 'Indtast en rigtig dato i fortiden, fra 1900.',
     'unset' => 'Ikke angivet',
     'correct' => 'Ret fødselsdato',
-    'corrected' => 'Fødselsdatoen er rettet.',
     'owns_limited' => 'Kontoen ejer en gruppe, hvis aldersgrænse denne dato ikke opfylder. Overdrag først ejerskabet.',
 ];

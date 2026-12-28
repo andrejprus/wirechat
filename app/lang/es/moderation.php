@@ -10,9 +10,6 @@ return [
         'all' => 'Todos',
         'from' => 'Desde',
         'to' => 'Hasta',
-        'export' => 'Exportar CSV',
-        'journal_search' => 'Buscar por persona, objeto o IP',
-        'signins_search' => 'Buscar por correo o IP',
     ],
     'columns' => [
         'number' => 'Número',

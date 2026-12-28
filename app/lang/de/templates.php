@@ -10,5 +10,4 @@ return [
     'add' => 'Vorlage hinzufügen',
     'save' => 'Speichern',
     'delete' => 'Löschen',
-    'languages' => 'Sprachen',
 ];

@@ -10,5 +10,4 @@ return [
     'add' => '添加模板',
     'save' => '保存',
     'delete' => '删除',
-    'languages' => '语言',
 ];

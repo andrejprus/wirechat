@@ -10,6 +10,5 @@ return [
     'invalid' => 'Masukkan tanggal nyata di masa lalu, mulai 1900.',
     'unset' => 'Belum diisi',
     'correct' => 'Perbaiki tanggal lahir',
-    'corrected' => 'Tanggal lahir diperbaiki.',
     'owns_limited' => 'Akun ini memiliki grup yang batas usianya tidak dipenuhi tanggal ini. Alihkan kepemilikan terlebih dahulu.',
 ];

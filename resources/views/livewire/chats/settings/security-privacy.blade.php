@@ -88,6 +88,10 @@
                 </x-wirechat::label>
             </div>
         </section>
+
+        @isset ($securityFooterComponent)
+            @livewire($securityFooterComponent, ['panel' => $this->panel], key('wc-security-footer-'.$this->getId()))
+        @endisset
     </div>
 
     <div role="status" data-wc-notice class="shrink-0 px-4 text-center text-[13px] font-semibold">

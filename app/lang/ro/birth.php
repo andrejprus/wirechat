@@ -10,6 +10,5 @@ return [
     'invalid' => 'Introdu o dată reală din trecut, începând cu 1900.',
     'unset' => 'Necompletată',
     'correct' => 'Corectează data nașterii',
-    'corrected' => 'Data nașterii a fost corectată.',
     'owns_limited' => 'Contul deține un grup a cărui limită de vârstă această dată nu o îndeplinește. Transferă mai întâi proprietatea.',
 ];

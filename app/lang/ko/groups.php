@@ -40,7 +40,7 @@ return [
     'off' => '끔',
     'seconds' => ':count초',
     'days' => ':count일',
-    'invites' => ['title' => '초대 링크', 'expires' => '만료', 'used' => '사용 횟수', 'active' => '활성', 'inactive' => '비활성', 'revoke' => '폐기'],
+    'invites' => ['expires' => '만료', 'used' => '사용 횟수', 'active' => '활성', 'inactive' => '비활성', 'revoke' => '폐기'],
     'requests' => ['title' => '참여 요청', 'approve' => '승인', 'reject' => '거절', 'reject_reason' => '거절 사유', 'states' => ['pending' => '대기 중', 'accepted' => '수락됨', 'dismissed' => '거절됨']],
     'statistics' => [
         'members' => '일별 새 멤버', 'left' => '일별 나간 멤버', 'per_day' => '일별 메시지', 'per_hour' => '시간대별 메시지', 'languages' => '멤버 언어',

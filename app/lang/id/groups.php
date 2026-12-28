@@ -40,7 +40,7 @@ return [
     'off' => 'Nonaktif',
     'seconds' => ':count detik',
     'days' => ':count hari',
-    'invites' => ['title' => 'Tautan undangan', 'expires' => 'Kedaluwarsa', 'used' => 'Dipakai', 'active' => 'Aktif', 'inactive' => 'Tidak aktif', 'revoke' => 'Cabut'],
+    'invites' => ['expires' => 'Kedaluwarsa', 'used' => 'Dipakai', 'active' => 'Aktif', 'inactive' => 'Tidak aktif', 'revoke' => 'Cabut'],
     'requests' => ['title' => 'Permintaan bergabung', 'approve' => 'Setujui', 'reject' => 'Tolak', 'reject_reason' => 'Alasan penolakan', 'states' => ['pending' => 'Menunggu', 'accepted' => 'Diterima', 'dismissed' => 'Ditolak']],
     'statistics' => [
         'members' => 'Anggota baru per hari', 'left' => 'Anggota yang keluar per hari', 'per_day' => 'Pesan per hari', 'per_hour' => 'Pesan per jam', 'languages' => 'Bahasa anggota',

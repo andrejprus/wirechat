@@ -2,31 +2,20 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Admin\TwoFactor;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
-use App\Moderation\AccountRequest;
 use App\Moderation\Appeal;
 use App\Moderation\RecipientLocale;
-use App\Moderation\Removal;
 use App\Moderation\Restriction;
 use App\Moderation\ViewerZone;
-use App\Services\Account\BirthDate;
-use App\Services\Admin\Settings;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\StreamedResponse;
-use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Support\MediaOptimizer;
 
-/**
- * What a restricted person sees and can do: read why, appeal, take a copy of
- * their data. A blocked one gets here only after the password was right; the
- * session then remembers for a short while whose case to show.
- */
+/** A blocked person can read and appeal restrictions using a short-lived session marker. */
 class RestrictionController
 {
     public const string KEY = 'restricted_account';
@@ -106,45 +95,6 @@ class RestrictionController
         Restriction::query()->whereKey($this->cases($user)->modelKeys())->scopes(['unacknowledged'])->update(['acknowledged_at' => now()]);
 
         return redirect('/');
-    }
-
-    /** The account's own data: what it is, its cases and what it wrote. */
-    public function export(Request $request, Settings $settings, TwoFactor $twoFactor): StreamedResponse
-    {
-        $user = $this->person($request);
-        abort_if($user === null, 403);
-        // A blocked account is known here by its password alone, which is not
-        // enough for the messages of one that also asks for a code.
-        abort_if($request->user() === null && $settings->get('security.two_factor', 'off') !== 'off'
-            && $twoFactor->enabled($user), 403);
-
-        // Every copy taken is on record beside the requests to delete.
-        if (Removal::available()) {
-            AccountRequest::query()->create(['user_id' => $user->getKey(), 'type' => 'export', 'status' => 'done', 'due_at' => now(), 'handled_at' => now()]);
-        }
-
-        return response()->streamDownload(static function () use ($user): void {
-            $data = [
-                'account' => ['id' => $user->getKey(), 'name' => $user->name, 'email' => $user->email, 'created_at' => $user->created_at?->toIso8601String()],
-                'profile' => $user->profile === null ? null
-                    : $user->profile->only($user->profile->getFillable()) + ['birth_date' => BirthDate::of($user)?->format('Y-m-d')],
-                'restrictions' => Restriction::query()->where('subject_type', 'user')->where('subject_id', $user->getKey())->get()
-                    ->map(static fn (Restriction $case): array => ['case' => $case->id, 'type' => $case->type, 'reason' => $case->explanation(), 'comment' => $case->comment, 'starts_at' => $case->starts_at->toIso8601String(), 'ends_at' => $case->ends_at?->toIso8601String()])->all(),
-            ];
-            echo '{"data":'.json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE).',"messages":[';
-            $first = true;
-
-            $messages = Wirechat::messageModelClass()::query()->withoutGlobalScopes()->scopes(['kept', 'notMembership'])
-                ->whereHas('participant', static fn ($participant) => $participant->withoutGlobalScopes()
-                    ->where('participantable_id', $user->getKey())->where('participantable_type', $user->getMorphClass()));
-
-            foreach ($messages->lazyById(500) as $message) {
-                echo ($first ? '' : ',').json_encode(['sent_at' => $message->created_at?->toIso8601String(), 'text' => $message->body], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
-                $first = false;
-            }
-
-            echo ']}';
-        }, 'my-data.json', ['Content-Type' => 'application/json']);
     }
 
     /** The signed-in account, else the blocked one the session remembers. */

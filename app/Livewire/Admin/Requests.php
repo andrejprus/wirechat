@@ -14,13 +14,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Component;
 
-/** What people asked for about their data. */
+/** Account deletion requests awaiting review and their outcomes. */
 class Requests extends Component
 {
     /** @use ListsRecords<AccountRequest> */
     use AuthorizesAdministrator, ListsRecords;
-
-    private const array TYPES = ['export', 'deletion'];
 
     private const array STATUSES = ['new', 'done', 'rejected'];
 
@@ -47,14 +45,13 @@ class Requests extends Component
     {
         return [
             'status' => $this->selectFilter(__('account::users.status'), $this->translated('account::removal.request_states', self::STATUSES)),
-            'type' => $this->selectFilter(__('account::lists.kind'), $this->translated('account::removal.request_types', self::TYPES)),
             ...$this->dateFilters(),
         ];
     }
 
     protected function columns(): array
     {
-        return ['type' => __('account::lists.kind'), 'status' => __('account::users.status'), 'sent' => __('account::moderation.columns.time'),
+        return ['status' => __('account::users.status'), 'sent' => __('account::moderation.columns.time'),
             'due' => __('account::reports.due'), 'by' => __('account::extras.decided_by')];
     }
 
@@ -96,7 +93,6 @@ class Requests extends Component
         $needle = $this->needle();
         $query = $this->betweenFilterDates(AccountRequest::query())
             ->when($this->filterValue('status') !== '', fn (Builder $all) => $all->where('status', $this->filterValue('status')))
-            ->when($this->filterValue('type') !== '', fn (Builder $all) => $all->where('type', $this->filterValue('type')))
             ->when($needle !== '', static fn (Builder $all) => $all->whereIn('user_id', User::query()->where(static function (Builder $match) use ($needle): void {
                 $match->scopes(['nameOrEmailContains' => [$needle]]);
             })->select('id')))
@@ -124,13 +120,11 @@ class Requests extends Component
             return [
                 'id' => $entry->id,
                 'title' => $user === null ? __('account::admin.groups.deleted_account') : $user->name,
-                'subtitle' => __('account::removal.request_types.'.$entry->type),
                 'url' => Refs::url('request', $entry->id),
                 'links' => array_values(array_filter([$refs->one('user', $entry->user_id), $refs->one('user', $entry->getAttribute('handled_by'))])),
                 'avatar' => Avatars::user($user),
                 'badges' => [['label' => __('account::removal.request_states.'.$entry->status), 'icon' => $late ? 'warning' : ($waiting ? 'clock' : 'check'), 'tone' => $late ? 'danger' : ($waiting ? 'warning' : 'muted')]],
                 'cells' => [
-                    'type' => __('account::removal.request_types.'.$entry->type),
                     'status' => __('account::removal.request_states.'.$entry->status),
                     'sent' => $date($entry->created_at),
                     'due' => $waiting ? $date($entry->due_at) : null,

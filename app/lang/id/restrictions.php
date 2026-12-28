@@ -95,7 +95,6 @@ return [
     'send_appeal' => 'Kirim banding',
     'understood' => 'Saya mengerti',
     'notice_title' => 'Pemberitahuan tentang akun Anda',
-    'export' => 'Unduh data saya',
     'registration_refused' => 'Pendaftaran dengan alamat ini tidak dapat dilakukan.',
     'forbidden' => 'Tindakan ini dibatasi untuk akun Anda.',
     'group_frozen' => 'Grup ini dibatasi oleh administrator.',

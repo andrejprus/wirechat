@@ -1,22 +1,8 @@
 <?php
 
 return [
-    'show' => 'Anzeigen',
     'sort' => 'Sortieren nach',
     'per_page' => 'Pro Seite',
-    'sorts' => [
-        'newest' => 'Neueste zuerst',
-        'oldest' => 'Älteste zuerst',
-        'name' => 'Name',
-        'seen' => 'Letzte Anmeldung',
-    ],
-    'filters' => [
-        'all' => 'Alle',
-        'blocked' => 'Gesperrt',
-        'limited' => 'Eingeschränkt',
-        'unverified' => 'E-Mail nicht bestätigt',
-        'administrators' => 'Administratoren',
-    ],
     'open' => 'Profil',
     'registered' => 'Registriert',
     'last_sign_in' => 'Letzte Anmeldung',

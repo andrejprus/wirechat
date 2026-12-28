@@ -10,5 +10,4 @@ return [
     'add' => 'Lisää mallipohja',
     'save' => 'Tallenna',
     'delete' => 'Poista',
-    'languages' => 'Kielet',
 ];

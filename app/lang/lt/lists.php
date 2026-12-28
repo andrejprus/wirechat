@@ -3,8 +3,6 @@
 return [
     'search' => 'Ieškoti',
     'record' => 'Pavadinimas',
-    'details' => 'Išsami informacija',
-    'marks' => 'Ženklai',
     'sorts' => ['newest' => 'Naujausi pirmi', 'oldest' => 'Seniausi pirmi'],
     'clear' => 'Išvalyti',
     'views' => 'Stulpeliai ir išsaugoti filtrai',

@@ -10,6 +10,5 @@ return [
     'invalid' => 'Nhập một ngày có thật trong quá khứ, từ năm 1900.',
     'unset' => 'Chưa đặt',
     'correct' => 'Sửa ngày sinh',
-    'corrected' => 'Đã sửa ngày sinh.',
     'owns_limited' => 'Tài khoản này làm chủ một nhóm có giới hạn độ tuổi mà ngày này không đáp ứng. Hãy chuyển quyền chủ nhóm trước.',
 ];

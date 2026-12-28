@@ -10,5 +10,4 @@ return [
     'add' => '템플릿 추가',
     'save' => '저장',
     'delete' => '삭제',
-    'languages' => '언어',
 ];

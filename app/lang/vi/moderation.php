@@ -10,9 +10,6 @@ return [
         'all' => 'Tất cả',
         'from' => 'Từ',
         'to' => 'Đến',
-        'export' => 'Xuất CSV',
-        'journal_search' => 'Tìm theo người, đối tượng hoặc IP',
-        'signins_search' => 'Tìm theo email hoặc IP',
     ],
     'columns' => [
         'number' => 'Số',

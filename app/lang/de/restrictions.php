@@ -95,7 +95,6 @@ return [
     'send_appeal' => 'Einspruch senden',
     'understood' => 'Verstanden',
     'notice_title' => 'Hinweis zu deinem Konto',
-    'export' => 'Meine Daten herunterladen',
     'registration_refused' => 'Eine Registrierung mit dieser Adresse ist nicht möglich.',
     'forbidden' => 'Diese Aktion ist für dein Konto eingeschränkt.',
     'group_frozen' => 'Diese Gruppe wurde von einem Administrator eingeschränkt.',

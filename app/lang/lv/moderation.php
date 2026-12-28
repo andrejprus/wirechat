@@ -10,9 +10,6 @@ return [
         'all' => 'Visi',
         'from' => 'No',
         'to' => 'Līdz',
-        'export' => 'Eksportēt CSV',
-        'journal_search' => 'Meklēt pēc personas, objekta vai IP',
-        'signins_search' => 'Meklēt pēc e-pasta vai IP',
     ],
     'columns' => [
         'number' => 'Numurs',

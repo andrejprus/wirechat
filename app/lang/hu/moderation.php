@@ -10,9 +10,6 @@ return [
         'all' => 'Mind',
         'from' => 'Ettől',
         'to' => 'Eddig',
-        'export' => 'CSV exportálása',
-        'journal_search' => 'Keresés személy, objektum vagy IP szerint',
-        'signins_search' => 'Keresés e-mail vagy IP szerint',
     ],
     'columns' => [
         'number' => 'Sorszám',

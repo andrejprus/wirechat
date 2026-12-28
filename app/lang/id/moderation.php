@@ -10,9 +10,6 @@ return [
         'all' => 'Semua',
         'from' => 'Dari',
         'to' => 'Sampai',
-        'export' => 'Ekspor CSV',
-        'journal_search' => 'Cari menurut orang, objek, atau IP',
-        'signins_search' => 'Cari menurut email atau IP',
     ],
     'columns' => [
         'number' => 'Nomor',

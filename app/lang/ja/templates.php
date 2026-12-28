@@ -10,5 +10,4 @@ return [
     'add' => 'テンプレートを追加',
     'save' => '保存',
     'delete' => '削除',
-    'languages' => '言語',
 ];

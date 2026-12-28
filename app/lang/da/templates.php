@@ -10,5 +10,4 @@ return [
     'add' => 'Tilføj skabelon',
     'save' => 'Gem',
     'delete' => 'Slet',
-    'languages' => 'Sprog',
 ];

@@ -3,8 +3,6 @@
 return [
     'search' => 'Hľadať',
     'record' => 'Názov',
-    'details' => 'Podrobnosti',
-    'marks' => 'Označenia',
     'sorts' => ['newest' => 'Najnovšie prvé', 'oldest' => 'Najstaršie prvé'],
     'clear' => 'Vymazať',
     'views' => 'Stĺpce a uložené filtre',

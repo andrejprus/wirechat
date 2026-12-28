@@ -95,7 +95,6 @@ return [
     'send_appeal' => '申し立てる',
     'understood' => '確認しました',
     'notice_title' => 'アカウントに関するお知らせ',
-    'export' => '自分のデータをダウンロード',
     'registration_refused' => 'このアドレスでは登録できません。',
     'forbidden' => 'この操作はアカウントで制限されています。',
     'group_frozen' => 'このグループは管理者により制限されています。',

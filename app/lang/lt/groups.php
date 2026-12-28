@@ -40,7 +40,7 @@ return [
     'off' => 'Išjungta',
     'seconds' => ':count sek.',
     'days' => ':count d.',
-    'invites' => ['title' => 'Kvietimo nuorodos', 'expires' => 'Galioja iki', 'used' => 'Panaudota', 'active' => 'Aktyvi', 'inactive' => 'Neaktyvi', 'revoke' => 'Panaikinti'],
+    'invites' => ['expires' => 'Galioja iki', 'used' => 'Panaudota', 'active' => 'Aktyvi', 'inactive' => 'Neaktyvi', 'revoke' => 'Panaikinti'],
     'requests' => ['title' => 'Prašymai prisijungti', 'approve' => 'Patvirtinti', 'reject' => 'Atmesti', 'reject_reason' => 'Atmetimo priežastis', 'states' => ['pending' => 'Laukia', 'accepted' => 'Priimtas', 'dismissed' => 'Atmestas']],
     'statistics' => [
         'members' => 'Nauji nariai per dieną', 'left' => 'Išėję nariai per dieną', 'per_day' => 'Žinutės per dieną', 'per_hour' => 'Žinutės pagal valandas', 'languages' => 'Narių kalbos',

@@ -39,7 +39,7 @@ return [
     'off' => '关闭',
     'seconds' => ':count 秒',
     'days' => ':count 天',
-    'invites' => ['title' => '邀请链接', 'expires' => '到期时间', 'used' => '已使用', 'active' => '有效', 'inactive' => '无效', 'revoke' => '撤销'],
+    'invites' => ['expires' => '到期时间', 'used' => '已使用', 'active' => '有效', 'inactive' => '无效', 'revoke' => '撤销'],
     'requests' => ['title' => '入群申请', 'approve' => '批准', 'reject' => '拒绝', 'reject_reason' => '拒绝原因', 'states' => ['pending' => '等待处理', 'accepted' => '已接受', 'dismissed' => '已拒绝']],
     'statistics' => [
         'members' => '每日新成员', 'left' => '每日退出成员', 'per_day' => '每日消息数', 'per_hour' => '各时段消息数', 'languages' => '成员语言',

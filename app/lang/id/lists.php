@@ -3,8 +3,6 @@
 return [
     'search' => 'Cari',
     'record' => 'Nama',
-    'details' => 'Detail',
-    'marks' => 'Penanda',
     'sorts' => ['newest' => 'Terbaru dulu', 'oldest' => 'Terlama dulu'],
     'clear' => 'Bersihkan',
     'views' => 'Kolom dan filter tersimpan',

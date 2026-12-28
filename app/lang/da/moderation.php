@@ -10,9 +10,6 @@ return [
         'all' => 'Alle',
         'from' => 'Fra',
         'to' => 'Til',
-        'export' => 'Eksportér CSV',
-        'journal_search' => 'Søg efter person, objekt eller IP',
-        'signins_search' => 'Søg efter e-mail eller IP',
     ],
     'columns' => [
         'number' => 'Nummer',

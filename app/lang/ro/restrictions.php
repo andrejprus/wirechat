@@ -95,7 +95,6 @@ return [
     'send_appeal' => 'Trimite contestația',
     'understood' => 'Am înțeles',
     'notice_title' => 'O notificare despre contul tău',
-    'export' => 'Descarcă datele mele',
     'registration_refused' => 'Înregistrarea cu această adresă nu este posibilă.',
     'forbidden' => 'Această acțiune este restricționată pentru contul tău.',
     'group_frozen' => 'Acest grup a fost restricționat de un administrator.',

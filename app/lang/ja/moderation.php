@@ -10,9 +10,6 @@ return [
         'all' => 'すべて',
         'from' => '開始',
         'to' => '終了',
-        'export' => 'CSVを書き出す',
-        'journal_search' => '人・対象・IPで検索',
-        'signins_search' => 'メールまたはIPで検索',
     ],
     'columns' => [
         'number' => '番号',

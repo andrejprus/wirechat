@@ -95,7 +95,6 @@ return [
     'send_appeal' => 'İtiraz gönder',
     'understood' => 'Anladım',
     'notice_title' => 'Hesabınızla ilgili bir bildirim',
-    'export' => 'Verilerimi indir',
     'registration_refused' => 'Bu adresle kayıt olunamaz.',
     'forbidden' => 'Bu işlem hesabınız için kısıtlandı.',
     'group_frozen' => 'Bu grup bir yönetici tarafından kısıtlandı.',

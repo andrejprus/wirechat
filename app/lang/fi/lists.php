@@ -3,8 +3,6 @@
 return [
     'search' => 'Hae',
     'record' => 'Nimi',
-    'details' => 'Tiedot',
-    'marks' => 'Merkinnät',
     'sorts' => ['newest' => 'Uusimmat ensin', 'oldest' => 'Vanhimmat ensin'],
     'clear' => 'Tyhjennä',
     'views' => 'Sarakkeet ja tallennetut suodattimet',

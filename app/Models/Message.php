@@ -280,7 +280,7 @@ class Message extends Model
     /** A stored text that fails its signature is never shown. */
     public function getBodyAttribute(?string $value): ?string
     {
-        // Lists, search, notices and exports show this instead of the ciphertext of a secret chat.
+        // Lists, search and notices show this instead of the ciphertext of a secret chat.
         if (is_string($value) && app(SecretChats::class)->isSecret($this->attributes['conversation_id'] ?? null)) {
             return __('wirechat::secret.encrypted_message');
         }

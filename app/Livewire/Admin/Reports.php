@@ -80,8 +80,8 @@ class Reports extends Component
         $this->assign($administrator, Report::query()->findOrFail($this->recordId($id)));
     }
 
-    /** @param array<int, string> $ids */
-    public function bulkTake(array $ids): void
+    /** @param list<int|string> $ids */
+    protected function bulkTake(array $ids): void
     {
         $administrator = $this->administrator('reports.handle');
         Report::query()->scopes(['waiting'])->whereKey($ids)->get()->each(fn (Report $report) => $this->assign($administrator, $report));

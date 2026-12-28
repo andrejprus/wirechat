@@ -10,6 +10,5 @@ return [
     'invalid' => 'Ievadiet īstu datumu pagātnē, sākot no 1900. gada.',
     'unset' => 'Nav norādīts',
     'correct' => 'Labot dzimšanas datumu',
-    'corrected' => 'Dzimšanas datums labots.',
     'owns_limited' => 'Kontam pieder grupa, kuras vecuma ierobežojumam šis datums neatbilst. Vispirms nododiet īpašumtiesības.',
 ];

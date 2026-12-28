@@ -7,7 +7,6 @@ use App\Admin\Chart;
 use App\Admin\Refs;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
-use App\Moderation\Csv;
 use App\Moderation\GroupMemberLimit;
 use App\Moderation\GroupSettings;
 use App\Moderation\InviteJoins;
@@ -32,7 +31,6 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
@@ -328,32 +326,6 @@ trait ManagesGroup
         $this->rejectReason = '';
     }
 
-    /** Fields, members and statistics. No message text. */
-    public function exportGroup(GroupDirectory $directory): StreamedResponse
-    {
-        $this->administrator();
-        $group = $this->openGroup();
-        $statistics = $directory->statistics($group, ViewerZone::of($this->administrator()));
-        $members = $group->conversation->participants()->with('participantable')->get();
-
-        $rows = [
-            [__('account::groups.columns.id'), $group->getKey()],
-            [__('account::groups.fields.name'), $group->name],
-            [__('account::groups.fields.description'), $group->description],
-        ];
-
-        foreach ($members as $member) {
-            $account = $member->getRelationValue('participantable');
-            $rows[] = [__('account::admin.roles.'.$member->role->value), $account?->getAttribute('name'), $account?->getAttribute('email'), $member->created_at?->toIso8601String()];
-        }
-
-        foreach ($statistics['perDay'] as $day => $total) {
-            $rows[] = [$day, $total, $statistics['members'][$day], $statistics['left'][$day]];
-        }
-
-        return Csv::download('group-'.$group->getKey().'.csv', ['', '', '', ''], $rows);
-    }
-
     public function askRemove(mixed $id): void
     {
         $this->administrator('groups.remove');
@@ -386,19 +358,19 @@ trait ManagesGroup
         $this->resetConfirmation();
     }
 
-    /** @param array<int, string> $ids */
-    public function bulkArchive(array $ids): void
+    /** @param list<int|string> $ids */
+    protected function bulkArchive(array $ids): void
     {
         $this->setArchived($ids, true);
     }
 
-    /** @param array<int, string> $ids */
-    public function bulkUnarchive(array $ids): void
+    /** @param list<int|string> $ids */
+    protected function bulkUnarchive(array $ids): void
     {
         $this->setArchived($ids, false);
     }
 
-    /** @param array<int, string> $ids */
+    /** @param list<int|string> $ids */
     private function setArchived(array $ids, bool $archived): void
     {
         $administrator = $this->administrator('groups.manage');

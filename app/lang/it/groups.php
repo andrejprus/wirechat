@@ -40,7 +40,7 @@ return [
     'off' => 'No',
     'seconds' => ':count secondi',
     'days' => ':count giorni',
-    'invites' => ['title' => 'Link di invito', 'expires' => 'Scadenza', 'used' => 'Usato', 'active' => 'Attivo', 'inactive' => 'Non attivo', 'revoke' => 'Revoca'],
+    'invites' => ['expires' => 'Scadenza', 'used' => 'Usato', 'active' => 'Attivo', 'inactive' => 'Non attivo', 'revoke' => 'Revoca'],
     'requests' => ['title' => 'Richieste di accesso', 'approve' => 'Approva', 'reject' => 'Rifiuta', 'reject_reason' => 'Motivo del rifiuto', 'states' => ['pending' => 'In attesa', 'accepted' => 'Accettata', 'dismissed' => 'Respinta']],
     'statistics' => [
         'members' => 'Nuovi membri al giorno', 'left' => 'Membri usciti al giorno', 'per_day' => 'Messaggi al giorno', 'per_hour' => 'Messaggi per ora', 'languages' => 'Lingue dei membri',

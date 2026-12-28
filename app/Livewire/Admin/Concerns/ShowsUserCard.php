@@ -257,6 +257,7 @@ trait ShowsUserCard
     {
         $administrator = $this->administrator('users.edit');
         $user = $this->carded();
+        $this->guardAccount($administrator, $user);
 
         if (! $user->hasVerifiedEmail()) {
             $user->markEmailAsVerified();

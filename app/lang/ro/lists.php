@@ -3,8 +3,6 @@
 return [
     'search' => 'Caută',
     'record' => 'Nume',
-    'details' => 'Detalii',
-    'marks' => 'Marcaje',
     'sorts' => ['newest' => 'Cele mai noi', 'oldest' => 'Cele mai vechi'],
     'clear' => 'Golește',
     'views' => 'Coloane și filtre salvate',

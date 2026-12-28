@@ -3,8 +3,6 @@
 return [
     'search' => 'Keresés',
     'record' => 'Név',
-    'details' => 'Részletek',
-    'marks' => 'Jelölések',
     'sorts' => ['newest' => 'Legújabbak elöl', 'oldest' => 'Legrégebbiek elöl'],
     'clear' => 'Törlés',
     'views' => 'Oszlopok és mentett szűrők',

@@ -3,8 +3,6 @@
 return [
     'search' => 'Søg',
     'record' => 'Navn',
-    'details' => 'Detaljer',
-    'marks' => 'Markeringer',
     'sorts' => ['newest' => 'Nyeste først', 'oldest' => 'Ældste først'],
     'clear' => 'Ryd',
     'views' => 'Kolonner og gemte filtre',

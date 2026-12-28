@@ -10,9 +10,6 @@ return [
         'all' => '전체',
         'from' => '시작',
         'to' => '종료',
-        'export' => 'CSV 내보내기',
-        'journal_search' => '사람, 대상 또는 IP로 검색',
-        'signins_search' => '이메일 또는 IP로 검색',
     ],
     'columns' => [
         'number' => '번호',

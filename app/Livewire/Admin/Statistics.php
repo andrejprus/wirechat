@@ -8,7 +8,6 @@ use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Models\User;
 use App\Moderation\Appeal;
-use App\Moderation\Csv;
 use App\Moderation\Reasons;
 use App\Moderation\Report;
 use App\Services\Admin\PeriodStatistics;
@@ -20,7 +19,6 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Number;
 use Illuminate\View\View;
 use Livewire\Component;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 
 class Statistics extends Component
@@ -43,16 +41,6 @@ class Statistics extends Component
     {
         $this->to = now()->toDateString();
         $this->from = now()->subDays(29)->toDateString();
-    }
-
-    public function export(PeriodStatistics $period): StreamedResponse
-    {
-        $this->administrator();
-        [$from, $to] = $this->range();
-        $days = $period->daily($from, $to, $this->language, $this->country);
-        $header = [__('account::statistics.day'), ...array_map(static fn (string $name): string => __('account::statistics.figures.'.$name), array_keys((array) reset($days)))];
-
-        return Csv::download('statistics.csv', $header, array_map(static fn (string $day, array $counts): array => [$day, ...array_values($counts)], array_keys($days), $days));
     }
 
     protected function ability(): string

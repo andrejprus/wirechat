@@ -10,9 +10,6 @@ return [
         'all' => 'Všetko',
         'from' => 'Od',
         'to' => 'Do',
-        'export' => 'Exportovať CSV',
-        'journal_search' => 'Hľadať podľa osoby, objektu alebo IP',
-        'signins_search' => 'Hľadať podľa e-mailu alebo IP',
     ],
     'columns' => [
         'number' => 'Číslo',

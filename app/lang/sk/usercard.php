@@ -1,22 +1,8 @@
 <?php
 
 return [
-    'show' => 'Zobraziť',
     'sort' => 'Zoradiť podľa',
     'per_page' => 'Na stránku',
-    'sorts' => [
-        'newest' => 'Najnovšie prvé',
-        'oldest' => 'Najstaršie prvé',
-        'name' => 'Meno',
-        'seen' => 'Posledné prihlásenie',
-    ],
-    'filters' => [
-        'all' => 'Všetci',
-        'blocked' => 'Zablokovaní',
-        'limited' => 'Obmedzení',
-        'unverified' => 'E-mail neoverený',
-        'administrators' => 'Správcovia',
-    ],
     'open' => 'Karta',
     'registered' => 'Registrácia',
     'last_sign_in' => 'Posledné prihlásenie',

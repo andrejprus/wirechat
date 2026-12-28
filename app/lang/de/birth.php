@@ -10,6 +10,5 @@ return [
     'invalid' => 'Gib ein echtes Datum in der Vergangenheit ab 1900 ein.',
     'unset' => 'Nicht angegeben',
     'correct' => 'Geburtsdatum korrigieren',
-    'corrected' => 'Geburtsdatum korrigiert.',
     'owns_limited' => 'Dieses Konto besitzt eine Gruppe, deren Altersgrenze dieses Datum nicht erfüllt. Übertrage zuerst die Eigentümerschaft.',
 ];
