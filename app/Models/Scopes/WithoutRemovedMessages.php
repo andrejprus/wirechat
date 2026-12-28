@@ -2,6 +2,8 @@
 
 namespace Wirechat\Wirechat\Models\Scopes;
 
+use Closure;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
@@ -33,6 +35,34 @@ class WithoutRemovedMessages implements Scope
     }
 
     /**
+     * The actions of a message by which this user deleted it for themselves,
+     * for a whereHas() on messages.
+     */
+    public static function deletionsBy(Model|Authenticatable $user): Closure
+    {
+        $messagesTable = Wirechat::messageModelTable();
+        $participantsTable = Wirechat::participantModelTable();
+        $actorType = $user->getMorphClass();
+        $actorId = $user->getKey();
+
+        // A deletion can identify the account directly or its participant in
+        // this conversation. The latter must match both morph and account ID.
+        $legacy = fn ($q) => $q->whereActor($user);
+        // A host may also record actor_id on participants. Always correlate
+        // with the action that removed this message.
+        $matching = fn ($member) => $member->byParticipants()->whereExists(
+            fn ($q) => $q->selectRaw('1')->from($participantsTable)
+                ->whereColumn("$participantsTable.id", $member->qualifyColumn('actor_id'))
+                ->whereColumn("$participantsTable.conversation_id", "$messagesTable.conversation_id")
+                ->where("$participantsTable.participantable_id", $actorId)
+                ->where("$participantsTable.participantable_type", $actorType)
+        );
+
+        return fn ($q) => $q->scopes(['deletions'])
+            ->where(fn ($sub) => $sub->where($legacy)->orWhere($matching));
+    }
+
+    /**
      * Apply the scope to a given Eloquent query builder.
      *
      * This scope filters out messages that are considered "removed" for the authenticated user.
@@ -52,23 +82,7 @@ class WithoutRemovedMessages implements Scope
         }
 
         $user = auth()->user();
-        $legacyActorType = $user->getMorphClass();
-        $legacyActorId = $user->getKey();
-
-        // A deletion can identify the account directly or its participant in
-        // this conversation. The latter must match both morph and account ID.
-        $legacy = fn ($q) => $q->whereActor($user);
-        // A host may also record actor_id on participants. Always correlate
-        // with the action that removed this message.
-        $matching = fn ($member) => $member->byParticipants()->whereExists(
-            fn ($q) => $q->selectRaw('1')->from($participantsTable)
-                ->whereColumn("$participantsTable.id", $member->qualifyColumn('actor_id'))
-                ->whereColumn("$participantsTable.conversation_id", "$messagesTable.conversation_id")
-                ->where("$participantsTable.participantable_id", $legacyActorId)
-                ->where("$participantsTable.participantable_type", $legacyActorType)
-        );
-        $builder->whereDoesntHave('actions', fn ($q) => $q->scopes(['deletions'])
-            ->where(fn ($sub) => $sub->where($legacy)->orWhere($matching)));
+        $builder->whereDoesntHave('actions', self::deletionsBy($user));
 
         $viewer = fn ($q) => $q->whereParticipantable($user);
         $noCutoff = fn ($q) => $q->whereNull('conversation_cleared_at')->whereNull('conversation_deleted_at');

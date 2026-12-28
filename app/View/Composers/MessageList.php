@@ -43,6 +43,7 @@ class MessageList extends Composer
             'authParticipant' => $authParticipant,
             'isGroup' => $data['isGroup'] ?? $conversation->isGroup(),
         ];
+        $context['deletedQuotes'] = $component->deletedQuoteIds($data['loadedMessages'] ?? []);
         // Decided once for the whole list; the delete actions ask again.
         $context['deletesBoth'] = $list['deleteForBothEnabled'] && ($data['isPrivate'] ?? $conversation->isPrivate());
         $context['deletesPeer'] = $context['deletesBoth'] && $conversation->allowsDeletingPeerMessages($auth);
@@ -359,9 +360,10 @@ class MessageList extends Composer
             ? (bool) $context['conversation']->group?->allowsMembersToSendMessages()
             : $context['authParticipant'] !== null);
         $canReply = $canUse && $context['replyEnabled'] && ! $context['readOnlyStorage'];
-        // History the viewer cleared (a deleted chat clears it too) stays gone in quotes.
+        // What the viewer deleted for themselves, or cleared (a deleted chat clears it too), stays gone in quotes.
         $clearedAt = $context['authParticipant']?->conversation_cleared_at;
-        $cleared = $parent && $clearedAt && $parent->created_at?->lte($clearedAt);
+        $cleared = $parent && (isset($context['deletedQuotes'][(int) $parent->getKey()])
+            || ($clearedAt && $parent->created_at?->lte($clearedAt)));
         $quote = $parent && ! $cleared && $context['quoteEnabled'] ? $message->quote() : null;
         $canDeleteForEveryone = $canUse && $context['deleteEnabled']
             && ($message->ownedBy($auth) || ($authIsAdmin && $isGroup) || $context['deletesPeer']);

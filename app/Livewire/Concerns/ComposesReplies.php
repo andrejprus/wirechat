@@ -3,11 +3,32 @@
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Support\Access;
 
 /** The message the composer answers, and the quoted part of it. */
 trait ComposesReplies
 {
+    /**
+     * Originals of these replies that the viewer deleted for themselves: a
+     * reply must not show them their text or file again.
+     *
+     * @param  iterable<mixed>  $days  Loaded messages, grouped by day
+     * @return array<int, true> keyed by message id
+     */
+    public function deletedQuoteIds(iterable $days): array
+    {
+        $ids = collect($days)->flatten(1)->pluck('reply_id')->filter()->unique()->values()->all();
+
+        if ($ids === [] || ! $this->auth) {
+            return [];
+        }
+
+        return Wirechat::messageModelClass()::query()->withoutGlobalScopes()->whereKey($ids)
+            ->whereHas('actions', WithoutRemovedMessages::deletionsBy($this->auth))
+            ->pluck('id')->mapWithKeys(static fn ($id): array => [(int) $id => true])->all();
+    }
+
     public function setReply(string $id): void
     {
         abort_unless($this->panel()->hasMessageReplyAction(), 403);
