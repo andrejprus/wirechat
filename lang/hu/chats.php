@@ -150,6 +150,15 @@ return [
                     ],
                 ],
             ],
+            'typing_indicator' => [
+                'heading' => 'Gépelésjelző',
+                'options' => [
+                    'share' => [
+                        'label' => 'Mutassa, ha írok',
+                        'description' => 'Kikapcsolva mások nem látják, hogy írsz, felvételt készítesz vagy feltöltesz. Te továbbra is látod, ha ők teszik.',
+                    ],
+                ],
+            ],
         ],
     ],
     'actions' => [

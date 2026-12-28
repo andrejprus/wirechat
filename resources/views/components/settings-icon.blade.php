@@ -68,6 +68,10 @@
         @case('read-receipts')
             <path d="m2.5 12.5 4.5 4.5 9-10M11.5 15.5 13 17l8.5-10" />
             @break
+        @case('typing-indicator')
+            <rect x="2.5" y="6" width="19" height="12" rx="6" />
+            <path d="M8 12h.01M12 12h.01M16 12h.01" />
+            @break
         @case('everybody')
             <circle cx="12" cy="12" r="9" />
             <path d="M3.5 9H8l2 3-2 2v3l1.5 3.5M15 3.8 13.5 7l2 3H20" />

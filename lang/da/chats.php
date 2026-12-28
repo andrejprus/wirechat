@@ -153,6 +153,15 @@ return [
                     ],
                 ],
             ],
+            'typing_indicator' => [
+                'heading' => 'Skriveindikator',
+                'options' => [
+                    'share' => [
+                        'label' => 'Vis, når jeg skriver',
+                        'description' => 'Når det er slået fra, kan andre ikke se, at du skriver, optager eller uploader. Du kan stadig se det, når de gør.',
+                    ],
+                ],
+            ],
         ],
     ],
 

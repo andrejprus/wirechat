@@ -56,6 +56,11 @@ class ChatActivity
             return true;
         }
 
+        // The member shows nobody what they are doing. Allowed, but not sent.
+        if (! Wirechat::settings($user)->typing_indicator_enabled) {
+            return true;
+        }
+
         // Unlike an account-wide presence refresh, a typing hint names a writer and a chat.
         $channels = $people
             ->reject(fn (Model $person): bool => $this->presence->blocks($person, $user))

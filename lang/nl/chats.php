@@ -153,6 +153,15 @@ return [
                     ],
                 ],
             ],
+            'typing_indicator' => [
+                'heading' => 'Typindicator',
+                'options' => [
+                    'share' => [
+                        'label' => 'Tonen wanneer ik typ',
+                        'description' => 'Als dit uit staat, zien anderen niet dat je typt, opneemt of uploadt. Je ziet het nog wel wanneer zij dat doen.',
+                    ],
+                ],
+            ],
         ],
     ],
 

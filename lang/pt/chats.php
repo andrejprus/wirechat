@@ -153,6 +153,15 @@ return [
                     ],
                 ],
             ],
+            'typing_indicator' => [
+                'heading' => 'Indicador de escrita',
+                'options' => [
+                    'share' => [
+                        'label' => 'Mostrar quando estou a escrever',
+                        'description' => 'Quando está desativado, os outros não veem que está a escrever, a gravar ou a carregar ficheiros. Continua a ver quando eles o fazem.',
+                    ],
+                ],
+            ],
         ],
     ],
 

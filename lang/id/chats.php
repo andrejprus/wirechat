@@ -153,6 +153,15 @@ return [
                     ],
                 ],
             ],
+            'typing_indicator' => [
+                'heading' => 'Indikator mengetik',
+                'options' => [
+                    'share' => [
+                        'label' => 'Tampilkan saat saya mengetik',
+                        'description' => 'Jika nonaktif, orang lain tidak melihat bahwa Anda sedang mengetik, merekam, atau mengunggah. Anda tetap melihatnya saat mereka melakukannya.',
+                    ],
+                ],
+            ],
         ],
     ],
 

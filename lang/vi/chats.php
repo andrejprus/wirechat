@@ -153,6 +153,15 @@ return [
                     ],
                 ],
             ],
+            'typing_indicator' => [
+                'heading' => 'Chỉ báo đang nhập',
+                'options' => [
+                    'share' => [
+                        'label' => 'Hiển thị khi tôi đang nhập',
+                        'description' => 'Khi tắt, người khác không thấy bạn đang nhập, ghi âm, quay video hoặc tải lên. Bạn vẫn thấy khi họ làm vậy.',
+                    ],
+                ],
+            ],
         ],
     ],
 

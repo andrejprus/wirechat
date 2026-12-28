@@ -158,6 +158,15 @@ return [
                     ],
                 ],
             ],
+            'typing_indicator' => [
+                'heading' => 'Typing indicator',
+                'options' => [
+                    'share' => [
+                        'label' => 'Show when I’m typing',
+                        'description' => 'When this is off, others do not see that you are typing, recording or uploading. You still see it when they do.',
+                    ],
+                ],
+            ],
         ],
     ],
 

@@ -150,6 +150,15 @@ return [
                     ],
                 ],
             ],
+            'typing_indicator' => [
+                'heading' => 'Wskaźnik pisania',
+                'options' => [
+                    'share' => [
+                        'label' => 'Pokazuj, gdy piszę',
+                        'description' => 'Po wyłączeniu inni nie widzą, że piszesz, nagrywasz lub przesyłasz plik. Ty nadal widzisz, gdy oni to robią.',
+                    ],
+                ],
+            ],
         ],
     ],
     'actions' => [

@@ -60,7 +60,10 @@ class PresenceController
         // Only chats the status pass found to be the viewer's to see.
         $receipts = app(MessageReceipts::class)->covered($user, array_keys($statuses));
 
-        return response()->json(['statuses' => (object) $statuses, 'receipts' => (object) $receipts])
+        // So that open tabs stop or start sending hints after the setting changes.
+        $typing = Wirechat::settings($user)->typing_indicator_enabled;
+
+        return response()->json(['statuses' => (object) $statuses, 'receipts' => (object) $receipts, 'typing' => $typing])
             ->header('Cache-Control', 'no-store, private');
     }
 

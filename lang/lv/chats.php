@@ -150,6 +150,15 @@ return [
                     ],
                 ],
             ],
+            'typing_indicator' => [
+                'heading' => 'Rakstīšanas indikators',
+                'options' => [
+                    'share' => [
+                        'label' => 'Rādīt, kad rakstu',
+                        'description' => 'Ja izslēgts, citi neredz, ka rakstāt, ierakstāt vai augšupielādējat. Jūs joprojām redzat, kad to dara viņi.',
+                    ],
+                ],
+            ],
         ],
     ],
     'actions' => [

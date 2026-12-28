@@ -6,6 +6,8 @@ interface PresenceConfig {
     beat: string;
     typing: string;
     token: string;
+    /** Off when the viewer does not show others what they are typing. */
+    sharesActivity?: boolean;
     channel: string | null;
     events: { typing: string; presence: string; receipts: string; message: string };
     actions: Record<string, string>;
@@ -76,6 +78,7 @@ class Hub {
     #frame: number | undefined;
     #teardown: number | undefined;
     #active = false;
+    #shares = true;
     #heartbeat = 0;
     #outbox: Promise<unknown> = Promise.resolve();
 
@@ -95,6 +98,7 @@ class Hub {
         if (!hub) hubs.set(scope, hub = new Hub(config, scope));
         if (hub.#config.channel !== config.channel) hub.#stopListening();
         hub.#config = config;
+        hub.#shares = config.sharesActivity !== false;
         clearTimeout(hub.#teardown);
         if (hub.#references++ === 0) {
             // Returning before the teardown: the answer that was on its way has
@@ -120,7 +124,7 @@ class Hub {
 
     send(conversation: string, action: string) {
         // In order, so that a late "typing" never follows its "cancel".
-        if (!this.#config.channel || !this.#stops.size) return;
+        if (!this.#shares || !this.#config.channel || !this.#stops.size) return;
         this.#outbox = this.#outbox.then(() => this.#config.channel && this.#stops.size
             ? this.#post(this.#config.typing, { conversation, action }) : undefined).catch(() => {});
     }
@@ -255,9 +259,10 @@ class Hub {
                 timezone: timeZone(),
             });
             const result = response.ok
-                ? await response.json() as { statuses: Record<string, Status>; receipts?: Record<string, Receipt> } : null;
+                ? await response.json() as { statuses: Record<string, Status>; receipts?: Record<string, Receipt>; typing?: boolean } : null;
             if (request !== this.#heartbeat) return;
 
+            if (result) this.#shares = result.typing !== false;
             this.#statuses.clear();
             if (!response.ok) wait = BEAT_MS * 3;
             for (const id of watch) {

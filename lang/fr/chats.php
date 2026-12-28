@@ -156,6 +156,15 @@ return [
                     ],
                 ],
             ],
+            'typing_indicator' => [
+                'heading' => 'Indicateur de saisie',
+                'options' => [
+                    'share' => [
+                        'label' => 'Montrer quand j’écris',
+                        'description' => 'Lorsque cette option est désactivée, les autres ne voient pas que vous écrivez, enregistrez ou envoyez un fichier. Vous le voyez toujours quand ils le font.',
+                    ],
+                ],
+            ],
         ],
     ],
 

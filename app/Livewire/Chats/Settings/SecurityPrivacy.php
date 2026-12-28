@@ -25,6 +25,9 @@ class SecurityPrivacy extends SettingsPage
     public bool $readReceipts = true;
 
     #[Locked]
+    public bool $typingIndicator = true;
+
+    #[Locked]
     public string $lastSeenVisibility = 'everybody';
 
     /** Text to look for when adding an exception; the browser may send anything. */
@@ -42,7 +45,7 @@ class SecurityPrivacy extends SettingsPage
     protected function toastsWhenBusy(string $methodName): bool
     {
         return in_array($methodName, [
-            'toggleGroupsCanAddMe', 'toggleReadReceipts',
+            'toggleGroupsCanAddMe', 'toggleReadReceipts', 'toggleTypingIndicator',
             'setLastSeenVisibility', 'addLastSeenException', 'removeLastSeenException',
             'setPrivacyAudience', 'addPrivacyException', 'removePrivacyException',
         ], true);
@@ -142,6 +145,7 @@ class SecurityPrivacy extends SettingsPage
     {
         $this->groupsCanAddMe = $settings->groups_can_add_me;
         $this->readReceipts = $settings->read_receipts_enabled;
+        $this->typingIndicator = $settings->typing_indicator_enabled;
     }
 
     public function toggleGroupsCanAddMe(): void
@@ -156,6 +160,22 @@ class SecurityPrivacy extends SettingsPage
         $this->showSettings(app(WirechatSettingsManager::class)->updateFor($this->settingsOwner(), [
             UserSetting::READ_RECEIPTS->value => ! $this->readReceipts,
         ]));
+    }
+
+    public function toggleTypingIndicator(): void
+    {
+        abort_unless($this->sendsActivity(), 422);
+
+        $this->showSettings(app(WirechatSettingsManager::class)->updateFor($this->settingsOwner(), [
+            UserSetting::TYPING_INDICATOR->value => ! $this->typingIndicator,
+        ]));
+        $this->dispatch('wirechat-presence-refresh');
+    }
+
+    /** Whether the panel tells others what a member is typing at all. */
+    private function sendsActivity(): bool
+    {
+        return $this->panel()->hasPresence() && $this->panel()->hasBroadcasting();
     }
 
     protected function settingsOwner(): Model
@@ -177,6 +197,7 @@ class SecurityPrivacy extends SettingsPage
     {
         return [
             'appName' => config('app.name', __('wirechat::chat.labels.this_app')),
+            'showsTypingIndicator' => $this->sendsActivity(),
             ...$this->window()->viewData($this->lastSeenVisibility, $this->lastSeenSearch, $this->privacyList, $this->privacySearch),
         ];
     }

@@ -150,6 +150,15 @@ return [
                     ],
                 ],
             ],
+            'typing_indicator' => [
+                'heading' => 'Indikátor písania',
+                'options' => [
+                    'share' => [
+                        'label' => 'Ukazovať, keď píšem',
+                        'description' => 'Ak je vypnuté, ostatní nevidia, že píšete, nahrávate zvuk či video alebo odosielate súbor. Vy to u nich vidíte naďalej.',
+                    ],
+                ],
+            ],
         ],
     ],
     'actions' => [

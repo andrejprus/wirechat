@@ -47,6 +47,11 @@ class Index extends SettingsPage
             ];
         }
 
+        $typing = [];
+        if ($this->panel()->hasPresence() && $this->panel()->hasBroadcasting()) {
+            $typing['typing-indicator'] = __('wirechat::chats.settings.security_privacy.typing_indicator.options.share.label');
+        }
+
         if ($this->panel()->hasPresence()) {
             $privacy['last-seen'] = __('wirechat::presence.settings.heading');
         }
@@ -70,11 +75,13 @@ class Index extends SettingsPage
                     'items' => [
                         'add-me' => __('wirechat::chats.settings.security_privacy.groups.options.add_me.label'),
                         'read-receipts' => __('wirechat::chats.settings.security_privacy.read_receipts.options.share.label'),
+                        ...$typing,
                         ...$privacy,
                     ],
                     'keywords' => [
                         'add-me' => __('wirechat::chats.settings.security_privacy.groups.heading'),
                         'read-receipts' => __('wirechat::chats.settings.security_privacy.read_receipts.heading'),
+                        'typing-indicator' => __('wirechat::chats.settings.security_privacy.typing_indicator.heading'),
                     ],
                 ],
             ],

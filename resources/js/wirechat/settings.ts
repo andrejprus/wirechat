@@ -13,7 +13,7 @@ interface PrivacyWire {
     }) => void): Stop;
 }
 
-const privacyWrites = /^(toggle(GroupsCanAddMe|ReadReceipts)|set(LastSeenVisibility|PrivacyAudience)|(add|remove)(LastSeen|Privacy)Exception)$/;
+const privacyWrites = /^(toggle(GroupsCanAddMe|ReadReceipts|TypingIndicator)|set(LastSeenVisibility|PrivacyAudience)|(add|remove)(LastSeen|Privacy)Exception)$/;
 
 /** The rows, panels and person searches of "Security & Privacy". Only what is open lives here. */
 export function wirechatPrivacy() {

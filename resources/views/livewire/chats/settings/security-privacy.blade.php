@@ -89,6 +89,33 @@
             </div>
         </section>
 
+        @if ($showsTypingIndicator)
+            <section class="space-y-3 text-left" aria-labelledby="{{ $this->wirechatElementId('settings-security-privacy-typing-heading') }}">
+                <h3 id="{{ $this->wirechatElementId('settings-security-privacy-typing-heading') }}" class="flex items-center gap-2 px-3 text-sm font-semibold" dusk="settings-security-privacy-typing-heading">
+                    <x-wirechat::settings-icon name="typing-indicator" class="size-4!" />
+                    {{ __('wirechat::chats.settings.security_privacy.typing_indicator.heading') }}
+                </h3>
+                <div class="wc-settings-group">
+                    <x-wirechat::label data-wc-setting="typing-indicator" tabindex="-1" class="wc-settings-row cursor-pointer">
+                        <span class="wc-settings-symbol bg-violet-600"><x-wirechat::settings-icon name="typing-indicator" /></span>
+                        <span class="min-w-0 flex-1">
+                            {{ __('wirechat::chats.settings.security_privacy.typing_indicator.options.share.label') }}
+                            <small id="wc-{{ $this->getId() }}-typing-indicator">
+                                {{ __('wirechat::chats.settings.security_privacy.typing_indicator.options.share.description') }}
+                            </small>
+                        </span>
+                        <x-wirechat::switch :on="$typingIndicator"
+                            wire:click="toggleTypingIndicator"
+                            wire:loading.attr="disabled" wire:target="toggleTypingIndicator"
+                            dusk="settings-security-privacy-typing-indicator-toggle"
+                            aria-describedby="wc-{{ $this->getId() }}-typing-indicator"
+                            aria-label="{{ __('wirechat::chats.settings.security_privacy.typing_indicator.options.share.label') }}"
+                        />
+                    </x-wirechat::label>
+                </div>
+            </section>
+        @endif
+
         {{-- Nothing by default. A host can add switches of its own. --}}
         @includeIf('wirechat::livewire.chats.settings.partials.security-privacy-extra')
 

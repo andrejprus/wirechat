@@ -158,6 +158,15 @@ return [
                     ],
                 ],
             ],
+            'typing_indicator' => [
+                'heading' => 'Tippanzeige',
+                'options' => [
+                    'share' => [
+                        'label' => 'Anzeigen, wenn ich schreibe',
+                        'description' => 'Wenn dies aus ist, sehen andere nicht, dass du schreibst, aufnimmst oder etwas hochlädst. Du siehst es bei ihnen weiterhin.',
+                    ],
+                ],
+            ],
         ],
     ],
 

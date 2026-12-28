@@ -8,6 +8,7 @@ use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Events\PresenceChanged;
 use Wirechat\Wirechat\Events\ReceiptsChanged;
 use Wirechat\Wirechat\Events\TypingChanged;
+use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Services\Presence;
 
 /**
@@ -39,6 +40,7 @@ class PresenceConfig extends Composer
             'beat' => route("wirechat.presence.{$panel->getId()}.beat", [], false),
             'typing' => route("wirechat.presence.{$panel->getId()}.typing", [], false),
             'token' => csrf_token(),
+            'sharesActivity' => Wirechat::settings($user)->typing_indicator_enabled,
             'channel' => $listening ? app(Presence::class)->channel($panel, $user) : null,
             'events' => ['typing' => '.'.TypingChanged::class, 'presence' => '.'.PresenceChanged::class,
                 'receipts' => '.'.ReceiptsChanged::class, 'message' => '.'.NotifyParticipant::class],

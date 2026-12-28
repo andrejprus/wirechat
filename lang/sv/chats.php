@@ -153,6 +153,15 @@ return [
                     ],
                 ],
             ],
+            'typing_indicator' => [
+                'heading' => 'Skrivindikator',
+                'options' => [
+                    'share' => [
+                        'label' => 'Visa när jag skriver',
+                        'description' => 'När detta är av ser andra inte att du skriver, spelar in eller laddar upp. Du ser fortfarande när de gör det.',
+                    ],
+                ],
+            ],
         ],
     ],
 

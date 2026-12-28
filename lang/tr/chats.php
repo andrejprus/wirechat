@@ -158,6 +158,15 @@ return [
                     ],
                 ],
             ],
+            'typing_indicator' => [
+                'heading' => 'Yazıyor göstergesi',
+                'options' => [
+                    'share' => [
+                        'label' => 'Yazdığımı göster',
+                        'description' => 'Kapalıyken başkaları yazdığınızı, kayıt yaptığınızı veya dosya yüklediğinizi görmez. Onlar yaptığında siz yine görürsünüz.',
+                    ],
+                ],
+            ],
         ],
     ],
 

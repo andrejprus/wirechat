@@ -153,6 +153,15 @@ return [
                     ],
                 ],
             ],
+            'typing_indicator' => [
+                'heading' => 'Kirjoitusilmaisin',
+                'options' => [
+                    'share' => [
+                        'label' => 'Näytä, kun kirjoitan',
+                        'description' => 'Kun tämä on pois päältä, muut eivät näe, että kirjoitat, äänität, kuvaat tai lähetät tiedostoa. Näet edelleen, kun he tekevät niin.',
+                    ],
+                ],
+            ],
         ],
     ],
 

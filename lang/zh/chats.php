@@ -153,6 +153,15 @@ return [
                     ],
                 ],
             ],
+            'typing_indicator' => [
+                'heading' => '输入状态',
+                'options' => [
+                    'share' => [
+                        'label' => '显示我正在输入',
+                        'description' => '关闭后，其他人看不到您正在输入、录制或上传。您仍能看到他们的状态。',
+                    ],
+                ],
+            ],
         ],
     ],
 

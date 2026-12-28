@@ -158,6 +158,15 @@ return [
                     ],
                 ],
             ],
+            'typing_indicator' => [
+                'heading' => 'Rašymo indikatorius',
+                'options' => [
+                    'share' => [
+                        'label' => 'Rodyti, kai rašau',
+                        'description' => 'Kai išjungta, kiti nemato, kad rašote, įrašinėjate ar įkeliate failą. Jūs ir toliau matote, kai tai daro jie.',
+                    ],
+                ],
+            ],
         ],
     ],
 

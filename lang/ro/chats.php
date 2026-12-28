@@ -150,6 +150,15 @@ return [
                     ],
                 ],
             ],
+            'typing_indicator' => [
+                'heading' => 'Indicator de scriere',
+                'options' => [
+                    'share' => [
+                        'label' => 'Arată când scriu',
+                        'description' => 'Când este dezactivat, ceilalți nu văd că scrieți, înregistrați sau încărcați ceva. Dumneavoastră vedeți în continuare când o fac ei.',
+                    ],
+                ],
+            ],
         ],
     ],
     'actions' => [

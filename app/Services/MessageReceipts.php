@@ -294,6 +294,11 @@ class MessageReceipts
             return;
         }
 
+        // With receipts off, the moment of reading must not reach the writer either.
+        if ($conversationId !== null && ! $this->sharesReads($reader)) {
+            return;
+        }
+
         $mine = Wirechat::participantModelClass()::query()
             ->whereParticipantable($reader)
             ->when($conversationId !== null, fn ($query) => $query->where('conversation_id', $conversationId));
