@@ -12,6 +12,7 @@ use Illuminate\Support\Carbon;
 use Wirechat\Wirechat\Casts\AsTypedColumn;
 use Wirechat\Wirechat\Database\Factories\MessageRequestFactory;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
+use Wirechat\Wirechat\Events\ConversationAccessRevoked;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Concerns\HasTypedColumns;
 use Wirechat\Wirechat\Support\MessageRequestData;
@@ -255,5 +256,8 @@ class MessageRequest extends Model
             'reviewed_by_type' => $reviewedBy?->getMorphClass(),
             'reviewed_at' => now(),
         ])->save();
+
+        // The recipient could read the chat only while the request was pending.
+        ConversationAccessRevoked::dispatch($this->conversation_id, [['type' => $this->recipient_type, 'id' => $this->recipient_id]]);
     }
 }

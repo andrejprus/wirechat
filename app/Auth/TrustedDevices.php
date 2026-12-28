@@ -144,8 +144,12 @@ final class TrustedDevices
 
     public function touch(Request $request, User $user, int $id): void
     {
-        // A phone asks for its notifications by itself: that is not someone using it.
-        if (! $request->is('wirechat/device/*') && Cache::add('device-seen:'.$id, true, 300)) {
+        // The Android app's background service asks and reconnects by itself: that is not someone
+        // using the phone. A web view says what it fetches, and Livewire names its own requests.
+        $background = str_contains((string) $request->userAgent(), 'WirechatApp/')
+            && ! $request->headers->has('Sec-Fetch-Mode') && ! $request->headers->has('X-Livewire');
+
+        if (! $background && Cache::add('device-seen:'.$id, true, 300)) {
             $this->of($user)->where('id', $id)->update([
                 'last_seen_at' => now(),
                 'ip' => $request->ip() === null ? null : Crypt::encryptString($request->ip()),

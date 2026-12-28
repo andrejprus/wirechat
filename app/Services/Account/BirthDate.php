@@ -10,6 +10,7 @@ use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
+use Wirechat\Wirechat\Events\ConversationAccessRevoked;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Services\AgeRestrictions;
@@ -80,6 +81,10 @@ final class BirthDate
             // Open lists and chats follow what the account may now see.
             foreach ($limited as $member) {
                 app(LiveUpdates::class)->membership($member);
+
+                if ($member->conversation->group->minimumAge() > $age) {
+                    ConversationAccessRevoked::for($member);
+                }
             }
         });
 
