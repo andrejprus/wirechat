@@ -54,6 +54,8 @@ use Wirechat\Wirechat\Livewire\Chat\Group\Permissions;
 use Wirechat\Wirechat\Livewire\Chat\Group\Rules as GroupRulesDrawer;
 use Wirechat\Wirechat\Livewire\Chat\ImportantMessages;
 use Wirechat\Wirechat\Livewire\Chat\Info;
+use Wirechat\Wirechat\Livewire\Chat\LockScreen;
+use Wirechat\Wirechat\Livewire\Chat\LockSettings;
 use Wirechat\Wirechat\Livewire\Chat\SharedMedia;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Chats\ChatsDrawer;
