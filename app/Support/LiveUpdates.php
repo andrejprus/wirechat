@@ -76,6 +76,12 @@ class LiveUpdates
     /** @var array<int|string, true> groups whose name or photo changed */
     private array $renamed = [];
 
+    /** Something else in a chat's list row changed, for every member. */
+    public function chatRow(Model $source, int|string|null $conversationId): void
+    {
+        $this->nameOrPhoto($source, $conversationId);
+    }
+
     /** A group's name or photo changed, which every member sees in the chat list. */
     public function nameOrPhoto(Model $source, int|string|null $conversationId): void
     {

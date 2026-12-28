@@ -2,11 +2,32 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
+use Livewire\Attributes\Computed;
 use Wirechat\Wirechat\Services\ReplyMarks;
 
-/** Marking one's own messages as needing a reply, in the chat component. */
+/**
+ * Marking one's own messages as needing a reply, in the chat component.
+ *
+ * @property-read array<int, true> $replyMarkedIds
+ */
 trait MarksReplies
 {
+    /**
+     * The marked messages of the loaded page, read once for the list and its signature.
+     *
+     * @return array<int, true>
+     */
+    #[Computed]
+    protected function replyMarkedIds(): array
+    {
+        if (! $this->panel()->hasReplyMarks()) {
+            return [];
+        }
+
+        return app(ReplyMarks::class)->among($this->flattenLoadedMessages()
+            ->map(static fn ($message): int => (int) $message->getKey())->values()->all());
+    }
+
     public function markNeedsReply(string $id): void
     {
         abort_unless($this->panel()->hasReplyMarks(), 403);
@@ -20,6 +41,7 @@ trait MarksReplies
 
         $this->rateLimit();
         $marks->mark($message);
+        unset($this->replyMarkedIds);
     }
 
     /** The author may take the mark back also after others can no longer write. */
@@ -33,6 +55,7 @@ trait MarksReplies
 
         $this->rateLimit();
         app(ReplyMarks::class)->unmark($message);
+        unset($this->replyMarkedIds);
     }
 
     /** Somebody else marked a message, took the mark back or answered it. */

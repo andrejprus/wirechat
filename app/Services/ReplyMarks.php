@@ -13,6 +13,7 @@ use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Models\ReplyMark;
 use Wirechat\Wirechat\PanelRegistry;
+use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\MessageDelivery;
 
 /** Messages that wait for a reply. */
@@ -148,6 +149,9 @@ class ReplyMarks
 
     private function announce(ReplyMark $mark): void
     {
+        // The members' chat lists show who owes a reply, also with the chat closed.
+        app(LiveUpdates::class)->chatRow($mark, $mark->conversation_id);
+
         $panel = app(PanelRegistry::class)->getCurrent();
 
         if (! $panel?->hasBroadcasting()) {

@@ -47,10 +47,7 @@ class MessageList extends Composer
         $context['deletesBoth'] = $list['deleteForBothEnabled'] && ($data['isPrivate'] ?? $conversation->isPrivate());
         $context['deletesPeer'] = $context['deletesBoth'] && $conversation->allowsDeletingPeerMessages($auth);
         $context['pins'] = $component->pinState;
-        // One query for the marks of the loaded page.
-        $context['replyMarks'] = $context['replyMarksEnabled']
-            ? app(ReplyMarks::class)->among(collect($data['loadedMessages'] ?? [])->flatten(1)->map(static fn (Message $message): int => (int) $message->getKey())->values()->all())
-            : [];
+        $context['replyMarks'] = $component->replyMarkedIds;
         $context['mayAskForReply'] = $context['replyMarksEnabled'] && $context['canPostMessages']
             && app(ReplyMarks::class)->answerable($auth, $conversation, $authParticipant);
         // The viewer's own marks on the loaded window, read in one query.

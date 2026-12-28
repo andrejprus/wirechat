@@ -2267,6 +2267,8 @@ class Chat extends Component
             $panel->hasGroupInvitations(),
             $panel->hasMessageRequests(),
             $this->messageOptions,
+            // A missed event must not leave a mark standing after a reconnect.
+            $this->replyMarkedIds,
             $this->conversation->isGroup()
                 ? $this->canReviewRequests
                 : [$panel->hasClearChatAction(), $panel->hasDeleteChatAction()],
