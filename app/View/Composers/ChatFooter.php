@@ -23,7 +23,8 @@ class ChatFooter extends Composer
         return self::shippedViews(
             'livewire.chat.chat', 'livewire.chat.partials.header', 'livewire.chat.partials.body',
             'livewire.chat.partials.footer', 'livewire.chat.partials.footer-notice', 'livewire.chat.partials.draft-form',
-            'livewire.chat.partials.edit-form', 'livewire.chat.partials.emoji-picker', 'livewire.chat.partials.message', 'livewire.chat.partials.image',
+            'livewire.chat.partials.edit-form', 'livewire.chat.partials.emoji-picker', 'livewire.chat.partials.emoji-catalog',
+            'livewire.chat.partials.message', 'livewire.chat.partials.image',
             'livewire.chat.partials.file', 'livewire.chat.partials.group-invite',
             'livewire.chat.partials.previews', 'livewire.chat.partials.recorder', 'livewire.chat.partials.media-viewer',
             'livewire.presence', 'livewire.chat.partials.activity', 'livewire.chat.partials.status',
@@ -107,7 +108,7 @@ class ChatFooter extends Composer
         $extensions = array_map('strtolower', $panel->getMediaUploadMimes());
 
         return $panel->hasPhotoCompression() && array_intersect($extensions, ['jpg', 'jpeg']) !== []
-            ? ['side' => $panel->getPhotoMaxSide(), 'hdSide' => $panel->getPhotoHdMaxSide(), 'quality' => $panel->getPhotoQuality() / 100]
+            ? ['side' => $panel->getPhotoMaxSide(), 'quality' => $panel->getPhotoQuality() / 100]
             : null;
     }
 

@@ -56,7 +56,7 @@ class Info extends ModalComponent
     {
         return <<<'HTML'
         <div>
-            <x-wirechat::loading-spin class="m-auto" :announce="true" />
+            <x-wirechat::skeleton shape="info" :count="3" />
         </div>
         HTML;
     }

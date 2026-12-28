@@ -45,7 +45,8 @@
 
     </header>
     <div class="relative w-full p-2 ">
-        <section class="my-4 grid">
+        <div wire:loading.delay wire:target="search" class="w-full"><x-wirechat::skeleton shape="rows" :count="4" /></div>
+        <section wire:loading.delay.remove wire:target="search" class="my-4 grid">
             @if (count($participants)!=0)
 
                 <ul x-ref="members" class="flex flex-col">

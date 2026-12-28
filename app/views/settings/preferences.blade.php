@@ -38,3 +38,15 @@
         <x-wirechat::icons.chevron-right class="size-4 shrink-0 text-zinc-400" />
     </x-wirechat::button>
 </x-wirechat::actions.open-chats-drawer>
+
+@if (! $this->isWidget())
+    <x-wirechat::actions.open-chats-drawer component="app.settings.devices" :panel="$this->panel"
+        x-show="!term || matches($el.firstElementChild)">
+        <x-wirechat::button variant="plain" class="wc-settings-row" dusk="settings-devices" data-wc-opens="app.settings.devices"
+            x-bind:aria-current="isCurrentSection($el.dataset.wcOpens)" data-wc-search="{{ __('account::devices.title') }}">
+            <span class="wc-settings-symbol bg-violet-500"><x-wirechat::settings-icon name="lock" /></span>
+            <span class="min-w-0 flex-1">{{ __('account::devices.title') }}</span>
+            <x-wirechat::icons.chevron-right class="size-4 shrink-0 text-zinc-400" />
+        </x-wirechat::button>
+    </x-wirechat::actions.open-chats-drawer>
+@endif

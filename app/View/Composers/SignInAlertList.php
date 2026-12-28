@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\View\Composers;
+
+use App\Auth\SignInAlerts;
+use App\Auth\TrustedDevices;
+use App\Models\User;
+use App\Moderation\ViewerZone;
+use Illuminate\Support\Carbon;
+use Illuminate\View\View;
+use Wirechat\Wirechat\Facades\Wirechat;
+
+/** app::sign-in-alerts: the sign-ins from new devices the viewer has not answered for. */
+class SignInAlertList
+{
+    public function __construct(private readonly SignInAlerts $alerts, private readonly TrustedDevices $devices) {}
+
+    public function compose(View $view): void
+    {
+        $user = auth()->user();
+        $data = ['signInAlerts' => [], 'mayConfirm' => false, 'passwordDue' => false, 'alertPanel' => null];
+
+        if ($user instanceof User && $user->hasVerifiedEmail() && $this->alerts->available()) {
+            $current = $this->devices->current(request(), $user);
+            $pending = $this->alerts->pending($user, $current);
+            $zone = $pending === [] ? null : ViewerZone::of($user);
+
+            $data = [
+                'signInAlerts' => array_map(static fn (array $alert): array => [
+                    ...$alert,
+                    'label' => $alert['label'] ?? __('account::devices.unknown'),
+                    'time' => Carbon::parse($alert['at'], config('app.timezone'))->setTimezone($zone)->locale(app()->getLocale())->isoFormat('LL LT'),
+                ], $pending),
+                'mayConfirm' => $pending !== [] && $this->alerts->mayConfirm($user, $current),
+                'passwordDue' => $this->alerts->passwordDue($user),
+                'alertPanel' => Wirechat::getDefaultPanel()->getId(),
+            ];
+        }
+
+        $view->with($data);
+    }
+}

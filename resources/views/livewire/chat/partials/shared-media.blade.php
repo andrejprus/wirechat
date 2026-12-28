@@ -10,7 +10,7 @@
             <x-wirechat::glyph name="next" :mirror="true" class="me-0! text-zinc-400" />
         </x-wirechat::info.row>
 
-        <x-wirechat::shared.state type="loading" :label="__('wirechat::chat.accessibility.loading')" x-show="loading && !counts" class="py-3!" />
+        <x-wirechat::shared.state type="loading" :label="__('wirechat::chat.accessibility.loading')" shape="line" :count="3" x-show="loading && !counts" class="py-3" />
         <x-wirechat::shared.state type="error" :label="__('wirechat::shared.failed')" x-show="failed" x-cloak class="py-3!" />
         <x-wirechat::shared.state type="empty" :label="__('wirechat::shared.nothing')" x-show="nothing" x-cloak class="py-3!" />
 

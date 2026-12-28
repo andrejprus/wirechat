@@ -29,7 +29,7 @@
         <x-wirechat::dialog-bar close-label="{{ __('wirechat::chat.reactions.close') }}">
             <h2 class="text-sm font-semibold">{{ __('wirechat::chat.reactions.title') }}</h2>
         </x-wirechat::dialog-bar>
-        <div x-show="loading" class="flex justify-center p-4"><x-wirechat::loading-spin /></div>
+        <div x-show="loading" class="wc-delay-in"><x-wirechat::skeleton shape="rows" :count="3" /></div>
         <ul class="max-h-[50vh] overflow-y-auto p-2" wire:ignore>
             <template x-for="(reactor, index) in reactors" :key="index">
                 <li dusk="reactor" class="flex min-h-11 items-center gap-3 px-2 py-1">

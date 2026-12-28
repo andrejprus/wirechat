@@ -2,7 +2,6 @@
 
 namespace Wirechat\Wirechat\Support;
 
-use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 use Throwable;
 
@@ -255,7 +254,7 @@ class MediaDuration
 
     private static function ffprobe(string $path): ?float
     {
-        $ffprobe = (new ExecutableFinder)->find('ffprobe', null, ['/opt/homebrew/bin', '/usr/local/bin']);
+        $ffprobe = MediaOptimizer::binary('ffprobe');
 
         if (! is_string($ffprobe) || $ffprobe === '') {
             return null;

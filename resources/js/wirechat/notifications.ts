@@ -62,7 +62,8 @@ export function wirechatNotificationPermission() {
             this.refresh();
             if (!this.available || this.pending) return;
 
-            const button = this.$root;
+            // The footer around the button, which leaves the page once there is nothing to ask.
+            const footer = this.$root;
             this.pending = true;
             try {
                 await Notification.requestPermission();
@@ -71,8 +72,8 @@ export function wirechatNotificationPermission() {
             } finally {
                 this.pending = false;
                 this.refresh();
-                if (!this.available && button?.isConnected && document.activeElement === button) {
-                    button.closest('.wc-settings-page')?.querySelector<HTMLElement>('[data-wc-setting="enabled"] button')?.focus();
+                if (!this.available && footer?.isConnected && footer.contains(document.activeElement)) {
+                    footer.closest('.wc-settings-page')?.querySelector<HTMLElement>('[data-wc-setting="enabled"] button')?.focus();
                 }
             }
         },

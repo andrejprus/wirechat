@@ -3,32 +3,29 @@
 namespace Wirechat\Wirechat\Panel\Concerns;
 
 use Closure;
+use Wirechat\Wirechat\Support\MediaOptimizer;
 
 /**
- * Photos sent as media are made smaller in the browser before the upload, unless
- * the sender unticks it, and the server removes what is left of their metadata,
- * such as where they were taken. Files sent as files are never changed.
+ * Photos and videos sent as media are kept small, with no choice for the sender:
+ * the browser scales photos before the upload, the server does so again for what
+ * arrives large and transcodes videos. Files sent as files are never changed.
  */
 trait HasPhotoCompression
 {
-    protected bool|Closure $photoCompression = false;
+    protected bool|Closure $photoCompression = true;
 
-    protected int $photoMaxSide = 1280;
+    protected int $photoMaxSide = MediaOptimizer::PHOTO_SIDE;
 
-    protected int $photoHdMaxSide = 2560;
-
-    protected int $photoQuality = 87;
+    protected int $photoQuality = MediaOptimizer::PHOTO_QUALITY;
 
     /**
-     * @param  int  $maxSide  the longest side in pixels
-     * @param  int  $hdMaxSide  the longest side of a photo sent in HD
+     * @param  int  $maxSide  the longest side of a photo in pixels
      * @param  int  $quality  of the JPEG, 1 to 100
      */
-    public function photoCompression(bool|Closure $condition = true, int $maxSide = 1280, int $hdMaxSide = 2560, int $quality = 87): static
+    public function photoCompression(bool|Closure $condition = true, int $maxSide = MediaOptimizer::PHOTO_SIDE, int $quality = MediaOptimizer::PHOTO_QUALITY): static
     {
         $this->photoCompression = $condition;
         $this->photoMaxSide = max(1, $maxSide);
-        $this->photoHdMaxSide = max($this->photoMaxSide, $hdMaxSide);
         $this->photoQuality = min(100, max(1, $quality));
 
         return $this;
@@ -42,11 +39,6 @@ trait HasPhotoCompression
     public function getPhotoMaxSide(): int
     {
         return $this->photoMaxSide;
-    }
-
-    public function getPhotoHdMaxSide(): int
-    {
-        return $this->photoHdMaxSide;
     }
 
     public function getPhotoQuality(): int

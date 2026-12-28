@@ -9,12 +9,18 @@ use App\Broadcasting\ReverbServer;
 use App\Broadcasting\ReverbSession;
 use App\Broadcasting\TolerantPusherBroadcaster;
 use App\Models\User;
+use App\Security\BackupCommand;
+use App\Security\BackupKeyCommand;
+use App\Security\CacheConfigWithoutKey;
+use App\Security\PrivateFiles;
+use App\Security\RestoreCommand;
 use App\Services\Account\DemoHistory;
 use Illuminate\Auth\Events\CurrentDeviceLogout;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Broadcasting\BroadcastManager;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Foundation\Console\ConfigCacheCommand;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Event;
@@ -52,8 +58,19 @@ class AppServiceProvider extends ServiceProvider
 
         $this->letSqliteReadWhileWriting();
         $this->fallBackWithoutRedis();
+        $this->protectSecrets();
 
         $this->registerRealtime();
+    }
+
+    /**
+     * Owner-only secret files, a config cache without the key and the manual encrypted backups.
+     */
+    protected function protectSecrets(): void
+    {
+        PrivateFiles::restrict($this->app->environmentFilePath(), (string) config('database.connections.sqlite.database'));
+        $this->app->extend(ConfigCacheCommand::class, static fn ($command, $app) => new CacheConfigWithoutKey($app['files']));
+        $this->commands([BackupKeyCommand::class, BackupCommand::class, RestoreCommand::class]);
     }
 
     /**

@@ -23,6 +23,12 @@ if (pinned) {
     }
 }
 
+// The one place the version is written: x.xx, and x * 100 + xx is its code.
+def appVersion = rootProject.file('version').text.trim()
+if (!(appVersion ==~ /[0-9]{1,4}\.[0-9]{2}/)) {
+    throw new GradleException('Expected a version like 1.01 in android/version')
+}
+
 android {
     namespace = 'io.wirechat.mobile'
     compileSdk {
@@ -32,8 +38,8 @@ android {
         applicationId = 'io.wirechat.mobile'
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = '1.0.0'
+        versionCode = appVersion.replace('.', '') as int
+        versionName = appVersion
         buildConfigField 'String', 'DEFAULT_SERVER', '"' + server + '"'
         buildConfigField 'boolean', 'LOCAL_SITE', localSite.toString()
     }
@@ -59,6 +65,10 @@ android {
         release {
             minifyEnabled = true
             shrinkResources = true
+            // A commit alone must not make a new version.
+            vcsInfo {
+                include = false
+            }
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
         }
     }

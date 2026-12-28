@@ -191,7 +191,7 @@ trait ShowsUserCard
         imagefill($square, 0, 0, (int) imagecolorallocate($square, 255, 255, 255));
         imagecopyresampled($square, $source, 0, 0, intdiv(imagesx($source) - $side, 2), intdiv(imagesy($source) - $side, 2), ProfilePhoto::SIZE, ProfilePhoto::SIZE, $side, $side);
         ob_start();
-        imagejpeg($square, null, 90);
+        imagejpeg($square, null, 82);
         $jpeg = (string) ob_get_clean();
 
         $path = 'profile-photos/'.$user->getKey().'/'.sha1($jpeg).'.jpg';

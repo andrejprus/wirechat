@@ -14,8 +14,6 @@ return [
     'open' => 'Öppna',
     'speed' => 'Uppspelningshastighet',
     'volume' => 'Volym',
-    'compress' => 'Komprimera foton',
-    'hd' => 'HD',
     'cancel_upload' => 'Avbryt uppladdningen',
     'editor' => [
         'edit' => 'Redigera foto :file',
@@ -23,6 +21,7 @@ return [
         'text' => 'Text',
         'add_text' => 'Lägg till text',
         'emoji' => 'Emoji',
+        'all_emoji' => 'Alla emojier',
         'size' => 'Storlek',
         'colour' => 'Färg',
         'delete' => 'Ta bort',

@@ -595,9 +595,21 @@ class Chat extends Component
     private function deleteAuthorized(Collection $messages, bool $forEveryone): void
     {
         // Newest first: a reply goes before the message it quotes, which then has none.
-        $removed = $messages->sortBy([['created_at', 'desc'], ['id', 'desc']])
-            ->filter(fn (Message $message): bool => $this->purge($message, $forEveryone))
-            ->values();
+        $removed = collect();
+        foreach ($messages->sortBy([['created_at', 'desc'], ['id', 'desc']]) as $message) {
+            try {
+                if ($this->purge($message, $forEveryone)) {
+                    $removed->push($message);
+                }
+            } catch (\Throwable $failure) {
+                // Nothing is gone yet: fail the request. Otherwise what is gone
+                // must still leave the screen and be announced.
+                if ($removed->isEmpty()) {
+                    throw $failure;
+                }
+                MessageDelivery::reportFailure(MessageDeleted::class, $failure);
+            }
+        }
 
         if ($removed->count() < $messages->count()) {
             $this->notifyIncompleteAction();

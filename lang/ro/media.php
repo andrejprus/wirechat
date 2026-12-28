@@ -14,8 +14,6 @@ return [
     'open' => 'Deschide',
     'speed' => 'Viteza de redare',
     'volume' => 'Volum',
-    'compress' => 'Comprimă fotografiile',
-    'hd' => 'HD',
     'cancel_upload' => 'Anulează încărcarea',
     'editor' => [
         'edit' => 'Editează fotografia :file',
@@ -23,6 +21,7 @@ return [
         'text' => 'Text',
         'add_text' => 'Adaugă text',
         'emoji' => 'Emoji',
+        'all_emoji' => 'Toate emojiurile',
         'size' => 'Mărime',
         'colour' => 'Culoare',
         'delete' => 'Șterge',

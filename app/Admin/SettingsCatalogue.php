@@ -50,7 +50,6 @@ class SettingsCatalogue
             'attachments.media_max_kb' => $int('attachments', null, 1, 51200, 'mediaMaxUploadSize'),
             'attachments.file_max_kb' => $int('attachments', null, 1, 51200, 'fileMaxUploadSize'),
             'attachments.max_uploads' => $int('attachments', null, 1, 50, 'maxUploads'),
-            'attachments.photo_compression' => $bool('attachments', true, 'photoCompression'),
             'attachments.voice' => $bool('attachments', true, 'voiceMessages'),
             'attachments.video_messages' => $bool('attachments', true, 'videoMessages'),
 
@@ -129,7 +128,6 @@ class SettingsCatalogue
             'mediaMaxUploadSize' => $panel->getMediaMaxUploadSize(),
             'fileMaxUploadSize' => $panel->getFileMaxUploadSize(),
             'maxUploads' => $panel->getMaxUploads(),
-            'photoCompression' => $panel->hasPhotoCompression(),
             'voiceMessages' => $panel->hasVoiceMessages(),
             'videoMessages' => $panel->hasVideoMessages(),
             'createChatAction' => $panel->hasCreateChatAction(),

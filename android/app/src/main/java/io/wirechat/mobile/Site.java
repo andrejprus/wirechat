@@ -2,7 +2,9 @@ package io.wirechat.mobile;
 
 import android.content.Context;
 import android.webkit.CookieManager;
-import android.webkit.WebSettings;
+
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.Closeable;
@@ -17,8 +19,14 @@ import java.net.URI;
 import java.net.URL;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.security.KeyFactory;
+import java.security.SecureRandom;
+import java.security.Signature;
+import java.security.spec.X509EncodedKeySpec;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -53,10 +61,11 @@ final class Site implements Closeable {
     final String userAgent;
     private final LocalTunnel tunnel;
     private final Proxy proxy;
+    private volatile boolean proven;
 
     Site(Context context, Server server) throws IOException {
         this.server = server;
-        userAgent = WebSettings.getDefaultUserAgent(context);
+        userAgent = Updater.userAgent(context);
         tunnel = server.lanIp == null ? null : new LocalTunnel(server.lanIp);
         if (tunnel == null) {
             proxy = null;
@@ -74,21 +83,84 @@ final class Site implements Closeable {
         return send(path, form);
     }
 
-    private Response send(String path, String form) throws IOException {
-        URL url = new URL(server.origin + path);
+    /** The server cannot show that it is the one this app was built for. */
+    static final class Impostor extends IOException {
+        Impostor() {
+            super("Not the Wirechat server");
+        }
+    }
+
+    /** It could not answer, which says nothing about who it is. */
+    static final class Unavailable extends IOException {
+        Unavailable(int code) {
+            super("No answer: " + code);
+        }
+    }
+
+    /**
+     * Makes the server sign a fresh number with its own address. Nothing that
+     * carries the session goes out before that, and a build without a key
+     * takes any server.
+     */
+    synchronized void identify() throws IOException {
+        if (proven || BuildConfig.SERVER_KEY.isEmpty()) return;
+        byte[] random = new byte[32];
+        new SecureRandom().nextBytes(random);
+        StringBuilder nonce = new StringBuilder();
+        for (byte b : random) nonce.append(String.format(Locale.ROOT, "%02x", b & 0xff));
+        HttpsURLConnection connection = open(new URL(server.origin + "/android/identity?nonce=" + nonce));
+        try {
+            connection.setConnectTimeout(8000);
+            connection.setReadTimeout(8000);
+            connection.setRequestProperty("Accept", "application/json");
+            int code = connection.getResponseCode();
+            if (code >= 500 || code == 429) throw new Unavailable(code);
+            if (code != 200) throw new Impostor();
+            try (InputStream input = connection.getInputStream()) {
+                String text = new String(read(input), StandardCharsets.UTF_8);
+                Signature check = Signature.getInstance("SHA256withECDSA");
+                check.initVerify(KeyFactory.getInstance("EC").generatePublic(
+                        new X509EncodedKeySpec(Base64.getDecoder().decode(BuildConfig.SERVER_KEY))));
+                check.update(("wirechat-server-identity-v1\n" + server.origin + "\n" + nonce)
+                        .getBytes(StandardCharsets.UTF_8));
+                if (!check.verify(Base64.getDecoder().decode(new JSONObject(text).getString("signature")))) {
+                    throw new Impostor();
+                }
+            } catch (JSONException | GeneralSecurityException | IllegalArgumentException malformed) {
+                throw new Impostor();
+            }
+            proven = true;
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    /** After a lost connection or another network, the server has to show it again. */
+    void forget() {
+        proven = false;
+    }
+
+    private HttpsURLConnection open(URL url) throws IOException {
         HttpsURLConnection connection = (HttpsURLConnection) (proxy == null
                 ? url.openConnection() : url.openConnection(proxy));
         connection.setSSLSocketFactory(ModernTls.INSTANCE);
+        connection.setInstanceFollowRedirects(false);
+        connection.setUseCaches(false);
+        connection.setRequestProperty("User-Agent", userAgent);
+        return connection;
+    }
+
+    private Response send(String path, String form) throws IOException {
+        identify();
+        URL url = new URL(server.origin + path);
+        HttpsURLConnection connection = open(url);
         try {
             CookieManager jar = CookieManager.getInstance();
             String cookies = jar.getCookie(url.toString());
-            connection.setInstanceFollowRedirects(false);
-            connection.setUseCaches(false);
             connection.setConnectTimeout(10000);
             connection.setReadTimeout(20000);
             connection.setRequestProperty("Accept", "application/json, image/*");
             connection.setRequestProperty("Accept-Language", Locale.getDefault().toLanguageTag());
-            connection.setRequestProperty("User-Agent", userAgent);
             connection.setRequestProperty("X-Requested-With", "XMLHttpRequest");
             if (cookies != null) connection.setRequestProperty("Cookie", cookies);
             if (form != null) {
@@ -121,6 +193,9 @@ final class Site implements Closeable {
                 }
             }
             return new Response(code, body);
+        } catch (IOException lost) {
+            forget();
+            throw lost;
         } finally {
             connection.disconnect();
         }
@@ -138,6 +213,7 @@ final class Site implements Closeable {
 
     /** A TLS connection for the realtime socket, verified against the site's own name. */
     SSLSocket connect() throws IOException {
+        identify();
         URI origin = URI.create(server.origin);
         int port = origin.getPort() == -1 ? 443 : origin.getPort();
         InetSocketAddress target;
@@ -155,6 +231,7 @@ final class Site implements Closeable {
             secure.startHandshake();
             return secure;
         } catch (IOException | RuntimeException failed) {
+            forget();
             plain.close();
             throw failed;
         }

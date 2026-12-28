@@ -1,5 +1,6 @@
 // The emoji picker is a second script of the package, fetched when a picker is first wanted.
 import type { Database, Picker } from 'emoji-picker-element';
+import { component } from './alpine';
 
 declare const __WIRECHAT_PICKER_VERSION__: string;
 
@@ -73,4 +74,48 @@ export function watchEmojiPicker(picker: Picker, settle: (shown: boolean) => voi
     });
     check();
     return stop;
+}
+
+/** Share the script, but keep the message and photo pickers' searches and lifetimes separate. */
+export function emojiPicker() {
+    let disposed = false;
+    let stopWatchingPicker: (() => void) | undefined;
+
+    return component()({
+        emojiPickerMounted: false,
+        /** What the panel shows: a spinner while loading, the emoji once ready, or a retry. */
+        emojiPickerState: '' as '' | 'loading' | 'ready' | 'failed',
+        /**
+         * Connecting the custom element starts its data request, so it is mounted on
+         * first use and then kept, with its tab and search.
+         */
+        prepareEmojiPicker() {
+            if (disposed || this.emojiPickerState === 'loading' || this.emojiPickerState === 'ready') return;
+            const mount = () => {
+                if (!disposed) this.emojiPickerMounted = true;
+            };
+            const load = () => {
+                if (emojiPickerReady()) return mount();
+                void loadEmojiPicker().then(mount, () => {
+                    if (!disposed) this.emojiPickerState = 'failed';
+                });
+            };
+            const failed = this.emojiPickerState === 'failed';
+            this.emojiPickerState = 'loading';
+            if (!failed || !this.emojiPickerMounted) return load();
+            // An element that could not read its data never tries again: take a new one.
+            stopWatchingPicker?.();
+            this.emojiPickerMounted = false;
+            void this.$nextTick(load);
+        },
+        configureEmojiPicker(picker: Picker, labels: Picker['i18n']) {
+            picker.i18n = labels;
+            stopWatchingPicker?.();
+            stopWatchingPicker = watchEmojiPicker(picker, shown => { this.emojiPickerState = shown ? 'ready' : 'failed'; });
+        },
+        disposeEmojiPicker() {
+            disposed = true;
+            stopWatchingPicker?.();
+        },
+    });
 }

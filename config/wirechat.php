@@ -209,4 +209,17 @@ return [
     'stylesheet' => 'resources/css/app.css',
     'javascript' => 'resources/js/app.js',
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Media optimisation
+    |--------------------------------------------------------------------------
+    | Sent videos are transcoded with ffmpeg on the queue. Give the full paths
+    | when the web server and the workers do not have them in their PATH.
+    */
+    'media' => [
+        'ffmpeg' => env('WIRECHAT_FFMPEG'),
+        'ffprobe' => env('WIRECHAT_FFPROBE'),
+    ],
+
 ];

@@ -6,7 +6,7 @@
         @include('wirechat::livewire.scripts')
         <section x-data="wirechatSharedMedia" wire:ignore wire:key="wc-shared-all-{{ $conversation->getKey() }}" dusk="shared-window"
             data-url="{{ $sharedUrl }}" data-conversation="{{ $conversation->getKey() }}" data-tab="{{ $tab }}" data-summary="1" class="flex w-full flex-col">
-            <x-wirechat::shared.state type="loading" :label="__('wirechat::chat.accessibility.loading')" x-show="!ready && !failed" />
+            <x-wirechat::shared.state type="loading" :label="__('wirechat::chat.accessibility.loading')" shape="grid" :count="12" x-show="!ready && !failed" />
             <x-wirechat::shared.state type="error" :label="__('wirechat::shared.failed')" x-show="!ready && failed" x-cloak />
             <x-wirechat::shared.state type="empty" :label="__('wirechat::shared.nothing')" x-show="nothing" x-cloak />
 
@@ -50,7 +50,8 @@
                     </div>
                 </template>
 
-                <x-wirechat::shared.state type="loading" :label="__('wirechat::chat.accessibility.loading')" x-show="loading" x-cloak />
+                <x-wirechat::shared.state type="loading" shape="grid" :count="8" :label="__('wirechat::chat.accessibility.loading')" x-show="loading && (tab === 'media' || tab === 'gif')" x-cloak />
+                <x-wirechat::shared.state type="loading" :label="__('wirechat::chat.accessibility.loading')" x-show="loading && tab !== 'media' && tab !== 'gif'" x-cloak />
                 <x-wirechat::shared.state type="empty" :label="__('wirechat::chat.search.none')" x-show="!loading && !failed && !items.length" x-cloak />
                 <x-wirechat::shared.state type="error" :label="__('wirechat::shared.failed')" x-show="failed && ready" x-cloak />
             </div>

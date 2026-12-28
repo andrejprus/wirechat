@@ -1,38 +1,14 @@
 /**
  * Photos are made smaller in the browser before they are uploaded: the longest
- * side is bounded and the file becomes a JPEG, which also drops its metadata.
+ * side is bounded and the metadata goes. The server does the same again for what
+ * still arrives large.
  */
 export interface CompressionRules {
     side: number;
-    hdSide: number;
     quality: number;
 }
 
-export interface CompressionChoice {
-    on: boolean;
-    hd: boolean;
-}
-
-const STORAGE_KEY = 'wirechat:photo-compression';
-
 const types = ['image/jpeg', 'image/png', 'image/webp'];
-
-export function compressionChoice(): CompressionChoice {
-    try {
-        const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Partial<CompressionChoice>;
-        return { on: stored.on !== false, hd: stored.hd === true };
-    } catch {
-        return { on: true, hd: false };
-    }
-}
-
-export function rememberCompression(choice: CompressionChoice) {
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ on: choice.on, hd: choice.hd }));
-    } catch {
-        // Private windows may refuse storage; the choice then lasts for this page.
-    }
-}
 
 export const isPhoto = (file: File) => types.includes(file.type);
 
@@ -52,7 +28,15 @@ export async function animated(file: File) {
     return false;
 }
 
-/** The smaller JPEG, or the file itself where that would gain nothing or cannot be done. */
+function transparent(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    for (let at = 3; at < pixels.length; at += 4) {
+        if (pixels[at]! < 255) return true;
+    }
+    return false;
+}
+
+/** The smaller picture, or the file itself where that would gain nothing or cannot be done. */
 export async function compressPhoto(file: File, side: number, quality: number): Promise<File> {
     if (!isPhoto(file) || typeof createImageBitmap !== 'function' || await animated(file)) return file;
     let bitmap: ImageBitmap;
@@ -68,15 +52,14 @@ export async function compressPhoto(file: File, side: number, quality: number): 
         canvas.height = Math.max(1, Math.round(bitmap.height * scale));
         const context = canvas.getContext('2d');
         if (!context) return file;
-        // JPEG has no transparency.
-        context.fillStyle = '#fff';
-        context.fillRect(0, 0, canvas.width, canvas.height);
         context.imageSmoothingQuality = 'high';
         context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-        const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
-        if (!blob || (scale === 1 && blob.size >= file.size)) return file;
-        const name = file.name.replace(/\.[^.]*$/, '') + '.jpg';
-        return new File([blob], name, { type: 'image/jpeg', lastModified: file.lastModified });
+        // JPEG has no transparency, so a picture that uses it stays a PNG.
+        const type = file.type !== 'image/jpeg' && transparent(context, canvas) ? 'image/png' : 'image/jpeg';
+        const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, type, quality));
+        if (!blob || blob.size >= file.size) return file;
+        const name = file.name.replace(/\.[^.]*$/, '') + (type === 'image/png' ? '.png' : '.jpg');
+        return new File([blob], name, { type, lastModified: file.lastModified });
     } finally {
         bitmap.close();
     }

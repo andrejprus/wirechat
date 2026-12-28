@@ -8,6 +8,7 @@
     <string name="web_help">Zadejte HTTPS adresu serveru Wirechat.</string>
     <string name="error_connect">K Wirechatu se nepodařilo připojit</string>
     <string name="error_certificate">Připojení není zabezpečené: certifikát serveru není důvěryhodný.</string>
+    <string name="error_identity">Toto není váš server Wirechat. Aplikace se k němu nepřipojí.</string>
     <string name="session_expired">Platnost relace vypršela. Zkuste se přihlásit znovu.</string>
     <string name="error_server">Server vrátil chybu. Zkuste to za chvíli znovu.</string>
     <string name="retry">Zkusit znovu</string>
@@ -28,4 +29,18 @@
     <string name="sign_in_again">Pro příjem zpráv se znovu přihlaste</string>
     <string name="notifications_off">Oznámení Wirechat jsou vypnutá</string>
     <string name="you">Vy</string>
+    <string name="samsung_hint">Samsung může Wirechat uspat a zprávy pak přestanou chodit. V nastavení baterie otevřete „Správa napájení aplikací“ (nebo „Limity využití na pozadí“), pak seznam aplikací, které se neuspávají, a přidejte Wirechat.</string>
+    <string name="samsung_open">Otevřít nastavení</string>
+    <string name="later">Později</string>
+    <string name="version_label">Verze %1$s</string>
+    <string name="channel_updates">Aktualizace</string>
+    <string name="update_title">Vyšla nová verze %1$s</string>
+    <string name="update_downloading">Stahování aktualizace…</string>
+    <string name="update_confirm">Potvrďte instalaci. Wirechat se zavře, potom ho znovu otevřete.</string>
+    <string name="update_permission">Povolte Wirechatu instalovat jeho aktualizace a pak se vraťte.</string>
+    <string name="update_settings">Otevřít nastavení</string>
+    <string name="update_install">Nainstalovat aktualizaci</string>
+    <string name="update_failed">Aktualizaci se nepodařilo nainstalovat.</string>
+    <string name="update_unreachable">Aktualizaci se nepodařilo stáhnout.</string>
+    <string name="update_done">Wirechat %1$s je nainstalován. Klepnutím ho otevřete.</string>
 </resources>

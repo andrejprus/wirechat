@@ -8,6 +8,7 @@
     <string name="web_help">Wpisz adres HTTPS serwera Wirechat.</string>
     <string name="error_connect">Nie udało się połączyć z Wirechat</string>
     <string name="error_certificate">Połączenie nie jest bezpieczne: certyfikat serwera nie jest zaufany.</string>
+    <string name="error_identity">To nie jest Twój serwer Wirechat. Aplikacja się z nim nie połączy.</string>
     <string name="session_expired">Sesja wygasła. Zaloguj się ponownie.</string>
     <string name="error_server">Serwer zwrócił błąd. Spróbuj ponownie za chwilę.</string>
     <string name="retry">Spróbuj ponownie</string>
@@ -28,4 +29,18 @@
     <string name="sign_in_again">Zaloguj się ponownie, aby otrzymywać wiadomości</string>
     <string name="notifications_off">Powiadomienia Wirechat są wyłączone</string>
     <string name="you">Ty</string>
+    <string name="samsung_hint">Samsung może uśpić Wirechat i wtedy wiadomości przestają przychodzić. W ustawieniach baterii otwórz „Zarządzanie energią aplikacji” (lub „Limity użycia w tle”), następnie listę aplikacji nigdy nieusypianych i dodaj Wirechat.</string>
+    <string name="samsung_open">Otwórz ustawienia</string>
+    <string name="later">Później</string>
+    <string name="version_label">Wersja %1$s</string>
+    <string name="channel_updates">Aktualizacje</string>
+    <string name="update_title">Dostępna jest nowa wersja %1$s</string>
+    <string name="update_downloading">Pobieranie aktualizacji…</string>
+    <string name="update_confirm">Potwierdź instalację. Wirechat się zamknie; potem otwórz go ponownie.</string>
+    <string name="update_permission">Zezwól Wirechatowi instalować jego aktualizacje i wróć.</string>
+    <string name="update_settings">Otwórz ustawienia</string>
+    <string name="update_install">Zainstaluj aktualizację</string>
+    <string name="update_failed">Nie udało się zainstalować aktualizacji.</string>
+    <string name="update_unreachable">Nie udało się pobrać aktualizacji.</string>
+    <string name="update_done">Wirechat %1$s jest zainstalowany. Dotknij, aby otworzyć.</string>
 </resources>

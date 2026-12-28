@@ -29,6 +29,7 @@ use Wirechat\Wirechat\Support\Countries;
 use Wirechat\Wirechat\Support\JoinRequestData;
 use Wirechat\Wirechat\Support\Like;
 use Wirechat\Wirechat\Support\LiveUpdates;
+use Wirechat\Wirechat\Support\MediaOptimizer;
 use Wirechat\Wirechat\Support\WriteTransaction;
 
 /**
@@ -221,15 +222,17 @@ class Group extends Model
         $diskName = Wirechat::storage()->disk();
         $disk = Storage::disk($diskName);
         $directory = Wirechat::storage()->attachmentsDirectory();
-        $name = Str::random(40).'.'.($photo->guessExtension() ?: 'bin');
+        $image = MediaOptimizer::image((string) $photo->get(), MediaOptimizer::AVATAR_SIDE);
+        $name = Str::random(40).'.'.($image['extension'] ?? ($photo->guessExtension() ?: 'bin'));
         $path = trim($directory.'/'.$name, '/');
         $connection = $this->getConnection();
 
-        return $connection->transaction(function () use ($photo, $connection, $disk, $diskName, $directory, $name, $path) {
+        return $connection->transaction(function () use ($photo, $image, $connection, $disk, $diskName, $directory, $name, $path) {
             $connection->afterRollBack(static fn () => $disk->delete($path));
             try {
                 // Livewire can return a path even when a non-throwing disk rejected the write.
-                $stored = $photo->storeAs($directory, $name, $diskName) && $disk->exists($path);
+                $stored = ($image === null ? $photo->storeAs($directory, $name, $diskName) : $disk->put($path, $image['bytes']))
+                    && $disk->exists($path);
             } catch (FilesystemException $e) {
                 report($e);
                 $stored = false;
@@ -243,7 +246,7 @@ class Group extends Model
                 'file_path' => $path,
                 'file_name' => $name,
                 'original_name' => $photo->getClientOriginalName(),
-                'mime_type' => Wirechat::attachmentModelClass()::resolveMimeType($photo, $path, $diskName),
+                'mime_type' => $image['mime'] ?? Wirechat::attachmentModelClass()::resolveMimeType($photo, $path, $diskName),
                 'url' => $disk->url($path),
             ]);
 

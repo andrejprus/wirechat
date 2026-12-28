@@ -14,8 +14,6 @@ return [
     'open' => '열기',
     'speed' => '재생 속도',
     'volume' => '음량',
-    'compress' => '사진 압축',
-    'hd' => 'HD',
     'cancel_upload' => '업로드 취소',
     'editor' => [
         'edit' => '사진 :file 편집',
@@ -23,6 +21,7 @@ return [
         'text' => '텍스트',
         'add_text' => '텍스트 추가',
         'emoji' => '이모지',
+        'all_emoji' => '모든 이모지',
         'size' => '크기',
         'colour' => '색상',
         'delete' => '삭제',

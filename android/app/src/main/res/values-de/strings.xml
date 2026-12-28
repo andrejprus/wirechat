@@ -8,6 +8,7 @@
     <string name="web_help">Gib die HTTPS-Adresse deines Wirechat-Servers ein.</string>
     <string name="error_connect">Verbindung mit Wirechat fehlgeschlagen</string>
     <string name="error_certificate">Die Verbindung ist nicht sicher: Das Zertifikat des Servers ist nicht vertrauenswürdig.</string>
+    <string name="error_identity">Das ist nicht Ihr Wirechat-Server. Die App stellt keine Verbindung zu ihm her.</string>
     <string name="session_expired">Die Sitzung ist abgelaufen. Melde dich erneut an.</string>
     <string name="error_server">Der Server hat einen Fehler gemeldet. Versuchen Sie es gleich noch einmal.</string>
     <string name="retry">Erneut versuchen</string>
@@ -28,4 +29,18 @@
     <string name="sign_in_again">Erneut anmelden, um Nachrichten zu erhalten</string>
     <string name="notifications_off">Benachrichtigungen von Wirechat sind deaktiviert</string>
     <string name="you">Du</string>
+    <string name="samsung_hint">Samsung kann Wirechat in den Ruhezustand versetzen, dann kommen keine Nachrichten mehr an. Öffnen Sie in den Akkueinstellungen „App-Energieverwaltung“ (oder „Grenzen für Hintergrundnutzung“), dann die Apps, die nie in den Ruhezustand versetzt werden, und fügen Sie Wirechat hinzu.</string>
+    <string name="samsung_open">Einstellungen öffnen</string>
+    <string name="later">Später</string>
+    <string name="version_label">Version %1$s</string>
+    <string name="channel_updates">Updates</string>
+    <string name="update_title">Neue Version %1$s ist da</string>
+    <string name="update_downloading">Update wird heruntergeladen…</string>
+    <string name="update_confirm">Bestätigen Sie die Installation. Wirechat wird geschlossen; öffnen Sie die App danach erneut.</string>
+    <string name="update_permission">Erlauben Sie Wirechat, seine Updates zu installieren, und kehren Sie dann zurück.</string>
+    <string name="update_settings">Einstellungen öffnen</string>
+    <string name="update_install">Update installieren</string>
+    <string name="update_failed">Das Update konnte nicht installiert werden.</string>
+    <string name="update_unreachable">Das Update konnte nicht heruntergeladen werden.</string>
+    <string name="update_done">Wirechat %1$s ist installiert. Zum Öffnen tippen.</string>
 </resources>

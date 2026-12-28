@@ -38,6 +38,9 @@
            class="w-full h-full min-h-full grid relative grow  focus:outline-hidden focus:border-none"
            :class="!chatIsOpen && 'hidden @3xl:grid'"
            style="contain:content;">
+            <div hidden wire:ignore data-wc-pending="chat" class="pointer-events-none absolute inset-0 z-40">
+                <x-wirechat::skeleton-cover shape="chat" class="h-full" />
+            </div>
             <div
                 x-cloak
                 x-show="show" x-transition:enter="wc-enter"

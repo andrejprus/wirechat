@@ -8,6 +8,7 @@
     <string name="web_help">Wirechat 서버의 HTTPS 주소를 입력하세요.</string>
     <string name="error_connect">Wirechat에 연결할 수 없습니다</string>
     <string name="error_certificate">연결이 안전하지 않습니다. 서버 인증서를 신뢰할 수 없습니다.</string>
+    <string name="error_identity">사용자의 Wirechat 서버가 아닙니다. 앱이 이 서버에 연결하지 않습니다.</string>
     <string name="session_expired">세션이 만료되었습니다. 다시 로그인하세요.</string>
     <string name="error_server">서버에서 오류가 발생했습니다. 잠시 후 다시 시도하세요.</string>
     <string name="retry">다시 시도</string>
@@ -28,4 +29,18 @@
     <string name="sign_in_again">메시지를 받으려면 다시 로그인하세요</string>
     <string name="notifications_off">Wirechat 알림이 꺼져 있습니다</string>
     <string name="you">나</string>
+    <string name="samsung_hint">삼성 기기가 Wirechat을 절전 상태로 전환하면 메시지가 도착하지 않습니다. 배터리 설정에서 ‘앱 전원 관리’(또는 ‘백그라운드 사용 제한’)를 열고, 절전 예외 앱 목록에 Wirechat을 추가하세요.</string>
+    <string name="samsung_open">설정 열기</string>
+    <string name="later">나중에</string>
+    <string name="version_label">버전 %1$s</string>
+    <string name="channel_updates">업데이트</string>
+    <string name="update_title">새 버전 %1$s이 출시되었습니다</string>
+    <string name="update_downloading">업데이트를 다운로드하는 중…</string>
+    <string name="update_confirm">설치를 확인하세요. Wirechat이 종료되면 다시 열어 주세요.</string>
+    <string name="update_permission">Wirechat이 업데이트를 설치할 수 있도록 허용한 뒤 돌아오세요.</string>
+    <string name="update_settings">설정 열기</string>
+    <string name="update_install">업데이트 설치</string>
+    <string name="update_failed">업데이트를 설치할 수 없습니다.</string>
+    <string name="update_unreachable">업데이트를 다운로드할 수 없습니다.</string>
+    <string name="update_done">Wirechat %1$s이 설치되었습니다. 탭하여 여세요.</string>
 </resources>

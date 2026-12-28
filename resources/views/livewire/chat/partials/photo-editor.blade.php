@@ -3,7 +3,7 @@
 <div class="contents" x-data="wirechatPhotoEditor(@js($editor))" wire:ignore wire:key="wc-photo-editor-{{ $conversation->getKey() }}" data-wc-photo-editor data-remove-tag="{{ __('wirechat::media.editor.remove_tag') }}">
     <x-wirechat::native-dialog x-ref="dialog" aria-labelledby="{{ $this->wirechatElementId('photo-editor-title') }}" dusk="photo-editor"
         stop-escape x-on:paste="$event.stopPropagation()" x-on:drop.prevent="$event.stopPropagation()"
-        class="max-h-[calc(100dvh-1rem)] w-[min(40rem,calc(100vw-1rem))] overflow-y-auto p-0 text-start dark:bg-zinc-800 dark:text-zinc-100">
+        class="max-h-[calc(100dvh-1rem)] w-[min(40rem,calc(100vw-1rem))] max-w-none overflow-y-auto p-0 text-start dark:bg-zinc-800 dark:text-zinc-100">
         <div class="flex flex-col gap-3 p-4">
             {{-- Focus starts here: on a phone a focused field would open the keyboard over the photo. --}}
             <h2 id="{{ $this->wirechatElementId('photo-editor-title') }}" tabindex="-1" autofocus class="text-base font-semibold outline-hidden">{{ __('wirechat::media.editor.title') }}</h2>
@@ -28,11 +28,18 @@
                         class="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100" />
                     <x-wirechat::button variant="secondary" x-on:click="addText()" x-bind:disabled="!draft.trim()" dusk="photo-add-text">{{ __('wirechat::media.editor.add_text') }}</x-wirechat::button>
                 </div>
-                <div class="flex flex-wrap gap-1" role="group" aria-label="{{ __('wirechat::media.editor.emoji') }}">
-                    <template x-for="sticker in stickers" :key="sticker">
-                        <x-wirechat::button variant="plain" x-text="sticker" x-on:click="add(sticker)"
-                            class="grid size-10 cursor-pointer place-items-center rounded-lg text-2xl outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-zinc-700"></x-wirechat::button>
-                    </template>
+                <div class="flex flex-wrap items-center gap-2" role="group" aria-label="{{ __('wirechat::media.editor.emoji') }}">
+                    <x-wirechat::button variant="secondary" x-on:click="showEmojis()" aria-haspopup="dialog" dusk="photo-emoji-button"
+                        class="min-h-11 grow gap-2">
+                        <x-wirechat::icons.emoji-face class="size-5 shrink-0" />
+                        {{ __('wirechat::media.editor.all_emoji') }}
+                    </x-wirechat::button>
+                    <div x-show="stickers.length" class="flex grow flex-wrap justify-evenly">
+                        <template x-for="sticker in stickers" :key="sticker">
+                            <x-wirechat::button variant="plain" x-text="sticker" x-on:click="add(sticker)"
+                                class="grid size-11 cursor-pointer place-items-center rounded-lg text-2xl outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-zinc-700"></x-wirechat::button>
+                        </template>
+                    </div>
                 </div>
 
                 <div x-show="selected()" class="flex flex-col gap-2 rounded-lg border border-zinc-200 p-2 dark:border-zinc-700">
@@ -89,6 +96,20 @@
             <div class="flex justify-end gap-2">
                 <x-wirechat::button variant="secondary" icon="x" x-on:click="close()" dusk="photo-cancel">{{ __('wirechat::media.editor.cancel') }}</x-wirechat::button>
                 <x-wirechat::button variant="primary" x-on:click="save()" x-bind:disabled="saving" dusk="photo-done">{{ __('wirechat::media.editor.done') }}</x-wirechat::button>
+            </div>
+        </div>
+    </x-wirechat::native-dialog>
+
+    {{-- Keep the canvas and its controls in place behind the catalogue. --}}
+    <x-wirechat::native-dialog x-ref="emojiDialog" aria-label="{{ __('wirechat::media.editor.all_emoji') }}" dusk="photo-emoji-dialog"
+        stop-escape x-on:paste="$event.stopPropagation()"
+        class="max-h-[calc(100dvh-1rem)] w-[min(32rem,calc(100vw-1rem))] max-w-none overflow-hidden p-0 text-start dark:bg-zinc-800 dark:text-zinc-100">
+        <div class="flex h-[min(34rem,calc(100dvh-1.25rem))] flex-col">
+            <x-wirechat::dialog-bar close-label="{{ __('wirechat::media.close') }}">
+                <h2 tabindex="-1" autofocus class="text-base font-semibold outline-hidden">{{ __('wirechat::media.editor.all_emoji') }}</h2>
+            </x-wirechat::dialog-bar>
+            <div class="wc-emoji-panel relative flex min-h-0 w-full flex-1 py-2 sm:px-3">
+                @include('wirechat::livewire.chat.partials.emoji-catalog', ['pickerDusk' => 'photo-emoji-picker'])
             </div>
         </div>
     </x-wirechat::native-dialog>

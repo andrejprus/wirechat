@@ -19,13 +19,14 @@ use RuntimeException;
 use Wirechat\Wirechat\Enums\MessageType;
 use Wirechat\Wirechat\Exceptions\MessageWriteCancelled;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Jobs\OptimizeVideo;
 use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\AttachmentMeta;
 use Wirechat\Wirechat\Support\Enums\ToastType;
-use Wirechat\Wirechat\Support\ImageMetadata;
+use Wirechat\Wirechat\Support\MediaOptimizer;
 use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\MessageSignatures;
 
@@ -339,43 +340,70 @@ trait SendsMessages
         $paths = [];
         $attachments = [];
         $tiles = [];
+        // Indexes of the videos to be made smaller once they are stored.
+        $videos = [];
 
         try {
             // Stage uploads before opening the database transaction.
             foreach ($uploads as $upload) {
                 $disk ??= Storage::disk($diskName);
-                $extension = $recorded['extension'] ?? $upload->guessExtension();
+                // Only what was sent as a photo or video: files stay as they are.
+                $photo = $recorded === null && $this->panel()->hasPhotoCompression() && in_array($upload, $this->media, true);
+                $image = null;
+
+                if ($photo && str_starts_with((string) $upload->getMimeType(), 'image/')) {
+                    $bytes = (string) $upload->get();
+
+                    if (MediaOptimizer::oversized($bytes)) {
+                        throw ValidationException::withMessages(['media' => __('wirechat::chat.labels.upload_failed')]);
+                    }
+
+                    $image = MediaOptimizer::image($bytes, $this->panel()->getPhotoMaxSide(), $this->panel()->getPhotoQuality());
+                }
+
+                $extension = $image['extension'] ?? $recorded['extension'] ?? $upload->guessExtension();
                 $fileName = Str::random(40).($extension ? '.'.$extension : '');
                 $path = trim($directory.'/'.$fileName, '/');
-                $stream = $upload->readStream();
-
-                if (! is_resource($stream)) {
-                    throw new RuntimeException('Unable to read a chat attachment.');
-                }
-
                 $paths[] = $path;
 
-                // Only what was sent as a photo: files stay as they are.
-                $cleaned = $recorded === null && $this->panel()->hasPhotoCompression() && in_array($upload, $this->media, true)
-                    ? ImageMetadata::stripped($upload->get())
-                    : null;
-
-                try {
-                    if (! $disk->put($path, $cleaned ?? $stream)) {
+                if ($image !== null) {
+                    if (! $disk->put($path, $image['bytes'])) {
                         throw new RuntimeException('Unable to store a chat attachment.');
                     }
-                } finally {
-                    // A storage adapter may close the stream after writing it.
-                    if (get_resource_type($stream) === 'stream') {
-                        fclose($stream);
+                } else {
+                    $stream = $upload->readStream();
+
+                    if (! is_resource($stream)) {
+                        throw new RuntimeException('Unable to read a chat attachment.');
+                    }
+
+                    try {
+                        if (! $disk->put($path, $stream)) {
+                            throw new RuntimeException('Unable to store a chat attachment.');
+                        }
+                    } finally {
+                        // A storage adapter may close the stream after writing it.
+                        if (get_resource_type($stream) === 'stream') {
+                            fclose($stream);
+                        }
                     }
                 }
 
-                $mimeType = $recorded['mime'] ?? Wirechat::attachmentModelClass()::resolveMimeType($upload, $path, $diskName);
-                $meta = AttachmentMeta::fromUploadedFile($upload, $mimeType);
+                $mimeType = $image['mime'] ?? $recorded['mime'] ?? Wirechat::attachmentModelClass()::resolveMimeType($upload, $path, $diskName);
+                $originalName = $recorded['name'] ?? $upload->getClientOriginalName();
 
-                if ($cleaned !== null) {
-                    $meta = AttachmentMeta::fromArray(['size' => strlen($cleaned)] + $meta->toArray());
+                if ($image === null) {
+                    $meta = AttachmentMeta::fromUploadedFile($upload, $mimeType);
+                } else {
+                    $meta = self::imageMeta($image['bytes'], $mimeType);
+
+                    if ($extension !== $upload->guessExtension()) {
+                        $originalName = pathinfo($originalName, PATHINFO_FILENAME).'.'.$extension;
+                    }
+                }
+
+                if (($photo || $recorded !== null) && str_starts_with((string) $mimeType, 'video/') && ($recorded['kind'] ?? null) !== 'voice') {
+                    $videos[] = count($attachments);
                 }
 
                 if ($recorded !== null) {
@@ -393,7 +421,7 @@ trait SendsMessages
                 $attachments[] = [
                     'file_path' => $path,
                     'file_name' => $fileName,
-                    'original_name' => $recorded['name'] ?? $upload->getClientOriginalName(),
+                    'original_name' => $originalName,
                     'mime_type' => $mimeType,
                     'url' => $disk->url($path),
                     'meta' => $meta->toArray(),
@@ -480,6 +508,17 @@ trait SendsMessages
             throw $failure;
         }
 
+        $connection->afterCommit(static function () use ($messages, $videos, $uploads): void {
+            foreach ($videos as $index) {
+                OptimizeVideo::for($messages[$index]->attachment()->firstOrFail());
+            }
+
+            // The upload as it arrived is not kept.
+            foreach ($uploads as $upload) {
+                rescue(static fn () => $upload->delete(), report: false);
+            }
+        });
+
         $attachmentCount = count($attachments);
         $textMessage = $messages[$attachmentCount] ?? null;
 
@@ -492,6 +531,24 @@ trait SendsMessages
 
         if ($textMessage !== null) {
             MessageDelivery::afterCommit($textMessage, fn () => $this->dispatchMessageCreatedEvent($textMessage));
+        }
+    }
+
+    /** Measured from the bytes that are stored, not from the upload. */
+    private static function imageMeta(string $bytes, string $mimeType): AttachmentMeta
+    {
+        $file = tmpfile();
+
+        if ($file === false) {
+            return AttachmentMeta::fromArray(['size' => strlen($bytes)]);
+        }
+
+        try {
+            fwrite($file, $bytes);
+
+            return AttachmentMeta::fromLocalPath(stream_get_meta_data($file)['uri'], $mimeType, strlen($bytes));
+        } finally {
+            fclose($file);
         }
     }
 

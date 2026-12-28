@@ -14,8 +14,6 @@ return [
     'open' => 'Atverti',
     'speed' => 'Atkūrimo greitis',
     'volume' => 'Garsumas',
-    'compress' => 'Suglaudinti nuotraukas',
-    'hd' => 'HD',
     'cancel_upload' => 'Atšaukti įkėlimą',
     'editor' => [
         'edit' => 'Redaguoti nuotrauką :file',
@@ -23,6 +21,7 @@ return [
         'text' => 'Tekstas',
         'add_text' => 'Pridėti tekstą',
         'emoji' => 'Jaustukas',
+        'all_emoji' => 'Visi jaustukai',
         'size' => 'Dydis',
         'colour' => 'Spalva',
         'delete' => 'Ištrinti',

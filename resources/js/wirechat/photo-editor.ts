@@ -1,10 +1,11 @@
 // Text, emoji and "@" tags on a picked photo. The picture is drawn anew here and takes the upload's place.
 import { component } from './alpine';
 import { animated } from './compress';
-import { sentAs, uploadFiles, type Uploading } from './composer-uploads';
+import { uploadFiles, type Uploading } from './composer-uploads';
 import type { Composer, Layer, Original } from './composer-wire';
 import { closeOnBackdrop, dialogLayer } from './dialog-layer';
 import { disposer } from './disposer';
+import { emojiPicker } from './emoji';
 
 interface Config {
     canTag: boolean;
@@ -75,6 +76,7 @@ async function render(base: File, layers: Layer[], type: 'image/jpeg' | 'image/p
 
 export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: [], failed: '', tooLarge: '' }) {
     const layer = dialogLayer();
+    const emojiLayer = dialogLayer();
     const stops = disposer();
     // Files stay out of the reactive data: a proxy would break the browser's own methods.
     let base: File | undefined;
@@ -88,6 +90,7 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
     let sizes: ResizeObserver | undefined;
 
     return component<Composer, Editing>()({
+        ...emojiPicker(),
         canTag: config.canTag,
         stickers: config.stickers,
         colours,
@@ -111,6 +114,8 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
         },
         destroy() {
             stops.dispose();
+            this.disposeEmojiPicker();
+            emojiLayer.release();
             layer.release();
             this.forget();
         },
@@ -173,6 +178,18 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
             if (!text) return;
             this.add(text);
             this.draft = '';
+        },
+        showEmojis() {
+            if (!this.drawable) return;
+            emojiLayer.open(() => this.$refs.emojiDialog as HTMLDialogElement, this.$root, () => this.close(), () => {
+                this.prepareEmojiPicker();
+            });
+        },
+        insertEmoji(emoji?: string) {
+            const picker = this.$refs.emojiDialog as HTMLDialogElement;
+            if (!picker.open || !emoji) return;
+            this.add(emoji);
+            picker.close();
         },
         change(key: 'text' | 'size' | 'color', value: string | number) {
             const item = this.selected();
@@ -274,7 +291,7 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
                     const extension = blob.type === 'image/png' ? 'png' : 'jpg';
                     file = new File([blob], `${source.name.replace(/\.[^.]*$/, '')}.${extension}`, { type: blob.type });
                     // A photo about to be compressed is measured once it is.
-                    if (file.size > rules.maxBytes && sentAs(this) === 'original') {
+                    if (file.size > rules.maxBytes && !this.uploadOptions.compression) {
                         transfer.field = null;
                         this.$dispatch('wirechat-toast', { type: 'warning', message: config.tooLarge });
                         return;
@@ -316,9 +333,13 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
             this.selectedId = null;
         },
         close() {
-            (this.$refs.dialog as HTMLDialogElement | undefined)?.close();
+            const picker = this.$refs.emojiDialog as HTMLDialogElement | undefined;
+            if (picker?.open) picker.close();
+            else (this.$refs.dialog as HTMLDialogElement | undefined)?.close();
         },
         closed() {
+            emojiLayer.release();
+            if ((this.$refs.dialog as HTMLDialogElement).open) return;
             layer.release();
             this.forget();
         },

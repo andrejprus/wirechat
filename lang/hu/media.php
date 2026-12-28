@@ -14,8 +14,6 @@ return [
     'open' => 'Megnyitás',
     'speed' => 'Lejátszási sebesség',
     'volume' => 'Hangerő',
-    'compress' => 'Fotók tömörítése',
-    'hd' => 'HD',
     'cancel_upload' => 'Feltöltés megszakítása',
     'editor' => [
         'edit' => 'Fotó szerkesztése: :file',
@@ -23,6 +21,7 @@ return [
         'text' => 'Szöveg',
         'add_text' => 'Szöveg hozzáadása',
         'emoji' => 'Emoji',
+        'all_emoji' => 'Összes emoji',
         'size' => 'Méret',
         'colour' => 'Szín',
         'delete' => 'Törlés',

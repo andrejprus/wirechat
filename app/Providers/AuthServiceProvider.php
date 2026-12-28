@@ -2,13 +2,18 @@
 
 namespace App\Providers;
 
+use App\Admin\SessionRegistry;
+use App\Auth\DeviceUserProvider;
+use App\Auth\TrustedDevices;
 use App\Http\Middleware\BlockPasswordlessSignIn;
 use App\Http\Middleware\DemoCapacity;
 use App\Http\Middleware\EnforceSiteSettings;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\SignOutBlockedUsers;
 use App\Http\Middleware\TrackSession;
+use App\Http\Middleware\TrustDevice;
 use App\Livewire\Account\ChatAppearance;
+use App\Livewire\Account\Devices;
 use App\Livewire\Account\Language;
 use App\Livewire\Account\Profile;
 use App\Models\User;
@@ -22,12 +27,17 @@ use App\View\Composers\AuthProfileEntry;
 use App\View\Composers\Brand;
 use App\View\Composers\LocaleSelector;
 use App\View\Composers\SignInOptions;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
@@ -80,6 +90,7 @@ class AuthServiceProvider extends ServiceProvider
         Livewire::component('app.settings.profile', Profile::class);
         Livewire::component('app.settings.chat-appearance', ChatAppearance::class);
         Livewire::component('app.settings.language', Language::class);
+        Livewire::component('app.settings.devices', Devices::class);
         View::getFinder()->prependNamespace('wirechat', $views.'/overrides');
         View::addNamespace('wirechat-package', $root.'/resources/views');
 
@@ -88,6 +99,8 @@ class AuthServiceProvider extends ServiceProvider
         // Ends other sessions of a user after a password reset.
         $kernel->appendMiddlewareToGroup('web', AuthenticateSession::class);
         $kernel->appendMiddlewareToGroup('web', SignOutBlockedUsers::class);
+        // Each session belongs to a device that can be ended by itself.
+        $kernel->appendMiddlewareToGroup('web', TrustDevice::class);
         // The account's own list of sessions, for the administration.
         $kernel->appendMiddlewareToGroup('web', TrackSession::class);
         // Maintenance mode and the sign-in settings, after the account is known.
@@ -102,8 +115,43 @@ class AuthServiceProvider extends ServiceProvider
 
         Route::middleware('web')->group($root.'/routes/auth.php');
 
+        $this->configureDevices();
+
         $this->configureResetMail();
         $this->configureVerificationMail();
+    }
+
+    /** A remember credential per device (see TrustedDevices). */
+    protected function configureDevices(): void
+    {
+        // Asked once per request, so a long-running process keeps no answer of an older one.
+        $this->app->scoped(TrustedDevices::class);
+        Auth::provider('eloquent', fn ($app, array $config) => new DeviceUserProvider($app['hash'], $config['model']));
+        // A guard made before this provider booted would keep the framework's own.
+        Auth::forgetGuards();
+
+        Event::listen(Login::class, function (Login $event): void {
+            $devices = $this->app->make(TrustedDevices::class);
+            $request = $this->app->make('request');
+
+            if ($event->guard === 'web' && $event->user instanceof User && $request->hasSession() && $devices->available()) {
+                $devices->signedIn($request, $event->user, $event->remember, Auth::guard('web')->viaRemember());
+            }
+        });
+        Event::listen(Logout::class, function (Logout $event): void {
+            $devices = $this->app->make(TrustedDevices::class);
+            $request = $this->app->make('request');
+
+            if ($event->guard === 'web' && $event->user instanceof User && $request->hasSession() && $devices->available()) {
+                $devices->signedOut($request, $event->user);
+            }
+        });
+        // Whoever reset the password may not be who is signed in elsewhere.
+        Event::listen(PasswordReset::class, function (PasswordReset $event): void {
+            if ($event->user instanceof User && $this->app->make(TrustedDevices::class)->available()) {
+                $this->app->make(SessionRegistry::class)->end($event->user);
+            }
+        });
     }
 
     protected function configureVerificationMail(): void

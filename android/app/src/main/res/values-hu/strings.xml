@@ -8,6 +8,7 @@
     <string name="web_help">Adja meg a Wirechat-kiszolgáló HTTPS-címét.</string>
     <string name="error_connect">Nem sikerült csatlakozni a Wirechathez</string>
     <string name="error_certificate">A kapcsolat nem biztonságos: a kiszolgáló tanúsítványa nem megbízható.</string>
+    <string name="error_identity">Ez nem az Ön Wirechat-kiszolgálója. Az alkalmazás nem csatlakozik hozzá.</string>
     <string name="session_expired">A munkamenet lejárt. Jelentkezzen be újra.</string>
     <string name="error_server">A kiszolgáló hibát adott vissza. Próbálja újra egy kis idő múlva.</string>
     <string name="retry">Újrapróbálás</string>
@@ -28,4 +29,18 @@
     <string name="sign_in_again">Jelentkezz be újra az üzenetek fogadásához</string>
     <string name="notifications_off">A Wirechat értesítései ki vannak kapcsolva</string>
     <string name="you">Te</string>
+    <string name="samsung_hint">A Samsung alvó állapotba helyezheti a Wirechatet, és akkor nem érkeznek üzenetek. Az akkumulátor beállításaiban nyissa meg az „Alkalmazások energiagazdálkodása” (vagy „Háttérhasználati korlátok”) menüt, majd a soha nem altatott alkalmazások listáját, és adja hozzá a Wirechatet.</string>
+    <string name="samsung_open">Beállítások megnyitása</string>
+    <string name="later">Később</string>
+    <string name="version_label">%1$s verzió</string>
+    <string name="channel_updates">Frissítések</string>
+    <string name="update_title">Megjelent az új verzió: %1$s</string>
+    <string name="update_downloading">A frissítés letöltése…</string>
+    <string name="update_confirm">Erősítse meg a telepítést. A Wirechat bezárul; utána nyissa meg újra.</string>
+    <string name="update_permission">Engedélyezze, hogy a Wirechat telepítse a frissítéseit, majd térjen vissza.</string>
+    <string name="update_settings">Beállítások megnyitása</string>
+    <string name="update_install">Frissítés telepítése</string>
+    <string name="update_failed">A frissítést nem sikerült telepíteni.</string>
+    <string name="update_unreachable">A frissítést nem sikerült letölteni.</string>
+    <string name="update_done">A Wirechat %1$s telepítve. Koppintson a megnyitáshoz.</string>
 </resources>

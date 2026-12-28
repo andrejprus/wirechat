@@ -8,7 +8,7 @@
     <template x-for="(item, index) in items" :key="item.id"><x-wirechat::search-result /></template>
     <x-wirechat::shared.state type="error" :label="__('wirechat::shared.failed')" x-show="error" x-cloak dusk="search-error" />
     <div x-ref="more" x-show="more && !error" dusk="search-more" class="min-h-8 py-1">
-        <div x-show="loading && items.length" x-cloak><x-wirechat::loading-spin /></div>
+        <div x-show="loading && items.length" x-cloak class="wc-delay-in"><x-wirechat::skeleton shape="rows" :count="1" /></div>
     </div>
     <p x-show="searched && !more && !loading && !error && items.length" x-cloak dusk="search-end" class="px-3 py-2 text-center text-xs text-zinc-400 dark:text-zinc-500">{{ __('wirechat::search.end') }}</p>
 </div>

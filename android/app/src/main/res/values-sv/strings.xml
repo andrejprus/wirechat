@@ -8,6 +8,7 @@
     <string name="web_help">Ange HTTPS-adressen till din Wirechat-server.</string>
     <string name="error_connect">Det gick inte att ansluta till Wirechat</string>
     <string name="error_certificate">Anslutningen är inte säker: serverns certifikat är inte betrott.</string>
+    <string name="error_identity">Det här är inte din Wirechat-server. Appen ansluter inte till den.</string>
     <string name="session_expired">Sessionen har gått ut. Försök logga in igen.</string>
     <string name="error_server">Servern svarade med ett fel. Försök igen om en stund.</string>
     <string name="retry">Försök igen</string>
@@ -28,4 +29,18 @@
     <string name="sign_in_again">Logga in igen för att ta emot meddelanden</string>
     <string name="notifications_off">Aviseringar för Wirechat är avstängda</string>
     <string name="you">Du</string>
+    <string name="samsung_hint">Samsung kan försätta Wirechat i viloläge, och då slutar meddelanden att komma. Öppna ”Strömhantering för appar” (eller ”Gränser för bakgrundsanvändning”) i batteriinställningarna, sedan apparna som aldrig försätts i viloläge, och lägg till Wirechat.</string>
+    <string name="samsung_open">Öppna inställningar</string>
+    <string name="later">Senare</string>
+    <string name="version_label">Version %1$s</string>
+    <string name="channel_updates">Uppdateringar</string>
+    <string name="update_title">Ny version %1$s är ute</string>
+    <string name="update_downloading">Uppdateringen hämtas…</string>
+    <string name="update_confirm">Bekräfta installationen. Wirechat stängs; öppna appen igen efteråt.</string>
+    <string name="update_permission">Tillåt att Wirechat installerar sina uppdateringar och gå sedan tillbaka.</string>
+    <string name="update_settings">Öppna inställningar</string>
+    <string name="update_install">Installera uppdateringen</string>
+    <string name="update_failed">Uppdateringen kunde inte installeras.</string>
+    <string name="update_unreachable">Uppdateringen kunde inte hämtas.</string>
+    <string name="update_done">Wirechat %1$s är installerat. Tryck för att öppna.</string>
 </resources>

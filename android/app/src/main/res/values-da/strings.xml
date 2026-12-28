@@ -8,6 +8,7 @@
     <string name="web_help">Indtast HTTPS-adressen på din Wirechat-server.</string>
     <string name="error_connect">Kunne ikke oprette forbindelse til Wirechat</string>
     <string name="error_certificate">Forbindelsen er ikke sikker: Serverens certifikat er ikke betroet.</string>
+    <string name="error_identity">Dette er ikke din Wirechat-server. Appen opretter ikke forbindelse til den.</string>
     <string name="session_expired">Sessionen er udløbet. Prøv at logge ind igen.</string>
     <string name="error_server">Serveren returnerede en fejl. Prøv igen om lidt.</string>
     <string name="retry">Prøv igen</string>
@@ -28,4 +29,18 @@
     <string name="sign_in_again">Log ind igen for at modtage beskeder</string>
     <string name="notifications_off">Notifikationer fra Wirechat er slået fra</string>
     <string name="you">Dig</string>
+    <string name="samsung_hint">Samsung kan sætte Wirechat i dvale, og så kommer der ikke flere beskeder. Åbn “Strømstyring for apps” (eller “Begrænsninger for baggrundsforbrug”) i batteriindstillingerne, derefter listen over apps, der aldrig sættes i dvale, og tilføj Wirechat.</string>
+    <string name="samsung_open">Åbn indstillinger</string>
+    <string name="later">Senere</string>
+    <string name="version_label">Version %1$s</string>
+    <string name="channel_updates">Opdateringer</string>
+    <string name="update_title">Ny version %1$s er ude</string>
+    <string name="update_downloading">Henter opdateringen…</string>
+    <string name="update_confirm">Bekræft installationen. Wirechat lukker; åbn den derefter igen.</string>
+    <string name="update_permission">Tillad, at Wirechat installerer sine opdateringer, og vend så tilbage.</string>
+    <string name="update_settings">Åbn indstillinger</string>
+    <string name="update_install">Installer opdateringen</string>
+    <string name="update_failed">Opdateringen kunne ikke installeres.</string>
+    <string name="update_unreachable">Opdateringen kunne ikke hentes.</string>
+    <string name="update_done">Wirechat %1$s er installeret. Tryk for at åbne.</string>
 </resources>

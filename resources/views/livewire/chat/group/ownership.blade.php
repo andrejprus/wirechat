@@ -10,7 +10,8 @@
         @if ($memberRows === [])
             <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('wirechat::ownership.nobody') }}</p>
         @else
-            <ul class="flex flex-col">
+            <div wire:loading.delay wire:target="search" class="w-full"><x-wirechat::skeleton shape="rows" :count="4" /></div>
+            <ul wire:loading.delay.remove wire:target="search" class="flex flex-col">
                 @foreach ($memberRows as ['id' => $id, 'name' => $name, 'avatar' => $avatar, 'eligible' => $eligible])
                     <li wire:key="owner-candidate-{{ $id }}" class="flex min-h-14 items-center gap-3 py-2">
                         <x-wirechat::avatar :src="$avatar" class="size-10 shrink-0" />

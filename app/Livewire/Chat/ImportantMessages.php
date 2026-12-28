@@ -46,7 +46,7 @@ class ImportantMessages extends ModalComponent
     {
         return <<<'HTML'
         <div>
-            <x-wirechat::loading-spin class="m-auto" :announce="true" />
+            <x-wirechat::skeleton shape="panel" :count="6" />
         </div>
         HTML;
     }

@@ -14,8 +14,6 @@ return [
     'open' => 'Åbn',
     'speed' => 'Afspilningshastighed',
     'volume' => 'Lydstyrke',
-    'compress' => 'Komprimer billeder',
-    'hd' => 'HD',
     'cancel_upload' => 'Annuller upload',
     'editor' => [
         'edit' => 'Rediger foto :file',
@@ -23,6 +21,7 @@ return [
         'text' => 'Tekst',
         'add_text' => 'Tilføj tekst',
         'emoji' => 'Emoji',
+        'all_emoji' => 'Alle emojis',
         'size' => 'Størrelse',
         'colour' => 'Farve',
         'delete' => 'Slet',

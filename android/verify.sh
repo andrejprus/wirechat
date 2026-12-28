@@ -19,6 +19,19 @@ grep -qF "package: name='io.wirechat.mobile'" <<<"$details"
 grep -qF "launchable-activity: name='io.wirechat.mobile.MainActivity'" <<<"$details"
 grep -qxF "minSdkVersion:'26'" <<<"$details"
 grep -qxF "targetSdkVersion:'37'" <<<"$details"
+version=$(<version)
+grep -qF "versionCode='$((10#${version/./}))' versionName='$version'" <<<"$details"
+python3 - "$file" "$version" <<'PY'
+import hashlib
+import json
+from pathlib import Path
+import sys
+apk = Path(sys.argv[1]).read_bytes()
+expected = {'version': sys.argv[2], 'code': int(sys.argv[2].replace('.', '')),
+            'sha256': hashlib.sha256(apk).hexdigest(), 'size': len(apk)}
+if json.loads(Path('release.json').read_text()) != expected:
+    raise SystemExit('release.json does not describe this APK')
+PY
 manifest=$(aapt2 dump xmltree "$file" --file AndroidManifest.xml)
 grep -qE ':allowBackup\(.*\)=false' <<<"$manifest"
 grep -qE ':usesCleartextTraffic\(.*\)=false' <<<"$manifest"

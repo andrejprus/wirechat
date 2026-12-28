@@ -55,20 +55,6 @@
             </span>
         </x-wirechat::label>
     </section>
-    @if ($this->panel()->hasPhotoCompression())
-        <fieldset class="flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-2 text-sm text-zinc-700 dark:text-zinc-200" :disabled="!!transfer.field || sending">
-            <x-wirechat::label class="flex cursor-pointer items-center gap-2 py-1">
-                <x-wirechat::input type="checkbox" dusk="compress-photos" ::checked="compression.on" x-on:change="setCompression('on', $event.target.checked)"
-                    class="rounded border-zinc-300 text-primary-600 focus:ring-primary-500 dark:border-zinc-600 dark:bg-zinc-800" />
-                <span>{{ __('wirechat::media.compress') }}</span>
-            </x-wirechat::label>
-            <x-wirechat::label class="flex cursor-pointer items-center gap-2 py-1" x-show="compression.on">
-                <x-wirechat::input type="checkbox" dusk="hd-photos" ::checked="compression.hd" x-on:change="setCompression('hd', $event.target.checked)"
-                    class="rounded border-zinc-300 text-primary-600 focus:ring-primary-500 dark:border-zinc-600 dark:bg-zinc-800" />
-                <span>{{ __('wirechat::media.hd') }}</span>
-            </x-wirechat::label>
-        </fieldset>
-    @endif
 @elseif ($media)
     @include('wirechat::livewire.chat.partials.unavailable-uploads', ['field' => 'media', 'uploads' => $media])
 @endif

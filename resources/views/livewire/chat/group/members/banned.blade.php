@@ -3,7 +3,8 @@
         :search-label="__('wirechat::chat.group.banned_members.inputs.search.placeholder')" />
 
     <div class="relative w-full p-2">
-        <section class="my-4">
+        <div wire:loading.delay wire:target="search" class="w-full"><x-wirechat::skeleton shape="rows" :count="4" /></div>
+        <section wire:loading.delay.remove wire:target="search" class="my-4">
             @if ($bannedMembers->isEmpty())
                 <div class="flex min-h-32 items-center justify-center text-center">
                     <p class="text-sm text-gray-600 dark:text-gray-300">{{ __('wirechat::chat.group.banned_members.labels.no_results') }}</p>

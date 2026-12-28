@@ -9,6 +9,7 @@
 /.env.example export-ignore
 /android export-ignore
 /app/.DS_Store export-ignore
+/app/Android export-ignore
 /app/Application.php export-ignore
 /app/Broadcasting export-ignore
 /app/data export-ignore
@@ -22,6 +23,7 @@
 /app/Models/User.php export-ignore
 /app/Models/UserProfile.php export-ignore
 /app/Providers export-ignore
+/app/Security export-ignore
 /app/Services/Account export-ignore
 /app/Services/Admin export-ignore
 /app/View/Composers/AdminPage.php export-ignore
@@ -36,6 +38,7 @@
 /config/demo.php export-ignore
 /config/livewire.php export-ignore
 /config/reverb.php export-ignore
+/config/security.php export-ignore
 /config/view.php export-ignore
 /database/app-migrations export-ignore
 /database/check-sqlite.php export-ignore

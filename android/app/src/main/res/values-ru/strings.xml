@@ -8,6 +8,7 @@
     <string name="web_help">Укажите HTTPS-адрес своего сервера Wirechat.</string>
     <string name="error_connect">Не удалось подключиться к Wirechat</string>
     <string name="error_certificate">Соединение не защищено: сертификат сервера не вызывает доверия.</string>
+    <string name="error_identity">Это не ваш сервер Wirechat. Приложение не будет к нему подключаться.</string>
     <string name="session_expired">Срок сеанса истёк. Попробуйте войти ещё раз.</string>
     <string name="error_server">Ошибка сервера. Повторите попытку чуть позже.</string>
     <string name="retry">Повторить</string>
@@ -28,4 +29,18 @@
     <string name="sign_in_again">Войдите снова, чтобы получать сообщения</string>
     <string name="notifications_off">Уведомления Wirechat выключены</string>
     <string name="you">Вы</string>
+    <string name="samsung_hint">Samsung может усыпить Wirechat, и сообщения перестанут приходить. В настройках батареи откройте «Управление питанием приложений» (или «Ограничения в фоновом режиме»), затем «Приложения без спящего режима» и добавьте Wirechat.</string>
+    <string name="samsung_open">Открыть настройки</string>
+    <string name="later">Позже</string>
+    <string name="version_label">Версия %1$s</string>
+    <string name="channel_updates">Обновления</string>
+    <string name="update_title">Вышла новая версия %1$s</string>
+    <string name="update_downloading">Скачивается обновление…</string>
+    <string name="update_confirm">Подтвердите установку. Wirechat закроется, после этого откройте его снова.</string>
+    <string name="update_permission">Разрешите Wirechat устанавливать свои обновления и вернитесь.</string>
+    <string name="update_settings">Открыть настройки</string>
+    <string name="update_install">Установить обновление</string>
+    <string name="update_failed">Не удалось установить обновление.</string>
+    <string name="update_unreachable">Не удалось скачать обновление.</string>
+    <string name="update_done">Wirechat %1$s установлен. Нажмите, чтобы открыть.</string>
 </resources>

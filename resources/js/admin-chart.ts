@@ -107,6 +107,11 @@ export function mountChart(root: HTMLElement, canvas: HTMLElement, failed: () =>
     // Going back can restore the drawing of an earlier visit.
     canvas.replaceChildren();
     confine(root.dataset.area ?? '/');
+    // Grey in place of the chart until Google's library has drawn it.
+    const waiting = ['wc-delay-in', 'motion-safe:animate-pulse', 'rounded-lg', 'bg-zinc-200', 'dark:bg-zinc-800'];
+    canvas.classList.add(...waiting);
+    const arrived = () => canvas.classList.remove(...waiting);
+    const fail = () => { arrived(); failed(); };
 
     charts().then(() => {
         if (!alive) return;
@@ -120,8 +125,9 @@ export function mountChart(root: HTMLElement, canvas: HTMLElement, failed: () =>
             try {
                 chart?.clearChart();
                 chart = draw(root, canvas);
+                arrived();
             } catch {
-                failed();
+                fail();
             }
         };
         const redraw = () => {
@@ -142,7 +148,7 @@ export function mountChart(root: HTMLElement, canvas: HTMLElement, failed: () =>
             chart?.clearChart();
         });
         redraw();
-    }).catch(() => { if (alive) failed(); });
+    }).catch(() => { if (alive) fail(); });
 
     return () => stops.dispose();
 }

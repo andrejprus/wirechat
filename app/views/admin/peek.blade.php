@@ -1,4 +1,8 @@
 <div>
+    <div hidden wire:ignore data-wc-pending="peek" class="pointer-events-none fixed inset-y-0 end-0 z-50 w-full max-w-md">
+        <x-wirechat::skeleton-cover shape="info" :count="4" class="h-full" />
+    </div>
+
     @if ($this->kind !== '')
         <aside role="dialog" aria-label="{{ __('account::extras.peek') }}" x-data="adminPeek" x-on:keydown.escape.window="$wire.close()" wire:key="peek"
             class="fixed inset-y-0 end-0 z-40 flex w-full max-w-md flex-col gap-4 overflow-y-auto border-s border-zinc-200 bg-zinc-50 p-4 text-zinc-900 shadow-2xl dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">

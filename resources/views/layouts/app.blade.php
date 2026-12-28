@@ -34,9 +34,17 @@
     <div class="min-h-dvh bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]">
 
         <!-- Page Content -->
-        <main data-wc-page class="h-dvh">
+        <main data-wc-page class="relative h-dvh">
              @yield('content',$slot??null)
         </main>
+
+        {{-- Laid over the page while wire:navigate fetches the next one. --}}
+        <template data-wc-cover="chat">
+            <x-wirechat::skeleton-cover shape="chat" data-wc-page-cover class="absolute inset-0 z-40" />
+        </template>
+        <template data-wc-cover="page">
+            <x-wirechat::skeleton-cover shape="page" :count="5" data-wc-page-cover class="absolute inset-0 z-40" />
+        </template>
 
     </div>
 

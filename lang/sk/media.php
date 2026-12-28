@@ -14,8 +14,6 @@ return [
     'open' => 'Otvoriť',
     'speed' => 'Rýchlosť prehrávania',
     'volume' => 'Hlasitosť',
-    'compress' => 'Komprimovať fotky',
-    'hd' => 'HD',
     'cancel_upload' => 'Zrušiť nahrávanie',
     'editor' => [
         'edit' => 'Upraviť fotku :file',
@@ -23,6 +21,7 @@ return [
         'text' => 'Text',
         'add_text' => 'Pridať text',
         'emoji' => 'Emoji',
+        'all_emoji' => 'Všetky emoji',
         'size' => 'Veľkosť',
         'colour' => 'Farba',
         'delete' => 'Odstrániť',

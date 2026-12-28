@@ -32,10 +32,9 @@ export interface Transfer {
     attempt?: number;
 }
 
-/** A picked photo, kept so that the choice to compress it can still be changed. */
+/** A picked photo, kept so that the editor works on the picture as it was chosen. */
 export interface Original {
     file: File;
-    sent: string;
     /** What the editor drew, and on which picture, so that it can be changed again. */
     edit?: { base: File; layers: Layer[] } | undefined;
 }

@@ -1,5 +1,7 @@
 <?php
 
+use App\Android\IdentityController;
+use App\Android\ReleaseController;
 use Illuminate\Support\Facades\Route;
 use Wirechat\Wirechat\Facades\Wirechat;
 
@@ -15,6 +17,19 @@ use Wirechat\Wirechat\Facades\Wirechat;
 
 // Asked per request: the panel's routes are not named yet while this file loads.
 Route::get('/', fn () => redirect(Wirechat::getDefaultPanel()->chatsRoute(false)));
+
+// The updates of the Android app, without the web middleware: no session, sign-in or maintenance stands in the way.
+Route::withoutMiddleware('web')->controller(ReleaseController::class)->group(function (): void {
+    Route::get('/android/release', 'show')->name('android.release');
+    Route::get('/android/Wirechat.apk', 'download')->name('android.download');
+});
+
+// Proof for the app that this is its server. It comes before any sign-in, so it has no session either.
+Route::withoutMiddleware('web')->middleware('throttle:120,1,android-identity')
+    ->controller(IdentityController::class)->group(function (): void {
+        Route::get('/android/identity', 'sign')->name('android.identity');
+        Route::get('/android/identity/key', 'key')->name('android.identity.key');
+    });
 
 // An unknown address still passes the web middleware, so its error page knows the language and the account.
 Route::fallback(fn () => abort(404));

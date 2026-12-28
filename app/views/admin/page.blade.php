@@ -38,7 +38,7 @@
         </nav>
 
         <div class="@container min-h-0 min-w-0 flex-1 overflow-y-auto">
-            <div class="mx-auto flex w-full max-w-[100rem] flex-col gap-4 px-3 py-4 @2xl:px-6 @2xl:py-6">
+            <div data-wc-content class="relative mx-auto flex w-full max-w-[100rem] flex-col gap-4 px-3 py-4 @2xl:px-6 @2xl:py-6">
                 <h1 class="text-2xl font-semibold tracking-tight wrap-anywhere">{{ $heading }}</h1>
 
                 <x-wirechat::failure-notice page />

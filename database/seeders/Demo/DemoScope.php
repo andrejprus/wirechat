@@ -25,6 +25,7 @@ final class DemoScope
         $live = app(LiveUpdates::class);
         $clock = Carbon::getTestNow();
         $limit = $panel->getMaxGroupMembers();
+        $membershipLines = $panel->hasMembershipMessages();
         $guard = auth()->guard();
         $viewer = $guard->user();
 
@@ -37,6 +38,8 @@ final class DemoScope
             }
             $registry->setCurrent('chats');
             $panel->maxGroupMembers(max(100, $limit));
+            // The demo writes its whole history itself and owns every row of it.
+            $panel->membershipMessages(false);
             app()->instance(LiveUpdates::class, new class extends LiveUpdates
             {
                 public function conversationCreated(int|string $conversationId, bool $isGroup): void {}
@@ -54,6 +57,7 @@ final class DemoScope
         } finally {
             app()->instance(LiveUpdates::class, $live);
             $panel->maxGroupMembers($limit);
+            $panel->membershipMessages($membershipLines);
             $registry->restoreCurrent($before);
             Carbon::setTestNow($clock);
             if ($viewer !== null) {

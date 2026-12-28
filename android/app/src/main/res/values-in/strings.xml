@@ -8,6 +8,7 @@
     <string name="web_help">Masukkan alamat HTTPS server Wirechat Anda.</string>
     <string name="error_connect">Tidak dapat terhubung ke Wirechat</string>
     <string name="error_certificate">Koneksi tidak aman: sertifikat server tidak tepercaya.</string>
+    <string name="error_identity">Ini bukan server Wirechat Anda. Aplikasi tidak akan terhubung ke server ini.</string>
     <string name="session_expired">Sesi berakhir. Coba masuk lagi.</string>
     <string name="error_server">Server mengembalikan kesalahan. Coba lagi sebentar lagi.</string>
     <string name="retry">Coba lagi</string>
@@ -28,4 +29,18 @@
     <string name="sign_in_again">Masuk lagi untuk menerima pesan</string>
     <string name="notifications_off">Notifikasi Wirechat dimatikan</string>
     <string name="you">Anda</string>
+    <string name="samsung_hint">Samsung dapat menidurkan Wirechat, lalu pesan tidak lagi masuk. Di setelan baterai, buka “Manajemen daya aplikasi” (atau “Batas penggunaan latar belakang”), lalu daftar aplikasi yang tidak pernah ditidurkan, dan tambahkan Wirechat.</string>
+    <string name="samsung_open">Buka setelan</string>
+    <string name="later">Nanti</string>
+    <string name="version_label">Versi %1$s</string>
+    <string name="channel_updates">Pembaruan</string>
+    <string name="update_title">Versi baru %1$s telah tersedia</string>
+    <string name="update_downloading">Mengunduh pembaruan…</string>
+    <string name="update_confirm">Konfirmasi pemasangan. Wirechat akan tertutup; setelah itu buka lagi.</string>
+    <string name="update_permission">Izinkan Wirechat memasang pembaruannya, lalu kembali.</string>
+    <string name="update_settings">Buka setelan</string>
+    <string name="update_install">Pasang pembaruan</string>
+    <string name="update_failed">Pembaruan tidak dapat dipasang.</string>
+    <string name="update_unreachable">Pembaruan tidak dapat diunduh.</string>
+    <string name="update_done">Wirechat %1$s sudah terpasang. Ketuk untuk membuka.</string>
 </resources>

@@ -14,8 +14,6 @@ return [
     'open' => '開く',
     'speed' => '再生速度',
     'volume' => '音量',
-    'compress' => '写真を圧縮',
-    'hd' => 'HD',
     'cancel_upload' => 'アップロードをキャンセル',
     'editor' => [
         'edit' => '写真「:file」を編集',
@@ -23,6 +21,7 @@ return [
         'text' => 'テキスト',
         'add_text' => 'テキストを追加',
         'emoji' => '絵文字',
+        'all_emoji' => 'すべての絵文字',
         'size' => 'サイズ',
         'colour' => '色',
         'delete' => '削除',

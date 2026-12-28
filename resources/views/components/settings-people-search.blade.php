@@ -14,8 +14,8 @@
     </div>
 </div>
 <div role="status" class="px-3 empty:hidden">
-    <span class="sr-only" wire:loading wire:target="{{ $model }}">{{ __('wirechat::chat.accessibility.loading') }}</span>
-    <span class="block" wire:loading wire:target="{{ $model }}"><x-wirechat::loading-spin /></span>
+    <div wire:loading.delay wire:target="{{ $model }}" class="w-full"><x-wirechat::skeleton shape="rows" :count="2" :announce="false" /></div>
+    <span class="sr-only" wire:loading.delay wire:target="{{ $model }}">{{ __('wirechat::chat.accessibility.loading') }}</span>
 </div>
 @if ($searching)
     <div>

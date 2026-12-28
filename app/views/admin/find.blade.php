@@ -1,5 +1,5 @@
 <div class="flex min-w-0 max-w-3xl flex-col gap-4 text-sm wrap-anywhere">
-    @include('app::admin.loading')
+    @include('app::admin.loading', ['target' => 'q'])
     @include('app::admin.field', ['name' => 'q', 'label' => __('account::find.label'), 'long' => false, 'live' => true])
 
     @forelse ($sections as $title => $rows)

@@ -14,8 +14,6 @@ return [
     'open' => 'Openen',
     'speed' => 'Afspeelsnelheid',
     'volume' => 'Volume',
-    'compress' => 'Foto’s comprimeren',
-    'hd' => 'HD',
     'cancel_upload' => 'Uploaden annuleren',
     'editor' => [
         'edit' => 'Foto :file bewerken',
@@ -23,6 +21,7 @@ return [
         'text' => 'Tekst',
         'add_text' => 'Tekst toevoegen',
         'emoji' => 'Emoji',
+        'all_emoji' => 'Alle emoji’s',
         'size' => 'Grootte',
         'colour' => 'Kleur',
         'delete' => 'Verwijderen',

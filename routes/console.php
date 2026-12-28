@@ -1,5 +1,6 @@
 <?php
 
+use App\Android\ServerIdentity;
 use App\Models\User;
 use App\Moderation\Appeal;
 use App\Moderation\JournalEntry;
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Schema;
+use Livewire\Features\SupportFileUploads\FileUploadConfiguration;
 
 /*
 |--------------------------------------------------------------------------
@@ -29,6 +31,10 @@ use Illuminate\Support\Facades\Schema;
 | simple approach to interacting with each command's IO methods.
 |
 */
+
+Artisan::command('android:identity-key', function (ServerIdentity $identity): void {
+    $this->info(($identity->create() ? 'Created ' : 'Kept the existing key in ').$identity->path());
+})->purpose('Create the key with which the Android app recognises this server');
 
 // Carries out what an administrator put in the bin, once its days are over. Nothing else.
 Artisan::command('admin:purge-bin', function (AccountRemoval $accounts, GroupRemoval $groups): void {
@@ -105,6 +111,42 @@ Artisan::command('admin:watch', function (Settings $settings, SystemReport $repo
 })->purpose('Mail a warning when space or the queue passes its limit');
 
 Schedule::command('admin:watch')->hourly()->withoutOverlapping();
+
+// What has expired and is of no use to anybody. Messages and their history stay.
+Artisan::command('app:prune-stale', function (): void {
+    // Uploads that were never sent. Livewire removes them only when somebody uploads again.
+    $disk = FileUploadConfiguration::storage();
+    $disk->delete(array_values(array_filter(
+        $disk->allFiles(FileUploadConfiguration::path()),
+        static fn (string $file): bool => $disk->lastModified($file) < now()->subDay()->getTimestamp(),
+    )));
+
+    // Rows of sessions that have ended. A remembered device keeps its own: it may still hold a socket.
+    if (Schema::hasTable('user_sessions')) {
+        DB::table('user_sessions')->where('last_seen_at', '<', now()->subMinutes((int) config('session.lifetime') + 10))
+            ->when(Schema::hasTable('trusted_devices') && Schema::hasColumn('user_sessions', 'device_id'), static fn ($query) => $query
+                ->whereNotExists(static fn ($devices) => $devices->from('trusted_devices')
+                    ->whereColumn('trusted_devices.id', 'user_sessions.device_id')->where('remember', true)))
+            ->delete();
+    }
+
+    // Both cookies of a device have run out by now, so it cannot come back as the same one.
+    if (Schema::hasTable('trusted_devices')) {
+        DB::table('trusted_devices')->where('last_seen_at', '<', now()->subMinutes((int) config('auth.guards.web.remember', 576000)))->delete();
+    }
+
+    // Long answered or no longer shown. A rejected sign-in waits for the new password.
+    if (Schema::hasTable('sign_in_alerts')) {
+        DB::table('sign_in_alerts')->where('created_at', '<', now()->subDays(90))
+            ->where(static fn ($query) => $query->whereNotNull('closed_at')->orWhereNull('answer')->orWhere('answer', '!=', 'not_me'))
+            ->delete();
+    }
+})->purpose('Delete expired sessions, devices, alerts and abandoned uploads');
+
+Schedule::command('app:prune-stale')->daily()->withoutOverlapping();
+Schedule::command('wirechat:delete-expired')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('auth:clear-resets')->daily();
+Schedule::command('queue:prune-failed', ['--hours' => 720])->daily();
 
 // Takes away what `db:seed --class=AdminDataSeeder` added, and only that.
 if (class_exists(AdminDataSeeder::class)) {

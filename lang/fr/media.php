@@ -14,8 +14,6 @@ return [
     'open' => 'Ouvrir',
     'speed' => 'Vitesse de lecture',
     'volume' => 'Volume',
-    'compress' => 'Compresser les photos',
-    'hd' => 'HD',
     'cancel_upload' => 'Annuler l’envoi',
     'editor' => [
         'edit' => 'Modifier la photo :file',
@@ -23,6 +21,7 @@ return [
         'text' => 'Texte',
         'add_text' => 'Ajouter le texte',
         'emoji' => 'Emoji',
+        'all_emoji' => 'Tous les émojis',
         'size' => 'Taille',
         'colour' => 'Couleur',
         'delete' => 'Supprimer',

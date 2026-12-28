@@ -1,5 +1,5 @@
 <div class="flex min-w-0 flex-col gap-4 text-sm wrap-anywhere">
-    @include('app::admin.loading')
+    @include('app::admin.loading', ['target' => '$refresh'])
     @if ($attention)
         <section aria-label="{{ __('account::statistics.needs_attention') }}" class="rounded-xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950">
             <h2 class="mb-2 flex items-center gap-2 font-semibold text-amber-900 dark:text-amber-100"><x-wirechat::glyph name="warning" />{{ __('account::statistics.needs_attention') }}</h2>

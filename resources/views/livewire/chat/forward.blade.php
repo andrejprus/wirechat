@@ -13,7 +13,8 @@
         <x-wirechat::search-input :label="__('wirechat::chat.actions.forward.search')" class="w-full p-2" />
     </header>
 
-    <ul class="min-h-0 flex-1 overflow-y-auto p-2">
+    <div wire:loading.delay wire:target="search" class="w-full"><x-wirechat::skeleton shape="rows" :count="4" /></div>
+    <ul wire:loading.delay.remove wire:target="search" class="min-h-0 flex-1 overflow-y-auto p-2">
         @foreach ($targets as $key => $target)
             <li wire:key="forward-{{ md5($key) }}">
                 <x-wirechat::button variant="plain" wire:click="toggle({{ json_encode($key) }})" dusk="forward-target" aria-pressed="{{ isset($selected[$key]) ? 'true' : 'false' }}"

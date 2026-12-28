@@ -21,6 +21,7 @@
             @endforeach
         </ul>
         @if ($hasMore)
+            <div wire:loading.delay wire:target="loadMore" class="w-full"><x-wirechat::skeleton shape="rows" :count="2" /></div>
             <x-wirechat::button variant="plain" dusk="important-more" wire:click="loadMore" wire:loading.attr="disabled" wire:target="loadMore"
                 class="cursor-pointer py-3 text-sm font-semibold text-primary-600 dark:text-primary-400">
                 {{ __('wirechat::chat.important.more') }}

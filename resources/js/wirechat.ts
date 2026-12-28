@@ -2,6 +2,7 @@ import { installAppearance } from './appearance';
 import { register } from './wirechat/alpine';
 import { fadeLoadedMedia, settleNavigatedPages } from './wirechat/fade';
 import { showFailedRequests, wirechatFailure } from './wirechat/failures';
+import { showPendingSkeletons } from './wirechat/pending';
 import { wirechatAccess } from './wirechat/access';
 import { wirechatActions } from './wirechat/actions';
 import { wirechatAvatar } from './wirechat/avatar';
@@ -53,6 +54,7 @@ fadeLoadedMedia();
 settleNavigatedPages();
 smoothMouseWheel();
 showFailedRequests();
+showPendingSkeletons();
 
 register({
     wirechatAccess,

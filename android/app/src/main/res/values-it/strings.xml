@@ -8,6 +8,7 @@
     <string name="web_help">Inserisci l’indirizzo HTTPS del tuo server Wirechat.</string>
     <string name="error_connect">Impossibile connettersi a Wirechat</string>
     <string name="error_certificate">La connessione non è sicura: il certificato del server non è attendibile.</string>
+    <string name="error_identity">Questo non è il tuo server Wirechat. L’app non si connetterà.</string>
     <string name="session_expired">Sessione scaduta. Prova ad accedere di nuovo.</string>
     <string name="error_server">Il server ha restituito un errore. Riprova tra poco.</string>
     <string name="retry">Riprova</string>
@@ -28,4 +29,18 @@
     <string name="sign_in_again">Accedi di nuovo per ricevere i messaggi</string>
     <string name="notifications_off">Le notifiche di Wirechat sono disattivate</string>
     <string name="you">Tu</string>
+    <string name="samsung_hint">Samsung può sospendere Wirechat e i messaggi smettono di arrivare. Nelle impostazioni della batteria apri “Gestione energetica app” (o “Limiti di utilizzo in background”), poi le app mai messe in sospensione, e aggiungi Wirechat.</string>
+    <string name="samsung_open">Apri impostazioni</string>
+    <string name="later">Più tardi</string>
+    <string name="version_label">Versione %1$s</string>
+    <string name="channel_updates">Aggiornamenti</string>
+    <string name="update_title">È disponibile la nuova versione %1$s</string>
+    <string name="update_downloading">Download dell’aggiornamento…</string>
+    <string name="update_confirm">Conferma l’installazione. Wirechat si chiuderà; poi riaprilo.</string>
+    <string name="update_permission">Consenti a Wirechat di installare i suoi aggiornamenti, poi torna qui.</string>
+    <string name="update_settings">Apri impostazioni</string>
+    <string name="update_install">Installa l’aggiornamento</string>
+    <string name="update_failed">Impossibile installare l’aggiornamento.</string>
+    <string name="update_unreachable">Impossibile scaricare l’aggiornamento.</string>
+    <string name="update_done">Wirechat %1$s è installato. Tocca per aprirlo.</string>
 </resources>

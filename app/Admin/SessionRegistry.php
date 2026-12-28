@@ -2,8 +2,10 @@
 
 namespace App\Admin;
 
+use App\Auth\TrustedDevices;
 use App\Broadcasting\ReverbSession;
 use App\Models\User;
+use Closure;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -35,15 +37,30 @@ class SessionRegistry
             }
 
             $now = now();
-            DB::table('user_sessions')->upsert([[
+            $row = [
                 'user_id' => $user->getKey(), 'token' => $token, 'session_id' => Crypt::encryptString($request->session()->getId()),
                 'ip' => $request->ip() === null ? null : Crypt::encryptString($request->ip()),
                 'device' => Crypt::encryptString(Str::limit((string) $request->userAgent(), 250, '')),
                 'created_at' => $now, 'last_seen_at' => $now,
-            ]], ['token'], ['user_id', 'ip', 'device', 'last_seen_at']);
-            // What can no longer be alive is forgotten.
+            ];
+            $update = ['user_id', 'ip', 'device', 'last_seen_at'];
+            $devices = app(TrustedDevices::class);
+
+            if ($devices->available()) {
+                $row['device_id'] = $devices->current($request, $user);
+                $update[] = 'device_id';
+            }
+
+            DB::table('user_sessions')->upsert([$row], ['token'], $update);
+            // What can no longer be alive is forgotten. The newest session of a remembered device
+            // stays: it may still hold a socket, which only its token can close.
             DB::table('user_sessions')->where('user_id', $user->getKey())
-                ->where('last_seen_at', '<', $now->copy()->subMinutes((int) config('session.lifetime')))->delete();
+                ->where('last_seen_at', '<', $now->copy()->subMinutes((int) config('session.lifetime')))
+                ->when($devices->available(), static fn ($query) => $query->whereNotIn('id', DB::table('user_sessions')->selectRaw('max(id)')
+                    ->where('user_id', $user->getKey())
+                    ->whereIn('device_id', DB::table('trusted_devices')->select('id')->where('user_id', $user->getKey())->where('remember', true))
+                    ->groupBy('device_id')))
+                ->delete();
         });
     }
 
@@ -67,10 +84,38 @@ class SessionRegistry
         return $session;
     }
 
-    /** Ends one session, or all of them. "Remember me" cookies end too, or a device would sign straight back in. */
+    /**
+     * Ends one session and the device it belongs to, or all of them. "Remember me" cookies end
+     * too, or a device would sign straight back in; other devices keep theirs.
+     */
     public function end(User $user, ?int $id = null): void
     {
-        $sessions = DB::table('user_sessions')->where('user_id', $user->getKey())->when($id !== null, static fn ($query) => $query->where('id', $id));
+        $devices = app(TrustedDevices::class);
+
+        if ($id === null) {
+            $this->drop($user);
+            $devices->forget($user);
+            $user->forceFill(['remember_token' => Str::random(60)])->save();
+
+            return;
+        }
+
+        $device = $devices->available()
+            ? DB::table('user_sessions')->where('user_id', $user->getKey())->where('id', $id)->value('device_id')
+            : null;
+
+        if ($device !== null && $devices->revoke($user, (int) $device)) {
+            return;
+        }
+
+        $this->drop($user, static fn ($query) => $query->where('id', $id));
+        $devices->rotate($user);
+    }
+
+    /** Destroys the chosen sessions of an account and closes their sockets. */
+    public function drop(User $user, ?Closure $only = null): void
+    {
+        $sessions = DB::table('user_sessions')->where('user_id', $user->getKey())->when($only !== null, $only);
 
         foreach ($sessions->get(['token', 'session_id']) as $session) {
             try {
@@ -79,11 +124,12 @@ class SessionRegistry
                 report($e);
             }
 
+            // A request still running may write its session back: TrustDevice refuses it.
+            Cache::put('session-ended:'.$session->token, true, now()->addMinutes((int) config('session.lifetime')));
             Cache::forget('session-seen:'.$session->token);
             ReverbSession::revoke($session->token);
         }
 
         $sessions->delete();
-        $user->forceFill(['remember_token' => Str::random(60)])->save();
     }
 }

@@ -63,7 +63,7 @@ final class ProfilePhoto
 
         ob_start();
         try {
-            if (! imagejpeg($image, null, 90) || ! ($jpeg = ob_get_contents())) {
+            if (! imagejpeg($image, null, 82) || ! ($jpeg = ob_get_contents())) {
                 throw new RuntimeException('Failed to encode the profile photo.');
             }
 

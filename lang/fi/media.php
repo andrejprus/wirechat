@@ -14,8 +14,6 @@ return [
     'open' => 'Avaa',
     'speed' => 'Toistonopeus',
     'volume' => 'Äänenvoimakkuus',
-    'compress' => 'Pakkaa kuvat',
-    'hd' => 'HD',
     'cancel_upload' => 'Peruuta lataus',
     'editor' => [
         'edit' => 'Muokkaa kuvaa :file',
@@ -23,6 +21,7 @@ return [
         'text' => 'Teksti',
         'add_text' => 'Lisää teksti',
         'emoji' => 'Emoji',
+        'all_emoji' => 'Kaikki emojit',
         'size' => 'Koko',
         'colour' => 'Väri',
         'delete' => 'Poista',

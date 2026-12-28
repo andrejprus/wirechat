@@ -36,7 +36,7 @@
 >
 
     <div x-cloak wire:loading.delay.class.remove="invisible" wire:target="loadOlder" class="invisible transition-all duration-300 ">
-        <x-wirechat::loading-spin class="wc-chip box-content rounded-full p-1" />
+        <div class="flex h-7 items-center"><x-wirechat::skeleton shape="line" :count="1" /></div>
     </div>
 
     {{-- Each spacer cancels its own flex gap. Keep both outside the conditional message loop. --}}

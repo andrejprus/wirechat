@@ -14,8 +14,6 @@ return [
     'open' => 'Atvērt',
     'speed' => 'Atskaņošanas ātrums',
     'volume' => 'Skaļums',
-    'compress' => 'Saspiest fotoattēlus',
-    'hd' => 'HD',
     'cancel_upload' => 'Atcelt augšupielādi',
     'editor' => [
         'edit' => 'Rediģēt fotoattēlu :file',
@@ -23,6 +21,7 @@ return [
         'text' => 'Teksts',
         'add_text' => 'Pievienot tekstu',
         'emoji' => 'Emocijzīme',
+        'all_emoji' => 'Visas emocijzīmes',
         'size' => 'Izmērs',
         'colour' => 'Krāsa',
         'delete' => 'Dzēst',

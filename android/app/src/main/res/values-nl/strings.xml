@@ -8,6 +8,7 @@
     <string name="web_help">Voer het HTTPS-adres van je Wirechat-server in.</string>
     <string name="error_connect">Kan geen verbinding maken met Wirechat</string>
     <string name="error_certificate">De verbinding is niet veilig: het certificaat van de server wordt niet vertrouwd.</string>
+    <string name="error_identity">Dit is niet uw Wirechat-server. De app maakt er geen verbinding mee.</string>
     <string name="session_expired">De sessie is verlopen. Log opnieuw in.</string>
     <string name="error_server">De server heeft een fout gemeld. Probeer het zo opnieuw.</string>
     <string name="retry">Opnieuw proberen</string>
@@ -28,4 +29,18 @@
     <string name="sign_in_again">Log opnieuw in om berichten te ontvangen</string>
     <string name="notifications_off">Meldingen van Wirechat staan uit</string>
     <string name="you">Jij</string>
+    <string name="samsung_hint">Samsung kan Wirechat in de slaapstand zetten en dan komen er geen berichten meer binnen. Open in de batterij-instellingen ‘Energiebeheer apps’ (of ‘Limieten achtergrondgebruik’), dan de apps die nooit in de slaapstand gaan, en voeg Wirechat toe.</string>
+    <string name="samsung_open">Instellingen openen</string>
+    <string name="later">Later</string>
+    <string name="version_label">Versie %1$s</string>
+    <string name="channel_updates">Updates</string>
+    <string name="update_title">Nieuwe versie %1$s is beschikbaar</string>
+    <string name="update_downloading">De update wordt gedownload…</string>
+    <string name="update_confirm">Bevestig de installatie. Wirechat wordt gesloten; open de app daarna opnieuw.</string>
+    <string name="update_permission">Sta toe dat Wirechat zijn updates installeert en kom dan terug.</string>
+    <string name="update_settings">Instellingen openen</string>
+    <string name="update_install">Update installeren</string>
+    <string name="update_failed">De update kan niet worden geïnstalleerd.</string>
+    <string name="update_unreachable">De update kan niet worden gedownload.</string>
+    <string name="update_done">Wirechat %1$s is geïnstalleerd. Tik om te openen.</string>
 </resources>

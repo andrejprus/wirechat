@@ -58,6 +58,31 @@
                     android:visibility="gone" android:textAllCaps="false" />
             </LinearLayout>
             <LinearLayout
+                android:id="@+id/update" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:gravity="center_horizontal" android:visibility="gone">
+                <TextView
+                    android:id="@+id/update_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp" android:gravity="center" android:fontFamily="sans-serif-medium"
+                    android:textSize="20sp" android:textColor="@color/ink" />
+                <TextView
+                    android:id="@+id/update_message" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp" android:gravity="center" android:lineSpacingExtra="3dp"
+                    android:accessibilityLiveRegion="polite" android:textSize="16sp" android:textColor="@color/note" />
+                <ProgressBar
+                    android:id="@+id/update_progress" android:layout_width="32dp" android:layout_height="32dp"
+                    android:layout_marginTop="26dp" />
+                <Button
+                    android:id="@+id/update_action" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:minHeight="52dp" android:layout_marginTop="26dp" android:background="@drawable/connect"
+                    android:textSize="17sp" android:textColor="@color/button_text"
+                    android:fontFamily="sans-serif-medium" android:textAllCaps="false" android:padding="12dp" />
+                <Button
+                    android:id="@+id/update_server" style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" android:minHeight="48dp" android:text="@string/change_server"
+                    android:textSize="15sp" android:textColor="@color/accent" android:textAllCaps="false" />
+            </LinearLayout>
+            <LinearLayout
                 android:id="@+id/server_error" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="vertical" android:visibility="gone">
                 <TextView
@@ -77,6 +102,11 @@
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
+
+    <TextView
+        android:id="@+id/version" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal" android:layout_marginBottom="6dp"
+        android:textColor="@color/note" android:textSize="13sp" />
 
     <io.wirechat.mobile.LoadingStrip
         android:id="@+id/loading_strip" android:layout_width="match_parent" android:layout_height="4dp"

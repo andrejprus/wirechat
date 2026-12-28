@@ -8,6 +8,7 @@
     <string name="web_help">Wirechat サーバーの HTTPS アドレスを入力してください。</string>
     <string name="error_connect">Wirechat に接続できませんでした</string>
     <string name="error_certificate">安全な接続ではありません。サーバーの証明書は信頼されていません。</string>
+    <string name="error_identity">これはお使いの Wirechat サーバーではありません。アプリはこのサーバーに接続しません。</string>
     <string name="session_expired">セッションの有効期限が切れました。もう一度ログインしてください。</string>
     <string name="error_server">サーバーでエラーが発生しました。しばらくしてからもう一度お試しください。</string>
     <string name="retry">再試行</string>
@@ -28,4 +29,18 @@
     <string name="sign_in_again">メッセージを受信するには再度ログインしてください</string>
     <string name="notifications_off">Wirechatの通知はオフです</string>
     <string name="you">自分</string>
+    <string name="samsung_hint">Samsung端末はWirechatをスリープ状態にすることがあり、その場合メッセージが届かなくなります。バッテリー設定で「アプリの電力管理」（または「バックグラウンドでの使用を制限」）を開き、スリープ状態にしないアプリにWirechatを追加してください。</string>
+    <string name="samsung_open">設定を開く</string>
+    <string name="later">後で</string>
+    <string name="version_label">バージョン %1$s</string>
+    <string name="channel_updates">アップデート</string>
+    <string name="update_title">新しいバージョン %1$s が公開されました</string>
+    <string name="update_downloading">アップデートをダウンロードしています…</string>
+    <string name="update_confirm">インストールを確認してください。Wirechat は終了します。完了後にもう一度開いてください。</string>
+    <string name="update_permission">Wirechat がアップデートをインストールすることを許可してから、この画面に戻ってください。</string>
+    <string name="update_settings">設定を開く</string>
+    <string name="update_install">アップデートをインストール</string>
+    <string name="update_failed">アップデートをインストールできませんでした。</string>
+    <string name="update_unreachable">アップデートをダウンロードできませんでした。</string>
+    <string name="update_done">Wirechat %1$s をインストールしました。タップして開きます。</string>
 </resources>

@@ -8,6 +8,7 @@
     <string name="web_help">Įveskite savo „Wirechat“ serverio HTTPS adresą.</string>
     <string name="error_connect">Nepavyko prisijungti prie „Wirechat“</string>
     <string name="error_certificate">Ryšys nesaugus: serverio sertifikatas nepatikimas.</string>
+    <string name="error_identity">Tai ne jūsų „Wirechat“ serveris. Programėlė prie jo nesijungs.</string>
     <string name="session_expired">Seansas baigėsi. Bandykite prisijungti dar kartą.</string>
     <string name="error_server">Serveris grąžino klaidą. Netrukus bandykite dar kartą.</string>
     <string name="retry">Bandyti dar kartą</string>
@@ -28,4 +29,18 @@
     <string name="sign_in_again">Prisijunkite iš naujo, kad gautumėte žinutes</string>
     <string name="notifications_off">Wirechat pranešimai išjungti</string>
     <string name="you">Jūs</string>
+    <string name="samsung_hint">„Samsung“ gali užmigdyti „Wirechat“, ir tada žinutės nebeateina. Akumuliatoriaus nustatymuose atidarykite „Programų energijos valdymas“ (arba „Naudojimo fone apribojimai“), tada niekada neužmigdomų programų sąrašą ir pridėkite „Wirechat“.</string>
+    <string name="samsung_open">Atidaryti nustatymus</string>
+    <string name="later">Vėliau</string>
+    <string name="version_label">Versija %1$s</string>
+    <string name="channel_updates">Naujiniai</string>
+    <string name="update_title">Išleista nauja versija %1$s</string>
+    <string name="update_downloading">Atsisiunčiamas naujinys…</string>
+    <string name="update_confirm">Patvirtinkite diegimą. „Wirechat“ užsidarys; po to atidarykite ją iš naujo.</string>
+    <string name="update_permission">Leiskite „Wirechat“ diegti savo naujinius ir grįžkite.</string>
+    <string name="update_settings">Atidaryti nustatymus</string>
+    <string name="update_install">Įdiegti naujinį</string>
+    <string name="update_failed">Naujinio įdiegti nepavyko.</string>
+    <string name="update_unreachable">Naujinio atsisiųsti nepavyko.</string>
+    <string name="update_done">„Wirechat“ %1$s įdiegta. Palieskite, kad atidarytumėte.</string>
 </resources>

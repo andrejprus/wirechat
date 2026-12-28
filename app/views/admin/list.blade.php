@@ -94,14 +94,12 @@
             </div>
         @endif
 
-        <div wire:loading.delay role="status">
-            <p class="flex items-center gap-2 border-b border-zinc-200 px-4 py-2 text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
-                <x-wirechat::glyph name="clock" />{{ __('account::lists.loading') }}
-            </p>
+        <div wire:loading.delay wire:target="search, sort, perPage, filters, hidden, applyView, clearFilters, previousPage, nextPage" class="w-full">
+            <x-wirechat::skeleton shape="table" :count="6" />
         </div>
 
         @if ($rows)
-            <div class="wc-table-wrap">
+            <div class="wc-table-wrap" wire:loading.delay.remove wire:target="search, sort, perPage, filters, hidden, applyView, clearFilters, previousPage, nextPage">
                 <table class="wc-table" role="table">
                     <thead role="rowgroup">
                         <tr role="row">

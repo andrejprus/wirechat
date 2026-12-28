@@ -8,6 +8,7 @@
     <string name="web_help">Zadajte HTTPS adresu svojho servera Wirechat.</string>
     <string name="error_connect">Nepodarilo sa pripojiť k aplikácii Wirechat</string>
     <string name="error_certificate">Pripojenie nie je zabezpečené: certifikát servera nie je dôveryhodný.</string>
+    <string name="error_identity">Toto nie je váš server Wirechat. Aplikácia sa k nemu nepripojí.</string>
     <string name="session_expired">Platnosť relácie uplynula. Skúste sa znova prihlásiť.</string>
     <string name="error_server">Server vrátil chybu. O chvíľu to skúste znova.</string>
     <string name="retry">Skúsiť znova</string>
@@ -28,4 +29,18 @@
     <string name="sign_in_again">Ak chcete dostávať správy, prihláste sa znova</string>
     <string name="notifications_off">Upozornenia Wirechat sú vypnuté</string>
     <string name="you">Vy</string>
+    <string name="samsung_hint">Samsung môže Wirechat uspať a správy potom prestanú chodiť. V nastaveniach batérie otvorte „Správa napájania aplikácií“ (alebo „Limity používania na pozadí“), potom zoznam aplikácií, ktoré sa neuspávajú, a pridajte Wirechat.</string>
+    <string name="samsung_open">Otvoriť nastavenia</string>
+    <string name="later">Neskôr</string>
+    <string name="version_label">Verzia %1$s</string>
+    <string name="channel_updates">Aktualizácie</string>
+    <string name="update_title">Vyšla nová verzia %1$s</string>
+    <string name="update_downloading">Sťahuje sa aktualizácia…</string>
+    <string name="update_confirm">Potvrďte inštaláciu. Wirechat sa zavrie; potom ho znova otvorte.</string>
+    <string name="update_permission">Povoľte Wirechatu inštalovať jeho aktualizácie a potom sa vráťte.</string>
+    <string name="update_settings">Otvoriť nastavenia</string>
+    <string name="update_install">Nainštalovať aktualizáciu</string>
+    <string name="update_failed">Aktualizáciu sa nepodarilo nainštalovať.</string>
+    <string name="update_unreachable">Aktualizáciu sa nepodarilo stiahnuť.</string>
+    <string name="update_done">Wirechat %1$s je nainštalovaný. Ťuknutím ho otvoríte.</string>
 </resources>

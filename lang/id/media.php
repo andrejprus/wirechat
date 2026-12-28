@@ -14,8 +14,6 @@ return [
     'open' => 'Buka',
     'speed' => 'Kecepatan pemutaran',
     'volume' => 'Volume',
-    'compress' => 'Kompres foto',
-    'hd' => 'HD',
     'cancel_upload' => 'Batalkan unggahan',
     'editor' => [
         'edit' => 'Edit foto :file',
@@ -23,6 +21,7 @@ return [
         'text' => 'Teks',
         'add_text' => 'Tambah teks',
         'emoji' => 'Emoji',
+        'all_emoji' => 'Semua emoji',
         'size' => 'Ukuran',
         'colour' => 'Warna',
         'delete' => 'Hapus',

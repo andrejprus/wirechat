@@ -34,7 +34,7 @@ return [
         'password' => ['min' => '密码最短长度', 'mixed_case' => '密码须含大小写字母', 'numbers' => '密码须含数字', 'symbols' => '密码须含符号'],
         'login' => ['attempts_per_minute' => '同一地址每分钟登录尝试次数（0: 仅使用标准限制）', 'remember' => '允许“保持登录状态”'],
         'session' => ['lifetime' => '会话时长（分钟）'],
-        'attachments' => ['enabled' => '附件', 'media_types' => '照片和视频类型', 'file_types' => '文件类型', 'media_max_kb' => '照片或视频大小上限（KB）', 'file_max_kb' => '文件大小上限（KB）', 'max_uploads' => '每条消息的文件数', 'photo_compression' => '压缩照片', 'voice' => '语音消息', 'video_messages' => '视频消息'],
+        'attachments' => ['enabled' => '附件', 'media_types' => '照片和视频类型', 'file_types' => '文件类型', 'media_max_kb' => '照片或视频大小上限（KB）', 'file_max_kb' => '文件大小上限（KB）', 'max_uploads' => '每条消息的文件数', 'voice' => '语音消息', 'video_messages' => '视频消息'],
         'chats' => ['who_creates_chats' => '谁可以发起聊天', 'who_creates_groups' => '谁可以创建群组', 'create_chats' => '成员可发起新聊天', 'create_groups' => '成员可创建群组', 'max_members' => '每个群组的成员数', 'message_requests' => '消息请求', 'forwarding' => '转发', 'reactions' => '表情回应', 'editing' => '编辑消息', 'deleting' => '删除消息', 'pinning' => '置顶', 'important' => '重要消息', 'read_times' => '阅读时间'],
         'limits' => ['messages_per_minute' => '每分钟消息数', 'new_chats_per_day' => '每天新聊天数（0: 不限）', 'invites_per_day' => '每天邀请链接数（0: 不限）', 'registrations_per_ip_per_day' => '每个地址每天注册数（0: 不限）'],
         'interface' => ['name' => '应用名称', 'color' => '强调色', 'locale' => '默认语言', 'logo' => '标志', 'icon' => '图标', 'banner' => '所有页面上的通知', 'banner_until' => '通知显示截止时间', 'maintenance' => '维护模式', 'maintenance_text' => '维护提示文字'],

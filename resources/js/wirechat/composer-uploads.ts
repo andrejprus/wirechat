@@ -1,7 +1,6 @@
 // Choosing, checking, compressing and ordering the files of the composer.
 import { component, type Stop } from './alpine';
 import { compressPhoto, isPhoto } from './compress';
-import type { CompressionChoice } from './compress';
 import type { Composer, Field, Original, Progress, Transfer, UploadOptions } from './composer-wire';
 import { dragUpload, uploadNames } from './reorder';
 import type { wirechatComposer } from './composer';
@@ -13,7 +12,6 @@ export interface Uploading {
     uploadOptions: UploadOptions;
     sending: boolean;
     $wire: Composer;
-    compression?: CompressionChoice;
     originals?(): Map<string, Original>;
     $dispatch(name: string, detail: object): void;
 }
@@ -25,13 +23,6 @@ export const extensionOf = (file: File) => {
 
 export const warn = (composer: Uploading, message: string) => composer.$dispatch('wirechat-toast', { type: 'warning', message });
 
-/** How photos are sent with the current choice: their longest side, or as they are. */
-export function sentAs(composer: Uploading) {
-    const rules = composer.uploadOptions.compression;
-    const choice = composer.compression;
-    return rules && choice?.on ? String(choice.hd ? rules.hdSide : rules.side) : 'original';
-}
-
 /** The files of one field that pass its rules, within the remaining upload count. */
 export function accepted(composer: Uploading, type: Field, files: File[], taken = 0) {
     const options = composer.uploadOptions;
@@ -42,7 +33,7 @@ export function accepted(composer: Uploading, type: Field, files: File[], taken 
 
     return files.slice(0, remaining).filter(file => {
         // A photo to be compressed is measured once it is.
-        if (file.size > rules.maxBytes && !(type === 'media' && sentAs(composer) !== 'original' && isPhoto(file))) {
+        if (file.size > rules.maxBytes && !(type === 'media' && options.compression && isPhoto(file))) {
             warn(composer, rules.tooLarge);
             return false;
         }
@@ -57,7 +48,6 @@ export function accepted(composer: Uploading, type: Field, files: File[], taken 
 export function uploadFiles(composer: Uploading, type: Field, files: File[], after?: Stop, added?: string[]) {
     const { transfer, uploadOptions: options } = composer;
     const rules = options.compression;
-    const sent = sentAs(composer);
     transfer.field = type;
     transfer.progress = 0;
     const attempt = transfer.attempt;
@@ -67,7 +57,7 @@ export function uploadFiles(composer: Uploading, type: Field, files: File[], aft
         transfer.transmitting = false;
         transfer.progress = 0;
     };
-    if (type !== 'media' || !rules || sent === 'original' || !files.some(isPhoto)) {
+    if (type !== 'media' || !rules || !files.some(isPhoto)) {
         return transmit(files);
     }
 
@@ -76,7 +66,7 @@ export function uploadFiles(composer: Uploading, type: Field, files: File[], aft
         const ready: File[] = [];
         const picked: File[] = [];
         for (const file of files) {
-            const smaller = await compressPhoto(file, Number(sent), rules.quality);
+            const smaller = await compressPhoto(file, rules.side, rules.quality);
             if (stopped()) return;
             if (smaller.size > options.media.maxBytes) {
                 warn(composer, options.media.tooLarge);
@@ -100,7 +90,7 @@ export function uploadFiles(composer: Uploading, type: Field, files: File[], aft
             if (typeof name !== 'string') return;
             added?.push(name);
             const file = picked[index];
-            if (type === 'media' && file && isPhoto(file)) composer.originals?.().set(name, { file, sent });
+            if (type === 'media' && file && isPhoto(file)) composer.originals?.().set(name, { file });
         };
         const finished = () => {
             reset();

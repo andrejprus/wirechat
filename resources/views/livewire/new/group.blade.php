@@ -240,7 +240,8 @@
 
             {{-- Search --}}
             <div class="relative w-full">
-                <section class="my-4 grid">
+                <div wire:loading.delay wire:target="search" class="w-full"><x-wirechat::skeleton shape="rows" :count="4" /></div>
+                <section wire:loading.delay.remove wire:target="search" class="my-4 grid">
                     @if (count($users)!=0)
                         <ul class="overflow-auto flex flex-col">
                             @foreach ($userRows as [

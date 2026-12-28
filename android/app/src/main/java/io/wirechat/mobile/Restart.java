@@ -9,6 +9,7 @@ public final class Restart extends BroadcastReceiver {
     static final String CHECK = "io.wirechat.mobile.CHECK";
 
     @Override public void onReceive(Context context, Intent intent) {
+        if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) Updater.replaced(context);
         if (!context.getSharedPreferences("wirechat", Context.MODE_PRIVATE).getBoolean("listening", false)) return;
         String action = intent.getAction();
         if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {

@@ -8,6 +8,7 @@
     <string name="web_help">Saisissez l’adresse HTTPS de votre serveur Wirechat.</string>
     <string name="error_connect">Connexion à Wirechat impossible</string>
     <string name="error_certificate">La connexion n’est pas sécurisée : le certificat du serveur n’est pas fiable.</string>
+    <string name="error_identity">Ce n’est pas votre serveur Wirechat. L’application ne s’y connectera pas.</string>
     <string name="session_expired">La session a expiré. Veuillez vous reconnecter.</string>
     <string name="error_server">Le serveur a renvoyé une erreur. Réessayez dans un instant.</string>
     <string name="retry">Réessayer</string>
@@ -28,4 +29,18 @@
     <string name="sign_in_again">Reconnectez-vous pour recevoir les messages</string>
     <string name="notifications_off">Les notifications de Wirechat sont désactivées</string>
     <string name="you">Vous</string>
+    <string name="samsung_hint">Samsung peut mettre Wirechat en veille, et les messages n’arrivent alors plus. Dans les paramètres de batterie, ouvrez « Gestion de l’alimentation des applications » (ou « Limites d’utilisation en arrière-plan »), puis les applications jamais mises en veille, et ajoutez Wirechat.</string>
+    <string name="samsung_open">Ouvrir les paramètres</string>
+    <string name="later">Plus tard</string>
+    <string name="version_label">Version %1$s</string>
+    <string name="channel_updates">Mises à jour</string>
+    <string name="update_title">La nouvelle version %1$s est disponible</string>
+    <string name="update_downloading">Téléchargement de la mise à jour…</string>
+    <string name="update_confirm">Confirmez l’installation. Wirechat va se fermer ; rouvrez-le ensuite.</string>
+    <string name="update_permission">Autorisez Wirechat à installer ses mises à jour, puis revenez.</string>
+    <string name="update_settings">Ouvrir les paramètres</string>
+    <string name="update_install">Installer la mise à jour</string>
+    <string name="update_failed">Impossible d’installer la mise à jour.</string>
+    <string name="update_unreachable">Impossible de télécharger la mise à jour.</string>
+    <string name="update_done">Wirechat %1$s est installé. Touchez pour l’ouvrir.</string>
 </resources>

@@ -38,7 +38,7 @@ const types: Record<Kind, string[]> = {
 // A target of about 32 MB for two minutes of video.
 const bitrates: Record<Kind, MediaRecorderOptions> = {
     voice: { audioBitsPerSecond: 64_000 },
-    video: { audioBitsPerSecond: 96_000, videoBitsPerSecond: 2_000_000 },
+    video: { audioBitsPerSecond: 96_000, videoBitsPerSecond: 1_200_000 },
 };
 
 /** crypto.randomUUID() needs a secure context, which choosing a video file does not. */

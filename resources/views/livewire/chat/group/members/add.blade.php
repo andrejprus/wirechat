@@ -60,7 +60,8 @@
 </header>
 
 <div class="relative w-full p-2 ">
-    <section class="my-4">
+    <div wire:loading.delay wire:target="search" class="w-full"><x-wirechat::skeleton shape="rows" :count="4" /></div>
+    <section wire:loading.delay.remove wire:target="search" class="my-4">
         @if ($users)
 
             <ul class="overflow-auto flex flex-col">

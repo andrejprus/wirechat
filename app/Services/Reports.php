@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Support\MediaOptimizer;
 
 /** Takes a report from a member. Who may see the target is checked by the dialog. */
 class Reports
@@ -42,7 +43,7 @@ class Reports
             'comment' => $comment,
             // The only message text an administrator ever sees, and only when the reporter attached it.
             'excerpt' => $attach && $target instanceof Message ? $this->excerpt($target) : null,
-            'screenshot_path' => $screenshot?->store('moderation/reports', 'local') ?: null,
+            'screenshot_path' => ($screenshot ? MediaOptimizer::store($screenshot, 'moderation/reports', 'local') : null) ?: null,
             'priority' => Reasons::severity($reason),
             'status' => 'new',
             'due_at' => now()->addDays((int) $this->settings->get('reports.due_days', 3)),

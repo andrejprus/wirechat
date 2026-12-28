@@ -10,8 +10,6 @@ use Wirechat\Wirechat\Livewire\Chat\Chat;
  */
 class PhotoEditorConfig extends Composer
 {
-    private const array STICKERS = ['😀', '😂', '😍', '😎', '🥳', '😮', '😢', '👍', '👏', '🔥', '🎉', '❤️'];
-
     #[\Override]
     protected function data(array $data, ?Component $component): array
     {
@@ -20,8 +18,8 @@ class PhotoEditorConfig extends Composer
         return [
             'editor' => [
                 'canTag' => $chat->conversation->isGroup() || $chat->conversation->isPrivate(),
-                // The panel's first reactions, then a few more: two rows, not the whole picker.
-                'stickers' => array_slice(array_values(array_unique([...array_slice($chat->panel()->getReactionEmojis(), 0, 6), ...self::STICKERS])), 0, 16),
+                // Shortcuts beside the full picker follow the panel's reaction order.
+                'stickers' => array_slice(array_values(array_unique($chat->panel()->getReactionEmojis())), 0, 6),
                 'failed' => __('wirechat::media.editor.failed'),
                 'tooLarge' => __('wirechat::media.editor.too_large'),
             ],

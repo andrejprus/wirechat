@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Support\MediaOptimizer;
 
 /**
  * What a restricted person sees and can do: read why, appeal, take a copy of
@@ -90,7 +91,7 @@ class RestrictionController
         Appeal::query()->create([
             'restriction_id' => $restriction->id,
             'body' => trim($data['body']),
-            'file_path' => $file?->store('moderation/appeals', 'local') ?: null,
+            'file_path' => ($file ? MediaOptimizer::store($file, 'moderation/appeals', 'local') : null) ?: null,
             'file_name' => $file ? mb_substr($file->getClientOriginalName(), -120) : null,
         ]);
 

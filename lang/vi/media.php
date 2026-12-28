@@ -14,8 +14,6 @@ return [
     'open' => 'Mở',
     'speed' => 'Tốc độ phát',
     'volume' => 'Âm lượng',
-    'compress' => 'Nén ảnh',
-    'hd' => 'HD',
     'cancel_upload' => 'Hủy tải lên',
     'editor' => [
         'edit' => 'Sửa ảnh :file',
@@ -23,6 +21,7 @@ return [
         'text' => 'Văn bản',
         'add_text' => 'Thêm văn bản',
         'emoji' => 'Biểu tượng cảm xúc',
+        'all_emoji' => 'Tất cả biểu tượng cảm xúc',
         'size' => 'Kích thước',
         'colour' => 'Màu',
         'delete' => 'Xóa',

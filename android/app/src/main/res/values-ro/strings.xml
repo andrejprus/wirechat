@@ -8,6 +8,7 @@
     <string name="web_help">Introdu adresa HTTPS a serverului Wirechat.</string>
     <string name="error_connect">Conexiunea la Wirechat a eșuat</string>
     <string name="error_certificate">Conexiunea nu este sigură: certificatul serverului nu este de încredere.</string>
+    <string name="error_identity">Acesta nu este serverul dvs. Wirechat. Aplicația nu se va conecta la el.</string>
     <string name="session_expired">Sesiunea a expirat. Încearcă să te conectezi din nou.</string>
     <string name="error_server">Serverul a returnat o eroare. Încearcă din nou peste puțin timp.</string>
     <string name="retry">Încearcă din nou</string>
@@ -28,4 +29,18 @@
     <string name="sign_in_again">Autentifică-te din nou pentru a primi mesaje</string>
     <string name="notifications_off">Notificările Wirechat sunt dezactivate</string>
     <string name="you">Tu</string>
+    <string name="samsung_hint">Samsung poate trece Wirechat în repaus, iar mesajele nu mai sosesc. În setările bateriei deschideți „Gestionare energie aplicații” (sau „Limite de utilizare în fundal”), apoi lista aplicațiilor care nu intră niciodată în repaus și adăugați Wirechat.</string>
+    <string name="samsung_open">Deschide setările</string>
+    <string name="later">Mai târziu</string>
+    <string name="version_label">Versiunea %1$s</string>
+    <string name="channel_updates">Actualizări</string>
+    <string name="update_title">A apărut versiunea nouă %1$s</string>
+    <string name="update_downloading">Se descarcă actualizarea…</string>
+    <string name="update_confirm">Confirmați instalarea. Wirechat se va închide; apoi deschideți-l din nou.</string>
+    <string name="update_permission">Permiteți ca Wirechat să își instaleze actualizările, apoi reveniți.</string>
+    <string name="update_settings">Deschide setările</string>
+    <string name="update_install">Instalează actualizarea</string>
+    <string name="update_failed">Actualizarea nu a putut fi instalată.</string>
+    <string name="update_unreachable">Actualizarea nu a putut fi descărcată.</string>
+    <string name="update_done">Wirechat %1$s este instalat. Atingeți pentru a deschide.</string>
 </resources>

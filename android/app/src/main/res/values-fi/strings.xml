@@ -8,6 +8,7 @@
     <string name="web_help">Anna Wirechat-palvelimesi HTTPS-osoite.</string>
     <string name="error_connect">Yhteyttä Wirechatiin ei voitu muodostaa</string>
     <string name="error_certificate">Yhteys ei ole suojattu: palvelimen varmenteeseen ei luoteta.</string>
+    <string name="error_identity">Tämä ei ole Wirechat-palvelimesi. Sovellus ei muodosta siihen yhteyttä.</string>
     <string name="session_expired">Istunto päättyi. Kirjaudu uudelleen sisään.</string>
     <string name="error_server">Palvelin palautti virheen. Yritä hetken kuluttua uudelleen.</string>
     <string name="retry">Yritä uudelleen</string>
@@ -28,4 +29,18 @@
     <string name="sign_in_again">Kirjaudu uudelleen saadaksesi viestit</string>
     <string name="notifications_off">Wirechatin ilmoitukset ovat pois päältä</string>
     <string name="you">Sinä</string>
+    <string name="samsung_hint">Samsung voi asettaa Wirechatin lepotilaan, jolloin viestit lakkaavat saapumasta. Avaa akun asetuksista ”Sovellusten virranhallinta” (tai ”Taustakäytön rajoitukset”), sitten sovellukset, joita ei koskaan aseteta lepotilaan, ja lisää Wirechat.</string>
+    <string name="samsung_open">Avaa asetukset</string>
+    <string name="later">Myöhemmin</string>
+    <string name="version_label">Versio %1$s</string>
+    <string name="channel_updates">Päivitykset</string>
+    <string name="update_title">Uusi versio %1$s on saatavilla</string>
+    <string name="update_downloading">Päivitystä ladataan…</string>
+    <string name="update_confirm">Vahvista asennus. Wirechat sulkeutuu; avaa se sen jälkeen uudelleen.</string>
+    <string name="update_permission">Salli Wirechatin asentaa päivityksensä ja palaa sitten takaisin.</string>
+    <string name="update_settings">Avaa asetukset</string>
+    <string name="update_install">Asenna päivitys</string>
+    <string name="update_failed">Päivitystä ei voitu asentaa.</string>
+    <string name="update_unreachable">Päivitystä ei voitu ladata.</string>
+    <string name="update_done">Wirechat %1$s on asennettu. Avaa napauttamalla.</string>
 </resources>

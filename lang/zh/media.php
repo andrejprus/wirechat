@@ -14,8 +14,6 @@ return [
     'open' => '打开',
     'speed' => '播放速度',
     'volume' => '音量',
-    'compress' => '压缩照片',
-    'hd' => '高清',
     'cancel_upload' => '取消上传',
     'editor' => [
         'edit' => '编辑照片 :file',
@@ -23,6 +21,7 @@ return [
         'text' => '文字',
         'add_text' => '添加文字',
         'emoji' => '表情',
+        'all_emoji' => '所有表情',
         'size' => '大小',
         'colour' => '颜色',
         'delete' => '删除',

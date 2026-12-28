@@ -8,6 +8,7 @@
     <string name="web_help">Ievadiet sava Wirechat servera HTTPS adresi.</string>
     <string name="error_connect">Neizdevās izveidot savienojumu ar Wirechat</string>
     <string name="error_certificate">Savienojums nav drošs: servera sertifikātam nevar uzticēties.</string>
+    <string name="error_identity">Šis nav jūsu Wirechat serveris. Lietotne ar to nesavienosies.</string>
     <string name="session_expired">Sesija ir beigusies. Mēģiniet pieteikties vēlreiz.</string>
     <string name="error_server">Serveris atgrieza kļūdu. Pēc brīža mēģiniet vēlreiz.</string>
     <string name="retry">Mēģināt vēlreiz</string>
@@ -28,4 +29,18 @@
     <string name="sign_in_again">Pierakstieties vēlreiz, lai saņemtu ziņas</string>
     <string name="notifications_off">Wirechat paziņojumi ir izslēgti</string>
     <string name="you">Jūs</string>
+    <string name="samsung_hint">Samsung var iemidzināt Wirechat, un tad ziņas vairs nepienāk. Akumulatora iestatījumos atveriet “Lietotņu enerģijas pārvaldība” (vai “Fona lietojuma ierobežojumi”), pēc tam nekad neiemidzināmo lietotņu sarakstu un pievienojiet Wirechat.</string>
+    <string name="samsung_open">Atvērt iestatījumus</string>
+    <string name="later">Vēlāk</string>
+    <string name="version_label">Versija %1$s</string>
+    <string name="channel_updates">Atjauninājumi</string>
+    <string name="update_title">Ir pieejama jauna versija %1$s</string>
+    <string name="update_downloading">Lejupielādē atjauninājumu…</string>
+    <string name="update_confirm">Apstipriniet instalēšanu. Wirechat aizvērsies; pēc tam atveriet to vēlreiz.</string>
+    <string name="update_permission">Atļaujiet Wirechat instalēt savus atjauninājumus un atgriezieties.</string>
+    <string name="update_settings">Atvērt iestatījumus</string>
+    <string name="update_install">Instalēt atjauninājumu</string>
+    <string name="update_failed">Atjauninājumu neizdevās instalēt.</string>
+    <string name="update_unreachable">Atjauninājumu neizdevās lejupielādēt.</string>
+    <string name="update_done">Wirechat %1$s ir instalēts. Pieskarieties, lai atvērtu.</string>
 </resources>

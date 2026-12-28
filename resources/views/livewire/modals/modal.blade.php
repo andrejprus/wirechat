@@ -2,6 +2,13 @@
     @include('wirechat::livewire.scripts')
 
 
+    <div hidden wire:ignore data-wc-pending="dialog" class="group pointer-events-none fixed inset-0 z-[61]">
+        <div class="wc-delay-in mx-auto mt-[15dvh] h-[min(26rem,70dvh)] w-[calc(100%-2rem)] overflow-hidden rounded-2xl wc-shadow-raised sm:max-w-lg">
+            <x-wirechat::skeleton-cover shape="panel" :count="5" class="h-full group-data-[shape=info]:hidden" />
+            <x-wirechat::skeleton-cover shape="info" :count="2" class="hidden h-full group-data-[shape=info]:block" />
+        </div>
+    </div>
+
     <div x-data="WirechatModal()"
             x-on:wc-panel-denied.window="onPanelDenied($event)"
             x-on:active-wirechat-modal-component-changed.camel.window="onOpen($event)"

@@ -28,7 +28,8 @@
     @if ($rows === [])
         <p class="py-4 text-center text-sm text-zinc-500 dark:text-zinc-400">{{ __('wirechat::countries.none') }}</p>
     @else
-        <ul class="flex flex-col">
+        <div wire:loading.delay wire:target="countrySearch" class="w-full"><x-wirechat::skeleton shape="rows" :count="4" /></div>
+        <ul wire:loading.delay.remove wire:target="countrySearch" class="flex flex-col">
             @foreach ($rows as $country)
                 <li wire:key="country-{{ $country['value'] }}">
                     <x-wirechat::button variant="plain" wire:click="toggleCountry('{{ $country['value'] }}')"

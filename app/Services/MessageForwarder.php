@@ -16,6 +16,7 @@ use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
+use Wirechat\Wirechat\Jobs\OptimizeVideo;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Panel;
@@ -288,6 +289,16 @@ class MessageForwarder
         }
 
         RateLimiter::increment($limiter, amount: $count);
+
+        // A video sent on before it was made smaller has a copy still to do.
+        foreach ($messages as $message) {
+            $copy = $message->isAttachment() ? $message->attachment : null;
+
+            if ($copy !== null && str_starts_with((string) $copy->mime_type, 'video/')
+                && ! in_array($copy->extension, $panel->getFileMimes(), true)) {
+                $conversation->getConnection()->afterCommit(static fn () => OptimizeVideo::for($copy));
+            }
+        }
 
         foreach ($messages as $message) {
             MessageDelivery::afterCommit($message, fn () => $this->announce($conversation, $message, $panel));

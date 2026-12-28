@@ -14,8 +14,6 @@ return [
     'open' => 'Aç',
     'speed' => 'Oynatma hızı',
     'volume' => 'Ses düzeyi',
-    'compress' => 'Fotoğrafları sıkıştır',
-    'hd' => 'HD',
     'cancel_upload' => 'Yüklemeyi iptal et',
     'editor' => [
         'edit' => ':file fotoğrafını düzenle',
@@ -23,6 +21,7 @@ return [
         'text' => 'Metin',
         'add_text' => 'Metin ekle',
         'emoji' => 'Emoji',
+        'all_emoji' => 'Tüm emojiler',
         'size' => 'Boyut',
         'colour' => 'Renk',
         'delete' => 'Sil',

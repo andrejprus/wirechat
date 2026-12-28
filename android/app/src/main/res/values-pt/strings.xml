@@ -8,6 +8,7 @@
     <string name="web_help">Introduza o endereço HTTPS do servidor Wirechat.</string>
     <string name="error_connect">Não foi possível estabelecer ligação ao Wirechat</string>
     <string name="error_certificate">A ligação não é segura: o certificado do servidor não é fidedigno.</string>
+    <string name="error_identity">Este não é o seu servidor Wirechat. A aplicação não se ligará a ele.</string>
     <string name="session_expired">A sessão expirou. Volte a iniciar sessão.</string>
     <string name="error_server">O servidor devolveu um erro. Tente novamente dentro de momentos.</string>
     <string name="retry">Tentar novamente</string>
@@ -28,4 +29,18 @@
     <string name="sign_in_again">Inicie sessão novamente para receber mensagens</string>
     <string name="notifications_off">As notificações do Wirechat estão desativadas</string>
     <string name="you">Você</string>
+    <string name="samsung_hint">A Samsung pode suspender o Wirechat e, nesse caso, as mensagens deixam de chegar. Nas definições da bateria, abra «Gestão de energia de aplicações» (ou «Limites de utilização em segundo plano»), depois as aplicações que nunca são suspensas, e adicione o Wirechat.</string>
+    <string name="samsung_open">Abrir definições</string>
+    <string name="later">Mais tarde</string>
+    <string name="version_label">Versão %1$s</string>
+    <string name="channel_updates">Atualizações</string>
+    <string name="update_title">A nova versão %1$s está disponível</string>
+    <string name="update_downloading">Baixando a atualização…</string>
+    <string name="update_confirm">Confirme a instalação. O Wirechat será fechado; depois, abra-o novamente.</string>
+    <string name="update_permission">Permita que o Wirechat instale as próprias atualizações e depois volte.</string>
+    <string name="update_settings">Abrir configurações</string>
+    <string name="update_install">Instalar a atualização</string>
+    <string name="update_failed">Não foi possível instalar a atualização.</string>
+    <string name="update_unreachable">Não foi possível baixar a atualização.</string>
+    <string name="update_done">O Wirechat %1$s foi instalado. Toque para abrir.</string>
 </resources>

@@ -8,6 +8,7 @@
     <string name="web_help">Nhập địa chỉ HTTPS của máy chủ Wirechat.</string>
     <string name="error_connect">Không thể kết nối với Wirechat</string>
     <string name="error_certificate">Kết nối không an toàn: chứng chỉ của máy chủ không được tin cậy.</string>
+    <string name="error_identity">Đây không phải máy chủ Wirechat của bạn. Ứng dụng sẽ không kết nối tới máy chủ này.</string>
     <string name="session_expired">Phiên đã hết hạn. Hãy đăng nhập lại.</string>
     <string name="error_server">Máy chủ trả về lỗi. Hãy thử lại sau giây lát.</string>
     <string name="retry">Thử lại</string>
@@ -28,4 +29,18 @@
     <string name="sign_in_again">Đăng nhập lại để nhận tin nhắn</string>
     <string name="notifications_off">Thông báo của Wirechat đang tắt</string>
     <string name="you">Bạn</string>
+    <string name="samsung_hint">Samsung có thể cho Wirechat ngủ, khi đó tin nhắn sẽ không đến nữa. Trong cài đặt pin, mở “Quản lý nguồn điện ứng dụng” (hoặc “Giới hạn sử dụng trong nền”), rồi mở danh sách ứng dụng không bao giờ ngủ và thêm Wirechat.</string>
+    <string name="samsung_open">Mở cài đặt</string>
+    <string name="later">Để sau</string>
+    <string name="version_label">Phiên bản %1$s</string>
+    <string name="channel_updates">Bản cập nhật</string>
+    <string name="update_title">Đã có phiên bản mới %1$s</string>
+    <string name="update_downloading">Đang tải bản cập nhật…</string>
+    <string name="update_confirm">Xác nhận cài đặt. Wirechat sẽ đóng; sau đó hãy mở lại.</string>
+    <string name="update_permission">Cho phép Wirechat cài đặt bản cập nhật của mình rồi quay lại.</string>
+    <string name="update_settings">Mở phần cài đặt</string>
+    <string name="update_install">Cài đặt bản cập nhật</string>
+    <string name="update_failed">Không cài đặt được bản cập nhật.</string>
+    <string name="update_unreachable">Không tải xuống được bản cập nhật.</string>
+    <string name="update_done">Đã cài đặt Wirechat %1$s. Nhấn để mở.</string>
 </resources>

@@ -10,7 +10,7 @@
         </div>
 
 
-        <div data-wc-wallpaper class="wc-gradient-pane hidden md:grid h-full min-h-full w-full bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]  h-full relative overflow-y-auto"  style="contain:content">
+        <div data-wc-main data-wc-wallpaper class="wc-gradient-pane hidden md:grid h-full min-h-full w-full bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)]  h-full relative overflow-y-auto"  style="contain:content">
             <div class="m-auto text-center justify-center flex gap-3 flex-col   items-center  col-span-12">
 
                 <span class="grid size-16 place-items-center rounded-full wc-gradient-avatar ">

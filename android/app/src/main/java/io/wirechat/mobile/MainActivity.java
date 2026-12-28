@@ -3,7 +3,9 @@ package io.wirechat.mobile;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -44,12 +46,21 @@ import androidx.webkit.WebViewFeature;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.security.cert.CertificateException;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
+
+import javax.net.ssl.SSLPeerUnverifiedException;
 
 public final class MainActivity extends Activity {
     private static final String SETUP = "io.wirechat.mobile.SERVER";
     private static final int NETWORK = 100;
     private static final int NOTIFY = 101;
+    // 101 to 103 are taken by MediaChrome and Downloads, 105 by UpdateGate.
+    private static final int BATTERY = 104;
+    /** Set by install.sh once it has added the app to Samsung's list, which no app can read. */
+    private static final String SAMSUNG_LISTED = "io.wirechat.mobile.SAMSUNG_LISTED";
     private static final String NOTIFICATIONS = "io.wirechat.mobile.NOTIFICATIONS";
     /** On screen, so a signed-out session is plain to see. */
     static volatile boolean visible;
@@ -67,6 +78,8 @@ public final class MainActivity extends Activity {
     private boolean loading;
     private boolean asked;
     private String chat;
+    private AlertDialog samsungHint;
+    private UpdateGate update;
     private final Runnable timeout = () -> showSetup(R.string.error_connect);
 
     @Override protected void onCreate(Bundle state) {
@@ -80,6 +93,7 @@ public final class MainActivity extends Activity {
         address = findViewById(R.id.address);
         View form = findViewById(R.id.form);
         View serverError = findViewById(R.id.server_error);
+        View updating = findViewById(R.id.update);
         View root = findViewById(R.id.root);
         // Keep the composer above the keyboard and both system bars. Limit the
         // width of the address form on tablets, never that of the chat itself.
@@ -87,6 +101,7 @@ public final class MainActivity extends Activity {
             int side = Math.max(0, (r - l - dp(448)) / 2);
             form.setPadding(side, 0, side, 0);
             serverError.setPadding(side, 0, side, 0);
+            updating.setPadding(side, 0, side, 0);
         });
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
@@ -121,6 +136,8 @@ public final class MainActivity extends Activity {
         });
         address.setText(preferences.getString("address", BuildConfig.DEFAULT_SERVER));
         Notifier.channels(this);
+        ((TextView) findViewById(R.id.version)).setText(getString(R.string.version_label, BuildConfig.VERSION_NAME));
+        update = new UpdateGate(this);
         if (state == null) handle(getIntent());
         if (SETUP.equals(getIntent().getAction()) || address.length() == 0) showSetup(0);
         else connect();
@@ -136,12 +153,16 @@ public final class MainActivity extends Activity {
         if (SETUP.equals(intent.getAction())) showSetup(0);
         else {
             handle(intent);
+            update.again();
             if (web != null && !loading) openChat();
             else if (web == null && !loading && chat != null) connect();
         }
     }
 
     private void handle(Intent intent) {
+        if (intent.getBooleanExtra(SAMSUNG_LISTED, false)) {
+            preferences.edit().putBoolean("samsung_asked", true).apply();
+        }
         if (NOTIFICATIONS.equals(intent.getAction())) {
             notificationSettings();
             return;
@@ -198,18 +219,58 @@ public final class MainActivity extends Activity {
     /** Without the exemption Doze cuts the network of a sleeping phone. */
     @SuppressLint("BatteryLife")
     private void askForBackground() {
-        if (preferences.getBoolean("battery_asked", false)
-                || getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName())) return;
-        try {
-            startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                    Uri.fromParts("package", getPackageName(), null)));
-            preferences.edit().putBoolean("battery_asked", true).apply();
-        } catch (ActivityNotFoundException missing) {
-            // Some builds have no such screen. The alarm still checks in while dozing.
+        if (!preferences.getBoolean("battery_asked", false)
+                && !getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName())) {
+            try {
+                startActivityForResult(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        appUri()), BATTERY);
+                preferences.edit().putBoolean("battery_asked", true).apply();
+                return;
+            } catch (ActivityNotFoundException missing) {
+                // Some builds have no such screen. The alarm still checks in while dozing.
+            }
+        }
+        adviseSamsung();
+    }
+
+    private Uri appUri() {
+        return Uri.fromParts("package", getPackageName(), null);
+    }
+
+    /** Samsung also puts apps to sleep by its own list, which only the user can change. Asked once. */
+    private void adviseSamsung() {
+        if (!"samsung".equalsIgnoreCase(Build.MANUFACTURER) || isFinishing()
+                || preferences.getBoolean("samsung_asked", false)) return;
+        preferences.edit().putBoolean("samsung_asked", true).apply();
+        samsungHint = new AlertDialog.Builder(this)
+                .setMessage(R.string.samsung_hint)
+                .setPositiveButton(R.string.samsung_open, (dialog, button) -> openSamsungBattery())
+                .setNegativeButton(R.string.later, null)
+                .show();
+    }
+
+    private void openSamsungBattery() {
+        String care = "com.samsung.android.lool";
+        List<Intent> screens = new ArrayList<>();
+        // Older Device Care ignores the list number and shows the sleeping apps instead.
+        if (Build.VERSION.SDK_INT >= 33) {
+            screens.add(new Intent("com.samsung.android.sm.ACTION_OPEN_CHECKABLE_LISTACTIVITY")
+                    .setPackage(care).putExtra("activity_type", 2));
+        }
+        screens.add(new Intent("com.samsung.android.sm.ACTION_BATTERY").setPackage(care));
+        screens.add(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, appUri()));
+        for (Intent screen : screens) {
+            try {
+                startActivity(screen);
+                return;
+            } catch (ActivityNotFoundException | SecurityException unavailable) {
+                // The next screen is further from the list, but exists on more phones.
+            }
         }
     }
 
-    private void showSetup(int error) {
+    void showSetup(int error) {
+        update.leave();
         dispose();
         showPanel(R.id.form);
         findViewById(R.id.reset).setVisibility(BuildConfig.DEFAULT_SERVER.isEmpty()
@@ -220,24 +281,40 @@ public final class MainActivity extends Activity {
     }
 
     /** The server answered, so its address is right: offer a retry instead of the setup form. */
-    private void showServerError() {
+    void showServerError() {
+        update.leave();
         dispose();
         showPanel(R.id.server_error);
     }
 
-    private void showPanel(int panel) {
+    void showPanel(int panel) {
         setup.setVisibility(View.VISIBLE);
-        for (int id : new int[]{R.id.progress, R.id.form, R.id.server_error}) {
+        findViewById(R.id.version).setVisibility(View.VISIBLE);
+        for (int id : new int[]{R.id.progress, R.id.form, R.id.server_error, R.id.update}) {
             findViewById(id).setVisibility(id == panel ? View.VISIBLE : View.GONE);
         }
     }
 
-    private void connect() {
+    int generation() {
+        return generation;
+    }
+
+    /** The site, or the way to it, is what the user is looking at. */
+    boolean showsSite() {
+        return web != null || loading || update.blocking();
+    }
+
+    void remember(Server answered) {
+        preferences.edit().putString("address", answered.address).apply();
+    }
+
+    void connect() {
         Server next = Server.parse(address.getText().toString(), BuildConfig.LOCAL_SITE);
         if (next == null) {
             showSetup(R.string.error_address);
             return;
         }
+        update.leave();
         dispose();
         server = next;
         address.setText(server.address);
@@ -253,10 +330,58 @@ public final class MainActivity extends Activity {
         open();
     }
 
+    /** The site loads only once no newer app is required. */
     private void open() {
+        update.enter(server, this::openSite);
+    }
+
+    private void openSite() {
         final int request = generation;
         strip.start();
         browser.postDelayed(timeout, 18000);
+        identify(this::createSite);
+    }
+
+    /** Nothing of the site is loaded, and no cookie of it sent, before it proves to be the right one. */
+    private void identify(Runnable proven) {
+        if (BuildConfig.SERVER_KEY.isEmpty()) {
+            proven.run();
+            return;
+        }
+        final int request = generation;
+        final Server target = server;
+        Context context = getApplicationContext();
+        new Thread(() -> {
+            // 0: proven, -1: the server has no answer now, otherwise the message to show.
+            int failure = 0;
+            try (Site site = new Site(context, target)) {
+                site.identify();
+            } catch (Site.Impostor impostor) {
+                failure = R.string.error_identity;
+            } catch (Site.Unavailable unavailable) {
+                failure = -1;
+            } catch (IOException | RuntimeException failed) {
+                failure = untrusted(failed) ? R.string.error_certificate : R.string.error_connect;
+            }
+            int result = failure;
+            runOnUiThread(() -> {
+                if (isDestroyed() || request != generation) return;
+                if (result == 0) proven.run();
+                else if (result == -1) showServerError();
+                else showSetup(result);
+            });
+        }, "wirechat-identity").start();
+    }
+
+    private static boolean untrusted(Throwable failure) {
+        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+            if (cause instanceof CertificateException || cause instanceof SSLPeerUnverifiedException) return true;
+        }
+        return false;
+    }
+
+    private void createSite() {
+        final int request = generation;
         try {
             web = new WebView(this);
         } catch (RuntimeException missingWebView) {
@@ -296,6 +421,7 @@ public final class MainActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setSupportMultipleWindows(false);
+        settings.setUserAgentString(Updater.userAgent(this));
         CookieManager.getInstance().setAcceptThirdPartyCookies(view, false);
         view.setBackgroundColor(getColor(R.color.canvas));
         view.setWebViewClient(new Client(site));
@@ -404,6 +530,7 @@ public final class MainActivity extends Activity {
             browser.removeCallbacks(timeout);
             loading = false;
             setup.setVisibility(View.GONE);
+            findViewById(R.id.version).setVisibility(View.GONE);
             preferences.edit().putString("address", site.address).apply();
             follow(url);
         }
@@ -422,7 +549,6 @@ public final class MainActivity extends Activity {
         @Override public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
             // Never proceed: no certificate problem is safe to pass over.
             handler.cancel();
-            android.util.Log.i("WirechatProbe", "onReceivedSslError " + error.getPrimaryError() + " loading=" + loading);
             // Also reported for parts of a page, which only stay missing.
             String url = error.getUrl();
             if (site.owns(url) && (loading || url.equals(page))) fail(view, R.string.error_certificate);
@@ -430,6 +556,12 @@ public final class MainActivity extends Activity {
 
         @Override public void onReceivedHttpError(WebView view, WebResourceRequest request,
                                                   WebResourceResponse response) {
+            if (request.isForMainFrame() && response.getStatusCode() == 426) {
+                browser.post(() -> {
+                    if (view == web) update.refused();
+                });
+                return;
+            }
             if (!request.isForMainFrame() || response.getStatusCode() < 500) return;
             // Destroying the view drops the callbacks the error page still has to deliver.
             browser.post(() -> {
@@ -467,6 +599,12 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
+        // onResume looks at what the user chose.
+        if (code == UpdateGate.SOURCES) return;
+        if (code == BATTERY) {
+            adviseSamsung();
+            return;
+        }
         if (chrome != null) chrome.onResult(code, result, data);
         if (downloads != null) downloads.onResult(code, result, data);
     }
@@ -480,7 +618,9 @@ public final class MainActivity extends Activity {
 
     private void back() {
         if (chrome != null && chrome.exitFullscreen()) return;
-        if (loading) showSetup(0);
+        // Back leaves the app: there is nothing behind a required update.
+        if (update.blocking()) moveTaskToBack(true);
+        else if (loading) showSetup(0);
         else if (web != null && web.canGoBack()) web.goBack();
         else if (web != null) showSetup(0);
         else finish();
@@ -504,9 +644,10 @@ public final class MainActivity extends Activity {
             web.onResume();
             follow(web.getUrl());
         }
+        update.resume();
     }
 
-    private void dispose() {
+    void dispose() {
         generation++;
         strip.reset();
         loading = false;
@@ -534,6 +675,8 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (samsungHint != null) samsungHint.dismiss();
+        update.destroy();
         dispose();
         super.onDestroy();
     }

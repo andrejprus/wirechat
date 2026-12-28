@@ -34,6 +34,7 @@ public final class MessageService extends Service {
     private static final String TAG = "Wirechat";
     private static final String FEED = "/wirechat/device/chats";
     private static final int LISTENING = 2;
+    private static final long UPDATE_EVERY = AlarmManager.INTERVAL_FIFTEEN_MINUTES;
 
     private static volatile MessageService running;
     /** The chat on screen, which needs no notification. */
@@ -52,6 +53,8 @@ public final class MessageService extends Service {
     private volatile String key;
     private volatile String channel;
     private String address;
+    /** When the site was last asked for a newer app. */
+    private long updateChecked = -UPDATE_EVERY;
 
     static void start(Context context) {
         try {
@@ -98,6 +101,8 @@ public final class MessageService extends Service {
             @Override public void onAvailable(Network available) {
                 if (current != null && !current.equals(available)) disconnect();
                 current = available;
+                Site known = site;
+                if (known != null) known.forget();
                 wake();
                 sync(500);
             }
@@ -169,6 +174,7 @@ public final class MessageService extends Service {
         SharedPreferences preferences = getSharedPreferences("wirechat", MODE_PRIVATE);
         try {
             wakeLock.acquire(30000);
+            lookForUpdate(current);
             Site.Response response = current.get(FEED);
             if (response.code == 200) {
                 JSONObject feed = new JSONObject(response.text());
@@ -193,6 +199,15 @@ public final class MessageService extends Service {
         }
     }
 
+    /** Only announces it: the installer never opens from the background. */
+    private void lookForUpdate(Site current) {
+        long now = SystemClock.elapsedRealtime();
+        if (now - updateChecked < UPDATE_EVERY) return;
+        updateChecked = now;
+        Updater.Release release = Updater.check(this, current);
+        if (release != null && release.newer() && !MainActivity.visible) Updater.announce(this, release.version, true);
+    }
+
     private void listen() {
         int failures = 0;
         while (!stopped) {
@@ -212,6 +227,7 @@ public final class MessageService extends Service {
                     if (!stopped) Log.i(TAG, "Socket closed: " + lost.getClass().getSimpleName());
                 } finally {
                     socket = null;
+                    current.forget();
                 }
             }
             synchronized (pause) {

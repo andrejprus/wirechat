@@ -4,7 +4,6 @@ namespace Wirechat\Wirechat\Support;
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
-use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 use Throwable;
 use Wirechat\Wirechat\Contracts\TypedColumn;
@@ -199,7 +198,7 @@ final readonly class AttachmentMeta implements TypedColumn
             return null;
         }
 
-        $ffprobe = (new ExecutableFinder)->find('ffprobe');
+        $ffprobe = MediaOptimizer::binary('ffprobe');
 
         if (! is_string($ffprobe) || $ffprobe === '') {
             return null;

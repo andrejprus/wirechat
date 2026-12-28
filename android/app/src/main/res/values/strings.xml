@@ -9,6 +9,7 @@
     <string name="web_help">Enter the HTTPS address of your Wirechat server.</string>
     <string name="error_connect">Could not reach Wirechat</string>
     <string name="error_certificate">The connection is not secure: the server’s certificate is not trusted.</string>
+    <string name="error_identity">This is not your Wirechat server. The app will not connect to it.</string>
     <string name="session_expired">The session expired. Try signing in again.</string>
     <string name="error_server">The server returned an error. Try again in a moment.</string>
     <string name="retry">Try again</string>
@@ -29,4 +30,18 @@
     <string name="sign_in_again">Sign in again to receive messages</string>
     <string name="notifications_off">Notifications for Wirechat are turned off</string>
     <string name="you">You</string>
+    <string name="samsung_hint">Samsung can put Wirechat to sleep, and messages then stop arriving. In the battery settings open “App power management” (or “Background usage limits”), then the apps that are never put to sleep, and add Wirechat.</string>
+    <string name="samsung_open">Open settings</string>
+    <string name="later">Later</string>
+    <string name="version_label">Version %1$s</string>
+    <string name="channel_updates">Updates</string>
+    <string name="update_title">New version %1$s is out</string>
+    <string name="update_downloading">Downloading the update…</string>
+    <string name="update_confirm">Confirm the installation. Wirechat will close; then open it again.</string>
+    <string name="update_permission">Allow Wirechat to install its updates, then come back.</string>
+    <string name="update_settings">Open settings</string>
+    <string name="update_install">Install the update</string>
+    <string name="update_failed">The update could not be installed.</string>
+    <string name="update_unreachable">Could not download the update.</string>
+    <string name="update_done">Wirechat %1$s is installed. Tap to open.</string>
 </resources>
