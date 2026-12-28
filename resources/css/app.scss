@@ -2136,6 +2136,84 @@ header[dusk="header"] {
         transform: rotate(1turn);
     }
 }
+/*
+ * The controls that the browser would otherwise draw in its own way: files, dates and times,
+ * colours, numbers and sliders. The base layer lets a view's own classes have their say.
+ */
+@layer base {
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="range"], [type="checkbox"], [type="radio"]) {
+        accent-color: var(--wc-brand-primary, var(--color-zinc-600));
+    }
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="number"]) {
+        appearance: textfield;
+    }
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="number"])::-webkit-inner-spin-button, :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="number"])::-webkit-outer-spin-button {
+        appearance: none;
+        margin: 0;
+    }
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"]) {
+        min-height: 2.75rem;
+    }
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"])::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+        border-radius: var(--radius-md);
+        padding: 0.25rem;
+        opacity: 0.6;
+    }
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"])::-webkit-calendar-picker-indicator:hover {
+        opacity: 1;
+    }
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="color"]) {
+        appearance: none;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0.25rem;
+        cursor: pointer;
+        border: 1px solid var(--color-zinc-300);
+        border-radius: var(--radius-lg);
+        background: transparent;
+    }
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="color"])::-webkit-color-swatch-wrapper {
+        padding: 0;
+    }
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="color"])::-webkit-color-swatch, :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="color"])::-moz-color-swatch {
+        border: 0;
+        border-radius: var(--radius-md);
+    }
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="file"]) {
+        max-width: 100%;
+        font-size: var(--text-sm);
+    }
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="file"])::file-selector-button {
+        min-height: 2.5rem;
+        margin-inline-end: 0.75rem;
+        cursor: pointer;
+        border: 1px solid var(--color-zinc-200);
+        border-radius: var(--radius-lg);
+        background-color: var(--color-white);
+        padding: 0.5rem 1rem;
+        font: inherit;
+        font-weight: 500;
+        color: var(--color-zinc-900);
+    }
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="file"])::file-selector-button:hover {
+        background-color: var(--color-zinc-100);
+    }
+    :where(.dark) :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"]),
+    :where(.dark):where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"]) {
+        color-scheme: dark;
+    }
+    :where(.dark) :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="color"]),
+    :where(.dark):where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="color"]) {
+        border-color: var(--color-zinc-600);
+    }
+    :where(.dark) :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="file"])::file-selector-button,
+    :where(.dark):where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="file"])::file-selector-button {
+        border-color: var(--color-zinc-700);
+        background-color: var(--color-zinc-800);
+        color: var(--color-white);
+    }
+}
 /* What every window has: it never outgrows the visible screen, and its scrolling stays inside. */
 @layer components {
     .wc-window {

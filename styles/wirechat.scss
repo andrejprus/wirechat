@@ -2808,6 +2808,105 @@ header[dusk="header"] {
     to { transform: rotate(1turn); }
 }
 
+/*
+ * The controls that the browser would otherwise draw in its own way: files, dates and times,
+ * colours, numbers and sliders. The base layer lets a view's own classes have their say.
+ */
+@layer base {
+    $scope: ':where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog])';
+
+    #{$scope} input {
+        &:where([type='range'], [type='checkbox'], [type='radio']) {
+            accent-color: var(--wc-brand-primary, var(--color-zinc-600));
+        }
+
+        &:where([type='number']) {
+            appearance: textfield;
+
+            &::-webkit-inner-spin-button,
+            &::-webkit-outer-spin-button {
+                appearance: none;
+                margin: 0;
+            }
+        }
+
+        &:where([type='date'], [type='datetime-local'], [type='time'], [type='month'], [type='week']) {
+            min-height: 2.75rem;
+
+            &::-webkit-calendar-picker-indicator {
+                cursor: pointer;
+                border-radius: var(--radius-md);
+                padding: 0.25rem;
+                opacity: 0.6;
+            }
+
+            &::-webkit-calendar-picker-indicator:hover {
+                opacity: 1;
+            }
+        }
+
+        &:where([type='color']) {
+            appearance: none;
+            width: 2.75rem;
+            height: 2.75rem;
+            padding: 0.25rem;
+            cursor: pointer;
+            border: 1px solid var(--color-zinc-300);
+            border-radius: var(--radius-lg);
+            background: transparent;
+
+            &::-webkit-color-swatch-wrapper {
+                padding: 0;
+            }
+
+            &::-webkit-color-swatch,
+            &::-moz-color-swatch {
+                border: 0;
+                border-radius: var(--radius-md);
+            }
+        }
+
+        &:where([type='file']) {
+            max-width: 100%;
+            font-size: var(--text-sm);
+
+            &::file-selector-button {
+                min-height: 2.5rem;
+                margin-inline-end: 0.75rem;
+                cursor: pointer;
+                border: 1px solid var(--color-zinc-200);
+                border-radius: var(--radius-lg);
+                background-color: var(--color-white);
+                padding: 0.5rem 1rem;
+                font: inherit;
+                font-weight: 500;
+                color: var(--color-zinc-900);
+            }
+
+            &::file-selector-button:hover {
+                background-color: var(--color-zinc-100);
+            }
+        }
+    }
+
+    :where(.dark) #{$scope} input,
+    :where(.dark)#{$scope} input {
+        &:where([type='date'], [type='datetime-local'], [type='time'], [type='month'], [type='week']) {
+            color-scheme: dark;
+        }
+
+        &:where([type='color']) {
+            border-color: var(--color-zinc-600);
+        }
+
+        &:where([type='file'])::file-selector-button {
+            border-color: var(--color-zinc-700);
+            background-color: var(--color-zinc-800);
+            color: var(--color-white);
+        }
+    }
+}
+
 /* What every window has: it never outgrows the visible screen, and its scrolling stays inside. */
 @layer components {
     .wc-window {
