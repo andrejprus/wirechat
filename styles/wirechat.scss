@@ -654,6 +654,17 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         container-type: inline-size;
     }
 
+    /* A loading state shows only once a wait is noticeable, so that fast loads do not flash. */
+    .wc-delay-in {
+        animation: wc-delay-in 0s linear 150ms both;
+    }
+
+    @keyframes wc-delay-in {
+        from {
+            visibility: hidden;
+        }
+    }
+
     // Width of the box: columns, size and padding of an emoji. Columns times size
     // with padding leave room for a scrollbar at each step.
     @each $width, $grid in (22rem: (8, 1.5rem, 0.55rem), 24.5rem: (8, 1.5rem, 0.7rem), 29.5rem: (10, 1.5rem, 0.65rem), 54rem: (16, 1.9rem, 0.7rem)) {

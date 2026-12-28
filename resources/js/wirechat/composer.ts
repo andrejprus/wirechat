@@ -5,8 +5,7 @@ import { component } from './alpine';
 import { compressionChoice, rememberCompression, type CompressionChoice } from './compress';
 import { accepted, extensionOf, sentAs, uploadFiles, warn, type Uploading } from './composer-uploads';
 import type { Composer, Original, Transfer, UploadOptions } from './composer-wire';
-import { emojiPickerReady, loadEmojiPicker } from './emoji';
-import { reportFailure } from './failures';
+import { emojiPickerReady, loadEmojiPicker, watchEmojiPicker } from './emoji';
 import { taggedIds } from './photo-editor';
 import { followLayer } from './layers';
 import { uploadNames } from './reorder';
@@ -18,13 +17,13 @@ export { wirechatAttachments } from './composer-uploads';
 export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptions) {
     const transfer: Transfer = { field: null, progress: 0, transmitting: false, disposed: false };
     const originals = new Map<string, Original>();
-    let pickerAttempts = 0;
+    let stopWatchingPicker: (() => void) | undefined;
 
     return component<Composer>()({
         openEmojiPicker: false,
         emojiPickerMounted: false,
-        /** The attempt that will open the picker once its script is there, or 0. */
-        emojiPickerAwaited: 0,
+        /** What the panel shows: a spinner while loading, the emoji once ready, or a retry. */
+        emojiPickerState: '' as '' | 'loading' | 'ready' | 'failed',
         footer,
         transfer,
         originals: () => originals,
@@ -41,21 +40,20 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
             this.$watch('openEmojiPicker', () => {
                 this.layer?.set(this.openEmojiPicker);
                 // Published views may open it without toggleEmojiPicker().
-                if (this.openEmojiPicker && !emojiPickerReady()) void loadEmojiPicker().catch(() => {});
+                if (this.openEmojiPicker) this.prepareEmojiPicker();
             });
+            // Whoever types may want an emoji next: have the script there before the tap.
+            this.$el.addEventListener?.('input', () => {
+                if (this.$el.querySelector('[data-emoji-button]')) void loadEmojiPicker().catch(() => {});
+            }, { once: true });
             // The other field is another destination, so choosing starts anew.
-            this.$watch('$wire.editingMessageId', () => { this.openEmojiPicker = false; this.emojiPickerAwaited = 0; });
-            // Escape also takes back a picker that is still on its way. Captured, because
-            // the button stops the event.
-            this.$el.addEventListener?.('keydown', (event: KeyboardEvent) => {
-                if (event.key === 'Escape') this.emojiPickerAwaited = 0;
-            }, true);
+            this.$watch('$wire.editingMessageId', () => { this.openEmojiPicker = false; });
             // Nothing is left to send again once the last photo is gone or sent.
             this.$watch('$wire.media', () => { if (!this.$wire.media?.length) originals.clear(); });
         },
         destroy() {
             this.layer?.stop();
-            this.emojiPickerAwaited = 0;
+            stopWatchingPicker?.();
             this.transfer.disposed = true;
             if (this.transfer.field && this.transfer.transmitting) {
                 this.$wire.cancelUpload(this.transfer.field);
@@ -216,35 +214,42 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
             this.$wire.removeReply();
         },
         toggleEmojiPicker() {
-            if (this.openEmojiPicker || this.emojiPickerAwaited) {
+            if (this.openEmojiPicker) {
                 this.openEmojiPicker = false;
-                this.emojiPickerAwaited = 0;
                 return;
             }
-            // Connecting the custom element starts its data request. Defer
-            // that work until first use, then keep the selected tab and search.
-            const open = () => {
-                // On a touch screen the keyboard would cover part of the picker.
-                const field = document.activeElement;
-                if (window.matchMedia?.('(pointer: coarse)').matches && field instanceof HTMLTextAreaElement) field.blur();
-                this.emojiPickerMounted = true;
-                this.openEmojiPicker = true;
+            // On a touch screen the keyboard would cover part of the picker.
+            const field = document.activeElement;
+            if (window.matchMedia?.('(pointer: coarse)').matches && field instanceof HTMLTextAreaElement) field.blur();
+            // The panel opens at the tap and shows a spinner until the emoji are there.
+            this.openEmojiPicker = true;
+            this.prepareEmojiPicker();
+        },
+        /**
+         * Connecting the custom element starts its data request, so it is mounted on
+         * first use and then kept, with its tab and search.
+         */
+        prepareEmojiPicker() {
+            if (this.emojiPickerState === 'loading' || this.emojiPickerState === 'ready') return;
+            const mount = () => {
+                if (!this.transfer.disposed) this.emojiPickerMounted = true;
             };
-            if (emojiPickerReady()) return open();
-            // Show nothing until the element exists, so that no empty panel flashes.
-            const attempt = this.emojiPickerAwaited = ++pickerAttempts;
-            void loadEmojiPicker().then(() => {
-                if (this.emojiPickerAwaited !== attempt) return;
-                this.emojiPickerAwaited = 0;
-                open();
-            }, () => {
-                if (this.emojiPickerAwaited !== attempt) return;
-                this.emojiPickerAwaited = 0;
-                reportFailure(window.navigator?.onLine === false ? 0 : 500, { el: this.footer });
-            });
+            const load = () => {
+                if (emojiPickerReady()) return mount();
+                void loadEmojiPicker().then(mount, () => { this.emojiPickerState = 'failed'; });
+            };
+            const failed = this.emojiPickerState === 'failed';
+            this.emojiPickerState = 'loading';
+            if (!failed || !this.emojiPickerMounted) return load();
+            // An element that could not read its data never tries again: take a new one.
+            stopWatchingPicker?.();
+            this.emojiPickerMounted = false;
+            void this.$nextTick(load);
         },
         configureEmojiPicker(picker: Picker, labels: Picker['i18n']) {
             picker.i18n = labels;
+            stopWatchingPicker?.();
+            stopWatchingPicker = watchEmojiPicker(picker, shown => { this.emojiPickerState = shown ? 'ready' : 'failed'; });
         },
         insertEmoji(emoji?: string) {
             const field = this.$wire.editingMessageId == null ? 'textarea[name=message]' : 'textarea[data-wc-edit-field]';

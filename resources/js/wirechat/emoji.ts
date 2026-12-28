@@ -1,10 +1,14 @@
 // The emoji picker is a second script of the package, fetched when a picker is first wanted.
+import type { Database, Picker } from 'emoji-picker-element';
+
 declare const __WIRECHAT_PICKER_VERSION__: string;
 
 // Read while the runtime runs: the picker script lies beside it, wherever the host serves assets from.
 const runtime = typeof document === 'undefined' ? null : document.currentScript as HTMLScriptElement | null;
 
 let pending: Promise<void> | undefined;
+
+const PATIENCE = 20000;
 
 /** A host may register its own picker, which then takes precedence. */
 export const emojiPickerReady = () => !!customElements.get('emoji-picker');
@@ -17,7 +21,10 @@ export function loadEmojiPicker(): Promise<void> {
         const file = 'emoji/picker.min.js?v=' + __WIRECHAT_PICKER_VERSION__;
         script.src = runtime?.src ? new URL(file, runtime.src).href : '/vendor/wirechat/' + file;
         if (runtime?.nonce) script.nonce = runtime.nonce;
+        // A request that never answers must not leave the panel waiting for ever.
+        const stalled = setTimeout(() => settle(), PATIENCE);
         const settle = () => {
+            clearTimeout(stalled);
             script.remove();
             pending = undefined;
             // An error page answered with status 200 loads too, so look for the element.
@@ -28,4 +35,42 @@ export function loadEmojiPicker(): Promise<void> {
         script.addEventListener('error', settle, { once: true });
         document.head.append(script);
     });
+}
+
+/**
+ * Tells when the emoji of a mounted picker are on screen, or that they will not come.
+ * A late success still counts after patience ran out. Returns how to stop watching.
+ */
+export function watchEmojiPicker(picker: Picker, settle: (shown: boolean) => void): () => void {
+    const root = picker.shadowRoot;
+    const database = (picker as Picker & { database?: Database }).database;
+    // A picker of the host has no parts to watch.
+    if (!root || !database) {
+        settle(true);
+        return () => {};
+    }
+    let stopped = false;
+    const stop = () => {
+        stopped = true;
+        observer.disconnect();
+        clearTimeout(stalled);
+    };
+    const check = () => {
+        // The second condition is the picker's own final word, which must be readable.
+        const unsupported = picker.i18n.emojiUnsupportedMessage;
+        if (stopped || !(root.querySelector('.tabpanel:not(.gone) button.emoji')
+            || root.querySelector('.message:not(.gone)')?.textContent === unsupported)) return;
+        stop();
+        settle(true);
+    };
+    const observer = new MutationObserver(check);
+    observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    const stalled = setTimeout(() => settle(false), PATIENCE);
+    database.ready().then(check, () => {
+        if (stopped) return;
+        stop();
+        settle(false);
+    });
+    check();
+    return stop;
 }

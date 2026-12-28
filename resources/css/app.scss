@@ -155,6 +155,15 @@
     .wc-emoji-panel {
         container-type: inline-size;
     }
+    /* A loading state shows only once a wait is noticeable, so that fast loads do not flash. */
+    .wc-delay-in {
+        animation: wc-delay-in 0s linear 150ms both;
+    }
+    @keyframes wc-delay-in {
+        from {
+            visibility: hidden;
+        }
+    }
     @container (min-width: 22rem) {
         .wc-emoji-picker {
             --num-columns: 8;
