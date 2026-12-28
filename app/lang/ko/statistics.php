@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'needs_attention' => '확인 필요',
+    'attention' => ['reports' => '미처리 신고', 'appeals' => '답변할 이의 제기', 'approvals' => '2차 승인 대기', 'jobs' => '실패한 작업', 'disk' => '디스크 사용률(%)'],
+    'private_chats' => '개인 채팅',
+    'group_chats' => '그룹 채팅',
+    'language' => '언어 코드',
+    'country' => '국가 코드',
+    'show' => '표시',
+    'figure' => '지표',
+    'period' => '기간',
+    'previous' => '이전 기간',
+    'day' => '날짜',
+    'by_day' => '일별',
+    'by_reason' => '사유별 제한',
+    'by_language' => '언어별 계정',
+    'by_country' => '국가별 계정',
+    'figures' => [
+        'new_users' => '새 사용자',
+        'active_day' => '최근 하루 활성',
+        'active_month' => '최근 30일 활성',
+        'messages' => '메시지',
+        'files' => '파일',
+        'bytes' => '파일 용량',
+        'reports' => '신고',
+        'response_hours' => '신고 평균 처리 시간',
+        'restrictions' => '제한',
+        'appeals' => '이의 제기',
+    ],
+];

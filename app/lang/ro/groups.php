@@ -1,0 +1,63 @@
+<?php
+
+return [
+    'removal' => [
+        'happens' => 'Grupul se închide imediat pentru toți. După 30 de zile în coș, mesajele, fișierele, membrii și linkurile se șterg definitiv.',
+        'type_name' => 'Scrie numele grupului pentru confirmare: :name',
+        'wrong_name' => 'Acesta nu este numele grupului.',
+        'notify' => 'Anunță membrii prin e-mail',
+        'confirm' => 'Elimini acest grup?',
+        'done' => 'Grupul este în coș.',
+    ],
+    'manage' => [
+        'owner_first' => 'Predă mai întâi grupul altcuiva.', 'cannot_own' => 'Acest cont nu poate deține un grup.', 'no_account' => 'Niciun cont nu are acest e-mail.',
+        'no_target' => 'Niciun alt grup nu are acest număr.', 'create' => 'Creează grup', 'owner_email' => 'E-mailul proprietarului', 'member_email' => 'E-mailul noului membru',
+        'add' => 'Adaugă membru', 'read_only_until' => 'Doar citire până la (gol: definitiv)', 'message' => 'Scrie membrilor', 'text' => 'Text', 'member_confirm' => 'Motivul și parola, necesare pentru eliminare, blocare sau predarea proprietății', 'warn' => 'Avertizează proprietarul și administratorii',
+        'announce' => 'Trimite e-mail tuturor membrilor', 'merge' => 'Unește duplicatele', 'archive' => 'Arhivează', 'unarchive' => 'Scoate din arhivă', 'merge_into' => 'Numărul grupului în care se unește', 'clear' => 'Golește mesajele dintr-o perioadă',
+        'dangerous_help' => 'Unirea mută membrii și pune acest grup în coș. Golirea șterge definitiv mesajele și fișierele.',
+    ],
+    'sorts' => ['newest' => 'Cele mai noi', 'oldest' => 'Cele mai vechi', 'name' => 'Nume', 'members' => 'Cei mai mulți membri', 'messages' => 'Cele mai multe mesaje', 'activity' => 'Ultima activitate'],
+    'states' => ['public' => 'Public', 'private' => 'Privat', 'empty' => 'Gol', 'ownerless' => 'Fără proprietar', 'abandoned' => 'Abandonat', 'crowded' => 'Plin', 'reported' => 'Raportat', 'restricted' => 'Restricționat'],
+    'min_members' => 'Minimum membri',
+    'min_messages' => 'Minimum mesaje',
+    'columns' => [
+        'id' => 'ID', 'type' => 'Tip', 'owner' => 'Proprietar', 'members' => 'Membri', 'admins' => 'Administratori', 'messages' => 'Mesaje', 'files' => 'Fișiere',
+        'complaints' => 'Raportări', 'created' => 'Creat', 'activity' => 'Ultima activitate', 'status' => 'Stare', 'email' => 'E-mail', 'role' => 'Rol',
+        'member_status' => 'Stare', 'joined' => 'S-a alăturat', 'added_by' => 'Adăugat de', 'left' => 'A ieșit', 'removed_by' => 'Eliminat de', 'limit' => 'Restricționat până la',
+    ],
+    'member_states' => ['current' => 'Membru', 'left' => 'A ieșit', 'removed' => 'Eliminat', 'banned' => 'Blocat', 'limited' => 'Doar citire'],
+    'member_actions' => ['promote' => 'Fă administrator', 'demote' => 'Retrage rolul de administrator', 'owner' => 'Fă proprietar', 'remove' => 'Elimină', 'ban' => 'Blochează', 'unban' => 'Deblochează', 'read_only' => 'Doar citire', 'write' => 'Permite scrierea'],
+    'tabs' => ['overview' => 'Prezentare', 'members' => 'Membri', 'invites' => 'Invitații', 'statistics' => 'Statistici'],
+    'fields' => [
+        'name' => 'Nume', 'description' => 'Descriere', 'link' => 'Link de invitație', 'slow_mode' => 'Mod lent', 'lifetime' => 'Mesajele dispar după',
+        'member_limit' => 'Limita de membri (până la :max)', 'announcement' => 'Anunț', 'verified' => 'Verificat', 'hidden' => 'Ascuns: nimeni nu se alătură singur',
+        'archived' => 'Arhivat: nimeni nu scrie', 'allow_members_to_send_messages' => 'Membrii pot scrie', 'allow_members_to_add_others' => 'Membrii pot adăuga alte persoane',
+        'allow_members_to_edit_group_info' => 'Membrii pot edita grupul', 'allow_members_to_invite_others_via_link' => 'Membrii pot invita prin link',
+        'admins_must_approve_new_members' => 'Membrii noi au nevoie de aprobare', 'allow_links' => 'Linkuri permise', 'allow_files' => 'Fișiere permise', 'allow_voice' => 'Mesaje vocale permise',
+    ],
+    'rights' => 'Drepturi și setări',
+    'off' => 'Oprit',
+    'seconds' => ':count s',
+    'days' => ':count z',
+    'invites' => ['title' => 'Linkuri de invitație', 'expires' => 'Expiră', 'used' => 'Folosit', 'active' => 'Activ', 'inactive' => 'Inactiv', 'revoke' => 'Revocă'],
+    'requests' => ['title' => 'Cereri de înscriere', 'approve' => 'Aprobă', 'reject' => 'Respinge', 'reject_reason' => 'Motivul respingerii', 'states' => ['pending' => 'În așteptare', 'accepted' => 'Acceptată', 'dismissed' => 'Respinsă']],
+    'statistics' => [
+        'members' => 'Membri noi pe zi', 'left' => 'Membri care au ieșit pe zi', 'per_day' => 'Mesaje pe zi', 'per_hour' => 'Mesaje pe ore', 'languages' => 'Limbile membrilor',
+        'active' => 'Cei mai activi', 'space' => 'Spațiu folosit', 'risks' => ['reports' => 'Raportări în 30 de zile', 'restrictions' => 'Restricții anterioare', 'restricted_members' => 'Membri restricționați', 'new_accounts' => 'Conturi mai noi de o săptămână'],
+    ],
+    'rules' => [
+        'read_only' => 'Deocamdată poți doar să citești în acest grup.',
+        'archived' => 'Acest grup este arhivat.',
+        'files' => 'Fișierele sunt dezactivate în acest grup.',
+        'voice' => 'Mesajele vocale sunt dezactivate în acest grup.',
+        'links' => 'Linkurile nu sunt permise în acest grup.',
+        'slow' => 'Mod lent: un mesaj la fiecare :seconds s.',
+        'no_joining' => 'Acest grup nu primește membri noi.',
+    ],
+    'mail' => [
+        'subject' => 'Despre grupul :name',
+        'removed' => 'Grupul :name a fost închis de un administrator și va fi șters.',
+        'warning' => 'Administrația are un avertisment pentru grupul :name.',
+        'announcement' => 'Un mesaj de la administrație pentru membrii grupului :name.',
+    ],
+];

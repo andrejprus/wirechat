@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'needs_attention' => 'Figyelmet igényel',
+    'attention' => ['reports' => 'Nyitott bejelentések', 'appeals' => 'Megválaszolandó fellebbezések', 'approvals' => 'Második jóváhagyásra vár', 'jobs' => 'Sikertelen feladatok', 'disk' => 'Lemez telítettsége, százalék'],
+    'private_chats' => 'Privát csevegések',
+    'group_chats' => 'Csoportos csevegések',
+    'language' => 'Nyelvkód',
+    'country' => 'Országkód',
+    'show' => 'Megjelenítés',
+    'figure' => 'Mutató',
+    'period' => 'Időszak',
+    'previous' => 'Előző időszak',
+    'day' => 'Nap',
+    'by_day' => 'Naponta',
+    'by_reason' => 'Korlátozások ok szerint',
+    'by_language' => 'Fiókok nyelv szerint',
+    'by_country' => 'Fiókok ország szerint',
+    'figures' => [
+        'new_users' => 'Új felhasználók',
+        'active_day' => 'Aktív az utolsó napon',
+        'active_month' => 'Aktív az elmúlt 30 napban',
+        'messages' => 'Üzenetek',
+        'files' => 'Fájlok',
+        'bytes' => 'Fájlok mérete',
+        'reports' => 'Bejelentések',
+        'response_hours' => 'Átlagos óraszám egy bejelentés kezeléséig',
+        'restrictions' => 'Korlátozások',
+        'appeals' => 'Fellebbezések',
+    ],
+];

@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav' => 'Ogłoszenia',
+    'create' => 'Nowe ogłoszenie',
+    'language' => 'Język tekstu',
+    'title' => 'Tytuł',
+    'body' => 'Tekst',
+    'audience_value' => 'Kod języka, kod kraju lub numer grupy',
+    'audiences' => ['all' => 'Wszyscy', 'locale' => 'Jeden język', 'country' => 'Jeden kraj', 'group' => 'Jedna grupa'],
+    'channels' => ['banner' => 'Baner', 'chat' => 'Wiadomość na czacie', 'mail' => 'E-mail'],
+    'columns' => ['audience' => 'Odbiorcy', 'channels' => 'Kanały', 'starts' => 'Początek', 'ends' => 'Koniec', 'recipients' => 'Wysłano do', 'read' => 'Przeczytane'],
+    'importance' => 'Ważność',
+    'importances' => ['1' => 'Zwykłe', '2' => 'Ważne', '3' => 'Pilne'],
+    'needs_confirmation' => 'Czytelnicy muszą potwierdzić',
+    'draft' => 'Szkic',
+    'sent' => 'Wysłane',
+    'send' => 'Wyślij',
+    'stop' => 'Przestań wyświetlać',
+    'discard' => 'Odrzuć szkic',
+    'password' => 'Twoje hasło, potrzebne do wysłania',
+    'confirm' => 'Przeczytane, potwierdzam',
+    'close' => 'Zamknij',
+    'cancel' => 'Anuluj',
+];

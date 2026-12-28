@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav' => 'Paziņojumi',
+    'create' => 'Jauns paziņojums',
+    'language' => 'Teksta valoda',
+    'title' => 'Virsraksts',
+    'body' => 'Teksts',
+    'audience_value' => 'Valodas kods, valsts kods vai grupas numurs',
+    'audiences' => ['all' => 'Visi', 'locale' => 'Viena valoda', 'country' => 'Viena valsts', 'group' => 'Viena grupa'],
+    'channels' => ['banner' => 'Baneris', 'chat' => 'Ziņa tērzēšanā', 'mail' => 'E-pasts'],
+    'columns' => ['audience' => 'Saņēmēji', 'channels' => 'Kanāli', 'starts' => 'Sākums', 'ends' => 'Beigas', 'recipients' => 'Nosūtīts', 'read' => 'Izlasīts'],
+    'importance' => 'Svarīgums',
+    'importances' => ['1' => 'Parasts', '2' => 'Svarīgs', '3' => 'Steidzams'],
+    'needs_confirmation' => 'Lasītājiem jāapstiprina',
+    'draft' => 'Melnraksts',
+    'sent' => 'Nosūtīts',
+    'send' => 'Nosūtīt',
+    'stop' => 'Pārtraukt rādīšanu',
+    'discard' => 'Atmest melnrakstu',
+    'password' => 'Jūsu parole, nepieciešama nosūtīšanai',
+    'confirm' => 'Esmu izlasījis',
+    'close' => 'Aizvērt',
+    'cancel' => 'Atcelt',
+];

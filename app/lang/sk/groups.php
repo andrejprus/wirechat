@@ -1,0 +1,63 @@
+<?php
+
+return [
+    'removal' => [
+        'happens' => 'Skupina sa okamžite zatvorí pre všetkých. Po 30 dňoch v koši sa jej správy, súbory, členovia a odkazy natrvalo odstránia.',
+        'type_name' => 'Na potvrdenie zadajte názov skupiny: :name',
+        'wrong_name' => 'Toto nie je názov skupiny.',
+        'notify' => 'Informovať členov e-mailom',
+        'confirm' => 'Odstrániť túto skupinu?',
+        'done' => 'Skupina je v koši.',
+    ],
+    'manage' => [
+        'owner_first' => 'Najprv odovzdajte skupinu niekomu inému.', 'cannot_own' => 'Tento účet nemôže vlastniť skupinu.', 'no_account' => 'Žiadny účet nemá tento e-mail.',
+        'no_target' => 'Žiadna iná skupina nemá toto číslo.', 'create' => 'Vytvoriť skupinu', 'owner_email' => 'E-mail vlastníka', 'member_email' => 'E-mail nového člena',
+        'add' => 'Pridať člena', 'read_only_until' => 'Iba čítanie do (prázdne: natrvalo)', 'message' => 'Napísať členom', 'text' => 'Text', 'member_confirm' => 'Dôvod a heslo, potrebné na odstránenie, zablokovanie alebo odovzdanie vlastníctva', 'warn' => 'Upozorniť vlastníka a správcov',
+        'announce' => 'Poslať e-mail všetkým členom', 'merge' => 'Zlúčiť duplikáty', 'archive' => 'Archivovať', 'unarchive' => 'Obnoviť z archívu', 'merge_into' => 'Číslo skupiny, do ktorej sa má zlúčiť', 'clear' => 'Vymazať správy za obdobie',
+        'dangerous_help' => 'Zlúčenie presunie členov a túto skupinu vloží do koša. Vymazanie natrvalo odstráni správy a súbory.',
+    ],
+    'sorts' => ['newest' => 'Najnovšie prvé', 'oldest' => 'Najstaršie prvé', 'name' => 'Názov', 'members' => 'Najviac členov', 'messages' => 'Najviac správ', 'activity' => 'Posledná aktivita'],
+    'states' => ['public' => 'Verejná', 'private' => 'Súkromná', 'empty' => 'Prázdna', 'ownerless' => 'Bez vlastníka', 'abandoned' => 'Opustená', 'crowded' => 'Plná', 'reported' => 'Nahlásená', 'restricted' => 'Obmedzená'],
+    'min_members' => 'Minimálny počet členov',
+    'min_messages' => 'Minimálny počet správ',
+    'columns' => [
+        'id' => 'ID', 'type' => 'Typ', 'owner' => 'Vlastník', 'members' => 'Členovia', 'admins' => 'Správcovia', 'messages' => 'Správy', 'files' => 'Súbory',
+        'complaints' => 'Hlásenia', 'created' => 'Vytvorená', 'activity' => 'Posledná aktivita', 'status' => 'Stav', 'email' => 'E-mail', 'role' => 'Rola',
+        'member_status' => 'Stav', 'joined' => 'Pripojenie', 'added_by' => 'Pridal', 'left' => 'Odchod', 'removed_by' => 'Odstránil', 'limit' => 'Obmedzený do',
+    ],
+    'member_states' => ['current' => 'Člen', 'left' => 'Odišiel', 'removed' => 'Odstránený', 'banned' => 'Zablokovaný', 'limited' => 'Iba čítanie'],
+    'member_actions' => ['promote' => 'Vymenovať za správcu', 'demote' => 'Odobrať správcu', 'owner' => 'Urobiť vlastníkom', 'remove' => 'Odstrániť', 'ban' => 'Zablokovať', 'unban' => 'Odblokovať', 'read_only' => 'Iba čítanie', 'write' => 'Povoliť písanie'],
+    'tabs' => ['overview' => 'Prehľad', 'members' => 'Členovia', 'invites' => 'Pozvánky', 'statistics' => 'Štatistiky'],
+    'fields' => [
+        'name' => 'Názov', 'description' => 'Popis', 'link' => 'Odkaz s pozvánkou', 'slow_mode' => 'Pomalý režim', 'lifetime' => 'Správy zmiznú po',
+        'member_limit' => 'Limit členov (najviac :max)', 'announcement' => 'Oznámenie', 'verified' => 'Overená', 'hidden' => 'Skrytá: nikto sa nepripojí sám',
+        'archived' => 'Archivovaná: nikto nepíše', 'allow_members_to_send_messages' => 'Členovia môžu písať', 'allow_members_to_add_others' => 'Členovia môžu pridávať ďalších',
+        'allow_members_to_edit_group_info' => 'Členovia môžu upravovať skupinu', 'allow_members_to_invite_others_via_link' => 'Členovia môžu pozývať cez odkaz',
+        'admins_must_approve_new_members' => 'Noví členovia potrebujú schválenie', 'allow_links' => 'Odkazy povolené', 'allow_files' => 'Súbory povolené', 'allow_voice' => 'Hlasové správy povolené',
+    ],
+    'rights' => 'Práva a nastavenia',
+    'off' => 'Vypnuté',
+    'seconds' => 'Počet sekúnd: :count',
+    'days' => 'Počet dní: :count',
+    'invites' => ['title' => 'Odkazy s pozvánkou', 'expires' => 'Koniec platnosti', 'used' => 'Použitia', 'active' => 'Aktívny', 'inactive' => 'Neaktívny', 'revoke' => 'Zrušiť platnosť'],
+    'requests' => ['title' => 'Žiadosti o pripojenie', 'approve' => 'Schváliť', 'reject' => 'Zamietnuť', 'reject_reason' => 'Dôvod zamietnutia', 'states' => ['pending' => 'Čaká', 'accepted' => 'Prijaté', 'dismissed' => 'Zamietnuté']],
+    'statistics' => [
+        'members' => 'Noví členovia za deň', 'left' => 'Členovia, ktorí odišli, za deň', 'per_day' => 'Správy za deň', 'per_hour' => 'Správy podľa hodín', 'languages' => 'Jazyky členov',
+        'active' => 'Najaktívnejší', 'space' => 'Využité miesto', 'risks' => ['reports' => 'Hlásenia za 30 dní', 'restrictions' => 'Predchádzajúce obmedzenia', 'restricted_members' => 'Obmedzení členovia', 'new_accounts' => 'Účty mladšie ako týždeň'],
+    ],
+    'rules' => [
+        'read_only' => 'V tejto skupine môžete zatiaľ iba čítať.',
+        'archived' => 'Táto skupina je archivovaná.',
+        'files' => 'Súbory sú v tejto skupine vypnuté.',
+        'voice' => 'Hlasové správy sú v tejto skupine vypnuté.',
+        'links' => 'Odkazy v tejto skupine nie sú povolené.',
+        'slow' => 'Pomalý režim: jedna správa za určený čas (v sekundách: :seconds).',
+        'no_joining' => 'Táto skupina neprijíma nových členov.',
+    ],
+    'mail' => [
+        'subject' => 'O skupine :name',
+        'removed' => 'Skupinu :name zatvoril správca a bude odstránená.',
+        'warning' => 'Správcovia posielajú skupine :name upozornenie.',
+        'announcement' => 'Správa od správcov členom skupiny :name.',
+    ],
+];

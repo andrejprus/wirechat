@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav' => 'Oznámení',
+    'create' => 'Nové oznámení',
+    'language' => 'Jazyk textu',
+    'title' => 'Nadpis',
+    'body' => 'Text',
+    'audience_value' => 'Kód jazyka, kód země nebo číslo skupiny',
+    'audiences' => ['all' => 'Všichni', 'locale' => 'Jeden jazyk', 'country' => 'Jedna země', 'group' => 'Jedna skupina'],
+    'channels' => ['banner' => 'Banner', 'chat' => 'Zpráva v chatu', 'mail' => 'E-mail'],
+    'columns' => ['audience' => 'Příjemci', 'channels' => 'Kanály', 'starts' => 'Začátek', 'ends' => 'Konec', 'recipients' => 'Odesláno komu', 'read' => 'Přečteno'],
+    'importance' => 'Důležitost',
+    'importances' => ['1' => 'Běžné', '2' => 'Důležité', '3' => 'Naléhavé'],
+    'needs_confirmation' => 'Čtenáři musí potvrdit',
+    'draft' => 'Koncept',
+    'sent' => 'Odesláno',
+    'send' => 'Odeslat',
+    'stop' => 'Přestat zobrazovat',
+    'discard' => 'Zahodit koncept',
+    'password' => 'Vaše heslo, potřebné k odeslání',
+    'confirm' => 'Přečetl(a) jsem',
+    'close' => 'Zavřít',
+    'cancel' => 'Zrušit',
+];

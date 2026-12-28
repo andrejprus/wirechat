@@ -11,8 +11,8 @@ return [
         'from' => 'Alkaen',
         'to' => 'Asti',
         'export' => 'Vie CSV',
-        'journal_search' => 'Hae henkilön, kohteen tai IP:n mukaan',
-        'signins_search' => 'Hae sähköpostin tai IP:n mukaan',
+        'journal_search' => 'Hae henkilön, kohteen tai IP-osoitteen mukaan',
+        'signins_search' => 'Hae sähköpostin tai IP-osoitteen mukaan',
     ],
     'columns' => [
         'number' => 'Numero',

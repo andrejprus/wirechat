@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav' => '公告',
+    'create' => '新建公告',
+    'language' => '文本语言',
+    'title' => '标题',
+    'body' => '正文',
+    'audience_value' => '语言代码、国家/地区代码或群组编号',
+    'audiences' => ['all' => '所有人', 'locale' => '一种语言', 'country' => '一个国家/地区', 'group' => '一个群组'],
+    'channels' => ['banner' => '横幅', 'chat' => '聊天消息', 'mail' => '邮件'],
+    'columns' => ['audience' => '接收对象', 'channels' => '渠道', 'starts' => '开始', 'ends' => '结束', 'recipients' => '已发送人数', 'read' => '已读'],
+    'importance' => '重要程度',
+    'importances' => ['1' => '普通', '2' => '重要', '3' => '紧急'],
+    'needs_confirmation' => '读者必须确认',
+    'draft' => '草稿',
+    'sent' => '已发送',
+    'send' => '发送',
+    'stop' => '停止展示',
+    'discard' => '丢弃草稿',
+    'password' => '您的密码（发送时需要）',
+    'confirm' => '我已阅读',
+    'close' => '关闭',
+    'cancel' => '取消',
+];

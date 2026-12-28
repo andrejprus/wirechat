@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'needs_attention' => 'Kræver opmærksomhed',
+    'attention' => ['reports' => 'Åbne anmeldelser', 'appeals' => 'Anker til besvarelse', 'approvals' => 'Venter på anden godkendelse', 'jobs' => 'Mislykkede job', 'disk' => 'Disk fyldt, procent'],
+    'private_chats' => 'Private chats',
+    'group_chats' => 'Gruppechats',
+    'language' => 'Sprogkode',
+    'country' => 'Landekode',
+    'show' => 'Vis',
+    'figure' => 'Nøgletal',
+    'period' => 'Periode',
+    'previous' => 'Før den',
+    'day' => 'Dag',
+    'by_day' => 'Pr. dag',
+    'by_reason' => 'Begrænsninger efter årsag',
+    'by_language' => 'Konti efter sprog',
+    'by_country' => 'Konti efter land',
+    'figures' => [
+        'new_users' => 'Nye brugere',
+        'active_day' => 'Aktive det seneste døgn',
+        'active_month' => 'Aktive de seneste 30 dage',
+        'messages' => 'Beskeder',
+        'files' => 'Filer',
+        'bytes' => 'Filernes samlede størrelse',
+        'reports' => 'Anmeldelser',
+        'response_hours' => 'Gennemsnitligt antal timer til behandling af en anmeldelse',
+        'restrictions' => 'Begrænsninger',
+        'appeals' => 'Anker',
+    ],
+];

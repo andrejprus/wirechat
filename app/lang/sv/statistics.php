@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'needs_attention' => 'Kräver uppmärksamhet',
+    'attention' => ['reports' => 'Öppna anmälningar', 'appeals' => 'Överklaganden att besvara', 'approvals' => 'Väntar på ett andra godkännande', 'jobs' => 'Misslyckade jobb', 'disk' => 'Diskanvändning i procent'],
+    'private_chats' => 'Privata chattar',
+    'group_chats' => 'Gruppchattar',
+    'language' => 'Språkkod',
+    'country' => 'Landskod',
+    'show' => 'Visa',
+    'figure' => 'Mått',
+    'period' => 'Period',
+    'previous' => 'Föregående',
+    'day' => 'Dag',
+    'by_day' => 'Per dag',
+    'by_reason' => 'Begränsningar per orsak',
+    'by_language' => 'Konton per språk',
+    'by_country' => 'Konton per land',
+    'figures' => [
+        'new_users' => 'Nya användare',
+        'active_day' => 'Aktiva det senaste dygnet',
+        'active_month' => 'Aktiva de senaste 30 dagarna',
+        'messages' => 'Meddelanden',
+        'files' => 'Filer',
+        'bytes' => 'Filernas volym',
+        'reports' => 'Anmälningar',
+        'response_hours' => 'Genomsnittligt antal timmar att handlägga en anmälan',
+        'restrictions' => 'Begränsningar',
+        'appeals' => 'Överklaganden',
+    ],
+];

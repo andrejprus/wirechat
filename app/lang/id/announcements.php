@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav' => 'Pengumuman',
+    'create' => 'Pengumuman baru',
+    'language' => 'Bahasa teks',
+    'title' => 'Judul',
+    'body' => 'Teks',
+    'audience_value' => 'Kode bahasa, kode negara, atau nomor grup',
+    'audiences' => ['all' => 'Semua orang', 'locale' => 'Satu bahasa', 'country' => 'Satu negara', 'group' => 'Satu grup'],
+    'channels' => ['banner' => 'Spanduk', 'chat' => 'Pesan obrolan', 'mail' => 'Email'],
+    'columns' => ['audience' => 'Penerima', 'channels' => 'Saluran', 'starts' => 'Mulai', 'ends' => 'Selesai', 'recipients' => 'Dikirim ke', 'read' => 'Dibaca'],
+    'importance' => 'Tingkat kepentingan',
+    'importances' => ['1' => 'Normal', '2' => 'Penting', '3' => 'Mendesak'],
+    'needs_confirmation' => 'Pembaca harus mengonfirmasi',
+    'draft' => 'Draf',
+    'sent' => 'Terkirim',
+    'send' => 'Kirim',
+    'stop' => 'Hentikan penayangan',
+    'discard' => 'Buang draf',
+    'password' => 'Kata sandi Anda, diperlukan untuk mengirim',
+    'confirm' => 'Saya sudah membacanya',
+    'close' => 'Tutup',
+    'cancel' => 'Batal',
+];

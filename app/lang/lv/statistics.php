@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'needs_attention' => 'Jāpievērš uzmanība',
+    'attention' => ['reports' => 'Atvērtās sūdzības', 'appeals' => 'Neatbildētās apelācijas', 'approvals' => 'Gaida otro apstiprinājumu', 'jobs' => 'Neizdevušies uzdevumi', 'disk' => 'Diska aizpildījums, procenti'],
+    'private_chats' => 'Privātās sarunas',
+    'group_chats' => 'Grupu sarunas',
+    'language' => 'Valodas kods',
+    'country' => 'Valsts kods',
+    'show' => 'Rādīt',
+    'figure' => 'Rādītājs',
+    'period' => 'Periods',
+    'previous' => 'Iepriekš',
+    'day' => 'Diena',
+    'by_day' => 'Pa dienām',
+    'by_reason' => 'Ierobežojumi pēc iemesla',
+    'by_language' => 'Konti pēc valodas',
+    'by_country' => 'Konti pēc valsts',
+    'figures' => [
+        'new_users' => 'Jauni lietotāji',
+        'active_day' => 'Aktīvi pēdējā dienā',
+        'active_month' => 'Aktīvi pēdējās 30 dienās',
+        'messages' => 'Ziņas',
+        'files' => 'Faili',
+        'bytes' => 'Failu apjoms',
+        'reports' => 'Sūdzības',
+        'response_hours' => 'Vidējais sūdzības izskatīšanas laiks stundās',
+        'restrictions' => 'Ierobežojumi',
+        'appeals' => 'Apelācijas',
+    ],
+];

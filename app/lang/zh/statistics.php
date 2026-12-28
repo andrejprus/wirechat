@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'needs_attention' => '需要处理',
+    'attention' => ['reports' => '未结举报', 'appeals' => '待答复申诉', 'approvals' => '等待二次审批', 'jobs' => '失败的任务', 'disk' => '磁盘使用率（百分比）'],
+    'private_chats' => '私聊',
+    'group_chats' => '群聊',
+    'language' => '语言代码',
+    'country' => '国家/地区代码',
+    'show' => '显示',
+    'figure' => '指标',
+    'period' => '时间段',
+    'previous' => '上一时段',
+    'day' => '日期',
+    'by_day' => '按天',
+    'by_reason' => '按原因统计限制',
+    'by_language' => '按语言统计账号',
+    'by_country' => '按国家/地区统计账号',
+    'figures' => [
+        'new_users' => '新用户',
+        'active_day' => '最近一天活跃',
+        'active_month' => '最近 30 天活跃',
+        'messages' => '消息',
+        'files' => '文件',
+        'bytes' => '文件总量',
+        'reports' => '举报',
+        'response_hours' => '处理一条举报的平均小时数',
+        'restrictions' => '限制',
+        'appeals' => '申诉',
+    ],
+];

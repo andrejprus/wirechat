@@ -1,0 +1,63 @@
+<?php
+
+return [
+    'removal' => [
+        'happens' => 'Grupa uzreiz tiek slēgta visiem. Pēc 30 dienām atkritnē tās ziņas, faili, dalībnieki un saites tiek neatgriezeniski dzēsti.',
+        'type_name' => 'Lai apstiprinātu, ievadiet grupas nosaukumu: :name',
+        'wrong_name' => 'Šis nav grupas nosaukums.',
+        'notify' => 'Paziņot dalībniekiem e-pastā',
+        'confirm' => 'Vai noņemt šo grupu?',
+        'done' => 'Grupa ir atkritnē.',
+    ],
+    'manage' => [
+        'owner_first' => 'Vispirms nododiet grupu kādam citam.', 'cannot_own' => 'Šis konts nevar būt grupas īpašnieks.', 'no_account' => 'Nevienam kontam nav šāda e-pasta.',
+        'no_target' => 'Nevienai citai grupai nav šāda numura.', 'create' => 'Izveidot grupu', 'owner_email' => 'Īpašnieka e-pasts', 'member_email' => 'Jaunā dalībnieka e-pasts',
+        'add' => 'Pievienot dalībnieku', 'read_only_until' => 'Tikai lasīšana līdz (tukšs: pavisam)', 'message' => 'Rakstīt dalībniekiem', 'text' => 'Teksts', 'member_confirm' => 'Iemesls un parole, nepieciešami, lai noņemtu, bloķētu vai nodotu īpašumtiesības', 'warn' => 'Brīdināt īpašnieku un administratorus',
+        'announce' => 'Nosūtīt e-pastu visiem dalībniekiem', 'merge' => 'Apvienot dublikātus', 'archive' => 'Arhivēt', 'unarchive' => 'Atjaunot no arhīva', 'merge_into' => 'Tās grupas numurs, kurā apvienot', 'clear' => 'Notīrīt kāda perioda ziņas',
+        'dangerous_help' => 'Apvienojot dalībnieki tiek pārcelti, un šī grupa nonāk atkritnē. Notīrīšana neatgriezeniski dzēš ziņas un failus.',
+    ],
+    'sorts' => ['newest' => 'Jaunākās vispirms', 'oldest' => 'Vecākās vispirms', 'name' => 'Pēc nosaukuma', 'members' => 'Visvairāk dalībnieku', 'messages' => 'Visvairāk ziņu', 'activity' => 'Pēdējā aktivitāte'],
+    'states' => ['public' => 'Publiska', 'private' => 'Privāta', 'empty' => 'Tukša', 'ownerless' => 'Bez īpašnieka', 'abandoned' => 'Pamesta', 'crowded' => 'Pilna', 'reported' => 'Ar sūdzībām', 'restricted' => 'Ierobežota'],
+    'min_members' => 'Dalībnieki vismaz',
+    'min_messages' => 'Ziņas vismaz',
+    'columns' => [
+        'id' => 'ID', 'type' => 'Veids', 'owner' => 'Īpašnieks', 'members' => 'Dalībnieki', 'admins' => 'Administratori', 'messages' => 'Ziņas', 'files' => 'Faili',
+        'complaints' => 'Sūdzības', 'created' => 'Izveidota', 'activity' => 'Pēdējā aktivitāte', 'status' => 'Statuss', 'email' => 'E-pasts', 'role' => 'Loma',
+        'member_status' => 'Statuss', 'joined' => 'Pievienojies', 'added_by' => 'Pievienoja', 'left' => 'Izgāja', 'removed_by' => 'Noņēma', 'limit' => 'Ierobežots līdz',
+    ],
+    'member_states' => ['current' => 'Dalībnieks', 'left' => 'Izgājis', 'removed' => 'Noņemts', 'banned' => 'Bloķēts', 'limited' => 'Tikai lasīšana'],
+    'member_actions' => ['promote' => 'Iecelt par administratoru', 'demote' => 'Atņemt administratora tiesības', 'owner' => 'Iecelt par īpašnieku', 'remove' => 'Noņemt', 'ban' => 'Bloķēt', 'unban' => 'Atbloķēt', 'read_only' => 'Tikai lasīšana', 'write' => 'Atļaut rakstīt'],
+    'tabs' => ['overview' => 'Pārskats', 'members' => 'Dalībnieki', 'invites' => 'Uzaicinājumi', 'statistics' => 'Statistika'],
+    'fields' => [
+        'name' => 'Nosaukums', 'description' => 'Apraksts', 'link' => 'Uzaicinājuma saite', 'slow_mode' => 'Lēnais režīms', 'lifetime' => 'Ziņas pazūd pēc',
+        'member_limit' => 'Dalībnieku limits (līdz :max)', 'announcement' => 'Paziņojums', 'verified' => 'Pārbaudīta', 'hidden' => 'Slēpta: neviens nepievienojas pats',
+        'archived' => 'Arhivēta: neviens neraksta', 'allow_members_to_send_messages' => 'Dalībnieki var rakstīt', 'allow_members_to_add_others' => 'Dalībnieki var pievienot citus',
+        'allow_members_to_edit_group_info' => 'Dalībnieki var rediģēt grupu', 'allow_members_to_invite_others_via_link' => 'Dalībnieki var aicināt ar saiti',
+        'admins_must_approve_new_members' => 'Jaunie dalībnieki jāapstiprina', 'allow_links' => 'Saites atļautas', 'allow_files' => 'Faili atļauti', 'allow_voice' => 'Balss ziņas atļautas',
+    ],
+    'rights' => 'Tiesības un iestatījumi',
+    'off' => 'Izslēgts',
+    'seconds' => ':count s',
+    'days' => ':count d.',
+    'invites' => ['title' => 'Uzaicinājuma saites', 'expires' => 'Derīga līdz', 'used' => 'Izmantota', 'active' => 'Aktīva', 'inactive' => 'Neaktīva', 'revoke' => 'Atsaukt'],
+    'requests' => ['title' => 'Pievienošanās pieprasījumi', 'approve' => 'Apstiprināt', 'reject' => 'Noraidīt', 'reject_reason' => 'Noraidīšanas iemesls', 'states' => ['pending' => 'Gaida', 'accepted' => 'Pieņemts', 'dismissed' => 'Noraidīts']],
+    'statistics' => [
+        'members' => 'Jauni dalībnieki dienā', 'left' => 'Izgājušie dalībnieki dienā', 'per_day' => 'Ziņas dienā', 'per_hour' => 'Ziņas pa stundām', 'languages' => 'Dalībnieku valodas',
+        'active' => 'Aktīvākie', 'space' => 'Aizņemtā vieta', 'risks' => ['reports' => 'Sūdzības 30 dienās', 'restrictions' => 'Iepriekšējie ierobežojumi', 'restricted_members' => 'Ierobežoti dalībnieki', 'new_accounts' => 'Konti, kas jaunāki par nedēļu'],
+    ],
+    'rules' => [
+        'read_only' => 'Pagaidām šajā grupā varat tikai lasīt.',
+        'archived' => 'Šī grupa ir arhivēta.',
+        'files' => 'Faili šajā grupā ir izslēgti.',
+        'voice' => 'Balss ziņas šajā grupā ir izslēgtas.',
+        'links' => 'Saites šajā grupā nav atļautas.',
+        'slow' => 'Lēnais režīms: viena ziņa ik pēc :seconds s.',
+        'no_joining' => 'Šī grupa jaunus dalībniekus neuzņem.',
+    ],
+    'mail' => [
+        'subject' => 'Par grupu :name',
+        'removed' => 'Administrators slēdza grupu :name, un tā tiks dzēsta.',
+        'warning' => 'Administrācijai ir brīdinājums grupai :name.',
+        'announcement' => 'Administrācijas ziņa grupas :name dalībniekiem.',
+    ],
+];

@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav' => '공지',
+    'create' => '새 공지',
+    'language' => '본문 언어',
+    'title' => '제목',
+    'body' => '본문',
+    'audience_value' => '언어 코드, 국가 코드 또는 그룹 번호',
+    'audiences' => ['all' => '모두', 'locale' => '특정 언어', 'country' => '특정 국가', 'group' => '특정 그룹'],
+    'channels' => ['banner' => '배너', 'chat' => '채팅 메시지', 'mail' => '이메일'],
+    'columns' => ['audience' => '대상', 'channels' => '전달 방식', 'starts' => '시작', 'ends' => '종료', 'recipients' => '보낸 수', 'read' => '읽은 수'],
+    'importance' => '중요도',
+    'importances' => ['1' => '보통', '2' => '중요', '3' => '긴급'],
+    'needs_confirmation' => '읽은 사람의 확인 필요',
+    'draft' => '임시 저장',
+    'sent' => '보냄',
+    'send' => '보내기',
+    'stop' => '표시 중지',
+    'discard' => '임시 저장 삭제',
+    'password' => '보내려면 내 비밀번호가 필요합니다',
+    'confirm' => '읽었습니다',
+    'close' => '닫기',
+    'cancel' => '취소',
+];

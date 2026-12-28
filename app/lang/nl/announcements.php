@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav' => 'Aankondigingen',
+    'create' => 'Nieuwe aankondiging',
+    'language' => 'Taal van de tekst',
+    'title' => 'Titel',
+    'body' => 'Tekst',
+    'audience_value' => 'Taalcode, landcode of groepsnummer',
+    'audiences' => ['all' => 'Iedereen', 'locale' => 'Eén taal', 'country' => 'Eén land', 'group' => 'Eén groep'],
+    'channels' => ['banner' => 'Banner', 'chat' => 'Chatbericht', 'mail' => 'E-mail'],
+    'columns' => ['audience' => 'Ontvangers', 'channels' => 'Kanalen', 'starts' => 'Begin', 'ends' => 'Einde', 'recipients' => 'Verzonden aan', 'read' => 'Gelezen'],
+    'importance' => 'Belang',
+    'importances' => ['1' => 'Normaal', '2' => 'Belangrijk', '3' => 'Dringend'],
+    'needs_confirmation' => 'Lezers moeten bevestigen',
+    'draft' => 'Concept',
+    'sent' => 'Verzonden',
+    'send' => 'Versturen',
+    'stop' => 'Niet meer tonen',
+    'discard' => 'Concept verwijderen',
+    'password' => 'Je wachtwoord, nodig om te versturen',
+    'confirm' => 'Ik heb het gelezen',
+    'close' => 'Sluiten',
+    'cancel' => 'Annuleren',
+];

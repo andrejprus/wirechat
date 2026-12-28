@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'needs_attention' => 'Vraagt aandacht',
+    'attention' => ['reports' => 'Open klachten', 'appeals' => 'Te beantwoorden beroepen', 'approvals' => 'Wachten op een tweede goedkeuring', 'jobs' => 'Mislukte taken', 'disk' => 'Schijf vol, procent'],
+    'private_chats' => 'Privéchats',
+    'group_chats' => 'Groepschats',
+    'language' => 'Taalcode',
+    'country' => 'Landcode',
+    'show' => 'Tonen',
+    'figure' => 'Kengetal',
+    'period' => 'Periode',
+    'previous' => 'Daarvoor',
+    'day' => 'Dag',
+    'by_day' => 'Per dag',
+    'by_reason' => 'Beperkingen per reden',
+    'by_language' => 'Accounts per taal',
+    'by_country' => 'Accounts per land',
+    'figures' => [
+        'new_users' => 'Nieuwe gebruikers',
+        'active_day' => 'Actief op de laatste dag',
+        'active_month' => 'Actief in de laatste 30 dagen',
+        'messages' => 'Berichten',
+        'files' => 'Bestanden',
+        'bytes' => 'Omvang van bestanden',
+        'reports' => 'Klachten',
+        'response_hours' => 'Gemiddeld aantal uren om een klacht af te handelen',
+        'restrictions' => 'Beperkingen',
+        'appeals' => 'Beroepen',
+    ],
+];

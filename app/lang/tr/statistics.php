@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'needs_attention' => 'İlgilenilmesi gerekenler',
+    'attention' => ['reports' => 'Açık şikâyetler', 'appeals' => 'Yanıtlanacak itirazlar', 'approvals' => 'İkinci onay bekleyenler', 'jobs' => 'Başarısız görevler', 'disk' => 'Disk doluluğu, yüzde'],
+    'private_chats' => 'Özel sohbetler',
+    'group_chats' => 'Grup sohbetleri',
+    'language' => 'Dil kodu',
+    'country' => 'Ülke kodu',
+    'show' => 'Göster',
+    'figure' => 'Gösterge',
+    'period' => 'Dönem',
+    'previous' => 'Önceki dönem',
+    'day' => 'Gün',
+    'by_day' => 'Günlere göre',
+    'by_reason' => 'Nedene göre kısıtlamalar',
+    'by_language' => 'Dile göre hesaplar',
+    'by_country' => 'Ülkeye göre hesaplar',
+    'figures' => [
+        'new_users' => 'Yeni kullanıcılar',
+        'active_day' => 'Son bir günde etkin',
+        'active_month' => 'Son 30 günde etkin',
+        'messages' => 'Mesajlar',
+        'files' => 'Dosyalar',
+        'bytes' => 'Dosya hacmi',
+        'reports' => 'Şikâyetler',
+        'response_hours' => 'Bir şikâyeti işlemek için ortalama saat',
+        'restrictions' => 'Kısıtlamalar',
+        'appeals' => 'İtirazlar',
+    ],
+];

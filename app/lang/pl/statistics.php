@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'needs_attention' => 'Wymaga uwagi',
+    'attention' => ['reports' => 'Otwarte zgłoszenia', 'appeals' => 'Odwołania do rozpatrzenia', 'approvals' => 'Czekają na drugie zatwierdzenie', 'jobs' => 'Nieudane zadania', 'disk' => 'Zapełnienie dysku, procent'],
+    'private_chats' => 'Czaty prywatne',
+    'group_chats' => 'Czaty grupowe',
+    'language' => 'Kod języka',
+    'country' => 'Kod kraju',
+    'show' => 'Pokaż',
+    'figure' => 'Wskaźnik',
+    'period' => 'Okres',
+    'previous' => 'Wcześniej',
+    'day' => 'Dzień',
+    'by_day' => 'Według dni',
+    'by_reason' => 'Ograniczenia według powodu',
+    'by_language' => 'Konta według języka',
+    'by_country' => 'Konta według kraju',
+    'figures' => [
+        'new_users' => 'Nowi użytkownicy',
+        'active_day' => 'Aktywni ostatniego dnia',
+        'active_month' => 'Aktywni w ostatnich 30 dniach',
+        'messages' => 'Wiadomości',
+        'files' => 'Pliki',
+        'bytes' => 'Rozmiar plików',
+        'reports' => 'Zgłoszenia',
+        'response_hours' => 'Średnia liczba godzin obsługi zgłoszenia',
+        'restrictions' => 'Ograniczenia',
+        'appeals' => 'Odwołania',
+    ],
+];

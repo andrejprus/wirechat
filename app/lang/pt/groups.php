@@ -1,0 +1,63 @@
+<?php
+
+return [
+    'removal' => [
+        'happens' => 'O grupo é fechado de imediato para todos. Após 30 dias no lixo, as mensagens, os ficheiros, os membros e as ligações são eliminados para sempre.',
+        'type_name' => 'Escreva o nome do grupo para confirmar: :name',
+        'wrong_name' => 'Este não é o nome do grupo.',
+        'notify' => 'Avisar os membros por email',
+        'confirm' => 'Remover este grupo?',
+        'done' => 'O grupo está no lixo.',
+    ],
+    'manage' => [
+        'owner_first' => 'Entregue primeiro o grupo a outra pessoa.', 'cannot_own' => 'Esta conta não pode ser proprietária de um grupo.', 'no_account' => 'Nenhuma conta tem este email.',
+        'no_target' => 'Nenhum outro grupo tem este número.', 'create' => 'Criar grupo', 'owner_email' => 'Email do proprietário', 'member_email' => 'Email do novo membro',
+        'add' => 'Adicionar membro', 'read_only_until' => 'Só leitura até (vazio: para sempre)', 'message' => 'Escrever aos membros', 'text' => 'Texto', 'member_confirm' => 'Motivo e palavra-passe, necessários para remover, banir ou transferir a propriedade', 'warn' => 'Advertir o proprietário e os administradores',
+        'announce' => 'Enviar email a todos os membros', 'merge' => 'Unir duplicados', 'archive' => 'Arquivar', 'unarchive' => 'Retirar do arquivo', 'merge_into' => 'Número do grupo ao qual unir', 'clear' => 'Limpar mensagens de um período',
+        'dangerous_help' => 'A união move os membros e coloca este grupo no lixo. A limpeza elimina mensagens e ficheiros para sempre.',
+    ],
+    'sorts' => ['newest' => 'Mais recentes', 'oldest' => 'Mais antigos', 'name' => 'Nome', 'members' => 'Mais membros', 'messages' => 'Mais mensagens', 'activity' => 'Atividade mais recente'],
+    'states' => ['public' => 'Público', 'private' => 'Privado', 'empty' => 'Vazio', 'ownerless' => 'Sem proprietário', 'abandoned' => 'Abandonado', 'crowded' => 'Cheio', 'reported' => 'Denunciado', 'restricted' => 'Restringido'],
+    'min_members' => 'Mínimo de membros',
+    'min_messages' => 'Mínimo de mensagens',
+    'columns' => [
+        'id' => 'ID', 'type' => 'Tipo', 'owner' => 'Proprietário', 'members' => 'Membros', 'admins' => 'Administradores', 'messages' => 'Mensagens', 'files' => 'Ficheiros',
+        'complaints' => 'Denúncias', 'created' => 'Criado', 'activity' => 'Última atividade', 'status' => 'Estado', 'email' => 'Email', 'role' => 'Função',
+        'member_status' => 'Estado', 'joined' => 'Entrou', 'added_by' => 'Adicionado por', 'left' => 'Saiu', 'removed_by' => 'Removido por', 'limit' => 'Restringido até',
+    ],
+    'member_states' => ['current' => 'Membro', 'left' => 'Saiu', 'removed' => 'Removido', 'banned' => 'Banido', 'limited' => 'Só leitura'],
+    'member_actions' => ['promote' => 'Tornar administrador', 'demote' => 'Retirar administração', 'owner' => 'Tornar proprietário', 'remove' => 'Remover', 'ban' => 'Banir', 'unban' => 'Anular banimento', 'read_only' => 'Só leitura', 'write' => 'Permitir escrever'],
+    'tabs' => ['overview' => 'Visão geral', 'members' => 'Membros', 'invites' => 'Convites', 'statistics' => 'Estatísticas'],
+    'fields' => [
+        'name' => 'Nome', 'description' => 'Descrição', 'link' => 'Ligação de convite', 'slow_mode' => 'Modo lento', 'lifetime' => 'As mensagens desaparecem após',
+        'member_limit' => 'Limite de membros (até :max)', 'announcement' => 'Anúncio', 'verified' => 'Verificado', 'hidden' => 'Oculto: ninguém entra por iniciativa própria',
+        'archived' => 'Arquivado: ninguém escreve', 'allow_members_to_send_messages' => 'Os membros podem escrever', 'allow_members_to_add_others' => 'Os membros podem adicionar outros',
+        'allow_members_to_edit_group_info' => 'Os membros podem editar o grupo', 'allow_members_to_invite_others_via_link' => 'Os membros podem convidar por ligação',
+        'admins_must_approve_new_members' => 'Os novos membros precisam de aprovação', 'allow_links' => 'Ligações permitidas', 'allow_files' => 'Ficheiros permitidos', 'allow_voice' => 'Mensagens de voz permitidas',
+    ],
+    'rights' => 'Permissões e definições',
+    'off' => 'Desligado',
+    'seconds' => ':count s',
+    'days' => ':count d',
+    'invites' => ['title' => 'Ligações de convite', 'expires' => 'Expira', 'used' => 'Usada', 'active' => 'Ativa', 'inactive' => 'Inativa', 'revoke' => 'Revogar'],
+    'requests' => ['title' => 'Pedidos de adesão', 'approve' => 'Aprovar', 'reject' => 'Rejeitar', 'reject_reason' => 'Motivo da rejeição', 'states' => ['pending' => 'À espera', 'accepted' => 'Aceite', 'dismissed' => 'Rejeitado']],
+    'statistics' => [
+        'members' => 'Novos membros por dia', 'left' => 'Membros que saíram por dia', 'per_day' => 'Mensagens por dia', 'per_hour' => 'Mensagens por hora', 'languages' => 'Idiomas dos membros',
+        'active' => 'Mais ativos', 'space' => 'Espaço utilizado', 'risks' => ['reports' => 'Denúncias em 30 dias', 'restrictions' => 'Restrições anteriores', 'restricted_members' => 'Membros restringidos', 'new_accounts' => 'Contas com menos de uma semana'],
+    ],
+    'rules' => [
+        'read_only' => 'De momento só pode ler neste grupo.',
+        'archived' => 'Este grupo está arquivado.',
+        'files' => 'Os ficheiros estão desativados neste grupo.',
+        'voice' => 'As mensagens de voz estão desativadas neste grupo.',
+        'links' => 'Não são permitidas ligações neste grupo.',
+        'slow' => 'Modo lento: uma mensagem a cada :seconds segundos.',
+        'no_joining' => 'Este grupo não aceita novos membros.',
+    ],
+    'mail' => [
+        'subject' => 'Sobre o grupo :name',
+        'removed' => 'O grupo :name foi fechado por um administrador e será eliminado.',
+        'warning' => 'A administração tem uma advertência para o grupo :name.',
+        'announcement' => 'Uma mensagem da administração aos membros de :name.',
+    ],
+];

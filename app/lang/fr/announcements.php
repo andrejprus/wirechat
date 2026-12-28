@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav' => 'Annonces',
+    'create' => 'Nouvelle annonce',
+    'language' => 'Langue du texte',
+    'title' => 'Titre',
+    'body' => 'Texte',
+    'audience_value' => 'Code de langue, code de pays ou numéro de groupe',
+    'audiences' => ['all' => 'Tout le monde', 'locale' => 'Une langue', 'country' => 'Un pays', 'group' => 'Un groupe'],
+    'channels' => ['banner' => 'Bannière', 'chat' => 'Message de discussion', 'mail' => 'E-mail'],
+    'columns' => ['audience' => 'Destinataires', 'channels' => 'Canaux', 'starts' => 'Début', 'ends' => 'Fin', 'recipients' => 'Envoyé à', 'read' => 'Lu'],
+    'importance' => 'Importance',
+    'importances' => ['1' => 'Normale', '2' => 'Importante', '3' => 'Urgente'],
+    'needs_confirmation' => 'Les lecteurs doivent confirmer',
+    'draft' => 'Brouillon',
+    'sent' => 'Envoyée',
+    'send' => 'Envoyer',
+    'stop' => 'Ne plus afficher',
+    'discard' => 'Abandonner le brouillon',
+    'password' => 'Votre mot de passe, requis pour envoyer',
+    'confirm' => 'Je l’ai lue',
+    'close' => 'Fermer',
+    'cancel' => 'Annuler',
+];

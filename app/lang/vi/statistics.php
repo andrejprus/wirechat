@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'needs_attention' => 'Cần chú ý',
+    'attention' => ['reports' => 'Báo cáo đang mở', 'appeals' => 'Khiếu nại cần trả lời', 'approvals' => 'Đang chờ phê duyệt lần hai', 'jobs' => 'Tác vụ thất bại', 'disk' => 'Mức đầy của ổ đĩa, phần trăm'],
+    'private_chats' => 'Trò chuyện riêng',
+    'group_chats' => 'Trò chuyện nhóm',
+    'language' => 'Mã ngôn ngữ',
+    'country' => 'Mã quốc gia',
+    'show' => 'Hiển thị',
+    'figure' => 'Chỉ số',
+    'period' => 'Khoảng thời gian',
+    'previous' => 'Kỳ trước',
+    'day' => 'Ngày',
+    'by_day' => 'Theo ngày',
+    'by_reason' => 'Hạn chế theo lý do',
+    'by_language' => 'Tài khoản theo ngôn ngữ',
+    'by_country' => 'Tài khoản theo quốc gia',
+    'figures' => [
+        'new_users' => 'Người dùng mới',
+        'active_day' => 'Hoạt động trong ngày qua',
+        'active_month' => 'Hoạt động trong 30 ngày qua',
+        'messages' => 'Tin nhắn',
+        'files' => 'Tệp',
+        'bytes' => 'Dung lượng tệp',
+        'reports' => 'Báo cáo',
+        'response_hours' => 'Số giờ trung bình để xử lý một báo cáo',
+        'restrictions' => 'Hạn chế',
+        'appeals' => 'Khiếu nại',
+    ],
+];

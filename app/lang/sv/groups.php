@@ -1,0 +1,63 @@
+<?php
+
+return [
+    'removal' => [
+        'happens' => 'Gruppen stängs direkt för alla. Efter 30 dagar i papperskorgen tas dess meddelanden, filer, medlemmar och länkar bort för gott.',
+        'type_name' => 'Skriv gruppens namn för att bekräfta: :name',
+        'wrong_name' => 'Det här är inte gruppens namn.',
+        'notify' => 'Meddela medlemmarna via e-post',
+        'confirm' => 'Ta bort den här gruppen?',
+        'done' => 'Gruppen ligger i papperskorgen.',
+    ],
+    'manage' => [
+        'owner_first' => 'Lämna först över gruppen till någon annan.', 'cannot_own' => 'Det här kontot kan inte äga en grupp.', 'no_account' => 'Inget konto har den här e-postadressen.',
+        'no_target' => 'Ingen annan grupp har det numret.', 'create' => 'Skapa grupp', 'owner_email' => 'Ägarens e-post', 'member_email' => 'Den nya medlemmens e-post',
+        'add' => 'Lägg till medlem', 'read_only_until' => 'Endast läsning till (tomt: för gott)', 'message' => 'Skriv till medlemmarna', 'text' => 'Text', 'member_confirm' => 'Orsak och lösenord, krävs för att ta bort, stänga av eller överlåta ägarskapet', 'warn' => 'Varna ägaren och administratörerna',
+        'announce' => 'Skicka e-post till alla medlemmar', 'merge' => 'Slå ihop dubbletter', 'archive' => 'Arkivera', 'unarchive' => 'Återställ från arkivet', 'merge_into' => 'Numret på gruppen som medlemmarna flyttas till', 'clear' => 'Rensa meddelanden för en period',
+        'dangerous_help' => 'Vid sammanslagning flyttas medlemmarna och den här gruppen läggs i papperskorgen. Rensning tar bort meddelanden och filer för gott.',
+    ],
+    'sorts' => ['newest' => 'Nyaste först', 'oldest' => 'Äldsta först', 'name' => 'Namn', 'members' => 'Flest medlemmar', 'messages' => 'Flest meddelanden', 'activity' => 'Senaste aktivitet'],
+    'states' => ['public' => 'Offentlig', 'private' => 'Privat', 'empty' => 'Tom', 'ownerless' => 'Utan ägare', 'abandoned' => 'Övergiven', 'crowded' => 'Full', 'reported' => 'Anmäld', 'restricted' => 'Begränsad'],
+    'min_members' => 'Minst antal medlemmar',
+    'min_messages' => 'Minst antal meddelanden',
+    'columns' => [
+        'id' => 'ID', 'type' => 'Typ', 'owner' => 'Ägare', 'members' => 'Medlemmar', 'admins' => 'Administratörer', 'messages' => 'Meddelanden', 'files' => 'Filer',
+        'complaints' => 'Anmälningar', 'created' => 'Skapad', 'activity' => 'Senaste aktivitet', 'status' => 'Status', 'email' => 'E-post', 'role' => 'Roll',
+        'member_status' => 'Status', 'joined' => 'Gick med', 'added_by' => 'Tillagd av', 'left' => 'Lämnade', 'removed_by' => 'Borttagen av', 'limit' => 'Begränsad till',
+    ],
+    'member_states' => ['current' => 'Medlem', 'left' => 'Lämnat', 'removed' => 'Borttagen', 'banned' => 'Avstängd', 'limited' => 'Endast läsning'],
+    'member_actions' => ['promote' => 'Gör till administratör', 'demote' => 'Ta bort som administratör', 'owner' => 'Gör till ägare', 'remove' => 'Ta bort', 'ban' => 'Stäng av', 'unban' => 'Häv avstängningen', 'read_only' => 'Endast läsning', 'write' => 'Tillåt att skriva'],
+    'tabs' => ['overview' => 'Översikt', 'members' => 'Medlemmar', 'invites' => 'Inbjudningar', 'statistics' => 'Statistik'],
+    'fields' => [
+        'name' => 'Namn', 'description' => 'Beskrivning', 'link' => 'Inbjudningslänk', 'slow_mode' => 'Långsamt läge', 'lifetime' => 'Meddelanden försvinner efter',
+        'member_limit' => 'Medlemsgräns (upp till :max)', 'announcement' => 'Kungörelse', 'verified' => 'Verifierad', 'hidden' => 'Dold: ingen går med på egen hand',
+        'archived' => 'Arkiverad: ingen skriver', 'allow_members_to_send_messages' => 'Medlemmar kan skriva', 'allow_members_to_add_others' => 'Medlemmar kan lägga till andra',
+        'allow_members_to_edit_group_info' => 'Medlemmar kan redigera gruppen', 'allow_members_to_invite_others_via_link' => 'Medlemmar kan bjuda in via länk',
+        'admins_must_approve_new_members' => 'Nya medlemmar måste godkännas', 'allow_links' => 'Länkar tillåtna', 'allow_files' => 'Filer tillåtna', 'allow_voice' => 'Röstmeddelanden tillåtna',
+    ],
+    'rights' => 'Rättigheter och inställningar',
+    'off' => 'Av',
+    'seconds' => ':count sekunder',
+    'days' => ':count dagar',
+    'invites' => ['title' => 'Inbjudningslänkar', 'expires' => 'Går ut', 'used' => 'Använd', 'active' => 'Aktiv', 'inactive' => 'Inte aktiv', 'revoke' => 'Återkalla'],
+    'requests' => ['title' => 'Medlemsansökningar', 'approve' => 'Godkänn', 'reject' => 'Avslå', 'reject_reason' => 'Orsak till avslaget', 'states' => ['pending' => 'Väntar', 'accepted' => 'Godkänd', 'dismissed' => 'Avslagen']],
+    'statistics' => [
+        'members' => 'Nya medlemmar per dag', 'left' => 'Medlemmar som lämnat per dag', 'per_day' => 'Meddelanden per dag', 'per_hour' => 'Meddelanden per timme', 'languages' => 'Medlemmarnas språk',
+        'active' => 'Mest aktiva', 'space' => 'Använt utrymme', 'risks' => ['reports' => 'Anmälningar på 30 dagar', 'restrictions' => 'Tidigare begränsningar', 'restricted_members' => 'Begränsade medlemmar', 'new_accounts' => 'Konton yngre än en vecka'],
+    ],
+    'rules' => [
+        'read_only' => 'Du kan för tillfället bara läsa i den här gruppen.',
+        'archived' => 'Den här gruppen är arkiverad.',
+        'files' => 'Filer är avstängda i den här gruppen.',
+        'voice' => 'Röstmeddelanden är avstängda i den här gruppen.',
+        'links' => 'Länkar är inte tillåtna i den här gruppen.',
+        'slow' => 'Långsamt läge: vänta :seconds sekunder mellan meddelandena.',
+        'no_joining' => 'Den här gruppen tar inte emot nya medlemmar.',
+    ],
+    'mail' => [
+        'subject' => 'Om gruppen :name',
+        'removed' => 'Gruppen :name har stängts av en administratör och kommer att tas bort.',
+        'warning' => 'Administrationen har en varning till gruppen :name.',
+        'announcement' => 'Ett meddelande från administrationen till medlemmarna i :name.',
+    ],
+];

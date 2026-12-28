@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav' => 'Skelbimai',
+    'create' => 'Naujas skelbimas',
+    'language' => 'Teksto kalba',
+    'title' => 'Antraštė',
+    'body' => 'Tekstas',
+    'audience_value' => 'Kalbos kodas, šalies kodas arba grupės numeris',
+    'audiences' => ['all' => 'Visiems', 'locale' => 'Vienai kalbai', 'country' => 'Vienai šaliai', 'group' => 'Vienai grupei'],
+    'channels' => ['banner' => 'Juosta', 'chat' => 'Pokalbio žinutė', 'mail' => 'El. laiškas'],
+    'columns' => ['audience' => 'Gavėjai', 'channels' => 'Kanalai', 'starts' => 'Pradžia', 'ends' => 'Pabaiga', 'recipients' => 'Išsiųsta gavėjų', 'read' => 'Perskaitė'],
+    'importance' => 'Svarba',
+    'importances' => ['1' => 'Įprasta', '2' => 'Svarbu', '3' => 'Skubu'],
+    'needs_confirmation' => 'Skaitytojai turi patvirtinti',
+    'draft' => 'Juodraštis',
+    'sent' => 'Išsiųsta',
+    'send' => 'Siųsti',
+    'stop' => 'Neberodyti',
+    'discard' => 'Atmesti juodraštį',
+    'password' => 'Jūsų slaptažodis, reikalingas išsiųsti',
+    'confirm' => 'Perskaičiau',
+    'close' => 'Užverti',
+    'cancel' => 'Atšaukti',
+];

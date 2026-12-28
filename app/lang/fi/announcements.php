@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav' => 'Tiedotteet',
+    'create' => 'Uusi tiedote',
+    'language' => 'Tekstin kieli',
+    'title' => 'Otsikko',
+    'body' => 'Teksti',
+    'audience_value' => 'Kielikoodi, maakoodi tai ryhmän numero',
+    'audiences' => ['all' => 'Kaikki', 'locale' => 'Yksi kieli', 'country' => 'Yksi maa', 'group' => 'Yksi ryhmä'],
+    'channels' => ['banner' => 'Banneri', 'chat' => 'Keskusteluviesti', 'mail' => 'Sähköposti'],
+    'columns' => ['audience' => 'Vastaanottajat', 'channels' => 'Kanavat', 'starts' => 'Alkaa', 'ends' => 'Päättyy', 'recipients' => 'Lähetetty', 'read' => 'Luettu'],
+    'importance' => 'Tärkeys',
+    'importances' => ['1' => 'Tavallinen', '2' => 'Tärkeä', '3' => 'Kiireellinen'],
+    'needs_confirmation' => 'Lukijoiden on vahvistettava',
+    'draft' => 'Luonnos',
+    'sent' => 'Lähetetty',
+    'send' => 'Lähetä',
+    'stop' => 'Lopeta näyttäminen',
+    'discard' => 'Hylkää luonnos',
+    'password' => 'Salasanasi, tarvitaan lähettämiseen',
+    'confirm' => 'Olen lukenut sen',
+    'close' => 'Sulje',
+    'cancel' => 'Peruuta',
+];

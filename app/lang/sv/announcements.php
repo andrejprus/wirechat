@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav' => 'Kungörelser',
+    'create' => 'Ny kungörelse',
+    'language' => 'Textens språk',
+    'title' => 'Rubrik',
+    'body' => 'Text',
+    'audience_value' => 'Språkkod, landskod eller gruppnummer',
+    'audiences' => ['all' => 'Alla', 'locale' => 'Ett språk', 'country' => 'Ett land', 'group' => 'En grupp'],
+    'channels' => ['banner' => 'Banner', 'chat' => 'Chattmeddelande', 'mail' => 'E-post'],
+    'columns' => ['audience' => 'Mottagare', 'channels' => 'Kanaler', 'starts' => 'Start', 'ends' => 'Slut', 'recipients' => 'Skickat till', 'read' => 'Har läst'],
+    'importance' => 'Vikt',
+    'importances' => ['1' => 'Normal', '2' => 'Viktig', '3' => 'Brådskande'],
+    'needs_confirmation' => 'Läsarna måste bekräfta',
+    'draft' => 'Utkast',
+    'sent' => 'Skickad',
+    'send' => 'Skicka',
+    'stop' => 'Sluta visa',
+    'discard' => 'Kasta utkastet',
+    'password' => 'Ditt lösenord, krävs för att skicka',
+    'confirm' => 'Jag har läst det',
+    'close' => 'Stäng',
+    'cancel' => 'Avbryt',
+];

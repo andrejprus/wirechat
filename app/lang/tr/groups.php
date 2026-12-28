@@ -1,0 +1,63 @@
+<?php
+
+return [
+    'removal' => [
+        'happens' => 'Grup hemen herkese kapatılır. Çöp kutusunda 30 gün kaldıktan sonra mesajları, dosyaları, üyeleri ve bağlantıları kalıcı olarak silinir.',
+        'type_name' => 'Onaylamak için grubun adını yazın: :name',
+        'wrong_name' => 'Bu, grubun adı değil.',
+        'notify' => 'Üyelere e-postayla bildir',
+        'confirm' => 'Bu grup kaldırılsın mı?',
+        'done' => 'Grup çöp kutusunda.',
+    ],
+    'manage' => [
+        'owner_first' => 'Önce grubu başka birine devredin.', 'cannot_own' => 'Bu hesap bir gruba sahip olamaz.', 'no_account' => 'Bu e-postaya sahip hesap yok.',
+        'no_target' => 'Bu numaraya sahip başka grup yok.', 'create' => 'Grup oluştur', 'owner_email' => 'Grup sahibinin e-postası', 'member_email' => 'Yeni üyenin e-postası',
+        'add' => 'Üye ekle', 'read_only_until' => 'Salt okunur bitişi (boş: süresiz)', 'message' => 'Üyelere yaz', 'text' => 'Metin', 'member_confirm' => 'Neden ve parola; kaldırmak, yasaklamak veya sahipliği devretmek için gerekli', 'warn' => 'Sahibi ve yöneticileri uyar',
+        'announce' => 'Tüm üyelere e-posta gönder', 'merge' => 'Yinelenenleri birleştir', 'archive' => 'Arşivle', 'unarchive' => 'Arşivden çıkar', 'merge_into' => 'Üyelerin taşınacağı grubun numarası', 'clear' => 'Bir dönemin mesajlarını temizle',
+        'dangerous_help' => 'Birleştirme üyeleri taşır ve bu grubu çöp kutusuna koyar. Temizleme mesajları ve dosyaları kalıcı olarak siler.',
+    ],
+    'sorts' => ['newest' => 'Önce en yeni', 'oldest' => 'Önce en eski', 'name' => 'Ad', 'members' => 'En çok üye', 'messages' => 'En çok mesaj', 'activity' => 'En son etkinlik'],
+    'states' => ['public' => 'Herkese açık', 'private' => 'Özel', 'empty' => 'Boş', 'ownerless' => 'Sahipsiz', 'abandoned' => 'Terk edilmiş', 'crowded' => 'Dolu', 'reported' => 'Şikâyet edilmiş', 'restricted' => 'Kısıtlanmış'],
+    'min_members' => 'En az üye sayısı',
+    'min_messages' => 'En az mesaj sayısı',
+    'columns' => [
+        'id' => 'ID', 'type' => 'Tür', 'owner' => 'Sahip', 'members' => 'Üyeler', 'admins' => 'Yöneticiler', 'messages' => 'Mesajlar', 'files' => 'Dosyalar',
+        'complaints' => 'Şikâyetler', 'created' => 'Oluşturulma', 'activity' => 'Son etkinlik', 'status' => 'Durum', 'email' => 'E-posta', 'role' => 'Rol',
+        'member_status' => 'Durum', 'joined' => 'Katılma', 'added_by' => 'Ekleyen', 'left' => 'Ayrılma', 'removed_by' => 'Kaldıran', 'limit' => 'Kısıtlama bitişi',
+    ],
+    'member_states' => ['current' => 'Üye', 'left' => 'Ayrıldı', 'removed' => 'Kaldırıldı', 'banned' => 'Yasaklandı', 'limited' => 'Salt okunur'],
+    'member_actions' => ['promote' => 'Yönetici yap', 'demote' => 'Yöneticiliği kaldır', 'owner' => 'Sahip yap', 'remove' => 'Kaldır', 'ban' => 'Yasakla', 'unban' => 'Yasağı kaldır', 'read_only' => 'Salt okunur', 'write' => 'Yazmaya izin ver'],
+    'tabs' => ['overview' => 'Genel bakış', 'members' => 'Üyeler', 'invites' => 'Davetler', 'statistics' => 'İstatistikler'],
+    'fields' => [
+        'name' => 'Ad', 'description' => 'Açıklama', 'link' => 'Davet bağlantısı', 'slow_mode' => 'Yavaş mod', 'lifetime' => 'Mesajların kaybolma süresi',
+        'member_limit' => 'Üye sınırı (en fazla :max)', 'announcement' => 'Duyuru', 'verified' => 'Doğrulanmış', 'hidden' => 'Gizli: kimse kendi başına katılamaz',
+        'archived' => 'Arşivlenmiş: kimse yazamaz', 'allow_members_to_send_messages' => 'Üyeler yazabilir', 'allow_members_to_add_others' => 'Üyeler başkalarını ekleyebilir',
+        'allow_members_to_edit_group_info' => 'Üyeler grubu düzenleyebilir', 'allow_members_to_invite_others_via_link' => 'Üyeler bağlantıyla davet edebilir',
+        'admins_must_approve_new_members' => 'Yeni üyeler onay gerektirir', 'allow_links' => 'Bağlantılara izin var', 'allow_files' => 'Dosyalara izin var', 'allow_voice' => 'Sesli mesajlara izin var',
+    ],
+    'rights' => 'Haklar ve ayarlar',
+    'off' => 'Kapalı',
+    'seconds' => ':count saniye',
+    'days' => ':count gün',
+    'invites' => ['title' => 'Davet bağlantıları', 'expires' => 'Sona erme', 'used' => 'Kullanım', 'active' => 'Etkin', 'inactive' => 'Etkin değil', 'revoke' => 'İptal et'],
+    'requests' => ['title' => 'Katılma istekleri', 'approve' => 'Onayla', 'reject' => 'Reddet', 'reject_reason' => 'Reddetme nedeni', 'states' => ['pending' => 'Bekliyor', 'accepted' => 'Kabul edildi', 'dismissed' => 'Reddedildi']],
+    'statistics' => [
+        'members' => 'Günlük yeni üyeler', 'left' => 'Günlük ayrılan üyeler', 'per_day' => 'Günlük mesajlar', 'per_hour' => 'Saatlere göre mesajlar', 'languages' => 'Üyelerin dilleri',
+        'active' => 'En etkin olanlar', 'space' => 'Kullanılan alan', 'risks' => ['reports' => '30 gündeki şikâyetler', 'restrictions' => 'Geçmiş kısıtlamalar', 'restricted_members' => 'Kısıtlanmış üyeler', 'new_accounts' => 'Bir haftadan yeni hesaplar'],
+    ],
+    'rules' => [
+        'read_only' => 'Bu grupta şimdilik yalnızca okuyabilirsiniz.',
+        'archived' => 'Bu grup arşivlendi.',
+        'files' => 'Bu grupta dosyalar kapalı.',
+        'voice' => 'Bu grupta sesli mesajlar kapalı.',
+        'links' => 'Bu grupta bağlantılara izin verilmiyor.',
+        'slow' => 'Yavaş mod: :seconds saniyede bir mesaj.',
+        'no_joining' => 'Bu grup yeni üye almıyor.',
+    ],
+    'mail' => [
+        'subject' => ':name grubu hakkında',
+        'removed' => ':name grubu bir yönetici tarafından kapatıldı ve silinecek.',
+        'warning' => 'Yönetimin :name grubu için bir uyarısı var.',
+        'announcement' => 'Yönetimden :name grubunun üyelerine bir mesaj.',
+    ],
+];

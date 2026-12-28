@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav' => 'Anunțuri',
+    'create' => 'Anunț nou',
+    'language' => 'Limba textului',
+    'title' => 'Titlu',
+    'body' => 'Text',
+    'audience_value' => 'Codul limbii, codul țării sau numărul grupului',
+    'audiences' => ['all' => 'Toată lumea', 'locale' => 'O limbă', 'country' => 'O țară', 'group' => 'Un grup'],
+    'channels' => ['banner' => 'Banner', 'chat' => 'Mesaj în conversație', 'mail' => 'E-mail'],
+    'columns' => ['audience' => 'Destinatari', 'channels' => 'Canale', 'starts' => 'Început', 'ends' => 'Sfârșit', 'recipients' => 'Trimis către', 'read' => 'Citit'],
+    'importance' => 'Importanță',
+    'importances' => ['1' => 'Normală', '2' => 'Importantă', '3' => 'Urgentă'],
+    'needs_confirmation' => 'Cititorii trebuie să confirme',
+    'draft' => 'Ciornă',
+    'sent' => 'Trimis',
+    'send' => 'Trimite',
+    'stop' => 'Oprește afișarea',
+    'discard' => 'Renunță la ciornă',
+    'password' => 'Parola ta, necesară pentru trimitere',
+    'confirm' => 'Am citit',
+    'close' => 'Închide',
+    'cancel' => 'Anulează',
+];

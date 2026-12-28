@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav' => 'Thông báo',
+    'create' => 'Thông báo mới',
+    'language' => 'Ngôn ngữ của nội dung',
+    'title' => 'Tiêu đề',
+    'body' => 'Nội dung',
+    'audience_value' => 'Mã ngôn ngữ, mã quốc gia hoặc số nhóm',
+    'audiences' => ['all' => 'Mọi người', 'locale' => 'Một ngôn ngữ', 'country' => 'Một quốc gia', 'group' => 'Một nhóm'],
+    'channels' => ['banner' => 'Biểu ngữ', 'chat' => 'Tin nhắn trò chuyện', 'mail' => 'Email'],
+    'columns' => ['audience' => 'Người nhận', 'channels' => 'Kênh', 'starts' => 'Bắt đầu', 'ends' => 'Kết thúc', 'recipients' => 'Đã gửi đến', 'read' => 'Đã đọc'],
+    'importance' => 'Mức độ quan trọng',
+    'importances' => ['1' => 'Bình thường', '2' => 'Quan trọng', '3' => 'Khẩn cấp'],
+    'needs_confirmation' => 'Người đọc phải xác nhận',
+    'draft' => 'Bản nháp',
+    'sent' => 'Đã gửi',
+    'send' => 'Gửi',
+    'stop' => 'Ngừng hiển thị',
+    'discard' => 'Bỏ bản nháp',
+    'password' => 'Mật khẩu của bạn, cần để gửi',
+    'confirm' => 'Tôi đã đọc',
+    'close' => 'Đóng',
+    'cancel' => 'Hủy',
+];

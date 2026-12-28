@@ -1,0 +1,63 @@
+<?php
+
+return [
+    'removal' => [
+        'happens' => 'Grupa zostanie od razu zamknięta dla wszystkich. Po 30 dniach w koszu jej wiadomości, pliki, członkowie i linki zostaną trwale usunięte.',
+        'type_name' => 'Aby potwierdzić, wpisz nazwę grupy: :name',
+        'wrong_name' => 'To nie jest nazwa tej grupy.',
+        'notify' => 'Powiadom członków e-mailem',
+        'confirm' => 'Usunąć tę grupę?',
+        'done' => 'Grupa jest w koszu.',
+    ],
+    'manage' => [
+        'owner_first' => 'Najpierw przekaż grupę komuś innemu.', 'cannot_own' => 'To konto nie może być właścicielem grupy.', 'no_account' => 'Żadne konto nie ma tego adresu e-mail.',
+        'no_target' => 'Żadna inna grupa nie ma tego numeru.', 'create' => 'Utwórz grupę', 'owner_email' => 'E-mail właściciela', 'member_email' => 'E-mail nowego członka',
+        'add' => 'Dodaj członka', 'read_only_until' => 'Tylko odczyt do (puste: na stałe)', 'message' => 'Napisz do członków', 'text' => 'Tekst', 'member_confirm' => 'Powód i hasło, potrzebne do usunięcia, zablokowania lub przekazania własności', 'warn' => 'Ostrzeż właściciela i administratorów',
+        'announce' => 'Wyślij e-mail do wszystkich członków', 'merge' => 'Połącz duplikaty', 'archive' => 'Zarchiwizuj', 'unarchive' => 'Przywróć z archiwum', 'merge_into' => 'Numer grupy, z którą połączyć', 'clear' => 'Wyczyść wiadomości z okresu',
+        'dangerous_help' => 'Połączenie przenosi członków i wrzuca tę grupę do kosza. Wyczyszczenie trwale usuwa wiadomości i pliki.',
+    ],
+    'sorts' => ['newest' => 'Od najnowszych', 'oldest' => 'Od najstarszych', 'name' => 'Nazwa', 'members' => 'Najwięcej członków', 'messages' => 'Najwięcej wiadomości', 'activity' => 'Ostatnia aktywność'],
+    'states' => ['public' => 'Publiczna', 'private' => 'Prywatna', 'empty' => 'Pusta', 'ownerless' => 'Bez właściciela', 'abandoned' => 'Porzucona', 'crowded' => 'Pełna', 'reported' => 'Zgłoszona', 'restricted' => 'Ograniczona'],
+    'min_members' => 'Co najmniej członków',
+    'min_messages' => 'Co najmniej wiadomości',
+    'columns' => [
+        'id' => 'ID', 'type' => 'Rodzaj', 'owner' => 'Właściciel', 'members' => 'Członkowie', 'admins' => 'Administratorzy', 'messages' => 'Wiadomości', 'files' => 'Pliki',
+        'complaints' => 'Zgłoszenia', 'created' => 'Utworzono', 'activity' => 'Ostatnia aktywność', 'status' => 'Status', 'email' => 'E-mail', 'role' => 'Rola',
+        'member_status' => 'Status', 'joined' => 'Dołączył', 'added_by' => 'Dodany przez', 'left' => 'Opuścił', 'removed_by' => 'Usunięty przez', 'limit' => 'Ograniczenie do',
+    ],
+    'member_states' => ['current' => 'Członek', 'left' => 'Opuścił grupę', 'removed' => 'Usunięty', 'banned' => 'Zablokowany', 'limited' => 'Tylko odczyt'],
+    'member_actions' => ['promote' => 'Mianuj administratorem', 'demote' => 'Odbierz uprawnienia administratora', 'owner' => 'Mianuj właścicielem', 'remove' => 'Usuń', 'ban' => 'Zablokuj', 'unban' => 'Odblokuj', 'read_only' => 'Tylko odczyt', 'write' => 'Zezwól na pisanie'],
+    'tabs' => ['overview' => 'Przegląd', 'members' => 'Członkowie', 'invites' => 'Zaproszenia', 'statistics' => 'Statystyki'],
+    'fields' => [
+        'name' => 'Nazwa', 'description' => 'Opis', 'link' => 'Link z zaproszeniem', 'slow_mode' => 'Tryb powolny', 'lifetime' => 'Wiadomości znikają po',
+        'member_limit' => 'Limit członków (do :max)', 'announcement' => 'Ogłoszenie', 'verified' => 'Zweryfikowana', 'hidden' => 'Ukryta: nikt nie dołącza sam',
+        'archived' => 'Zarchiwizowana: nikt nie pisze', 'allow_members_to_send_messages' => 'Członkowie mogą pisać', 'allow_members_to_add_others' => 'Członkowie mogą dodawać innych',
+        'allow_members_to_edit_group_info' => 'Członkowie mogą edytować grupę', 'allow_members_to_invite_others_via_link' => 'Członkowie mogą zapraszać przez link',
+        'admins_must_approve_new_members' => 'Nowi członkowie wymagają zatwierdzenia', 'allow_links' => 'Linki dozwolone', 'allow_files' => 'Pliki dozwolone', 'allow_voice' => 'Wiadomości głosowe dozwolone',
+    ],
+    'rights' => 'Uprawnienia i ustawienia',
+    'off' => 'Wyłączone',
+    'seconds' => ':count s',
+    'days' => ':count d',
+    'invites' => ['title' => 'Linki z zaproszeniem', 'expires' => 'Wygasa', 'used' => 'Użyty', 'active' => 'Aktywny', 'inactive' => 'Nieaktywny', 'revoke' => 'Unieważnij'],
+    'requests' => ['title' => 'Prośby o dołączenie', 'approve' => 'Zatwierdź', 'reject' => 'Odrzuć', 'reject_reason' => 'Powód odrzucenia', 'states' => ['pending' => 'Oczekuje', 'accepted' => 'Zaakceptowana', 'dismissed' => 'Odrzucona']],
+    'statistics' => [
+        'members' => 'Nowi członkowie dziennie', 'left' => 'Członkowie, którzy odeszli, dziennie', 'per_day' => 'Wiadomości dziennie', 'per_hour' => 'Wiadomości według godzin', 'languages' => 'Języki członków',
+        'active' => 'Najbardziej aktywni', 'space' => 'Zajęte miejsce', 'risks' => ['reports' => 'Zgłoszenia z 30 dni', 'restrictions' => 'Wcześniejsze ograniczenia', 'restricted_members' => 'Ograniczeni członkowie', 'new_accounts' => 'Konta młodsze niż tydzień'],
+    ],
+    'rules' => [
+        'read_only' => 'Na razie możesz w tej grupie tylko czytać.',
+        'archived' => 'Ta grupa jest zarchiwizowana.',
+        'files' => 'Pliki są wyłączone w tej grupie.',
+        'voice' => 'Wiadomości głosowe są wyłączone w tej grupie.',
+        'links' => 'Linki nie są dozwolone w tej grupie.',
+        'slow' => 'Tryb powolny: jedna wiadomość co :seconds s.',
+        'no_joining' => 'Ta grupa nie przyjmuje nowych członków.',
+    ],
+    'mail' => [
+        'subject' => 'W sprawie grupy :name',
+        'removed' => 'Grupa :name została zamknięta przez administratora i będzie usunięta.',
+        'warning' => 'Administracja ma ostrzeżenie dla grupy :name.',
+        'announcement' => 'Wiadomość od administracji do członków grupy :name.',
+    ],
+];

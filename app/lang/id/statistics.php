@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'needs_attention' => 'Perlu perhatian',
+    'attention' => ['reports' => 'Laporan terbuka', 'appeals' => 'Banding yang harus dijawab', 'approvals' => 'Menunggu persetujuan kedua', 'jobs' => 'Tugas gagal', 'disk' => 'Disk terisi, persen'],
+    'private_chats' => 'Obrolan pribadi',
+    'group_chats' => 'Obrolan grup',
+    'language' => 'Kode bahasa',
+    'country' => 'Kode negara',
+    'show' => 'Tampilkan',
+    'figure' => 'Angka',
+    'period' => 'Periode',
+    'previous' => 'Periode sebelumnya',
+    'day' => 'Hari',
+    'by_day' => 'Per hari',
+    'by_reason' => 'Pembatasan menurut alasan',
+    'by_language' => 'Akun menurut bahasa',
+    'by_country' => 'Akun menurut negara',
+    'figures' => [
+        'new_users' => 'Pengguna baru',
+        'active_day' => 'Aktif pada hari terakhir',
+        'active_month' => 'Aktif dalam 30 hari terakhir',
+        'messages' => 'Pesan',
+        'files' => 'Berkas',
+        'bytes' => 'Volume berkas',
+        'reports' => 'Laporan',
+        'response_hours' => 'Rata-rata jam untuk menangani laporan',
+        'restrictions' => 'Pembatasan',
+        'appeals' => 'Banding',
+    ],
+];

@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav' => 'Meddelelser',
+    'create' => 'Ny meddelelse',
+    'language' => 'Tekstens sprog',
+    'title' => 'Titel',
+    'body' => 'Tekst',
+    'audience_value' => 'Sprogkode, landekode eller gruppenummer',
+    'audiences' => ['all' => 'Alle', 'locale' => 'Ét sprog', 'country' => 'Ét land', 'group' => 'Én gruppe'],
+    'channels' => ['banner' => 'Banner', 'chat' => 'Chatbesked', 'mail' => 'E-mail'],
+    'columns' => ['audience' => 'Modtagere', 'channels' => 'Kanaler', 'starts' => 'Start', 'ends' => 'Slut', 'recipients' => 'Sendt til', 'read' => 'Læst'],
+    'importance' => 'Vigtighed',
+    'importances' => ['1' => 'Normal', '2' => 'Vigtig', '3' => 'Haster'],
+    'needs_confirmation' => 'Læsere skal bekræfte',
+    'draft' => 'Kladde',
+    'sent' => 'Sendt',
+    'send' => 'Send',
+    'stop' => 'Stop visning',
+    'discard' => 'Kassér kladde',
+    'password' => 'Din adgangskode, kræves for at sende',
+    'confirm' => 'Jeg har læst den',
+    'close' => 'Luk',
+    'cancel' => 'Annuller',
+];

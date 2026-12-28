@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'needs_attention' => '要対応',
+    'attention' => ['reports' => '未対応の通報', 'appeals' => '回答が必要な異議申し立て', 'approvals' => '二次承認待ち', 'jobs' => '失敗したジョブ', 'disk' => 'ディスク使用率（%）'],
+    'private_chats' => '個別チャット',
+    'group_chats' => 'グループチャット',
+    'language' => '言語コード',
+    'country' => '国コード',
+    'show' => '表示',
+    'figure' => '指標',
+    'period' => '期間',
+    'previous' => '前の期間',
+    'day' => '日',
+    'by_day' => '日別',
+    'by_reason' => '理由別の制限',
+    'by_language' => '言語別のアカウント',
+    'by_country' => '国別のアカウント',
+    'figures' => [
+        'new_users' => '新規ユーザー',
+        'active_day' => '直近1日の利用者',
+        'active_month' => '直近30日の利用者',
+        'messages' => 'メッセージ',
+        'files' => 'ファイル',
+        'bytes' => 'ファイル容量',
+        'reports' => '通報',
+        'response_hours' => '通報対応の平均時間',
+        'restrictions' => '制限',
+        'appeals' => '異議申し立て',
+    ],
+];

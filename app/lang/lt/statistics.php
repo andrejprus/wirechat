@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'needs_attention' => 'Reikia dėmesio',
+    'attention' => ['reports' => 'Atviri skundai', 'appeals' => 'Apeliacijos, į kurias reikia atsakyti', 'approvals' => 'Laukia antrojo patvirtinimo', 'jobs' => 'Nepavykusios užduotys', 'disk' => 'Disko užpildymas procentais'],
+    'private_chats' => 'Asmeniniai pokalbiai',
+    'group_chats' => 'Grupės pokalbiai',
+    'language' => 'Kalbos kodas',
+    'country' => 'Šalies kodas',
+    'show' => 'Rodyti',
+    'figure' => 'Rodiklis',
+    'period' => 'Laikotarpis',
+    'previous' => 'Ankstesnis laikotarpis',
+    'day' => 'Diena',
+    'by_day' => 'Pagal dienas',
+    'by_reason' => 'Apribojimai pagal priežastį',
+    'by_language' => 'Paskyros pagal kalbą',
+    'by_country' => 'Paskyros pagal šalį',
+    'figures' => [
+        'new_users' => 'Nauji naudotojai',
+        'active_day' => 'Aktyvūs paskutinę parą',
+        'active_month' => 'Aktyvūs per paskutines 30 dienų',
+        'messages' => 'Žinutės',
+        'files' => 'Failai',
+        'bytes' => 'Failų dydis',
+        'reports' => 'Skundai',
+        'response_hours' => 'Vidutinis skundo nagrinėjimo laikas valandomis',
+        'restrictions' => 'Apribojimai',
+        'appeals' => 'Apeliacijos',
+    ],
+];

@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav' => 'Duyurular',
+    'create' => 'Yeni duyuru',
+    'language' => 'Metnin dili',
+    'title' => 'Başlık',
+    'body' => 'Metin',
+    'audience_value' => 'Dil kodu, ülke kodu veya grup numarası',
+    'audiences' => ['all' => 'Herkes', 'locale' => 'Tek bir dil', 'country' => 'Tek bir ülke', 'group' => 'Tek bir grup'],
+    'channels' => ['banner' => 'Afiş', 'chat' => 'Sohbet mesajı', 'mail' => 'E-posta'],
+    'columns' => ['audience' => 'Alıcılar', 'channels' => 'Kanallar', 'starts' => 'Başlangıç', 'ends' => 'Bitiş', 'recipients' => 'Gönderilen', 'read' => 'Okuyan'],
+    'importance' => 'Önem',
+    'importances' => ['1' => 'Normal', '2' => 'Önemli', '3' => 'Acil'],
+    'needs_confirmation' => 'Okuyanların onaylaması gerekir',
+    'draft' => 'Taslak',
+    'sent' => 'Gönderildi',
+    'send' => 'Gönder',
+    'stop' => 'Göstermeyi durdur',
+    'discard' => 'Taslağı sil',
+    'password' => 'Parolanız, göndermek için gerekli',
+    'confirm' => 'Okudum',
+    'close' => 'Kapat',
+    'cancel' => 'İptal',
+];

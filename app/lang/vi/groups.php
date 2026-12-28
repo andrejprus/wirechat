@@ -1,0 +1,63 @@
+<?php
+
+return [
+    'removal' => [
+        'happens' => 'Nhóm bị đóng ngay với mọi người. Sau 30 ngày trong thùng rác, tin nhắn, tệp, thành viên và liên kết của nhóm sẽ bị xóa vĩnh viễn.',
+        'type_name' => 'Nhập tên nhóm để xác nhận: :name',
+        'wrong_name' => 'Đây không phải tên của nhóm.',
+        'notify' => 'Báo cho thành viên qua email',
+        'confirm' => 'Gỡ nhóm này?',
+        'done' => 'Nhóm đã ở trong thùng rác.',
+    ],
+    'manage' => [
+        'owner_first' => 'Hãy chuyển nhóm cho người khác trước.', 'cannot_own' => 'Tài khoản này không thể sở hữu nhóm.', 'no_account' => 'Không có tài khoản nào dùng email này.',
+        'no_target' => 'Không có nhóm nào khác mang số này.', 'create' => 'Tạo nhóm', 'owner_email' => 'Email của chủ sở hữu', 'member_email' => 'Email của thành viên mới',
+        'add' => 'Thêm thành viên', 'read_only_until' => 'Chỉ đọc đến (để trống: vĩnh viễn)', 'message' => 'Viết cho thành viên', 'text' => 'Nội dung', 'member_confirm' => 'Lý do và mật khẩu, cần để xóa, cấm hoặc chuyển quyền sở hữu', 'warn' => 'Cảnh cáo chủ sở hữu và quản trị viên',
+        'announce' => 'Gửi email cho mọi thành viên', 'merge' => 'Gộp nhóm trùng', 'archive' => 'Lưu trữ', 'unarchive' => 'Đưa ra khỏi kho lưu trữ', 'merge_into' => 'Số của nhóm sẽ gộp vào', 'clear' => 'Xóa tin nhắn trong một khoảng thời gian',
+        'dangerous_help' => 'Gộp sẽ chuyển thành viên và đưa nhóm này vào thùng rác. Dọn sẽ xóa tin nhắn và tệp vĩnh viễn.',
+    ],
+    'sorts' => ['newest' => 'Mới nhất trước', 'oldest' => 'Cũ nhất trước', 'name' => 'Tên', 'members' => 'Nhiều thành viên nhất', 'messages' => 'Nhiều tin nhắn nhất', 'activity' => 'Hoạt động gần nhất'],
+    'states' => ['public' => 'Công khai', 'private' => 'Riêng tư', 'empty' => 'Trống', 'ownerless' => 'Không có chủ', 'abandoned' => 'Bị bỏ hoang', 'crowded' => 'Đã đầy', 'reported' => 'Bị báo cáo', 'restricted' => 'Bị hạn chế'],
+    'min_members' => 'Số thành viên tối thiểu',
+    'min_messages' => 'Số tin nhắn tối thiểu',
+    'columns' => [
+        'id' => 'ID', 'type' => 'Loại', 'owner' => 'Chủ sở hữu', 'members' => 'Thành viên', 'admins' => 'Quản trị viên', 'messages' => 'Tin nhắn', 'files' => 'Tệp',
+        'complaints' => 'Báo cáo', 'created' => 'Ngày tạo', 'activity' => 'Hoạt động cuối', 'status' => 'Trạng thái', 'email' => 'Email', 'role' => 'Vai trò',
+        'member_status' => 'Trạng thái', 'joined' => 'Tham gia', 'added_by' => 'Người thêm', 'left' => 'Rời đi', 'removed_by' => 'Người xóa', 'limit' => 'Hạn chế đến',
+    ],
+    'member_states' => ['current' => 'Thành viên', 'left' => 'Đã rời', 'removed' => 'Đã bị xóa', 'banned' => 'Bị cấm', 'limited' => 'Chỉ đọc'],
+    'member_actions' => ['promote' => 'Đặt làm quản trị viên', 'demote' => 'Gỡ quyền quản trị', 'owner' => 'Đặt làm chủ sở hữu', 'remove' => 'Xóa', 'ban' => 'Cấm', 'unban' => 'Bỏ cấm', 'read_only' => 'Chỉ đọc', 'write' => 'Cho phép viết'],
+    'tabs' => ['overview' => 'Tổng quan', 'members' => 'Thành viên', 'invites' => 'Lời mời', 'statistics' => 'Thống kê'],
+    'fields' => [
+        'name' => 'Tên', 'description' => 'Mô tả', 'link' => 'Liên kết mời', 'slow_mode' => 'Chế độ chậm', 'lifetime' => 'Tin nhắn tự biến mất sau',
+        'member_limit' => 'Giới hạn thành viên (tối đa :max)', 'announcement' => 'Thông báo', 'verified' => 'Đã xác minh', 'hidden' => 'Ẩn: không ai tự tham gia được',
+        'archived' => 'Đã lưu trữ: không ai viết được', 'allow_members_to_send_messages' => 'Thành viên được viết', 'allow_members_to_add_others' => 'Thành viên được thêm người khác',
+        'allow_members_to_edit_group_info' => 'Thành viên được sửa nhóm', 'allow_members_to_invite_others_via_link' => 'Thành viên được mời qua liên kết',
+        'admins_must_approve_new_members' => 'Thành viên mới cần được duyệt', 'allow_links' => 'Cho phép liên kết', 'allow_files' => 'Cho phép tệp', 'allow_voice' => 'Cho phép tin nhắn thoại',
+    ],
+    'rights' => 'Quyền và cài đặt',
+    'off' => 'Tắt',
+    'seconds' => ':count giây',
+    'days' => ':count ngày',
+    'invites' => ['title' => 'Liên kết mời', 'expires' => 'Hết hạn', 'used' => 'Đã dùng', 'active' => 'Đang hoạt động', 'inactive' => 'Không hoạt động', 'revoke' => 'Thu hồi'],
+    'requests' => ['title' => 'Yêu cầu tham gia', 'approve' => 'Duyệt', 'reject' => 'Từ chối', 'reject_reason' => 'Lý do từ chối', 'states' => ['pending' => 'Đang chờ', 'accepted' => 'Đã chấp nhận', 'dismissed' => 'Đã từ chối']],
+    'statistics' => [
+        'members' => 'Thành viên mới mỗi ngày', 'left' => 'Thành viên rời đi mỗi ngày', 'per_day' => 'Tin nhắn mỗi ngày', 'per_hour' => 'Tin nhắn theo giờ', 'languages' => 'Ngôn ngữ của thành viên',
+        'active' => 'Hoạt động nhiều nhất', 'space' => 'Dung lượng đã dùng', 'risks' => ['reports' => 'Báo cáo trong 30 ngày', 'restrictions' => 'Hạn chế trước đây', 'restricted_members' => 'Thành viên bị hạn chế', 'new_accounts' => 'Tài khoản tạo chưa đến một tuần'],
+    ],
+    'rules' => [
+        'read_only' => 'Hiện bạn chỉ có thể đọc trong nhóm này.',
+        'archived' => 'Nhóm này đã được lưu trữ.',
+        'files' => 'Nhóm này đã tắt gửi tệp.',
+        'voice' => 'Nhóm này đã tắt tin nhắn thoại.',
+        'links' => 'Nhóm này không cho phép liên kết.',
+        'slow' => 'Chế độ chậm: mỗi :seconds giây một tin nhắn.',
+        'no_joining' => 'Nhóm này không nhận thành viên mới.',
+    ],
+    'mail' => [
+        'subject' => 'Về nhóm :name',
+        'removed' => 'Nhóm :name đã bị quản trị viên đóng và sẽ bị xóa.',
+        'warning' => 'Ban quản trị có cảnh cáo đối với nhóm :name.',
+        'announcement' => 'Tin nhắn từ ban quản trị gửi các thành viên của :name.',
+    ],
+];

@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav' => 'Közlemények',
+    'create' => 'Új közlemény',
+    'language' => 'A szöveg nyelve',
+    'title' => 'Cím',
+    'body' => 'Szöveg',
+    'audience_value' => 'Nyelvkód, országkód vagy csoport száma',
+    'audiences' => ['all' => 'Mindenki', 'locale' => 'Egy nyelv', 'country' => 'Egy ország', 'group' => 'Egy csoport'],
+    'channels' => ['banner' => 'Sáv', 'chat' => 'Csevegőüzenet', 'mail' => 'E-mail'],
+    'columns' => ['audience' => 'Címzettek', 'channels' => 'Csatornák', 'starts' => 'Kezdete', 'ends' => 'Vége', 'recipients' => 'Elküldve ennyinek', 'read' => 'Elolvasta'],
+    'importance' => 'Fontosság',
+    'importances' => ['1' => 'Normál', '2' => 'Fontos', '3' => 'Sürgős'],
+    'needs_confirmation' => 'Az olvasóknak vissza kell igazolniuk',
+    'draft' => 'Piszkozat',
+    'sent' => 'Elküldve',
+    'send' => 'Küldés',
+    'stop' => 'Megjelenítés leállítása',
+    'discard' => 'Piszkozat elvetése',
+    'password' => 'A jelszavad (a küldéshez szükséges)',
+    'confirm' => 'Elolvastam',
+    'close' => 'Bezárás',
+    'cancel' => 'Mégse',
+];

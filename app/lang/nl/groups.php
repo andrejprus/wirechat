@@ -1,0 +1,63 @@
+<?php
+
+return [
+    'removal' => [
+        'happens' => 'De groep wordt meteen voor iedereen gesloten. Na 30 dagen in de prullenbak worden de berichten, bestanden, leden en links definitief verwijderd.',
+        'type_name' => 'Typ de naam van de groep ter bevestiging: :name',
+        'wrong_name' => 'Dit is niet de naam van de groep.',
+        'notify' => 'De leden per e-mail informeren',
+        'confirm' => 'Deze groep verwijderen?',
+        'done' => 'De groep staat in de prullenbak.',
+    ],
+    'manage' => [
+        'owner_first' => 'Draag de groep eerst over aan iemand anders.', 'cannot_own' => 'Dit account kan geen eigenaar van een groep zijn.', 'no_account' => 'Geen account heeft dit e-mailadres.',
+        'no_target' => 'Geen andere groep heeft dit nummer.', 'create' => 'Groep maken', 'owner_email' => 'E-mailadres van de eigenaar', 'member_email' => 'E-mailadres van het nieuwe lid',
+        'add' => 'Lid toevoegen', 'read_only_until' => 'Alleen lezen tot (leeg: voorgoed)', 'message' => 'Schrijven aan de leden', 'text' => 'Tekst', 'member_confirm' => 'Reden en wachtwoord, nodig om te verwijderen, te verbannen of het eigendom over te dragen', 'warn' => 'Eigenaar en beheerders waarschuwen',
+        'announce' => 'Alle leden mailen', 'merge' => 'Dubbele samenvoegen', 'archive' => 'Archiveren', 'unarchive' => 'Terughalen uit archief', 'merge_into' => 'Nummer van de groep waarin wordt samengevoegd', 'clear' => 'Berichten van een periode wissen',
+        'dangerous_help' => 'Samenvoegen verplaatst de leden en zet deze groep in de prullenbak. Wissen verwijdert berichten en bestanden definitief.',
+    ],
+    'sorts' => ['newest' => 'Nieuwste eerst', 'oldest' => 'Oudste eerst', 'name' => 'Naam', 'members' => 'Meeste leden', 'messages' => 'Meeste berichten', 'activity' => 'Laatste activiteit'],
+    'states' => ['public' => 'Openbaar', 'private' => 'Privé', 'empty' => 'Leeg', 'ownerless' => 'Zonder eigenaar', 'abandoned' => 'Verlaten', 'crowded' => 'Vol', 'reported' => 'Gemeld', 'restricted' => 'Beperkt'],
+    'min_members' => 'Minimaal aantal leden',
+    'min_messages' => 'Minimaal aantal berichten',
+    'columns' => [
+        'id' => 'ID', 'type' => 'Type', 'owner' => 'Eigenaar', 'members' => 'Leden', 'admins' => 'Beheerders', 'messages' => 'Berichten', 'files' => 'Bestanden',
+        'complaints' => 'Klachten', 'created' => 'Gemaakt', 'activity' => 'Laatste activiteit', 'status' => 'Status', 'email' => 'E-mail', 'role' => 'Rol',
+        'member_status' => 'Status', 'joined' => 'Lid sinds', 'added_by' => 'Toegevoegd door', 'left' => 'Vertrokken', 'removed_by' => 'Verwijderd door', 'limit' => 'Beperkt tot',
+    ],
+    'member_states' => ['current' => 'Lid', 'left' => 'Vertrokken', 'removed' => 'Verwijderd', 'banned' => 'Verbannen', 'limited' => 'Alleen lezen'],
+    'member_actions' => ['promote' => 'Beheerder maken', 'demote' => 'Beheerdersrechten intrekken', 'owner' => 'Eigenaar maken', 'remove' => 'Verwijderen', 'ban' => 'Verbannen', 'unban' => 'Ban opheffen', 'read_only' => 'Alleen lezen', 'write' => 'Schrijven toestaan'],
+    'tabs' => ['overview' => 'Overzicht', 'members' => 'Leden', 'invites' => 'Uitnodigingen', 'statistics' => 'Statistieken'],
+    'fields' => [
+        'name' => 'Naam', 'description' => 'Beschrijving', 'link' => 'Uitnodigingslink', 'slow_mode' => 'Langzame modus', 'lifetime' => 'Berichten verdwijnen na',
+        'member_limit' => 'Ledenlimiet (tot :max)', 'announcement' => 'Aankondiging', 'verified' => 'Geverifieerd', 'hidden' => 'Verborgen: niemand wordt uit zichzelf lid',
+        'archived' => 'Gearchiveerd: niemand schrijft', 'allow_members_to_send_messages' => 'Leden kunnen schrijven', 'allow_members_to_add_others' => 'Leden kunnen anderen toevoegen',
+        'allow_members_to_edit_group_info' => 'Leden kunnen de groep bewerken', 'allow_members_to_invite_others_via_link' => 'Leden kunnen via een link uitnodigen',
+        'admins_must_approve_new_members' => 'Nieuwe leden moeten worden goedgekeurd', 'allow_links' => 'Links toegestaan', 'allow_files' => 'Bestanden toegestaan', 'allow_voice' => 'Spraakberichten toegestaan',
+    ],
+    'rights' => 'Rechten en instellingen',
+    'off' => 'Uit',
+    'seconds' => ':count s',
+    'days' => ':count d',
+    'invites' => ['title' => 'Uitnodigingslinks', 'expires' => 'Verloopt', 'used' => 'Gebruikt', 'active' => 'Actief', 'inactive' => 'Niet actief', 'revoke' => 'Intrekken'],
+    'requests' => ['title' => 'Lidmaatschapsverzoeken', 'approve' => 'Goedkeuren', 'reject' => 'Afwijzen', 'reject_reason' => 'Reden van afwijzing', 'states' => ['pending' => 'Wachtend', 'accepted' => 'Geaccepteerd', 'dismissed' => 'Afgewezen']],
+    'statistics' => [
+        'members' => 'Nieuwe leden per dag', 'left' => 'Vertrokken leden per dag', 'per_day' => 'Berichten per dag', 'per_hour' => 'Berichten per uur', 'languages' => 'Talen van de leden',
+        'active' => 'Meest actief', 'space' => 'Gebruikte ruimte', 'risks' => ['reports' => 'Klachten in 30 dagen', 'restrictions' => 'Eerdere beperkingen', 'restricted_members' => 'Beperkte leden', 'new_accounts' => 'Accounts jonger dan een week'],
+    ],
+    'rules' => [
+        'read_only' => 'Je kunt in deze groep voorlopig alleen lezen.',
+        'archived' => 'Deze groep is gearchiveerd.',
+        'files' => 'Bestanden zijn in deze groep uitgeschakeld.',
+        'voice' => 'Spraakberichten zijn in deze groep uitgeschakeld.',
+        'links' => 'Links zijn in deze groep niet toegestaan.',
+        'slow' => 'Langzame modus: één bericht per :seconds seconden.',
+        'no_joining' => 'Deze groep neemt geen nieuwe leden aan.',
+    ],
+    'mail' => [
+        'subject' => 'Over de groep :name',
+        'removed' => 'De groep :name is door een beheerder gesloten en wordt verwijderd.',
+        'warning' => 'Het beheer heeft een waarschuwing voor de groep :name.',
+        'announcement' => 'Een bericht van het beheer aan de leden van :name.',
+    ],
+];

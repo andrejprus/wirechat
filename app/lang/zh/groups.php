@@ -1,0 +1,63 @@
+<?php
+
+return [
+    'removal' => [
+        'happens' => '群组会立即对所有人关闭。在回收站中保留 30 天后，其消息、文件、成员和链接将被永久删除。',
+        'type_name' => '输入群组名称以确认：:name',
+        'wrong_name' => '这不是该群组的名称。',
+        'notify' => '通过邮件通知成员',
+        'confirm' => '移除此群组？',
+        'done' => '群组已移入回收站。',
+    ],
+    'manage' => [
+        'owner_first' => '请先将群组移交给其他人。', 'cannot_own' => '该账号不能拥有群组。', 'no_account' => '没有账号使用此邮箱。',
+        'no_target' => '没有其他群组使用此编号。', 'create' => '创建群组', 'owner_email' => '群主邮箱', 'member_email' => '新成员邮箱',
+        'add' => '添加成员', 'read_only_until' => '只读截止时间（留空：永久）', 'message' => '给成员发消息', 'text' => '正文', 'member_confirm' => '原因和密码（移除、封禁或转让群主时需要）', 'warn' => '警告群主和管理员',
+        'announce' => '向所有成员发送邮件', 'merge' => '合并重复群组', 'archive' => '归档', 'unarchive' => '取消归档', 'merge_into' => '要并入的群组编号', 'clear' => '清除某一时段的消息',
+        'dangerous_help' => '合并会转移成员，并将本群组移入回收站。清除会永久删除消息和文件。',
+    ],
+    'sorts' => ['newest' => '最新优先', 'oldest' => '最早优先', 'name' => '名称', 'members' => '成员最多', 'messages' => '消息最多', 'activity' => '最近活跃'],
+    'states' => ['public' => '公开', 'private' => '私有', 'empty' => '空群组', 'ownerless' => '无群主', 'abandoned' => '已废弃', 'crowded' => '已满员', 'reported' => '被举报', 'restricted' => '受限'],
+    'min_members' => '成员数至少',
+    'min_messages' => '消息数至少',
+    'columns' => [
+        'id' => 'ID', 'type' => '类型', 'owner' => '群主', 'members' => '成员', 'admins' => '管理员', 'messages' => '消息', 'files' => '文件',
+        'complaints' => '举报', 'created' => '创建时间', 'activity' => '最近活动', 'status' => '状态', 'email' => '邮箱', 'role' => '角色',
+        'member_status' => '状态', 'joined' => '加入时间', 'added_by' => '添加人', 'left' => '退出时间', 'removed_by' => '移除人', 'limit' => '限制截止',
+    ],
+    'member_states' => ['current' => '成员', 'left' => '已退出', 'removed' => '已移除', 'banned' => '已封禁', 'limited' => '只读'],
+    'member_actions' => ['promote' => '设为管理员', 'demote' => '取消管理员', 'owner' => '设为群主', 'remove' => '移除', 'ban' => '封禁', 'unban' => '解封', 'read_only' => '只读', 'write' => '允许发言'],
+    'tabs' => ['overview' => '概览', 'members' => '成员', 'invites' => '邀请', 'statistics' => '统计'],
+    'fields' => [
+        'name' => '名称', 'description' => '简介', 'link' => '邀请链接', 'slow_mode' => '慢速模式', 'lifetime' => '消息自动消失时间',
+        'member_limit' => '成员上限（最多 :max）', 'announcement' => '公告', 'verified' => '已认证', 'hidden' => '隐藏：无法自行加入',
+        'archived' => '已归档：无人可发言', 'allow_members_to_send_messages' => '成员可发言', 'allow_members_to_add_others' => '成员可添加他人',
+        'allow_members_to_edit_group_info' => '成员可编辑群组', 'allow_members_to_invite_others_via_link' => '成员可通过链接邀请',
+        'admins_must_approve_new_members' => '新成员需要审核', 'allow_links' => '允许链接', 'allow_files' => '允许文件', 'allow_voice' => '允许语音消息',
+    ],
+    'rights' => '权限和设置',
+    'off' => '关闭',
+    'seconds' => ':count 秒',
+    'days' => ':count 天',
+    'invites' => ['title' => '邀请链接', 'expires' => '到期时间', 'used' => '已使用', 'active' => '有效', 'inactive' => '无效', 'revoke' => '撤销'],
+    'requests' => ['title' => '入群申请', 'approve' => '批准', 'reject' => '拒绝', 'reject_reason' => '拒绝原因', 'states' => ['pending' => '等待处理', 'accepted' => '已接受', 'dismissed' => '已拒绝']],
+    'statistics' => [
+        'members' => '每日新成员', 'left' => '每日退出成员', 'per_day' => '每日消息数', 'per_hour' => '各时段消息数', 'languages' => '成员语言',
+        'active' => '最活跃成员', 'space' => '已用空间', 'risks' => ['reports' => '30 天内的举报', 'restrictions' => '历史限制', 'restricted_members' => '受限成员', 'new_accounts' => '注册不足一周的账号'],
+    ],
+    'rules' => [
+        'read_only' => '您目前在该群组中只能阅读。',
+        'archived' => '该群组已归档。',
+        'files' => '该群组已关闭文件功能。',
+        'voice' => '该群组已关闭语音消息。',
+        'links' => '该群组不允许发送链接。',
+        'slow' => '慢速模式：每 :seconds 秒可发一条消息。',
+        'no_joining' => '该群组不接收新成员。',
+    ],
+    'mail' => [
+        'subject' => '关于群组 :name',
+        'removed' => '群组 :name 已被管理员关闭，并将被删除。',
+        'warning' => '管理方对群组 :name 发出警告。',
+        'announcement' => '管理方给 :name 成员的一条消息。',
+    ],
+];

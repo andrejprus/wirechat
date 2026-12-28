@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'needs_attention' => 'Necesită atenție',
+    'attention' => ['reports' => 'Raportări deschise', 'appeals' => 'Contestații de răspuns', 'approvals' => 'În așteptarea celei de-a doua aprobări', 'jobs' => 'Sarcini eșuate', 'disk' => 'Disc ocupat, procent'],
+    'private_chats' => 'Conversații private',
+    'group_chats' => 'Conversații de grup',
+    'language' => 'Codul limbii',
+    'country' => 'Codul țării',
+    'show' => 'Arată',
+    'figure' => 'Indicator',
+    'period' => 'Perioadă',
+    'previous' => 'Anterior',
+    'day' => 'Zi',
+    'by_day' => 'Pe zile',
+    'by_reason' => 'Restricții după motiv',
+    'by_language' => 'Conturi după limbă',
+    'by_country' => 'Conturi după țară',
+    'figures' => [
+        'new_users' => 'Utilizatori noi',
+        'active_day' => 'Activi în ultima zi',
+        'active_month' => 'Activi în ultimele 30 de zile',
+        'messages' => 'Mesaje',
+        'files' => 'Fișiere',
+        'bytes' => 'Volumul fișierelor',
+        'reports' => 'Raportări',
+        'response_hours' => 'Media orelor pentru soluționarea unei raportări',
+        'restrictions' => 'Restricții',
+        'appeals' => 'Contestații',
+    ],
+];

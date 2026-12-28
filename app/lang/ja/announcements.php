@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'nav' => 'お知らせ',
+    'create' => '新しいお知らせ',
+    'language' => '本文の言語',
+    'title' => 'タイトル',
+    'body' => '本文',
+    'audience_value' => '言語コード、国コード、またはグループ番号',
+    'audiences' => ['all' => '全員', 'locale' => '特定の言語', 'country' => '特定の国', 'group' => '特定のグループ'],
+    'channels' => ['banner' => 'バナー', 'chat' => 'チャットメッセージ', 'mail' => 'メール'],
+    'columns' => ['audience' => '対象', 'channels' => '配信方法', 'starts' => '開始', 'ends' => '終了', 'recipients' => '送信数', 'read' => '既読数'],
+    'importance' => '重要度',
+    'importances' => ['1' => '通常', '2' => '重要', '3' => '緊急'],
+    'needs_confirmation' => '閲覧者の確認を必須にする',
+    'draft' => '下書き',
+    'sent' => '送信済み',
+    'send' => '送信',
+    'stop' => '表示を終了',
+    'discard' => '下書きを破棄',
+    'password' => '送信にはあなたのパスワードが必要です',
+    'confirm' => '読みました',
+    'close' => '閉じる',
+    'cancel' => 'キャンセル',
+];

@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'needs_attention' => 'Vaatii huomiota',
+    'attention' => ['reports' => 'Avoimet ilmoitukset', 'appeals' => 'Vastattavat valitukset', 'approvals' => 'Odottaa toista hyväksyntää', 'jobs' => 'Epäonnistuneet työt', 'disk' => 'Levy täynnä, prosenttia'],
+    'private_chats' => 'Yksityiset keskustelut',
+    'group_chats' => 'Ryhmäkeskustelut',
+    'language' => 'Kielikoodi',
+    'country' => 'Maakoodi',
+    'show' => 'Näytä',
+    'figure' => 'Luku',
+    'period' => 'Ajanjakso',
+    'previous' => 'Sitä edeltävä',
+    'day' => 'Päivä',
+    'by_day' => 'Päivittäin',
+    'by_reason' => 'Rajoitukset syyn mukaan',
+    'by_language' => 'Tilit kielen mukaan',
+    'by_country' => 'Tilit maan mukaan',
+    'figures' => [
+        'new_users' => 'Uudet käyttäjät',
+        'active_day' => 'Aktiiviset viimeisen vuorokauden aikana',
+        'active_month' => 'Aktiiviset viimeisten 30 päivän aikana',
+        'messages' => 'Viestit',
+        'files' => 'Tiedostot',
+        'bytes' => 'Tiedostojen määrä tavuina',
+        'reports' => 'Ilmoitukset',
+        'response_hours' => 'Ilmoituksen käsittelyaika keskimäärin, tunteja',
+        'restrictions' => 'Rajoitukset',
+        'appeals' => 'Valitukset',
+    ],
+];

@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'needs_attention' => 'Vyžaduje pozornost',
+    'attention' => ['reports' => 'Otevřená nahlášení', 'appeals' => 'Odvolání k vyřízení', 'approvals' => 'Čeká na druhé schválení', 'jobs' => 'Neúspěšné úlohy', 'disk' => 'Zaplnění disku, procent'],
+    'private_chats' => 'Soukromé chaty',
+    'group_chats' => 'Skupinové chaty',
+    'language' => 'Kód jazyka',
+    'country' => 'Kód země',
+    'show' => 'Zobrazit',
+    'figure' => 'Ukazatel',
+    'period' => 'Období',
+    'previous' => 'Předtím',
+    'day' => 'Den',
+    'by_day' => 'Po dnech',
+    'by_reason' => 'Omezení podle důvodu',
+    'by_language' => 'Účty podle jazyka',
+    'by_country' => 'Účty podle země',
+    'figures' => [
+        'new_users' => 'Noví uživatelé',
+        'active_day' => 'Aktivní za poslední den',
+        'active_month' => 'Aktivní za posledních 30 dní',
+        'messages' => 'Zprávy',
+        'files' => 'Soubory',
+        'bytes' => 'Objem souborů',
+        'reports' => 'Nahlášení',
+        'response_hours' => 'Průměrný počet hodin na vyřízení nahlášení',
+        'restrictions' => 'Omezení',
+        'appeals' => 'Odvolání',
+    ],
+];
