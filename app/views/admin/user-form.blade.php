@@ -18,6 +18,10 @@
             </x-wirechat::field>
             @error('card.'.$field) <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
             @error('details.'.$field) <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
+            @if ($field === 'email')
+                @include('app::admin.field', ['name' => 'emailSecret', 'label' => __('account::restrictions.password'), 'long' => false, 'inputType' => 'password'])
+                <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ __('account::security.hint') }}</p>
+            @endif
         @endforeach
 
         @foreach (['occupation' => $occupations, 'country_code' => $countries, 'timezone' => $zones] as $field => $choices)

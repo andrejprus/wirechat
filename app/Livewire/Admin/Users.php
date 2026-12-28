@@ -34,7 +34,7 @@ class Users extends Component
 {
     /** @use ListsRecords<User> */
     use AuthorizesAdministrator, EndsAccountSessions, ListsRecords, ManagesCases, RemovesAccount, ShowsUserCard {
-        RemovesAccount::confirmPassword insteadof ManagesCases;
+        RemovesAccount::confirmPassword insteadof ManagesCases, ShowsUserCard;
     }
 
     /** A link from another administration page opens a card at once. */

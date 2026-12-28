@@ -1,0 +1,17 @@
+<?php
+
+return [
+    'hint' => 'Norint pakeisti el. paštą ar atstatyti dviejų veiksnių prisijungimą, reikia jūsų slaptažodžio.',
+    'email_changed' => [
+        'subject' => 'Jūsų paskyros el. paštas pakeistas',
+        'line' => 'Administratorius pakeitė jūsų paskyros el. pašto adresą ir atjungė ją visur. Jei to nesitikėjote, susisiekite su pagalba.',
+    ],
+    'two_factor_reset' => [
+        'subject' => 'Dviejų veiksnių prisijungimas atstatytas',
+        'line' => 'Administratorius atstatė jūsų paskyros dviejų veiksnių prisijungimą ir atjungė ją visur. Jei to nesitikėjote, pakeiskite slaptažodį ir susisiekite su pagalba.',
+    ],
+    'two_factor_attempts' => [
+        'subject' => 'Pakartotinai neteisingi patvirtinimo kodai',
+        'line' => 'Buvo įvestas jūsų slaptažodis, o po to daug neteisingų patvirtinimo kodų. Jei tai buvote ne jūs, tuoj pat pakeiskite slaptažodį.',
+    ],
+];

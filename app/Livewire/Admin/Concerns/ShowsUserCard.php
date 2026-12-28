@@ -21,6 +21,7 @@ use App\Moderation\Removal;
 use App\Moderation\Report;
 use App\Moderation\Restriction;
 use App\Moderation\Restrictions;
+use App\Moderation\SecurityNotice;
 use App\Moderation\SignIn;
 use App\Moderation\ViewerZone;
 use App\Services\Account\BirthDate;
@@ -46,6 +47,8 @@ use Wirechat\Wirechat\Support\MediaOptimizer;
 /** One account: what is in it, its sign-ins and what may be done for its owner. */
 trait ShowsUserCard
 {
+    use ConfirmsPassword;
+
     #[Locked]
     public ?int $cardId = null;
 
@@ -68,6 +71,13 @@ trait ShowsUserCard
     #[FlatInput]
     public mixed $birthDate = '';
 
+    /** The administrator's own password, typed to change the address or to reset the second step. */
+    #[FlatInput]
+    public string $emailSecret = '';
+
+    #[FlatInput]
+    public string $resetSecret = '';
+
     /** @var mixed an uploaded file */
     public $photo = null;
 
@@ -84,6 +94,12 @@ trait ShowsUserCard
         $this->resetValidation();
     }
 
+    public function dehydrateShowsUserCard(): void
+    {
+        $this->emailSecret = '';
+        $this->resetSecret = '';
+    }
+
     public function closeCard(): void
     {
         $this->administrator();
@@ -91,7 +107,7 @@ trait ShowsUserCard
         $this->cardId = null;
     }
 
-    public function saveCard(Journal $journal): void
+    public function saveCard(Journal $journal, SessionRegistry $sessions): void
     {
         $administrator = $this->administrator('users.edit');
         $user = $this->carded();
@@ -107,7 +123,10 @@ trait ShowsUserCard
             'tags' => ['string', 'max:300'],
         ]);
 
-        if ($email !== mb_strtolower($user->email)) {
+        $previous = $user->email;
+        $moved = $email !== mb_strtolower($previous);
+
+        if ($moved) {
             // An address listed in ADMIN_EMAILS can neither be given nor taken away here.
             $listed = (array) config('admin.emails', []);
 
@@ -122,8 +141,19 @@ trait ShowsUserCard
             : [];
         $before = $this->cardFields($user);
 
-        $user->getConnection()->transaction(function () use ($user, $administrator, $journal, $before, $name, $email, $details): void {
-            $user->forceFill(['name' => $name, 'email' => mb_strtolower($user->email) === $email ? $user->email : $email])->save();
+        // Outside the transaction: a refusal stays in the journal.
+        if ($moved) {
+            $this->confirmPassword($administrator, $this->emailSecret, 'emailSecret', 'user_edited');
+        }
+
+        $user->getConnection()->transaction(function () use ($user, $administrator, $journal, $before, $name, $email, $details, $moved): void {
+            if ($moved) {
+                // A reset link sent to the old address dies with it.
+                Password::deleteToken($user);
+                $user->forceFill(['email' => $email, 'email_verified_at' => null]);
+            }
+
+            $user->forceFill(['name' => $name])->save();
 
             if ($details !== []) {
                 $profile = $user->profile()->first() ?? $user->profile()->make();
@@ -150,6 +180,18 @@ trait ShowsUserCard
                 $journal->record($administrator, 'user_edited', $user, null, ['fields' => $changed]);
             }
         });
+
+        if ($moved) {
+            SecurityNotice::send($user, $previous, 'email_changed');
+
+            if (! $user->is($administrator)) {
+                $sessions->end($user);
+                $journal->record($administrator, 'sessions_ended', $user, null, ['all' => true]);
+            }
+
+            rescue(static fn () => $user->sendEmailVerificationNotification());
+        }
+
         $this->done = true;
     }
 
@@ -210,14 +252,31 @@ trait ShowsUserCard
     }
 
     /** For an owner who lost the second step. */
-    public function resetTwoFactor(Journal $journal): void
+    public function resetTwoFactor(Journal $journal, SessionRegistry $sessions): void
     {
         $administrator = $this->administrator('users.edit');
         $user = $this->carded();
         $this->guardAccount($administrator, $user);
 
-        if (DB::table('two_factor')->where('user_id', $user->getKey())->delete() > 0) {
+        $this->confirmPassword($administrator, $this->resetSecret, 'resetSecret', 'two_factor_reset');
+
+        $reset = $user->getConnection()->transaction(static function () use ($administrator, $user, $journal): bool {
+            if (DB::table('two_factor')->where('user_id', $user->getKey())->delete() === 0) {
+                return false;
+            }
+
             $journal->record($administrator, 'two_factor_reset', $user);
+
+            return true;
+        });
+
+        if ($reset) {
+            SecurityNotice::send($user, $user->email, 'two_factor_reset');
+
+            if (! $user->is($administrator)) {
+                $sessions->end($user);
+                $journal->record($administrator, 'sessions_ended', $user, null, ['all' => true]);
+            }
         }
 
         $this->done = true;
@@ -295,6 +354,7 @@ trait ShowsUserCard
     {
         $administrator = $this->administrator('users.edit');
         $user = $this->carded();
+        $this->guardAccount($administrator, $user);
         abort_unless(RateLimiter::attempt('admin-mail:'.$user->getKey(), 3, static fn (): bool => true), 429);
 
         // Written in the language of the recipient, not of the administrator.

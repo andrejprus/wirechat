@@ -42,6 +42,10 @@
                         <x-wirechat::badge icon="shield">{{ __('account::users.two_factor') }}: {{ __($twoFactor ? 'account::users.yes' : 'account::users.no') }}</x-wirechat::badge>
                     </div>
                     @if ($canEdit)
+                        @if ($twoFactor)
+                            @include('app::admin.field', ['name' => 'resetSecret', 'label' => __('account::restrictions.password'), 'long' => false, 'inputType' => 'password'])
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ __('account::security.hint') }}</p>
+                        @endif
                         <div class="flex flex-wrap gap-2">
                             @unless ($verified)
                                 <x-wirechat::button size="sm" icon="check" wire:click="verifyNow" wire:loading.attr="disabled" wire:confirm="{{ __('account::usercard.verify_now') }}?">{{ __('account::usercard.verify_now') }}</x-wirechat::button>

@@ -1,0 +1,17 @@
+<?php
+
+return [
+    'hint' => 'Du skal bruge din egen adgangskode for at ændre e-mailadressen eller nulstille totrinsgodkendelsen.',
+    'email_changed' => [
+        'subject' => 'E-mailadressen på din konto er ændret',
+        'line' => 'En administrator har ændret e-mailadressen på din konto og logget den ud overalt. Kontakt support, hvis du ikke havde ventet det.',
+    ],
+    'two_factor_reset' => [
+        'subject' => 'Totrinsgodkendelsen er nulstillet',
+        'line' => 'En administrator har nulstillet totrinsgodkendelsen på din konto og logget den ud overalt. Hvis du ikke havde ventet det, så skift adgangskode og kontakt support.',
+    ],
+    'two_factor_attempts' => [
+        'subject' => 'Gentagne forkerte totrinskoder',
+        'line' => 'Din adgangskode blev indtastet, efterfulgt af mange forkerte totrinskoder. Hvis det ikke var dig, så skift adgangskode nu.',
+    ],
+];

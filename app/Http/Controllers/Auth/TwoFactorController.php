@@ -3,15 +3,19 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Admin\TwoFactor;
+use App\Moderation\SecurityNotice;
 use App\Services\Admin\Settings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class TwoFactorController extends AuthController
 {
+    private const int FAILURES_A_DAY = 20;
+
     public function __construct(private readonly TwoFactor $twoFactor, private readonly Settings $settings) {}
 
     public function show(Request $request): View
@@ -45,7 +49,24 @@ class TwoFactorController extends AuthController
             return redirect()->route('two-factor')->with('recovery_codes', $codes);
         }
 
-        $this->refuseUnless($this->twoFactor->accepts($user, $code));
+        // The limit a minute still allows thousands of guesses a day.
+        $failures = 'two-factor-failed:'.$user->getKey();
+
+        if (RateLimiter::tooManyAttempts($failures, self::FAILURES_A_DAY)) {
+            throw ValidationException::withMessages([
+                'throttle' => __('app::auth.errors.throttle', ['seconds' => RateLimiter::availableIn($failures)]),
+            ]);
+        }
+
+        if (! $this->twoFactor->accepts($user, $code)) {
+            // Told once, when the last attempt of the day is used up.
+            if (RateLimiter::hit($failures, 86400) === self::FAILURES_A_DAY) {
+                SecurityNotice::send($user, $user->email, 'two_factor_attempts');
+            }
+
+            $this->refuseUnless(false);
+        }
+
         $request->session()->put('two_factor_passed', $user->getKey());
 
         return redirect()->intended($this->chats());
