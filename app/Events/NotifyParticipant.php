@@ -210,7 +210,7 @@ class NotifyParticipant implements ShouldBroadcastNow
                 ? $conversation->group?->cover_url
                 : null,
             'content' => $content->value,
-            'count' => $content === NotificationContent::COUNT && $recipient instanceof Model
+            'count' => $content === NotificationContent::COUNT
                 ? (new UnreadMessages($recipient))->forTotal()->count()
                 : null,
         ];
