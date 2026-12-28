@@ -145,6 +145,26 @@ class GroupManagement
         $this->journal->record($administrator, 'group_'.$event, $group, null, ['recipients' => $members->count()]);
     }
 
+    /** Every group the account owns goes to its longest-standing admin, or else member. */
+    public function reassignFrom(User $administrator, int $owner): void
+    {
+        $owned = Wirechat::participantModelClass()::query()->where('participantable_type', (new User)->getMorphClass())
+            ->where('participantable_id', $owner)->where('role', ParticipantRole::OWNER)->with('conversation.group')->get();
+
+        foreach ($owned as $membership) {
+            $group = $membership->conversation->group;
+            $others = fn () => $membership->conversation->participants()->whereKeyNot($membership->getKey())->oldest('id');
+            $next = $group === null ? null : ($others()->where('role', ParticipantRole::ADMIN)->first() ?? $others()->first());
+
+            if ($next !== null) {
+                DB::transaction(function () use ($administrator, $group, $next): void {
+                    $this->handOver($group, $next);
+                    $this->journal->record($administrator, 'member_owner', $group, null, ['member' => $next->getKey(), 'account' => $next->participantable_id]);
+                });
+            }
+        }
+    }
+
     /** The members of the source join the target. The source then goes to the bin (GroupRemoval). */
     public function moveMembers(User $administrator, Group $source, Group $target): int
     {

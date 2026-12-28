@@ -3,11 +3,17 @@
 namespace App\Moderation;
 
 use App\Models\User;
+use App\Services\Admin\Alerts;
+use App\Services\Admin\Settings;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class Journal
 {
+    /** Actions that cannot easily be undone, or change who may do what. */
+    public const array DANGEROUS = ['account_deactivate', 'account_anonymise', 'account_delete', 'account_purged', 'user_blocked', 'group_blocked',
+        'group_removed', 'group_deleted', 'group_cleared', 'group_merged', 'role_assigned', 'role_revoked', 'role_saved', 'role_removed', 'setting_changed', 'storage_cleared'];
+
     /**
      * Call inside the transaction of the action, so neither is stored alone.
      * No passwords, tokens or message text in $before and $after.
@@ -39,6 +45,12 @@ class Journal
             'ip' => request()->ip(),
             'device' => Str::limit((string) request()->userAgent(), 250, ''),
         ]);
+
+        if ($result === 'success' && in_array($action, self::DANGEROUS, true) && app(Settings::class)->get('journal.mail_dangerous', false)) {
+            app(Alerts::class)->send('journal.view', 'account::alerts.dangerous_subject', [
+                ['account::alerts.dangerous_line', ['actor' => $this->label($actor), 'action' => JournalEntry::label($action), 'subject' => $subject ? $this->label($subject) : '—']],
+            ]);
+        }
     }
 
     /** A name that still reads after the record is gone. */

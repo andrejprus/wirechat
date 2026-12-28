@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Moderation\GroupSettings;
 use App\Moderation\Reasons;
 use App\Moderation\Report;
+use App\Services\Admin\Alerts;
 use App\Services\Admin\Settings;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
@@ -49,6 +50,10 @@ class Reports
 
         if ($group !== null) {
             $this->freezeWhenOften($group);
+        }
+
+        if ($this->settings->get('admins.notify_new', false)) {
+            app(Alerts::class)->send('reports.view', 'account::alerts.report_subject', [['account::alerts.report_line', ['number' => $report->id]]]);
         }
 
         return $report;

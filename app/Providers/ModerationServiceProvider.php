@@ -4,10 +4,13 @@ namespace App\Providers;
 
 use App\Livewire\ReportDialog;
 use App\Models\User;
+use App\Moderation\Appeal;
 use App\Moderation\Enforcement;
 use App\Moderation\GroupSettings;
 use App\Moderation\Restriction;
 use App\Moderation\Restrictions;
+use App\Services\Admin\Alerts;
+use App\Services\Admin\GroupManagement;
 use App\Services\Admin\Settings;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Database\Eloquent\Model;
@@ -134,6 +137,21 @@ class ModerationServiceProvider extends ServiceProvider
             if ($actor instanceof User && (string) $member->participantable_id !== (string) $actor->getKey()
                 && $member->conversation->type === ConversationType::GROUP && GroupSettings::available()) {
                 DB::table('group_member_adds')->updateOrInsert(['participant_id' => $member->getKey()], ['added_by' => $actor->getKey(), 'created_at' => now()]);
+            }
+        });
+
+        $this->on('created', Appeal::class, static function (Appeal $appeal): void {
+            if (app(Settings::class)->get('admins.notify_new', false)) {
+                app(Alerts::class)->send('appeals.handle', 'account::alerts.appeal_subject', [['account::alerts.appeal_line', ['number' => $appeal->restriction_id]]]);
+            }
+        });
+        // Off by default: the groups of a blocked owner go to another of their members.
+        $this->on('created', Restriction::class, static function (Restriction $case): void {
+            $administrator = Auth::user();
+
+            if ($case->subject_type === 'user' && in_array($case->type, Restriction::BLOCKING, true) && $administrator instanceof User
+                && app(Settings::class)->get('groups.reassign_blocked_owner', false)) {
+                app(GroupManagement::class)->reassignFrom($administrator, (int) $case->subject_id);
             }
         });
 
