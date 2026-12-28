@@ -1,7 +1,7 @@
 import { pageLanguage, timeZone } from './locale';
 
-// A history morph often reuses the same nodes, and the observer also sees
-// our own text updates. Keep only the last value for each mounted node.
+// A history morph often reuses the same nodes. Keep only the last value
+// for each mounted node and let the browser reclaim it with the row.
 function byElement<T>(format: (date: Date) => T) {
     const values = new WeakMap<HTMLElement, { iso: string; value: T }>();
     return (element: HTMLElement, iso: string) => {

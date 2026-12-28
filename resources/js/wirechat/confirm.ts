@@ -8,29 +8,37 @@ type Confirmable = HTMLElement & { __livewire_confirm?: (action: () => void, ins
 function askFor(element: Confirmable) {
     const message = () => (element.getAttribute('wire:confirm') ?? '').replaceAll('\\n', '\n');
 
+    // What the answer would act on. A live update can hand the button to another row under the question.
+    const target = () => [message(), element.getAttribute('wire:click'),
+        element.closest<HTMLElement>('[data-message-id]')?.dataset.messageId].join('\n');
+
     element.__livewire_confirm = action => {
-        const asked = message();
+        const asked = target();
         const label = element.dataset.wcConfirmLabel
             ?? (element.textContent?.replace(/\s+/g, ' ').trim() || element.getAttribute('aria-label') || '');
         void askConfirm({
-            message: asked,
+            message: message(),
             label,
             danger: element.dataset.wcDanger !== undefined,
             icon: element.querySelector('svg'),
             owner: element,
         }).then(confirmed => {
-            // A page that changed under the question may have handed the button to something else.
-            if (confirmed && element.isConnected && message() === asked) action();
+            if (confirmed && element.isConnected && target() === asked) action();
         });
     };
 }
+
+/** The package's own pages and parts. A host's buttons elsewhere keep Livewire's prompt. */
+const own = 'html[data-wirechat-appearance], [data-wc-widget], [data-wc-widget-owner], [data-wc-dialog], '
+    + '[data-wc-presence-scope], [data-wc-chat-root], [data-wc-pane], [data-wc-message-menu], [data-wc-chat-menu]';
 
 /** Takes wire:confirm over at the click, before Livewire's own listener on the button reads it. */
 export function styleConfirms() {
     if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
     document.addEventListener('click', event => {
         const element = (event.target as Element | null)?.closest?.<Confirmable>('[wire\\:confirm]');
-        if (element?.__livewire_confirm) askFor(element);
+        // Without the dialog on the page a taken-over button would do nothing.
+        if (element?.__livewire_confirm && element.closest(own) && document.querySelector('[data-wc-question]')) askFor(element);
     }, true);
 }
 
@@ -116,6 +124,9 @@ export function wirechatConfirm() {
             layer.release();
             this.settle(false);
         },
-        closeOnBackdrop,
+        // The second click of a double click on the trigger lands on the backdrop.
+        closeOnBackdrop(event: MouseEvent) {
+            if (event.detail <= 1) closeOnBackdrop.call(this, event);
+        },
     });
 }

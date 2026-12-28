@@ -59,7 +59,7 @@ export function emojiPicker() {
     let disposed = false;
     let stopWatchingPicker: (() => void) | undefined;
 
-    return component()({
+    return component<unknown, { footer: HTMLElement }>()({
         emojiPickerMounted: false,
         /** What the panel shows: a spinner while loading, the emoji once ready, or a retry. */
         emojiPickerState: '' as '' | 'loading' | 'ready' | 'failed',
@@ -86,8 +86,12 @@ export function emojiPicker() {
             this.emojiPickerMounted = false;
             void this.$nextTick(load);
         },
-        configureEmojiPicker(picker: Picker, labels: Picker['i18n']) {
-            picker.i18n = labels;
+        configureEmojiPicker(picker: Picker, labels?: Picker['i18n']) {
+            // Read the common labels only when a picker actually mounts. The
+            // floating picker retains its Alpine scope after moving to body.
+            const shared = this.footer?.dataset.wcEmojiLabels;
+            if (labels) picker.i18n = labels;
+            else if (shared) picker.i18n = JSON.parse(shared);
             stopWatchingPicker?.();
             stopWatchingPicker = watchEmojiPicker(picker, shown => { this.emojiPickerState = shown ? 'ready' : 'failed'; });
         },

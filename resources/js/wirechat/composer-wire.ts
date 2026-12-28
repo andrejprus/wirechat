@@ -4,6 +4,9 @@ import type { Stop } from './alpine';
 export type Field = 'files' | 'media';
 export type Progress = (event: CustomEvent<{ progress: number }>) => void;
 
+const photos = ['image/jpeg', 'image/png', 'image/webp'];
+export const isPhoto = (file: File) => photos.includes(file.type);
+
 interface UploadRules {
     extensions: string[];
     maxBytes: number;

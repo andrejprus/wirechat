@@ -1513,6 +1513,44 @@ $list-width: var(--wc-settings-list-width, 20rem);
         }
     }
 
+    /* A menu hung from its trigger reaches outside the group, whose last row then rounds itself. */
+    .wc-settings-group:has([data-wc-attached]) {
+        overflow: visible;
+
+        > .wc-settings-row {
+            border-radius: inherit;
+        }
+    }
+
+    .wc-choice-trigger {
+        @apply flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-start text-base outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-default dark:border-zinc-700 dark:bg-zinc-900 dark:text-white;
+
+        &[aria-expanded="true"] {
+            border-end-start-radius: 0;
+            border-end-end-radius: 0;
+        }
+    }
+
+    /*
+     * One box with its trigger: the trigger's border is the line between them. The attached panel
+     * takes no border or radius utility, which would win over these rules.
+     */
+    .wc-dropdown-panel[data-wc-attached] {
+        border-width: 0 1px 1px;
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    }
+
+    [data-wc-side="top"] {
+        .wc-choice-trigger[aria-expanded="true"] {
+            border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        }
+
+        .wc-dropdown-panel[data-wc-attached] {
+            border-width: 1px 1px 0;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        }
+    }
+
     .wc-settings-symbol {
         @apply inline-flex size-[var(--wc-settings-symbol-size,--spacing(8))] shrink-0 items-center justify-center rounded-[var(--wc-settings-symbol-radius,0.625rem)] text-white;
     }
@@ -2509,6 +2547,12 @@ header[dusk="header"] {
         pointer-events: none;
         transition-duration: var(--wc-fade-out);
         transition-timing-function: ease-in;
+    }
+
+    /* An attached menu only fades: growing or sliding would part it from its trigger. */
+    .wc-dropdown-panel.wc-popup[data-wc-attached] {
+        scale: none !important;
+        translate: none !important;
     }
 
     /* A native dialog and its backdrop fade both ways, and take no clicks while closing. */

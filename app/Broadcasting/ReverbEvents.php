@@ -30,6 +30,37 @@ final class ReverbEvents extends EventHandler
             return;
         }
 
+        $grant = json_decode((string) $data, true, 3);
+
+        if (ReverbSession::revokedSince($identity, (int) ($grant['issued_at'] ?? 0))) {
+            $this->sendSubscriptionError($connection, $channel, 'Forbidden', 'Grant revoked');
+
+            return;
+        }
+
+        if ($current === null && $this->atLimit($connection, (string) ($grant['account'] ?? ''))) {
+            $this->sendSubscriptionError($connection, $channel, 'Forbidden', 'Too many connections');
+
+            return;
+        }
+
         parent::subscribe($connection, $channel, $auth, $data);
+    }
+
+    /**
+     * Counts subscribed sockets only, so their signatures have been verified:
+     * a made-up grant cannot use up the places of an account.
+     */
+    private function atLimit(Connection $connection, string $account): bool
+    {
+        $open = 0;
+
+        foreach ($this->channels->for($connection->app())->connections() as $other) {
+            if ($other->data('account') === $account) {
+                $open++;
+            }
+        }
+
+        return $open >= config('reverb.max_connections_per_account');
     }
 }

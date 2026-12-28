@@ -1,7 +1,7 @@
 // Choosing, checking, compressing and ordering the files of the composer.
 import { component, type Stop } from './alpine';
-import { isPhoto, preparePhoto } from './compress';
-import type { Composer, Field, Layer, Original, Progress, Transfer, UploadOptions } from './composer-wire';
+import { isPhoto, type Composer, type Field, type Layer, type Original, type Progress, type Transfer, type UploadOptions } from './composer-wire';
+import { loadPhotoTools } from './photo-loader';
 import { dragUpload, uploadNames } from './reorder';
 import type { wirechatComposer } from './composer';
 
@@ -70,6 +70,8 @@ export function uploadFiles(composer: Uploading, type: Field, files: File[], aft
 
     // One at a time: decoding large photos together can exhaust a phone's memory.
     void (async () => {
+        const { preparePhoto } = await loadPhotoTools();
+        if (stopped()) return;
         const ready: File[] = [];
         const picked: File[] = [];
         const allowPng = options.media.extensions.includes('png');

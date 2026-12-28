@@ -402,16 +402,15 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         },
 
         captureAnchor(trackRead = true) {
-            const container = this.el;
-            if (!container?.clientHeight || viewport?.recovering) return;
+            if (!el.clientHeight || viewport?.recovering) return;
 
             clampedTop = undefined;
-            lastScrollTop = container.scrollTop;
-            const nodes = container.querySelectorAll('[data-message-id]');
-            this.followBottom = atRenderedEnd(container, nodes);
-            if (trackRead) readPosition(container);
-            const containerTop = container.getBoundingClientRect().top;
-            const containerBottom = containerTop + container.clientHeight;
+            lastScrollTop = el.scrollTop;
+            const nodes = el.querySelectorAll('[data-message-id]');
+            this.followBottom = atRenderedEnd(el, nodes);
+            if (trackRead) readPosition(el);
+            const containerTop = el.getBoundingClientRect().top;
+            const containerBottom = containerTop + el.clientHeight;
 
             for (const node of nodes) {
                 const rect = node.getBoundingClientRect();
@@ -427,8 +426,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         },
 
         restoreToAnchor() {
-            const container = this.el;
-            if (!container?.clientHeight || viewport?.recovering) return;
+            if (!el.clientHeight || viewport?.recovering) return;
             viewport?.resize();
             if (!this.paging && recoverClippedEnd(() => this.loadNewerIfNeeded())) return;
             if (this.followBottom && !$wire.canLoadNewer) {
@@ -437,8 +435,8 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             }
             if (!this.anchorId) return;
 
-            const containerTop = container.getBoundingClientRect().top;
-            const node = messageRow(container, this.anchorId);
+            const containerTop = el.getBoundingClientRect().top;
+            const node = messageRow(el, this.anchorId);
             if (!node) {
                 this.captureAnchor();
                 return;
@@ -449,11 +447,11 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
 
             // Preserve the original fractional offset across repeated width changes.
             if (Math.abs(newOffset - this.anchorOffset) > 0.5) {
-                container.scrollTop += newOffset - this.anchorOffset;
+                el.scrollTop += newOffset - this.anchorOffset;
             }
-            lastScrollTop = container.scrollTop;
+            lastScrollTop = el.scrollTop;
             // A shorter last row or taller viewport can expose the end without a scroll event.
-            if (!this.loadingNewer && !$wire.canLoadNewer && atBottom(container)) this.captureAnchor();
+            if (!this.loadingNewer && !$wire.canLoadNewer && atBottom(el)) this.captureAnchor();
         },
 
         queuePrependRestore() {
@@ -502,22 +500,22 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         },
 
         observePrependedMessageResizes() {
-            const container = this.el;
-            if (disposed || !container || !('ResizeObserver' in window)) return;
-            if (!this.prependResizeObserver) {
-                this.prependResizeObserver = new ResizeObserver(() => this.queuePrependRestore());
-                this.prependResizeObserver.observe(container);
+            if (disposed || !('ResizeObserver' in window)) return;
+            let observer = this.prependResizeObserver;
+            if (!observer) {
+                this.prependResizeObserver = observer = new ResizeObserver(() => this.queuePrependRestore());
+                observer.observe(el);
             }
             for (const node of observedRows) {
-                if (node.parentElement !== container) {
-                    this.prependResizeObserver.unobserve(node);
+                if (node.parentElement !== el) {
+                    observer.unobserve(node);
                     observedRows.delete(node);
                 }
             }
-            for (const node of container.children) {
+            for (const node of el.children) {
                 if (observedRows.has(node)) continue;
                 observedRows.add(node);
-                this.prependResizeObserver.observe(node, { box: 'border-box' });
+                observer.observe(node, { box: 'border-box' });
             }
         },
 
@@ -537,13 +535,11 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         },
 
         isNearTop() {
-            const c = this.el;
-            return c && c.scrollTop <= 10 && !this.loadingOlder && !pendingPrependRestore;
+            return el.scrollTop <= 10 && !this.loadingOlder && !pendingPrependRestore;
         },
 
         isNearBottom() {
-            const c = this.el;
-            return c && fromEnd(c) <= 30 && !this.loadingNewer;
+            return fromEnd(el) <= 30 && !this.loadingNewer;
         },
 
         async loadOlderWithStableScroll() {
@@ -648,17 +644,15 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         },
 
         scrollToMessageCenter(id: Id) {
-            const container = this.el;
-            if (!container) return false;
             viewport?.reveal(id);
 
-            const node = messageRow(container, id);
+            const node = messageRow(el, id);
             if (!node) return false;
 
             this.moveTo(() => {
-                if (node.isConnected === false) return container.scrollTop;
+                if (node.isConnected === false) return el.scrollTop;
                 const rect = node.getBoundingClientRect();
-                return container.scrollTop + rect.top - container.getBoundingClientRect().top + (rect.height - container.clientHeight) / 2;
+                return el.scrollTop + rect.top - el.getBoundingClientRect().top + (rect.height - el.clientHeight) / 2;
             }, true);
 
             if (this.quoteTarget?.id === String(id)) {
@@ -709,7 +703,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         },
 
         scrollToBottom(animate = false) {
-            if (!this.el || viewport?.recovering) return;
+            if (viewport?.recovering) return;
             if ($wire.newerId != null) viewport?.reveal($wire.newerId);
             this.moveTo(() => el.scrollHeight, animate);
         },
@@ -721,11 +715,13 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             queueFrame(() => {
                 localTimeUpdateScheduled = false;
                 this.localizeChatTimes();
+                // These synchronous label writes would schedule the same scan again.
+                localTimeObserver?.takeRecords();
             });
         },
 
         localizeChatTimes() {
-            return localizeChatTimes(this.el);
+            return localizeChatTimes(el);
         },
 
         destroy() {
@@ -782,10 +778,9 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         },
 
         onScroll() {
-            const c = this.el;
-            if (!c || viewport?.recovering) return;
+            if (viewport?.recovering) return;
 
-            const currentTop = c.scrollTop;
+            const currentTop = el.scrollTop;
             if (currentTop === lastScrollTop) return;
             if (moving) {
                 moving = centering = false;
@@ -805,7 +800,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             }
             // WebKit can clamp to an intermediate height while a shorter
             // jump window is being inserted. The old offset no longer fits.
-            const bottom = c.scrollHeight - c.clientHeight;
+            const bottom = el.scrollHeight - el.clientHeight;
             if (centering && (currentTop <= 1 || Math.abs(currentTop - bottom) <= 1 || lastScrollTop > bottom + 1)) return;
             if (placingHiddenEnd) {
                 clearTimeout(scrollTimer);
@@ -817,7 +812,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             jumpSeq++;
             const movement = currentTop - lastScrollTop;
             viewport?.scroll(movement);
-            lastScrollTop = c.scrollTop;
+            lastScrollTop = el.scrollTop;
             this.captureAnchor();
 
             // A short scroll range can be inside both thresholds at once.

@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Wirechat\Wirechat\Database\Factories\ParticipantFactory;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Enums\ParticipantRole;
+use Wirechat\Wirechat\Events\ConversationAccessRevoked;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedActionScope;
 use Wirechat\Wirechat\Support\LiveUpdates;
@@ -134,11 +135,16 @@ class Participant extends Model
             if ($participant->wasChanged(['role', 'exited_at'])) {
                 app(LiveUpdates::class)->membership($participant, $participant->wasChanged('exited_at'));
             }
+
+            if ($participant->wasChanged('exited_at') && $participant->exited_at !== null) {
+                ConversationAccessRevoked::for($participant);
+            }
         });
 
         // listen to deleted
         static::deleted(function ($participant) {
             app(LiveUpdates::class)->membership($participant);
+            ConversationAccessRevoked::for($participant);
 
             // Delete reads
             // Use a DB transaction to ensure atomicity
@@ -449,6 +455,7 @@ class Participant extends Model
                 ]);
 
                 app(LiveUpdates::class)->membership($this);
+                ConversationAccessRevoked::for($this);
             }
 
             // downgrade role to normal participant

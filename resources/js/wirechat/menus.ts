@@ -59,6 +59,11 @@ export function wirechatDropdown() {
             focusInPlace(this.$refs.trigger?.querySelector<HTMLElement>('button, a[href], [tabindex]'));
         },
         moveChoice,
+        /** An attached menu flips above its trigger near the bottom edge. The joined corners follow it. */
+        markSide() {
+            const anchor = (this.$el as HTMLElement & { _x_anchor?: { y: number } })._x_anchor;
+            if (this.open && anchor) this.$root.dataset.wcSide = anchor.y < 0 ? 'top' : 'bottom';
+        },
         /** Opens a list of choices from its trigger, on the chosen one. */
         openChoices() {
             this.open = true;

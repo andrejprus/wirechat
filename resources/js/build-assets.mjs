@@ -65,6 +65,13 @@ await bundle('emoji/picker.min.js', {
     formats: ['iife'],
 }, [localEmojiData("document.currentScript?.src.replace(/[^/]*$/, 'data.json') || '/vendor/wirechat/emoji/data.json'")]);
 
+// Drawing and encoding are first needed when compressing or editing a photo.
+await bundle('photo/tools.min.js', {
+    entry: fileURLToPath(new URL('./wirechat/photo-tools.ts', import.meta.url)),
+    name: 'Wirechat_photo',
+    formats: ['iife'],
+});
+
 // Only the secret conversation page needs its controller and storage code.
 await bundle('secret/chat.min.js', {
     entry: fileURLToPath(new URL('./wirechat/secret-entry.ts', import.meta.url)),
@@ -81,6 +88,7 @@ await bundle('wirechat.min.js', {
     formats: ['iife'],
 }, [], {
     __WIRECHAT_PICKER_VERSION__: version('emoji/picker.min.js'),
+    __WIRECHAT_PHOTO_VERSION__: version('photo/tools.min.js'),
     __WIRECHAT_SECRET_VERSION__: version('secret/chat.min.js'),
 });
 

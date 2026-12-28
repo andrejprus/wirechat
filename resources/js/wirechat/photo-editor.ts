@@ -1,11 +1,12 @@
 // Text, emoji and "@" tags on a picked photo. The picture is drawn anew here and takes the upload's place.
 import { component } from './alpine';
-import { animated, isPhoto, photoFont } from './compress';
 import { uploadFiles, type Uploading } from './composer-uploads';
 import type { Composer, Layer, Original } from './composer-wire';
 import { closeOnBackdrop, dialogLayer } from './dialog-layer';
 import { disposer } from './disposer';
 import { emojiPicker } from './emoji';
+import { loadPhotoTools } from './photo-loader';
+import type { Drawing } from './photo-tools';
 
 interface Config {
     canTag: boolean;
@@ -37,19 +38,15 @@ export function taggedPeople(trigger: HTMLElement | null): Tag[] {
 
 export const taggedIds = (trigger: HTMLElement | null) => taggedPeople(trigger).map(tag => tag.id);
 
-const clamp = (value: number, low = 0, high = 1) => Math.min(high, Math.max(low, value));
-
 export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: [], failed: '', tooLarge: '' }) {
     const layer = dialogLayer();
     const emojiLayer = dialogLayer();
     const stops = disposer();
     // Files stay out of the reactive data: a proxy would break the browser's own methods.
-    let base: File | undefined;
+    let drawing: Drawing | undefined;
     let name = '';
-    let before = '[]';
     let opening = 0;
     let searching = 0;
-    let next = 0;
     let held: Layer | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let sizes: ResizeObserver | undefined;
@@ -78,6 +75,7 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
             });
         },
         destroy() {
+            opening++;
             stops.dispose();
             this.disposeEmojiPicker();
             emojiLayer.release();
@@ -90,31 +88,24 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
             const upload = trigger.dataset.wcEditPhoto ?? '';
             const original = this.originals().get(upload);
             const tags = taggedPeople(trigger);
-            let file = original?.file;
-            let still: boolean;
+            const stale = () => current !== opening || !trigger.isConnected || this.transfer.field || this.sending;
+            let photo: Drawing;
             try {
-                if (!file) {
-                    const response = await fetch(trigger.dataset.src ?? '', { credentials: 'same-origin' });
-                    if (!response.ok) throw new Error('unavailable');
-                    const blob = await response.blob();
-                    file = new File([blob], trigger.dataset.name ?? 'photo', { type: blob.type });
-                }
-                still = isPhoto(file) && !await animated(file);
+                const { openDrawing } = await loadPhotoTools();
+                if (stale()) return;
+                photo = await openDrawing(trigger, original);
             } catch {
-                this.$dispatch('wirechat-toast', { type: 'error', message: config.failed });
+                if (!stale()) this.$dispatch('wirechat-toast', { type: 'error', message: config.failed });
                 return;
             }
-            // A send may have started while the photo was being read.
-            if (current !== opening || !trigger.isConnected || this.transfer.field || this.sending) return;
+            if (stale()) return;
             this.forget();
-            base = file;
+            drawing = photo;
             name = upload;
-            this.drawable = still;
-            this.layers = (original?.layers ?? []).map(item => ({ ...item }));
-            before = JSON.stringify(this.layers);
-            next = this.layers.reduce((highest, item) => Math.max(highest, item.id), 0);
+            this.drawable = drawing.drawable;
+            this.layers = drawing.layers;
             this.tags = tags;
-            this.src = URL.createObjectURL(file);
+            this.src = URL.createObjectURL(drawing.file);
             layer.open(() => this.$refs.dialog as HTMLDialogElement, this.$root, () => this.close(), () => {
                 if ('ResizeObserver' in window) {
                     sizes = new ResizeObserver(() => this.measure());
@@ -133,11 +124,10 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
             this.selectedId = id;
         },
         add(text: string) {
-            if (!this.drawable || this.layers.length >= 30) return;
-            // Each new one a little lower, so that it does not hide the last.
-            const step = (this.layers.length % 5) * 0.1;
-            this.layers.push({ id: ++next, text, x: 0.5, y: 0.3 + step, size: 0.1, color: '#ffffff' });
-            this.selectedId = next;
+            if (!drawing?.drawable || this.layers.length >= 30) return;
+            const item = drawing.layer(text, this.layers.length);
+            this.layers.push(item);
+            this.selectedId = item.id;
         },
         addText() {
             const text = this.draft.trim();
@@ -167,16 +157,7 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
             this.selectedId = null;
         },
         layerStyle(item: Layer) {
-            const size = item.size * this.width;
-            return {
-                left: `${item.x * 100}%`,
-                top: `${item.y * 100}%`,
-                fontSize: `${size}px`,
-                fontFamily: photoFont,
-                fontWeight: '600',
-                color: item.color,
-                textShadow: `0 0 ${size * 0.12}px rgba(0, 0, 0, 0.6)`,
-            };
+            return drawing?.style(item, this.width);
         },
         grab(event: PointerEvent, id: number) {
             held = this.selected(id);
@@ -184,11 +165,7 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
             (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
         },
         drag(event: PointerEvent) {
-            if (!held) return;
-            const box = this.$refs.photo?.getBoundingClientRect();
-            if (!box?.width || !box.height) return;
-            held.x = clamp((event.clientX - box.left) / box.width);
-            held.y = clamp((event.clientY - box.top) / box.height);
+            if (held) drawing?.move(held, event, this.$refs.photo);
         },
         drop() {
             held = undefined;
@@ -196,18 +173,7 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
         /** The keyboard way: arrows move, plus and minus resize, Delete removes. */
         nudge(event: KeyboardEvent, id: number) {
             const item = this.selected(id);
-            if (!item) return;
-            const step = event.shiftKey ? 0.05 : 0.01;
-            if (event.key === 'ArrowLeft') item.x = clamp(item.x - step);
-            else if (event.key === 'ArrowRight') item.x = clamp(item.x + step);
-            else if (event.key === 'ArrowUp') item.y = clamp(item.y - step);
-            else if (event.key === 'ArrowDown') item.y = clamp(item.y + step);
-            else if (event.key === '+' || event.key === '=') item.size = clamp(item.size + 0.01, 0.03, 0.4);
-            else if (event.key === '-') item.size = clamp(item.size - 0.01, 0.03, 0.4);
-            else if (event.key === 'Delete' || event.key === 'Backspace') this.remove(id);
-            else return;
-            event.preventDefault();
-            event.stopPropagation();
+            if (item) drawing?.nudge(item, event, () => this.remove(id));
         },
         lookUp() {
             clearTimeout(timer);
@@ -231,15 +197,15 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
             this.tags = this.tags.filter(tag => tag.id !== id);
         },
         async save() {
-            if (!base || this.transfer.field || this.sending) return;
+            if (!drawing || this.transfer.field || this.sending) return;
             const wire = this.$wire;
             const originals = this.originals();
             const transfer = this.transfer;
             const replaced = name;
-            const source = base;
+            const source = drawing.file;
             const ids = this.tags.map(tag => tag.id);
             const layers = this.layers.filter(item => item.text.trim()).map(item => ({ ...item }));
-            const changed = this.drawable && JSON.stringify(layers) !== before;
+            const changed = drawing.changed(layers);
             // The closed window forgets what it held, and nothing is sent meanwhile.
             this.close();
             if (!changed) return wire.applyPhotoEdit(replaced, null, ids);
@@ -261,7 +227,7 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
             sizes?.disconnect();
             sizes = undefined;
             if (this.src) URL.revokeObjectURL(this.src);
-            base = undefined;
+            drawing = undefined;
             held = undefined;
             this.src = '';
             this.drawable = false;

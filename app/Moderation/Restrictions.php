@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Wirechat\Wirechat\Events\ConversationAccessRevoked;
 use Wirechat\Wirechat\Models\Group;
 
 class Restrictions
@@ -105,6 +106,12 @@ class Restrictions
 
         if ($endSessions && $subject instanceof User) {
             app(SessionRegistry::class)->end($subject);
+        }
+
+        // A closed group stops reaching the sockets that are already subscribed.
+        if ($subject instanceof Group && $subject->conversation !== null) {
+            ConversationAccessRevoked::dispatch($subject->conversation->getKey(), $subject->conversation->participants()->get()
+                ->map(static fn ($member): array => ['type' => $member->participantable_type, 'id' => $member->participantable_id])->all());
         }
 
         if ($notify && $subject instanceof User) {

@@ -26,6 +26,10 @@ return [
     'subscribe_timeout' => $limit('REVERB_SUBSCRIBE_TIMEOUT', 30),
     'auth_per_minute' => $limit('REVERB_AUTH_PER_MINUTE', 120),
     'auth_per_ip' => $limit('REVERB_AUTH_PER_IP', 600),
+    // How often open sockets are checked against their session.
+    'revalidate_seconds' => $limit('REVERB_REVALIDATE_SECONDS', 60),
+    // Tabs, widgets and phones of one account together.
+    'max_connections_per_account' => $limit('REVERB_MAX_CONNECTIONS_PER_ACCOUNT', 20),
 
     'servers' => [
         'reverb' => [

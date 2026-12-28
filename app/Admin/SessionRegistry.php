@@ -70,6 +70,23 @@ class SessionRegistry
         });
     }
 
+    /**
+     * Closes the sockets of these accounts without ending their sessions: each
+     * one connects again and is authorized for what it may still read.
+     *
+     * @param  list<int|string>  $users
+     */
+    public function disconnect(array $users): void
+    {
+        if ($users === [] || ! Schema::hasTable('user_sessions')) {
+            return;
+        }
+
+        foreach (DB::table('user_sessions')->whereIn('user_id', $users)->pluck('token') as $token) {
+            ReverbSession::revoke($token);
+        }
+    }
+
     /** @return list<object{id: int, ip: ?string, device: ?string, created_at: string, last_seen_at: string}> */
     public function of(User $user): array
     {

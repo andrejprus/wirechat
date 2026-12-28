@@ -13,12 +13,14 @@ class ReverbBroadcaster extends PusherBroadcaster
     #[\Override]
     public function validAuthenticationResponse($request, $result)
     {
-        if (! $request->hasSession() || ! ReverbAccess::acceptsChannel($request->channel_name)) {
+        $user = $request->user();
+
+        if (! $request->hasSession() || $user === null || ! ReverbAccess::acceptsChannel($request->channel_name)) {
             throw new AccessDeniedHttpException;
         }
 
         return $this->decodePusherResponse($request, $this->getPusher()->authorizeChannel(
-            $request->channel_name, $request->socket_id, ReverbSession::grantData($request->session()->getId())
+            $request->channel_name, $request->socket_id, ReverbSession::grantData($request->session()->getId(), $user::class.':'.$user->getAuthIdentifier())
         ));
     }
 }

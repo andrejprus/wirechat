@@ -17,15 +17,16 @@ export function localScript<T>(path: () => string, read: (script: HTMLScriptElem
             script.onload = script.onerror = null;
             script.remove();
             if (value !== undefined) resolve(value);
-            else {
-                pending = undefined;
-                reject(new Error('Could not load ' + file));
-            }
+            else reject(new Error('Could not load ' + file));
         };
         const timer = setTimeout(() => finish(), 20000);
         // A server can also return an error page with HTTP status 200.
         script.onload = () => finish(read(script));
         script.onerror = () => finish();
         document.head.append(script);
+    }).catch(error => {
+        // Also allow a retry if creating or attaching the script threw.
+        pending = undefined;
+        throw error;
     });
 }

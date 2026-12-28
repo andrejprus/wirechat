@@ -95,5 +95,12 @@
                 @include($footerView)
             </div>
         @endisset
+
+        {{-- Plain text after the last block, such as a version number. --}}
+        @isset ($footnoteView)
+            <div x-show="!term">
+                @include($footnoteView)
+            </div>
+        @endisset
     </div>
 </x-wirechat::settings-page>

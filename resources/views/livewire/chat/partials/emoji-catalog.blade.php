@@ -1,7 +1,12 @@
 {{-- A teleported picker can outlive the composer during a history or page swap. --}}
 <template x-if="$data.emojiPickerMounted === true">
     <emoji-picker dusk="{{ $pickerDusk }}" @emoji-click="insertEmoji($event.detail.unicode)"
-        x-init="configureEmojiPicker($el, @js($emojiPickerI18n))"
+        @if ($emojiLabelsInFooter ?? false)
+            x-init="configureEmojiPicker($el)"
+        @else
+            {{-- Published footers can still include this partial without the shared attribute. --}}
+            x-init="configureEmojiPicker($el, @js($emojiPickerI18n))"
+        @endif
         data-source="{{ asset('vendor/wirechat/emoji/data.json') }}"
         class="wc-emoji-picker flex h-full rounded-xl"
         x-bind:class="$data.emojiPickerState !== 'ready' && 'invisible'"></emoji-picker>

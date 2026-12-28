@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Broadcasting;
 
+use Laravel\Reverb\Contracts\ApplicationProvider;
 use Laravel\Reverb\Contracts\Connection;
 use Laravel\Reverb\Protocols\Pusher\Exceptions\InvalidOrigin;
 use Laravel\Reverb\Protocols\Pusher\Exceptions\RateLimitExceeded;
@@ -12,15 +13,20 @@ use Ratchet\RFC6455\Messaging\Frame;
 use Ratchet\RFC6455\Messaging\FrameInterface;
 use React\EventLoop\Loop;
 use React\EventLoop\TimerInterface;
+use Throwable;
 
 final class ReverbServer extends Server
 {
     /** @var array<int, TimerInterface> */
     private array $pending = [];
 
+    private ?TimerInterface $revalidation = null;
+
     #[\Override]
     public function open(Connection $connection): void
     {
+        $this->revalidation ??= Loop::addPeriodicTimer(config('reverb.revalidate_seconds'), $this->revalidate(...));
+
         parent::open($connection);
 
         if (($this->connections->for($connection->app())[$connection->id()] ?? null) !== $connection) {
@@ -36,6 +42,34 @@ final class ReverbServer extends Server
                 $connection->terminate();
             }
         });
+    }
+
+    /**
+     * A subscription outlives the request that granted it. Close the sockets
+     * whose session has since expired, been destroyed or been revoked.
+     */
+    private function revalidate(): void
+    {
+        $alive = [];
+
+        foreach (app(ApplicationProvider::class)->all() as $application) {
+            foreach ($this->channels->for($application)->connections() as $connection) {
+                $identity = (string) $connection->data('user_id');
+
+                try {
+                    $alive[$identity] ??= ReverbSession::alive($identity);
+
+                    if (! $alive[$identity] || ReverbSession::revokedSince($identity, (int) $connection->data('issued_at'))) {
+                        $connection->connection()->disconnect();
+                    }
+                } catch (Throwable $e) {
+                    // The store is away: look again at the next turn.
+                    report($e);
+
+                    return;
+                }
+            }
+        }
     }
 
     #[\Override]

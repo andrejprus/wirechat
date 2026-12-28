@@ -130,7 +130,8 @@ final class MessageSearch
         $query = clone $this->messages;
 
         if ($before !== null) {
-            $at = $query->getModel()->newQueryWithoutScopes()->whereKey($before)->toBase()->value('created_at');
+            // Read among the searched messages only: a foreign id must reveal nothing.
+            $at = (clone $this->messages)->whereKey($before)->toBase()->value($query->getModel()->getQualifiedCreatedAtColumn());
             $query->where(fn (Builder $older) => $older->where('created_at', '<', $at)
                 ->orWhere(fn (Builder $tie) => $tie->where('created_at', $at)->where('id', '<', $before)));
         }

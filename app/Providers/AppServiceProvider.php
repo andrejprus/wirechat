@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Admin\SessionRegistry;
 use App\Broadcasting\AuthorizeChannel;
 use App\Broadcasting\ReverbBroadcaster;
 use App\Broadcasting\ReverbEvents;
@@ -35,6 +36,7 @@ use Livewire\Drawer\Utils;
 use Livewire\Livewire;
 use Livewire\Mechanisms\HandleRequests\EndpointResolver;
 use Pusher\Pusher;
+use Wirechat\Wirechat\Events\ConversationAccessRevoked;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -242,6 +244,15 @@ class AppServiceProvider extends ServiceProvider
             if ($event->guard === 'web' && request()->hasSession()) {
                 ReverbSession::revoke(hash('sha256', request()->session()->getId()));
             }
+        });
+
+        Event::listen(ConversationAccessRevoked::class, static function (ConversationAccessRevoked $event): void {
+            $type = (new User)->getMorphClass();
+
+            app(SessionRegistry::class)->disconnect(array_column(
+                array_filter($event->participants, static fn (array $participant): bool => $participant['type'] === $type),
+                'id',
+            ));
         });
 
         RateLimiter::for('wirechat-reverb', static function (Request $request): array {

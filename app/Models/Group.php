@@ -21,6 +21,7 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use RuntimeException;
 use Wirechat\Wirechat\Database\Factories\GroupFactory;
 use Wirechat\Wirechat\Enums\GroupType;
+use Wirechat\Wirechat\Events\ConversationAccessRevoked;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\AgeRestrictions;
@@ -451,6 +452,10 @@ class Group extends Model
 
                 if ($account instanceof Model && $restrictions->allows($before, $account) !== $restrictions->allows($age, $account)) {
                     app(LiveUpdates::class)->membership($member);
+
+                    if (! $restrictions->allows($age, $account)) {
+                        ConversationAccessRevoked::for($member);
+                    }
                 }
             }
         });

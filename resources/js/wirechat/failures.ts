@@ -48,9 +48,14 @@ export function reportFailure(status: number, owner: Owner): boolean {
  * An expired page or an empty answer, which Livewire asks about with confirm().
  * Only the package's own pages: a host's page keeps Livewire's prompt.
  */
+let expiryAsked = false;
+
 function offerReload(status: number): boolean {
     const text = document.querySelector<HTMLElement>('[data-wc-reload]')?.dataset;
     if (!text || !document.documentElement.hasAttribute('data-wirechat-appearance') || (status !== 419 && status !== 200)) return false;
+    // Once is enough for an expired page: a poll would ask again and again.
+    if (status === 419 && expiryAsked) return true;
+    expiryAsked ||= status === 419;
     void askConfirm({ message: (status === 419 ? text.wcExpired : text.wcUnexpected) ?? '', label: text.wcReload })
         .then(confirmed => { if (confirmed) window.location.reload(); });
     return true;

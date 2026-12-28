@@ -82,6 +82,8 @@ class Access
 
     public static function conversation(Model|Authenticatable|null $user, string $ability, Conversation $conversation, ?Participant $participant = null, mixed ...$arguments): bool
     {
+        $participant = self::ownParticipant($user, $conversation, $participant);
+
         return static::isMember($user, $conversation, $participant)
             && ($ability !== 'viewChat' || self::allowsMember($user, $conversation))
             && static::inspect($user, $ability, $conversation, Wirechat::conversationPolicyClass(), $arguments);
@@ -118,6 +120,7 @@ class Access
     public static function group(Model|Authenticatable|null $user, string $ability, ?Group $group, ?Participant $participant = null): bool
     {
         $conversation = $group?->conversation;
+        $participant = $conversation !== null ? self::ownParticipant($user, $conversation, $participant) : null;
 
         return $conversation !== null
             && static::conversation($user, 'viewChat', $conversation, $participant)
@@ -136,9 +139,7 @@ class Access
             $context = $conversation;
         }
 
-        if ($participant !== null && (string) $participant->conversation_id !== (string) $message->conversation_id) {
-            $participant = null;
-        }
+        $participant = $conversation !== null ? self::ownParticipant($user, $conversation, $participant) : null;
 
         return $conversation !== null
             && static::isMember($user, $conversation, $participant)
@@ -151,14 +152,22 @@ class Access
             return false;
         }
 
-        if ($participant !== null
+        return $participant !== null || $user->belongsToConversation($conversation);
+    }
+
+    /**
+     * A record passed along to save a query counts only as the user's own place in
+     * this conversation. Any other one, or one left behind, is dropped: policies
+     * read the role from it.
+     */
+    private static function ownParticipant(Model|Authenticatable|null $user, Conversation $conversation, ?Participant $participant): ?Participant
+    {
+        return $user !== null && $participant !== null
             && (string) $participant->conversation_id === (string) $conversation->getKey()
             && (string) $participant->participantable_id === (string) $user->getKey()
-            && $participant->participantable_type === $user->getMorphClass()) {
-            return true;
-        }
-
-        return $user->belongsToConversation($conversation);
+            && $participant->participantable_type === $user->getMorphClass()
+            && ! $participant->hasExited()
+            && ! $participant->isRemovedByAdmin() ? $participant : null;
     }
 
     /**

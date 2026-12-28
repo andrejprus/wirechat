@@ -3,14 +3,10 @@
  * side is bounded and the metadata goes. The server does the same again for what
  * still arrives large.
  */
-import type { CompressionRules, Layer } from './composer-wire';
+import { isPhoto, type CompressionRules, type Layer } from './composer-wire';
 
 export const photoFont = 'system-ui, sans-serif';
 const maxEditorPixels = 16_000_000;
-
-const types = ['image/jpeg', 'image/png', 'image/webp'];
-
-export const isPhoto = (file: File) => types.includes(file.type);
 
 /**
  * Whether redrawing the file would change what it is: an animated PNG or WebP, or a
@@ -34,10 +30,15 @@ export async function animated(file: File) {
     return false;
 }
 
-function transparent(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) {
-    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-    for (let at = 3; at < pixels.length; at += 4) {
-        if (pixels[at]! < 255) return true;
+function transparent(context: CanvasRenderingContext2D) {
+    // Read at most 4 MiB of RGBA at a time, and stop on the first transparent pixel.
+    const { width, height } = context.canvas;
+    const rows = Math.max(1, Math.floor(1_048_576 / width));
+    for (let top = 0; top < height; top += rows) {
+        const pixels = context.getImageData(0, top, width, Math.min(rows, height - top)).data;
+        for (let at = 3; at < pixels.length; at += 4) {
+            if (pixels[at]! < 255) return true;
+        }
     }
     return false;
 }
@@ -46,13 +47,14 @@ function transparent(context: CanvasRenderingContext2D, canvas: HTMLCanvasElemen
  * the untouched photo for an edit that could not be drawn. */
 export async function preparePhoto(file: File, rules: CompressionRules | null | undefined, layers: Layer[] | undefined, allowPng: boolean) {
     const editing = !!layers?.length;
+    const fallback = editing ? null : file;
     // The editor already checked the source before enabling drawing.
     if (!editing && (!rules || !isPhoto(file) || typeof createImageBitmap !== 'function' || await animated(file))) return file;
     let bitmap: ImageBitmap;
     try {
         bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
     } catch {
-        return editing ? null : file;
+        return fallback;
     }
     const canvas = document.createElement('canvas');
     let context: CanvasRenderingContext2D | null;
@@ -65,7 +67,7 @@ export async function preparePhoto(file: File, rules: CompressionRules | null | 
         canvas.width = Math.max(1, round(width * scale));
         canvas.height = Math.max(1, round(height * scale));
         context = canvas.getContext('2d');
-        if (!context) return editing ? null : file;
+        if (!context) return fallback;
         if (editing && !png) {
             context.fillStyle = '#fff';
             context.fillRect(0, 0, canvas.width, canvas.height);
@@ -88,10 +90,12 @@ export async function preparePhoto(file: File, rules: CompressionRules | null | 
             context.fillText(layer.text, layer.x * canvas.width, layer.y * canvas.height);
         }
     }
-    const type = png && (!rules || transparent(context, canvas)) ? 'image/png' : 'image/jpeg';
+    const type = png && (!rules || transparent(context)) ? 'image/png' : 'image/jpeg';
     const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, type, rules?.quality ?? 0.95));
-    if (!blob) return editing ? null : file;
+    // Release the backing store before the next photo in a batch.
+    canvas.width = 0;
+    if (!blob) return fallback;
     if (!editing && blob.size >= file.size) return file;
-    const name = file.name.replace(/\.[^.]*$/, '') + (type === 'image/png' ? '.png' : '.jpg');
-    return new File([blob], name, { type, lastModified: file.lastModified });
+    const name = file.name.replace(/\.[^.]*$/, '') + (blob.type === 'image/png' ? '.png' : '.jpg');
+    return new File([blob], name, { type: blob.type, lastModified: file.lastModified });
 }

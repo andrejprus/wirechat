@@ -7,6 +7,9 @@
             id="{{ $this->wirechatElementId('chat-footer') }}"
             x-data="wirechatComposer($el, @js($uploadOptions))"
             data-wc-composer
+            @if ($hasEmojiPicker || $hasMediaUploads)
+                data-wc-emoji-labels='@json($emojiPickerI18n, JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_TAG | JSON_UNESCAPED_UNICODE)'
+            @endif
             x-on:wc-drop="acceptDrop($event)"
             x-on:paste="pasteFiles($event)"
             x-on:wc-reply-chosen.window="onReplyChosen($event)"
@@ -17,11 +20,11 @@
     >
 
         @if ($canCompose && $hasEmojiPicker)
-            @include('wirechat::livewire.chat.partials.emoji-picker')
+            @include('wirechat::livewire.chat.partials.emoji-picker', ['emojiLabelsInFooter' => true])
         @endif
 
-        @if ($canCompose && $this->panel()->hasMediaUploads())
-            @include('wirechat::livewire.chat.partials.photo-editor')
+        @if ($canCompose && $hasMediaUploads)
+            @include('wirechat::livewire.chat.partials.photo-editor', ['emojiLabelsInFooter' => true])
         @endif
 
         <section

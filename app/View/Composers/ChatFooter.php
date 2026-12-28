@@ -39,6 +39,7 @@ class ChatFooter extends Composer
     {
         $component = $this->renderedBy($component, Chat::class);
         $panel = $component->panel();
+        $hasMediaUploads = $panel->hasMediaUploads();
         $admin = ($data['authParticipant'] ?? null)?->isAdmin() ?? false;
 
         // The key itself comes back where neither the locale nor the fallback is shipped.
@@ -46,8 +47,9 @@ class ChatFooter extends Composer
 
         return [
             'hasEmojiPicker' => $panel->hasEmojiPicker(),
+            'hasMediaUploads' => $hasMediaUploads,
             // With one kind of attachment there is nothing to choose between.
-            'hasSingleAttachmentKind' => $panel->hasFileAttachments() xor $panel->hasMediaUploads(),
+            'hasSingleAttachmentKind' => $panel->hasFileAttachments() xor $hasMediaUploads,
             'floatingEmojiPicker' => $panel->emojiPickerPosition() === EmojiPickerPosition::Floating,
             'emojiPickerI18n' => is_array($emojiPickerI18n) ? $emojiPickerI18n : __('wirechat::chat.emoji_picker', locale: 'en'),
             'authIsAdmin' => $admin,
