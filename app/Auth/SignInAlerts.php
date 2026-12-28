@@ -94,7 +94,7 @@ final class SignInAlerts
         }
 
         return $this->unanswered($user)->when($current !== null, static fn (Builder $query) => $query->where('device_id', '!=', $current))
-            ->latest('id')->limit(3)->get()
+            ->latest('id')->limit(100)->get()
             ->map(fn (object $alert): array => [
                 'id' => (int) $alert->id,
                 'label' => TrustedDevices::label($this->clear($alert->agent)),

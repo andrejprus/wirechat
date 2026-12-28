@@ -20,7 +20,7 @@ class SignInAlertList
     public function compose(View $view): void
     {
         $user = auth()->user();
-        $data = ['signInAlerts' => [], 'mayConfirm' => false, 'passwordDue' => false, 'alertPanel' => null];
+        $data = ['signInAlerts' => [], 'moreAlerts' => 0, 'mayConfirm' => false, 'passwordDue' => false, 'alertPanel' => null];
 
         if ($user instanceof User && $user->hasVerifiedEmail() && $this->alerts->available()) {
             $current = $this->devices->current(request(), $user);
@@ -28,15 +28,18 @@ class SignInAlertList
             $pending = array_values(array_filter($this->alerts->pending($user, $current),
                 static fn (array $alert): bool => ! in_array($alert['id'], $hidden, true)));
             $zone = $pending === [] ? null : ViewerZone::of($user);
+            $passwordDue = $this->alerts->passwordDue($user);
 
             $data = [
                 'signInAlerts' => array_map(static fn (array $alert): array => [
                     ...$alert,
                     'label' => $alert['label'] ?? __('account::devices.unknown'),
                     'time' => Carbon::parse($alert['at'], config('app.timezone'))->setTimezone($zone)->locale(app()->getLocale())->isoFormat('LL LT'),
-                ], $pending),
+                ], array_slice($pending, 0, 1)),
+                // One card at a time, so that the chats stay in reach on a phone.
+                'moreAlerts' => max(0, count($pending) + (int) $passwordDue - 1),
                 'mayConfirm' => $pending !== [] && $this->alerts->mayConfirm($user, $current),
-                'passwordDue' => $this->alerts->passwordDue($user),
+                'passwordDue' => $passwordDue && $pending === [],
                 'alertPanel' => Wirechat::getDefaultPanel()->getId(),
             ];
         }
