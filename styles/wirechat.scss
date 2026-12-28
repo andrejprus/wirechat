@@ -13,7 +13,6 @@
 @use 'sass:color';
 @use 'sass:list';
 @use 'sass:map';
-@use 'sass:math';
 @use 'sass:selector';
 @use 'sass:string';
 
@@ -35,8 +34,6 @@ $neutral-scale: (
     400: (0.705, 0.022), 500: (0.542, 0.025), 600: (0.442, 0.025), 700: (0.37, 0.025),
     800: (0.274, 0.024), 900: (0.21, 0.022), 950: (0.141, 0.018),
 );
-// Tailwind's two neutral families take the same scale.
-$neutral-families: ('zinc', 'gray');
 
 $surface-scale: (
     'light-primary': (0.995, 0.003),
@@ -109,7 +106,6 @@ $chosen: ':not([data-wc-chat-background="default"])';
 $themed: ':is(html, [data-wc-widget])[data-wc-chat-background]#{$chosen}';
 $themed-dark: ':is(html.dark, .dark [data-wc-widget])[data-wc-chat-background]#{$chosen}';
 $themed-widget: '[data-wc-widget][data-wc-chat-background]#{$chosen}';
-$wallpaper-surfaces: ':is(.app-chat-preview, [data-wc-wallpaper])';
 
 // ---------------------------------------------------------------------------
 // 2. Functions
@@ -123,11 +119,6 @@ $wallpaper-surfaces: ':is(.app-chat-preview, [data-wc-wallpaper])';
 /// color-mix() with variables, which Sass cannot compute itself.
 @function mix-of($color, $share, $other: transparent, $space: srgb) {
     @return string.unquote('color-mix(in #{$space}, #{$color} #{$share}, #{$other})');
-}
-
-/// The brand colour, lighter so that it stands out in the dark.
-@function lifted-brand() {
-    @return mix-of('var(--wc-brand-primary)', 40%, #fff);
 }
 
 /// An oklch() colour of the chosen background, from (lightness, chroma).
@@ -276,7 +267,7 @@ $wallpaper-surfaces: ':is(.app-chat-preview, [data-wc-wallpaper])';
 
 /// Brand-coloured marks, lighter in the dark so that they stand out.
 @mixin brand-mark {
-    @include themed((color: (var(--wc-brand-primary), lifted-brand())));
+    @include themed((color: (var(--wc-brand-primary), mix-of('var(--wc-brand-primary)', 40%, #fff))));
 }
 
 // Shared shapes.
@@ -618,11 +609,9 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
     }
 
     @keyframes wc-pop {
-        @each $step, $scale in (0%: 0.4, 60%: 1.35, 100%: 1) {
-            #{$step} {
-                scale: $scale;
-            }
-        }
+        0% { scale: 0.4; }
+        60% { scale: 1.35; }
+        100% { scale: 1; }
     }
 
     .wc-message-action {
@@ -679,9 +668,7 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         @each $name, $colors in $control-colors {
             @include optional('wc-control-#{$name}', 'var(--color-#{list.nth($colors, 1)})');
         }
-    }
 
-    #{$controls} {
         @include dark {
             @each $name, $colors in $control-colors {
                 @include optional('wc-control-#{$name}', 'var(--color-#{list.nth($colors, 2)})', 'wc-control-dark-#{$name}');
@@ -727,9 +714,7 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         @apply appearance-none w-full cursor-pointer;
         background: transparent;
         accent-color: var(--wc-range-accent, var(--color-zinc-500));
-    }
 
-    .wc-range-zinc {
         @include dark {
             @each $part, $shade in ('track': 700, 'thumb': 300, 'thumb-border': 900) {
                 @include optional('wc-range-#{$part}', 'var(--color-zinc-#{$shade})', 'wc-range-dark-#{$part}');
@@ -1003,18 +988,11 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
     }
 
     /* Filled buttons and marks with white content: the layer only darkens, so contrast grows. */
-    %darkening {
-        @include gradient(br, 'transparent', 'black/25');
-    }
-
     .wc-gradient,
     .wc-settings-symbol,
-    .wc-player-play {
-        @extend %darkening;
-    }
-
+    .wc-player-play,
     .wc-gradient-pressed[aria-pressed='true'] {
-        @extend %darkening;
+        @include gradient(br, 'transparent', 'black/25');
     }
 
     /* Neutral buttons. */
@@ -1106,7 +1084,7 @@ $list-width: var(--wc-settings-list-width, 20rem);
 
 @include on('phone') {
     #{$window} > div {
-        @apply w-full h-full;
+        @apply size-full;
         border-radius: 0;
         padding-block: safe(top) safe(bottom);
     }
@@ -1254,7 +1232,7 @@ $online: #22c55e;
 
 /* Presence: the "online" dot, the status line and the typing indicator. */
 .wc-online-dot {
-    @apply absolute end-0 bottom-0 w-3 h-3 rounded-full;
+    @apply absolute end-0 bottom-0 size-3 rounded-full;
     border: 2px solid var(--wc-light-primary);
     background: $online;
 
@@ -1272,7 +1250,7 @@ $online: #22c55e;
    Every state is 1rem high, and each line truncates on its own. */
 .wc-status,
 .wc-typing {
-    @apply relative w-fit max-w-full overflow-hidden text-ellipsis whitespace-nowrap;
+    @apply relative w-fit max-w-full truncate;
 }
 
 /* Only here: the rule that hides the status while somebody types has to win.
@@ -1301,7 +1279,7 @@ $online: #22c55e;
 .wc-status[data-online]::before {
     content: "";
     inset-inline-start: 0.4375rem;
-    @apply w-1.5 h-1.5 rounded-full;
+    @apply size-1.5 rounded-full;
     background: $online;
     animation: wc-online-pulse 2.4s ease-in-out infinite;
 }
@@ -1312,7 +1290,7 @@ $online: #22c55e;
 
     &::before {
         content: "";
-        @apply start-0 w-3 h-3;
+        @apply start-0 size-3;
         background: currentColor;
         mask: mask-icon(16, 1.5, "<circle cx='8' cy='8' r='6.25'/><path d='M8 4.75V8l2.25 1.5'/>") center / contain no-repeat;
     }
@@ -1361,7 +1339,7 @@ $online: #22c55e;
 
     // The dots rise one after another, 15% apart.
     @for $dot from 1 through 3 {
-        #{math.percentage(math.div($dot * 15, 100))} {
+        #{$dot * 15%} {
             background-position: dot-positions($dot);
         }
     }
@@ -1395,7 +1373,7 @@ $online: #22c55e;
 }
 
 .wc-viewer-button {
-    @apply inline-grid place-items-center w-11 h-11 flex-none rounded-full cursor-pointer text-white touch-manipulation;
+    @apply inline-grid place-items-center size-11 flex-none rounded-full cursor-pointer text-white touch-manipulation;
     background: ink(0.45);
     -webkit-tap-highlight-color: transparent;
 
@@ -1418,7 +1396,7 @@ $online: #22c55e;
     }
 
     > video {
-        @apply w-full h-full;
+        @apply size-full;
     }
 }
 
@@ -1466,8 +1444,7 @@ $online: #22c55e;
 // ----- Touch and safe areas --------------------------------------------------
 
 /* Phones and tablets: every control is at least 44px, and nothing needs hovering. */
-[data-wc-presence-scope] :is(button, a, label, summary),
-[data-wc-dialog] :is(button, a, label, summary) {
+#{$scope} :is(button, a, label, summary) {
     @apply touch-manipulation;
     -webkit-tap-highlight-color: transparent;
 }
@@ -1526,7 +1503,7 @@ $online: #22c55e;
    They stay in the page for screen readers and come back with keyboard focus. */
 @media (hover: none) and (pointer: coarse) {
     .wc-message-actions:not(:focus-within, :has([data-wc-context-open])) {
-        @apply absolute w-px h-px overflow-hidden;
+        @apply absolute size-px overflow-hidden;
         clip-path: inset(50%);
     }
 }
@@ -1570,11 +1547,9 @@ $online: #22c55e;
     }
 }
 
-// Drawing: the only state that shows it.
-$drawings: ('sent': 'sent', 'delivered': 'delivered', 'read': 'read');
 $unused: '.wc-receipt[data-state="sent"] .wc-receipt-two', '.wc-receipt:not([data-state="sent"]) .wc-receipt-one';
-@each $drawing, $state in $drawings {
-    $unused: list.append($unused, '.wc-receipt:not([data-state="#{$state}"]) .wc-receipt-#{$drawing}', comma);
+@each $state in ('sent', 'delivered', 'read') {
+    $unused: list.append($unused, '.wc-receipt:not([data-state="#{$state}"]) .wc-receipt-#{$state}', comma);
 }
 
 #{$unused} {
@@ -1626,12 +1601,12 @@ header[dusk="header"] {
 }
 
 .wc-player-play {
-    @apply grid w-11 h-11 flex-none place-items-center rounded-full text-white cursor-pointer touch-manipulation;
+    @apply grid size-11 flex-none place-items-center rounded-full text-white cursor-pointer touch-manipulation;
     background: var(--wc-brand-primary);
     -webkit-tap-highlight-color: transparent;
 
     svg {
-        @apply w-5.5 h-5.5;
+        @apply size-5.5;
     }
 }
 
@@ -1648,13 +1623,13 @@ header[dusk="header"] {
 }
 
 .wc-player-title {
-    @apply overflow-hidden font-medium text-ellipsis whitespace-nowrap;
+    @apply truncate font-medium;
     font-size: 0.8125rem;
     line-height: 1.0625rem;
 }
 
 .wc-player-error {
-    @apply block overflow-hidden text-ellipsis whitespace-nowrap;
+    @apply block truncate;
     font-size: 0.75rem;
     line-height: 1.75rem;
 }
@@ -1764,7 +1739,7 @@ header[dusk="header"] {
 }
 
 .wc-player-rate {
-    @apply grid w-11 h-11 flex-none place-items-center font-semibold tabular-nums cursor-pointer touch-manipulation;
+    @apply grid size-11 flex-none place-items-center font-semibold tabular-nums cursor-pointer touch-manipulation;
     font-size: 0.6875rem;
 
     > * {
@@ -1786,12 +1761,12 @@ header[dusk="header"] {
     background: #000;
 
     > video {
-        @apply w-full h-full object-cover;
+        @apply size-full object-cover;
     }
 }
 
 .wc-note-ring {
-    @apply absolute inset-0 w-full h-full pointer-events-none;
+    @apply absolute inset-0 size-full pointer-events-none;
     transform: rotate(-90deg);
     fill: none;
     stroke: #fff;
@@ -1820,17 +1795,17 @@ header[dusk="header"] {
 }
 
 .wc-controls-centre {
-    @apply absolute top-1/2 left-1/2 grid w-18 h-18 place-items-center rounded-full cursor-pointer;
+    @apply absolute top-1/2 left-1/2 grid size-18 place-items-center rounded-full cursor-pointer;
     transform: translate(-50%, -50%);
     background: ink(0.55);
 }
 
 .wc-controls svg {
-    @apply w-6 h-6;
+    @apply size-6;
 }
 
 .wc-controls-centre svg {
-    @apply w-10 h-10;
+    @apply size-10;
 }
 
 .wc-controls-bar {
@@ -1914,7 +1889,7 @@ header[dusk="header"] {
 }
 
 .wc-player-dot {
-    @apply w-2 h-2 rounded-full;
+    @apply size-2 rounded-full;
     background: var(--wc-brand-primary);
 }
 
@@ -2072,7 +2047,7 @@ $pair-offset: calc(var(--wc-tile) + var(--wc-album-gap));
 
     .wc-attachment img,
     .wc-attachment video {
-        @apply w-full! h-full! object-cover!;
+        @apply size-full! object-cover!;
         max-width: none;
     }
 
@@ -2189,11 +2164,7 @@ $shared: ();
 
 .app-chat-preview,
 .app-chat-swatch {
-    background-color: var(--wc-light-primary);
-}
-
-.dark :is(.app-chat-preview, .app-chat-swatch) {
-    background-color: var(--wc-dark-primary);
+    @include themed((background-color: (var(--wc-light-primary), var(--wc-dark-primary))));
 }
 
 /* A chosen background re-themes the whole page: accents, bubbles, neutral surfaces and controls.
@@ -2212,7 +2183,8 @@ html[data-wc-chat-background]#{$chosen},
         --wc-#{$surface}: #{tone($pair)};
     }
 
-    @each $family in $neutral-families {
+    // Tailwind's two neutral families take the same scale.
+    @each $family in ('zinc', 'gray') {
         @each $shade, $pair in $neutral-scale {
             --color-#{$family}-#{$shade}: #{tone($pair)};
         }
@@ -2234,7 +2206,7 @@ html[data-wc-chat-background]#{$chosen},
     ($themed, 'light-primary', '--wc-primary-tone-bg'),
     ($themed-dark, 'dark-primary', '--wc-primary-tone-dark-bg')
 ) {
-    #{$root} #{$wallpaper-surfaces} .wc-primary-tone-bg {
+    #{$root} :is(.app-chat-preview, [data-wc-wallpaper]) .wc-primary-tone-bg {
         background-color: var(--wc-#{$surface});
         background-image: var(--wc-gradient-bubble), linear-gradient(var(#{$bubble}), var(#{$bubble}));
     }
@@ -2558,9 +2530,7 @@ footer[dusk='signed-in-account'] {
 }
 
 .wc-error-art {
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
+    @apply grid shrink-0 place-items-center;
     @include square(4.5rem);
     border-radius: 9999px;
     background-color: var(--wc-primary-600);
@@ -2582,29 +2552,26 @@ footer[dusk='signed-in-account'] {
     overflow-wrap: anywhere;
 }
 
-// Part: its type, then its colour in light and in dark.
-$error-type: (
-    'code': (
-        (font-size: 0.75rem, font-weight: 600, letter-spacing: 0.12em),
-        (var(--wc-primary-600), var(--wc-primary-400)),
-    ),
-    'title': (
-        (font-size: 1.25rem, line-height: 1.75rem, font-weight: 600, text-wrap: balance),
-        (var(--color-zinc-900), var(--color-zinc-50)),
-    ),
-    'text': (
-        (font-size: 0.875rem, line-height: 1.5rem, text-wrap: pretty),
-        (var(--color-zinc-600), var(--color-zinc-300)),
-    ),
-);
+.wc-error-code {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    @include themed((color: (var(--wc-primary-600), var(--wc-primary-400))));
+}
 
-@each $part, $type in $error-type {
-    .wc-error-#{$part} {
-        @each $property, $value in list.nth($type, 1) {
-            #{$property}: $value;
-        }
-        @include themed((color: list.nth($type, 2)));
-    }
+.wc-error-title {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    text-wrap: balance;
+    @include themed((color: (var(--color-zinc-900), var(--color-zinc-50))));
+}
+
+.wc-error-text {
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    text-wrap: pretty;
+    @include themed((color: (var(--color-zinc-600), var(--color-zinc-300))));
 }
 
 .wc-error-actions {
@@ -2614,9 +2581,7 @@ $error-type: (
 }
 
 .wc-error-action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    @apply inline-flex items-center justify-center;
     gap: 0.5rem;
     min-block-size: 2.75rem;
     inline-size: 100%;
@@ -2693,10 +2658,10 @@ $error-type: (
         @include square(2.75rem);
         margin: 0.5rem;
         box-shadow: halo(0.375rem 14%);
-    }
 
-    .wc-error-art .wc-error-icon {
-        @include square(1.375rem);
+        .wc-error-icon {
+            @include square(1.375rem);
+        }
     }
 }
 
@@ -2719,9 +2684,7 @@ $error-type: (
     inset-block-end: safe(bottom, 0.75rem);
     inset-inline: 0.75rem;
     z-index: 96;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    @apply flex items-center justify-center;
     gap: 0.5rem;
     margin-inline: auto;
     max-inline-size: 26rem;
@@ -2737,8 +2700,7 @@ $error-type: (
 
 /* A refused field and a failed player. */
 .wc-field-error {
-    display: flex;
-    align-items: flex-start;
+    @apply flex items-start;
     gap: 0.375rem;
     font-size: 0.875rem;
     line-height: 1.25rem;
