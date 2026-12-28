@@ -19,7 +19,7 @@ return [
     'delete_confirm' => 'Smazat tento seznam? Žádné chaty ani lidé se nesmažou.',
     'empty_filter' => 'Žádné chaty s lidmi z tohoto seznamu.',
     'skipped' => 'Nevybráni, protože je nelze přidat do skupiny: :names',
-    'icon_choice' => 'Ikona :number',
+    'choose_icon' => 'Vybrat ikonu',
     'colour_choice' => 'Barva :number',
     'name_required' => 'Pojmenujte seznam.',
     'name_long' => 'Název může mít nejvýše :max znaků.',

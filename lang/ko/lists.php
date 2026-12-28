@@ -19,7 +19,7 @@ return [
     'delete_confirm' => '이 목록을 삭제할까요? 채팅이나 사람은 삭제되지 않습니다.',
     'empty_filter' => '이 목록의 사람들과의 채팅이 없습니다.',
     'skipped' => '그룹에 추가할 수 없어 선택되지 않음: :names',
-    'icon_choice' => '아이콘 :number',
+    'choose_icon' => '아이콘 선택',
     'colour_choice' => '색상 :number',
     'name_required' => '목록 이름을 입력하세요.',
     'name_long' => '이름은 최대 :max자입니다.',

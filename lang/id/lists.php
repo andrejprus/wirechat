@@ -19,7 +19,7 @@ return [
     'delete_confirm' => 'Hapus daftar ini? Tidak ada obrolan atau orang yang dihapus.',
     'empty_filter' => 'Tidak ada obrolan dengan orang di daftar ini.',
     'skipped' => 'Tidak dipilih karena tidak dapat ditambahkan ke grup: :names',
-    'icon_choice' => 'Ikon :number',
+    'choose_icon' => 'Pilih ikon',
     'colour_choice' => 'Warna :number',
     'name_required' => 'Beri nama daftar.',
     'name_long' => 'Nama paling banyak :max karakter.',

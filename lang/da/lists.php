@@ -19,7 +19,7 @@ return [
     'delete_confirm' => 'Slet denne liste? Ingen chats og ingen personer slettes.',
     'empty_filter' => 'Ingen chats med personerne på listen.',
     'skipped' => 'Ikke valgt, da de ikke kan føjes til en gruppe: :names',
-    'icon_choice' => 'Ikon :number',
+    'choose_icon' => 'Vælg ikon',
     'colour_choice' => 'Farve :number',
     'name_required' => 'Giv listen et navn.',
     'name_long' => 'Navnet må højst være på :max tegn.',

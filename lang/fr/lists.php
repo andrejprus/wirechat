@@ -19,7 +19,7 @@ return [
     'delete_confirm' => 'Supprimer cette liste ? Aucune discussion ni aucune personne n’est supprimée.',
     'empty_filter' => 'Aucune discussion avec les personnes de cette liste.',
     'skipped' => 'Non sélectionnées, car elles ne peuvent pas être ajoutées à un groupe : :names',
-    'icon_choice' => 'Icône :number',
+    'choose_icon' => 'Choisir une icône',
     'colour_choice' => 'Couleur :number',
     'name_required' => 'Donnez un nom à la liste.',
     'name_long' => 'Le nom peut compter au maximum :max caractères.',

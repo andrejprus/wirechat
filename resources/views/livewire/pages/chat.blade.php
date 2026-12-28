@@ -11,7 +11,6 @@
       @else
         <livewire:wirechat.chat :panel="$panel"  conversation="{{$this->conversation->id}}"/>
       @endif
-      <livewire:wirechat.chats.lists :panel="$panel" />
     </div>
 
 </div>

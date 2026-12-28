@@ -105,6 +105,7 @@ await bundle('emoji/picker.js', {
 }, [localEmojiData("import.meta.url.replace(/[^/]*$/, 'data.json')")]);
 
 assets.set('emoji/data.json', readFileSync(modules + 'emoji-picker-element-data/en/emojibase/data.json'));
+assets.set('emoji/data-ru.json', readFileSync(modules + 'emoji-picker-element-data/ru/emojibase/data.json'));
 
 // Figtree, woff2 only, in the weights the layout uses.
 const css = ['400', '500', '600']

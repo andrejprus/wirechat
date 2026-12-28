@@ -19,7 +19,7 @@ return [
     'delete_confirm' => 'Eliminar esta lista? Nenhuma conversa nem pessoa é eliminada.',
     'empty_filter' => 'Não há conversas com as pessoas desta lista.',
     'skipped' => 'Não selecionadas, porque não podem ser adicionadas a um grupo: :names',
-    'icon_choice' => 'Ícone :number',
+    'choose_icon' => 'Escolher ícone',
     'colour_choice' => 'Cor :number',
     'name_required' => 'Dê um nome à lista.',
     'name_long' => 'O nome pode ter no máximo :max caracteres.',

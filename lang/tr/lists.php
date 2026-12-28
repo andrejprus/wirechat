@@ -19,7 +19,7 @@ return [
     'delete_confirm' => 'Bu liste silinsin mi? Hiçbir sohbet veya kişi silinmez.',
     'empty_filter' => 'Bu listedeki kişilerle sohbet yok.',
     'skipped' => 'Gruba eklenemedikleri için seçilmedi: :names',
-    'icon_choice' => 'Simge :number',
+    'choose_icon' => 'Simge seç',
     'colour_choice' => 'Renk :number',
     'name_required' => 'Listeye bir ad verin.',
     'name_long' => 'Ad en fazla :max karakter olabilir.',

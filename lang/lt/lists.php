@@ -19,7 +19,7 @@ return [
     'delete_confirm' => 'Ištrinti šį sąrašą? Nei pokalbiai, nei žmonės neištrinami.',
     'empty_filter' => 'Nėra pokalbių su šio sąrašo žmonėmis.',
     'skipped' => 'Nepažymėti, nes jų negalima pridėti į grupę: :names',
-    'icon_choice' => ':number piktograma',
+    'choose_icon' => 'Pasirinkti piktogramą',
     'colour_choice' => ':number spalva',
     'name_required' => 'Pavadinkite sąrašą.',
     'name_long' => 'Pavadinimas gali būti ne ilgesnis nei :max simbolių.',

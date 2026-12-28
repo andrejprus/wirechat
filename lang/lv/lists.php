@@ -19,7 +19,7 @@ return [
     'delete_confirm' => 'Dzēst šo sarakstu? Netiek dzēstas ne tērzēšanas, ne cilvēki.',
     'empty_filter' => 'Nav tērzēšanu ar šī saraksta cilvēkiem.',
     'skipped' => 'Nav atlasīti, jo viņus nevar pievienot grupai: :names',
-    'icon_choice' => ':number. ikona',
+    'choose_icon' => 'Izvēlēties ikonu',
     'colour_choice' => ':number. krāsa',
     'name_required' => 'Dodiet sarakstam nosaukumu.',
     'name_long' => 'Nosaukumā drīkst būt ne vairāk kā :max rakstzīmes.',

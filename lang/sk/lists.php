@@ -19,7 +19,7 @@ return [
     'delete_confirm' => 'Odstrániť tento zoznam? Žiadne čety ani ľudia sa neodstránia.',
     'empty_filter' => 'Žiadne čety s ľuďmi z tohto zoznamu.',
     'skipped' => 'Nevybraní, pretože ich nemožno pridať do skupiny: :names',
-    'icon_choice' => 'Ikona :number',
+    'choose_icon' => 'Vybrať ikonu',
     'colour_choice' => 'Farba :number',
     'name_required' => 'Pomenujte zoznam.',
     'name_long' => 'Názov môže mať najviac :max znakov.',

@@ -19,7 +19,7 @@ return [
     'delete_confirm' => 'Ștergi această listă? Nu se șterg conversații și nici persoane.',
     'empty_filter' => 'Nu există conversații cu persoanele din această listă.',
     'skipped' => 'Neselectate, deoarece nu pot fi adăugate într-un grup: :names',
-    'icon_choice' => 'Pictograma :number',
+    'choose_icon' => 'Alege o pictogramă',
     'colour_choice' => 'Culoarea :number',
     'name_required' => 'Dă un nume listei.',
     'name_long' => 'Numele poate avea cel mult :max caractere.',

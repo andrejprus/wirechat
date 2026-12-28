@@ -19,7 +19,7 @@ return [
     'delete_confirm' => '删除此列表？聊天和联系人不会被删除。',
     'empty_filter' => '没有与此列表中联系人的聊天。',
     'skipped' => '以下联系人无法加入群组，因此未选中：:names',
-    'icon_choice' => '图标 :number',
+    'choose_icon' => '选择图标',
     'colour_choice' => '颜色 :number',
     'name_required' => '请为列表命名。',
     'name_long' => '名称最多 :max 个字符。',

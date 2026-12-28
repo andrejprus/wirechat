@@ -19,7 +19,7 @@ return [
     'delete_confirm' => 'Törlöd ezt a listát? Sem csevegés, sem személy nem törlődik.',
     'empty_filter' => 'Nincs csevegés a lista tagjaival.',
     'skipped' => 'Nincsenek kijelölve, mert nem adhatók csoporthoz: :names',
-    'icon_choice' => ':number. ikon',
+    'choose_icon' => 'Ikon választása',
     'colour_choice' => ':number. szín',
     'name_required' => 'Adj nevet a listának.',
     'name_long' => 'A név legfeljebb :max karakter lehet.',

@@ -19,7 +19,7 @@ return [
     'delete_confirm' => 'Delete this list? No chats and no people are deleted.',
     'empty_filter' => 'No chats with the people in this list.',
     'skipped' => 'Not selected, as they cannot be added to a group: :names',
-    'icon_choice' => 'Icon :number',
+    'choose_icon' => 'Choose an icon',
     'colour_choice' => 'Colour :number',
     'name_required' => 'Give the list a name.',
     'name_long' => 'The name can be at most :max characters.',

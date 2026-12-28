@@ -13,6 +13,7 @@ import { wirechatAutoLoad } from './wirechat/auto-load';
 import { wirechatChats } from './wirechat/chats';
 import { wirechatChatMenu } from './wirechat/chat-menu';
 import { wirechatAttachments, wirechatComposer, wirechatDraft, wirechatEditor } from './wirechat/composer';
+import { wirechatListIcon } from './wirechat/list-icon';
 import { wirechatClamp, wirechatSplitCounter } from './wirechat/message-split';
 import { styleConfirms, wirechatConfirm } from './wirechat/confirm';
 import { wirechatCopy } from './wirechat/copy';
@@ -67,6 +68,7 @@ styleConfirms();
 warnAboutExternalLinks();
 
 register({
+    wirechatListIcon,
     wirechatAccess,
     wirechatActions,
     wirechatAvatar,

@@ -19,7 +19,7 @@ return [
     'delete_confirm' => 'Poistetaanko lista? Keskusteluja tai henkilöitä ei poisteta.',
     'empty_filter' => 'Ei keskusteluja tämän listan henkilöiden kanssa.',
     'skipped' => 'Ei valittu, koska heitä ei voi lisätä ryhmään: :names',
-    'icon_choice' => 'Kuvake :number',
+    'choose_icon' => 'Valitse kuvake',
     'colour_choice' => 'Väri :number',
     'name_required' => 'Anna listalle nimi.',
     'name_long' => 'Nimessä voi olla enintään :max merkkiä.',

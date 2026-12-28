@@ -19,7 +19,7 @@ return [
     'delete_confirm' => 'Eliminare questa lista? Nessuna chat e nessuna persona viene eliminata.',
     'empty_filter' => 'Nessuna chat con le persone di questa lista.',
     'skipped' => 'Non selezionate perché non possono essere aggiunte a un gruppo: :names',
-    'icon_choice' => 'Icona :number',
+    'choose_icon' => 'Scegli un’icona',
     'colour_choice' => 'Colore :number',
     'name_required' => 'Dai un nome alla lista.',
     'name_long' => 'Il nome può avere al massimo :max caratteri.',

@@ -19,7 +19,7 @@ return [
     'delete_confirm' => 'Deze lijst verwijderen? Er worden geen chats en geen mensen verwijderd.',
     'empty_filter' => 'Geen chats met de mensen in deze lijst.',
     'skipped' => 'Niet geselecteerd, omdat ze niet aan een groep kunnen worden toegevoegd: :names',
-    'icon_choice' => 'Pictogram :number',
+    'choose_icon' => 'Kies een pictogram',
     'colour_choice' => 'Kleur :number',
     'name_required' => 'Geef de lijst een naam.',
     'name_long' => 'De naam mag hoogstens :max tekens zijn.',

@@ -19,7 +19,7 @@ return [
     'delete_confirm' => 'このリストを削除しますか？チャットや相手は削除されません。',
     'empty_filter' => 'このリストの相手とのチャットはありません。',
     'skipped' => 'グループに追加できないため選択されていません: :names',
-    'icon_choice' => 'アイコン :number',
+    'choose_icon' => 'アイコンを選ぶ',
     'colour_choice' => '色 :number',
     'name_required' => 'リスト名を入力してください。',
     'name_long' => '名前は :max 文字までです。',

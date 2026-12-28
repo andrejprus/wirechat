@@ -19,7 +19,7 @@ return [
     'delete_confirm' => 'Usunąć tę listę? Żadne czaty ani osoby nie zostaną usunięte.',
     'empty_filter' => 'Brak czatów z osobami z tej listy.',
     'skipped' => 'Niezaznaczone, bo nie można ich dodać do grupy: :names',
-    'icon_choice' => 'Ikona :number',
+    'choose_icon' => 'Wybierz ikonę',
     'colour_choice' => 'Kolor :number',
     'name_required' => 'Nadaj liście nazwę.',
     'name_long' => 'Nazwa może mieć najwyżej :max znaków.',

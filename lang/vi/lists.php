@@ -19,7 +19,7 @@ return [
     'delete_confirm' => 'Xóa danh sách này? Không có cuộc trò chuyện hay người nào bị xóa.',
     'empty_filter' => 'Không có cuộc trò chuyện với người trong danh sách này.',
     'skipped' => 'Không được chọn vì không thể thêm vào nhóm: :names',
-    'icon_choice' => 'Biểu tượng :number',
+    'choose_icon' => 'Chọn biểu tượng',
     'colour_choice' => 'Màu :number',
     'name_required' => 'Đặt tên cho danh sách.',
     'name_long' => 'Tên dài tối đa :max ký tự.',

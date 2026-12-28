@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Services;
 
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
@@ -30,7 +31,7 @@ class ContactLists
 
     public const int NAME_LENGTH = 40;
 
-    public const array ICONS = ['users', 'heart', 'home', 'briefcase', 'star', 'chat', 'globe', 'flag'];
+    public const string ICON = "\u{1F465}";
 
     public const array COLOURS = ['zinc', 'red', 'amber', 'emerald', 'sky', 'violet', 'pink'];
 
@@ -49,6 +50,13 @@ class ContactLists
         return ContactList::query()->ownedBy($owner)->findOrFail((int) $id);
     }
 
+    /** Exactly one emoji, so that the picture can never carry words. */
+    public static function isEmoji(mixed $value): bool
+    {
+        return is_string($value) && strlen($value) <= 40 && grapheme_strlen($value) === 1
+            && preg_match('/\p{Extended_Pictographic}|\p{Regional_Indicator}|\x{20E3}/u', $value) === 1;
+    }
+
     /** A new list, or with `$list` the new name and look of one the owner has. */
     public function save(Model $owner, mixed $name, mixed $icon, mixed $colour, ?ContactList $list = null): ContactList
     {
@@ -56,7 +64,7 @@ class ContactLists
             ['name' => is_string($name) ? trim($name) : $name, 'icon' => $icon, 'colour' => $colour],
             [
                 'name' => ['required', 'string', 'max:'.self::NAME_LENGTH],
-                'icon' => ['required', 'in:'.implode(',', self::ICONS)],
+                'icon' => ['required', 'string', fn (string $attribute, mixed $value, Closure $fail) => self::isEmoji($value) || $fail(__('wirechat::lists.choose_icon'))],
                 'colour' => ['required', 'in:'.implode(',', self::COLOURS)],
             ],
             [
@@ -156,8 +164,11 @@ class ContactLists
     public function partners(Model $owner, Panel $panel, string $search): Collection
     {
         $search = trim($search);
+        $others = $this->others($owner);
+
+        // Nothing typed yet: the first of them, so that the choice is never empty.
         if ($search === '') {
-            return collect();
+            return $this->people($others);
         }
 
         $columns = [];
@@ -168,8 +179,13 @@ class ContactLists
                 return in_array($field, $columns[$table], true);
             });
 
-        return $this->others($owner)->whereHas('participantable', $matching->apply(...))
-            ->with('participantable')->limit(self::FOUND)->get()
+        return $this->people($others->whereHas('participantable', $matching->apply(...)));
+    }
+
+    /** @return Collection<int, Model> */
+    private function people(Builder $participants): Collection
+    {
+        return $participants->with('participantable')->orderByDesc('id')->limit(self::FOUND)->get()
             ->map(fn (Model $participant): ?Model => $participant->getRelation('participantable'))->filter()
             ->unique(fn (Model $person): string => $person->getMorphClass().'|'.$person->getKey())->values()->toBase();
     }

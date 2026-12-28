@@ -19,7 +19,7 @@ return [
     'delete_confirm' => 'Ta bort listan? Inga chattar och inga personer tas bort.',
     'empty_filter' => 'Inga chattar med personerna i listan.',
     'skipped' => 'Inte valda, eftersom de inte kan läggas till i en grupp: :names',
-    'icon_choice' => 'Ikon :number',
+    'choose_icon' => 'Välj ikon',
     'colour_choice' => 'Färg :number',
     'name_required' => 'Ge listan ett namn.',
     'name_long' => 'Namnet får vara högst :max tecken.',

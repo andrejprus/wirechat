@@ -19,7 +19,7 @@ return [
     'delete_confirm' => 'Diese Liste löschen? Es werden keine Chats und keine Personen gelöscht.',
     'empty_filter' => 'Keine Chats mit den Personen dieser Liste.',
     'skipped' => 'Nicht ausgewählt, da sie nicht zu Gruppen hinzugefügt werden können: :names',
-    'icon_choice' => 'Symbol :number',
+    'choose_icon' => 'Symbol wählen',
     'colour_choice' => 'Farbe :number',
     'name_required' => 'Gib der Liste einen Namen.',
     'name_long' => 'Der Name darf höchstens :max Zeichen lang sein.',

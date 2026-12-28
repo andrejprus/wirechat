@@ -16,14 +16,21 @@ use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\ContactLists;
 use Wirechat\Wirechat\Support\Access;
 
-/** The viewer's own contact lists: make, change and delete them, and choose who is in them. */
+/**
+ * The viewer's own contact lists: make, change and delete them, and choose who
+ * is in them. It opens in the same window as the settings.
+ */
 class Lists extends ModalComponent
 {
     use HasPanel;
     use ReauthorizesDialog;
     use Widget;
 
-    /** The open list; null shows all of them with the form for a new one. */
+    /** Narrow screens show the lists or one editor; this is the editor of a new list. */
+    #[Locked]
+    public bool $creating = false;
+
+    /** The list being edited; null edits a new one. */
     #[Locked]
     public ?int $editing = null;
 
@@ -31,7 +38,7 @@ class Lists extends ModalComponent
     public mixed $name = '';
 
     #[Locked]
-    public string $icon = 'users';
+    public string $icon = ContactLists::ICON;
 
     #[Locked]
     public string $colour = 'sky';
@@ -67,6 +74,7 @@ class Lists extends ModalComponent
     public static function modalAttributes(): array
     {
         return [
+            'settingsWindow' => true,
             'closeOnEscape' => true,
             'closeOnEscapeIsForceful' => false,
             'destroyOnClose' => true,
@@ -74,7 +82,13 @@ class Lists extends ModalComponent
         ];
     }
 
-    public function open(mixed $list): void
+    public function create(): void
+    {
+        $this->back();
+        $this->creating = true;
+    }
+
+    public function edit(mixed $list): void
     {
         $found = $this->lists()->find($this->owner(), $list);
 
@@ -86,13 +100,13 @@ class Lists extends ModalComponent
 
     public function back(): void
     {
-        $this->reset('editing', 'name', 'icon', 'colour', 'search');
+        $this->reset('creating', 'editing', 'name', 'icon', 'colour', 'search');
         $this->resetValidation();
     }
 
     public function chooseIcon(mixed $icon): void
     {
-        abort_unless(in_array($icon, ContactLists::ICONS, true), 422);
+        abort_unless(ContactLists::isEmoji($icon), 422);
         $this->icon = $icon;
     }
 
@@ -107,7 +121,7 @@ class Lists extends ModalComponent
         $list = $this->lists()->save($this->owner(), $this->name, $this->icon, $this->colour, $this->editing === null ? null : $this->current());
 
         $this->changed();
-        $this->open($list->getKey());
+        $this->edit($list->getKey());
     }
 
     public function deleteList(): void
@@ -144,15 +158,29 @@ class Lists extends ModalComponent
         $panel = $this->panel();
 
         return view('wirechat::livewire.chats.lists', [
-            'lists' => $current === null ? $this->lists()->of($this->owner()) : collect(),
+            'lists' => $this->lists()->of($this->owner()),
             'members' => $members,
             'found' => $current === null ? collect() : $this->found()->reject(fn (Model $person, string $key): bool => $listed->has($key)),
             'searching' => is_string($this->search) && trim($this->search) !== '',
-            'icons' => ContactLists::ICONS,
+            ...$this->pickerData(),
             'colours' => ContactLists::COLOURS,
             'nameLength' => ContactLists::NAME_LENGTH,
             'offersGroup' => $members->isNotEmpty() && $panel->hasGroups() && $panel->hasCreateGroupAction() && Access::createGroups($this->owner()),
         ]);
+    }
+
+    /** @return array<string, mixed> What the emoji catalogue shows its categories and search in. */
+    private function pickerData(): array
+    {
+        $labels = __('wirechat::chat.emoji_picker');
+        $russian = app()->getLocale() === 'ru';
+
+        return [
+            'emojiPickerI18n' => is_array($labels) ? $labels : __('wirechat::chat.emoji_picker', locale: 'en'),
+            // Russian words find emoji in Russian; other languages search the English ones.
+            'emojiData' => $russian ? 'data-ru.json' : 'data.json',
+            'emojiLocale' => $russian ? 'ru' : null,
+        ];
     }
 
     /** @return Collection<string, Model> */

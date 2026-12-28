@@ -7,7 +7,8 @@
             {{-- Published footers can still include this partial without the shared attribute. --}}
             x-init="configureEmojiPicker($el, @js($emojiPickerI18n))"
         @endif
-        data-source="{{ asset('vendor/wirechat/emoji/data.json') }}"
+        data-source="{{ asset('vendor/wirechat/emoji/'.($emojiData ?? 'data.json')) }}"
+        @if ($emojiLocale ?? null) locale="{{ $emojiLocale }}" @endif
         class="wc-emoji-picker flex h-full rounded-xl"
         x-bind:class="$data.emojiPickerState !== 'ready' && 'invisible'"></emoji-picker>
 </template>

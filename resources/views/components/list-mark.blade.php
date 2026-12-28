@@ -1,12 +1,13 @@
-{{-- The picture of a contact list, in its colour. --}}
+{{-- The picture of a contact list, on a tile of its colour. --}}
 @props(['icon', 'colour'])
 
-<x-wirechat::glyph :name="$icon" {{ $attributes->class([
-    'text-zinc-500 dark:text-zinc-400' => $colour === 'zinc',
-    'text-red-600 dark:text-red-400' => $colour === 'red',
-    'text-amber-600 dark:text-amber-400' => $colour === 'amber',
-    'text-emerald-600 dark:text-emerald-400' => $colour === 'emerald',
-    'text-sky-600 dark:text-sky-400' => $colour === 'sky',
-    'text-violet-600 dark:text-violet-400' => $colour === 'violet',
-    'text-pink-600 dark:text-pink-400' => $colour === 'pink',
-]) }} />
+<span aria-hidden="true" {{ $attributes->class([
+    'inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-base leading-none',
+    'from-zinc-400/30 to-zinc-500/20' => $colour === 'zinc',
+    'from-red-400/35 to-red-600/20' => $colour === 'red',
+    'from-amber-300/40 to-amber-600/20' => $colour === 'amber',
+    'from-emerald-400/35 to-emerald-600/20' => $colour === 'emerald',
+    'from-sky-400/35 to-sky-600/20' => $colour === 'sky',
+    'from-violet-400/35 to-violet-600/20' => $colour === 'violet',
+    'from-pink-400/35 to-pink-600/20' => $colour === 'pink',
+]) }}>{{ $icon }}</span>
