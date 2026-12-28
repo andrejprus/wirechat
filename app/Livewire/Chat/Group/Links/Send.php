@@ -15,6 +15,7 @@ use Wirechat\Wirechat\Livewire\Concerns\LoadsSearchParticipants;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\RestoresSelectedMembers;
 use Wirechat\Wirechat\Livewire\Concerns\ShowsPresence;
@@ -24,6 +25,7 @@ use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\PresenceAudience;
+use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\MessageDelivery;
@@ -35,6 +37,7 @@ class Send extends ModalComponent
     use LoadsSearchParticipants;
     use RateLimitsActions;
     use ReauthorizesDialog;
+    use RefusesLockedChat;
     use ResolvesPanelSearchResults;
     use RestoresSelectedMembers;
     use ShowsPresence;
@@ -161,6 +164,11 @@ class Send extends ModalComponent
             } catch (HttpException $refusal) {
                 throw_unless($refusal->getStatusCode() === 403, $refusal);
 
+                continue;
+            }
+
+            // Nothing is written into a chat that is behind its PIN.
+            if ($target && app(ChatLocks::class)->isClosed($target->getKey(), auth()->user())) {
                 continue;
             }
 
@@ -349,6 +357,7 @@ class Send extends ModalComponent
         // The link may belong to another panel, or have been revoked while the dialog was open.
         self::assertInviteContext($panel, $conversation, $group, $invite);
         abort_unless($invite->isActive(), 410, __('wirechat::errors.invite_no_longer_active'));
+        self::refuseLockedChat($conversation);
     }
 
     #[\Override]

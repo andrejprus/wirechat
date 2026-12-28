@@ -226,7 +226,7 @@ trait ChatRowActions
         return array_keys(array_filter([
             'open' => true,
             'noreply' => $participant !== null && $this->waitsForReply($chat),
-            'read' => $unread,
+            'read' => $open && $unread,
             'unread' => $panel->hasUnreadIndicator() && $participant !== null && ! $unread,
             'search' => $open && $panel->hasMessageSearch(),
             'info' => $open && ($chat->isGroup() || ! $chat->hasActiveMessageRequest()),

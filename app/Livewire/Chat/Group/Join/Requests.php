@@ -16,6 +16,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
+use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\JoinRequest;
 use Wirechat\Wirechat\Models\Participant;
@@ -34,6 +35,7 @@ class Requests extends ModalComponent
     use HasPanel;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
+    use RefusesLockedChat;
 
     #[Locked]
     public Conversation $conversation;
@@ -83,6 +85,7 @@ class Requests extends ModalComponent
         $this->authParticipant = $this->conversation->participant(auth()->user());
 
         abort_unless(Access::group(auth()->user(), 'manageJoinRequests', $this->group, $this->authParticipant), 403, __('wirechat::errors.admins_manage_requests'));
+        self::refuseLockedChat($this->conversation);
 
         $this->syncLoadedRequests();
     }
@@ -392,6 +395,7 @@ class Requests extends ModalComponent
     {
         abort_unless($panel->hasGroupInvitations(), 404);
         abort_unless(Access::group(auth()->user(), 'manageJoinRequests', $arguments['conversation']->group), 403, __('wirechat::errors.admins_manage_requests'));
+        self::refuseLockedChat($arguments['conversation']);
     }
 
     protected function liveScopes(): array

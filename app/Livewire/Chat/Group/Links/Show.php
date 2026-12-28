@@ -8,6 +8,7 @@ use Wirechat\Wirechat\Livewire\Chat\Group\ChecksInviteContext;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Participant;
@@ -22,6 +23,7 @@ class Show extends ModalComponent
     use ChecksInviteContext;
     use HasPanel;
     use ReauthorizesDialog;
+    use RefusesLockedChat;
 
     #[Locked]
     public Conversation $conversation;
@@ -105,5 +107,6 @@ class Show extends ModalComponent
         abort_unless($panel->hasGroupInvitations(), 404);
         abort_unless(Access::group(auth()->user(), 'manageInvites', $conversation->group, $participant), 403, __('wirechat::errors.cannot_access_links'));
         self::assertInviteContext($panel, $conversation, $conversation->group, $invite);
+        self::refuseLockedChat($conversation);
     }
 }

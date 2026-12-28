@@ -7,6 +7,7 @@ use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\AgeRestrictions;
@@ -20,6 +21,7 @@ class AgeLimit extends ModalComponent
 {
     use HasPanel;
     use ReauthorizesDialog;
+    use RefusesLockedChat;
 
     #[Locked]
     public Conversation $conversation;
@@ -80,6 +82,7 @@ class AgeLimit extends ModalComponent
     {
         abort_unless(app(AgeRestrictions::class)->enabled(), 404);
         abort_unless(Access::group(auth()->user(), 'manageAgeLimit', $arguments['conversation']->group), 403, __('wirechat::errors.cannot_edit_permissions'));
+        self::refuseLockedChat($arguments['conversation']);
     }
 
     public function render()

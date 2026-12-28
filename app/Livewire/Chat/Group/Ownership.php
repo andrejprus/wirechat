@@ -8,6 +8,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\NormalizesSearch;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
@@ -23,6 +24,7 @@ class Ownership extends ModalComponent
     use HasPanel;
     use NormalizesSearch;
     use ReauthorizesDialog;
+    use RefusesLockedChat;
 
     /** More than this are found by searching. */
     private const int SHOWN = 50;
@@ -70,6 +72,7 @@ class Ownership extends ModalComponent
     public static function authorizeDialogAccess(Panel $panel, array $arguments): void
     {
         abort_unless(Access::group(auth()->user(), 'transferOwnership', $arguments['conversation']->group), 403, __('wirechat::ownership.not_owner'));
+        self::refuseLockedChat($arguments['conversation']);
     }
 
     public function render()

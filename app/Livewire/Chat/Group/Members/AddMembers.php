@@ -15,6 +15,7 @@ use Wirechat\Wirechat\Livewire\Concerns\LoadsSearchParticipants;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ProtectsGroupAddPrivacy;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\RestoresSelectedMembers;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
@@ -41,6 +42,7 @@ class AddMembers extends ModalComponent
     use LoadsSearchParticipants;
     use ProtectsGroupAddPrivacy;
     use ReauthorizesDialog;
+    use RefusesLockedChat;
     use ResolvesPanelSearchResults {
         panelSearchModels as private queryPanelSearchModels;
     }
@@ -424,6 +426,7 @@ class AddMembers extends ModalComponent
             403,
             __('wirechat::errors.cannot_add_members')
         );
+        self::refuseLockedChat($arguments['conversation']);
     }
 
     /** Why the countries or the minimum age of the group keep a person out, or null. */

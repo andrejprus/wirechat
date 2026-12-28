@@ -6,6 +6,7 @@ use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Livewire\Concerns\ValidatesGroupPassword;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
@@ -19,6 +20,7 @@ class Password extends ModalComponent
 {
     use HasPanel;
     use ReauthorizesDialog;
+    use RefusesLockedChat;
     use ValidatesGroupPassword;
 
     #[Locked]
@@ -87,6 +89,7 @@ class Password extends ModalComponent
     {
         abort_unless($panel->hasGroupInvitations() && $panel->hasGroupPasswords(), 404);
         abort_unless(Access::group(auth()->user(), 'manageInvites', $arguments['conversation']->group), 403, __('wirechat::errors.cannot_edit_permissions'));
+        self::refuseLockedChat($arguments['conversation']);
     }
 
     public function render()

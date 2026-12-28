@@ -11,6 +11,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
+use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
@@ -23,6 +24,7 @@ class Permissions extends ModalComponent
     use HasPanel;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
+    use RefusesLockedChat;
     use SendsToasts;
     use WithFileUploads;
 
@@ -125,6 +127,7 @@ class Permissions extends ModalComponent
     public static function authorizeDialogAccess(Panel $panel, array $arguments): void
     {
         abort_unless(Access::group(auth()->user(), 'managePermissions', $arguments['conversation']->group), 403, __('wirechat::errors.cannot_edit_permissions'));
+        self::refuseLockedChat($arguments['conversation']);
     }
 
     private function setDefaultValues(): void

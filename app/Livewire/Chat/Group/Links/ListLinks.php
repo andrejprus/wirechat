@@ -6,6 +6,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
+use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Support\Access;
 
@@ -13,6 +14,7 @@ use Wirechat\Wirechat\Support\Access;
 class ListLinks extends Component
 {
     use HasPanel;
+    use RefusesLockedChat;
 
     #[Locked]
     public Conversation $conversation;
@@ -70,5 +72,6 @@ class ListLinks extends Component
         abort_if($this->conversation->isPrivate(), 403, __('wirechat::errors.groups_only'));
 
         abort_unless(Access::group(auth()->user(), 'manageInvites', $this->conversation->loadMissing('group')->group), 403, $message);
+        self::refuseLockedChat($this->conversation);
     }
 }

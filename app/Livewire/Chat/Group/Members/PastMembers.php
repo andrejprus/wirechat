@@ -12,6 +12,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\NormalizesSearch;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
+use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
@@ -25,6 +26,7 @@ class PastMembers extends ModalComponent
     use NormalizesSearch;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
+    use RefusesLockedChat;
 
     #[Locked]
     public Conversation $conversation;
@@ -79,6 +81,7 @@ class PastMembers extends ModalComponent
         $this->authParticipant = $this->conversation->participant(auth()->user());
 
         abort_unless(Access::group(auth()->user(), 'manageMembers', $this->group, $this->authParticipant), 403, __('wirechat::errors.cannot_view_past_members'));
+        self::refuseLockedChat($this->conversation);
 
         $this->loadPastMembers();
     }
@@ -167,6 +170,7 @@ class PastMembers extends ModalComponent
     public static function authorizeDialogAccess(Panel $panel, array $arguments): void
     {
         abort_unless(Access::group(auth()->user(), 'manageMembers', $arguments['conversation']->group), 403, __('wirechat::errors.cannot_view_past_members'));
+        self::refuseLockedChat($arguments['conversation']);
     }
 
     protected function liveScopes(): array

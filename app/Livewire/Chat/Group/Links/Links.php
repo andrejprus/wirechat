@@ -11,6 +11,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
+use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Participant;
@@ -27,6 +28,7 @@ class Links extends ModalComponent
     use RateLimitsActions;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
+    use RefusesLockedChat;
 
     #[Locked]
     public Conversation $conversation;
@@ -64,6 +66,7 @@ class Links extends ModalComponent
         $this->authParticipant = $this->conversation->participant(auth()->user());
 
         abort_unless($this->canUseInviteLinks(), 403, __('wirechat::errors.cannot_use_links'));
+        self::refuseLockedChat($this->conversation);
 
         $this->invite = $this->resolvePrimaryInvite();
     }
@@ -140,6 +143,7 @@ class Links extends ModalComponent
     {
         abort_unless($panel->hasGroupInvitations(), 404);
         abort_unless(Access::group(auth()->user(), 'inviteViaLink', $arguments['conversation']->group), 403, __('wirechat::errors.cannot_use_links'));
+        self::refuseLockedChat($arguments['conversation']);
     }
 
     #[\Override]
@@ -149,6 +153,7 @@ class Links extends ModalComponent
         $this->group = $this->conversation->group;
         $this->authParticipant = $this->conversation->participant(auth()->user());
         abort_unless($this->canUseInviteLinks(), 403, __('wirechat::errors.cannot_use_links'));
+        self::refuseLockedChat($this->conversation);
     }
 
     protected function liveScopes(): array

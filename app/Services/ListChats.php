@@ -95,8 +95,10 @@ class ListChats
     /** Marks as read what is unread. Receipts follow, as when each chat is opened. */
     public function markRead(Model $owner, Panel $panel, ContactList $list): void
     {
-        $this->each($owner, $panel, $list, function (array $chat) use ($owner): void {
-            if ($chat['unread'] > 0) {
+        $locks = app(ChatLocks::class);
+        $this->each($owner, $panel, $list, function (array $chat) use ($owner, $locks): void {
+            // A chat behind its PIN stays unread: reading it would tell the sender.
+            if ($chat['unread'] > 0 && ! $locks->isClosed($chat['chat']->getKey(), $owner)) {
                 $chat['chat']->markAsRead($owner);
             }
         });

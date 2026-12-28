@@ -111,7 +111,8 @@ class MessageForwarder
     public function allows(Model $user, Conversation $conversation, Panel $panel, EloquentCollection $sources): bool
     {
         $participant = $conversation->participant($user);
-        if ($participant === null || app(SecretChats::class)->isSecret($conversation->getKey())) {
+        if ($participant === null || app(SecretChats::class)->isSecret($conversation->getKey())
+            || app(ChatLocks::class)->isClosed($conversation->getKey(), $user)) {
             return false;
         }
 

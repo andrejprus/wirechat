@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\NormalizesSearch;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
+use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
@@ -23,6 +24,7 @@ class Banned extends ModalComponent
     use NormalizesSearch;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
+    use RefusesLockedChat;
 
     #[Locked]
     public Conversation $conversation;
@@ -120,6 +122,7 @@ class Banned extends ModalComponent
     private static function authorizeManagement(Conversation $conversation, ?Participant $participant, string $message): void
     {
         abort_unless(Access::group(auth()->user(), 'manageMembers', $conversation->group, $participant), 403, $message);
+        self::refuseLockedChat($conversation);
     }
 
     protected function loadBannedMembers(): void

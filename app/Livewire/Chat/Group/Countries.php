@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\PicksCountries;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\CountryRestrictions;
@@ -24,6 +25,7 @@ class Countries extends ModalComponent
     use HasPanel;
     use PicksCountries;
     use ReauthorizesDialog;
+    use RefusesLockedChat;
 
     #[Locked]
     public Conversation $conversation;
@@ -88,6 +90,7 @@ class Countries extends ModalComponent
     {
         abort_unless(app(CountryRestrictions::class)->enabled(), 404);
         abort_unless(Access::group(auth()->user(), 'manageCountries', $arguments['conversation']->group), 403, __('wirechat::errors.cannot_edit_permissions'));
+        self::refuseLockedChat($arguments['conversation']);
     }
 
     public function render()

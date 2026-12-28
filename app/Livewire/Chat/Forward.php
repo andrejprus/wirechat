@@ -16,6 +16,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\MessageForwarder;
 use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\Access;
@@ -109,7 +110,20 @@ class Forward extends ModalComponent
         $direct->load('participants.participantable');
         $groups->load(['participants' => fn ($query) => $query->whereParticipantable($user)]);
 
+        $locks = app(ChatLocks::class);
+
         foreach ($chats as $chat) {
+            // A chat behind its PIN takes nothing, and its person is not offered anew.
+            if ($locks->isClosed($chat->getKey(), $user)) {
+                if ($chat->isSelf()) {
+                    unset($targets['self']);
+                } elseif ($chat->isPrivate() && ($locked = $chat->peerParticipant($user)?->participantable)) {
+                    $known[$locked->getMorphClass().':'.$locked->getKey()] = true;
+                }
+
+                continue;
+            }
+
             if ($chat->isSelf() || app(SecretChats::class)->isSecret($chat->getKey()) || count($targets) >= self::OFFERED || ($chat->isGroup() && ! Access::viewChat($user, $chat))) {
                 continue;
             }

@@ -14,6 +14,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
@@ -27,6 +28,7 @@ class Create extends ModalComponent
     use HasPanel;
     use RateLimitsActions;
     use ReauthorizesDialog;
+    use RefusesLockedChat;
 
     #[Locked]
     public Conversation $conversation;
@@ -71,6 +73,7 @@ class Create extends ModalComponent
         $this->authParticipant = $this->conversation->participant(auth()->user());
 
         abort_unless(Access::group(auth()->user(), 'manageInvites', $this->group, $this->authParticipant), 403, __('wirechat::errors.cannot_create_links'));
+        self::refuseLockedChat($this->conversation);
     }
 
     public function createLink(): void
@@ -162,5 +165,6 @@ class Create extends ModalComponent
     {
         abort_unless($panel->hasGroupInvitations(), 404);
         abort_unless(Access::group(auth()->user(), 'manageInvites', $arguments['conversation']->group), 403, __('wirechat::errors.cannot_create_links'));
+        self::refuseLockedChat($arguments['conversation']);
     }
 }
