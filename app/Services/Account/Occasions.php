@@ -129,7 +129,7 @@ final class Occasions
 
             if (! $peer instanceof User || $participant === null || $peer->isBlocked()
                 || ($item['kind'] === self::BIRTHDAY && $hidden->has($peer->getKey()))
-                || $dismissed->has($item['kind'].':'.$peer->getKey().':'.$item['year'])
+                || $dismissed->has($this->markKind($item).':'.$peer->getKey().':'.$item['year'])
                 || app(Privacy::class)->blocked($viewer, $peer)) {
                 continue;
             }
@@ -252,10 +252,20 @@ final class Occasions
      */
     private function mark(User $viewer, array $item, string $column): bool
     {
-        $key = ['user_id' => $viewer->getKey(), 'peer_id' => $item['peer']->getKey(), 'kind' => $item['kind'], 'year' => $item['year']];
+        $key = ['user_id' => $viewer->getKey(), 'peer_id' => $item['peer']->getKey(), 'kind' => $this->markKind($item), 'year' => $item['year']];
         DB::table('occasion_marks')->insertOrIgnore($key);
 
         return DB::table('occasion_marks')->where($key)->whereNull($column)->update([$column => now()]) === 1;
+    }
+
+    /**
+     * Hiding the notice of the day before must not hide the day itself.
+     *
+     * @param  array{kind: string, today: bool}  $item
+     */
+    private function markKind(array $item): string
+    {
+        return $item['today'] ? $item['kind'] : $item['kind'].'_eve';
     }
 
     /**
