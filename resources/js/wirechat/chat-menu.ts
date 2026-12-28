@@ -4,6 +4,7 @@ import { component, type Id } from './alpine';
 import { positionMessageMenu } from './message-menu';
 import { openPopup } from './popups';
 import { addLayer } from './layers';
+import { markMenuTarget } from './menu-target';
 
 interface MenuList { id: number; name: string; depth: number; in: boolean }
 
@@ -48,6 +49,7 @@ export function wirechatChatMenu() {
     let listening: AbortController | undefined;
     let press: AbortController | undefined;
     let held = false;
+    let unmark: (() => void) | undefined;
 
     return component<ChatMenuWire>()({
         chat: null as string | null,
@@ -108,13 +110,13 @@ export function wirechatChatMenu() {
             event.preventDefault();
             if (held) return;
 
-            const row = target.closest<HTMLElement>('[data-wc-chat]');
-            if (row) return this.open(row.dataset.wcChat!, event.clientX, event.clientY, row);
+            const row = target.closest<HTMLElement>('[data-wc-chat], [data-wc-chat-header]');
+            if (row?.dataset.wcChat) return this.open(row.dataset.wcChat!, event.clientX, event.clientY, row);
 
             // The header and the empty background of the open chat offer its menu.
             const surface = target.closest('[data-wc-chat-header], [data-wc-chat-body]');
             const id = surface?.closest('[data-wc-chat-root]')?.querySelector<HTMLElement>('[data-wc-chat-header]')?.dataset.wcChatHeader;
-            if (id) this.open(id, event.clientX, event.clientY, null);
+            if (id) this.open(id, event.clientX, event.clientY, row);
         },
 
         shortcut(event: KeyboardEvent) {
@@ -136,7 +138,14 @@ export function wirechatChatMenu() {
             const { clientX: x, clientY: y } = event;
             press = new AbortController();
             const options = { signal: press.signal, capture: true, passive: true };
+            // Late enough that a tap or the start of a scroll does not flash the row.
+            const feedback = setTimeout(() => { row.dataset.wcPressing = ''; }, 100);
+            const release = () => {
+                clearTimeout(feedback);
+                delete row.dataset.wcPressing;
+            };
             const timer = setTimeout(() => {
+                release();
                 held = true;
                 this.open(row.dataset.wcChat!, x, y, row);
             }, 470);
@@ -144,7 +153,10 @@ export function wirechatChatMenu() {
                 clearTimeout(timer);
                 press?.abort();
             };
-            press.signal.addEventListener('abort', () => clearTimeout(timer));
+            press.signal.addEventListener('abort', () => {
+                clearTimeout(timer);
+                release();
+            });
             window.addEventListener('pointermove', move => {
                 if (Math.hypot(move.clientX - x, move.clientY - y) > 10) stop();
             }, options);
@@ -155,14 +167,28 @@ export function wirechatChatMenu() {
             return document.querySelector<HTMLElement>(`[data-wc-chat-menu="${this.$root.dataset.wcChatMenuOwner}"]`);
         },
 
-        async open(id: string, x: number, y: number, row: HTMLElement | null) {
+        /** The row or the header the menu was opened on, also after it was drawn anew. */
+        mark(id: string, target: HTMLElement | null) {
+            unmark?.();
+            unmark = undefined;
+            if (!target) return;
+            const name = target.matches('[data-wc-chat]') ? 'data-wc-chat' : 'data-wc-chat-header';
+            const scope = name === 'data-wc-chat' ? this.list() : containingWidget(this.$root) ?? document;
+            unmark = markMenuTarget(() => scope?.querySelector(`[${name}="${CSS.escape(id)}"]`));
+        },
+
+        async open(id: string, x: number, y: number, target: HTMLElement | null) {
             const request = ++wanted;
+            // Shown at once, while the menu is still on its way.
+            this.mark(id, target);
             // A failed request has its own notice: there is just no menu.
             const answer = await this.$wire.chatMenu(id).catch(() => null);
             // A menu of one entry is no menu: a click on the row already opens the chat.
-            if (request !== wanted || !answer || answer.actions.filter(action => action !== 'mentions').length < 2) return;
+            if (request !== wanted) return;
+            if (!answer || answer.actions.filter(action => action !== 'mentions').length < 2) return this.mark(id, null);
             this.close(false);
-            opener = row;
+            opener = target?.matches('[data-wc-chat]') ? target : null;
+            this.mark(id, target);
             this.chat = id;
             this.actions = answer.actions;
             this.lists = answer.lists;
@@ -188,6 +214,7 @@ export function wirechatChatMenu() {
             stopPosition?.();
             popup?.();
             layer?.();
+            this.mark('', null);
             stopPosition = popup = layer = undefined;
             if (menu) menu.style.display = 'none';
             if (restore && this.chat !== null) focusInPlace(opener);

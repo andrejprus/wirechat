@@ -72,7 +72,7 @@
                                 tabindex="-1"
                             @endif
                             x-on:keydown.escape="escapeMenu($event, memberMenuId, $refs.toggle)"
-                            :class="openMemberMenu !== memberMenuId || 'bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-secondary)]'"
+                            x-bind:data-wc-menu-target="openMemberMenu === memberMenuId"
                             @class([
                                 'relative flex group gap-2 items-center p-2 py-3',
                                 'cursor-pointer' => $hasMemberActions && ! $hasSingleMemberAction,

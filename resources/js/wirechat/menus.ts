@@ -2,6 +2,7 @@ import { focusInPlace } from './dom';
 import { component, type Stop } from './alpine';
 import { followLayer } from './layers';
 import { positionMessageMenu } from './message-menu';
+import { markMenuTarget } from './menu-target';
 
 /** The arrow, Home and End keys move between the radios of a group. */
 export function moveChoice(event: KeyboardEvent) {
@@ -48,7 +49,13 @@ export function wirechatDropdown() {
             this.$nextTick(() => {
                 if (!this.open || !menu.isConnected) return;
                 release?.();
-                release = positionMessageMenu(menu, x, y, () => { this.open = false; }, key => this.escapeDropdown(key));
+                const stop = positionMessageMenu(menu, x, y, () => { this.open = false; }, key => this.escapeDropdown(key));
+                const row = menu.closest('[data-message-id]')?.id;
+                const unmark = markMenuTarget(() => row ? document.getElementById(row) : null);
+                release = () => {
+                    unmark();
+                    stop();
+                };
             });
         },
         destroy() {
