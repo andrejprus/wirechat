@@ -1,9 +1,9 @@
 {{-- Managing contact lists, in the window of the settings: the lists at the start, one of them beside. --}}
-<x-wirechat::settings-page :title="__('wirechat::lists.title')" :title-id="'wc-title-'.$this->getId()" heading-dusk="contact-lists-heading" :home="true" class="[&>header]:mx-0! [&>header]:max-w-none!">
+<x-wirechat::settings-page :title="__('wirechat::lists.title')" :title-id="'wc-title-'.$this->getId()" heading-dusk="contact-lists-heading" :home="true" data-wc-settings-wide>
     @include('wirechat::livewire.scripts')
 
     <div class="flex min-h-0 flex-1 border-t border-zinc-200 dark:border-zinc-800">
-        <aside @class(['relative w-full shrink-0 flex-col gap-3 overflow-y-auto p-3 md:flex md:w-72 md:border-e md:border-zinc-200 dark:md:border-zinc-800', 'flex' => ! $creating && $editing === null, 'hidden' => $creating || $editing !== null])>
+        <aside @class(['relative w-full shrink-0 flex-col gap-3 overflow-y-auto p-3 @3xl/wc-settings:flex @3xl/wc-settings:w-80 @3xl/wc-settings:border-e @3xl/wc-settings:border-zinc-200 dark:@3xl/wc-settings:border-zinc-800', 'flex' => ! $creating && $editing === null, 'hidden' => $creating || $editing !== null])>
             <div class="flex gap-2">
                 <x-wirechat::button variant="secondary" full-width icon="plus" wire:click="create" dusk="contact-list-new">{{ __('wirechat::lists.new') }}</x-wirechat::button>
                 @if ($listCount > 0)
@@ -71,8 +71,8 @@
             @endif
         </aside>
 
-        <div @class(['relative min-w-0 grow flex-col gap-4 overflow-y-auto p-4 md:flex', 'flex' => $creating || $editing !== null, 'hidden' => ! $creating && $editing === null])>
-            <x-wirechat::button variant="link" wire:click="back" icon="previous" class="self-start md:hidden" dusk="contact-list-back">{{ __('wirechat::lists.back') }}</x-wirechat::button>
+        <div @class(['relative min-w-0 grow flex-col gap-4 overflow-y-auto p-4 @3xl/wc-settings:flex [&>:not(button)]:mx-auto [&>:not(button)]:w-full [&>:not(button)]:max-w-2xl', 'flex' => $creating || $editing !== null, 'hidden' => ! $creating && $editing === null])>
+            <x-wirechat::button variant="link" wire:click="back" icon="previous" class="self-start @3xl/wc-settings:hidden" dusk="contact-list-back">{{ __('wirechat::lists.back') }}</x-wirechat::button>
 
             <form wire:submit="save" class="wc-settings-group flex shrink-0 flex-col gap-4 overflow-visible! p-4">
                 <x-wirechat::label for="{{ $this->getId() }}-name" class="text-sm font-semibold">

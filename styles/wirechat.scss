@@ -1361,22 +1361,52 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
 $window: ':is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window]';
 $stack: '[data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"])';
 $list-width: var(--wc-settings-list-width, 20rem);
-/* Only the full-page settings stack covers the viewport. Other drawers stay in the list. */
+$gutter: 'max(1rem, (100% - var(--wc-settings-content-width, 42rem)) / 2)';
+/* Only the settings stack takes the whole screen. Other drawers stay in the list. */
 #{$window} {
-    @apply fixed visible inset-0 grid place-items-center overflow-hidden pointer-events-auto;
+    @apply fixed visible inset-0 overflow-hidden pointer-events-auto bg-zinc-100 dark:bg-zinc-950;
     // The window inside keeps to the safe area itself; the drawers' padding would add it again.
     padding: 0;
     z-index: var(--wc-settings-z, 80);
     height: 100dvh;
-    background: var(--wc-settings-backdrop, #{ink(0.38, #101828)});
-    backdrop-filter: blur(var(--wc-settings-blur, 3px));
+    // Two columns follow the width of the window, which in a widget is the widget's.
+    container: wc-settings-window / inline-size;
 
     > div {
-        width: min(var(--wc-settings-width, 56rem), 100% - var(--wc-settings-margin-inline, 2rem));
-        height: min(var(--wc-settings-height, 52rem), 100dvh - var(--wc-settings-margin-block, 3rem));
-        border-radius: var(--wc-settings-radius, 1.375rem);
-        box-shadow: var(--wc-settings-shadow, 0 24px 80px rgb(0 0 0 / 20%), 0 2px 6px rgb(0 0 0 / 8%));
-        @apply overflow-hidden;
+        @apply size-full overflow-hidden bg-zinc-100 dark:bg-zinc-950;
+        padding: safe(top) safe(right) safe(bottom) safe(left);
+    }
+
+    // Bodies scroll across the whole column; their content keeps a readable width.
+    .wc-settings-body,
+    .wc-settings-footer {
+        padding-inline: string.unquote($gutter);
+    }
+
+    // The title lines up with the content; the close button stays in the corner.
+    .wc-settings-page:not([data-wc-settings-wide]) > header {
+        padding-inline-start: string.unquote($gutter);
+    }
+}
+
+/* In a widget the window covers the widget, not the host page. */
+[data-wc-widget]:has([data-wc-settings-window]) {
+    contain: layout;
+}
+
+[data-wc-widget] #{$window} {
+    height: 100%;
+    border-radius: var(--radius-lg);
+
+    > div {
+        padding: 0;
+    }
+}
+
+/* A narrow widget hides its chat list behind a chat, but the list's open window stays. */
+@container (width < #{$tablet}) {
+    [data-wc-widget] [data-wc-chat-list-column].hidden:has([data-wc-settings-window]) {
+        @apply block absolute inset-0 invisible;
     }
 }
 
@@ -1385,26 +1415,15 @@ $list-width: var(--wc-settings-list-width, 20rem);
     transition: opacity var(--wc-settings-duration, 150ms) ease-out;
 }
 
-/* The backdrop and the window come and go together with what is in them. */
+/* The window comes and goes together with what is in it. */
 @include on('motion') {
     #{$window} {
         animation: wc-fade var(--wc-fade) ease-out;
         transition: opacity var(--wc-fade-out) ease-in;
 
-        > div {
-            animation: wc-window-in var(--wc-fade) var(--wc-ease);
-        }
-
-        &:not([aria-modal]) {
+        &:not([data-wc-open]) {
             opacity: 0;
         }
-    }
-}
-
-@keyframes wc-window-in {
-    from {
-        scale: 0.97;
-        translate: 0 0.5rem;
     }
 }
 
@@ -1416,16 +1435,7 @@ $list-width: var(--wc-settings-list-width, 20rem);
     }
 }
 
-/* A narrow or a short screen, such as a phone on its side, gets the whole of it. */
-@media #{map.get($media, 'phone')}, #{map.get($media, 'short')} {
-    #{$window} > div {
-        @apply size-full;
-        border-radius: 0;
-        padding: safe(top) safe(right) safe(bottom) safe(left);
-    }
-}
-
-@include on('tablet') {
+@container wc-settings-window (width >= #{$tablet}) {
     $sections: '#{$stack}:has(> div:first-child [data-wc-settings-index])';
 
     /* Where there is room: the list of sections stays at the start, the chosen one fills the rest. */
@@ -1477,12 +1487,6 @@ $list-width: var(--wc-settings-list-width, 20rem);
         .wc-settings-edit[aria-current="true"] {
             @apply ring-2 ring-primary-500;
         }
-    }
-
-    /* A wide window keeps rows at a readable length. */
-    #{$stack} > div:not(:first-child) :is(.wc-settings-body, .wc-settings-footer, header),
-    #{$stack} > div:first-child .wc-settings-page:not([data-wc-settings-index]) :is(.wc-settings-body, .wc-settings-footer, header) {
-        @apply mx-auto w-full max-w-xl;
     }
 }
 

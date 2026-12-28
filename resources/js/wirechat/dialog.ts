@@ -426,7 +426,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             return this.activeId;
         },
         wrapTab(event: KeyboardEvent) {
-            if (this.settingsWindow) return; // The full-page dialog has an Alpine focus trap.
+            if (this.modalWindow) return; // The full-page dialog has an Alpine focus trap.
             const items = [...this.$el.querySelectorAll<HTMLElement>(this.focusable)]
                 .filter(item => !item.closest('[inert]') && item.getClientRects().length > 0);
             if (!items.length) return;
@@ -474,15 +474,19 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         /** The component of the section on show, which marks its row in the list. */
         currentSection: '',
         watchWidth() {
-            const media = window.matchMedia?.('(width >= 48rem)');
-            if (!media) return;
-            const changed = () => {
-                this.wide = media.matches;
+            if (!window.ResizeObserver) return;
+            // The window is as wide as the page, or as the widget that holds it.
+            const frame = containingWidget(this.$el) ?? document.documentElement;
+            const measure = () => frame.clientWidth >= 48 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+            const observer = new ResizeObserver(() => {
+                const wide = measure();
+                if (wide === this.wide) return;
+                this.wide = wide;
                 this.openDefaultSection(this.activeId);
-            };
-            this.wide = media.matches;
-            media.addEventListener('change', changed);
-            stopWidth = () => media.removeEventListener('change', changed);
+            });
+            this.wide = measure();
+            observer.observe(frame);
+            stopWidth = () => observer.disconnect();
         },
         /** Beside the list, a section is always on show: at first the first one. */
         openDefaultSection(id: string) {
@@ -506,8 +510,11 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
 
         // The list drawer can also host the settings window.
         settingsWindow: false,
+        /** In a widget the window covers the widget only, and leaves the host page usable. */
+        get modalWindow(): boolean {
+            return this.show && this.settingsWindow && !containingWidget(this.$wire.$el);
+        },
         configureWindow(entry: Entry) {
-            // In a widget too: the settings are a window over the page, not a part of the list column.
             this.settingsWindow = entry.modalAttributes.settingsWindow === true;
         },
         findOpener() {
