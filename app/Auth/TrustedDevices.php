@@ -427,7 +427,7 @@ final class TrustedDevices
 
     private function announce(Request $request, User $user): void
     {
-        $notice = (new NewDeviceSignIn(self::label((string) $request->userAgent()), $request->ip(), now()->toImmutable()->setTimezone(ViewerZone::of($user))))
+        $notice = (new NewDeviceSignIn(self::label((string) $request->userAgent()), $request->ip(), now()->toImmutable()->setTimezone(ViewerZone::forMail($user))))
             ->locale(RecipientLocale::of($user));
 
         // A mail server that is slow or down never holds up a sign-in.

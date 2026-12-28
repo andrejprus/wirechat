@@ -12,27 +12,33 @@ use Throwable;
 /**
  * Takes place, time, device, chapters, data tracks and cover pictures out of
  * videos and the audio kept in the same containers (MP4, M4A, MOV, 3GP, WebM,
- * Matroska, AVI). Picture and sound are copied, never encoded again. A video
- * that cannot be cleaned is refused: without ffmpeg that is every one of them.
+ * Matroska, AVI), and of the sound files AudioMetadata reads. Picture and sound
+ * are copied, never encoded again. What cannot be cleaned is refused: without
+ * ffmpeg that is every video and Ogg file.
  */
 class VideoMetadata
 {
-    private const array MUXERS = ['mp4', 'mov', '3gp', 'ipod', 'webm', 'matroska', 'avi'];
+    private const array MUXERS = ['mp4', 'mov', '3gp', 'ipod', 'webm', 'matroska', 'avi', 'ogg'];
 
-    private const string INPUTS = 'mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi';
+    private const string INPUTS = 'mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi,ogg';
 
     /** Brands of the ISO container that are pictures, not films. */
     public const array PICTURE_BRANDS = ['heic', 'heix', 'heim', 'heis', 'hevc', 'hevx', 'mif1', 'msf1', 'avif', 'avis', 'crx '];
+
+    /** Sound that AudioMetadata writes again itself, without ffmpeg. */
+    private const array SOUND = ['mp3', 'aac', 'flac', 'wav', 'aiff'];
 
     private const array STREAM_TAGS = ['language', 'handler_name', 'vendor_id', 'encoder', 'duration', 'alpha_mode'];
 
     private const array HANDLER_NAMES = ['', 'VideoHandler', 'SoundHandler', 'DataHandler'];
 
     /**
-     * How ffmpeg writes this file again: one of MUXERS, '' for a video of a kind
-     * that cannot be cleaned, null for what is no video or such container.
+     * How this file is written again: one of MUXERS or SOUND, '' for video or
+     * sound of a kind that cannot be cleaned, null for what is neither.
+     *
+     * @param  string  $name  the name it was sent under, which may promise sound
      */
-    public static function format(string $path): ?string
+    public static function format(string $path, string $name = ''): ?string
     {
         $head = (string) @file_get_contents($path, length: 4096);
         $box = substr($head, 4, 4);
@@ -53,15 +59,28 @@ class VideoMetadata
             in_array($box, ['moov', 'mdat', 'wide'], true) => 'mov',
             str_starts_with($head, "\x1A\x45\xDF\xA3") => str_contains(substr($head, 0, 64), 'webm') ? 'webm' : 'matroska',
             str_starts_with($head, 'RIFF') && substr($head, 8, 4) === 'AVI ' => 'avi',
-            $head !== '' && str_starts_with((string) (new \finfo(FILEINFO_MIME_TYPE))->buffer($head), 'video/') => '',
-            default => null,
+            default => AudioMetadata::kind($path) ?? self::unreadable($head, $name),
         };
+    }
+
+    /** '' for what says it is video or sound and is none that is known here. */
+    private static function unreadable(string $head, string $name): ?string
+    {
+        $mime = $head === '' ? '' : (string) (new \finfo(FILEINFO_MIME_TYPE))->buffer($head);
+
+        return str_starts_with($mime, 'video/') || ($head !== '' && AudioMetadata::claimed($name, $mime)) ? '' : null;
     }
 
     /** Whether the file says nothing but what plays it. False for what cannot be read through. */
     public static function isClean(string $path): bool
     {
-        return match (self::format($path)) {
+        $format = self::format($path);
+
+        if (in_array($format, self::SOUND, true) || $format === 'ogg') {
+            return AudioMetadata::isClean($path, $format);
+        }
+
+        return match ($format) {
             null => true,
             '' => false,
             'webm', 'matroska', 'avi' => self::probedClean($path),
@@ -73,6 +92,15 @@ class VideoMetadata
     public static function clean(string $source, string $target, int $timeout = 120): bool
     {
         $muxer = self::format($source);
+
+        if (in_array($muxer, self::SOUND, true)) {
+            clearstatcache(true, $target);
+
+            // The copy has to be read as the same kind again, or the check says nothing.
+            return AudioMetadata::write($source, $target, $muxer)
+                && self::format($target) === $muxer && AudioMetadata::isClean($target, $muxer);
+        }
+
         $ffmpeg = MediaOptimizer::binary('ffmpeg');
 
         if ($ffmpeg === null || ! in_array($muxer, self::MUXERS, true)) {
@@ -104,8 +132,8 @@ class VideoMetadata
         };
 
         // Some phones add a second sound track that cannot be copied: the first one is kept then.
-        $failure = $run('-map', '0:V?', '-map', '0:a?');
-        $failure = $failure === null ? null : $run('-map', '0:V?', '-map', '0:a:0?');
+        $failure = $muxer === 'ogg' ? $run('-map', '0:a') : $run('-map', '0:V?', '-map', '0:a?');
+        $failure = $failure === null || $muxer === 'ogg' ? $failure : $run('-map', '0:V?', '-map', '0:a:0?');
 
         if ($failure !== null) {
             report($failure);
@@ -118,7 +146,7 @@ class VideoMetadata
 
         clearstatcache(true, $target);
 
-        return is_file($target) && filesize($target) > 0 && self::isClean($target)
+        return is_file($target) && filesize($target) > 0 && self::format($target) !== null && self::isClean($target)
             && ($before === null || $after === null || $after >= $before - max(1, $before * 0.05));
     }
 
@@ -139,13 +167,14 @@ class VideoMetadata
 
         fclose($stream);
 
-        if (self::format($source) === null) {
+        if (self::format($source, $upload->getClientOriginalName()) === null) {
             File::delete($source);
 
             return null;
         }
 
         $target = $source.'.clean';
+        // What only its name calls sound is not recognised by clean() either, so it is refused.
         $done = self::clean($source, $target);
         File::delete($source);
 

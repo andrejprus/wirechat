@@ -3,6 +3,7 @@ import './panel-rename';
 import './admin';
 import './chat-appearance';
 import './language-picker';
+import './zone-cookie';
 import './navigation';
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';

@@ -7,6 +7,7 @@
 use App\Application;
 use App\Http\Middleware\RequireAppUpdate;
 use App\Http\Middleware\SecurityHeaders;
+use App\Moderation\ViewerZone;
 use App\Security\AppKeyFile;
 use Illuminate\Database\ConcurrencyErrorDetector;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
@@ -28,6 +29,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Written by the browser itself, so not encrypted; ViewerZone checks it.
+        $middleware->encryptCookies(except: [ViewerZone::COOKIE]);
         // Global, so that error pages and file responses carry them too.
         $middleware->append(SecurityHeaders::class);
         // An outdated Android app stops here: the language is known by now, and

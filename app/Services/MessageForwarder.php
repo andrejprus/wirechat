@@ -366,7 +366,7 @@ class MessageForwarder
             return $this->copyPicture($disk, $source, $paths);
         }
 
-        if (Str::startsWith((string) $source->mime_type, ['video/', 'audio/'])) {
+        if (Str::startsWith((string) $source->mime_type, ['video/', 'audio/', 'application/ogg'])) {
             $cleaned = $this->copyCleanedMedia($disk, $source, $name, $path);
 
             if ($cleaned !== null) {

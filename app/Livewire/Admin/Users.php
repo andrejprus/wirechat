@@ -17,13 +17,13 @@ use App\Models\User;
 use App\Moderation\Journal;
 use App\Moderation\Removal;
 use App\Moderation\Restriction;
+use App\Moderation\ViewerZone;
 use App\Services\Account\ProfileDetails;
 use App\Services\Account\ProfileOptions;
 use App\Services\Admin\AccountRemoval;
 use App\Services\Admin\UserDirectory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Number;
 use Illuminate\View\View;
@@ -152,7 +152,9 @@ class Users extends Component
         $held = Removal::held('user');
         $roles = RoleAssignment::query()->scopes(['current'])->with('role')->whereIn('user_id', $records->modelKeys())->get()->groupBy('user_id');
 
-        return $records->map(function (User $user) use ($numbers, $held, $roles): array {
+        $date = ViewerZone::dates(ViewerZone::of($this->administrator()), 'LL');
+
+        return $records->map(function (User $user) use ($numbers, $held, $roles, $date): array {
             $id = (int) $user->getKey();
             $profile = $numbers['profiles']->get($id);
             $seen = $numbers['seen']->get($id);
@@ -195,8 +197,8 @@ class Users extends Component
                     'files' => Number::fileSize($count('bytes'), 1),
                     'complaints' => $count('complaints'),
                     'violations' => $count('violations'),
-                    'registered' => $user->created_at?->isoFormat('LL'),
-                    'seen' => $seen === null ? null : Carbon::parse($seen, 'UTC')->isoFormat('LL'),
+                    'registered' => $date($user->created_at),
+                    'seen' => $date($seen),
                 ],
                 'actions' => [
                     ['label' => __('account::usercard.open'), 'icon' => 'user', 'click' => "open({$id})"],

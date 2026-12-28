@@ -13,11 +13,11 @@ use App\Livewire\Admin\Concerns\ManagesGroup;
 use App\Models\User;
 use App\Moderation\Removal;
 use App\Moderation\Restriction;
+use App\Moderation\ViewerZone;
 use App\Services\Admin\GroupDirectory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Number;
 use Illuminate\View\View;
 use Livewire\Component;
@@ -157,7 +157,7 @@ class Groups extends Component
         }
 
         $numbers = app(GroupDirectory::class)->numbers($records);
-        $date = static fn (mixed $at): ?string => $at === null ? null : Carbon::parse($at, 'UTC')->isoFormat('LL');
+        $date = ViewerZone::dates(ViewerZone::of($this->administrator()), 'LL');
 
         $refs = Refs::for($this->administrator());
 
@@ -197,7 +197,7 @@ class Groups extends Component
                     'messages' => (int) $numbers['messages']->get($conversation, 0),
                     'files' => Number::fileSize((int) $numbers['bytes']->get($conversation, 0), 1),
                     'complaints' => (int) $numbers['complaints']->get($id, 0),
-                    'created' => $group->created_at?->isoFormat('LL'),
+                    'created' => $date($group->created_at),
                     'activity' => $date($numbers['activity']->get($conversation)),
                     'status' => $restriction === null ? __('account::users.statuses.active') : __('account::restrictions.types.'.$restriction),
                 ],

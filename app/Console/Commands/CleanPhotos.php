@@ -37,7 +37,8 @@ class CleanPhotos extends Command
 
         Wirechat::attachmentModelClass()::query()->withoutGlobalScopes()
             ->where(static fn ($query) => $query->where('mime_type', 'like', 'image/%')
-                ->orWhere('mime_type', 'like', 'video/%')->orWhere('mime_type', 'like', 'audio/%'))
+                ->orWhere('mime_type', 'like', 'video/%')->orWhere('mime_type', 'like', 'audio/%')
+                ->orWhere('mime_type', 'application/ogg'))
             ->lazyById(100)
             ->each(function (Attachment $attachment) use ($signatures, $force, &$counts): void {
                 $workspace = VideoMetadata::workspace();

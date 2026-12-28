@@ -4,16 +4,43 @@ namespace App\Moderation;
 
 use App\Models\User;
 use Closure;
+use DateTimeZone;
 use Illuminate\Support\Carbon;
+use Wirechat\Wirechat\Services\Presence;
 
-/** The time zone of the profile, else the application's. */
+/** The time zone dates are written and read in for someone. */
 class ViewerZone
 {
+    /** Where the browser says which zone it is in (resources/js/zone-cookie.ts). */
+    public const string COOKIE = 'wirechat_zone';
+
+    /** On a page of the signed-in viewer: the profile's zone, else the browser's, else the application's. */
     public static function of(User $user): string
     {
-        $zone = rescue(static fn (): mixed => $user->profile()->toBase()->value('timezone'), null, false);
+        return self::profile($user)
+            ?? self::known(request()->cookie(self::COOKIE))
+            ?? self::known(session(Presence::TIMEZONE_KEY))
+            ?? (string) config('app.timezone');
+    }
 
-        return is_string($zone) && in_array($zone, timezone_identifiers_list(), true) ? $zone : (string) config('app.timezone');
+    /**
+     * In mail: the profile's zone, else the application's. The browser at hand
+     * may be somebody else's, as with a sign-in from a new device.
+     */
+    public static function forMail(User $user): string
+    {
+        return self::profile($user) ?? (string) config('app.timezone');
+    }
+
+    private static function profile(User $user): ?string
+    {
+        return self::known(rescue(static fn (): mixed => $user->profile()->toBase()->value('timezone'), null, false));
+    }
+
+    /** Browsers still send old names such as Europe/Kiev. */
+    private static function known(mixed $zone): ?string
+    {
+        return is_string($zone) && in_array($zone, timezone_identifiers_list(DateTimeZone::ALL_WITH_BC), true) ? $zone : null;
     }
 
     /**

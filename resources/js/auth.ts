@@ -1,6 +1,7 @@
 import { showLanguage } from './language-picker';
 import { signalLogout } from './wirechat/access';
 import { smoothMouseWheel } from './wirechat/scroll';
+import './zone-cookie';
 
 smoothMouseWheel();
 
