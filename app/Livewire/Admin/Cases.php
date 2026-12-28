@@ -4,8 +4,11 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
+use App\Livewire\Admin\Concerns\ConfirmsPassword;
 use App\Livewire\Admin\Concerns\ListsRecords;
+use App\Models\User;
 use App\Moderation\Restriction;
+use App\Moderation\Restrictions;
 use App\Moderation\ViewerZone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -13,14 +16,59 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Livewire\Component;
+use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 
 /** Every restriction case, of accounts and of groups. */
 class Cases extends Component
 {
-    use AuthorizesAdministrator;
+    use AuthorizesAdministrator, ConfirmsPassword;
 
     /** @use ListsRecords<Model> */
     use ListsRecords;
+
+    #[FlatInput]
+    public string $liftReason = '';
+
+    #[FlatInput]
+    public string $password = '';
+
+    public function dehydrate(): void
+    {
+        $this->password = '';
+    }
+
+    protected function bulkActions(): array
+    {
+        $administrator = $this->administrator();
+
+        return $administrator->canAdminister('users.restrict') || $administrator->canAdminister('groups.manage')
+            ? ['lift' => ['label' => __('account::restrictions.lift'), 'icon' => 'unlock']] : [];
+    }
+
+    /**
+     * Each case is lifted as from its card, with the right its subject needs.
+     *
+     * @param  list<int|string>  $ids
+     */
+    protected function bulkLift(array $ids): void
+    {
+        $administrator = $this->administrator();
+        $this->validate(['liftReason' => ['required', 'string', 'max:500'], 'password' => ['required', 'string']]);
+        $this->confirmPassword($administrator, $this->password, 'password', 'user_unblocked');
+
+        foreach (Restriction::query()->scopes(['unfinished'])->whereKey($ids)->get() as $case) {
+            $group = $case->subject_type === 'group';
+            $subject = $group ? Wirechat::groupModelClass()::query()->find($case->subject_id) : User::query()->find($case->subject_id);
+
+            if ($subject !== null && $administrator->canAdminister($group ? 'groups.manage' : 'users.restrict')
+                && ($group || (! $subject->is($administrator) && ! $subject->isStaff()))) {
+                app(Restrictions::class)->lift($administrator, $subject, $case->id, trim($this->liftReason));
+            }
+        }
+
+        $this->reset('liftReason');
+    }
 
     protected function ability(): string
     {
@@ -96,6 +144,6 @@ class Cases extends Component
     {
         $this->administrator();
 
-        return $this->listView();
+        return $this->listView(['before' => $this->selected === [] ? null : 'app::admin.case-bulk']);
     }
 }

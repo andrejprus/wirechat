@@ -164,7 +164,7 @@ class Statistics extends Component
         }
 
         if ($administrator->canAdminister('jobs.manage')) {
-            $add('jobs', count($system->failedJobs()), 'warning', 'system');
+            $add('jobs', count($system->failedJobs()), 'warning', 'jobs');
         }
 
         if ($administrator->canAdminister('storage.manage') && ($used = $system->usedPercent()) >= (int) app(Settings::class)->get('storage.warn_disk_percent', 90)) {

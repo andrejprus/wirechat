@@ -41,7 +41,7 @@ use Wirechat\Wirechat\Support\Like;
 /** The card of one group: its fields, members, invitations, requests, statistics and actions. */
 trait ManagesGroup
 {
-    private const array TABS = ['overview', 'members', 'invites', 'statistics'];
+    private const array TABS = ['overview', 'members', 'invites', 'requests', 'statistics'];
 
     /** The group whose card is open. */
     #[Locked]
@@ -569,7 +569,13 @@ trait ManagesGroup
         $data = [
             'group' => ['id' => (int) $group->getKey(), 'name' => $this->title($group), 'avatar' => Avatars::group($group)],
             'tab' => $tab,
-            'tabs' => ['overview' => 'info', 'members' => 'users', 'invites' => 'link', 'statistics' => 'chart'],
+            'tabs' => [
+                'overview' => ['info', __('account::groups.tabs.overview')],
+                'members' => ['users', __('account::groups.tabs.members')],
+                'invites' => ['link', __('account::groups.tabs.invites')],
+                'requests' => ['inbox', __('account::groups.requests.title')],
+                'statistics' => ['chart', __('account::groups.tabs.statistics')],
+            ],
             'canManage' => $administrator->canAdminister('groups.manage'),
             'canRemove' => $administrator->canAdminister('groups.remove'),
             'reasons' => Reasons::grouped(''),
@@ -579,46 +585,8 @@ trait ManagesGroup
             return $this->listView($data + ['before' => 'app::admin.member-confirm']);
         }
 
-        if ($tab === 'invites') {
-            $invites = $group->inviteLinks()->latest('id')->limit(100)->get();
-            $requests = $group->joinRequests()->latest('id')->limit(100)->get();
-            $accounts = Avatars::accounts($invites->pluck('created_by_id')->merge($requests->pluck('requester_id'))->merge($requests->pluck('reviewed_by_id')));
-            $refs = Refs::for($administrator);
-            $person = static fn (mixed $type, mixed $id): mixed => $type === (new User)->getMorphClass() ? $id : null;
-            $refs->prime('user', $invites->pluck('created_by_id')->merge($requests->pluck('requester_id'))->merge($requests->pluck('reviewed_by_id')));
-            $refs->prime('invite', $invites->pluck('id'));
-            $refs->prime('join', $requests->pluck('id'));
-            $data['invites'] = $invites->map(fn ($invite): array => [
-                'ref' => $refs->one('invite', $invite->id),
-                'creator' => $refs->one('user', $person($invite->created_by_type, $invite->created_by_id)),
-                'id' => $invite->id,
-                'name' => $invite->name,
-                'link' => route(Wirechat::getDefaultPanel()->generateRouteName('invite.show'), ['token' => $invite->token]),
-                'by' => $accounts->get((int) $invite->created_by_id)?->name,
-                'avatar' => Avatars::user($accounts->get((int) $invite->created_by_id)),
-                'created' => $date($invite->created_at),
-                'expires' => $date($invite->expires_at),
-                'limit' => $invite->limit,
-                'used' => $invite->usages,
-                'revoked' => $invite->revoked_at !== null,
-                'active' => $invite->revoked_at === null && ($invite->expires_at === null || $invite->expires_at->isFuture()) && ($invite->limit === null || $invite->usages < $invite->limit),
-            ])->all();
-            $data['requests'] = $requests->map(fn ($request): array => [
-                'ref' => $refs->one('join', $request->id),
-                'requester' => $refs->one('user', $person($request->requester_type, $request->requester_id)),
-                'reviewer' => $refs->one('user', $person($request->reviewed_by_type, $request->reviewed_by_id)),
-                'id' => $request->id,
-                'name' => $accounts->get((int) $request->requester_id)?->name,
-                'avatar' => Avatars::user($accounts->get((int) $request->requester_id)),
-                'sent' => $date($request->created_at),
-                'status' => $request->status->value,
-                'pending' => $request->reviewed_at === null && $request->status->value === 'pending',
-                'by' => $accounts->get((int) $request->reviewed_by_id)?->name,
-                'at' => $date($request->reviewed_at),
-                'why' => $request->data['rejected_reason'] ?? null,
-            ])->all();
-
-            return view('app::admin.group', $data);
+        if ($tab === 'invites' || $tab === 'requests') {
+            return $this->listView($data + ['before' => 'app::admin.group-links-head']);
         }
 
         if ($tab === 'statistics') {

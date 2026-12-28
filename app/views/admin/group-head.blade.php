@@ -14,9 +14,9 @@
     @include('app::admin.remove-group')
 @endif
 <div class="flex flex-wrap gap-1 border-b border-zinc-200 pb-2 text-sm dark:border-zinc-700">
-    @foreach ($tabs as $name => $icon)
+    @foreach ($tabs as $name => [$icon, $label])
         <x-wirechat::button wire:key="tab-{{ $name }}" size="sm" :icon="$icon" wire:click="showTab('{{ $name }}')" :aria-pressed="$tab === $name ? 'true' : 'false'"
-            @class(['!bg-zinc-200 dark:!bg-zinc-700' => $tab === $name])>{{ __('account::groups.tabs.'.$name) }}</x-wirechat::button>
+            @class(['!bg-zinc-200 dark:!bg-zinc-700' => $tab === $name])>{{ $label }}</x-wirechat::button>
     @endforeach
 </div>
 @if ($tab === 'members' && $canManage)

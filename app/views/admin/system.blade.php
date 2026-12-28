@@ -88,22 +88,6 @@
     @endif
 
     @if ($canJobs)
-        <section>
-            <h2 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="warning" />{{ __('account::system.failed_jobs') }}</h2>
-            <ul class="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-700">
-                @forelse ($jobs as $job)
-                    <li wire:key="job-{{ $job['id'] }}" class="flex flex-wrap items-center gap-2 py-2">
-                        <p class="min-w-0 flex-1">
-                            <span class="font-medium">#{{ $job['id'] }} · {{ $job['class'] }} · {{ $job['queue'] }}</span>
-                            <span class="block text-xs text-zinc-500 dark:text-zinc-400">{{ $job['failed'] }} · {{ __('account::system.attempts') }}: {{ $job['attempts'] ?? '—' }} · {{ $job['error'] }}</span>
-                        </p>
-                        <x-wirechat::button size="sm" icon="reset" wire:click="retry({{ $job['id'] }})" wire:loading.attr="disabled">{{ __('account::system.retry') }}</x-wirechat::button>
-                        <x-wirechat::button size="sm" icon="trash" wire:click="forget({{ $job['id'] }})" wire:confirm="{{ __('account::system.delete') }}?" wire:loading.attr="disabled">{{ __('account::system.delete') }}</x-wirechat::button>
-                    </li>
-                @empty
-                    <li class="py-2 text-zinc-500 dark:text-zinc-400">{{ __('account::admin.empty') }}</li>
-                @endforelse
-            </ul>
-        </section>
+        <x-wirechat::link :href="route('admin.jobs')" class="inline-flex items-center gap-1 self-start underline"><x-wirechat::glyph name="warning" />{{ __('account::system.failed_jobs') }}</x-wirechat::link>
     @endif
 </div>

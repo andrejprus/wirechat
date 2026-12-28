@@ -5,30 +5,27 @@ namespace App\Livewire\Admin;
 use App\Admin\Refs;
 use App\Http\Middleware\SetLocale;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
+use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Moderation\Journal;
+use App\Moderation\ReasonEntry;
 use App\Moderation\Reasons as Catalogue;
 use App\Moderation\Restriction;
-use App\Moderation\Template;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 
-/** The catalogue of reasons and the saved texts. */
+/** The catalogue of reasons. It is not a table, so the list reads the codes itself. */
 class Reasons extends Component
 {
-    use AuthorizesAdministrator;
+    /** @use ListsRecords<ReasonEntry> */
+    use AuthorizesAdministrator, ListsRecords;
 
     private const array TYPES = ['warning', 'temporary', 'partial', 'read_only', 'permanent'];
-
-    #[FlatInput]
-    public string $search = '';
-
-    #[FlatInput]
-    public string $category = 'spam';
 
     /** The code being edited; '' is a new reason. */
     #[Locked]
@@ -46,18 +43,6 @@ class Reasons extends Component
     #[FlatInput]
     public array $texts = [];
 
-    /** The template being edited; 0 is a new one. */
-    #[Locked]
-    public ?int $templateId = null;
-
-    /** @var array<mixed> */
-    #[FlatInput]
-    public array $template = [];
-
-    /** @var array<mixed> */
-    #[FlatInput]
-    public array $bodies = [];
-
     #[FlatInput]
     public string $language = 'en';
 
@@ -71,7 +56,7 @@ class Reasons extends Component
         $this->texts = $setting['texts'] ?? [];
         $this->form = [
             'slug' => '',
-            'category' => $code === '' ? $this->category : explode('.', $code, 2)[0],
+            'category' => $code === '' ? ($this->filterValue('category') ?: 'spam') : explode('.', $code, 2)[0],
             'keywords' => (string) ($setting['keywords'] ?? ''),
             'severity' => (string) ($code === '' ? 1 : Catalogue::severity($code)),
             'type' => (string) ($setting['type'] ?? ''),
@@ -88,7 +73,6 @@ class Reasons extends Component
     {
         $this->administrator();
         $this->editing = null;
-        $this->templateId = null;
     }
 
     public function save(Journal $journal): void
@@ -166,87 +150,187 @@ class Reasons extends Component
         $this->editing = null;
     }
 
-    public function editTemplate(mixed $id): void
-    {
-        $this->administrator();
-        $id = $id === 0 ? 0 : $this->recordId($id);
-        $one = $id === 0 ? null : Template::query()->findOrFail($id);
-        $this->templateId = (int) $id;
-        $this->template = ['kind' => $one->kind ?? 'appeal', 'title' => (string) $one?->title];
-        $this->bodies = $one->texts ?? [];
-        $this->resetValidation();
-    }
-
-    public function saveTemplate(Journal $journal): void
-    {
-        $administrator = $this->administrator();
-        abort_if($this->templateId === null, 409);
-        $this->validate([
-            'template.kind' => ['required', Rule::in(Template::KINDS)],
-            'template.title' => ['required', 'string', 'max:100'],
-            'bodies.'.config('app.fallback_locale', 'en') => ['required', 'string', 'max:2000'],
-            'bodies.*' => ['nullable', 'string', 'max:2000'],
-        ]);
-        $one = $this->templateId === 0 ? new Template : Template::query()->findOrFail($this->templateId);
-        $one->fill([
-            'kind' => $this->template['kind'],
-            'title' => Str::squish((string) $this->template['title']),
-            'texts' => array_filter(array_intersect_key(array_map(static fn (mixed $value): string => trim((string) $value), $this->bodies), SetLocale::LOCALES)),
-        ])->save();
-        $journal->record($administrator, 'template_saved', null, null, ['title' => $one->title]);
-        $this->templateId = null;
-    }
-
-    public function removeTemplate(mixed $id, Journal $journal): void
-    {
-        $administrator = $this->administrator();
-        $one = Template::query()->findOrFail($this->recordId($id));
-        $journal->record($administrator, 'template_removed', null, ['title' => $one->title]);
-        $one->delete();
-        $this->templateId = null;
-    }
-
     protected function ability(): string
     {
         return 'reasons.manage';
     }
 
-    public function render(): View
+    protected function listKey(): string
     {
-        $this->administrator();
-        $needle = mb_strtolower(trim(mb_substr($this->search, 0, 100)));
-        $uses = Restriction::query()->toBase()->selectRaw('reason_code, count(*) as total')->groupBy('reason_code')->pluck('total', 'reason_code');
-        $rows = [];
+        return 'reasons';
+    }
 
-        foreach (Catalogue::codes() as $code) {
-            $setting = Catalogue::setting($code);
+    protected function sorts(): array
+    {
+        return ['position' => __('account::reasons_admin.position'), 'name' => __('account::reasons_admin.name'), 'uses' => __('account::extras.uses')];
+    }
 
-            if ($needle === '' ? explode('.', $code, 2)[0] !== $this->category
-                : ! str_contains(mb_strtolower(Catalogue::label($code).' '.$code.' '.($setting['keywords'] ?? '')), $needle)) {
+    protected function filterFields(): array
+    {
+        return [
+            'category' => ['label' => __('account::reasons_admin.category'), 'type' => 'select', 'options' => $this->categories()],
+            'state' => ['label' => __('account::users.status'), 'type' => 'select', 'options' => ['on' => __('account::reasons_admin.enabled'), 'off' => __('account::reasons_admin.off')]],
+        ];
+    }
+
+    protected function columns(): array
+    {
+        return ['code' => __('account::reasons_admin.code'), 'category' => __('account::reasons_admin.category'), 'severity' => __('account::reasons_admin.severity'),
+            'uses' => __('account::extras.uses'), 'state' => __('account::users.status')];
+    }
+
+    protected function bulkActions(): array
+    {
+        return [
+            'enable' => ['label' => __('account::extras.enable'), 'icon' => 'check'],
+            'disable' => ['label' => __('account::settings.two_factor.disable'), 'icon' => 'ban', 'danger' => true],
+        ];
+    }
+
+    /** @param list<int|string> $ids */
+    protected function bulkEnable(array $ids): void
+    {
+        $this->switchAll($ids, true);
+    }
+
+    /** @param list<int|string> $ids */
+    protected function bulkDisable(array $ids): void
+    {
+        $this->switchAll($ids, false);
+    }
+
+    /** @param list<int|string> $ids */
+    private function switchAll(array $ids, bool $enabled): void
+    {
+        $administrator = $this->administrator();
+        $journal = app(Journal::class);
+
+        foreach ($ids as $code) {
+            // "Other" must always be there to choose.
+            if (! is_string($code) || ! Catalogue::has($code) || (! $enabled && $code === Catalogue::OTHER)) {
                 continue;
             }
 
-            $rows[] = [
-                'ref' => Refs::for($this->administrator())->one('reason', $code),
-                'code' => $code,
-                'name' => Catalogue::label($code),
-                'enabled' => $setting['enabled'] ?? true,
-                'changed' => $setting !== null,
-                'custom' => $setting['custom'] ?? false,
-                'uses' => (int) ($uses[$code] ?? 0),
-                'position' => $setting['position'] ?? 0,
-            ];
+            DB::transaction(static function () use ($journal, $administrator, $code, $enabled): void {
+                // A built-in reason without a stored row keeps its own values.
+                if (DB::table('reason_settings')->where('code', $code)->update(['enabled' => $enabled]) === 0) {
+                    DB::table('reason_settings')->insert(['code' => $code, 'enabled' => $enabled, 'severity' => Catalogue::severity($code),
+                        'appealable' => Catalogue::appealable($code), 'comment_required' => Catalogue::commentRequired($code)]);
+                }
+
+                Catalogue::forget();
+                $journal->record($administrator, 'reason_saved', null, null, ['code' => $code, 'enabled' => $enabled]);
+            });
+        }
+    }
+
+    protected function selectedId(mixed $id): ?string
+    {
+        return is_string($id) && Catalogue::has($id) ? $id : null;
+    }
+
+    /** Not used: the codes come from the catalogue, see allRecords(). */
+    protected function listQuery(): Builder
+    {
+        return ReasonEntry::query();
+    }
+
+    protected function pageRecords(int $size): array
+    {
+        $all = $this->allRecords([]);
+        $pages = max(1, (int) ceil($all->count() / $size));
+        $this->page = min(max(1, $this->page), $pages);
+
+        return ['rows' => $all->forPage($this->page, $size)->values(), 'pager' => ['page' => $this->page, 'pages' => $pages]];
+    }
+
+    /**
+     * @param  list<int|string>  $ids
+     * @return Collection<int, ReasonEntry>
+     */
+    protected function allRecords(array $ids): Collection
+    {
+        $needle = mb_strtolower($this->needle());
+        $category = $this->filterValue('category');
+        $state = $this->filterValue('state');
+        $uses = Restriction::query()->toBase()->selectRaw('reason_code, count(*) as total')->groupBy('reason_code')->pluck('total', 'reason_code');
+        $entries = [];
+
+        foreach (Catalogue::codes() as $code) {
+            $setting = Catalogue::setting($code);
+            $enabled = (bool) ($setting['enabled'] ?? true);
+
+            if (($ids !== [] && ! in_array($code, $ids, true))
+                || ($category !== '' && explode('.', $code, 2)[0] !== $category)
+                || ($state !== '' && $enabled !== ($state === 'on'))
+                || ($needle !== '' && ! str_contains(mb_strtolower(Catalogue::label($code).' '.$code.' '.($setting['keywords'] ?? '')), $needle))) {
+                continue;
+            }
+
+            $entries[] = (new ReasonEntry)->forceFill(['code' => $code, 'label' => Catalogue::label($code), 'enabled' => $enabled,
+                'uses' => (int) ($uses[$code] ?? 0), 'position' => (int) ($setting['position'] ?? 0)]);
         }
 
-        usort($rows, static fn (array $a, array $b): int => $a['position'] <=> $b['position']);
+        $sort = $this->sorting();
+        usort($entries, static fn (ReasonEntry $a, ReasonEntry $b): int => match ($sort) {
+            'name' => strcoll((string) $a->getAttribute('label'), (string) $b->getAttribute('label')),
+            'uses' => $b->getAttribute('uses') <=> $a->getAttribute('uses'),
+            default => $a->getAttribute('position') <=> $b->getAttribute('position'),
+        });
 
-        return view('app::admin.reasons', [
-            'rows' => $rows,
-            'categories' => collect(Catalogue::categories())->mapWithKeys(static fn (string $category): array => [$category => __('account::reasons.categories.'.$category)])->all(),
+        return new Collection($entries);
+    }
+
+    /** @param Collection<int, ReasonEntry> $records */
+    protected function listRows(Collection $records): array
+    {
+        $refs = Refs::for($this->administrator());
+        $categories = $this->categories();
+
+        return $records->map(static function (ReasonEntry $entry) use ($refs, $categories): array {
+            $code = (string) $entry->getAttribute('code');
+            $enabled = (bool) $entry->getAttribute('enabled');
+            $setting = Catalogue::setting($code);
+            $actions = [['label' => __('account::roles.edit'), 'icon' => 'edit', 'click' => "edit('{$code}')"]];
+
+            if ($setting !== null) {
+                $label = __($setting['custom'] ?? false ? 'account::reasons_admin.delete' : 'account::reasons_admin.restore');
+                $actions[] = ['label' => $label, 'icon' => 'reset', 'click' => "restore('{$code}')", 'confirm' => $label.'?'];
+            }
+
+            return [
+                'id' => $code,
+                'title' => (string) $entry->getAttribute('label'),
+                'url' => $refs->one('reason', $code)['url'] ?? null,
+                'icon' => 'list',
+                'badges' => $enabled ? [] : [['label' => __('account::reasons_admin.off'), 'icon' => 'ban', 'tone' => 'muted']],
+                'cells' => [
+                    'code' => $code,
+                    'category' => $categories[explode('.', $code, 2)[0]] ?? null,
+                    'severity' => Catalogue::severity($code),
+                    'uses' => (int) $entry->getAttribute('uses'),
+                    'state' => __($enabled ? 'account::reasons_admin.enabled' : 'account::reasons_admin.off'),
+                ],
+                'actions' => $actions,
+            ];
+        })->all();
+    }
+
+    /** @return array<string, string> */
+    private function categories(): array
+    {
+        return collect(Catalogue::categories())->mapWithKeys(static fn (string $category): array => [$category => __('account::reasons.categories.'.$category)])->all();
+    }
+
+    public function render(): View
+    {
+        $this->administrator();
+
+        return $this->listView([
+            'before' => 'app::admin.reason-form',
+            'categories' => $this->categories(),
             'locales' => SetLocale::LOCALES,
             'types' => self::TYPES,
-            'templates' => Template::query()->orderBy('kind')->orderBy('title')->get()->map(static fn (Template $one): array => ['id' => $one->id, 'kind' => $one->kind, 'title' => $one->title])->all(),
-            'kinds' => Template::KINDS,
         ]);
     }
 }

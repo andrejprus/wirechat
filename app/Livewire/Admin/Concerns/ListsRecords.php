@@ -132,7 +132,7 @@ trait ListsRecords
     public function selectPage(): void
     {
         $this->administrator();
-        $ids = $this->listQuery()->forPage($this->page, $this->size())->pluck('id')->all();
+        $ids = array_column($this->listRows($this->pageRecords($this->size())['rows']), 'id');
         $this->selected = array_values(array_unique(array_merge($this->selectedIds(), $ids)));
     }
 
@@ -187,15 +187,10 @@ trait ListsRecords
     public function export(): StreamedResponse
     {
         $this->administrator();
-        $query = $this->listQuery();
-
-        if (($ids = $this->selectedIds()) !== []) {
-            $query->whereKey($ids);
-        }
-
+        $ids = $this->selectedIds();
         $columns = $this->shownColumns();
-        $rows = (function () use ($query, $columns) {
-            foreach ($query->get()->chunk(200) as $chunk) {
+        $rows = (function () use ($ids, $columns) {
+            foreach ($this->allRecords($ids)->chunk(200) as $chunk) {
                 foreach ($this->listRows($chunk->values()) as $row) {
                     yield array_merge(
                         [$row['id'], $row['title'], $row['subtitle'] ?? null],
@@ -270,18 +265,47 @@ trait ListsRecords
         return array_key_exists($this->sort, $sorts) ? $this->sort : (string) array_key_first($sorts);
     }
 
-    /** @return list<int> */
+    /** @return list<int|string> */
     protected function selectedIds(): array
     {
-        return array_slice(array_values(array_unique(array_filter(array_map(
-            static fn (mixed $id): int => is_scalar($id) ? (int) $id : 0, $this->selected,
-        ), static fn (int $id): bool => $id > 0))), 0, self::BULK_LIMIT);
+        $ids = array_map($this->selectedId(...), $this->selected);
+
+        return array_slice(array_values(array_unique(array_filter($ids, static fn (mixed $id): bool => $id !== null))), 0, self::BULK_LIMIT);
+    }
+
+    /** A chosen row as the browser sent it; null when it is not one. */
+    protected function selectedId(mixed $id): int|string|null
+    {
+        return is_scalar($id) && (int) $id > 0 ? (int) $id : null;
+    }
+
+    /**
+     * The records of the page shown. A list that is not a table says so here.
+     *
+     * @return array{rows: Collection<int, TRecord>, pager: array{page: int, pages: int}}
+     */
+    protected function pageRecords(int $size): array
+    {
+        return $this->pageOf($this->listQuery(), $size);
+    }
+
+    /**
+     * Everything the list shows, or the chosen ones.
+     *
+     * @param  list<int|string>  $ids
+     * @return Collection<int, TRecord>
+     */
+    protected function allRecords(array $ids): Collection
+    {
+        $query = $this->listQuery();
+
+        return $ids === [] ? $query->get() : $query->whereKey($ids)->get();
     }
 
     /** @param array<string, mixed> $extra */
     protected function listView(array $extra = []): View
     {
-        ['rows' => $records, 'pager' => $pager] = $this->pageOf($this->listQuery(), $this->size());
+        ['rows' => $records, 'pager' => $pager] = $this->pageRecords($this->size());
         $narrowed = $this->needle() !== '' || array_any(array_keys($this->filterFields()), fn (string $name): bool => $this->filterValue($name) !== '');
 
         return view('app::admin.list', $extra + [

@@ -6,6 +6,7 @@ use App\Admin\Avatars;
 use App\Admin\Device;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
+use App\Livewire\Admin\Concerns\EndsAccountSessions;
 use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Moderation\SignIn;
 use App\Moderation\ViewerZone;
@@ -18,7 +19,7 @@ use Wirechat\Wirechat\Support\Like;
 class SignIns extends Component
 {
     /** @use ListsRecords<SignIn> */
-    use AuthorizesAdministrator, ListsRecords;
+    use AuthorizesAdministrator, EndsAccountSessions, ListsRecords;
 
     protected function ability(): string
     {
@@ -38,6 +39,18 @@ class SignIns extends Component
             ]],
             ...$this->dateFilters(),
         ];
+    }
+
+    protected function bulkActions(): array
+    {
+        return $this->administrator()->canAdminister('users.edit')
+            ? ['end_sessions' => ['label' => __('account::users.end_all'), 'icon' => 'logout', 'danger' => true]] : [];
+    }
+
+    /** The sessions of the accounts behind the chosen attempts. @param list<int|string> $ids */
+    protected function bulkEndSessions(array $ids): void
+    {
+        $this->endSessionsOfAccounts(SignIn::query()->whereKey($ids)->pluck('user_id'));
     }
 
     protected function columns(): array

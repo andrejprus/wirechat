@@ -7,8 +7,6 @@
 
     @if ($tab === 'overview')
         @include('app::admin.group-overview')
-    @elseif ($tab === 'invites')
-        @include('app::admin.group-invites')
     @else
         @include('app::admin.group-statistics')
     @endif

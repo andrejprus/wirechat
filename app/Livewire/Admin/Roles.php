@@ -9,9 +9,12 @@ use App\Admin\Role;
 use App\Admin\RoleAssignment;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
+use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Models\User;
 use App\Moderation\Journal;
 use App\Moderation\ViewerZone;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -24,7 +27,8 @@ use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 /** Who may do what in the administration. */
 class Roles extends Component
 {
-    use AuthorizesAdministrator, ConfirmsPassword;
+    /** @use ListsRecords<Role> */
+    use AuthorizesAdministrator, ConfirmsPassword, ListsRecords;
 
     /** The role being edited; 0 is a new one. */
     #[Locked]
@@ -179,38 +183,123 @@ class Roles extends Component
         return 'roles.manage';
     }
 
-    public function render(): View
+    protected function listKey(): string
+    {
+        return 'roles';
+    }
+
+    protected function filterFields(): array
+    {
+        return ['kind' => ['label' => __('account::lists.kind'), 'type' => 'select', 'options' => ['built_in' => __('account::reasons_admin.built_in'), 'custom' => __('account::extras.custom')]]];
+    }
+
+    protected function columns(): array
+    {
+        return ['description' => __('account::roles.description'), 'rights' => __('account::roles.rights'), 'members' => __('account::groups.columns.members')];
+    }
+
+    protected function bulkActions(): array
+    {
+        return ['remove' => ['label' => __('account::roles.remove'), 'icon' => 'trash', 'danger' => true]];
+    }
+
+    /**
+     * Built-in roles, and those with rights the viewer does not hold, stay.
+     *
+     * @param  list<int|string>  $ids
+     */
+    protected function bulkRemove(array $ids): void
+    {
+        $administrator = $this->administrator();
+        $this->confirmPassword($administrator, $this->password, 'password', 'role_removed');
+
+        foreach (Role::query()->whereNull('key')->whereKey($ids)->get() as $role) {
+            if ($this->mayGrant($administrator, $role->abilities)) {
+                $this->removeRole($role->id, app(Journal::class));
+            }
+        }
+    }
+
+    /** @return Builder<Role> */
+    protected function listQuery(): Builder
+    {
+        $needle = mb_strtolower($this->needle());
+        $kind = $this->filterValue('kind');
+        $query = Role::query()
+            ->when($kind === 'built_in', static fn (Builder $all) => $all->whereNotNull('key'))
+            ->when($kind === 'custom', static fn (Builder $all) => $all->whereNull('key'))
+            // A built-in role is searched by its translated name.
+            ->when($needle !== '', static fn (Builder $all) => $all->whereKey(Role::query()->get()
+                ->filter(static fn (Role $role): bool => str_contains(mb_strtolower($role->label().' '.$role->description), $needle))->modelKeys()));
+
+        return $this->sorting() === 'oldest' ? $query->oldest('id') : $query->latest('id');
+    }
+
+    protected function sorts(): array
+    {
+        return ['oldest' => __('account::lists.sorts.oldest'), 'newest' => __('account::lists.sorts.newest')];
+    }
+
+    /** @param Collection<int, Role> $records */
+    protected function listRows(Collection $records): array
     {
         $administrator = $this->administrator();
         $zone = ViewerZone::of($administrator);
         $date = static fn (?Carbon $at): ?string => $at?->copy()->setTimezone($zone)->isoFormat('LL');
-        $roles = Role::query()->orderBy('id')->get();
-        $held = RoleAssignment::query()->latest('id')->get();
-        $accounts = Avatars::accounts($held->pluck('user_id')->merge($held->pluck('assigned_by')));
+        $held = RoleAssignment::query()->whereIn('role_id', $records->modelKeys())->latest('id')->get();
+        $people = $held->pluck('user_id')->merge($held->pluck('assigned_by'));
+        $accounts = Avatars::accounts($people);
+        $refs = Refs::for($administrator);
+        $refs->prime('role', $records->modelKeys());
+        $refs->prime('user', $people);
 
-        $refs = Refs::for($this->administrator());
-        $refs->prime('role', $roles->modelKeys());
-        $refs->prime('user', $held->pluck('user_id')->merge($held->pluck('assigned_by')));
+        return $records->map(function (Role $role) use ($held, $accounts, $refs, $date): array {
+            $members = $held->where('role_id', $role->id)->map(static fn (RoleAssignment $one): array => [
+                'ref' => $refs->one('user', $one->user_id),
+                'assigner' => $refs->one('user', $one->assigned_by),
+                'id' => $one->id,
+                'name' => $accounts->get($one->user_id)?->name,
+                'by' => $accounts->get((int) $one->assigned_by)?->name,
+                'at' => $date($one->created_at),
+                'until' => $date($one->expires_at),
+                'expired' => $one->expires_at?->isPast() ?? false,
+            ])->values()->all();
+            $actions = [];
 
-        return view('app::admin.roles', [
-            'editingCustom' => $this->editingId === 0 || $roles->firstWhere('id', $this->editingId)?->key === null,
-            'roles' => $roles->map(fn (Role $role): array => [
-                'id' => $role->id, 'name' => $role->label(), 'description' => $role->description, 'builtIn' => $role->key !== null,
-                'editable' => $role->key !== 'administrator',
-                'abilities' => array_map(static fn (string $ability): string => __('account::roles.abilities.'.$ability), $role->abilities),
-                'ref' => Refs::for($this->administrator())->one('role', $role->id),
-                'members' => $held->where('role_id', $role->id)->map(fn (RoleAssignment $one): array => [
-                    'ref' => Refs::for($this->administrator())->one('user', $one->user_id),
-                    'assigner' => Refs::for($this->administrator())->one('user', $one->assigned_by),
-                    'id' => $one->id,
-                    'name' => $accounts->get($one->user_id)?->name,
-                    'avatar' => Avatars::user($accounts->get($one->user_id)),
-                    'by' => $accounts->get((int) $one->assigned_by)?->name,
-                    'at' => $date($one->created_at),
-                    'until' => $date($one->expires_at),
-                    'expired' => $one->expires_at?->isPast() ?? false,
-                ])->values()->all(),
-            ])->all(),
+            if ($role->key !== 'administrator') {
+                $actions[] = ['label' => __('account::roles.edit'), 'icon' => 'edit', 'click' => "edit({$role->id})"];
+            }
+
+            if ($role->key === null) {
+                $actions[] = ['label' => __('account::roles.remove'), 'icon' => 'trash', 'click' => "removeRole({$role->id})", 'danger' => true, 'confirm' => __('account::roles.remove').'?'];
+            }
+
+            return [
+                'id' => $role->id,
+                'title' => $role->label(),
+                'url' => Refs::url('role', $role->id),
+                'icon' => 'shield',
+                'badges' => [],
+                'cells' => [
+                    'description' => $role->description,
+                    'rights' => implode(' · ', array_map(static fn (string $ability): string => __('account::roles.abilities.'.$ability), $role->abilities)),
+                    'members' => count($members),
+                ],
+                'actions' => $actions,
+                'detail' => $members === [] ? null : 'app::admin.role-members',
+                'members' => $members,
+            ];
+        })->all();
+    }
+
+    public function render(): View
+    {
+        $this->administrator();
+
+        return $this->listView([
+            'before' => 'app::admin.roles',
+            'editingCustom' => $this->editingId === 0 || Role::query()->whereKey($this->editingId)->value('key') === null,
+            'choices' => Role::query()->orderBy('id')->get()->mapWithKeys(static fn (Role $role): array => [$role->id => $role->label()])->all(),
             'abilities' => collect(Abilities::ALL)->mapWithKeys(static fn (string $ability): array => [$ability => __('account::roles.abilities.'.$ability)])->all(),
         ]);
     }

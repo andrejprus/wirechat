@@ -45,6 +45,30 @@ class Appeals extends Component
     #[FlatInput]
     public string $newType = '';
 
+    /** One answer for all the appeals chosen. */
+    #[FlatInput]
+    public string $bulkAnswer = '';
+
+    protected function bulkActions(): array
+    {
+        return ['uphold' => ['label' => __('account::restrictions.uphold'), 'icon' => 'check']];
+    }
+
+    /** Only keeping can be done to many at once: the other decisions need their own end or type. @param list<int|string> $ids */
+    protected function bulkUphold(array $ids): void
+    {
+        $administrator = $this->administrator();
+        $this->validate(['bulkAnswer' => ['required', 'string', 'max:2000']]);
+
+        foreach (Appeal::query()->scopes(['withStatus' => ['new']])->with('restriction')->whereKey($ids)->get() as $appeal) {
+            if ($appeal->restriction?->subject_type === 'user' && User::query()->whereKey($appeal->restriction->subject_id)->exists()) {
+                app(AppealDecisions::class)->decide($administrator, $appeal->id, 'upheld', trim($this->bulkAnswer), null, '');
+            }
+        }
+
+        $this->reset('bulkAnswer', 'openId');
+    }
+
     public function open(mixed $id): void
     {
         $this->administrator();
@@ -180,6 +204,7 @@ class Appeals extends Component
         $this->administrator();
 
         return $this->listView([
+            'before' => $this->selected === [] ? null : 'app::admin.appeal-bulk',
             'templates' => $this->openId === null ? [] : Template::options('appeal'),
             'types' => array_values(array_diff(Restriction::TYPES, ['email', 'password'])),
         ]);

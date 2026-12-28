@@ -7,9 +7,6 @@ use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsAction;
 use App\Livewire\Admin\Concerns\ListsRecords;
-use App\Models\User;
-use App\Moderation\AccountRequest;
-use App\Moderation\Journal;
 use App\Moderation\Reasons;
 use App\Moderation\Removal;
 use App\Moderation\ViewerZone;
@@ -24,7 +21,7 @@ use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Support\Like;
 
-/** What waits in the bin, and what people asked for about their data. */
+/** What waits in the bin. */
 class Bin extends Component
 {
     /** @use ListsRecords<Removal> */
@@ -74,15 +71,6 @@ class Bin extends Component
     private function rightFor(Removal $removal): string
     {
         return $removal->kind === 'group' ? 'groups.remove' : 'users.remove';
-    }
-
-    public function answer(mixed $id, mixed $status, Journal $journal): void
-    {
-        $administrator = $this->administrator('users.remove');
-        abort_unless(in_array($status, ['done', 'rejected'], true), 422);
-        $entry = AccountRequest::query()->scopes(['pending'])->findOrFail($this->recordId($id));
-        $entry->update(['status' => $status, 'handled_by' => $administrator->getKey(), 'handled_at' => now()]);
-        $journal->record($administrator, 'request_answered', User::query()->find($entry->user_id), null, ['request' => $entry->id, 'status' => $status]);
     }
 
     protected function ability(): string
@@ -188,27 +176,11 @@ class Bin extends Component
 
     public function render(): View
     {
-        $zone = ViewerZone::of($this->administrator());
-        $requests = AccountRequest::query()->orderByRaw("status = 'new' desc")->latest('id')->limit(50)->get();
-        $users = Avatars::accounts($requests->pluck('user_id'));
+        $this->administrator();
 
         return $this->listView([
             'before' => 'app::admin.bin-help',
-            'after' => 'app::admin.requests',
             'reasons' => $this->purgingId === null ? [] : Reasons::grouped(''),
-            'requests' => $requests->map(fn (AccountRequest $entry): array => [
-                'ref' => Refs::for($this->administrator())->one('request', $entry->id),
-                'account' => Refs::for($this->administrator())->one('user', $entry->user_id),
-                'handler' => Refs::for($this->administrator())->one('user', $entry->handled_by),
-                'id' => $entry->id,
-                'user' => $users->get($entry->user_id)?->name,
-                'avatar' => Avatars::user($users->get($entry->user_id)),
-                'type' => $entry->type,
-                'status' => $entry->status,
-                'sent' => $entry->created_at->copy()->setTimezone($zone)->isoFormat('LL'),
-                'due' => $entry->status === 'new' ? $entry->due_at->copy()->setTimezone($zone)->isoFormat('LL') : null,
-                'late' => $entry->status === 'new' && $entry->due_at->isPast(),
-            ])->all(),
         ]);
     }
 }

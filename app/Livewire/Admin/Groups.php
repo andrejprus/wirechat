@@ -6,6 +6,7 @@ use App\Admin\Avatars;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsAction;
+use App\Livewire\Admin\Concerns\ListsGroupLinks;
 use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Livewire\Admin\Concerns\ManagesCases;
 use App\Livewire\Admin\Concerns\ManagesGroup;
@@ -26,7 +27,7 @@ use Wirechat\Wirechat\Models\Group;
 class Groups extends Component
 {
     /** @use ListsRecords<Model> */
-    use AuthorizesAdministrator, ConfirmsAction, ListsRecords, ManagesCases, ManagesGroup {
+    use AuthorizesAdministrator, ConfirmsAction, ListsGroupLinks, ListsRecords, ManagesCases, ManagesGroup {
         ConfirmsAction::confirmPassword insteadof ManagesCases;
     }
 
@@ -57,12 +58,16 @@ class Groups extends Component
 
     protected function listKey(): string
     {
+        if ($this->listingLinks()) {
+            return 'group-'.$this->tab;
+        }
+
         return $this->listingMembers() ? 'group-members' : 'groups';
     }
 
     protected function sorts(): array
     {
-        if ($this->listingMembers()) {
+        if ($this->listingMembers() || $this->listingLinks()) {
             return ['oldest' => __('account::lists.sorts.oldest'), 'newest' => __('account::lists.sorts.newest')];
         }
 
@@ -71,6 +76,10 @@ class Groups extends Component
 
     protected function bulkActions(): array
     {
+        if ($this->listingLinks()) {
+            return $this->linkActions();
+        }
+
         if ($this->listingMembers() || ! $this->administrator()->canAdminister('groups.manage')) {
             return [];
         }
@@ -85,6 +94,10 @@ class Groups extends Component
     {
         $select = static fn (string $label, string $group, array $values): array => ['label' => $label, 'type' => 'select',
             'options' => collect($values)->mapWithKeys(static fn (string $value): array => [$value => __($group.'.'.$value)])->all()];
+
+        if ($this->listingLinks()) {
+            return $this->linkFilters();
+        }
 
         if ($this->listingMembers()) {
             return [
@@ -104,6 +117,10 @@ class Groups extends Component
 
     protected function columns(): array
     {
+        if ($this->listingLinks()) {
+            return $this->linkColumns();
+        }
+
         $columns = $this->listingMembers()
             ? ['email', 'role', 'member_status', 'joined', 'added_by', 'left', 'removed_by', 'limit']
             : ['id', 'type', 'owner', 'members', 'admins', 'messages', 'files', 'complaints', 'created', 'activity', 'status'];
@@ -114,6 +131,10 @@ class Groups extends Component
     /** @return Builder<covariant Model> */
     protected function listQuery(): Builder
     {
+        if ($this->listingLinks()) {
+            return $this->linkQuery();
+        }
+
         if ($this->listingMembers()) {
             return $this->memberQuery();
         }
@@ -130,6 +151,10 @@ class Groups extends Component
     /** @param Collection<int, Model> $records */
     protected function listRows(Collection $records): array
     {
+        if ($this->listingLinks()) {
+            return $this->linkRows($records);
+        }
+
         if ($this->listingMembers()) {
             return $this->memberRows($records);
         }

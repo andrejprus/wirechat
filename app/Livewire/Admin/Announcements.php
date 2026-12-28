@@ -189,6 +189,21 @@ class Announcements extends Component
         ];
     }
 
+    protected function bulkActions(): array
+    {
+        return ['stop' => ['label' => __('account::announcements.stop'), 'icon' => 'stop', 'danger' => true]];
+    }
+
+    /** Running banners end and drafts are thrown away, each as if done alone. @param list<int|string> $ids */
+    protected function bulkStop(array $ids): void
+    {
+        $running = Announcement::query()->whereKey($ids)->where(static fn (Builder $open) => $open->whereNull('ends_at')->orWhere('ends_at', '>', now()));
+
+        foreach ($running->pluck('id') as $id) {
+            $this->withdraw($id, app(Banners::class), app(Journal::class));
+        }
+    }
+
     protected function columns(): array
     {
         return collect(['audience', 'channels', 'starts', 'ends', 'recipients', 'read'])->mapWithKeys(static fn (string $column): array => [$column => __('account::announcements.columns.'.$column)])->all();

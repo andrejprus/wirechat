@@ -8,11 +8,13 @@ use App\Admin\Role;
 use App\Admin\RoleAssignment;
 use App\Http\Middleware\SetLocale;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
+use App\Livewire\Admin\Concerns\EndsAccountSessions;
 use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Livewire\Admin\Concerns\ManagesCases;
 use App\Livewire\Admin\Concerns\RemovesAccount;
 use App\Livewire\Admin\Concerns\ShowsUserCard;
 use App\Models\User;
+use App\Moderation\Journal;
 use App\Moderation\Removal;
 use App\Moderation\Restriction;
 use App\Services\Account\ProfileDetails;
@@ -22,6 +24,7 @@ use App\Services\Admin\UserDirectory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Number;
 use Illuminate\View\View;
 use Livewire\Component;
@@ -30,7 +33,7 @@ use Wirechat\Wirechat\Models\Group;
 class Users extends Component
 {
     /** @use ListsRecords<User> */
-    use AuthorizesAdministrator, ListsRecords, ManagesCases, RemovesAccount, ShowsUserCard {
+    use AuthorizesAdministrator, EndsAccountSessions, ListsRecords, ManagesCases, RemovesAccount, ShowsUserCard {
         RemovesAccount::confirmPassword insteadof ManagesCases;
     }
 
@@ -67,6 +70,41 @@ class Users extends Component
     protected function sorts(): array
     {
         return collect(UserDirectory::SORTS)->mapWithKeys(fn (string $sort): array => [$sort => __('account::users.sorts.'.$sort)])->all();
+    }
+
+    protected function bulkActions(): array
+    {
+        if (! $this->administrator()->canAdminister('users.edit')) {
+            return [];
+        }
+
+        return [
+            'end_sessions' => ['label' => __('account::users.end_all'), 'icon' => 'logout', 'danger' => true],
+            'resend_verification' => ['label' => __('account::usercard.resend_verification'), 'icon' => 'send'],
+        ];
+    }
+
+    /** @param list<int|string> $ids */
+    protected function bulkEndSessions(array $ids): void
+    {
+        $this->endSessionsOfAccounts($ids);
+    }
+
+    /** Only to addresses still waiting, and no more often than from a card. @param list<int|string> $ids */
+    protected function bulkResendVerification(array $ids): void
+    {
+        $administrator = $this->administrator('users.edit');
+
+        foreach (User::query()->whereKey($ids)->scopes(['unverified'])->get() as $user) {
+            if (RateLimiter::attempt('admin-mail:'.$user->getKey(), 3, static fn (): bool => true)
+                && rescue(static function () use ($user): bool {
+                    $user->sendEmailVerificationNotification();
+
+                    return true;
+                }, false)) {
+                app(Journal::class)->record($administrator, 'verification_sent', $user);
+            }
+        }
     }
 
     protected function filterFields(): array

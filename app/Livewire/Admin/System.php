@@ -8,8 +8,6 @@ use App\Models\User;
 use App\Moderation\Journal;
 use App\Services\Admin\SystemReport;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Number;
 use Illuminate\Validation\Rule;
@@ -99,24 +97,6 @@ class System extends Component
         $this->notice = 'cleaned';
     }
 
-    public function retry(mixed $id, Journal $journal): void
-    {
-        $administrator = $this->administrator('jobs.manage');
-        $job = DB::table('failed_jobs')->where('id', $this->recordId($id))->first();
-        abort_if($job === null, 404);
-        Artisan::call('queue:retry', ['id' => [$job->uuid]]);
-        $journal->record($administrator, 'job_retried', null, null, ['job' => $job->id]);
-    }
-
-    public function forget(mixed $id, Journal $journal): void
-    {
-        $administrator = $this->administrator('jobs.manage');
-        $job = DB::table('failed_jobs')->where('id', $this->recordId($id))->first();
-        abort_if($job === null, 404);
-        DB::table('failed_jobs')->where('id', $job->id)->delete();
-        $journal->record($administrator, 'job_deleted', null, null, ['job' => $job->id]);
-    }
-
     /** Either right opens the page; each part asks for its own. */
     protected function ability(): string
     {
@@ -156,15 +136,6 @@ class System extends Component
                 'created' => Carbon::createFromTimestamp($job->created_at)->diffForHumans(),
             ], $report->pendingJobs()) : [],
             'canStorage' => $canStorage,
-            'jobs' => $canJobs ? array_map(static fn (object $job): array => [
-                'id' => $job->id,
-                'queue' => $job->queue,
-                'class' => class_basename((string) (json_decode($job->payload, true)['displayName'] ?? '')),
-                'attempts' => json_decode($job->payload, true)['attempts'] ?? null,
-                'failed' => $job->failed_at,
-                // The first line only: the rest can quote data.
-                'error' => mb_substr((string) strtok((string) $job->exception, "\n"), 0, 200),
-            ], $report->failedJobs()) : [],
         ]);
     }
 
