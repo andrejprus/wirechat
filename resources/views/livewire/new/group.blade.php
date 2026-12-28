@@ -28,14 +28,14 @@
             </section>
         @else
         {{--  Group Details --}}
-        <section x-show="$wire.showAddMembers==false && ! $wire.showCountries"
+        <section x-show="$wire.showAddMembers==false && ! $wire.showCountries" class="h-full overflow-y-auto"
             x-transition:enter="wc-enter"
             x-transition:enter-start="opacity-0 -translate-x-full" x-transition:enter-end="opacity-100 translate-x-0"
             x-transition:leave="wc-leave" x-transition:leave-start="opacity-100 translate-x-0"
             x-transition:leave-end="opacity-0 -translate-x-full"
             >
 
-            <form wire:submit="validateDetails()" class="flex flex-col  h-full p-4">
+            <form wire:submit="validateDetails()" class="flex min-h-full flex-col p-4">
 
                 <header>
 
