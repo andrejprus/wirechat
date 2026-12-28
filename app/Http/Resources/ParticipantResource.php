@@ -33,6 +33,9 @@ class ParticipantResource extends JsonResource
     {
         // These fields all move when a chat is read or opened, so they are shared together.
         $sharesReadReceipts = $this->sharesReadReceipts();
+        // When a chat was cleared, deleted, left or last used is its owner's alone.
+        $ofAnother = $this->recipient !== null && ($this->participantable_type !== $this->recipient->getMorphClass()
+            || (string) $this->participantable_id !== (string) $this->recipient->getKey());
 
         return [
             'id' => $this->id,
@@ -40,11 +43,11 @@ class ParticipantResource extends JsonResource
             'participantable_id' => $this->participantable_id,
             'participantable_type' => $this->participantable_type,
             'role' => $this->role,
-            'exited_at' => $this->exited_at,
-            'conversation_deleted_at' => $this->conversation_deleted_at,
-            'conversation_cleared_at' => $this->conversation_cleared_at,
+            'exited_at' => $ofAnother ? null : $this->exited_at,
+            'conversation_deleted_at' => $ofAnother ? null : $this->conversation_deleted_at,
+            'conversation_cleared_at' => $ofAnother ? null : $this->conversation_cleared_at,
             'conversation_read_at' => $sharesReadReceipts ? $this->conversation_read_at : null,
-            'last_active_at' => $sharesReadReceipts ? $this->last_active_at : null,
+            'last_active_at' => $sharesReadReceipts && ! $ofAnother ? $this->last_active_at : null,
             'conversation' => $this->whenLoaded('conversation', fn () => new ConversationResource($this->conversation)),
             'participantable' => $this->whenLoaded('participantable', fn () => (new WirechatUserResource($this->participantable))->for($this->recipient)),
             'created_at' => $this->created_at,

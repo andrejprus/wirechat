@@ -402,12 +402,16 @@ class WirechatServiceProvider extends ServiceProvider
             $method = strtolower($request->method());
             $maxAttempts = $request->isMethod('POST') ? 10 : 30;
 
-            return Limit::perMinute($maxAttempts)->by(implode(':', [
-                'wirechat-invite',
-                $method,
-                $request->ip() ?? 'unknown',
-                $token,
-            ]));
+            return [
+                Limit::perMinute($maxAttempts)->by(implode(':', [
+                    'wirechat-invite',
+                    $method,
+                    $request->ip() ?? 'unknown',
+                    $token,
+                ])),
+                // Trying one token after another counts against the address as a whole.
+                Limit::perMinute(60)->by('wirechat-invite-ip:'.($request->ip() ?? 'unknown')),
+            ];
         });
     }
 
