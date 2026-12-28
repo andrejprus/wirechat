@@ -97,9 +97,9 @@
                                             {{$participant->isOwner()? __('wirechat::chat.group.members.labels.owner'): __('wirechat::chat.group.members.labels.admin')}}
                                         </span>
                                         @endif
-                                        @if (filled($participant->participantable?->wirechat_subtitle))
+                                        @if (filled($participant->participantable?->wirechat_visible_subtitle))
                                             <p class="col-start-1 min-w-0 truncate text-sm text-gray-600 dark:text-gray-400">
-                                                {{ $participant->participantable?->wirechat_subtitle }}</p>
+                                                {{ $participant->participantable?->wirechat_visible_subtitle }}</p>
                                         @endif
                                         <x-wirechat::person-status :status="$memberStatuses[$participant->getKey()] ?? null" class="col-start-1" />
 

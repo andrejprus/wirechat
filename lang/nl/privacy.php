@@ -20,6 +20,12 @@ return [
         'heading' => 'Groepen',
         'description' => 'Wie je aan groepen kan toevoegen. Uitnodigingslinks die je zelf opent, blijven werken.',
     ],
+    'profile' => [
+        'heading' => 'Profiel',
+        'description' => 'Wie je bio, beroep, interesses, woonplaats en verjaardag ziet. Je naam, gebruikersnaam en foto blijven zichtbaar.',
+        'friends' => 'Alleen bevestigde vrienden',
+        'friends_hint' => 'Mensen met een geaccepteerde privéchat met jou: het verzoek is geaccepteerd of jullie hebben allebei geschreven.',
+    ],
     'profile_photo' => [
         'heading' => 'Profielfoto',
         'description' => 'Wie je profielfoto kan zien. Anderen zien je initialen.',

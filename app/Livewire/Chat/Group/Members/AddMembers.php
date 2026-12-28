@@ -148,7 +148,7 @@ class AddMembers extends ModalComponent
             'type' => $model->getMorphClass(),
             'wirechat_name' => $model->wirechat_name,
             'wirechat_avatar_url' => $model->wirechat_avatar_url,
-            'wirechat_subtitle' => data_get($model, 'wirechat_subtitle'),
+            'wirechat_subtitle' => data_get($model, 'wirechat_visible_subtitle'),
             'belongsToConversation' => $model->belongsToConversation($membership),
             'isBanned' => (bool) $participant?->isBannedByAdmin(),
             'needsContact' => $this->needsContactBeforeGroupAdd($model),

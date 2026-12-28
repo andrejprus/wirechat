@@ -20,6 +20,12 @@ return [
         'heading' => 'Csoportok',
         'description' => 'Ki adhat hozzá csoportokhoz. Az általad megnyitott meghívólinkek továbbra is működnek.',
     ],
+    'profile' => [
+        'heading' => 'Profil',
+        'description' => 'Ki láthatja a bemutatkozását, foglalkozását, érdeklődési köreit, városát és születésnapját. A neve, felhasználóneve és fotója látható marad.',
+        'friends' => 'Csak megerősített ismerősök',
+        'friends_hint' => 'Akikkel elfogadott privát csevegése van: a kérést elfogadták, vagy mindketten írtak.',
+    ],
     'profile_photo' => [
         'heading' => 'Profilkép',
         'description' => 'Ki láthatja a profilképedet. Mások a monogramodat látják.',

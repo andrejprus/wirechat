@@ -33,6 +33,9 @@ class Privacy
     /** @var array<string, bool> */
     private array $photoAnswers = [];
 
+    /** @var array<string, bool> */
+    private array $profileAnswers = [];
+
     public function enabled(): bool
     {
         return array_any(app(PanelRegistry::class)->all(), fn (Panel $panel): bool => $panel->hasPrivacySettings());
@@ -93,6 +96,8 @@ class Privacy
         // The older switch "others may add me to groups" still counts.
         $settings = $setting === PrivacySetting::GROUPS ? Wirechat::settingsManager()->forMany($others) : [];
         $contacts = new PresenceAudience($peer, $others, new Collection);
+        // "Contacts" of a profile are confirmed friends, which is stricter.
+        $friends = null;
 
         foreach ($others as $owner) {
             $key = $this->key($owner);
@@ -102,7 +107,9 @@ class Privacy
 
             $answers[$key] = ! $this->blocked($owner, $peer) && ($exceptions->get($key)->allowed ?? match ($audience) {
                 LastSeenVisibility::EVERYBODY => true,
-                LastSeenVisibility::CONTACTS => $contacts->hasContact($owner, $peer),
+                LastSeenVisibility::CONTACTS => $setting === PrivacySetting::PROFILE
+                    ? ($friends ??= app(Friends::class)->of($peer))->has($key)
+                    : $contacts->hasContact($owner, $peer),
                 LastSeenVisibility::NOBODY => false,
             });
         }
@@ -146,6 +153,21 @@ class Privacy
                 default => false,
             };
         })();
+    }
+
+    /**
+     * Whether the signed-in person may see what the owner says about itself.
+     * Lists ask row after row, so each answer is kept for the request.
+     */
+    public function showsProfile(Model $owner): bool
+    {
+        $viewer = auth()->user();
+
+        if (! $viewer instanceof Model || $viewer->is($owner) || ! $this->enabled()) {
+            return true;
+        }
+
+        return $this->profileAnswers[$this->key($viewer).'>'.$this->key($owner)] ??= $this->allows($owner, $viewer, PrivacySetting::PROFILE);
     }
 
     public function audience(Model $owner, PrivacySetting $setting): LastSeenVisibility
@@ -235,7 +257,7 @@ class Privacy
 
     private function forget(): void
     {
-        $this->blocks = $this->photos = $this->photoAnswers = [];
+        $this->blocks = $this->photos = $this->photoAnswers = $this->profileAnswers = [];
     }
 
     private function key(Model $person): string

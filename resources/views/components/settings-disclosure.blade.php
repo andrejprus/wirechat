@@ -13,6 +13,7 @@
             'bg-emerald-600' => $icon === 'add-me',
             'bg-teal-600' => $icon === 'last-seen',
             'bg-blue-600' => $icon === 'profile-photo',
+            'bg-indigo-600' => $icon === 'profile',
             'bg-amber-600' => $icon === 'forwarded-messages',
         ])>
             <x-wirechat::settings-icon :name="$icon" />

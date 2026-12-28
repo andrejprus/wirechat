@@ -20,6 +20,12 @@ return [
         'heading' => 'Groupes',
         'description' => 'Qui peut vous ajouter à des groupes. Les liens d’invitation que vous ouvrez vous-même restent valables.',
     ],
+    'profile' => [
+        'heading' => 'Profil',
+        'description' => 'Qui voit votre bio, votre profession, vos centres d’intérêt, votre ville et votre anniversaire. Votre nom, nom d’utilisateur et photo restent visibles.',
+        'friends' => 'Amis confirmés uniquement',
+        'friends_hint' => 'Les personnes ayant une discussion privée acceptée avec vous : la demande a été acceptée ou vous avez tous deux écrit.',
+    ],
     'profile_photo' => [
         'heading' => 'Photo de profil',
         'description' => 'Qui peut voir votre photo de profil. Les autres voient vos initiales.',

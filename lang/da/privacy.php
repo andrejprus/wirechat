@@ -20,6 +20,12 @@ return [
         'heading' => 'Grupper',
         'description' => 'Hvem der kan føje dig til grupper. Invitationslinks virker stadig, når du selv åbner dem.',
     ],
+    'profile' => [
+        'heading' => 'Profil',
+        'description' => 'Hvem kan se din beskrivelse, dit erhverv, dine interesser, din by og din fødselsdag. Navn, brugernavn og foto er stadig synlige.',
+        'friends' => 'Kun bekræftede venner',
+        'friends_hint' => 'Personer med en accepteret privat chat med dig: anmodningen er accepteret, eller I har begge skrevet.',
+    ],
     'profile_photo' => [
         'heading' => 'Profilbillede',
         'description' => 'Hvem der kan se dit profilbillede. Andre ser dine initialer.',

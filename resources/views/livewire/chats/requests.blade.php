@@ -82,9 +82,9 @@
                                 @endif
                             </div>
 
-                            @if (filled($peer?->wirechat_subtitle))
+                            @if (filled($peer?->wirechat_visible_subtitle))
                                 <p class="mt-1 truncate text-sm text-zinc-600 dark:text-zinc-400">
-                                    {{ $peer?->wirechat_subtitle }}
+                                    {{ $peer?->wirechat_visible_subtitle }}
                                 </p>
                             @endif
 

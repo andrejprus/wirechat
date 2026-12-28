@@ -100,7 +100,8 @@ class SecurityPrivacy extends SettingsPage
         $setting = is_string($setting) ? PrivacySetting::tryFrom($setting) : null;
         $audience = is_string($audience) ? LastSeenVisibility::tryFrom($audience) : null;
 
-        abort_unless($setting !== null && $audience !== null && $this->panel()->hasPrivacySettings(), 422);
+        abort_unless($setting !== null && $audience !== null && $this->panel()->hasPrivacySettings()
+            && ($setting !== PrivacySetting::PROFILE || ($this->panel()->hasProfilePrivacy() && $audience !== LastSeenVisibility::NOBODY)), 422);
 
         app(Privacy::class)->setAudience($this->settingsOwner(), $setting, $audience);
         $this->showSettings(Wirechat::settings($this->settingsOwner()));

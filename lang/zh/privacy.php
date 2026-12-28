@@ -20,6 +20,12 @@ return [
         'heading' => '群组',
         'description' => '谁可以将您加入群组。您自己打开的邀请链接仍然有效。',
     ],
+    'profile' => [
+        'heading' => '个人资料',
+        'description' => '谁可以查看您的简介、职业、兴趣、城市和生日。姓名、用户名和头像仍然可见。',
+        'friends' => '仅限已确认的好友',
+        'friends_hint' => '与您有已接受私聊的人：请求已被接受，或双方都发过消息。',
+    ],
     'profile_photo' => [
         'heading' => '头像',
         'description' => '谁可以查看您的头像。其他人看到您的姓名首字母。',

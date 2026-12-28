@@ -20,6 +20,12 @@ return [
         'heading' => 'Grupas',
         'description' => 'Kas var pievienot jūs grupām. Jūsu pašu atvērtās ielūguma saites joprojām darbojas.',
     ],
+    'profile' => [
+        'heading' => 'Profils',
+        'description' => 'Kas redz jūsu aprakstu, nodarbošanos, intereses, pilsētu un dzimšanas dienu. Vārds, lietotājvārds un foto paliek redzami.',
+        'friends' => 'Tikai apstiprināti draugi',
+        'friends_hint' => 'Cilvēki, ar kuriem jums ir pieņemta privātā tērzēšana: pieprasījums pieņemts vai abi esat rakstījuši.',
+    ],
     'profile_photo' => [
         'heading' => 'Profila fotoattēls',
         'description' => 'Kas var redzēt jūsu profila fotoattēlu. Pārējie redz jūsu iniciāļus.',

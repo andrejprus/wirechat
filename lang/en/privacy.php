@@ -20,6 +20,12 @@ return [
         'heading' => 'Groups',
         'description' => 'Who can add you to groups. Invite links still work when you open them yourself.',
     ],
+    'profile' => [
+        'heading' => 'Profile',
+        'description' => 'Who can see your bio, occupation, interests, city and birthday. Your name, username and photo stay visible.',
+        'friends' => 'Confirmed friends only',
+        'friends_hint' => 'People with an accepted private chat with you: your request was accepted, or you have both written.',
+    ],
     'profile_photo' => [
         'heading' => 'Profile photo',
         'description' => 'Who can see your profile photo. Others see your initials.',

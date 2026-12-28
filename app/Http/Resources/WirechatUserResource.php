@@ -37,12 +37,16 @@ class WirechatUserResource extends JsonResource
         $hidden = $this->recipient !== null && $this->resource instanceof Model
             && ! app(Privacy::class)->allows($this->resource, $this->recipient, PrivacySetting::PROFILE_PHOTO);
 
+        $private = $this->resource instanceof Model && ($this->recipient !== null
+            ? ! app(Privacy::class)->allows($this->resource, $this->recipient, PrivacySetting::PROFILE)
+            : ! app(Privacy::class)->showsProfile($this->resource));
+
         return [
             'id' => $this->getKey(),
             'type' => $this->getMorphClass(),
             'wirechat_name' => $this->wirechat_name,
             'wirechat_avatar_url' => $hidden ? null : $this->wirechat_avatar_url,
-            'wirechat_subtitle' => $this->wirechat_subtitle,
+            'wirechat_subtitle' => $private ? null : $this->wirechat_subtitle,
         ];
     }
 }

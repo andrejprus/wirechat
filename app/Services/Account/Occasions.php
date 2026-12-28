@@ -13,9 +13,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Wirechat\Wirechat\Enums\ConversationType;
-use Wirechat\Wirechat\Enums\MessageRequestStatus;
+use Wirechat\Wirechat\Enums\PrivacySetting;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Services\Friends;
 use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Settings\UserSettings;
 use Wirechat\Wirechat\Support\Mute;
@@ -128,7 +128,8 @@ final class Occasions
             $participant = $participants->get($item['conversation']);
 
             if (! $peer instanceof User || $participant === null || $peer->isBlocked()
-                || ($item['kind'] === self::BIRTHDAY && $hidden->has($peer->getKey()))
+                || ($item['kind'] === self::BIRTHDAY && ($hidden->has($peer->getKey())
+                    || ! app(Privacy::class)->allows($peer, $viewer, PrivacySetting::PROFILE)))
                 || $dismissed->has($this->markKind($item).':'.$peer->getKey().':'.$item['year'])
                 || app(Privacy::class)->blocked($viewer, $peer)) {
                 continue;
@@ -261,7 +262,7 @@ final class Occasions
     /**
      * Hiding the notice of the day before must not hide the day itself.
      *
-     * @param  array{kind: string, today: bool}  $item
+     * @param  array{kind: string, today: bool, ...}  $item
      */
     private function markKind(array $item): string
     {
@@ -303,53 +304,19 @@ final class Occasions
     }
 
     /**
-     * The people of the accepted private chats: a request that waits or was
-     * turned down is none, and neither is a chat only one side has written in
-     * without an accepted request.
+     * The confirmed friends (see Friends) whose chat the account still has.
      *
      * @return Collection<int, array{conversation: int|string, since: CarbonImmutable}> Keyed by account.
      */
     public function partners(User $viewer): Collection
     {
-        $type = $viewer->getMorphClass();
-        $secret = Wirechat::formatTableName('secret_chats');
-        $conversations = Wirechat::conversationModelClass()::query()
-            ->where('type', ConversationType::PRIVATE)
-            ->whereHasParticipant($viewer->getKey(), $type)
-            ->withoutDeleted()
-            ->when(Schema::hasTable($secret), static fn ($query) => $query
-                ->whereNotIn((new (Wirechat::conversationModelClass()))->getQualifiedKeyName(), DB::table($secret)->select('conversation_id')))
-            ->get()->keyBy->getKey();
-        if ($conversations->isEmpty()) {
-            return collect();
-        }
-
-        $ids = $conversations->keys()->all();
-        $requests = Wirechat::messageRequestModelClass()::query()->whereIn('conversation_id', $ids)->get(['conversation_id', 'status'])->groupBy('conversation_id');
-        // The table itself: a cleared or deleted message still says when people met, and no text is read.
-        $messages = DB::table(Wirechat::messageModelTable())->whereIn('conversation_id', $ids)
-            ->selectRaw('conversation_id, count(distinct participant_id) as writers, min(created_at) as first')
-            ->groupBy('conversation_id')->get()->keyBy('conversation_id');
-        $peers = Wirechat::participantModelClass()::query()->withoutGlobalScopes()->whereIn('conversation_id', $ids)
-            ->where('participantable_type', $type)->where('participantable_id', '!=', $viewer->getKey())
-            ->get(['conversation_id', 'participantable_id']);
-
         $partners = [];
-        foreach ($peers as $peer) {
-            $conversation = $conversations[$peer->conversation_id];
-            $statuses = $requests->get($peer->conversation_id)?->pluck('status') ?? collect();
-            $written = $messages->get($peer->conversation_id);
-            $accepted = $statuses->contains(MessageRequestStatus::ACCEPTED);
-
-            if ($statuses->contains(MessageRequestStatus::PENDING) || $statuses->contains(MessageRequestStatus::DISMISSED)
-                || (! $accepted && (int) ($written->writers ?? 0) < 2)) {
-                continue;
-            }
-
+        foreach (app(Friends::class)->of($viewer, static fn ($query) => $query->withoutDeleted()) as $friend) {
+            $conversation = $friend['conversation'];
             // Where messages disappear, the oldest one left says nothing about the start.
-            $first = $conversation->disappearing_duration || ! $written ? $conversation->created_at : $written->first;
-            $partners[(int) $peer->participantable_id] = [
-                'conversation' => $peer->conversation_id,
+            $first = $conversation->disappearing_duration || ! $friend['first'] ? $conversation->created_at : $friend['first'];
+            $partners[(int) $friend['id']] = [
+                'conversation' => $conversation->id,
                 'since' => CarbonImmutable::parse($first, config('app.timezone')),
             ];
         }

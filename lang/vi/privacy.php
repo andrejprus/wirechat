@@ -20,6 +20,12 @@ return [
         'heading' => 'Nhóm',
         'description' => 'Ai có thể thêm bạn vào nhóm. Liên kết mời do bạn tự mở vẫn hoạt động.',
     ],
+    'profile' => [
+        'heading' => 'Hồ sơ',
+        'description' => 'Ai xem được tiểu sử, nghề nghiệp, sở thích, thành phố và sinh nhật của bạn. Tên, tên người dùng và ảnh vẫn hiển thị.',
+        'friends' => 'Chỉ bạn bè đã xác nhận',
+        'friends_hint' => 'Những người có cuộc trò chuyện riêng đã được chấp nhận với bạn: yêu cầu được chấp nhận hoặc cả hai đã nhắn tin.',
+    ],
     'profile_photo' => [
         'heading' => 'Ảnh hồ sơ',
         'description' => 'Ai có thể xem ảnh hồ sơ của bạn. Những người khác thấy chữ cái đầu tên bạn.',

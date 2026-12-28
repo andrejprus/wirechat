@@ -20,6 +20,12 @@ return [
         'heading' => 'Gruppen',
         'description' => 'Wer dich zu Gruppen hinzufügen darf. Einladungslinks, die du selbst öffnest, funktionieren weiter.',
     ],
+    'profile' => [
+        'heading' => 'Profil',
+        'description' => 'Wer deine Info, deinen Beruf, deine Interessen, deine Stadt und deinen Geburtstag sieht. Name, Benutzername und Foto bleiben sichtbar.',
+        'friends' => 'Nur bestätigte Freunde',
+        'friends_hint' => 'Personen mit einem angenommenen privaten Chat mit dir: Die Anfrage wurde angenommen oder ihr habt beide geschrieben.',
+    ],
     'profile_photo' => [
         'heading' => 'Profilbild',
         'description' => 'Wer dein Profilbild sehen darf. Andere sehen deine Initialen.',

@@ -54,6 +54,11 @@
             <circle cx="9" cy="8" r="3.5" />
             <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8" />
             @break
+        @case('profile')
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <circle cx="8.5" cy="10.5" r="2" />
+            <path d="M5.5 16a3 3 0 0 1 6 0M14.5 10h4M14.5 14h4" />
+            @break
         @case('profile-photo')
             <path d="M4 7.5h3L8.5 5h7L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1Z" />
             <circle cx="12" cy="13.5" r="3.5" />

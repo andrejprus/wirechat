@@ -20,6 +20,12 @@ return [
         'heading' => 'Grup',
         'description' => 'Siapa yang dapat menambahkan Anda ke grup. Tautan undangan yang Anda buka sendiri tetap berfungsi.',
     ],
+    'profile' => [
+        'heading' => 'Profil',
+        'description' => 'Siapa yang dapat melihat bio, pekerjaan, minat, kota, dan ulang tahun Anda. Nama, nama pengguna, dan foto tetap terlihat.',
+        'friends' => 'Hanya teman terkonfirmasi',
+        'friends_hint' => 'Orang yang memiliki obrolan pribadi yang diterima dengan Anda: permintaan diterima, atau Anda berdua sudah menulis.',
+    ],
     'profile_photo' => [
         'heading' => 'Foto profil',
         'description' => 'Siapa yang dapat melihat foto profil Anda. Orang lain melihat inisial Anda.',

@@ -10,4 +10,6 @@ enum PrivacySetting: string
     case GROUPS = 'groups';
     case PROFILE_PHOTO = 'profile_photo';
     case FORWARDS = 'forwarded_messages';
+    /** What an account says about itself, beyond name, username and photo. */
+    case PROFILE = 'profile';
 }

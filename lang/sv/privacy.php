@@ -20,6 +20,12 @@ return [
         'heading' => 'Grupper',
         'description' => 'Vem som kan lägga till dig i grupper. Inbjudningslänkar som du själv öppnar fungerar fortfarande.',
     ],
+    'profile' => [
+        'heading' => 'Profil',
+        'description' => 'Vem som ser din beskrivning, ditt yrke, dina intressen, din stad och din födelsedag. Namn, användarnamn och foto syns fortfarande.',
+        'friends' => 'Endast bekräftade vänner',
+        'friends_hint' => 'Personer med en accepterad privat chatt med dig: förfrågan har accepterats eller ni har båda skrivit.',
+    ],
     'profile_photo' => [
         'heading' => 'Profilbild',
         'description' => 'Vem som kan se din profilbild. Andra ser dina initialer.',

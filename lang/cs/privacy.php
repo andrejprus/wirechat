@@ -20,6 +20,12 @@ return [
         'heading' => 'Skupiny',
         'description' => 'Kdo vás může přidávat do skupin. Pozvánkové odkazy, které sami otevřete, fungují dál.',
     ],
+    'profile' => [
+        'heading' => 'Profil',
+        'description' => 'Kdo vidí váš popis, povolání, zájmy, město a narozeniny. Jméno, uživatelské jméno a fotka zůstávají viditelné.',
+        'friends' => 'Jen potvrzení přátelé',
+        'friends_hint' => 'Lidé, se kterými máte přijatý soukromý chat: žádost byla přijata, nebo jste psali oba.',
+    ],
     'profile_photo' => [
         'heading' => 'Profilová fotka',
         'description' => 'Kdo vidí vaši profilovou fotku. Ostatní vidí vaše iniciály.',

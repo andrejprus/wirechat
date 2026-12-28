@@ -20,6 +20,12 @@ return [
         'heading' => 'Gruppi',
         'description' => 'Chi può aggiungerti ai gruppi. I link di invito che apri tu continuano a funzionare.',
     ],
+    'profile' => [
+        'heading' => 'Profilo',
+        'description' => 'Chi può vedere biografia, professione, interessi, città e compleanno. Nome, nome utente e foto restano visibili.',
+        'friends' => 'Solo amici confermati',
+        'friends_hint' => 'Persone con una chat privata accettata con te: la richiesta è stata accettata o avete scritto entrambi.',
+    ],
     'profile_photo' => [
         'heading' => 'Foto del profilo',
         'description' => 'Chi può vedere la tua foto del profilo. Gli altri vedono le tue iniziali.',

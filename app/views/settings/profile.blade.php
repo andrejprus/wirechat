@@ -28,6 +28,25 @@
                     </div>
                 </fieldset>
             @endforeach
+            @if ($offersPhone)
+                <fieldset class="min-w-0" data-wc-section="phone">
+                    <legend class="wc-settings-label">{{ __('account::discovery.phone.label') }}</legend>
+                    <div class="wc-settings-group space-y-3 p-4">
+                        <x-wirechat::label for="phone-{{ $this->getId() }}" class="sr-only">{{ __('account::discovery.phone.label') }}</x-wirechat::label>
+                        <x-wirechat::input type="tel" id="phone-{{ $this->getId() }}" wire:model="phone" wire:keydown.enter.prevent="savePhone"
+                            maxlength="40" autocomplete="tel" placeholder="{{ $diallingCode }}" dir="ltr" dusk="phone"
+                            aria-describedby="phone-hint-{{ $this->getId() }}"
+                            class="wc-input w-full rounded-lg border border-zinc-200 bg-inherit p-2 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700 dark:text-white" />
+                        <p id="phone-hint-{{ $this->getId() }}" class="text-xs text-zinc-600 dark:text-zinc-400">{{ __('account::discovery.phone.hint', ['code' => $diallingCode]) }}</p>
+                        @error('phone')
+                            <x-wirechat::field-error x-init="revealError($el)">{{ $message }}</x-wirechat::field-error>
+                        @enderror
+                        <x-wirechat::button variant="secondary" wire:click="savePhone" wire:loading.attr="disabled" wire:target="savePhone" dusk="save_phone" icon="check">
+                            {{ __('account::discovery.phone.save') }}
+                        </x-wirechat::button>
+                    </div>
+                </fieldset>
+            @endif
             @if ($offersBirthDate)
                 <fieldset class="min-w-0" data-wc-section="birth">
                     <legend class="wc-settings-label">{{ __('account::birth.label') }}</legend>

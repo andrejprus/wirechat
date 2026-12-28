@@ -20,6 +20,12 @@ return [
         'heading' => 'Grupės',
         'description' => 'Kas gali pridėti jus į grupes. Pačių atidarytos kvietimo nuorodos tebeveikia.',
     ],
+    'profile' => [
+        'heading' => 'Profilis',
+        'description' => 'Kas mato jūsų aprašymą, profesiją, pomėgius, miestą ir gimtadienį. Vardas, naudotojo vardas ir nuotrauka lieka matomi.',
+        'friends' => 'Tik patvirtinti draugai',
+        'friends_hint' => 'Žmonės, su kuriais turite priimtą privatų pokalbį: užklausa priimta arba abu rašėte.',
+    ],
     'profile_photo' => [
         'heading' => 'Profilio nuotrauka',
         'description' => 'Kas gali matyti jūsų profilio nuotrauką. Kiti mato jūsų inicialus.',

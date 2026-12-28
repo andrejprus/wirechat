@@ -49,9 +49,9 @@
                             <div class="flex flex-wrap items-start justify-between gap-3">
                                 <div class="min-w-0 text-start">
                                     <p class="font-medium">{{ $request->requester?->wirechat_name ?: __('wirechat::chat.group.join.requests.labels.unknown_user') }}</p>
-                                    @if (filled($request->requester?->wirechat_subtitle))
+                                    @if (filled($request->requester?->wirechat_visible_subtitle))
                                         <p class="mt-1 truncate text-sm text-gray-500 dark:text-gray-400">
-                                            {{ $request->requester?->wirechat_subtitle }}
+                                            {{ $request->requester?->wirechat_visible_subtitle }}
                                         </p>
                                     @endif
                                     <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">

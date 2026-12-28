@@ -26,7 +26,7 @@ class PrivacyWindow
      */
     private const array SECTIONS = [
         'reach' => ['messages', 'voice_messages', 'groups'],
-        'visibility' => [self::LAST_SEEN, 'profile_photo', 'forwarded_messages'],
+        'visibility' => [self::LAST_SEEN, 'profile', 'profile_photo', 'forwarded_messages'],
     ];
 
     public function __construct(private readonly Panel $panel, private readonly Model $owner) {}
@@ -97,6 +97,9 @@ class PrivacyWindow
             if ($setting === PrivacySetting::FORWARDS && ! $this->panel->hasMessageForwarding()) {
                 continue;
             }
+            if ($setting === PrivacySetting::PROFILE && ! $this->panel->hasProfilePrivacy()) {
+                continue;
+            }
 
             $list = $exceptions->get($setting->value, collect());
             $rules[$setting->value] = [
@@ -106,10 +109,15 @@ class PrivacyWindow
                     PrivacySetting::GROUPS => 'add-me',
                     PrivacySetting::PROFILE_PHOTO => 'profile-photo',
                     PrivacySetting::FORWARDS => 'forwarded-messages',
+                    PrivacySetting::PROFILE => 'profile',
                 },
                 'audience' => $privacy->audience($this->owner, $setting)->value,
                 // Telegram has no "nobody" for who may write first.
-                'choices' => $setting === PrivacySetting::MESSAGES ? ['everybody', 'contacts'] : ['everybody', 'contacts', 'nobody'],
+                'choices' => in_array($setting, [PrivacySetting::MESSAGES, PrivacySetting::PROFILE], true)
+                    ? ['everybody', 'contacts'] : ['everybody', 'contacts', 'nobody'],
+                // A profile's contacts are confirmed friends, and are called so.
+                'labels' => $setting === PrivacySetting::PROFILE ? ['contacts' => __('wirechat::privacy.profile.friends')] : [],
+                'hints' => $setting === PrivacySetting::PROFILE ? ['contacts' => __('wirechat::privacy.profile.friends_hint')] : [],
                 'always' => $list->where('allowed', true),
                 'never' => $list->where('allowed', false),
             ];
@@ -150,7 +158,7 @@ class PrivacyWindow
                         'key' => $key,
                         'anchor' => $rules[$key]['anchor'],
                         'title' => 'wirechat::privacy.'.$key.'.heading',
-                        'value' => $this->summary($rules[$key]['audience'], $rules[$key]),
+                        'value' => $this->summary($rules[$key]['audience'], $rules[$key], $rules[$key]['labels']),
                     ];
                 }
             }
@@ -164,15 +172,16 @@ class PrivacyWindow
      * of it, such as "My contacts (+2, −1)".
      *
      * @param  array<string, mixed>  $lists  with the exceptions under "always" and "never"
+     * @param  array<string, string>  $labels  names of audiences that the setting calls otherwise
      */
-    private function summary(string $audience, array $lists): string
+    private function summary(string $audience, array $lists, array $labels = []): string
     {
         $counts = array_filter([
             $lists['always']->count() > 0 ? '+'.$lists['always']->count() : null,
             $lists['never']->count() > 0 ? '−'.$lists['never']->count() : null,
         ]);
 
-        return __('wirechat::presence.settings.'.$audience).($counts === [] ? '' : ' ('.implode(', ', $counts).')');
+        return ($labels[$audience] ?? __('wirechat::presence.settings.'.$audience)).($counts === [] ? '' : ' ('.implode(', ', $counts).')');
     }
 
     /**

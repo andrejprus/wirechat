@@ -20,6 +20,12 @@ return [
         'heading' => 'Grupy',
         'description' => 'Kto może dodawać Cię do grup. Linki z zaproszeniem, które otwierasz samodzielnie, nadal działają.',
     ],
+    'profile' => [
+        'heading' => 'Profil',
+        'description' => 'Kto widzi Twój opis, zawód, zainteresowania, miasto i urodziny. Imię, nazwa użytkownika i zdjęcie pozostają widoczne.',
+        'friends' => 'Tylko potwierdzeni znajomi',
+        'friends_hint' => 'Osoby, z którymi masz przyjęty czat prywatny: prośba została przyjęta albo oboje pisaliście.',
+    ],
     'profile_photo' => [
         'heading' => 'Zdjęcie profilowe',
         'description' => 'Kto może widzieć Twoje zdjęcie profilowe. Inni widzą Twoje inicjały.',

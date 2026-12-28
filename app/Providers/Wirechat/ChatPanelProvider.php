@@ -8,6 +8,7 @@ use App\Moderation\Enforcement;
 use App\Moderation\Removal;
 use App\Providers\AppServiceProvider;
 use App\Services\Account\BirthDate;
+use App\Services\Account\Discovery;
 use App\Services\Account\Occasions;
 use App\Services\Account\ProfileDetails;
 use DateTimeInterface;
@@ -41,9 +42,17 @@ class ChatPanelProvider extends PanelProvider
                 $users = User::query()->where(function ($query) use ($needle): void {
                     Like::orWhereContains($query, 'name', (string) $needle);
                     // A whole address only: a partial match would let anyone probe for addresses.
+                    // Not those of accounts that asked not to be found by it.
                     $email = Str::lower(trim((string) $needle));
                     if (filter_var($email, FILTER_VALIDATE_EMAIL) !== false) {
-                        $query->orWhereRaw('lower(email) = ?', [$email]);
+                        $query->orWhere(static fn ($match) => $match->whereRaw('lower(email) = ?', [$email])
+                            ->when(Discovery::available(), static fn ($open) => $open
+                                ->whereNotIn($open->qualifyColumn('id'), app(Discovery::class)->hiddenFromEmailSearch())));
+                    }
+                    // A whole phone number, of an account that allows it.
+                    $viewer = auth()->user();
+                    if ($viewer instanceof User && ($found = app(Discovery::class)->findByPhone((string) $needle, $viewer)) !== null) {
+                        $query->orWhere($query->getModel()->getQualifiedKeyName(), $found);
                     }
                     $username = ltrim((string) $needle, '@');
                     if ($username !== '' && ProfileDetails::available()) {
@@ -96,6 +105,8 @@ class ChatPanelProvider extends PanelProvider
             // A group can ask for a password from those who join through a link.
             ->groupPasswords()
             ->privacySettings()
+            // Bio, occupation, interests, city and birthday: everybody, or confirmed friends.
+            ->profilePrivacy()
             // Photos lose the place they were taken unless the sender says otherwise.
             // Every picture is kept as WebP with no metadata at all.
             ->copyMessageAction()

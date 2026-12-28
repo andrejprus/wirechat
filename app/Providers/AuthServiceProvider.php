@@ -16,6 +16,7 @@ use App\Http\Middleware\TrustDevice;
 use App\Livewire\Account\AccountDeletion;
 use App\Livewire\Account\ChatAppearance;
 use App\Livewire\Account\Devices;
+use App\Livewire\Account\DiscoverySwitches;
 use App\Livewire\Account\Language;
 use App\Livewire\Account\Menu;
 use App\Livewire\Account\Profile;
@@ -48,6 +49,7 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
+use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Services\SecretChats;
 
 /**
@@ -88,7 +90,8 @@ class AuthServiceProvider extends ServiceProvider
         // extended biography out of lists, search results and model payloads.
         View::composer('wirechat::livewire.chat.info', static function ($view): void {
             $receiver = $view->getData()['receiver'] ?? null;
-            if ($receiver instanceof User && auth()->user() instanceof User && ProfileDetails::available()) {
+            if ($receiver instanceof User && auth()->user() instanceof User && ProfileDetails::available()
+                && app(Privacy::class)->showsProfile($receiver)) {
                 $profile = $receiver->profile()->first();
                 if ($profile) {
                     $view->with('receiver', (clone $receiver)->setAttribute('wirechat_subtitle', $profile->introduction())
@@ -106,6 +109,7 @@ class AuthServiceProvider extends ServiceProvider
         // Account editing and browser preferences belong to this application.
         Livewire::component('app.settings.profile', Profile::class);
         Livewire::component('app.settings.account-deletion', AccountDeletion::class);
+        Livewire::component('app.discovery-switches', DiscoverySwitches::class);
         Livewire::component('app.settings.chat-appearance', ChatAppearance::class);
         Livewire::component('app.settings.language', Language::class);
         Livewire::component('app.settings.devices', Devices::class);

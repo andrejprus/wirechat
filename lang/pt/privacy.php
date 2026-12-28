@@ -20,6 +20,12 @@ return [
         'heading' => 'Grupos',
         'description' => 'Quem pode adicionar você a grupos. Links de convite que você mesmo abrir continuam funcionando.',
     ],
+    'profile' => [
+        'heading' => 'Perfil',
+        'description' => 'Quem pode ver a sua bio, profissão, interesses, cidade e aniversário. O nome, o nome de utilizador e a foto continuam visíveis.',
+        'friends' => 'Apenas amigos confirmados',
+        'friends_hint' => 'Pessoas com uma conversa privada aceite consigo: o pedido foi aceite ou ambos escreveram.',
+    ],
     'profile_photo' => [
         'heading' => 'Foto do perfil',
         'description' => 'Quem pode ver sua foto do perfil. Os demais veem suas iniciais.',

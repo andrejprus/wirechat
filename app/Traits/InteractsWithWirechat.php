@@ -533,6 +533,12 @@ trait InteractsWithWirechat
         return $this->attributes['wirechat_subtitle'] ?? null;
     }
 
+    /** The subtitle, where the person's profile privacy lets the signed-in one see it. */
+    public function getWirechatVisibleSubtitleAttribute(): ?string
+    {
+        return app(Privacy::class)->showsProfile($this) ? $this->wirechat_subtitle : null;
+    }
+
     /**
      * Get Wirechat avatar url
      */

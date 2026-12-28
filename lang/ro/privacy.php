@@ -20,6 +20,12 @@ return [
         'heading' => 'Grupuri',
         'description' => 'Cine vă poate adăuga în grupuri. Linkurile de invitație pe care le deschideți singuri funcționează în continuare.',
     ],
+    'profile' => [
+        'heading' => 'Profil',
+        'description' => 'Cine vă vede descrierea, ocupația, interesele, orașul și ziua de naștere. Numele, numele de utilizator și fotografia rămân vizibile.',
+        'friends' => 'Doar prieteni confirmați',
+        'friends_hint' => 'Persoane cu un chat privat acceptat cu dvs.: cererea a fost acceptată sau ați scris amândoi.',
+    ],
     'profile_photo' => [
         'heading' => 'Fotografie de profil',
         'description' => 'Cine vă poate vedea fotografia de profil. Ceilalți văd inițialele dumneavoastră.',

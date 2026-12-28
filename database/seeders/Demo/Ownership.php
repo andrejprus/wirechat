@@ -46,6 +46,7 @@ final readonly class Ownership
         'user_sessions' => ['user_id' => 'user'],
         'announcement_reads' => ['user_id' => 'user'],
         'announcement_messages' => ['user_id' => 'user'],
+        'account_discovery' => ['user_id' => 'user'],
         'occasion_settings' => ['user_id' => 'user'],
         'occasion_marks' => ['user_id' => 'user', 'peer_id' => 'user'],
     ];

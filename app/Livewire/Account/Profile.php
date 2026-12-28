@@ -4,6 +4,7 @@ namespace App\Livewire\Account;
 
 use App\Models\User;
 use App\Services\Account\BirthDate;
+use App\Services\Account\Discovery;
 use App\Services\Account\ProfileDetails;
 use App\Services\Account\ProfileForm;
 use App\Services\Account\ProfilePhoto;
@@ -35,6 +36,10 @@ class Profile extends SettingsPage
     #[Locked]
     public bool $hasBirthDate = false;
 
+    /** Saved by itself, and shown to nobody else. */
+    #[FlatInput]
+    public mixed $phone = '';
+
     #[Locked]
     public string $owner;
 
@@ -55,6 +60,7 @@ class Profile extends SettingsPage
         $profile = $this->hasProfileDetails ? $user->profile()->first() : null;
         $this->details = $this->hasProfileDetails ? ProfileDetails::form($profile) : [];
         $this->hasBirthDate = $profile?->getRawOriginal('birth_date') !== null;
+        $this->phone = Discovery::available() ? app(Discovery::class)->phone($user) : '';
         // The edit version must describe the same values the user will see.
         $this->version = UpdateProfile::versionFor($user, $profile);
     }
@@ -109,6 +115,19 @@ class Profile extends SettingsPage
         $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('account::birth.saved'));
     }
 
+    public function savePhone(): void
+    {
+        $user = $this->account();
+        abort_unless(Discovery::available(), 404);
+        abort_if($user->isForbidden('profile'), 403, __('account::restrictions.forbidden'));
+        $this->resetValidation('phone');
+
+        $this->phone = app(Discovery::class)->savePhone($user, $this->phone, 'phone');
+
+        $this->dispatch('wirechat-toast', type: ToastType::Success->value,
+            message: __('account::discovery.phone.'.($this->phone === '' ? 'removed' : 'saved')));
+    }
+
     private function account(): User
     {
         $user = auth()->user();
@@ -123,7 +142,11 @@ class Profile extends SettingsPage
         $account = $this->account();
         $letters = Str::initials($account->name, capitalize: true);
 
+        $country = is_string($this->details['country_code'] ?? null) ? $this->details['country_code'] : '';
+
         return view('app::settings.profile', [
+            'offersPhone' => Discovery::available(),
+            'diallingCode' => Discovery::diallingCode($country) ?: '+…',
             'account' => $account,
             'initials' => Str::length($letters) > 2 ? Str::substr($letters, 0, 1).Str::substr($letters, -1) : $letters,
             'canChoosePhoto' => ProfilePhoto::canEdit($account) && ProfilePhoto::supported(),

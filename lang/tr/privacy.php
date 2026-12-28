@@ -20,6 +20,12 @@ return [
         'heading' => 'Gruplar',
         'description' => 'Sizi kimlerin gruplara ekleyebileceği. Kendiniz açtığınız davet bağlantıları çalışmaya devam eder.',
     ],
+    'profile' => [
+        'heading' => 'Profil',
+        'description' => 'Hakkınızda yazısını, mesleğinizi, ilgi alanlarınızı, şehrinizi ve doğum gününüzü kimler görebilir. Adınız, kullanıcı adınız ve fotoğrafınız görünür kalır.',
+        'friends' => 'Yalnızca onaylı arkadaşlar',
+        'friends_hint' => 'Sizinle kabul edilmiş özel sohbeti olan kişiler: istek kabul edildi ya da ikiniz de yazdınız.',
+    ],
     'profile_photo' => [
         'heading' => 'Profil fotoğrafı',
         'description' => 'Profil fotoğrafınızı kimlerin görebileceği. Diğerleri adınızın baş harflerini görür.',

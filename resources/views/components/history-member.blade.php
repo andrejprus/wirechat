@@ -7,7 +7,7 @@
 
         <div class="min-w-0 flex-1">
             <p class="truncate font-medium">{{ $member?->wirechat_name }}</p>
-            <x-wirechat::person-about :subtitle="$member?->wirechat_subtitle" />
+            <x-wirechat::person-about :subtitle="$member?->wirechat_visible_subtitle" />
             {{ $slot }}
         </div>
 

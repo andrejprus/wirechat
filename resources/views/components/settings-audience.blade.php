@@ -2,7 +2,7 @@
     Who is let through: one radio per choice. The arrow keys move between them,
     Enter or Space saves. Without a setting, the method takes the choice alone.
 --}}
-@props(['choices', 'selected', 'method', 'dusk', 'labelledby', 'describedby', 'setting' => null])
+@props(['choices', 'selected', 'method', 'dusk', 'labelledby', 'describedby', 'setting' => null, 'labels' => [], 'hints' => []])
 
 <div role="radiogroup" aria-labelledby="{{ $labelledby }}" aria-describedby="{{ $describedby }}" x-on:keydown="moveChoice($event)">
     @foreach ($choices as $choice)
@@ -14,9 +14,9 @@
             dusk="{{ $dusk }}-{{ $choice }}" class="wc-settings-row w-full cursor-pointer text-start">
             <span class="wc-settings-symbol bg-zinc-500"><x-wirechat::settings-icon :name="$choice" /></span>
             <span class="min-w-0 flex-1 wrap-anywhere">
-                {{ __('wirechat::presence.settings.'.$choice) }}
+                {{ $labels[$choice] ?? __('wirechat::presence.settings.'.$choice) }}
                 @if ($choice === 'contacts')
-                    <small>{{ __('wirechat::presence.settings.contacts_hint') }}</small>
+                    <small>{{ $hints[$choice] ?? __('wirechat::presence.settings.contacts_hint') }}</small>
                 @endif
             </span>
             <span class="relative grid size-5 shrink-0 place-items-center">

@@ -20,6 +20,12 @@ return [
         'heading' => 'Ryhmät',
         'description' => 'Kuka voi lisätä sinut ryhmiin. Itse avaamasi kutsulinkit toimivat edelleen.',
     ],
+    'profile' => [
+        'heading' => 'Profiili',
+        'description' => 'Kuka näkee kuvauksesi, ammattisi, kiinnostuksen kohteesi, kaupunkisi ja syntymäpäiväsi. Nimi, käyttäjänimi ja kuva näkyvät edelleen.',
+        'friends' => 'Vain vahvistetut kaverit',
+        'friends_hint' => 'Henkilöt, joilla on kanssasi hyväksytty yksityiskeskustelu: pyyntö on hyväksytty tai olette molemmat kirjoittaneet.',
+    ],
     'profile_photo' => [
         'heading' => 'Profiilikuva',
         'description' => 'Kuka näkee profiilikuvasi. Muut näkevät nimikirjaimesi.',
