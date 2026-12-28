@@ -3,7 +3,7 @@
 <div class="contents" x-data="wirechatPhotoEditor(@js($editor))" wire:ignore wire:key="wc-photo-editor-{{ $conversation->getKey() }}" data-wc-photo-editor data-remove-tag="{{ __('wirechat::media.editor.remove_tag') }}">
     <x-wirechat::native-dialog x-ref="dialog" aria-labelledby="{{ $this->wirechatElementId('photo-editor-title') }}" dusk="photo-editor"
         stop-escape x-on:paste="$event.stopPropagation()" x-on:drop.prevent="$event.stopPropagation()"
-        class="max-h-[calc(100dvh-1rem)] w-[min(40rem,calc(100vw-1rem))] max-w-none overflow-y-auto p-0 text-start dark:bg-zinc-800 dark:text-zinc-100">
+        class="wc-dialog-still max-h-[calc(100dvh-1rem)] w-[min(40rem,calc(100vw-1rem))] max-w-none overflow-y-auto p-0 text-start dark:bg-zinc-800 dark:text-zinc-100">
         <div class="flex flex-col gap-3 p-4">
             {{-- Focus starts here: on a phone a focused field would open the keyboard over the photo. --}}
             <h2 id="{{ $this->wirechatElementId('photo-editor-title') }}" tabindex="-1" autofocus class="text-base font-semibold outline-hidden">{{ __('wirechat::media.editor.title') }}</h2>

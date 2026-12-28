@@ -1923,7 +1923,7 @@ header[dusk="header"] {
     }
     /* The photo viewer and editor measure their pictures while opening, so they only fade. */
     .wc-viewer.wc-dialog-fade,
-    .wc-dialog-fade:has(canvas) {
+    .wc-dialog-fade.wc-dialog-still {
         scale: none;
         translate: none;
     }
