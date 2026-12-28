@@ -3,7 +3,7 @@
     @include('app::admin.field', ['name' => 'q', 'label' => __('account::find.label'), 'long' => false, 'live' => true])
 
     @forelse ($sections as $title => $rows)
-        <x-wirechat::card :title="__('account::find.'.$title)" flush wire:key="found-{{ $title }}">
+        <x-wirechat::card icon="search" :title="__('account::find.'.$title)" flush wire:key="found-{{ $title }}">
             <ul class="divide-y divide-zinc-200 dark:divide-zinc-800">
                 @foreach ($rows as $row)
                     <li wire:key="found-{{ $title }}-{{ $loop->index }}">

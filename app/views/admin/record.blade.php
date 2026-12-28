@@ -26,7 +26,7 @@
 
     @foreach ($related as $section)
         @if ($section['refs'])
-            <x-wirechat::card :title="$section['heading']" wire:key="related-{{ $loop->index }}">
+            <x-wirechat::card icon="link" :title="$section['heading']" wire:key="related-{{ $loop->index }}">
                 <ul class="flex flex-col gap-2">
                     @foreach ($section['refs'] as $ref)
                         <li class="min-w-0">@include('app::admin.ref')</li>
