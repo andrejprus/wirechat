@@ -215,7 +215,7 @@ class Users extends Component
 
         if ($this->managingId !== null) {
             if ($managed = User::query()->find($this->managingId)) {
-                return $this->caseView($managed);
+                return $this->caseView($managed)->with('under', $this->cardId === null ? null : ['admin-card-step', 'closeCard']);
             }
 
             $this->managingId = null;
@@ -223,7 +223,7 @@ class Users extends Component
 
         if ($this->removingId !== null) {
             if ($removed = User::query()->find($this->removingId)) {
-                return $this->removalView($removed, app(AccountRemoval::class));
+                return $this->removalView($removed, app(AccountRemoval::class))->with('under', $this->cardId === null ? null : ['admin-card-step', 'closeCard']);
             }
 
             $this->removingId = null;

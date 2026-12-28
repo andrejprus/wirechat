@@ -215,7 +215,7 @@ class Groups extends Component
 
         if ($this->managingId !== null) {
             if ($managed = $this->groups()->find($this->managingId)) {
-                return $this->caseView($managed);
+                return $this->caseView($managed)->with('under', $this->groupId === null ? null : ['admin-group-step', 'back']);
             }
 
             $this->managingId = null;

@@ -1,3 +1,4 @@
+<div hidden x-data="wirechatBackStep" wire:key="admin-group-step"></div>
 <x-wirechat::subject-header :title="$group['name']">
     <x-slot:back>
         <x-wirechat::button size="sm" variant="subtle" icon="previous" wire:click="back" wire:loading.attr="disabled">{{ __('account::admin.groups.back') }}</x-wirechat::button>

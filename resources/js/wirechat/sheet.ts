@@ -26,13 +26,16 @@ export function wirechatSheet() {
     });
 }
 
-/** A step a window takes inside itself, which the server renders: Back leaves the step first. */
-export function wirechatBackStep() {
+/**
+ * A step a window takes inside itself, which the server renders: Back leaves the step first,
+ * by the component's method of this name. Steps over one another are rendered in that order.
+ */
+export function wirechatBackStep(method = 'back') {
     let release: Stop | undefined;
 
-    return component<{ back(): void }>()({
+    return component<Record<string, () => unknown>>()({
         init() {
-            release = addLayer(this.$root, () => this.$wire.back());
+            release = addLayer(this.$root, () => this.$wire[method]?.());
         },
         destroy() {
             release?.();

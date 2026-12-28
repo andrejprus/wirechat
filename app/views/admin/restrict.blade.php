@@ -1,4 +1,8 @@
 <div class="flex min-w-0 flex-col gap-4 text-sm">
+    @if ($under)
+        <div hidden x-data="wirechatBackStep('{{ $under[1] }}')" wire:key="{{ $under[0] }}"></div>
+    @endif
+    <div hidden x-data="wirechatBackStep('closeCase')" wire:key="admin-case-step"></div>
     @include('app::admin.loading', ['target' => 'closeCase'])
     <x-wirechat::subject-header :title="$name">
         <x-slot:back>

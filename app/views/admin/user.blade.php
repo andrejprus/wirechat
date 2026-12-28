@@ -1,4 +1,5 @@
 <div class="flex min-w-0 flex-col gap-4 text-sm wrap-anywhere">
+    <div hidden x-data="wirechatBackStep('closeCard')" wire:key="admin-card-step"></div>
     @include('app::admin.loading', ['target' => 'closeCard, manage, startRemoval', 'except' => 'closeCard, manage, startRemoval'])
     <div wire:loading.delay.remove wire:target="closeCard, manage, startRemoval" class="flex min-w-0 flex-col gap-4">
         <x-wirechat::subject-header :title="$name">
