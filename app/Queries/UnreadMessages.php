@@ -50,8 +50,7 @@ final readonly class UnreadMessages
     private function markers(): Builder
     {
         return Wirechat::participantModelClass()::query()
-            ->where('participantable_id', $this->reader->getKey())
-            ->where('participantable_type', $this->reader->getMorphClass());
+            ->whereParticipantable($this->reader);
     }
 
     /**

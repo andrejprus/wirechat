@@ -91,8 +91,7 @@ class WirechatSettingsManager
     protected function queryFor(Model $owner): Builder
     {
         return Wirechat::settingModel()->newQuery()
-            ->where('owner_type', $owner->getMorphClass())
-            ->where('owner_id', $owner->getKey());
+            ->ownedBy($owner);
     }
 
     /**

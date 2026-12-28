@@ -117,8 +117,7 @@ class Presence
     public function exceptions(Model|Authenticatable $owner): EloquentCollection
     {
         return PresenceException::query()
-            ->where('owner_type', $owner->getMorphClass())
-            ->where('owner_id', $owner->getKey())
+            ->ownedBy($owner)
             ->orderBy('id')
             ->get();
     }
@@ -143,8 +142,7 @@ class Presence
     public function removeException(Model|Authenticatable $owner, int $id): void
     {
         PresenceException::query()
-            ->where('owner_type', $owner->getMorphClass())
-            ->where('owner_id', $owner->getKey())
+            ->ownedBy($owner)
             ->whereKey($id)
             ->delete();
 
@@ -244,8 +242,7 @@ class Presence
         $participants = Wirechat::participantModelClass();
         $mine = $participants::query()
             ->whereIn('conversation_id', $conversationIds)
-            ->where('participantable_type', $viewer->getMorphClass())
-            ->where('participantable_id', $viewer->getKey())
+            ->whereParticipantable($viewer)
             ->select('conversation_id');
 
         // A host can deny a current member access while the chat is open.
@@ -339,8 +336,7 @@ class Presence
     public function rowFor(Model|Authenticatable $owner): ?PresenceRow
     {
         return PresenceRow::query()
-            ->where('owner_type', $owner->getMorphClass())
-            ->where('owner_id', $owner->getKey())
+            ->ownedBy($owner)
             ->first();
     }
 
@@ -417,9 +413,8 @@ class Presence
 
         $participants = Wirechat::participantModelClass();
         $conversations = $participants::withoutGlobalScopes()
-            ->where('participantable_type', $user->getMorphClass())
-            ->where('participantable_id', $user->getKey())
-            ->whereHas('conversation', fn ($query) => $query->withoutGlobalScopes()->where('type', 'private'))
+            ->whereParticipantable($user)
+            ->whereHas('conversation', fn ($query) => $query->withoutGlobalScopes()->privateChats())
             ->select('conversation_id');
 
         $members = $participants::withoutGlobalScopes()

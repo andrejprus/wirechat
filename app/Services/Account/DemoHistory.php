@@ -7,7 +7,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
-use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Support\WriteTransaction;
@@ -27,7 +26,7 @@ final readonly class DemoHistory
             // A missing disk must not prevent sign-in. The next login can retry.
             rescue(function () use ($user): void {
                 $missing = Wirechat::conversationModel()->newQuery()
-                    ->where('type', ConversationType::GROUP)
+                    ->groupChats()
                     ->whereNotNull('meta->demo_history')
                     ->whereDoesntHave('participants', fn ($query) => $query->withoutGlobalScopes()->whereParticipantable($user))
                     ->exists();
@@ -41,7 +40,7 @@ final readonly class DemoHistory
     /** @return Builder<User> */
     private function accounts(): Builder
     {
-        return User::query()->whereNotNull('email_verified_at')
+        return User::query()->verified()
             // Sam is the host's independent visibility check, including on later sign-ins.
             ->where('email', '<>', 'sam@example.test')
             ->when(Schema::hasTable('demo_records'), fn ($query) => $query->whereNotIn('id', fn ($records) => $records
@@ -67,7 +66,7 @@ final readonly class DemoHistory
 
             $topics = require DemoHistoryWriter::SOURCE.'topics.php';
             $groups = Wirechat::conversationModel()->newQuery()
-                ->where('type', ConversationType::GROUP)
+                ->groupChats()
                 ->whereIn('meta->demo_history', array_keys($topics))
                 ->withCount(['participants' => fn ($query) => $query->withoutGlobalScopes()])
                 ->get()->keyBy(fn (Conversation $chat) => $chat->meta['demo_history']);
@@ -123,7 +122,7 @@ final readonly class DemoHistory
             $previous = Wirechat::participantModel()->newQueryWithoutScopes()
                 ->where('participantable_type', (new User)->getMorphClass())
                 ->when($arrival, fn ($query) => $query->whereParticipantable($arrival))
-                ->whereHas('conversation', fn ($query) => $query->where('type', ConversationType::PRIVATE)->where('meta->demo_history', 'private'))
+                ->whereHas('conversation', fn ($query) => $query->privateChats()->where('meta->demo_history', 'private'))
                 ->pluck('participantable_id')->flip();
             foreach ($new as $position => $user) {
                 if (! $previous->has($user->getKey())) {
@@ -221,7 +220,7 @@ final readonly class DemoHistory
         foreach ($this->contacts($user, $offset) as $peer) {
             if (! $peer->canAccessWirechatPanel($panel) || ! $user->canSendMessageTo($peer) || ! $peer->canSendMessageTo($user)
                 || Wirechat::messageRequestModel()->newQuery()->whereInvolvesPair($user, $peer)->exists()
-                || Wirechat::conversationModel()->newQuery()->where('type', ConversationType::PRIVATE)
+                || Wirechat::conversationModel()->newQuery()->privateChats()
                     ->whereHas('participants', fn ($query) => $query->withoutGlobalScopes()->whereParticipantable($user))
                     ->whereHas('participants', fn ($query) => $query->withoutGlobalScopes()->whereParticipantable($peer))
                     ->exists()) {

@@ -49,7 +49,7 @@ class Pins
     public function ids(Conversation $conversation, ?Participant $participant): array
     {
         $pins = Pin::query()->where('conversation_id', $conversation->getKey())
-            ->where(fn ($query) => $query->whereNull('participant_id')->orWhere('participant_id', $participant?->getKey()))
+            ->shownTo($participant?->getKey())
             ->get(['message_id', 'participant_id']);
 
         return [
@@ -94,8 +94,7 @@ class Pins
     {
         return Pin::query()->where('conversation_id', $conversation->getKey())
             ->when($messages !== null, fn ($query) => $query->whereIn('message_id', $messages))
-            ->where(fn ($query) => $query->where('participant_id', $participant->getKey())
-                ->when($forAll, fn ($query) => $query->orWhereNull('participant_id')))
+            ->removableBy($participant->getKey(), $forAll)
             ->delete();
     }
 }

@@ -4,7 +4,6 @@ namespace Wirechat\Wirechat\Queries;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
-use Wirechat\Wirechat\Enums\MessageType;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Support\Like;
 
@@ -20,12 +19,12 @@ final class MessageSearch
     public function __construct(private readonly Builder $messages)
     {
         // "X pinned a message" and its like are not messages of anybody.
-        $this->messages->where(fn (Builder $query) => $query->whereNull('meta')->orWhereNull('meta->service'));
+        $this->messages->notService();
     }
 
     public function withoutAttachments(): self
     {
-        $this->messages->where('type', '!=', MessageType::ATTACHMENT);
+        $this->messages->exceptFileMessages();
 
         return $this;
     }
@@ -85,18 +84,12 @@ final class MessageSearch
         $query = $this->messages;
 
         match ($type) {
-            'links' => $query->where('type', MessageType::LINK),
-            'media' => $this->files(fn (Builder $file) => $file->whereNull('meta->recording')
-                ->where(fn (Builder $kind) => $kind->where('mime_type', 'like', 'image/%')->orWhere('mime_type', 'like', 'video/%'))
-                ->whereNotIn('mime_type', ['image/gif', 'image/svg+xml'])),
-            'gif' => $this->files(fn (Builder $file) => $file->whereNull('meta->recording')->where('mime_type', 'image/gif')),
-            'music' => $this->files(fn (Builder $file) => $file->whereNull('meta->recording')->where('mime_type', 'like', 'audio/%')),
-            'voice' => $this->files(fn (Builder $file) => $file->whereNotNull('meta->recording')),
-            'files' => $this->files(fn (Builder $file) => $file->whereNull('meta->recording')
-                ->where(fn (Builder $kind) => $kind->where('mime_type', 'image/svg+xml')->orWhere(fn (Builder $other) => $other
-                    ->where('mime_type', 'not like', 'image/%')
-                    ->where('mime_type', 'not like', 'video/%')
-                    ->where('mime_type', 'not like', 'audio/%')))),
+            'links' => $query->linkMessages(),
+            'media' => $this->files(fn (Builder $file) => $file->scopes(['notRecorded', 'visual', 'exceptGifAndSvg'])),
+            'gif' => $this->files(fn (Builder $file) => $file->scopes(['notRecorded', 'gifs'])),
+            'music' => $this->files(fn (Builder $file) => $file->scopes(['notRecorded', 'audio'])),
+            'voice' => $this->files(fn (Builder $file) => $file->scopes(['recorded'])),
+            'files' => $this->files(fn (Builder $file) => $file->scopes(['notRecorded', 'documents'])),
             default => null,
         };
 
@@ -202,7 +195,7 @@ final class MessageSearch
 
     private function files(callable $where): void
     {
-        $this->messages->where('type', MessageType::ATTACHMENT)->whereHas('attachment', $where);
+        $this->messages->fileMessages()->whereHas('attachment', $where);
     }
 
     private function stored(CarbonImmutable $moment): string

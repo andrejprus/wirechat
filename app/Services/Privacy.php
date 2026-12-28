@@ -54,13 +54,7 @@ class Privacy
             return isset($this->blocksOf($viewer)[$this->key($viewer->is($one) ? $other : $one)]);
         }
 
-        return PrivacyException::query()->where('setting', self::BLOCKED)->where(function ($query) use ($one, $other): void {
-            foreach ([[$one, $other], [$other, $one]] as [$owner, $peer]) {
-                $query->orWhere(fn ($pair) => $pair
-                    ->where('owner_type', $owner->getMorphClass())->where('owner_id', $owner->getKey())
-                    ->where('peer_type', $peer->getMorphClass())->where('peer_id', $peer->getKey()));
-            }
-        })->exists();
+        return PrivacyException::query()->forSetting(self::BLOCKED)->between($one, $other)->exists();
     }
 
     /** Whether the owner's setting lets this person through. */
@@ -88,12 +82,11 @@ class Privacy
             return $answers;
         }
 
-        $exceptions = PrivacyException::query()->where('setting', $setting->value)
-            ->where('peer_type', $peer->getMorphClass())->where('peer_id', $peer->getKey());
+        $exceptions = PrivacyException::query()->forSetting($setting->value)->withPeer($peer);
         MorphPairs::constrain($exceptions, $others, 'owner');
         $exceptions = $exceptions->get()->keyBy(fn (PrivacyException $row): string => $row->owner_type.'|'.$row->owner_id);
 
-        $rules = PrivacyRule::query()->where('setting', $setting->value);
+        $rules = PrivacyRule::query()->forSetting($setting->value);
         MorphPairs::constrain($rules, $others, 'owner');
         $rules = $rules->get()->keyBy(fn (PrivacyRule $row): string => $row->owner_type.'|'.$row->owner_id);
 
@@ -135,11 +128,11 @@ class Privacy
         return $this->photoAnswers[$me.'>'.$key] ??= (function () use ($viewer, $owner, $me, $key): bool {
             // Few people restrict their photo, so all of them are read once.
             $this->photos[$me] ??= [
-                'rules' => PrivacyRule::query()->where('setting', PrivacySetting::PROFILE_PHOTO->value)
-                    ->where('audience', '!=', LastSeenVisibility::EVERYBODY->value)->toBase()->get()
+                'rules' => PrivacyRule::query()->forSetting(PrivacySetting::PROFILE_PHOTO->value)
+                    ->restricting()->toBase()->get()
                     ->mapWithKeys(fn (object $row): array => [$row->owner_type.'|'.$row->owner_id => (string) $row->audience])->all(),
-                'exceptions' => PrivacyException::query()->where('setting', PrivacySetting::PROFILE_PHOTO->value)
-                    ->where('peer_type', $viewer->getMorphClass())->where('peer_id', $viewer->getKey())->toBase()->get()
+                'exceptions' => PrivacyException::query()->forSetting(PrivacySetting::PROFILE_PHOTO->value)
+                    ->withPeer($viewer)->toBase()->get()
                     ->mapWithKeys(fn (object $row): array => [$row->owner_type.'|'.$row->owner_id => (bool) $row->allowed])->all(),
             ];
 
@@ -158,8 +151,8 @@ class Privacy
     public function audience(Model $owner, PrivacySetting $setting): LastSeenVisibility
     {
         $rule = PrivacyRule::query()
-            ->where('owner_type', $owner->getMorphClass())->where('owner_id', $owner->getKey())
-            ->where('setting', $setting->value)->first();
+            ->ownedBy($owner)
+            ->forSetting($setting->value)->first();
 
         if ($setting === PrivacySetting::GROUPS && ! Wirechat::settings($owner)->groups_can_add_me) {
             return LastSeenVisibility::NOBODY;
@@ -210,7 +203,7 @@ class Privacy
     public function removeException(Model $owner, int $id): void
     {
         PrivacyException::query()
-            ->where('owner_type', $owner->getMorphClass())->where('owner_id', $owner->getKey())
+            ->ownedBy($owner)
             ->whereKey($id)->delete();
 
         $this->forget();
@@ -224,17 +217,15 @@ class Privacy
     public function exceptions(Model $owner): EloquentCollection
     {
         return PrivacyException::query()
-            ->where('owner_type', $owner->getMorphClass())->where('owner_id', $owner->getKey())
+            ->ownedBy($owner)
             ->orderBy('id')->get();
     }
 
     /** @return array<string, true> */
     private function blocksOf(Model $viewer): array
     {
-        return $this->blocks[$this->key($viewer)] ??= PrivacyException::query()->where('setting', self::BLOCKED)
-            ->where(fn ($query) => $query
-                ->where(fn ($mine) => $mine->where('owner_type', $viewer->getMorphClass())->where('owner_id', $viewer->getKey()))
-                ->orWhere(fn ($theirs) => $theirs->where('peer_type', $viewer->getMorphClass())->where('peer_id', $viewer->getKey())))
+        return $this->blocks[$this->key($viewer)] ??= PrivacyException::query()->forSetting(self::BLOCKED)
+            ->involving($viewer)
             ->toBase()->get()
             ->mapWithKeys(fn (object $row): array => [
                 $row->owner_type === $viewer->getMorphClass() && (string) $row->owner_id === (string) $viewer->getKey()

@@ -154,11 +154,8 @@ final readonly class ConversationMedia
     private function media(): Builder
     {
         return $this->conversation->messages()->getQuery()
-            ->where('type', MessageType::ATTACHMENT)
-            ->whereHas('attachment', fn (Builder $query) => $query
-                ->where(fn (Builder $kind) => $kind->where('mime_type', 'like', 'image/%')->orWhere('mime_type', 'like', 'video/%'))
-                ->where('mime_type', 'not like', '%svg%')
-                ->whereNull('meta->recording'));
+            ->fileMessages()
+            ->whereHas('attachment', fn (Builder $query) => $query->visual()->exceptSvg()->notRecorded());
     }
 
     /** @return list<Message> nearest first */

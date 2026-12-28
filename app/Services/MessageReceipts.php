@@ -51,8 +51,7 @@ class MessageReceipts
         $participants = Wirechat::participantModelClass();
         $mine = $participants::query()
             ->whereIn('conversation_id', $conversationIds)
-            ->where('participantable_type', $viewer->getMorphClass())
-            ->where('participantable_id', $viewer->getKey())
+            ->whereParticipantable($viewer)
             ->select('conversation_id');
 
         $model = Wirechat::participantModel();
@@ -112,8 +111,7 @@ class MessageReceipts
 
         $mine = Wirechat::participantModelClass()::query()
             ->whereIn('conversation_id', array_keys($marks))
-            ->where('participantable_type', $viewer->getMorphClass())
-            ->where('participantable_id', $viewer->getKey())
+            ->whereParticipantable($viewer)
             ->pluck('id', 'conversation_id');
 
         foreach ([self::DELIVERED, self::READ] as $kind) {
@@ -153,7 +151,7 @@ class MessageReceipts
         return Wirechat::participantModelClass()::query()
             ->whereIn('conversation_id', $conversationIds)
             ->withoutParticipantable($viewer)
-            ->whereHas('conversation', fn ($query) => $query->withoutGlobalScopes()->where('type', 'private'))
+            ->whereHas('conversation', fn ($query) => $query->withoutGlobalScopes()->privateChats())
             ->with('participantable')->get()
             ->mapWithKeys(fn ($member) => [$member->conversation_id => $member->participantable])->all();
     }
@@ -182,7 +180,7 @@ class MessageReceipts
         $reads = fn () => $participant->getConnection()->table(Wirechat::formatTableName('reads'));
         $new = Wirechat::messageModelClass()::withoutGlobalScopes()
             ->where('conversation_id', $conversation)
-            ->where('participant_id', '!=', $participant->getKey())
+            ->fromOthers($participant->getKey())
             ->when($before !== null, fn ($query) => $query->where('created_at', '>=', $before))
             ->toBase();
         // A request that was not accepted yet gives no "read".
@@ -190,7 +188,7 @@ class MessageReceipts
             ->where('conversation_id', $conversation)
             ->where('recipient_type', $participant->getAttribute('participantable_type'))
             ->where('recipient_id', $participant->getAttribute('participantable_id'))
-            ->where('status', MessageRequestStatus::PENDING->value)
+            ->pending()
             ->toBase();
 
         // One statement, as reading a chat happens often.
@@ -241,7 +239,7 @@ class MessageReceipts
 
         $pending = (new (Wirechat::messageRequestModelClass()))->newQuery()
             ->where('conversation_id', $conversation)
-            ->where('status', MessageRequestStatus::PENDING->value)
+            ->pending()
             ->get(['recipient_type', 'recipient_id'])
             ->map(fn (Model $request): string => $request->getAttribute('recipient_type').':'.$request->getAttribute('recipient_id'));
 
@@ -268,9 +266,8 @@ class MessageReceipts
     private function sharesReads(Model|Authenticatable $person): bool
     {
         return ! Wirechat::settingModelClass()::query()
-            ->where('owner_type', $person->getMorphClass())
-            ->where('owner_id', $person->getKey())
-            ->whereRaw("json_extract(data, '$.read_receipts_enabled') = 0")
+            ->ownedBy($person)
+            ->withReadReceiptsOff()
             ->exists();
     }
 
@@ -298,8 +295,7 @@ class MessageReceipts
         }
 
         $mine = Wirechat::participantModelClass()::query()
-            ->where('participantable_type', $reader->getMorphClass())
-            ->where('participantable_id', $reader->getKey())
+            ->whereParticipantable($reader)
             ->when($conversationId !== null, fn ($query) => $query->where('conversation_id', $conversationId));
         $floor = now()->subDay();
         $messages = (new (Wirechat::messageModelClass()))->getTable();

@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Wirechat\Wirechat\Enums\LastSeenVisibility;
-use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Models\Presence;
@@ -134,10 +133,10 @@ final class PresenceAudience
     {
         $exceptions = PresenceException::query()
             ->where(function ($query) {
-                $query->where('owner_type', $this->viewer->getMorphClass())->where('owner_id', $this->viewer->getKey());
+                $query->ownedBy($this->viewer);
                 MorphPairs::constrain($query, $this->peers, 'peer');
             })->orWhere(function ($query) {
-                $query->where('peer_type', $this->viewer->getMorphClass())->where('peer_id', $this->viewer->getKey());
+                $query->withPeer($this->viewer);
                 MorphPairs::constrain($query, $this->peers, 'owner');
             })->toBase()->get(['owner_type', 'owner_id', 'peer_type', 'peer_id', 'allowed']);
 
@@ -163,7 +162,7 @@ final class PresenceAudience
         $participant = Wirechat::participantModel();
         $mine = $participant->newQueryWithoutScopes()
             ->whereParticipantable($this->viewer)
-            ->whereHas('conversation', fn ($query) => $query->withoutGlobalScopes()->where('type', 'private'))
+            ->whereHas('conversation', fn ($query) => $query->withoutGlobalScopes()->privateChats())
             ->select('conversation_id');
 
         $requests = Wirechat::messageRequestModelClass()::query()
@@ -174,7 +173,7 @@ final class PresenceAudience
             ->whereColumn('conversation_id', $participant->qualifyColumn('conversation_id'))
             ->whereColumn('participant_id', $participant->getQualifiedKeyName());
         $participated = fn ($query) => $query
-            ->whereExists((clone $requests)->where('status', MessageRequestStatus::ACCEPTED))
+            ->whereExists((clone $requests)->accepted())
             ->orWhere(fn ($chat) => $chat->whereNotExists($requests)->whereExists($messages));
 
         if ($outgoing) {
