@@ -371,7 +371,10 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             const generation = this.generation;
             this.$nextTick(() => {
                 if (generation !== this.generation || !this.$el.isConnected) return;
-                const target = opener?.getClientRects().length ? opener : this.fallbackOpener();
+                // A phone hides the list's pane while the window fades: its button has a box but takes no focus.
+                const usable = opener?.getClientRects().length
+                    && opener.checkVisibility?.({ visibilityProperty: true, checkVisibilityCSS: true }) !== false;
+                const target = usable ? opener : this.fallbackOpener();
                 target?.focus({ preventScroll: true });
             });
         },
