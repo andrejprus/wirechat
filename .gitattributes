@@ -33,6 +33,7 @@
 /app/Http/Requests/Auth export-ignore
 /app/Livewire/Account export-ignore
 /app/Livewire/Admin export-ignore
+/app/Mcp export-ignore
 /app/Models/Admin.php export-ignore
 /app/Moderation export-ignore
 /app/Models/User.php export-ignore
@@ -50,6 +51,8 @@
 /artisan export-ignore
 /bootstrap export-ignore
 /config/admin.php export-ignore
+/config/boost.php export-ignore
+/config/pulse.php export-ignore
 /config/database.php export-ignore
 /config/demo.php export-ignore
 /config/livewire.php export-ignore
@@ -78,9 +81,17 @@
 /routes/console.php export-ignore
 /routes/auth.php export-ignore
 /routes/admin.php export-ignore
+/routes/ai.php export-ignore
 /scripts export-ignore
 /styles export-ignore
 /storage export-ignore
 /tsconfig.json export-ignore
 /vite.config.js export-ignore
 /pint.json export-ignore
+# Set-up of coding agents (Laravel Boost and the MCP servers).
+/.ai export-ignore
+/.agents export-ignore
+/.claude export-ignore
+/.codex export-ignore
+/.mcp.json export-ignore
+/boost.json export-ignore

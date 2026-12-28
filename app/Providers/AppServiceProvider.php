@@ -65,6 +65,8 @@ class AppServiceProvider extends ServiceProvider
         $this->protectSecrets();
 
         $this->registerRealtime();
+        // Who may open the Pulse dashboard, and what it records.
+        $this->app->register(PulseServiceProvider::class);
     }
 
     /**

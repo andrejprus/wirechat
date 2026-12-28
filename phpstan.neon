@@ -25,6 +25,13 @@ parameters:
         - '#Access to an undefined property .*wirechat_avatar_url#'
         - '#Call to an undefined method .*belongsToConversation#'
         - '#Trait .* is used zero times and is not analysed#'
+        # The one Pulse recorder replaced for PHP 8.6 is a class Pulse marks internal.
+        -
+            identifiers:
+                - classConstant.internalClass
+                - class.extendsInternalClass
+                - return.internalClass
+            path: app/Providers/PulseServiceProvider.php
 
     universalObjectCratesClasses:
         - Illuminate\Http\Resources\Json\JsonResource
