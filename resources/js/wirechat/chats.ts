@@ -14,6 +14,7 @@ interface Chats extends AccessWire {
     search: string | null;
     loadMore(): Promise<void>;
     loadNewer(): Promise<void>;
+    refreshLoadedChats(): Promise<void>;
 }
 
 /** Where the rows in view sit, so a changed list can be put back under the reader. */
@@ -24,6 +25,14 @@ interface Anchor {
 
 /** How far each list was scrolled when its page was left. A page change renders the list anew, from the top. */
 const leftAt = new Map<string, number>();
+
+// Back and Forward bring a page up as it was left, without asking the server.
+let fromHistory = false;
+if (typeof document !== 'undefined') {
+    document.addEventListener('livewire:navigate', event => {
+        fromHistory = (event as CustomEvent<{ history: boolean }>).detail.history;
+    });
+}
 
 export function wirechatChats(pendingId: Id | null, inviteToken: string | null, panel: string, widget: boolean) {
     const stops = disposer();
@@ -61,6 +70,8 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
                 }, 250);
             }
             this.scrollToConversation();
+            // What was sent or received since the page was left is not in that copy.
+            if (fromHistory) this.$wire.refreshLoadedChats();
         },
 
         destroy() {
