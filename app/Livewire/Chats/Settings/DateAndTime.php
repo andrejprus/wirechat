@@ -98,6 +98,15 @@ class DateAndTime extends SettingsPage
         return view('wirechat::livewire.chats.settings.date-and-time', [
             'dates' => $dates,
             'times' => $times,
+            'dateGlyphs' => array_map(
+                static fn (string $format): array => $format === 'auto' ? ['globe', 'text-sky-600 dark:text-sky-400'] : ['calendar', 'text-orange-600 dark:text-orange-400'],
+                array_combine(array_keys($dates), array_keys($dates)),
+            ),
+            'timeGlyphs' => [
+                'auto' => ['globe', 'text-sky-600 dark:text-sky-400'],
+                'h24' => ['clock', 'text-emerald-600 dark:text-emerald-400'],
+                'h12' => ['clock', 'text-violet-600 dark:text-violet-400'],
+            ],
         ]);
     }
 }

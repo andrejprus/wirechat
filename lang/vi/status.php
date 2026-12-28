@@ -5,6 +5,7 @@ return [
     'hint' => 'Một dòng ngắn bên cạnh tên bạn, dành cho người được xem hồ sơ của bạn.',
     'set' => 'Đặt trạng thái',
     'text' => 'Nội dung trạng thái',
+    'choose_emoji' => 'Chọn biểu tượng cảm xúc', 'clear_emoji' => 'Xóa biểu tượng cảm xúc',
     'emoji' => 'Biểu tượng cảm xúc',
     'expires' => 'Xóa sau',
     'clear' => 'Xóa trạng thái',

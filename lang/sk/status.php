@@ -5,6 +5,7 @@ return [
     'hint' => 'Krátky text vedľa vášho mena pre tých, ktorí smú vidieť váš profil.',
     'set' => 'Nastaviť stav',
     'text' => 'Text stavu',
+    'choose_emoji' => 'Vybrať emoji', 'clear_emoji' => 'Odstrániť emoji',
     'emoji' => 'Emoji',
     'expires' => 'Vymazať po',
     'clear' => 'Vymazať stav',

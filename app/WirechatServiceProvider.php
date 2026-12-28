@@ -125,6 +125,7 @@ use Wirechat\Wirechat\View\Composers\PinnedBar;
 use Wirechat\Wirechat\View\Composers\PresenceConfig;
 use Wirechat\Wirechat\View\Composers\RecordingPlayer;
 use Wirechat\Wirechat\View\Composers\ReplyPreview;
+use Wirechat\Wirechat\View\Composers\SelectGlyphs;
 use Wirechat\Wirechat\View\Composers\SharedMediaData;
 use Wirechat\Wirechat\View\Composers\UploadEdit;
 use Wirechat\Wirechat\View\Composers\UserStatus;
@@ -466,6 +467,7 @@ class WirechatServiceProvider extends ServiceProvider
             'components.glyph' => Glyph::class,
             'components.icon' => Icon::class,
             'components.recording-player' => RecordingPlayer::class,
+            'components.select' => SelectGlyphs::class,
             'components.user-status' => UserStatus::class,
             'components.video' => VideoPlayer::class,
             'layouts.app' => AppLayout::class,

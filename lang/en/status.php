@@ -5,6 +5,7 @@ return [
     'hint' => 'A short line shown beside your name to those who may see your profile.',
     'set' => 'Set a status',
     'text' => 'Status text',
+    'choose_emoji' => 'Choose emoji', 'clear_emoji' => 'Remove emoji',
     'emoji' => 'Emoji',
     'expires' => 'Clear after',
     'clear' => 'Clear status',

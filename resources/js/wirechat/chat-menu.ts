@@ -6,7 +6,7 @@ import { openPopup } from './popups';
 import { addLayer } from './layers';
 import { markMenuTarget } from './menu-target';
 
-interface MenuList { id: number; name: string; depth: number; in: boolean }
+interface MenuList { id: number; icon: string; name: string; depth: number; in: boolean }
 
 interface ChatMenuWire {
     selectedConversationId: Id | null;

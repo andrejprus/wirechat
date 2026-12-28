@@ -3,10 +3,10 @@
 <div x-data="wirechatCalendar" {{ $attributes->class('w-full max-w-[21rem] select-none text-zinc-900 dark:text-white') }}>
     <div class="flex items-center gap-1">
         <x-wirechat::shared.icon-button glyph="previous" :mirror="true" :label="__('wirechat::chat.search.previous_month')" x-on:click="turn(-1)" dusk="calendar-previous" />
-        <x-wirechat::select x-on:change="chooseMonth($el.value)" aria-label="{{ __('wirechat::search.month') }}" dusk="calendar-month" class="min-w-0 flex-1 capitalize">
+        <x-wirechat::select glyph="calendar" x-on:change="chooseMonth($el.value)" aria-label="{{ __('wirechat::search.month') }}" dusk="calendar-month" class="min-w-0 flex-1 capitalize">
             <template x-for="option in months" :key="option.value"><option x-bind:value="option.value" x-bind:selected="option.value === selectedMonth" x-text="option.name"></option></template>
         </x-wirechat::select>
-        <x-wirechat::select x-on:change="chooseYear($el.value)" aria-label="{{ __('wirechat::search.year') }}" dusk="calendar-year" class="w-24 shrink-0 tabular-nums">
+        <x-wirechat::select glyph="calendar" x-on:change="chooseYear($el.value)" aria-label="{{ __('wirechat::search.year') }}" dusk="calendar-year" class="w-32 shrink-0 tabular-nums">
             <template x-for="option in years" :key="option"><option x-bind:value="option" x-bind:selected="option === selectedYear" x-text="option"></option></template>
         </x-wirechat::select>
         <x-wirechat::shared.icon-button glyph="next" :mirror="true" :label="__('wirechat::chat.search.next_month')" x-on:click="turn(1)" x-bind:disabled="latest" dusk="calendar-next" class="disabled:cursor-default disabled:opacity-40" />

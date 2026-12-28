@@ -2,7 +2,7 @@
     @csrf
     <x-wirechat::label class="block w-full max-w-60">
         <span class="sr-only">{{ __('app::auth.language') }}</span>
-        <x-wirechat::select name="locale" dusk="locale" translate="no" data-submit-locale class="app-locale">
+        <x-wirechat::select glyph="globe" name="locale" dusk="locale" translate="no" data-submit-locale class="app-locale">
             @foreach ($locales as $code => $name)
                 <option value="{{ $code }}" lang="{{ $code }}" dusk="locale-{{ $code }}" @selected($code === $currentLocale)>{{ $name }}</option>
             @endforeach

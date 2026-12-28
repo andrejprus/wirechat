@@ -30,21 +30,41 @@
             </div>
 
             <form wire:submit="save" class="wc-settings-group flex flex-col gap-3 p-4" novalidate>
-                <div class="flex items-end gap-2">
-                    <x-wirechat::field :label="__('wirechat::status.emoji')">
-                        <x-wirechat::input type="text" wire:model="emoji" maxlength="16" autocomplete="off" dusk="status-emoji" class="wc-input h-11 rounded-lg border border-zinc-300 bg-inherit px-3 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600 dark:text-white w-16! text-center text-lg" />
-                    </x-wirechat::field>
-                    <div class="min-w-0 flex-1">
-                        <x-wirechat::field :label="__('wirechat::status.text')">
-                            <x-wirechat::input type="text" wire:model="text" maxlength="{{ $maxLength }}" autocomplete="off" dir="auto" dusk="status-text" class="wc-input h-11 rounded-lg border border-zinc-300 bg-inherit px-3 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600 dark:text-white w-full" />
-                        </x-wirechat::field>
+                <div class="flex flex-col gap-2" x-data="wirechatStatusEmoji" x-on:click.outside="emojiOpen = false" x-on:keydown.escape="escapeEmoji($event)">
+                    <div class="flex items-end gap-2">
+                        <div class="flex shrink-0 flex-col gap-1.5">
+                            <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300" aria-hidden="true">{{ __('wirechat::status.emoji') }}</span>
+                            <div class="flex items-center gap-1">
+                                <x-wirechat::button variant="plain" x-ref="trigger" x-on:click="toggleEmoji()" x-on:paste.prevent="pasteEmoji($event)"
+                                    aria-haspopup="dialog" aria-expanded="false" x-bind:aria-expanded="emojiOpen.toString()" dusk="status-emoji"
+                                    aria-label="{{ __('wirechat::status.choose_emoji') }}" title="{{ __('wirechat::status.choose_emoji') }}"
+                                    class="grid size-11 cursor-pointer place-items-center rounded-lg border border-zinc-300 text-xl outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600 dark:hover:bg-zinc-800">
+                                    <span x-show="$wire.emoji" x-text="$wire.emoji" aria-hidden="true"></span>
+                                    <span x-show="!$wire.emoji"><x-wirechat::glyph name="smile" bare class="size-5 text-amber-600 dark:text-amber-400" /></span>
+                                </x-wirechat::button>
+                                <x-wirechat::header-button class="size-11! shrink-0" x-cloak x-show="$wire.emoji" x-on:click="clearEmoji()" dusk="status-emoji-clear"
+                                    aria-label="{{ __('wirechat::status.clear_emoji') }}" title="{{ __('wirechat::status.clear_emoji') }}">
+                                    <x-wirechat::glyph name="x" bare class="size-5" />
+                                </x-wirechat::header-button>
+                            </div>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <x-wirechat::field :label="__('wirechat::status.text')">
+                                <x-wirechat::input type="text" wire:model="text" maxlength="{{ $maxLength }}" autocomplete="off" dir="auto" dusk="status-text" class="wc-input h-11 rounded-lg border border-zinc-300 bg-inherit px-3 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600 dark:text-white w-full" />
+                            </x-wirechat::field>
+                        </div>
+                    </div>
+                    {{-- In the flow of the form, so that no window or group cuts it off. --}}
+                    <div wire:ignore x-cloak x-show="emojiOpen" x-ref="panel" role="group" aria-label="{{ __('wirechat::status.choose_emoji') }}"
+                        class="wc-popup wc-emoji-panel relative flex h-80 w-full origin-top rounded-xl border border-zinc-200 bg-[var(--wc-light-primary)] dark:border-zinc-700 dark:bg-[var(--wc-dark-primary)]">
+                        @include('wirechat::livewire.chat.partials.emoji-catalog', ['pickerDusk' => 'status-emoji-picker'])
                     </div>
                 </div>
                 @error('emoji') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
                 @error('text') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
 
                 <x-wirechat::field :label="__('wirechat::status.expires')">
-                    <x-wirechat::select wire:model.live="duration" dusk="status-duration">
+                    <x-wirechat::select glyph="clock" :glyphs="$durationGlyphs" wire:model.live="duration" dusk="status-duration">
                         @foreach ($durations as $choice)
                             <option value="{{ $choice }}">{{ __('wirechat::status.durations.'.$choice) }}</option>
                         @endforeach

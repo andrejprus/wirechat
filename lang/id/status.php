@@ -5,6 +5,7 @@ return [
     'hint' => 'Baris singkat di samping nama Anda bagi yang boleh melihat profil Anda.',
     'set' => 'Atur status',
     'text' => 'Teks status',
+    'choose_emoji' => 'Pilih emoji', 'clear_emoji' => 'Hapus emoji',
     'emoji' => 'Emoji',
     'expires' => 'Hapus setelah',
     'clear' => 'Hapus status',

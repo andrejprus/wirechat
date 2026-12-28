@@ -5,6 +5,7 @@ return [
     'hint' => 'Una breve riga accanto al tuo nome per chi può vedere il tuo profilo.',
     'set' => 'Imposta uno stato',
     'text' => 'Testo dello stato',
+    'choose_emoji' => 'Scegli emoji', 'clear_emoji' => 'Rimuovi emoji',
     'emoji' => 'Emoji',
     'expires' => 'Cancella dopo',
     'clear' => 'Cancella stato',

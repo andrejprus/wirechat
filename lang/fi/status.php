@@ -5,6 +5,7 @@ return [
     'hint' => 'Lyhyt rivi nimesi vieressä niille, jotka saavat nähdä profiilisi.',
     'set' => 'Aseta tila',
     'text' => 'Tilan teksti',
+    'choose_emoji' => 'Valitse emoji', 'clear_emoji' => 'Poista emoji',
     'emoji' => 'Emoji',
     'expires' => 'Poista, kun on kulunut',
     'clear' => 'Poista tila',

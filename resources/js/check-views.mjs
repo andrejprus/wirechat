@@ -225,6 +225,24 @@ test('every dropdown is the styled one', () => {
     }
 });
 
+test('every choice of a dropdown or a menu has a picture', () => {
+    // The dropdown draws "glyph" or "glyphs" for each choice; a menu entry brings its own.
+    const picture = /(?:\s|:)icon=|<x-wirechat::(?:settings-icon|user-status|list-mark)\b|<x-wirechat::glyph\b(?![^>]*text-wc-brand)/;
+    for (const folder of [new URL('../views/', import.meta.url), new URL('../../app/views/', import.meta.url)]) {
+        for (const file of readdirSync(folder, { recursive: true }).filter(name => name.endsWith('.blade.php'))) {
+            const source = readFileSync(new URL(file, folder), 'utf8').replace(/\{\{--[\s\S]*?--\}\}/g, '');
+            for (const [tag] of source.matchAll(/<x-wirechat::select\b(?:"[^"]*"|'[^']*'|[^>"'])*>/g)) {
+                assert.match(tag, /\s:?glyphs?=/, file + ' has a dropdown without pictures: ' + tag);
+            }
+            // The dropdown's own row gets its picture from the script.
+            if (file.replaceAll('\\', '/') === 'components/select.blade.php') continue;
+            for (const [entry] of source.matchAll(/<x-wirechat::(dropdown-item|dropdown-link|dropdown-button)\b[\s\S]*?<\/x-wirechat::\1>/g)) {
+                assert.match(entry, picture, file + ' has a menu entry without a picture: ' + entry);
+            }
+        }
+    }
+});
+
 test('rejects commented-out code in Blade views', () => {
     for (const markup of [
         '{{-- <svg viewBox="0 0 24 24">\n    <path d="m19.5 8.25-7.5 7.5" />\n</svg>   --}}',

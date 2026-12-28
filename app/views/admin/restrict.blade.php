@@ -29,7 +29,7 @@
 
                     @include('app::admin.field', ['name' => 'reasonSearch', 'label' => __('account::restrictions.reason_search'), 'long' => false, 'live' => true])
                     <x-wirechat::field :label="__('account::restrictions.reason')">
-                        <x-wirechat::select wire:model.live="reason">
+                        <x-wirechat::select glyph="flag" wire:model.live="reason">
                             @if ($frequent)
                                 <optgroup label="{{ __('account::restrictions.frequent') }}">
                                     @foreach ($frequent as $code => $label)
@@ -62,7 +62,7 @@
 
                     <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-3">
                         <x-wirechat::field :label="__('account::restrictions.type')">
-                            <x-wirechat::select wire:model.live="type">
+                            <x-wirechat::select glyph="ban" :glyphs="$adminGlyphs" wire:model.live="type">
                                 @foreach ($types as $value)
                                     <option value="{{ $value }}" @selected($value === $selected)>{{ __('account::restrictions.types.'.$value) }}</option>
                                 @endforeach
@@ -70,7 +70,7 @@
                         </x-wirechat::field>
                         @if ($timed)
                             <x-wirechat::field :label="__('account::restrictions.duration')">
-                                <x-wirechat::select wire:model.live="duration">
+                                <x-wirechat::select glyph="clock" :glyphs="$adminGlyphs" wire:model.live="duration">
                                     @foreach ($durations as $value)
                                         <option value="{{ $value }}">{{ __('account::restrictions.durations.'.$value) }}</option>
                                     @endforeach

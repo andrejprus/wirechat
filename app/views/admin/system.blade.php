@@ -66,7 +66,7 @@
             <div class="flex flex-wrap items-end gap-2">
                 <div class="w-40">@include('app::admin.field', ['name' => 'days', 'label' => __('account::system.older_than'), 'long' => false, 'inputType' => 'number'])</div>
                 <x-wirechat::field :label="__('account::lists.kind')">
-                    <x-wirechat::select wire:model.live="kind">
+                    <x-wirechat::select glyph="file" :glyphs="$adminGlyphs" wire:model.live="kind">
                         @foreach ($kinds as $name)
                             <option value="{{ $name }}">{{ __('account::users.file_kinds.'.$name) }}</option>
                         @endforeach

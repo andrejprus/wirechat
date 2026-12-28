@@ -34,6 +34,7 @@ import { wirechatNextUnread } from './wirechat/next-unread';
 import { wirechatNotificationPermission, wirechatNotifications } from './wirechat/notifications';
 import { wirechatMediaViewer } from './wirechat/media-viewer';
 import { wirechatMemberCount } from './wirechat/member-count';
+import { wirechatStatusEmoji } from './wirechat/status-emoji';
 import { wirechatStatusExpiry } from './wirechat/status-expiry';
 import { wirechatActivity, wirechatPresence } from './wirechat/presence';
 import { wirechatPlayer } from './wirechat/player';
@@ -71,6 +72,7 @@ warnAboutExternalLinks();
 
 register({
     wirechatListIcon,
+    wirechatStatusEmoji,
     wirechatAccess,
     wirechatActions,
     wirechatAvatar,

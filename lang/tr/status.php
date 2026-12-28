@@ -5,6 +5,7 @@ return [
     'hint' => 'Profilinizi görebilenlere adınızın yanında kısa bir satır gösterilir.',
     'set' => 'Durum belirle',
     'text' => 'Durum metni',
+    'choose_emoji' => 'Emoji seç', 'clear_emoji' => 'Emojiyi kaldır',
     'emoji' => 'Emoji',
     'expires' => 'Şu süre sonunda temizle',
     'clear' => 'Durumu temizle',

@@ -5,6 +5,7 @@ return [
     'hint' => 'Una línea breve junto a tu nombre para quienes pueden ver tu perfil.',
     'set' => 'Poner un estado',
     'text' => 'Texto del estado',
+    'choose_emoji' => 'Elegir emoji', 'clear_emoji' => 'Quitar emoji',
     'emoji' => 'Emoji',
     'expires' => 'Borrar después de',
     'clear' => 'Borrar estado',

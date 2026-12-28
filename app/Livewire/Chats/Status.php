@@ -9,6 +9,7 @@ use Illuminate\View\View;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\OffersEmojiCatalog;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
@@ -20,6 +21,7 @@ use Wirechat\Wirechat\Services\Statuses;
 class Status extends ModalComponent
 {
     use HasPanel;
+    use OffersEmojiCatalog;
     use RateLimitsActions;
     use ReauthorizesDialog;
     use Widget;
@@ -33,6 +35,16 @@ class Status extends ModalComponent
         'commuting' => ['emoji' => '🚌', 'duration' => '30m', 'glyph' => 'send', 'colour' => 'text-violet-600 dark:text-violet-400'],
         'vacation' => ['emoji' => '🌴', 'duration' => 'week', 'glyph' => 'star', 'colour' => 'text-orange-600 dark:text-orange-400'],
         'sick' => ['emoji' => '🤒', 'duration' => 'today', 'glyph' => 'heart', 'colour' => 'text-pink-600 dark:text-pink-400'],
+    ];
+
+    private const array DURATION_GLYPHS = [
+        '30m' => ['clock', 'text-sky-600 dark:text-sky-400'],
+        '1h' => ['clock', 'text-emerald-600 dark:text-emerald-400'],
+        '4h' => ['clock', 'text-amber-600 dark:text-amber-400'],
+        'today' => ['calendar', 'text-orange-600 dark:text-orange-400'],
+        'week' => ['calendar', 'text-violet-600 dark:text-violet-400'],
+        'custom' => ['edit', 'text-pink-600 dark:text-pink-400'],
+        'never' => ['pin', 'text-red-600 dark:text-red-400'],
     ];
 
     private const string LOCAL = 'Y-m-d\TH:i';
@@ -149,6 +161,8 @@ class Status extends ModalComponent
             'allowed' => $this->panel()->allowsStatusOf($user),
             'presets' => self::PRESETS,
             'durations' => Statuses::DURATIONS,
+            'durationGlyphs' => self::DURATION_GLYPHS,
+            ...$this->pickerData(),
             'maxLength' => Statuses::TEXT_LENGTH,
             'zone' => $zone,
             'earliest' => CarbonImmutable::now($zone)->format(self::LOCAL),

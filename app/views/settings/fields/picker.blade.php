@@ -23,6 +23,9 @@
             <span class="app-flag shrink-0 ps-1 text-xl leading-none" aria-hidden="true" translate="no" dusk="picker-flag"
                 x-show="flag" x-text="flag" @if ($field['picker']['flag'] === '') x-cloak @endif>{{ $field['picker']['flag'] }}</span>
         @endif
+        @if ($field['name'] === 'timezone')
+            <x-wirechat::glyph name="clock" bare class="ms-1 size-5 shrink-0 text-sky-600 dark:text-sky-400" dusk="picker-clock" />
+        @endif
         @if ($field['name'] === 'city')
             <x-wirechat::icons.map-pin class="ms-1 size-5 shrink-0" dusk="picker-pin"
                 x-show="value" :x-cloak="$field['picker']['label'] === ''" />
@@ -70,6 +73,11 @@
                     </template>
                     @if ($field['name'] === 'city')
                         <x-wirechat::icons.map-pin class="size-5 shrink-0" />
+                    @else
+                        {{-- A choice without a flag, an emoji or a drawing of its own. --}}
+                        <template x-if="!option.flag && !option.emoji && !option.icon">
+                            <x-wirechat::glyph :name="$field['name'] === 'timezone' ? 'clock' : 'plus'" bare class="size-5 shrink-0 text-sky-600 dark:text-sky-400" />
+                        </template>
                     @endif
                     <span class="min-w-0" x-text="option.label"></span>
                 </div>

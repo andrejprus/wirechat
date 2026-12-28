@@ -6,7 +6,7 @@
         <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('wirechat::age.existing') }}</p>
 
         <x-wirechat::label for="minimum-age">{{ __('wirechat::age.title') }}</x-wirechat::label>
-        <x-wirechat::select id="minimum-age" wire:model="minimumAge" dusk="minimum_age">
+        <x-wirechat::select glyph="cake" :glyphs="['' => 'ban']" id="minimum-age" wire:model="minimumAge" dusk="minimum_age">
             <option value="">{{ __('wirechat::age.none') }}</option>
             @foreach ($ages as $age)
                 <option value="{{ $age }}">{{ __('wirechat::age.option', ['age' => $age]) }}</option>

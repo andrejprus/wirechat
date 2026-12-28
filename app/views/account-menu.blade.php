@@ -24,10 +24,13 @@
                     @if ($hasStatuses)
                         <x-wirechat::actions.open-chats-drawer component="wirechat.chats.status" :widget="$this->isWidget()" :panel="$this->panel" x-on:wc-status-ended="$wire.$refresh()">
                             <x-wirechat::dropdown-item dusk="signed-in-account-status">
+                                {{-- A status with an emoji shows that as its picture. --}}
+                                @if (! filled($ownStatus['emoji'] ?? null))
+                                    <x-wirechat::glyph name="smile" bare class="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                                @endif
                                 @if ($ownStatus)
                                     <x-wirechat::user-status :status="$ownStatus" />
                                 @else
-                                    <x-wirechat::glyph name="smile" bare class="size-4 text-amber-600 dark:text-amber-400" />
                                     {{ __('wirechat::status.set') }}
                                 @endif
                             </x-wirechat::dropdown-item>

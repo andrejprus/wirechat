@@ -5,6 +5,7 @@ return [
     'hint' => 'Une courte ligne à côté de votre nom pour ceux qui peuvent voir votre profil.',
     'set' => 'Définir un statut',
     'text' => 'Texte du statut',
+    'choose_emoji' => 'Choisir un émoji', 'clear_emoji' => 'Retirer l’émoji',
     'emoji' => 'Emoji',
     'expires' => 'Effacer après',
     'clear' => 'Effacer le statut',

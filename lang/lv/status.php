@@ -5,6 +5,7 @@ return [
     'hint' => 'Īsa rindiņa pie jūsu vārda tiem, kas drīkst redzēt jūsu profilu.',
     'set' => 'Iestatīt statusu',
     'text' => 'Statusa teksts',
+    'choose_emoji' => 'Izvēlēties emocijzīmi', 'clear_emoji' => 'Noņemt emocijzīmi',
     'emoji' => 'Emocijzīme',
     'expires' => 'Notīrīt pēc',
     'clear' => 'Notīrīt statusu',

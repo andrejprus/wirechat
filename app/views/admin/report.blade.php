@@ -86,21 +86,21 @@
                         @include('app::admin.templates', ['method' => 'useTemplate'])
                         <div class="grid gap-3 @lg:grid-cols-2">
                             <x-wirechat::field :label="__('account::users.status')">
-                                <x-wirechat::select wire:model="form.status">
+                                <x-wirechat::select glyph="flag" :glyphs="$adminGlyphs" wire:model="form.status">
                                     @foreach ($statuses as $status)
                                         <option value="{{ $status }}">{{ __('account::reports.statuses.'.$status) }}</option>
                                     @endforeach
                                 </x-wirechat::select>
                             </x-wirechat::field>
                             <x-wirechat::field :label="__('account::reports.priority')">
-                                <x-wirechat::select wire:model="form.priority">
+                                <x-wirechat::select glyph="flag" :glyphs="['3' => ['up', 'text-red-600 dark:text-red-400'], '2' => ['next', 'text-amber-600 dark:text-amber-400'], '1' => ['down', 'text-sky-600 dark:text-sky-400']]" wire:model="form.priority">
                                     @foreach ([3, 2, 1] as $priority)
                                         <option value="{{ $priority }}">{{ __('account::reports.priorities.'.$priority) }}</option>
                                     @endforeach
                                 </x-wirechat::select>
                             </x-wirechat::field>
                             <x-wirechat::field :label="__('account::reports.assignee')">
-                                <x-wirechat::select wire:model="form.assignee">
+                                <x-wirechat::select glyph="user" :glyphs="['' => 'user-minus']" wire:model="form.assignee">
                                     <option value="">{{ __('account::reports.nobody') }}</option>
                                     @foreach ($moderators as $id => $name)
                                         <option value="{{ $id }}">{{ $name }}</option>

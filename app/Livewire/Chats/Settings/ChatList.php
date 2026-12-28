@@ -96,13 +96,35 @@ class ChatList extends SettingsPage
         return $owner;
     }
 
+    /**
+     * The picture of each delay: none for "off", then a colour of its own, shortest first.
+     *
+     * @param  list<string>  $options
+     * @return array<string, array{string, string}>
+     */
+    private function delayGlyphs(array $options): array
+    {
+        $colours = [
+            'text-sky-600 dark:text-sky-400', 'text-emerald-600 dark:text-emerald-400', 'text-amber-600 dark:text-amber-400',
+            'text-orange-600 dark:text-orange-400', 'text-violet-600 dark:text-violet-400', 'text-pink-600 dark:text-pink-400',
+        ];
+        $glyphs = [];
+        $shown = 0;
+
+        foreach ($options as $option) {
+            $glyphs[$option] = $option === 'off' ? ['ban', 'text-red-600 dark:text-red-400'] : ['clock', $colours[$shown++ % count($colours)]];
+        }
+
+        return $glyphs;
+    }
+
     public function render()
     {
         $choices = [
             'waiting' => [
                 'value' => $this->waitingReply,
                 'options' => array_column(WaitingReplyDelay::cases(), 'value'),
-                'glyph' => 'chat',
+                'glyphs' => $this->delayGlyphs(array_column(WaitingReplyDelay::cases(), 'value')),
                 'method' => 'setWaitingReply',
                 'action' => null,
             ],
@@ -112,7 +134,7 @@ class ChatList extends SettingsPage
             $choices['archive'] = [
                 'value' => $this->autoArchive,
                 'options' => array_column(AutoArchivePeriod::cases(), 'value'),
-                'glyph' => 'archive',
+                'glyphs' => $this->delayGlyphs(array_column(AutoArchivePeriod::cases(), 'value')),
                 'method' => 'setAutoArchive',
                 // The browser adds what only it knows: where unsent text is.
                 'action' => 'choose',

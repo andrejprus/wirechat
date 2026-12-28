@@ -19,7 +19,7 @@ use Wirechat\Wirechat\Support\Mute;
  */
 trait ChatRowActions
 {
-    /** @return array{actions: list<string>, lists: list<array{id: int, name: string, depth: int, in: bool}>}|null */
+    /** @return array{actions: list<string>, lists: list<array{id: int, icon: string, name: string, depth: int, in: bool}>}|null */
     public function chatMenu(mixed $id): ?array
     {
         $chat = $this->menuChat($id);
@@ -50,7 +50,7 @@ trait ChatRowActions
         return $viewer;
     }
 
-    /** @return list<array{id: int, name: string, depth: int, in: bool}> */
+    /** @return list<array{id: int, icon: string, name: string, depth: int, in: bool}> */
     private function chatMenuLists(Conversation $chat): array
     {
         $lists = app(ContactLists::class);
@@ -58,7 +58,8 @@ trait ChatRowActions
 
         return array_map(fn (array $row): array => [
             'id' => $row['list']->getKey(),
-            'name' => $row['list']->icon.' '.$row['list']->name,
+            'icon' => (string) $row['list']->icon,
+            'name' => $row['list']->name,
             'depth' => $row['depth'],
             'in' => in_array($row['list']->getKey(), $holding, true),
         ], $lists->tree($this->contactLists));

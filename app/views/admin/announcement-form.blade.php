@@ -10,7 +10,7 @@
             <div class="flex max-w-3xl flex-col gap-3">
                 <div class="max-w-xs">
                     <x-wirechat::field :label="__('account::announcements.language')">
-                        <x-wirechat::select wire:model.live="language">
+                        <x-wirechat::select glyph="globe" wire:model.live="language">
                             @foreach ($locales as $code => $label)
                                 <option value="{{ $code }}">{{ $label }}</option>
                             @endforeach
@@ -25,7 +25,7 @@
                 @error('bodies.*') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
                 <div class="grid gap-3 @lg:grid-cols-2">
                     <x-wirechat::field :label="__('account::announcements.columns.audience')">
-                        <x-wirechat::select wire:model="form.audience">
+                        <x-wirechat::select glyph="users" :glyphs="$adminGlyphs" wire:model="form.audience">
                             @foreach (['all', 'locale', 'country', 'group'] as $audience)
                                 <option value="{{ $audience }}">{{ __('account::announcements.audiences.'.$audience) }}</option>
                             @endforeach
@@ -33,7 +33,7 @@
                     </x-wirechat::field>
                     @include('app::admin.field', ['name' => 'form.audience_value', 'label' => __('account::announcements.audience_value'), 'long' => false])
                     <x-wirechat::field :label="__('account::announcements.importance')">
-                        <x-wirechat::select wire:model="form.importance">
+                        <x-wirechat::select glyph="megaphone" :glyphs="['1' => ['down', 'text-sky-600 dark:text-sky-400'], '2' => ['megaphone', 'text-amber-600 dark:text-amber-400'], '3' => ['warning', 'text-red-600 dark:text-red-400']]" wire:model="form.importance">
                             @foreach ([1, 2, 3] as $importance)
                                 <option value="{{ $importance }}">{{ __('account::announcements.importances.'.$importance) }}</option>
                             @endforeach

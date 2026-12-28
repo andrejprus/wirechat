@@ -5,6 +5,7 @@ return [
     'hint' => 'En kort linje ved dit navn for dem, der må se din profil.',
     'set' => 'Angiv en status',
     'text' => 'Statustekst',
+    'choose_emoji' => 'Vælg emoji', 'clear_emoji' => 'Fjern emoji',
     'emoji' => 'Emoji',
     'expires' => 'Ryd efter',
     'clear' => 'Ryd status',

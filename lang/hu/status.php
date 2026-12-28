@@ -5,6 +5,7 @@ return [
     'hint' => 'Rövid sor a neved mellett azoknak, akik láthatják a profilodat.',
     'set' => 'Állapot beállítása',
     'text' => 'Állapot szövege',
+    'choose_emoji' => 'Emoji kiválasztása', 'clear_emoji' => 'Emoji eltávolítása',
     'emoji' => 'Emoji',
     'expires' => 'Törlés ennyi idő után',
     'clear' => 'Állapot törlése',

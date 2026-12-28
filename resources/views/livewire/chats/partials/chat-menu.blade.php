@@ -30,6 +30,8 @@
                 <template x-for="list in lists" x-bind:key="list.id">
                     <x-wirechat::button variant="plain" role="menuitemcheckbox" x-bind:aria-checked="list.in" x-on:click="toggleList(list)"
                         x-bind:class="{ 'ps-7': list.depth === 2, 'ps-12': list.depth === 3 }" class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11">
+                        <span x-show="list.icon" class="w-4 shrink-0 text-center leading-none" aria-hidden="true" x-text="list.icon"></span>
+                        <span x-show="!list.icon" class="shrink-0"><x-wirechat::glyph name="list" bare class="size-4 text-sky-600 dark:text-sky-400" /></span>
                         <span class="min-w-0 flex-1 truncate text-start" dir="auto" x-text="list.name"></span>
                         <span x-show="list.in" class="text-emerald-600 dark:text-emerald-400"><x-wirechat::glyph name="check" bare class="size-4" /></span>
                     </x-wirechat::button>

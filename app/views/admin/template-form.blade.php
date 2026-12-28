@@ -6,14 +6,14 @@
             <div class="flex max-w-3xl flex-col gap-3">
                 <div class="grid gap-3 @lg:grid-cols-2">
                     <x-wirechat::field :label="__('account::templates.kind')">
-                        <x-wirechat::select wire:model="template.kind">
+                        <x-wirechat::select glyph="file" :glyphs="$adminGlyphs" wire:model="template.kind">
                             @foreach ($kinds as $kind)
                                 <option value="{{ $kind }}">{{ __('account::templates.kinds.'.$kind) }}</option>
                             @endforeach
                         </x-wirechat::select>
                     </x-wirechat::field>
                     <x-wirechat::field :label="__('account::announcements.language')">
-                        <x-wirechat::select wire:model.live="language">
+                        <x-wirechat::select glyph="globe" wire:model.live="language">
                             @foreach ($locales as $code => $label)
                                 <option value="{{ $code }}">{{ $label }}</option>
                             @endforeach

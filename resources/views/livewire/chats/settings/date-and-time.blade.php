@@ -1,7 +1,7 @@
 <x-wirechat::settings-page :title="__('wirechat::dates.title')" :title-id="'wc-title-'.$this->getId()"
     heading-dusk="settings-date-time-heading">
     <div class="wc-settings-body space-y-4">
-        @foreach ([['date', $dates, $date, 'setDateFormat', 'calendar'], ['time', $times, $time, 'setTimeFormat', 'clock']] as [$kind, $examples, $chosen, $action, $glyph])
+        @foreach ([['date', $dates, $date, 'setDateFormat', $dateGlyphs], ['time', $times, $time, 'setTimeFormat', $timeGlyphs]] as [$kind, $examples, $chosen, $action, $glyphs])
             <div class="wc-settings-group" wire:key="format-{{ $kind }}">
                 <div data-wc-setting="{{ $kind }}-format" tabindex="-1" class="wc-settings-row flex-wrap">
                     <span class="min-w-0 flex-1">
@@ -17,7 +17,7 @@
                                     aria-labelledby="wc-{{ $this->getId() }}-{{ $kind }}-label wc-{{ $this->getId() }}-{{ $kind }}-value"
                                     aria-describedby="wc-{{ $this->getId() }}-{{ $kind }}"
                                     class="wc-choice-trigger">
-                                    <x-wirechat::glyph :name="$glyph" />
+                                    <x-wirechat::glyph :name="$glyphs[$chosen][0]" class="{{ $glyphs[$chosen][1] }}" />
                                     <span id="wc-{{ $this->getId() }}-{{ $kind }}-value" class="min-w-0 flex-1">
                                         @if (in_array($chosen, ['auto', 'h24', 'h12'], true))
                                             {{ __('wirechat::dates.choices.'.$chosen) }} · {{ $examples[$chosen] }}
@@ -34,6 +34,7 @@
                                         <x-wirechat::dropdown-item role="radio" aria-checked="{{ $chosen === $choice ? 'true' : 'false' }}"
                                             tabindex="{{ $chosen === $choice ? 0 : -1 }}" wire:key="{{ $kind }}-{{ $choice }}"
                                             wire:click="{{ $action }}('{{ $choice }}')" dusk="settings-{{ $kind }}-format-{{ $choice }}">
+                                            <x-wirechat::glyph :name="$glyphs[$choice][0]" class="{{ $glyphs[$choice][1] }}" />
                                             <span class="min-w-0 flex-1">
                                                 @if (in_array($choice, ['auto', 'h24', 'h12'], true))
                                                     {{ __('wirechat::dates.choices.'.$choice) }}

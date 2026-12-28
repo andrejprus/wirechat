@@ -34,16 +34,16 @@
 
         @foreach (['occupation' => $occupations, 'country_code' => $countries, 'timezone' => $zones] as $field => $choices)
             <x-wirechat::field :label="__('account::profile.'.$field)" wire:key="card-{{ $field }}">
-                <x-wirechat::select wire:model="card.{{ $field }}">
+                <x-wirechat::select :glyph="$field === 'timezone' ? 'clock' : ($field === 'occupation' ? 'wrench' : 'globe')" wire:model="card.{{ $field }}">
                     <option value=""></option>
                     @foreach ($choices as $choice)
-                        <option value="{{ $choice['value'] }}">{{ $choice['label'] }}</option>
+                        <option value="{{ $choice['value'] }}">{{ trim(($choice['flag'] ?? '').' '.$choice['label']) }}</option>
                     @endforeach
                 </x-wirechat::select>
             </x-wirechat::field>
         @endforeach
         <x-wirechat::field :label="__('account::background.marital_status')">
-            <x-wirechat::select wire:model="card.marital_status">
+            <x-wirechat::select glyph="heart" :glyphs="['' => 'ban', 'single' => ['user', 'text-sky-600 dark:text-sky-400'], 'relationship' => ['heart', 'text-pink-600 dark:text-pink-400'], 'engaged' => ['star', 'text-amber-600 dark:text-amber-400'], 'married' => ['heart', 'text-red-600 dark:text-red-400'], 'civil_partnership' => ['users', 'text-violet-600 dark:text-violet-400'], 'complicated' => ['warning', 'text-orange-600 dark:text-orange-400'], 'separated' => ['unpin', 'text-amber-600 dark:text-amber-400'], 'divorced' => ['x', 'text-red-600 dark:text-red-400'], 'widowed' => ['flag', 'text-violet-600 dark:text-violet-400']]" wire:model="card.marital_status">
                 <option value="">{{ __('account::background.not_specified') }}</option>
                 @foreach ($statuses as $status)
                     <option value="{{ $status['value'] }}">{{ $status['label'] }}</option>
@@ -66,7 +66,7 @@
             </div>
         @endforeach
         <x-wirechat::field :label="__('account::profile.locale')">
-            <x-wirechat::select wire:model="card.locale">
+            <x-wirechat::select glyph="globe" wire:model="card.locale">
                 <option value=""></option>
                 @foreach ($locales as $code => $language)
                     <option value="{{ $code }}">{{ $language }}</option>

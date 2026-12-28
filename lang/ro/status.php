@@ -5,6 +5,7 @@ return [
     'hint' => 'Un rând scurt lângă numele tău pentru cei care îți pot vedea profilul.',
     'set' => 'Setează o stare',
     'text' => 'Textul stării',
+    'choose_emoji' => 'Alege emoji', 'clear_emoji' => 'Elimină emoji',
     'emoji' => 'Emoji',
     'expires' => 'Șterge după',
     'clear' => 'Șterge starea',

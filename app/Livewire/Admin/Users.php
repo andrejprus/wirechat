@@ -118,7 +118,8 @@ class Users extends Component
             'status' => $this->selectFilter(__('account::users.status'), $this->translated('account::users.statuses', UserDirectory::STATUSES)),
             'role' => $this->selectFilter(__('account::users.role'), ['owner' => __('account::users.owner')] + Role::query()->oldest('id')->get()->mapWithKeys(fn (Role $role): array => [$role->id => $role->label()])->all()),
             'verified' => $this->selectFilter(__('account::users.email_confirmed'), $yes + ['no' => __('account::users.no')]),
-            'country' => $this->selectFilter(__('account::profile.country_code'), $profiles->pluck('country_code')->filter()->unique()->mapWithKeys(fn (string $code): array => [$code => ProfileOptions::country($code)])->sort()->all()),
+            'country' => $this->selectFilter(__('account::profile.country_code'), $profiles->pluck('country_code')->filter()->unique()->mapWithKeys(fn (string $code): array => [$code => ProfileOptions::country($code)])->sort()
+                ->map(fn (string $name, string $code): string => ProfileOptions::flag($code).' '.$name)->all()),
             'language' => $this->selectFilter(__('account::profile.locale'), $profiles->pluck('locale')->filter()->unique()->mapWithKeys(fn (string $code): array => [$code => SetLocale::LOCALES[$code] ?? $code])->all()),
             ...$this->dateFilters(),
             'complaints' => $this->selectFilter(__('account::users.complaints'), ['yes' => __('account::users.has_some')]),

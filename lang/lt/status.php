@@ -5,6 +5,7 @@ return [
     'hint' => 'Trumpa eilutė šalia jūsų vardo tiems, kas gali matyti jūsų profilį.',
     'set' => 'Nustatyti būseną',
     'text' => 'Būsenos tekstas',
+    'choose_emoji' => 'Pasirinkti jaustuką', 'clear_emoji' => 'Pašalinti jaustuką',
     'emoji' => 'Jaustukas',
     'expires' => 'Išvalyti po',
     'clear' => 'Išvalyti būseną',

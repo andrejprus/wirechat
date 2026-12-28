@@ -5,6 +5,7 @@ return [
     'hint' => 'Een korte regel naast je naam voor wie je profiel mag zien.',
     'set' => 'Status instellen',
     'text' => 'Statustekst',
+    'choose_emoji' => 'Emoji kiezen', 'clear_emoji' => 'Emoji verwijderen',
     'emoji' => 'Emoji',
     'expires' => 'Wissen na',
     'clear' => 'Status wissen',

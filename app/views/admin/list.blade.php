@@ -9,14 +9,14 @@
                 @include('app::admin.search', ['label' => $searchLabel])
             </div>
             <x-wirechat::field :label="__('account::usercard.sort')" class="flex-row items-center [&>span]:whitespace-nowrap">
-                <x-wirechat::select wire:model.live="sort">
+                <x-wirechat::select glyph="sliders" wire:model.live="sort">
                     @foreach ($sorts as $value => $option)
                         <option value="{{ $value }}">{{ $option }}</option>
                     @endforeach
                 </x-wirechat::select>
             </x-wirechat::field>
             <x-wirechat::field :label="__('account::usercard.per_page')" class="flex-row items-center [&>span]:whitespace-nowrap">
-                <x-wirechat::select wire:model.live.number="perPage">
+                <x-wirechat::select glyph="list" wire:model.live.number="perPage">
                     @foreach ($sizes as $value)
                         <option value="{{ $value }}">{{ $value }}</option>
                     @endforeach
@@ -30,7 +30,7 @@
                     @foreach ($fields as $name => $field)
                         <x-wirechat::field :label="$field['label']" wire:key="filter-{{ $name }}">
                             @if ($field['type'] === 'select')
-                                <x-wirechat::select wire:model.live="filters.{{ $name }}">
+                                <x-wirechat::select :glyph="$filterGlyphs[$name] ?? 'sliders'" :glyphs="$adminGlyphs" wire:model.live="filters.{{ $name }}">
                                     <option value="">{{ __('account::moderation.filters.all') }}</option>
                                     @foreach ($field['options'] as $value => $option)
                                         <option value="{{ $value }}">{{ $option }}</option>

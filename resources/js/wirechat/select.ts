@@ -7,6 +7,9 @@
 /** Longer lists can be searched. */
 const SEARCH_FROM = 13;
 
+/** A choice that starts with a flag or an emoji brings its own picture, after the dashes of its depth. */
+const PICTURED = /^[\s—]*[\p{Extended_Pictographic}\p{Regional_Indicator}]/u;
+
 const fold = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     // A flag or another picture in front of a name is not typed.
     .replace(/^[^\p{L}\p{N}]+/u, '');
@@ -106,7 +109,7 @@ function define() {
             const value = this.trigger.querySelector<HTMLElement>('[data-wc-picker-value]')!;
             value.textContent = text;
             value.lang = chosen?.lang ?? '';
-            this.trigger.querySelector('[data-wc-picker-chosen]')!.replaceChildren(...this.picture(chosen?.value));
+            this.trigger.querySelector('[data-wc-picker-chosen]')!.replaceChildren(...this.picture(chosen));
             this.trigger.disabled = select.matches(':disabled');
             if (chosen?.value) this.trigger.removeAttribute('aria-invalid');
 
@@ -122,9 +125,11 @@ function define() {
             }
         }
 
-        private picture(value: string | undefined): Node[] {
-            const template = [...this.querySelectorAll<HTMLTemplateElement>('template[data-wc-picker-icon]')]
-                .find(icon => icon.dataset.wcPickerIcon === value);
+        private picture(option: HTMLOptionElement | undefined): Node[] {
+            if (option && PICTURED.test(option.label)) return [];
+            const own = [...this.querySelectorAll<HTMLTemplateElement>(':scope > template[data-wc-picker-icon]')]
+                .find(icon => icon.dataset.wcPickerIcon === option?.value);
+            const template = own ?? this.querySelector<HTMLTemplateElement>(':scope > template[data-wc-picker-fallback]');
 
             return template ? [template.content.cloneNode(true)] : [];
         }
@@ -155,7 +160,7 @@ function define() {
                 label.lang = native.lang;
                 if (native.hasAttribute('translate')) label.setAttribute('translate', native.getAttribute('translate')!);
                 row.querySelector('[data-wc-picker-check]')!.classList.toggle('invisible', !native.selected);
-                row.prepend(...this.picture(native.value));
+                row.prepend(...this.picture(native));
                 rows.push(row);
             }
 

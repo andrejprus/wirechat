@@ -13,7 +13,7 @@
         <form wire:submit="send" class="flex min-h-0 flex-col gap-3 overflow-y-auto p-4 text-sm">
             <x-wirechat::label class="flex flex-col gap-1">
                 {{ __('account::restrictions.reason') }}
-                <x-wirechat::select wire:model="reason" required>
+                <x-wirechat::select glyph="flag" wire:model="reason" required>
                     <option value=""></option>
                     @foreach ($reasons as $category => $items)
                         <optgroup label="{{ $category }}">

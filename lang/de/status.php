@@ -5,6 +5,7 @@ return [
     'hint' => 'Eine kurze Zeile neben deinem Namen für alle, die dein Profil sehen dürfen.',
     'set' => 'Status setzen',
     'text' => 'Statustext',
+    'choose_emoji' => 'Emoji wählen', 'clear_emoji' => 'Emoji entfernen',
     'emoji' => 'Emoji',
     'expires' => 'Löschen nach',
     'clear' => 'Status löschen',

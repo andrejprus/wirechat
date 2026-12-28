@@ -5,6 +5,7 @@ return [
     'hint' => 'Krótki tekst obok twojego imienia dla osób, które mogą widzieć twój profil.',
     'set' => 'Ustaw status',
     'text' => 'Tekst statusu',
+    'choose_emoji' => 'Wybierz emoji', 'clear_emoji' => 'Usuń emoji',
     'emoji' => 'Emoji',
     'expires' => 'Wyczyść po',
     'clear' => 'Wyczyść status',
