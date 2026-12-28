@@ -161,6 +161,7 @@ export function wirechatAttachments(type: Field) {
         },
 
         removeUpload(filename: string) {
+            this.originals?.().delete(filename);
             this.$wire.removeUpload(type, filename);
         },
 

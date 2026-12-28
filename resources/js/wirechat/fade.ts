@@ -100,6 +100,8 @@ export function holdRemovedPanes(root: unknown, time: number): () => void {
                         if (name !== 'x-ignore' && LIVE_ATTRIBUTE.test(name)) element.removeAttribute(name);
                     }
                 }
+                // Connecting a second picker would open its database and ask for its data.
+                for (const picker of copy.querySelectorAll('emoji-picker')) picker.remove();
                 record.target.appendChild(copy);
                 originals.forEach((element, index) => {
                     const top = scrolled.get(element);
