@@ -44,6 +44,8 @@ return [
         'string' => ':attribute: bitte mindestens :min Zeichen eingeben.',
         'array' => ':attribute: bitte mindestens :min auswählen.',
     ],
+    'uploaded' => ':attribute: Hochladen fehlgeschlagen, bitte erneut versuchen.',
+    'prohibited' => ':attribute: dieses Feld muss leer bleiben.',
     'mimes' => 'Das Feld :attribute muss eine Datei vom Typ :values sein.',
 
     /*

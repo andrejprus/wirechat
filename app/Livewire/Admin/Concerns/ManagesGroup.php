@@ -219,7 +219,7 @@ trait ManagesGroup
                 return;
             }
 
-            $this->validate(['limitUntil' => ['nullable', 'date_format:Y-m-d', 'after:today']]);
+            $this->validate(['limitUntil' => ['nullable', 'date_format:Y-m-d', 'after:'.today()->toDateString()]]);
             $groups->readOnly($administrator, $group, $account,
                 $this->limitUntil === '' ? null : Carbon::parse($this->limitUntil, ViewerZone::of($administrator))->endOfDay()->utc());
 

@@ -33,6 +33,8 @@ return [
         'string' => ':attribute: введіть щонайменше :min символів.',
         'array' => ':attribute: виберіть щонайменше :min.',
     ],
+    'uploaded' => ':attribute: не вдалося завантажити файл, спробуйте ще раз.',
+    'prohibited' => ':attribute: це поле має залишатися порожнім.',
     'mimes' => 'У полі «:attribute» має бути файл одного з таких типів: :values.',
     'custom' => [],
 ];

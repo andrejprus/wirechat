@@ -33,6 +33,8 @@ return [
         'string' => ':attribute: voer minimaal :min tekens in.',
         'array' => ':attribute: kies er minimaal :min.',
     ],
+    'uploaded' => ':attribute: uploaden mislukt, probeer het opnieuw.',
+    'prohibited' => ':attribute: dit veld moet leeg blijven.',
     'mimes' => 'Toegestane bestandstypen voor het veld ‘:attribute’: :values.',
     'custom' => [],
 ];

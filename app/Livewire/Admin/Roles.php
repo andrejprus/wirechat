@@ -123,7 +123,7 @@ class Roles extends Component
         $this->validate([
             'assign.email' => ['required', 'email', 'max:255'],
             'assign.role' => ['required', 'integer', 'exists:admin_roles,id'],
-            'assign.expires' => ['nullable', 'date_format:Y-m-d', 'after:today'],
+            'assign.expires' => ['nullable', 'date_format:Y-m-d', 'after:'.today()->toDateString()],
         ]);
         $this->confirmPassword($administrator, $this->password, 'password', 'role_assigned');
         $user = User::query()->whereRaw('lower(email) = ?', [mb_strtolower(trim((string) $this->assign['email']))])->first()

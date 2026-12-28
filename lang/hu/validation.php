@@ -33,6 +33,8 @@ return [
         'string' => ':attribute: legalább :min karaktert írjon be.',
         'array' => ':attribute: legalább ennyit válasszon: :min.',
     ],
+    'uploaded' => ':attribute: a feltöltés nem sikerült, próbálja újra.',
+    'prohibited' => ':attribute: a mezőnek üresen kell maradnia.',
     'mimes' => '„:attribute” – megengedett fájltípusok: :values.',
     'custom' => [],
 ];

@@ -43,6 +43,8 @@ return [
         'string' => ':attribute: saisissez au moins :min caractères.',
         'array' => ':attribute: choisissez-en au moins :min.',
     ],
+    'uploaded' => ':attribute: l’envoi a échoué, réessayez.',
+    'prohibited' => ':attribute: ce champ doit rester vide.',
     'mimes' => 'Le champ :attribute doit être un fichier de type :values.',
 
     /*

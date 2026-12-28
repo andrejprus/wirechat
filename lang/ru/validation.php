@@ -44,6 +44,8 @@ return [
         'string' => ':attribute: введите не менее :min символов.',
         'array' => ':attribute: выберите не менее :min.',
     ],
+    'uploaded' => ':attribute: не удалось загрузить файл, попробуйте снова.',
+    'prohibited' => ':attribute: это поле должно остаться пустым.',
     'mimes' => 'Поле «:attribute»: допустимые типы файлов — :values.',
 
     /*

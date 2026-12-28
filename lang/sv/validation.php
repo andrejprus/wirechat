@@ -33,6 +33,8 @@ return [
         'string' => ':attribute: ange minst :min tecken.',
         'array' => ':attribute: välj minst :min.',
     ],
+    'uploaded' => ':attribute: uppladdningen misslyckades, försök igen.',
+    'prohibited' => ':attribute: fältet måste vara tomt.',
     'mimes' => 'Tillåtna filtyper för fältet ”:attribute”: :values.',
     'custom' => [],
 ];

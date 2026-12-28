@@ -216,7 +216,7 @@ trait ManagesCases
             'note' => ['string', 'max:2000'],
             'forbidden' => [Rule::requiredIf($this->type === 'partial'), 'array'],
             'forbidden.*' => ['string', Rule::in(Restriction::ACTIONS)],
-            'appealUntil' => ['nullable', 'date_format:Y-m-d', 'after:today'],
+            'appealUntil' => ['nullable', 'date_format:Y-m-d', 'after:'.today()->toDateString()],
             'evidence' => ['nullable', 'file', 'max:10240', 'mimes:jpg,jpeg,png,webp,pdf,txt'],
             'password' => ['required', 'string'],
         ]);

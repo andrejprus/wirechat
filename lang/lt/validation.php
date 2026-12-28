@@ -44,6 +44,8 @@ return [
         'string' => ':attribute: įveskite bent :min simbolius (-ių).',
         'array' => ':attribute: pasirinkite bent :min.',
     ],
+    'uploaded' => ':attribute: įkelti nepavyko, bandykite dar kartą.',
+    'prohibited' => ':attribute: šis laukas turi likti tuščias.',
     'mimes' => 'Lauko „:attribute“ failo tipas turi būti vienas iš šių: :values.',
 
     /*

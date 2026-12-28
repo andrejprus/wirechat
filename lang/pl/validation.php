@@ -33,6 +33,8 @@ return [
         'string' => ':attribute: wpisz co najmniej :min znaków.',
         'array' => ':attribute: wybierz co najmniej :min.',
     ],
+    'uploaded' => ':attribute: przesyłanie nie powiodło się, spróbuj ponownie.',
+    'prohibited' => ':attribute: to pole musi pozostać puste.',
     'mimes' => 'Pole „:attribute” musi zawierać plik jednego z następujących typów: :values.',
     'custom' => [],
 ];

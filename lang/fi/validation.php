@@ -33,6 +33,8 @@ return [
         'string' => ':attribute: kirjoita vähintään :min merkkiä.',
         'array' => ':attribute: valitse vähintään :min.',
     ],
+    'uploaded' => ':attribute: lähetys epäonnistui, yritä uudelleen.',
+    'prohibited' => ':attribute: kentän on oltava tyhjä.',
     'mimes' => 'Kentän ”:attribute” sallitut tiedostotyypit: :values.',
     'custom' => [],
 ];

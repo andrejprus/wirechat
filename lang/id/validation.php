@@ -33,6 +33,8 @@ return [
         'string' => ':attribute: masukkan minimal :min karakter.',
         'array' => ':attribute: pilih minimal :min.',
     ],
+    'uploaded' => ':attribute: unggahan gagal, coba lagi.',
+    'prohibited' => ':attribute: kolom ini harus kosong.',
     'mimes' => 'Format berkas untuk :attribute harus salah satu dari jenis berikut: :values.',
     'custom' => [],
 ];

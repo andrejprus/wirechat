@@ -44,6 +44,8 @@ return [
         'string' => ':attribute: enter at least :min characters.',
         'array' => ':attribute: choose at least :min.',
     ],
+    'uploaded' => ':attribute: upload failed, try again.',
+    'prohibited' => ':attribute: this field must stay empty.',
     'mimes' => ':attribute: this file type is not allowed. Allowed types: :values.',
 
     /*

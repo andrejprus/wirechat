@@ -33,6 +33,8 @@ return [
         'string' => ':attribute: zadajte aspoň :min znakov.',
         'array' => ':attribute: vyberte aspoň :min.',
     ],
+    'uploaded' => ':attribute: nahrávanie zlyhalo, skúste to znova.',
+    'prohibited' => ':attribute: toto pole musí zostať prázdne.',
     'mimes' => 'Pole „:attribute“ musí obsahovať súbor jedného z týchto typov: :values.',
     'custom' => [],
 ];

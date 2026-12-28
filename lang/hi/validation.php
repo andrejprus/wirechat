@@ -33,6 +33,8 @@ return [
         'string' => ':attribute: कम से कम :min वर्ण दर्ज करें।',
         'array' => ':attribute: कम से कम :min चुनें।',
     ],
+    'uploaded' => ':attribute: अपलोड विफल रहा, फिर से प्रयास करें।',
+    'prohibited' => ':attribute: यह फ़ील्ड खाली रहना चाहिए।',
     'mimes' => ':attribute के लिए इनमें से किसी एक प्रकार की फ़ाइल चुनें: :values।',
     'custom' => [],
 ];

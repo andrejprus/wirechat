@@ -33,6 +33,8 @@ return [
         'string' => ':attribute: :min文字以上入力してください。',
         'array' => ':attribute: :min件以上選択してください。',
     ],
+    'uploaded' => ':attribute: アップロードに失敗しました。もう一度お試しください。',
+    'prohibited' => ':attribute: この項目は空欄にしてください。',
     'mimes' => ':attributeには次の形式のファイルを指定してください（:values）。',
     'custom' => [],
 ];

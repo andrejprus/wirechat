@@ -33,6 +33,8 @@ return [
         'string' => ':attribute: :min자 이상 입력하세요.',
         'array' => ':attribute: :min개 이상 선택하세요.',
     ],
+    'uploaded' => ':attribute: 업로드에 실패했습니다. 다시 시도하세요.',
+    'prohibited' => ':attribute: 이 항목은 비워 두어야 합니다.',
     'mimes' => ':attribute 항목에는 다음 형식의 파일을 첨부해 주세요. :values',
     'custom' => [],
 ];

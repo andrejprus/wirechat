@@ -44,6 +44,8 @@ return [
         'string' => ':attribute: en az :min karakter girin.',
         'array' => ':attribute: en az :min tane seçin.',
     ],
+    'uploaded' => ':attribute: yükleme başarısız oldu, tekrar deneyin.',
+    'prohibited' => ':attribute: bu alan boş kalmalı.',
     'mimes' => ':attribute şu türde bir dosya olmalıdır: :values.',
 
     /*

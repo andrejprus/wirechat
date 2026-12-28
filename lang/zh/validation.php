@@ -33,6 +33,8 @@ return [
         'string' => ':attribute: 请至少输入 :min 个字符。',
         'array' => ':attribute: 请至少选择 :min 项。',
     ],
+    'uploaded' => ':attribute: 上传失败，请重试。',
+    'prohibited' => ':attribute: 此项必须留空。',
     'mimes' => ':attribute必须是以下格式的文件：:values。',
     'custom' => [],
 ];

@@ -33,6 +33,8 @@ return [
         'string' => ':attribute: hãy nhập ít nhất :min ký tự.',
         'array' => ':attribute: hãy chọn ít nhất :min.',
     ],
+    'uploaded' => ':attribute: tải lên không thành công, hãy thử lại.',
+    'prohibited' => ':attribute: trường này phải để trống.',
     'mimes' => ':attribute phải là tệp thuộc một trong các định dạng sau: :values.',
     'custom' => [],
 ];

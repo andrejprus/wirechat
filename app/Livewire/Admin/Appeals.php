@@ -84,7 +84,7 @@ class Appeals extends Component
         abort_unless(in_array($decision, self::DECISIONS, true), 422);
         $this->validate([
             'answer' => ['required', 'string', 'max:2000'],
-            'newEnd' => [$decision === 'shortened' ? 'required' : 'nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'newEnd' => [$decision === 'shortened' ? 'required' : 'nullable', 'date_format:Y-m-d', 'after_or_equal:'.today()->toDateString()],
             'newType' => $decision === 'replaced' ? ['required', Rule::in(array_diff(Restriction::TYPES, ['email', 'password']))] : ['nullable'],
         ]);
         $end = $this->newEnd === '' ? null : Carbon::parse($this->newEnd, ViewerZone::of($administrator))->endOfDay()->utc();

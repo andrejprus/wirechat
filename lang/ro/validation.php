@@ -33,6 +33,8 @@ return [
         'string' => ':attribute: introduceți cel puțin :min caractere.',
         'array' => ':attribute: alegeți cel puțin :min.',
     ],
+    'uploaded' => ':attribute: încărcarea a eșuat, încercați din nou.',
+    'prohibited' => ':attribute: acest câmp trebuie să rămână gol.',
     'mimes' => 'Câmpul „:attribute” trebuie să conțină un fișier de unul dintre următoarele tipuri: :values.',
     'custom' => [],
 ];

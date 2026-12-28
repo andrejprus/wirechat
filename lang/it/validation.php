@@ -33,6 +33,8 @@ return [
         'string' => ':attribute: inserisci almeno :min caratteri.',
         'array' => ':attribute: scegline almeno :min.',
     ],
+    'uploaded' => ':attribute: caricamento non riuscito, riprova.',
+    'prohibited' => ':attribute: questo campo deve restare vuoto.',
     'mimes' => 'Tipi di file consentiti per il campo «:attribute»: :values.',
     'custom' => [],
 ];

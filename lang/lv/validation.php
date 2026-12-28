@@ -33,6 +33,8 @@ return [
         'string' => ':attribute: ievadiet vismaz :min rakstzīmes.',
         'array' => ':attribute: izvēlieties vismaz :min.',
     ],
+    'uploaded' => ':attribute: augšupielāde neizdevās, mēģiniet vēlreiz.',
+    'prohibited' => ':attribute: šim laukam jāpaliek tukšam.',
     'mimes' => 'Laukā “:attribute” jāpievieno fails kādā no šiem formātiem: :values.',
     'custom' => [],
 ];
