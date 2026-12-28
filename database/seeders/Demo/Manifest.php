@@ -182,33 +182,36 @@ final class Manifest
     }
 
     /**
-     * Whether a row still is what was recorded. Accounts gained columns after
-     * datasets were already stored, so a digest may predate any of them. Such a
-     * column is left out only at its default; the language of the last sign-in
-     * is ordinary use, whatever it holds.
+     * Whether a row still is what was recorded. Accounts and memberships gained
+     * columns after datasets were already stored, so a digest may predate any of
+     * them. Such a column is left out only at its default; the language of the
+     * last sign-in is ordinary use, whatever it holds.
      */
     public static function unchanged(string $kind, object $row, string $recorded): bool
     {
-        $candidates = [(array) $row];
-        if ($kind === 'user') {
-            $fields = $candidates[0];
-            $optional = [
+        $fields = (array) $row;
+        $atDefault = static fn (string $column): ?array => empty($fields[$column]) ? [] : null;
+        $optional = match ($kind) {
+            'user' => [
                 'last_locale' => [null],
-                'blocked_at' => empty($fields['blocked_at']) ? [] : null,
-                'has_cases' => empty($fields['has_cases']) ? [] : null,
-                'is_staff' => empty($fields['is_staff']) ? [] : null,
-            ];
-            foreach ($optional as $column => $values) {
-                if ($values === null || ! array_key_exists($column, $fields)) {
-                    continue;
+                'blocked_at' => $atDefault('blocked_at'),
+                'has_cases' => $atDefault('has_cases'),
+                'is_staff' => $atDefault('is_staff'),
+            ],
+            'participant' => ['marked_unread_at' => $atDefault('marked_unread_at')],
+            default => [],
+        };
+        $candidates = [$fields];
+        foreach ($optional as $column => $values) {
+            if ($values === null || ! array_key_exists($column, $fields)) {
+                continue;
+            }
+            foreach ($candidates as $candidate) {
+                foreach ($values as $value) {
+                    $candidates[] = [$column => $value] + $candidate;
                 }
-                foreach ($candidates as $candidate) {
-                    foreach ($values as $value) {
-                        $candidates[] = [$column => $value] + $candidate;
-                    }
-                    unset($candidate[$column]);
-                    $candidates[] = $candidate;
-                }
+                unset($candidate[$column]);
+                $candidates[] = $candidate;
             }
         }
 

@@ -689,6 +689,28 @@ it('accepts account digests recorded before later account columns existed, but n
     expect(DB::table('demo_records')->count())->toBe(0);
 });
 
+it('accepts membership digests recorded before chats could be marked unread, but not a mark', function () {
+    $runner = new DemoRunner;
+    $runner->run('seed', $this->micro());
+    $m = $this->manifest();
+    $table = $m->table('participant');
+    if (! Schema::hasColumn($table, 'marked_unread_at')) {
+        Schema::table($table, fn (Blueprint $blueprint) => $blueprint->timestamp('marked_unread_at')->nullable());
+    }
+    foreach ($m->rows('participant')->get() as $row) {
+        $before = (array) $row;
+        unset($before['marked_unread_at']);
+        $m->records('participant')->where('record_id', (string) $row->id)->update(['digest' => Manifest::digest('participant', $before)]);
+    }
+    $id = $m->rows('participant')->value('id');
+
+    DB::table($table)->where('id', $id)->update(['marked_unread_at' => now()]);
+    expect(fn () => $runner->run('cleanup'))->toThrow(InvalidArgumentException::class, 'Changed participant #'.$id);
+    DB::table($table)->where('id', $id)->update(['marked_unread_at' => null]);
+    $runner->run('cleanup');
+    expect(DB::table('demo_records')->count())->toBe(0);
+});
+
 it('limits the extra group capacity to an individual demo request and restores it after errors', function () {
     (new DemoRunner)->run('seed', $this->micro());
     $demo = Accounts::load($this->manifest())[1];
