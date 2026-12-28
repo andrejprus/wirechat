@@ -23,4 +23,5 @@
     @include('wirechat::livewire.chat.partials.shared-media')
 
     <x-wirechat::info.danger :items="$dangerActions" />
+    @include('wirechat::livewire.chat.partials.info-extra')
 </div>

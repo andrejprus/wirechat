@@ -15,6 +15,7 @@ class AdminPage
         'statistics' => ['account::admin.nav.statistics', 'chart', 'statistics.view'],
         'users' => ['account::admin.nav.users', 'users', 'users.view'],
         'groups' => ['account::admin.nav.groups', 'chat', 'groups.view'],
+        'reports' => ['account::reports.nav', 'flag', 'reports.view'],
         'appeals' => ['account::moderation.nav.appeals', 'reply', 'appeals.handle'],
         'journal' => ['account::moderation.nav.journal', 'list', 'journal.view'],
         'sign-ins' => ['account::moderation.nav.signins', 'login', 'users.view'],

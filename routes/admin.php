@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\PhotoController;
 use App\Http\Middleware\EnsureAdministrator;
 use App\Moderation\AppealFileDownload;
 use App\Moderation\EvidenceDownload;
+use App\Moderation\ReportFileDownload;
 use Illuminate\Support\Facades\Route;
 use Wirechat\Wirechat\Facades\Wirechat;
 
@@ -23,9 +24,10 @@ Route::middleware(['web', "wirechat.setPanel:{$panel}", 'auth', 'verified', Ensu
     ->group(function () use ($panel): void {
         Route::get('/photos/{kind}/{id}', PhotoController::class)->whereIn('kind', ['user', 'group'])->whereNumber('id')->name('photo');
         Route::get('/appeal-files/{appeal}', AppealFileDownload::class)->whereNumber('appeal')->name('appeal-file');
+        Route::get('/report-files/{report}', ReportFileDownload::class)->whereNumber('report')->name('report-file');
         Route::get('/evidence/{case}', EvidenceDownload::class)->whereNumber('case')->name('evidence');
 
-        foreach (['statistics' => '/', 'users' => '/users', 'groups' => '/groups', 'journal' => '/journal', 'sign-ins' => '/sign-ins', 'appeals' => '/appeals', 'bin' => '/bin'] as $page => $uri) {
+        foreach (['statistics' => '/', 'users' => '/users', 'groups' => '/groups', 'reports' => '/reports', 'journal' => '/journal', 'sign-ins' => '/sign-ins', 'appeals' => '/appeals', 'bin' => '/bin'] as $page => $uri) {
             Route::view($uri, 'app::admin.page', ['panel' => $panel, 'page' => $page])->name($page);
         }
     });

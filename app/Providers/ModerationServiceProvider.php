@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Livewire\ReportDialog;
 use App\Models\User;
 use App\Moderation\Enforcement;
 use App\Moderation\GroupSettings;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Enums\MessageType;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -41,6 +43,8 @@ class ModerationServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Livewire::component('app.report', ReportDialog::class);
+
         Gate::before(static fn ($user, string $ability, array $arguments = []) => app(Enforcement::class)->gate($user, $ability, $arguments));
 
         $refuse = static fn (string $action, ?int $conversation = null) => app(Enforcement::class)->refuse($action, $conversation);

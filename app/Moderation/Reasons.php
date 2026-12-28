@@ -84,6 +84,12 @@ class Reasons
         return $groups;
     }
 
+    /** 1 (nuisance) to 3 (serious): how urgent a report of this reason is. */
+    public static function severity(string $code): int
+    {
+        return self::CATALOGUE[explode('.', $code, 2)[0]][1] ?? 1;
+    }
+
     /** @return int|null The suggested length in days; null is for good. */
     public static function suggestedDays(string $code): ?int
     {
