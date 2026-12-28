@@ -106,7 +106,9 @@ final class ProfileOptions
             $lists[$code] = self::cities($code);
         }
         $typed = self::folded($city);
-        $found = array_filter($lists, fn (array $names): bool => in_array($city, $names, true));
+        // Marks that were typed are meant: "San José" is not "San Jose". A name without
+        // them may stand for either, so that the more populous can win.
+        $found = $typed === mb_strtolower($city) ? [] : array_filter($lists, fn (array $names): bool => in_array($city, $names, true));
         if ($found === []) {
             // Each list is folded in one piece, which is much faster than name by name.
             $folded = array_map(fn (array $names): array => explode("\n", self::folded(implode("\n", $names))), $lists);
