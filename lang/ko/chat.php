@@ -127,6 +127,7 @@ return [
         'delete_message' => [
             'label' => '삭제',
             'heading' => '메시지를 삭제할까요?',
+            'heading_many' => '선택한 메시지를 삭제할까요?',
             'also_for' => ':name님에게서도 삭제',
             'cancel' => '취소',
             'confirm' => '삭제',

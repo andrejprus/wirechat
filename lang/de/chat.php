@@ -136,6 +136,7 @@ return [
         'delete_message' => [
             'label' => 'Löschen',
             'heading' => 'Nachricht löschen?',
+            'heading_many' => 'Ausgewählte Nachrichten löschen?',
             'also_for' => 'Auch für :name löschen',
             'cancel' => 'Abbrechen',
             'confirm' => 'Löschen',

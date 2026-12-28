@@ -10,14 +10,14 @@
     @include('wirechat::livewire.recheck-access')
     @include('wirechat::livewire.presence')
     @include('wirechat::livewire.chat.partials.media-viewer')
-    @if ($conversation->isPrivate() && $this->panel()->hasDeleteAnyMessageInPrivateChats())
+    @if ($this->panel()->hasDeleteMessageActions())
         @include('wirechat::livewire.chat.partials.delete-dialog')
     @endif
     @if ($this->panel()->hasMessageQuoteAction())
         @include('wirechat::livewire.chat.partials.quote-dialog')
     @endif
 
-    @if ($this->panel()->hasMessageForwarding())
+    @if ($this->panel()->hasMessageForwarding() || $this->panel()->hasDeleteMessageActions())
         @include('wirechat::livewire.chat.partials.forward-selection')
     @endif
 

@@ -122,6 +122,7 @@ return [
         'delete_message' => [
             'label' => 'Șterge',
             'heading' => 'Ștergeți mesajul?',
+            'heading_many' => 'Ștergi mesajele selectate?',
             'also_for' => 'Șterge și pentru :name',
             'cancel' => 'Anulează',
             'confirm' => 'Șterge',

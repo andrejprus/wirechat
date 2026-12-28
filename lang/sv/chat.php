@@ -127,6 +127,7 @@ return [
         'delete_message' => [
             'label' => 'Radera',
             'heading' => 'Radera meddelandet?',
+            'heading_many' => 'Ta bort de markerade meddelandena?',
             'also_for' => 'Radera även för :name',
             'cancel' => 'Avbryt',
             'confirm' => 'Radera',

@@ -127,6 +127,7 @@ return [
         'delete_message' => [
             'label' => 'Xóa',
             'heading' => 'Xóa tin nhắn?',
+            'heading_many' => 'Xóa các tin nhắn đã chọn?',
             'also_for' => 'Xóa cả ở phía :name',
             'cancel' => 'Hủy',
             'confirm' => 'Xóa',

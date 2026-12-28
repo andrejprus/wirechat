@@ -127,6 +127,7 @@ return [
         'delete_message' => [
             'label' => 'Verwijderen',
             'heading' => 'Bericht verwijderen?',
+            'heading_many' => 'Geselecteerde berichten verwijderen?',
             'also_for' => 'Ook verwijderen voor :name',
             'cancel' => 'Annuleren',
             'confirm' => 'Verwijderen',

@@ -100,7 +100,9 @@
         <x-wirechat::glyph name="forward" :mirror="true" />
         @lang('wirechat::chat.actions.forward.label')
     </x-wirechat::dropdown-item>
+@endif
 
+@if ($canSelectMessage ?? $canForwardMessage)
     <x-wirechat::dropdown-item dusk="select_message_button" x-on:click="selectMessage($event)">
         <x-wirechat::glyph name="select" />
         @lang('wirechat::chat.actions.forward.select')

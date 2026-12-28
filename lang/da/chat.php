@@ -127,6 +127,7 @@ return [
         'delete_message' => [
             'label' => 'Slet',
             'heading' => 'Slet beskeden?',
+            'heading_many' => 'Slet de valgte beskeder?',
             'also_for' => 'Slet også for :name',
             'cancel' => 'Annuller',
             'confirm' => 'Slet',

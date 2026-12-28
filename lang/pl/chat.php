@@ -122,6 +122,7 @@ return [
         'delete_message' => [
             'label' => 'Usuń',
             'heading' => 'Usunąć wiadomość?',
+            'heading_many' => 'Usunąć zaznaczone wiadomości?',
             'also_for' => 'Usuń także u użytkownika :name',
             'cancel' => 'Anuluj',
             'confirm' => 'Usuń',

@@ -127,6 +127,7 @@ return [
         'delete_message' => [
             'label' => '削除',
             'heading' => 'メッセージを削除しますか？',
+            'heading_many' => '選択したメッセージを削除しますか？',
             'also_for' => ':name さんの画面からも削除',
             'cancel' => 'キャンセル',
             'confirm' => '削除',

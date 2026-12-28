@@ -6,6 +6,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
@@ -546,8 +547,17 @@ class Chat extends Component
         $message = $query->whereKey($this->decryptRecordKey($id, $query->getModel()))->firstOrFail();
         abort_unless((string) $message->conversation_id === (string) $this->conversation->getKey(), 403);
         abort_unless($message->conversation && $this->auth->belongsToConversation($message->conversation), 403);
+        // "X pinned a message" and its like are not messages to act on.
+        abort_if(isset($message->meta['service']), 403);
 
         return $message;
+    }
+
+    private function authorizeDeletion(Message $message, bool $forEveryone, ?Participant $participant): void
+    {
+        $ability = $forEveryone ? 'deleteForEveryone' : 'deleteForMe';
+
+        abort_unless(Access::message($this->auth, $ability, $message, $this->conversation, $participant), 403);
     }
 
     private function notifyIncompleteAction(): void
@@ -555,51 +565,93 @@ class Chat extends Component
         $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: __('wirechat::errors.action_incomplete'));
     }
 
-    private function finishDeletion(Message $message, bool $removed): bool
+    /** Whether the message is gone as asked: a host may veto it. */
+    private function purge(Message $message, bool $forEveryone): bool
     {
-        if (! $removed) {
-            $this->notifyIncompleteAction();
-
-            return false;
+        if ($forEveryone) {
+            // A quoted parent remains available through the existing reply relation.
+            return (bool) ($message->hasReply() ? $message->delete() : $message->forceDelete());
         }
 
-        $this->removeMessage($message);
+        // A host can veto the final purge after both participants have already hidden the message.
+        return $message->deleteFor($this->auth) !== false
+            || ! $this->conversation->messages()->useWritePdo()->whereKey($message->getKey())->exists();
+    }
+
+    /**
+     * Deletes messages that were already authorized.
+     *
+     * @param  Collection<int, Message>  $messages
+     */
+    private function deleteAuthorized(Collection $messages, bool $forEveryone): void
+    {
+        // Newest first: a reply goes before the message it quotes, which then has none.
+        $removed = $messages->sortBy([['created_at', 'desc'], ['id', 'desc']])
+            ->filter(fn (Message $message): bool => $this->purge($message, $forEveryone))
+            ->values();
+
+        if ($removed->count() < $messages->count()) {
+            $this->notifyIncompleteAction();
+        }
+
+        if ($removed->isEmpty()) {
+            return;
+        }
+
+        $this->removeMessages($removed);
         $this->refreshConversationList();
 
-        return true;
+        if (! $forEveryone) {
+            return;
+        }
+
+        foreach ($removed as $message) {
+            MessageDelivery::afterCommit($message, function () use ($message) {
+                try {
+                    MessageDeleted::dispatch($message, $this->panel);
+                    $this->notifyPendingRecipient($message);
+                } catch (\Throwable $failure) {
+                    MessageDelivery::reportFailure(MessageDeleted::class, $failure);
+                }
+            });
+        }
     }
 
     public function deleteForMe(string $id): void
     {
         $message = $this->resolveDeletionTarget($id);
-        abort_unless(Access::message($this->auth, 'deleteForMe', $message, $this->conversation, $this->authParticipant), 403);
+        $this->authorizeDeletion($message, false, $this->authParticipant);
 
-        // A host can veto the final purge after both participants have already hidden the message.
-        $hidden = $message->deleteFor($this->auth) !== false
-            || ! $this->conversation->messages()->useWritePdo()->whereKey($message->getKey())->exists();
-        $this->finishDeletion($message, $hidden);
+        $this->deleteAuthorized(collect([$message]), false);
     }
 
     public function deleteForEveryone(string $id): void
     {
         $message = $this->resolveDeletionTarget($id);
-        $authParticipant = $this->conversation->participant($this->auth);
-        abort_unless(Access::message($this->auth, 'deleteForEveryone', $message, $this->conversation, $authParticipant), 403);
+        $this->authorizeDeletion($message, true, $this->conversation->participant($this->auth));
 
-        // A quoted parent remains available through the existing reply relation.
-        $deleted = $message->hasReply() ? $message->delete() : $message->forceDelete();
-        if (! $this->finishDeletion($message, (bool) $deleted)) {
-            return;
-        }
+        $this->deleteAuthorized(collect([$message]), true);
+    }
 
-        MessageDelivery::afterCommit($message, function () use ($message) {
-            try {
-                MessageDeleted::dispatch($message, $this->panel);
-                $this->notifyPendingRecipient($message);
-            } catch (\Throwable $failure) {
-                MessageDelivery::reportFailure(MessageDeleted::class, $failure);
-            }
-        });
+    /** Deletes the messages picked in the history: every one of them may be deleted, or none is. */
+    public function deleteMessages(mixed $tokens, mixed $forEveryone = false): void
+    {
+        abort_unless(is_array($tokens) && $tokens !== [] && count($tokens) <= MessageForwarder::LIMIT
+            && array_all($tokens, fn (mixed $token): bool => is_string($token)), 422);
+
+        $forEveryone = $forEveryone === true;
+        // Tokens differ on every render, so only the decrypted messages tell duplicates.
+        $messages = collect(array_values($tokens))
+            ->map(fn (string $token): Message => $this->resolveDeletionTarget($token))
+            ->unique(fn (Message $message): mixed => $message->getKey());
+
+        // Groups have no "delete for me".
+        abort_if(! $forEveryone && $this->conversation->isGroup(), 403);
+
+        $participant = $forEveryone ? $this->conversation->participant($this->auth) : $this->authParticipant;
+        $messages->each(fn (Message $message) => $this->authorizeDeletion($message, $forEveryone, $participant));
+
+        $this->deleteAuthorized($messages, $forEveryone);
     }
 
     /**
@@ -805,7 +857,7 @@ class Chat extends Component
         if (! $fresh instanceof Message) {
             // A deletion or per-viewer withdrawal can land between the write
             // and this scoped read. Never render the pre-action copy again.
-            $this->removeMessage($message);
+            $this->removeMessages(collect([$message]));
             $this->refreshConversationList();
 
             return;
@@ -1186,16 +1238,22 @@ class Chat extends Component
         }
     }
 
-    private function removeMessage(Message $message): void
+    /** @param  Collection<int, Message>  $messages */
+    private function removeMessages(Collection $messages): void
     {
-        $this->reportWithdrawals([$message->getKey()]);
-        $flat = $this->flattenLoadedMessages()->reject(fn (Message $row) => $row->is($message));
+        $ids = $messages->map(fn (Message $message): mixed => $message->getKey())->all();
+        $this->reportWithdrawals($ids);
+        $flat = $this->flattenLoadedMessages()->reject(fn (Message $row) => in_array($row->getKey(), $ids, true));
         $this->setLoadedMessagesFromFlat($flat);
         $this->syncCanLoadFlags();
-        if ($this->replyMessage?->is($message)) {
+        // Older messages may remain behind a window that was emptied.
+        if ($flat->isEmpty()) {
+            $this->loadMessages();
+        }
+        if (in_array($this->replyMessage?->getKey(), $ids, true)) {
             $this->removeReply();
         }
-        if ($this->editingMessageId === $message->getKey()) {
+        if (in_array($this->editingMessageId, $ids, true)) {
             $this->cancelEditingMessage();
         }
     }

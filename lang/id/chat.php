@@ -127,6 +127,7 @@ return [
         'delete_message' => [
             'label' => 'Hapus',
             'heading' => 'Hapus pesan?',
+            'heading_many' => 'Hapus pesan yang dipilih?',
             'also_for' => 'Hapus juga untuk :name',
             'cancel' => 'Batal',
             'confirm' => 'Hapus',

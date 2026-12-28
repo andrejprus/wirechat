@@ -127,6 +127,7 @@ return [
         'delete_message' => [
             'label' => 'Excluir',
             'heading' => 'Excluir a mensagem?',
+            'heading_many' => 'Excluir as mensagens selecionadas?',
             'also_for' => 'Excluir também para :name',
             'cancel' => 'Cancelar',
             'confirm' => 'Excluir',

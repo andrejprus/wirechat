@@ -122,6 +122,7 @@ return [
         'delete_message' => [
             'label' => 'Smazat',
             'heading' => 'Smazat zprávu?',
+            'heading_many' => 'Smazat vybrané zprávy?',
             'also_for' => 'Smazat také pro uživatele :name',
             'cancel' => 'Zrušit',
             'confirm' => 'Smazat',

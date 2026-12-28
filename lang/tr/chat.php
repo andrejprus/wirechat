@@ -134,6 +134,7 @@ return [
         'delete_message' => [
             'label' => 'Sil',
             'heading' => 'Mesaj silinsin mi?',
+            'heading_many' => 'Seçilen mesajlar silinsin mi?',
             'also_for' => ':name için de sil',
             'cancel' => 'İptal',
             'confirm' => 'Sil',

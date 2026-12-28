@@ -136,6 +136,7 @@ return [
         'delete_message' => [
             'label' => 'Delete',
             'heading' => 'Delete message?',
+            'heading_many' => 'Delete selected messages?',
             'also_for' => 'Also delete for :name',
             'cancel' => 'Cancel',
             'confirm' => 'Delete',

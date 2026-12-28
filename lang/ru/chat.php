@@ -136,6 +136,7 @@ return [
         'delete_message' => [
             'label' => 'Удалить',
             'heading' => 'Удалить сообщение?',
+            'heading_many' => 'Удалить выбранные сообщения?',
             'also_for' => 'Также удалить у :name',
             'cancel' => 'Отмена',
             'confirm' => 'Удалить',

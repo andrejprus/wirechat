@@ -127,6 +127,7 @@ return [
         'delete_message' => [
             'label' => 'हटाएँ',
             'heading' => 'संदेश हटाएँ?',
+            'heading_many' => 'चुने गए संदेश हटाएँ?',
             'also_for' => ':name के लिए भी हटाएँ',
             'cancel' => 'रद्द करें',
             'confirm' => 'हटाएँ',

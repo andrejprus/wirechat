@@ -122,6 +122,7 @@ return [
         'delete_message' => [
             'label' => 'Törlés',
             'heading' => 'Törli az üzenetet?',
+            'heading_many' => 'Törli a kijelölt üzeneteket?',
             'also_for' => 'Törlés :name számára is',
             'cancel' => 'Mégse',
             'confirm' => 'Törlés',

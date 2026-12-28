@@ -122,6 +122,7 @@ return [
         'delete_message' => [
             'label' => 'Dzēst',
             'heading' => 'Dzēst ziņu?',
+            'heading_many' => 'Vai dzēst atlasītās ziņas?',
             'also_for' => 'Dzēst arī lietotājam :name',
             'cancel' => 'Atcelt',
             'confirm' => 'Dzēst',

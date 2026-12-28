@@ -60,6 +60,7 @@
                 'quote' => $quote,
                 'canQuoteMessage' => $canQuoteMessage,
                 'canForwardMessage' => $canForwardMessage,
+                'canSelectMessage' => $canSelectMessage,
                 'canPinMessage' => $canPinMessage,
                 'canUnpinMessage' => $canUnpinMessage,
                 'service' => $service,
@@ -130,6 +131,9 @@
                     @if ($album) data-wc-album="{{ $album }}" @endif
                     @if ($revision) data-wc-history-revision="{{ $revision }}" @endif
                     @if ($hasMessageActions) data-message-token="{{ $encryptedId }}" @endif
+                    @if ($canForwardMessage) data-wc-may-forward @endif
+                    @if ($canDeleteMessageForMe) data-wc-may-delete-mine @endif
+                    @if ($canDeleteMessageForEveryone) data-wc-may-delete-all @endif
                     id="{{ $this->wirechatElementId('message-'.$message->id) }}"
                     wire:key="msg-{{ $message->id }}"
                 >

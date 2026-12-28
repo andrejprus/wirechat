@@ -127,6 +127,7 @@ return [
         'delete_message' => [
             'label' => 'Poista',
             'heading' => 'Poistetaanko viesti?',
+            'heading_many' => 'Poistetaanko valitut viestit?',
             'also_for' => 'Poista myös käyttäjältä :name',
             'cancel' => 'Peruuta',
             'confirm' => 'Poista',

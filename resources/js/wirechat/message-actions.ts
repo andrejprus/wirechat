@@ -1,4 +1,5 @@
 import { component, type Id } from './alpine';
+import { grantsOf } from './forward';
 import { selectedQuote, type Selected } from './quote-selection';
 
 export interface MessageWire {
@@ -81,7 +82,7 @@ export function messageActions(list: HTMLElement) {
         tellSelection(event: Event, name: string) {
             const row = rowOf(event);
             if (!row?.dataset.messageToken) return;
-            tell(this.$wire, 'data-wc-forward', name, { id: row.dataset.messageId, token: row.dataset.messageToken });
+            tell(this.$wire, 'data-wc-forward', name, { id: row.dataset.messageId, token: row.dataset.messageToken, ...grantsOf(row) });
         },
 
         // Quotes what is selected in this message, or asks for the part to quote.

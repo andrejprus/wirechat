@@ -136,6 +136,7 @@ return [
         'delete_message' => [
             'label' => 'Ištrinti',
             'heading' => 'Ištrinti žinutę?',
+            'heading_many' => 'Ištrinti pasirinktas žinutes?',
             'also_for' => 'Ištrinti ir pas :name',
             'cancel' => 'Atšaukti',
             'confirm' => 'Ištrinti',

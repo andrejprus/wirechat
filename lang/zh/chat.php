@@ -127,6 +127,7 @@ return [
         'delete_message' => [
             'label' => '删除',
             'heading' => '删除这条消息？',
+            'heading_many' => '删除所选消息？',
             'also_for' => '同时为 :name 删除',
             'cancel' => '取消',
             'confirm' => '删除',

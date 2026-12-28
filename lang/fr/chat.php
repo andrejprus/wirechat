@@ -132,6 +132,7 @@ return [
         'delete_message' => [
             'label' => 'Supprimer',
             'heading' => 'Supprimer le message ?',
+            'heading_many' => 'Supprimer les messages sélectionnés ?',
             'also_for' => 'Supprimer aussi pour :name',
             'cancel' => 'Annuler',
             'confirm' => 'Supprimer',
