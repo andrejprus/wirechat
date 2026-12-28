@@ -50,7 +50,7 @@ class TwoFactorController extends AuthController
         }
 
         // The limit a minute still allows thousands of guesses a day.
-        $failures = 'two-factor-failed:'.$user->getKey();
+        $failures = TwoFactor::failuresKey($user);
 
         if (RateLimiter::tooManyAttempts($failures, self::FAILURES_A_DAY)) {
             throw ValidationException::withMessages([

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Admin\TwoFactor;
 use App\Livewire\Admin\Announcements;
 use App\Livewire\Admin\Appeals;
 use App\Livewire\Admin\Approvals as ApprovalsPage;
@@ -37,6 +38,7 @@ use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
@@ -80,6 +82,7 @@ class AdminServiceProvider extends ServiceProvider
         Event::listen(PasswordReset::class, static function (PasswordReset $event): void {
             if ($event->user instanceof User) {
                 app(Restrictions::class)->passwordChanged($event->user);
+                RateLimiter::clear(TwoFactor::failuresKey($event->user));
             }
         });
         View::composer('app::rules', RulesPage::class);

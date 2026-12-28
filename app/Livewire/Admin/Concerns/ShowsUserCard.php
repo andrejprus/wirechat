@@ -7,6 +7,7 @@ use App\Admin\Device;
 use App\Admin\Refs;
 use App\Admin\RoleAssignment;
 use App\Admin\SessionRegistry;
+use App\Admin\TwoFactor;
 use App\Admin\TwoFactorSecret;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
@@ -271,6 +272,7 @@ trait ShowsUserCard
         });
 
         if ($reset) {
+            RateLimiter::clear(TwoFactor::failuresKey($user));
             SecurityNotice::send($user, $user->email, 'two_factor_reset');
 
             if (! $user->is($administrator)) {

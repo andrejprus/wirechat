@@ -4,6 +4,7 @@ namespace App\Livewire\Account;
 
 use App\Admin\PasswordRules;
 use App\Admin\SessionRegistry;
+use App\Admin\TwoFactor;
 use App\Auth\TrustedDevices;
 use App\Models\User;
 use App\Moderation\SignIn;
@@ -138,6 +139,7 @@ class Devices extends SettingsPage
         session()->put('password_hash_web', Auth::guard('web')->hashPasswordForCookie($user->getAuthPassword()));
         Password::deleteToken($user);
         RateLimiter::clear($key);
+        RateLimiter::clear(TwoFactor::failuresKey($user));
 
         $this->toast('changed');
     }

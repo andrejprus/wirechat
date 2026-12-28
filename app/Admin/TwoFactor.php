@@ -14,6 +14,12 @@ class TwoFactor
 {
     private const string ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
+    /** The rate limiter's count of wrong codes, released by a new password or a reset. */
+    public static function failuresKey(User $user): string
+    {
+        return 'two-factor-failed:'.$user->getKey();
+    }
+
     public function enabled(User $user): bool
     {
         return Schema::hasTable('two_factor') && TwoFactorSecret::query()->where('user_id', $user->getKey())->scopes(['confirmed'])->exists();
