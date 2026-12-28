@@ -26,6 +26,13 @@ class Index extends SettingsPage
 
         $notifications = [];
         foreach (NotificationSetting::cases() as $option) {
+            // Previews have no switch of their own: the content select covers them.
+            if ($option === NotificationSetting::PREVIEWS) {
+                $notifications['content'] = __('wirechat::chats.settings.notifications.content.label');
+
+                continue;
+            }
+
             $notifications[$option->value] = __('wirechat::chats.settings.notifications.options.'.$option->value.'.label');
         }
 
