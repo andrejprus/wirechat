@@ -29,7 +29,8 @@
         @endif
         @if ($field['picker']['iconPrefix'])
             @include('app::settings.occupation-icons', ['prefix' => $field['picker']['iconPrefix']])
-            <x-wirechat::icons.sprite x-show="icon" :x-cloak="$field['picker']['icon'] === ''" class="ms-1 size-5 shrink-0 [--wc-tone:0.55] dark:[--wc-tone:0.77]" aria-hidden="true" dusk="picker-icon">
+            <x-wirechat::icons.sprite x-show="icon" :x-cloak="$field['picker']['icon'] === ''" class="ms-1 size-5 shrink-0 [--wc-tone:0.55] dark:[--wc-tone:0.77]" aria-hidden="true" dusk="picker-icon"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <use @if ($field['picker']['icon'] !== '') href="#{{ $field['picker']['iconPrefix'] }}{{ $field['picker']['icon'] }}" @endif x-bind:href="iconHref(icon)" />
             </x-wirechat::icons.sprite>
         @endif
@@ -62,7 +63,8 @@
                         <span class="app-emoji w-6 shrink-0 text-center text-lg leading-none" aria-hidden="true" translate="no" x-text="option.emoji"></span>
                     </template>
                     <template x-if="option.icon">
-                        <x-wirechat::icons.sprite class="size-5 shrink-0 [--wc-tone:0.55] dark:[--wc-tone:0.77]" aria-hidden="true">
+                        <x-wirechat::icons.sprite class="size-5 shrink-0 [--wc-tone:0.55] dark:[--wc-tone:0.77]" aria-hidden="true"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <use x-bind:href="iconHref(option.icon)" />
                         </x-wirechat::icons.sprite>
                     </template>
