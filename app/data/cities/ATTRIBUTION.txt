@@ -5,3 +5,7 @@ timezone column of the GeoNames cities15000 dump: per country that of the capita
 the largest city), and by name the cities that differ from it.
 Corrected by hand: countries of one zone keep it, Kota Sambas (ID) is Asia/Pontianak and
 Antarctica is Antarctica/McMurdo.
+"names": for a city name (written without case and marks) whose places are in different
+zones, the countries that have it, most populous first, by the population column of the
+same dump (a town that is only in the Lithuanian list counts as none). It serves a city
+chosen without a country.

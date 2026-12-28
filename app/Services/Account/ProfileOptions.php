@@ -58,13 +58,20 @@ final class ProfileOptions
 
     /**
      * The time zone of a city, else of its country: of the capital where there
-     * are several. Empty without a country. Data of GeoNames, see app/data.
+     * are several. A city without a country is looked for in all of them. Empty
+     * where nothing is known. Data of GeoNames, see app/data.
      */
     public static function zoneFor(string $country, string $city = ''): string
     {
         $data = (array) json_decode((string) file_get_contents(dirname(__DIR__, 2).'/data/timezones.json'), true);
-        $zones = (array) ($data['cities'][$country] ?? []);
         $city = trim((string) preg_replace('/\s+/u', ' ', $city));
+
+        return $country === '' ? self::zoneOfName($data, $city) : self::zoneIn($data, $country, $city);
+    }
+
+    private static function zoneIn(array $data, string $country, string $city): string
+    {
+        $zones = (array) ($data['cities'][$country] ?? []);
         foreach ($zones as $zone => $names) {
             if (in_array($city, $names, true)) {
                 return $zone;
@@ -81,6 +88,49 @@ final class ProfileOptions
         }
 
         return (string) ($data['countries'][$country] ?? '');
+    }
+
+    /**
+     * The zone that the cities of this name share. Where they differ, the one of
+     * the most populous: "names" holds the countries of such a name, largest first.
+     */
+    private static function zoneOfName(array $data, string $city): string
+    {
+        if ($city === '') {
+            return '';
+        }
+
+        $lists = [];
+        foreach (glob(dirname(__DIR__, 2).'/data/cities/*.json') ?: [] as $path) {
+            $code = basename($path, '.json');
+            $lists[$code] = self::cities($code);
+        }
+        $typed = self::folded($city);
+        $found = array_filter($lists, fn (array $names): bool => in_array($city, $names, true));
+        if ($found === []) {
+            // Each list is folded in one piece, which is much faster than name by name.
+            $folded = array_map(fn (array $names): array => explode("\n", self::folded(implode("\n", $names))), $lists);
+            $found = array_filter($folded, fn (array $names): bool => in_array($typed, $names, true));
+            // "New York" is listed as "New York City".
+            if ($found === [] && array_filter($folded, fn (array $names): bool => in_array($typed.' city', $names, true)) !== []) {
+                return self::zoneOfName($data, $city.' City');
+            }
+        }
+
+        $zones = [];
+        foreach (array_keys($found) as $code) {
+            $zones[$code] = self::zoneIn($data, $code, $city);
+        }
+        if (count(array_unique($zones)) < 2) {
+            return (string) reset($zones);
+        }
+        foreach ((array) ($data['names'][$typed] ?? []) as $code) {
+            if (isset($zones[$code])) {
+                return $zones[$code];
+            }
+        }
+
+        return '';
     }
 
     public static function country(string $code): string
@@ -145,7 +195,8 @@ final class ProfileOptions
 
     private static function folded(string $text): string
     {
-        return (string) transliterator_transliterate('NFD; [:Nonspacing Mark:] Remove; Lower', $text);
+        // Latin-ASCII also writes "ł", "đ" and "ø" without their strokes.
+        return (string) transliterator_transliterate('NFD; [:Nonspacing Mark:] Remove; Latin-ASCII; Lower', $text);
     }
 
     private static function zone(string $zone): string
