@@ -20,6 +20,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ChatRowActions;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
+use Wirechat\Wirechat\Livewire\Concerns\RemembersListDepth;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
@@ -47,6 +48,7 @@ class Chats extends Component
     use ChatRowActions;
     use HasPanel, InteractsWithUI, Widget;
     use ReceivesLiveUpdates;
+    use RemembersListDepth;
 
     /** Most rows the default order keeps: more than a tall screen shows, plus a page. */
     private const int WINDOW = 60;
