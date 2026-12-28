@@ -1,4 +1,4 @@
-<div class="h-[calc(100vh_-_8rem)] rounded-xl sm:h-[450px] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white border border-zinc-200 dark:border-zinc-700 overflow-y-auto overflow-x-hidden">
+<div class="h-[calc(100vh_-_8rem)] rounded-xl sm:h-[450px] max-h-[calc(100dvh-4rem)] bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white border border-zinc-200 dark:border-zinc-700 overflow-y-auto overflow-x-hidden">
     <x-wirechat::member-history-header :title="__('wirechat::chat.group.past_members.heading.label')" :title-id="'wc-title-'.$this->getId()"
         :search-label="__('wirechat::chat.group.past_members.inputs.search.placeholder')" />
 

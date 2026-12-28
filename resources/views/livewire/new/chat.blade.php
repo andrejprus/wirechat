@@ -1,7 +1,7 @@
 <div id="new-chat-modal ">
 
     <div
-        class="relative w-full h-96 mx-auto overflow-auto dark:border dark:border-zinc-800 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white px-5 sm:max-w-lg rounded-2xl">
+        class="relative w-full h-96 max-h-[calc(100dvh-4rem)] mx-auto overflow-auto dark:border dark:border-zinc-800 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white px-5 sm:max-w-lg rounded-2xl">
 
         <header class=" sticky top-0 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] z-10 pt-3 pb-1">
             <div class="flex justify-between items-center justify-between pb-2">

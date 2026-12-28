@@ -3,7 +3,7 @@
     <h2 data-wc-dialog-title id="wc-title-{{ $this->getId() }}" class="sr-only">{{ __('wirechat::chats.actions.new_group.label') }}</h2>
 
     <div
-        @class(["relative w-full border overflow-hidden  items-center justify-center border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] overflow-auto bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white sm:max-w-lg rounded-2xl", 'h-[490px]' => $passwordOffered, 'h-[410px]' => ! $passwordOffered])>
+        @class(["relative w-full border overflow-hidden  items-center justify-center border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] overflow-auto bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white sm:max-w-lg max-h-[calc(100dvh-4rem)] rounded-2xl",'h-[490px]' => $passwordOffered, 'h-[410px]' => ! $passwordOffered])>
 
         @if ($createdInviteUrl)
             <section dusk="room_created" class="flex h-full flex-col gap-4 overflow-y-auto p-6 text-center">

@@ -1,4 +1,4 @@
-<div class="wc-gradient-surface flex h-[calc(100vh_-_10rem)] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white sm:h-[520px] dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
+<div class="wc-gradient-surface flex h-[calc(100vh_-_10rem)] max-h-[calc(100dvh-4rem)] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white sm:h-[520px] dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
     <header class="border-b border-zinc-200 p-2 dark:border-zinc-700">
         <div class="flex items-center gap-2 pb-2">
             <x-wirechat::actions.close-modal>
