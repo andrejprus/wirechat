@@ -11,6 +11,8 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\DB;
+use Wirechat\Wirechat\Models\Message;
 
 /** Writes to everybody an announcement is meant for, in their language. */
 class DeliverAnnouncement implements ShouldQueue
@@ -35,7 +37,11 @@ class DeliverAnnouncement implements ShouldQueue
             $locale = RecipientLocale::of($user);
 
             if ($chat && ! $user->is($this->sender)) {
-                rescue(fn () => $this->sender->sendMessageTo($user, $this->announcement->title($locale)."\n\n".$this->announcement->body($locale), broadcast: true));
+                $message = rescue(fn () => $this->sender->sendMessageTo($user, $this->announcement->title($locale)."\n\n".$this->announcement->body($locale), broadcast: true));
+
+                if ($message instanceof Message) {
+                    DB::table('announcement_messages')->updateOrInsert(['announcement_id' => $this->announcement->id, 'user_id' => $user->getKey()], ['message_id' => $message->getKey()]);
+                }
             }
 
             if ($mail) {

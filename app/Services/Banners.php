@@ -37,9 +37,10 @@ class Banners
         return $shown;
     }
 
-    public function read(User $user, Announcement $announcement): void
+    /** @param "banner"|"mail" $channel where it was said; the first time counts */
+    public function read(User $user, Announcement $announcement, string $channel = 'banner'): void
     {
-        DB::table('announcement_reads')->insertOrIgnore(['announcement_id' => $announcement->id, 'user_id' => $user->getKey(), 'read_at' => now()]);
+        DB::table('announcement_reads')->insertOrIgnore(['announcement_id' => $announcement->id, 'user_id' => $user->getKey(), 'read_at' => now(), 'channel' => $channel]);
         Cache::forget("announcement:{$announcement->id}:{$user->getKey()}");
     }
 

@@ -118,8 +118,8 @@ class Announcements extends Component
         $one->fill([
             'titles' => $texts($this->titles), 'bodies' => $texts($this->bodies), 'audience' => $this->form['audience'],
             'audience_value' => $this->form['audience'] === 'all' ? null : trim((string) $this->form['audience_value']),
-            // Only a banner can ask to be confirmed and counts who did.
-            'channels' => array_values(array_unique($confirm ? [...$this->channels, 'banner'] : $this->channels)), 'starts_at' => $time('starts'), 'ends_at' => $time('ends'),
+            // A chat message cannot ask to be confirmed: a banner or a letter can.
+            'channels' => array_values(array_unique($confirm && array_intersect($this->channels, ['banner', 'mail']) === [] ? [...$this->channels, 'banner'] : $this->channels)), 'starts_at' => $time('starts'), 'ends_at' => $time('ends'),
             'importance' => (int) $this->form['importance'], 'needs_confirmation' => $confirm,
         ])->save();
         $journal->record($administrator, 'announcement_saved', $one);
@@ -206,7 +206,8 @@ class Announcements extends Component
 
     protected function columns(): array
     {
-        return collect(['audience', 'channels', 'starts', 'ends', 'recipients', 'read'])->mapWithKeys(static fn (string $column): array => [$column => __('account::announcements.columns.'.$column)])->all();
+        return collect(['audience', 'channels', 'starts', 'ends', 'recipients', 'read'])->mapWithKeys(static fn (string $column): array => [$column => __('account::announcements.columns.'.$column)])->all()
+            + ['confirmed' => __('account::extras.confirmed')];
     }
 
     /** @return Builder<covariant Model> */
@@ -268,11 +269,20 @@ class Announcements extends Component
                     'starts' => $date($record->starts_at),
                     'ends' => $date($record->ends_at),
                     'recipients' => $draft ? null : $record->recipients,
-                    'read' => $draft ? null : $record->reads(),
+                    'read' => $draft ? null : $this->readLine($record),
+                    'confirmed' => $draft || ! $record->needs_confirmation ? null : $record->confirmations(),
                 ],
                 'actions' => $actions,
             ];
         })->all();
+    }
+
+    /** The total, then each channel. A letter's opening cannot be seen, only its button. */
+    private function readLine(Announcement $one): string
+    {
+        $channels = collect($one->readsByChannel())->map(static fn (int $total, string $channel): string => __('account::announcements.channels.'.$channel).': '.$total)->implode(', ');
+
+        return $one->reads().' ('.$channels.')'.(in_array('mail', $one->channels, true) ? '. '.__('account::extras.mail_opens') : '');
     }
 
     public function render(): View

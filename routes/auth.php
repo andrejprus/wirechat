@@ -4,6 +4,7 @@
  * Sign-in pages (see AuthServiceProvider).
  */
 
+use App\Http\Controllers\AnnouncementMailController;
 use App\Http\Controllers\AnnouncementReadController;
 use App\Http\Controllers\Auth\AccountRequestController;
 use App\Http\Controllers\Auth\LocaleController;
@@ -72,6 +73,11 @@ Route::controller(RestrictionController::class)->group(function (): void {
 });
 
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
+
+Route::middleware(['signed', 'throttle:30,1'])->controller(AnnouncementMailController::class)->group(function (): void {
+    Route::get('/announcements/{announcement}/mail/{user}', 'show')->whereNumber(['announcement', 'user'])->name('announcements.mail');
+    Route::post('/announcements/{announcement}/mail/{user}', 'store')->whereNumber(['announcement', 'user'])->name('announcements.mail.read');
+});
 
 Route::post('/logout', [SessionController::class, 'destroy'])->middleware('auth')->name('logout');
 
