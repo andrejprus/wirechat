@@ -27,6 +27,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Support\Like;
 
 /** The queue of reports. Only what a reporter attached is shown of any message. */
 class Reports extends Component
@@ -193,7 +194,7 @@ class Reports extends Component
             ->when($value('assignee') === 'nobody', static fn (Builder $reports) => $reports->whereNull('assignee_id'))
             ->when($value('due') === 'overdue', static fn (Builder $reports) => $reports->scopes(['waiting'])->where('due_at', '<', now()))
             ->when(ctype_digit($needle), static fn (Builder $reports) => $reports->whereKey((int) $needle))
-            ->when($needle !== '' && ! ctype_digit($needle), static fn (Builder $reports) => $reports->whereIn('reported_user_id', User::query()->whereLike('name', '%'.$needle.'%')->select('id')));
+            ->when($needle !== '' && ! ctype_digit($needle), static fn (Builder $reports) => $reports->whereIn('reported_user_id', User::query()->where(static fn (Builder $name) => Like::orWhereContains($name, 'name', $needle))->select('id')));
         $this->betweenFilterDates($query);
 
         match ($this->sorting()) {

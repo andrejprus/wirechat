@@ -336,10 +336,10 @@ trait ShowsUserCard
         $names = ['countries' => 'country_code', 'occupations' => 'occupation', 'timezones' => 'timezone'];
         $facts = [];
 
-        foreach (['username', 'about', 'occupation', 'interests', 'country_code', 'city', 'timezone', 'locale'] as $name) {
+        foreach (['username', 'bio', 'occupation', 'interests', 'country_code', 'city', 'timezone', 'locale'] as $name) {
             $value = $fields['card'][$name] ?? '';
             $list = array_search($name, $names, true);
-            $facts[__('account::users.profile.'.$name)] = match (true) {
+            $facts[__('account::users.profile.'.($name === 'bio' ? 'about' : $name))] = match (true) {
                 $value === '' => '',
                 $name === 'locale' => SetLocale::LOCALES[$value] ?? $value,
                 $list !== false => array_column(ProfileOptions::list($list), 'label', 'value')[$value] ?? $value,

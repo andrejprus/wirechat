@@ -131,8 +131,8 @@ class Journal extends Component
         $like($query, 'actor_label', $this->filterValue('actor'));
         $like($query, 'ip', $this->filterValue('ip'));
         $like($query, 'device', $this->filterValue('device'));
-        $like($query, 'before', $this->filterValue('before'));
-        $like($query, 'after', $this->filterValue('after'));
+        $this->whereJsonText($query, 'before', $this->filterValue('before'));
+        $this->whereJsonText($query, 'after', $this->filterValue('after'));
         $same($query, 'action', $this->filterValue('action'));
         $same($query, 'role', $this->filterValue('role'));
         // Settings and reasons are not records: their entries are told apart by the action.
@@ -147,6 +147,27 @@ class Journal extends Component
         $same($query, 'id', $this->filterValue('number'));
 
         return $this->sorting() === 'oldest' ? $query->oldest('id') : $query->latest('id');
+    }
+
+    /**
+     * The stored JSON writes other letters than ASCII as \uXXXX: the values are also
+     * searched decoded. The raw text still finds the names of the fields.
+     *
+     * @param  Builder<JournalEntry>  $query
+     */
+    private function whereJsonText(Builder $query, string $column, string $needle): void
+    {
+        if ($needle === '') {
+            return;
+        }
+
+        $values = JournalEntry::query()->fromRaw('json_tree('.$query->getQuery()->getGrammar()->wrap('admin_journal.'.$column).')')
+            ->selectRaw('1')->where(static fn (Builder $match) => Like::orWhereContains($match, 'atom', $needle));
+
+        $query->where(static function (Builder $match) use ($column, $needle, $values): void {
+            Like::orWhereContains($match, $column, $needle);
+            $match->orWhereExists($values);
+        });
     }
 
     /** @param Collection<int, JournalEntry> $records */

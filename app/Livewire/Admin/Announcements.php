@@ -24,6 +24,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Support\Like;
 
 class Announcements extends Component
 {
@@ -215,12 +216,25 @@ class Announcements extends Component
     {
         $needle = $this->needle();
         $query = Announcement::query()
-            ->when($needle !== '', static fn (Builder $all) => $all->where('titles', 'like', '%'.$needle.'%'))
+            ->when($needle !== '', static fn (Builder $all) => $all->whereExists(self::titlesContaining($all, $needle)))
             ->when($this->filterValue('state') === 'draft', static fn (Builder $all) => $all->scopes(['draft']))
             ->when($this->filterValue('state') === 'sent', static fn (Builder $all) => $all->scopes(['sent']));
         $this->betweenFilterDates($query);
 
         return $this->sorting() === 'oldest' ? $query->oldest('id') : $query->latest('id');
+    }
+
+    /**
+     * The titles are read out of the JSON: it stores other letters than ASCII as \uXXXX,
+     * and the language codes it is keyed by are not titles.
+     *
+     * @param  Builder<covariant Model>  $outer
+     * @return Builder<Announcement>
+     */
+    private static function titlesContaining(Builder $outer, string $needle): Builder
+    {
+        return Announcement::query()->fromRaw('json_each('.$outer->getQuery()->getGrammar()->wrap('announcements.titles').')')
+            ->selectRaw('1')->where(static fn (Builder $match) => Like::orWhereContains($match, 'value', $needle));
     }
 
     /** @param Collection<int, Model> $records */

@@ -15,6 +15,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Support\Like;
 
 /** One field for accounts, groups, reports and case numbers. */
 class Search extends Component
@@ -39,7 +40,7 @@ class Search extends Component
 
         if (mb_strlen($needle) >= 2 || $number !== null) {
             $users = User::query()->where(static function (Builder $any) use ($needle, $number): void {
-                $any->whereLike('name', '%'.$needle.'%')->orWhereLike('email', '%'.$needle.'%');
+                $any->scopes(['nameOrEmailContains' => [$needle]]);
 
                 if ($number !== null) {
                     $any->orWhere('id', $number);
@@ -52,7 +53,7 @@ class Search extends Component
             if ($administrator->canAdminister('groups.view')) {
                 $sections['groups'] = Wirechat::groupModelClass()::query()->with('cover')->whereHas('conversation')
                     ->where(static function (Builder $any) use ($needle, $number): void {
-                        $any->whereLike('name', '%'.$needle.'%');
+                        $any->where(static fn (Builder $name) => Like::orWhereContains($name, 'name', $needle));
 
                         if ($number !== null) {
                             $any->orWhere('id', $number);

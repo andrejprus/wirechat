@@ -181,10 +181,9 @@ class SystemReport
         return Schema::hasTable('jobs') ? DB::table('jobs')->orderBy('id')->limit(50)->get()->all() : [];
     }
 
-    /** @return list<object> */
-    public function failedJobs(): array
+    public function failedJobCount(): int
     {
-        return Schema::hasTable('failed_jobs') ? DB::table('failed_jobs')->orderByDesc('id')->limit(100)->get()->all() : [];
+        return Schema::hasTable('failed_jobs') ? DB::table('failed_jobs')->count() : 0;
     }
 
     private function files(): Builder

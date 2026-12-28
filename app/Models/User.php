@@ -19,6 +19,7 @@ use Illuminate\Support\Str;
 use Wirechat\Wirechat\Contracts\WirechatUser;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\Privacy;
+use Wirechat\Wirechat\Support\Like;
 use Wirechat\Wirechat\Traits\InteractsWithWirechat;
 
 /**
@@ -242,5 +243,14 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
     public function scopeUnverified(Builder $query): void
     {
         $query->whereNull('email_verified_at');
+    }
+
+    /** Accounts whose name or address holds the text. @param Builder<covariant Model> $query */
+    public function scopeNameOrEmailContains(Builder $query, string $needle): void
+    {
+        $query->where(static function (Builder $match) use ($needle): void {
+            Like::orWhereContains($match, 'name', $needle);
+            Like::orWhereContains($match, 'email', $needle);
+        });
     }
 }
