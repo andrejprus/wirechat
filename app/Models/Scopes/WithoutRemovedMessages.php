@@ -70,8 +70,7 @@ class WithoutRemovedMessages implements Scope
         $builder->whereDoesntHave('actions', fn ($q) => $q->scopes(['deletions'])
             ->where(fn ($sub) => $sub->where($legacy)->orWhere($matching)));
 
-        $viewer = fn ($q) => $q->where('participantable_id', $legacyActorId)
-            ->where('participantable_type', $legacyActorType);
+        $viewer = fn ($q) => $q->whereParticipantable($user);
         $noCutoff = fn ($q) => $q->whereNull('conversation_cleared_at')->whereNull('conversation_deleted_at');
         // Newer than each date that is set: clearing after an earlier deletion
         // must not be undone by the older of the two.

@@ -226,7 +226,7 @@ class MessageReceipts
         $members = Wirechat::participantModelClass()::query()
             ->where('conversation_id', $conversation)
             ->withoutParticipantable($viewer)
-            ->where('conversation_read_at', '>=', $sent)
+            ->readSince($sent)
             ->with('participantable')
             ->limit(self::SEEN_BY_MEMBERS)
             ->get()

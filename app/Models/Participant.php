@@ -220,6 +220,11 @@ class Participant extends Model
         $query->whereHas('actions', fn (Builder $actions) => $actions->scopes(['bans']));
     }
 
+    public function scopeReadSince(Builder $query, \DateTimeInterface $since): void
+    {
+        $query->where('conversation_read_at', '>=', $since);
+    }
+
     /** Never cleared or deleted the chat. */
     public function scopeNotClearedOrDeleted(Builder $query): void
     {

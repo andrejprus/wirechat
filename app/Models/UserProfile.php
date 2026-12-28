@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Services\Account\ProfileOptions;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Wirechat\Wirechat\Support\Like;
 
 /** Optional, application-owned details. The account name remains canonical. */
 final class UserProfile extends Model
@@ -18,6 +20,12 @@ final class UserProfile extends Model
 
     #[\Override]
     protected $casts = ['interests' => 'array'];
+
+    /** @param Builder<covariant Model> $query */
+    public function scopeUsernameContains(Builder $query, string $needle): void
+    {
+        $query->where(fn (Builder $field) => Like::orWhereContains($field, 'username', $needle));
+    }
 
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo

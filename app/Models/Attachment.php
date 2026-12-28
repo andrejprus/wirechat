@@ -22,6 +22,7 @@ use Wirechat\Wirechat\Models\Concerns\HasTypedColumns;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Support\AttachmentMeta;
+use Wirechat\Wirechat\Support\Like;
 use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\MediaDuration;
 use Wirechat\Wirechat\Support\Thumbnails;
@@ -242,6 +243,11 @@ class Attachment extends Model
     public function attachable(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    public function scopeNameContains(Builder $query, string $needle): void
+    {
+        $query->where(fn (Builder $name) => Like::orWhereContains($name, 'original_name', $needle));
     }
 
     public function scopeRecorded(Builder $query): void

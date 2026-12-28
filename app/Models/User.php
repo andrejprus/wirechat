@@ -18,7 +18,6 @@ use Illuminate\Support\Str;
 use Wirechat\Wirechat\Contracts\WirechatUser;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\Privacy;
-use Wirechat\Wirechat\Support\Like;
 use Wirechat\Wirechat\Traits\InteractsWithWirechat;
 
 /**
@@ -143,7 +142,7 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
         if ($this->hasNickname()) {
             $query->orWhereHas('profile', static function (Builder $profile) use ($needle): void {
                 // Keep the OR inside the correlated relationship constraint.
-                $profile->where(fn (Builder $field) => Like::orWhereContains($field, 'username', $needle));
+                $profile->scopes(['usernameContains' => [$needle]]);
             });
         }
     }

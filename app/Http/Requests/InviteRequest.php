@@ -29,7 +29,7 @@ class InviteRequest extends FormRequest
         abort_if($panel === null || ! $panel->hasGroupInvitations(), 404);
 
         $invite = Wirechat::inviteModelClass()::query()
-            ->where('panel_id', $panel->getId())
+            ->forPanel($panel->getId())
             ->where('token', $token)
             ->with('inviteable')
             ->firstOrFail();

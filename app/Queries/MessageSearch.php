@@ -35,9 +35,7 @@ final class MessageSearch
         if ($term !== null && $term !== '') {
             $this->messages->where(function (Builder $query) use ($term): void {
                 Like::orWhereContains($query, 'body', $term);
-                $query->orWhereHas('attachment', fn (Builder $file) => $file->where(
-                    fn (Builder $name) => Like::orWhereContains($name, 'original_name', $term)
-                ));
+                $query->orWhereHas('attachment', fn (Builder $file) => $file->scopes(['nameContains' => [$term]]));
             });
         }
 

@@ -35,7 +35,7 @@ class ChatPanelProvider extends TestPanelProvider
                     if ($username !== '' && ProfileDetails::available()) {
                         $query->orWhereHas('profile', static function ($profile) use ($username): void {
                             // Keep the OR inside the correlated relationship constraint.
-                            $profile->where(fn ($field) => Like::orWhereContains($field, 'username', $username));
+                            $profile->scopes(['usernameContains' => [$username]]);
                         });
                     }
                 });
