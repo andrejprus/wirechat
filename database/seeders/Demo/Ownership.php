@@ -30,6 +30,12 @@ final readonly class Ownership
         'message_request' => ['conversation_id' => 'conversation', 'sender' => ['user'], 'recipient' => ['user'], 'reviewed_by' => ['user']],
     ];
 
+    /**
+     * Host notes about a membership, without ownership rows of their own. A note
+     * on an owned participant is removed with it; any other note is host data.
+     */
+    private const array PARTICIPANT_NOTES = ['group_member_adds', 'group_member_invites'];
+
     public function __construct(private Manifest $m) {}
 
     /** Compare actual persisted values using a streaming cursor, including soft-deleted messages. */
@@ -109,8 +115,10 @@ final readonly class Ownership
                     if (! array_intersect($names, $types)) {
                         continue;
                     }
-                    $ref = DB::table($table)->whereIn($type, $names)
-                        ->whereIn($id, $m->ids($kind))->value($id);
+                    $ref = DB::table($table)->whereIn($type, $names)->whereIn($id, $m->ids($kind))
+                        ->when(in_array($table, self::PARTICIPANT_NOTES, true),
+                            fn ($query) => $query->whereNotIn('participant_id', $m->ids('participant')))
+                        ->value($id);
                     if ($ref !== null) {
                         $fixture = $m->records($kind)->where('record_id', $ref)->value('fixture');
                         Dataset::ensure(false, "Host table {$table}.{$id} references {$kind} #{$ref} at {$fixture}. Preserving the dataset.");
@@ -210,6 +218,11 @@ final readonly class Ownership
                 return;
             }
             $this->preflight();
+            foreach (self::PARTICIPANT_NOTES as $table) {
+                if (Schema::hasTable($table)) {
+                    DB::table($table)->whereIn('participant_id', $m->ids('participant'))->delete();
+                }
+            }
             foreach (Manifest::KINDS as $kind) {
                 $m->rows($kind)->delete();
             }

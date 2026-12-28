@@ -598,6 +598,31 @@ it('refuses cleanup when an unowned host morph references an account or message'
     expect(DB::table('reading_lists')->count())->toBe(1)->and(User::count())->toBe(0);
 });
 
+it('removes the invitation notes of its own members and preserves those of anyone else', function () {
+    $runner = new DemoRunner;
+    $runner->run('seed', $this->micro());
+    $m = $this->manifest();
+    $member = $m->rows('participant')->value('id');
+    $inviter = [
+        'invited_by_type' => $m->models['user']->getMorphClass(),
+        'invited_by_id' => $m->rows('user')->value('id'),
+    ];
+    foreach ([['group_member_invites', $inviter], ['group_member_adds', ['added_by' => $inviter['invited_by_id']]]] as [$table, $note]) {
+        DB::table($table)->updateOrInsert(['participant_id' => $member], $note);
+    }
+
+    // Somebody else's membership that names a demo inviter.
+    DB::table('group_member_invites')->insert(['participant_id' => 999_999] + $inviter);
+    expect(fn () => $runner->run('cleanup'))->toThrow(InvalidArgumentException::class, 'group_member_invites')
+        ->and($m->rows('participant')->where('id', $member)->exists())->toBeTrue();
+    DB::table('group_member_invites')->where('participant_id', 999_999)->delete();
+
+    DB::table('group_member_adds')->insert(['participant_id' => 999_999, 'added_by' => $inviter['invited_by_id']]);
+    $runner->run('cleanup');
+    expect(DB::table('group_member_invites')->count())->toBe(0)
+        ->and(DB::table('group_member_adds')->pluck('participant_id')->all())->toBe([999_999]);
+});
+
 it('limits the extra group capacity to an individual demo request and restores it after errors', function () {
     (new DemoRunner)->run('seed', $this->micro());
     $demo = Accounts::load($this->manifest())[1];
