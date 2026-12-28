@@ -1,6 +1,5 @@
-<div class="wc-settings-page">
-    <x-wirechat::settings-header :title="__('wirechat::chats.settings.notifications.heading')" :title-id="'wc-title-'.$this->getId()"
-        dusk="settings-notifications-heading" />
+<x-wirechat::settings-page :title="__('wirechat::chats.settings.notifications.heading')" :title-id="'wc-title-'.$this->getId()"
+    heading-dusk="settings-notifications-heading">
 
     <div class="wc-settings-body space-y-4">
         @foreach ([['enabled'], ['messages', 'groups'], ['previews', 'sound']] as $group)
@@ -26,13 +25,14 @@
                 @endforeach
             </div>
         @endforeach
+    </div>
 
-        @if ($offerBrowserNotifications ?? false)
+    @if ($offerBrowserNotifications ?? false)
+        <x-wirechat::settings-footer x-data="wirechatNotificationPermission" x-show="available" x-cloak>
             <x-wirechat::button full-width variant="secondary" dusk="settings-allow-browser-notifications"
-                x-data="wirechatNotificationPermission" x-show="available" x-cloak
                 x-on:focus.window="refresh" x-on:click="request" x-bind:aria-disabled="pending" icon="bell">
                 {{ __('wirechat::chats.settings.notifications.allow_browser') }}
             </x-wirechat::button>
-        @endif
-    </div>
-</div>
+        </x-wirechat::settings-footer>
+    @endif
+</x-wirechat::settings-page>

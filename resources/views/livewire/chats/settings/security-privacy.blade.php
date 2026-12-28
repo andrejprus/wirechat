@@ -1,9 +1,8 @@
-<div class="wc-settings-page" x-data="wirechatPrivacy" x-on:keydown.escape="closeLayer($event)"
-    x-on:wc-setting-focus="reveal($event)">
-    <x-wirechat::settings-header :title="__('wirechat::chats.settings.security_privacy.heading')" :title-id="'wc-title-'.$this->getId()" icon="shield"
-        dusk="settings-security-privacy-heading" />
+<x-wirechat::settings-page x-data="wirechatPrivacy" x-on:keydown.escape="closeLayer($event)"
+    x-on:wc-setting-focus="reveal($event)" :title="__('wirechat::chats.settings.security_privacy.heading')"
+    :title-id="'wc-title-'.$this->getId()" heading-dusk="settings-security-privacy-heading">
 
-    <div class="wc-settings-body space-y-6 pt-2">
+    <div class="wc-settings-body space-y-4">
         @if ($hasPrivacy)
             <div class="wc-settings-group divide-y divide-zinc-100 dark:divide-zinc-800">
                 <x-wirechat::settings-disclosure name="blocked" icon="blocked" :title="__('wirechat::privacy.blocked.heading')"
@@ -99,4 +98,4 @@
             {{ __('wirechat::privacy.save_failed') }}
         </x-wirechat::field-error>
     </div>
-</div>
+</x-wirechat::settings-page>

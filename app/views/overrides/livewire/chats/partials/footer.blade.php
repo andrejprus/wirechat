@@ -20,7 +20,7 @@
                     @endif
                     @if ($this->panel()->hasSettings())
                         @if ($viewerIdentity['editor'])
-                            <x-wirechat::actions.open-chats-drawer :component="$viewerIdentity['editor']" :widget="$this->isWidget()" :panel="$this->panel">
+                            <x-wirechat::actions.open-chats-drawer :component="$viewerIdentity['editor']" :widget="$this->isWidget()" :panel="$this->panel" with-list>
                                 <x-wirechat::dropdown-item dusk="signed-in-account-profile">
                                     <x-wirechat::settings-icon name="edit" class="size-4!" />
                                     {{ __('wirechat::chats.settings.edit_profile') }}
@@ -34,14 +34,14 @@
                         </x-wirechat::actions.open-chats-drawer>
                         {{-- The widget keeps the look of its host page. --}}
                         @unless ($this->isWidget())
-                            <x-wirechat::actions.open-chats-drawer component="app.settings.chat-appearance" :panel="$this->panel">
+                            <x-wirechat::actions.open-chats-drawer component="app.settings.chat-appearance" :panel="$this->panel" with-list>
                                 <x-wirechat::dropdown-item dusk="signed-in-account-appearance">
                                     <x-wirechat::settings-icon name="appearance" class="size-4!" />
                                     {{ __('wirechat::chats.settings.appearance.heading') }}
                                 </x-wirechat::dropdown-item>
                             </x-wirechat::actions.open-chats-drawer>
                         @endunless
-                        <x-wirechat::actions.open-chats-drawer component="wirechat.chats.settings" :widget="$this->isWidget()" :panel="$this->panel" focus-setting="language">
+                        <x-wirechat::actions.open-chats-drawer component="app.settings.language" :widget="$this->isWidget()" :panel="$this->panel" with-list>
                             <x-wirechat::dropdown-item dusk="signed-in-account-language">
                                 <x-wirechat::settings-icon name="language" class="size-4!" />
                                 {{ __('app::auth.language') }}

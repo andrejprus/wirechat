@@ -783,6 +783,7 @@
 /* Only the full-page settings stack covers the viewport. Other drawers stay in the list. */
 :is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window] {
     @apply fixed visible inset-0 grid place-items-center overflow-hidden pointer-events-auto;
+    padding: 0;
     z-index: var(--wc-settings-z, 80);
     height: 100dvh;
     background: var(--wc-settings-backdrop, rgba(16, 24, 40, 0.38));
@@ -808,33 +809,26 @@
         z-index: var(--wc-settings-z, 80);
     }
 }
-/* The window hugs the profile form: as wide as its column, not as the two panes. */
-@media (width > 37.5rem) and (prefers-reduced-motion: no-preference) {
-    :is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window] > div {
-        transition: width var(--wc-fade) ease-out;
-    }
-}
-@media (width > 37.5rem) {
-    :is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window] > div:has([id^="chatsdrawer-container"] > div:not([inert]:not([data-wc-closing]), [data-wc-entering]) [data-wc-settings-form]) {
-        width: min(36rem, var(--wc-settings-width, 56rem), 100% - var(--wc-settings-margin-inline, 2rem));
-    }
-}
-@media (max-width: 37.5rem) {
+/* A narrow or a short screen, such as a phone on its side, gets the whole of it. */
+@media (max-width: 37.5rem), (max-height: 32rem) {
     :is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window] > div {
         @apply size-full;
         border-radius: 0;
-        padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     }
 }
 @media (width >= 48rem) {
     /* Where there is room: the list of sections stays at the start, the chosen one fills the rest. */
-    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]):not(:has(> div:not([inert]:not([data-wc-closing]), [data-wc-entering]) [data-wc-settings-form]))::before {
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index])::before {
         content: "";
-        @apply absolute inset-y-0 end-0 bg-zinc-100 bg-center bg-no-repeat dark:bg-zinc-950;
+        @apply absolute inset-y-0 end-0 bg-zinc-100 bg-center bg-no-repeat;
         inset-inline-start: var(--wc-settings-list-width, 20rem);
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-opacity='.45' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4M16 4v4M8 10v4M14 16v4'/%3E%3C/svg%3E");
     }
-    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]):not(:has(> div:not([inert]:not([data-wc-closing]), [data-wc-entering]) [data-wc-settings-form])) > div:first-child {
+    .dark [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index])::before {
+        @apply bg-zinc-950;
+    }
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]) > div:first-child {
         display: block !important;
         inset-inline-end: auto;
         width: var(--wc-settings-list-width, 20rem) !important;
@@ -842,28 +836,17 @@
         opacity: 1 !important;
         @apply border-e border-zinc-200 dark:border-zinc-800;
     }
-    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]):not(:has(> div:not([inert]:not([data-wc-closing]), [data-wc-entering]) [data-wc-settings-form])) > div:first-child {
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]) > div:first-child {
         z-index: 1;
     }
-    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]):not(:has(> div:not([inert]:not([data-wc-closing]), [data-wc-entering]) [data-wc-settings-form])) > div:not(:first-child) {
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]) > div:not(:first-child) {
         inset-inline-start: var(--wc-settings-list-width, 20rem);
         width: auto !important;
         translate: none !important;
     }
-    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]):not(:has(> div:not([inert]:not([data-wc-closing]), [data-wc-entering]) [data-wc-settings-form])) > div:not(:first-child):has([data-wc-settings-form]) {
-        inset-inline-start: 0;
-    }
-    /* The list comes back beside a section as the profile form leaves. */
-}
-@media (width >= 48rem) and (prefers-reduced-motion: no-preference) {
-    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> [data-wc-leaving]:not([data-wc-closing]) [data-wc-settings-form]) > div:first-child > * {
-        animation: wc-fade var(--wc-fade) ease-out;
-    }
-}
-@media (width >= 48rem) {
     /* One close button, at the window's corner: beside a section the list's steps aside. A published
          list without a default section keeps its own, as no section may be there yet. */
-    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]):not(:has(> div:not([inert]:not([data-wc-closing]), [data-wc-entering]) [data-wc-settings-form])):has([data-wc-settings-default]) > div:first-child [dusk="settings-close"] {
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]):has([data-wc-settings-default]) > div:first-child [dusk="settings-close"] {
         @apply hidden;
     }
     /* The row of the section shown beside the list. */
@@ -874,8 +857,8 @@
         @apply ring-2 ring-primary-500;
     }
     /* A wide window keeps rows at a readable length. */
-    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]) > div:not(:first-child) :is(.wc-settings-body, header),
-    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]) > div:first-child .wc-settings-page:not([data-wc-settings-index]) :is(.wc-settings-body, header) {
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]) > div:not(:first-child) :is(.wc-settings-body, .wc-settings-footer, header),
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]) > div:first-child .wc-settings-page:not([data-wc-settings-index]) :is(.wc-settings-body, .wc-settings-footer, header) {
         @apply mx-auto w-full max-w-xl;
     }
 }
@@ -2354,12 +2337,6 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
     .app-chat-controls fieldset > div:first-of-type {
         @apply mb-2;
     }
-    .app-chat-actions {
-        @apply gap-1.5;
-    }
-    .app-chat-actions button {
-        @apply min-h-11;
-    }
 }
 /* Limit the optional color font to country flags in the app's language picker. */
 @supports font-tech(color-COLRv1) {
@@ -2449,16 +2426,8 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
 }
 /* Leave the native name and its flag room when text is enlarged. */
 @container wc-settings (inline-size < 15rem) {
-    .wc-settings-row:has(.app-locale),
-    .wc-settings-group:has(.app-locale),
     fieldset .app-locale {
         @apply px-2;
-    }
-    .wc-settings-row:has(.app-locale) {
-        @apply gap-1;
-    }
-    .wc-settings-row:has(.app-locale) .wc-settings-symbol {
-        @apply hidden;
     }
 }
 /*

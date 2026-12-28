@@ -5,6 +5,7 @@ import { getJson } from './wirechat/request';
 import { escapeSelect } from './wirechat/settings';
 
 interface Profile {
+    name: string;
     save(photo: string | null): Promise<void>;
     details: Record<string, string | null>;
 }
@@ -26,6 +27,9 @@ function WirechatProfileEditor() {
     let pointer: { id: number; x: number; y: number } | null = null;
     let lookups = 0;
     let lookup: Promise<void> | null = null;
+    // The fields as they were loaded.
+    let loaded = '';
+    let warn: ((event: BeforeUnloadEvent) => void) | null = null;
 
     return component<Profile, { $refs: PhotoRefs }>()({
         editing: false,
@@ -38,6 +42,29 @@ function WirechatProfileEditor() {
         zoom: 1,
         x: 0,
         y: 0,
+
+        init() {
+            loaded = JSON.stringify([this.$wire.name, this.$wire.details]);
+            // A full page load, such as another language or signing out, asks first.
+            warn = (event: BeforeUnloadEvent) => {
+                if (this.$root.isConnected && this.dirty) event.preventDefault();
+            };
+            window.addEventListener('beforeunload', warn);
+        },
+        destroy() {
+            if (warn) window.removeEventListener('beforeunload', warn);
+        },
+        get dirty(): boolean {
+            return this.editing || this.removing || JSON.stringify([this.$wire.name, this.$wire.details]) !== loaded;
+        },
+
+        /** Back to the values the form was opened with. */
+        discard() {
+            const [name, details] = JSON.parse(loaded) as [string, Record<string, string | null>];
+            this.$wire.name = name;
+            this.$wire.details = details;
+            this.resetPhoto();
+        },
 
         revealError(element: HTMLElement) {
             this.$nextTick(() => {

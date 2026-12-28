@@ -1,13 +1,10 @@
-<div class="wc-settings-page" data-wc-settings-index
+<x-wirechat::settings-page data-wc-settings-index
     x-data="wirechatSettings"
     x-on:keydown.escape="escapeSearch($event)"
-    @isset ($profileEditor)
-        x-on:wc-profile-updated.window="$wire.$refresh()"
-    @endisset
->
+    x-on:wc-profile-updated.window="{{ isset($profileEditor) ? '$wire.$refresh()' : '' }}"
+    :home="true" :title="__('wirechat::chats.settings.heading')"
+    :title-id="'wc-title-'.$this->getId()" heading-dusk="settings-heading">
     @include('wirechat::livewire.scripts')
-    <x-wirechat::settings-header :home="true" :title="__('wirechat::chats.settings.heading')"
-        :title-id="'wc-title-'.$this->getId()" dusk="settings-heading" />
 
     <div class="wc-gradient-surface mx-4 mb-2 flex shrink-0 items-center gap-2 rounded-xl bg-white px-3 text-zinc-500 focus-within:ring-2 focus-within:ring-primary-500 dark:bg-zinc-900 dark:text-zinc-400" role="search">
         <x-wirechat::settings-icon name="search" />
@@ -99,4 +96,4 @@
             </div>
         @endisset
     </div>
-</div>
+</x-wirechat::settings-page>

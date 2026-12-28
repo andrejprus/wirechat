@@ -1,7 +1,6 @@
-<div class="wc-settings-page" x-data="wirechatChatAppearance(@js($chatBackgroundLabels))"
-    x-on:wc-chat-appearance-changed.window="sync()">
-    <x-wirechat::settings-header :title="$themeHeading"
-        :title-id="'wc-title-'.$this->getId()" dusk="settings-chat-appearance-heading" />
+<x-wirechat::settings-page x-data="wirechatChatAppearance(JSON.parse($el.dataset.backgrounds))" data-backgrounds="{{ json_encode($chatBackgroundLabels) }}"
+    x-on:wc-chat-appearance-changed.window="sync()" :title="$themeHeading"
+    :title-id="'wc-title-'.$this->getId()" heading-dusk="settings-chat-appearance-heading">
 
     <div class="wc-settings-body app-chat-content grid grid-cols-1 auto-rows-max content-start gap-4">
         @if ($themeModes)
@@ -92,15 +91,16 @@
             @endif
         </div>
 
-        <div class="app-chat-actions grid gap-2.5">
-            <x-wirechat::button variant="plain" class="wc-settings-group min-h-12 w-full px-3 py-2 text-[15px] font-semibold text-primary-700 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-primary-500 aria-disabled:text-zinc-500 dark:text-primary-300 dark:hover:bg-zinc-800 dark:aria-disabled:text-zinc-400"
-                dusk="settings-chat-reset" x-bind:aria-disabled="isDefault" x-on:click="reset()" icon="reset">
-                {{ __('app::auth.chat_appearance.reset') }}
-            </x-wirechat::button>
-            <p class="px-3 text-center text-[13px] text-zinc-600 dark:text-zinc-400" role="status">
-                <span x-show="!temporary">{{ __('app::auth.chat_appearance.hint') }}</span>
-                <span x-cloak x-show="temporary" dusk="settings-chat-temporary">{{ __('app::auth.chat_appearance.temporary') }}</span>
-            </p>
-        </div>
+        <p class="px-3 text-center text-[13px] text-zinc-600 dark:text-zinc-400" role="status">
+            <span x-show="!temporary">{{ __('app::auth.chat_appearance.hint') }}</span>
+            <span x-cloak x-show="temporary" dusk="settings-chat-temporary">{{ __('app::auth.chat_appearance.temporary') }}</span>
+        </p>
     </div>
-</div>
+
+    <x-wirechat::settings-footer>
+        <x-wirechat::button variant="plain" class="wc-settings-group min-h-11 w-full rounded-xl! px-3 py-2 text-[15px] font-semibold text-primary-700 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-primary-500 aria-disabled:text-zinc-500 dark:text-primary-300 dark:hover:bg-zinc-800 dark:aria-disabled:text-zinc-400"
+            dusk="settings-chat-reset" x-bind:aria-disabled="isDefault" x-on:click="reset()" icon="reset">
+            {{ __('app::auth.chat_appearance.reset') }}
+        </x-wirechat::button>
+    </x-wirechat::settings-footer>
+</x-wirechat::settings-page>

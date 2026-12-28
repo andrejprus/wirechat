@@ -11,6 +11,8 @@ class ChatsDrawer extends Component
 {
     use ManagesDialogStack;
 
+    private const SETTINGS_LIST = 'wirechat.chats.settings';
+
     #[Locked]
     public ?string $panel = null;
 
@@ -50,6 +52,19 @@ class ChatsDrawer extends Component
 
         [$id, $entry] = $dialog;
         $entry['attributes'] = $entry['arguments']; // Published drawers may still read this key.
+
+        // A section asked for from outside the settings opens in their window, above the list.
+        // The list is named as its own rows name it, so that both mean the same child.
+        if ($this->drawerComponents === [] && $component !== self::SETTINGS_LIST
+            && ($entry['modalAttributes']['withList'] ?? false) === true
+            && ($entry['modalAttributes']['settingsWindow'] ?? false) === true) {
+            $list = $this->dialogEntry(self::SETTINGS_LIST, array_intersect_key($arguments, ['widget' => true, 'panel' => true]), [], $this->panel);
+            if ($list !== null) {
+                [$listId, $listEntry] = $list;
+                $listEntry['attributes'] = $listEntry['arguments'];
+                $this->drawerComponents[$listId] = $listEntry;
+            }
+        }
 
         // Bring a reused child to the top without changing its Livewire key.
         unset($this->drawerComponents[$id]);

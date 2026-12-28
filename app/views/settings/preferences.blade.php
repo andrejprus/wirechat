@@ -26,4 +26,15 @@
     @endforeach
 @endif
 
-@include('app::auth.locale', ['inSettings' => true])
+<x-wirechat::actions.open-chats-drawer component="app.settings.language" :widget="$this->isWidget()" :panel="$this->panel"
+    x-show="!term || matches($el.firstElementChild)">
+    <x-wirechat::button variant="plain" class="wc-settings-row" dusk="settings-language" data-wc-opens="app.settings.language"
+        x-bind:aria-current="isCurrentSection($el.dataset.wcOpens)" data-wc-search="{{ __('app::auth.language') }}">
+        <span class="wc-settings-symbol bg-sky-500"><x-wirechat::settings-icon name="language" /></span>
+        <span class="min-w-0 flex-1">
+            {{ __('app::auth.language') }}
+            <small class="app-locale-value" translate="no" lang="{{ $currentLocale }}">{{ $locales[$currentLocale] ?? $currentLocale }}</small>
+        </span>
+        <x-wirechat::icons.chevron-right class="size-4 shrink-0 text-zinc-400" />
+    </x-wirechat::button>
+</x-wirechat::actions.open-chats-drawer>

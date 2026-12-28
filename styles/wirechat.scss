@@ -96,7 +96,7 @@ $media: (
     'tablet': '(width >= #{$tablet})',
     'below-tablet': '(width < #{$tablet})',
     'phone': '(max-width: #{$phone})',
-    'above-phone': '(width > #{$phone})',
+    'short': '(max-height: 32rem)',
 );
 
 // The package's own roots: the chat and its dialogs.
@@ -1296,14 +1296,11 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
 $window: ':is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window]';
 $stack: '[data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"])';
 $list-width: var(--wc-settings-list-width, 20rem);
-// The profile form as the section on show of a stack. Not wrapped in :has(): it cannot be nested.
-// While it fades in, the window keeps the layout of the page beneath.
-// It keeps that layout while the window closes, although it is inert by then.
-$profile-on-show: '> div:not([inert]:not([data-wc-closing]), [data-wc-entering]) [data-wc-settings-form]';
-
 /* Only the full-page settings stack covers the viewport. Other drawers stay in the list. */
 #{$window} {
     @apply fixed visible inset-0 grid place-items-center overflow-hidden pointer-events-auto;
+    // The window inside keeps to the safe area itself; the drawers' padding would add it again.
+    padding: 0;
     z-index: var(--wc-settings-z, 80);
     height: 100dvh;
     background: var(--wc-settings-backdrop, #{ink(0.38, #101828)});
@@ -1331,38 +1328,30 @@ $profile-on-show: '> div:not([inert]:not([data-wc-closing]), [data-wc-entering])
     }
 }
 
-/* The window hugs the profile form: as wide as its column, not as the two panes. */
-@include on('above-phone') {
-    @include on('motion') {
-        #{$window} > div {
-            transition: width var(--wc-fade) ease-out;
-        }
-    }
-
-    #{$window} > div:has([id^="chatsdrawer-container"] #{$profile-on-show}) {
-        width: min(36rem, var(--wc-settings-width, 56rem), 100% - var(--wc-settings-margin-inline, 2rem));
-    }
-}
-
-@include on('phone') {
+/* A narrow or a short screen, such as a phone on its side, gets the whole of it. */
+@media #{map.get($media, 'phone')}, #{map.get($media, 'short')} {
     #{$window} > div {
         @apply size-full;
         border-radius: 0;
-        padding-block: safe(top) safe(bottom);
+        padding: safe(top) safe(right) safe(bottom) safe(left);
     }
 }
 
 @include on('tablet') {
-    // The profile form stands alone, without the list beside it.
-    $sections: '#{$stack}:has(> div:first-child [data-wc-settings-index]):not(:has(#{$profile-on-show}))';
+    $sections: '#{$stack}:has(> div:first-child [data-wc-settings-index])';
 
     /* Where there is room: the list of sections stays at the start, the chosen one fills the rest. */
     #{$sections} {
         &::before {
             content: "";
-            @apply absolute inset-y-0 end-0 bg-zinc-100 bg-center bg-no-repeat dark:bg-zinc-950;
+            @apply absolute inset-y-0 end-0 bg-zinc-100 bg-center bg-no-repeat;
             inset-inline-start: $list-width;
             background-image: svg-url("<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 24 24' fill='none' stroke='#71717a' stroke-opacity='.45' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4M16 4v4M8 10v4M14 16v4'/></svg>");
+
+            // A "dark:" utility would land after the pseudo-element, where no browser reads it.
+            @include dark {
+                @apply bg-zinc-950;
+            }
         }
 
         > div:first-child {
@@ -1382,17 +1371,6 @@ $profile-on-show: '> div:not([inert]:not([data-wc-closing]), [data-wc-entering])
             inset-inline-start: $list-width;
             width: auto !important;
             translate: none !important;
-        }
-
-        > div:not(:first-child):has([data-wc-settings-form]) {
-            inset-inline-start: 0;
-        }
-    }
-
-    /* The list comes back beside a section as the profile form leaves. */
-    @include on('motion') {
-        #{$stack}:has(> [data-wc-leaving]:not([data-wc-closing]) [data-wc-settings-form]) > div:first-child > * {
-            animation: wc-fade var(--wc-fade) ease-out;
         }
     }
 
@@ -1414,8 +1392,8 @@ $profile-on-show: '> div:not([inert]:not([data-wc-closing]), [data-wc-entering])
     }
 
     /* A wide window keeps rows at a readable length. */
-    #{$stack} > div:not(:first-child) :is(.wc-settings-body, header),
-    #{$stack} > div:first-child .wc-settings-page:not([data-wc-settings-index]) :is(.wc-settings-body, header) {
+    #{$stack} > div:not(:first-child) :is(.wc-settings-body, .wc-settings-footer, header),
+    #{$stack} > div:first-child .wc-settings-page:not([data-wc-settings-index]) :is(.wc-settings-body, .wc-settings-footer, header) {
         @apply mx-auto w-full max-w-xl;
     }
 }
@@ -2644,14 +2622,6 @@ html[data-wc-chat-background]#{$chosen},
             @apply mb-2;
         }
     }
-
-    .app-chat-actions {
-        @apply gap-1.5;
-
-        button {
-            @apply min-h-11;
-        }
-    }
 }
 
 // ----- The language picker ---------------------------------------------------
@@ -2754,20 +2724,8 @@ $locale-text: ('.app-locale', '.app-locale option', '.app-locale-value');
 
 /* Leave the native name and its flag room when text is enlarged. */
 @include settings-box('(inline-size < 15rem)') {
-    $row: '.wc-settings-row:has(.app-locale)';
-
-    #{$row},
-    .wc-settings-group:has(.app-locale),
     fieldset .app-locale {
         @apply px-2;
-    }
-
-    #{$row} {
-        @apply gap-1;
-
-        .wc-settings-symbol {
-            @apply hidden;
-        }
     }
 }
 

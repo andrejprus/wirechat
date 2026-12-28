@@ -8,7 +8,7 @@ interface OpenDialog {
         conversation?: Id | null;
         [key: string]: unknown;
     };
-    modalAttributes?: { focusSetting: string };
+    modalAttributes?: { focusSetting?: string; withList?: boolean };
 }
 
 // WebKit does not always focus a button on pointer clicks. A keyboard click
@@ -69,9 +69,13 @@ export function wirechatActions() {
             focusButton(event);
             openDrawer(this.$el, 'ChatDrawer', detail);
         },
-        openChatListDrawer(detail: OpenDialog, options?: { focusSetting: string | null }) {
-            if (options?.focusSetting) {
-                detail = { ...detail, modalAttributes: { focusSetting: options.focusSetting } };
+        openChatListDrawer(detail: OpenDialog, options?: { focusSetting: string | null; withList?: boolean }) {
+            const modalAttributes = {
+                ...(options?.focusSetting ? { focusSetting: options.focusSetting } : {}),
+                ...(options?.withList ? { withList: true } : {}),
+            };
+            if (Object.keys(modalAttributes).length) {
+                detail = { ...detail, modalAttributes };
             }
             openDrawer(this.$el, 'ChatListDrawer', detail);
         },

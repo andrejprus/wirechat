@@ -16,6 +16,7 @@ interface Entry {
         closeOnClickAway?: boolean;
         focusSetting?: string;
         settingsWindow?: boolean;
+        withList?: boolean;
     };
 }
 
@@ -187,8 +188,24 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             if (child) window.Livewire.find(child)?.$dispatchSelf(eventName, params);
             return params.closing;
         },
+        /** A form with unsaved input, on show or behind another section, is not lost by accident. */
+        holdsDraft(): boolean {
+            return Boolean(this.$el.querySelector?.('[data-wc-unsaved]'));
+        },
+        /** A refused close says why: the form with the unsaved input comes on show. */
+        showDraft() {
+            const draft = this.$el.querySelector<HTMLElement>('[data-wc-unsaved]');
+            if (!draft) return;
+            const id = Object.keys(this.entries).find(key => this.$refs[key]?.contains(draft));
+            if (id && id !== this.activeId) {
+                this.$el.querySelector<HTMLElement>('[data-wc-opens="' + this.entries[id]?.name + '"]')?.click();
+                return;
+            }
+            draft.querySelector<HTMLElement>('[data-wc-discard]')?.focus();
+        },
         closeOnEscapeKey() {
-            if (this.closeOnEscape && this.closingModal('closingModalOnEscape')) {
+            if (this.closeOnEscape && this.holdsDraft()) this.showDraft();
+            else if (this.closeOnEscape && this.closingModal('closingModalOnEscape')) {
                 this.closeDialog(this.closeOnEscapeIsForceful === true, 0, false, null, true);
             }
         },
@@ -199,7 +216,8 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             focusButton(event, '.wc-settings-page button');
         },
         closeOnBackdrop() {
-            if (this.closeOnClickAway && this.closingModal('closingModalOnClickAway')) {
+            if (this.closeOnClickAway && this.holdsDraft()) this.showDraft();
+            else if (this.closeOnClickAway && this.closingModal('closingModalOnClickAway')) {
                 this.closeDialog(true);
             }
         },
@@ -207,6 +225,11 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             const id = this.activeId;
             const entry = this.entries[id];
             if (!this.show || !entry) return;
+            // Back would drop the pages above the one it returns to, unsaved input with them.
+            if (back && !force && this.holdsDraft()) {
+                this.showDraft();
+                return;
+            }
 
             if (entry.modalAttributes.dispatchCloseEvent === true) {
                 this.$wire.dispatch(this.closedEvent, { name: entry.name });
@@ -228,8 +251,10 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             const root = force || (drawer && id === this.settingsIndex());
             let previous = root ? null : this.componentHistory.at(-1 - skip) ?? null;
             // Beside its section the list is already in view, so Back from there leaves the window.
-            // A section that stands alone, such as the profile form, leads back to the list.
-            if (back && previous && previous === this.settingsList() && this.$refs[previous]?.offsetWidth !== 0) {
+            // Alone on a narrow screen, a section leads back to the list. A section asked for
+            // from outside the settings closes the window when it closes itself, after saving say.
+            const done = !back && entry.modalAttributes.withList === true && previous === this.settingsIndex();
+            if (done || (back && previous && previous === this.settingsList() && this.$refs[previous]?.offsetWidth !== 0)) {
                 previous = null;
                 destroySkipped = true;
             }
@@ -281,7 +306,10 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
                     layers.delete(id);
                     if (this.activeId !== id) return;
                     // Back is one step, also where Escape closes the whole stack.
-                    if (this.closingModal('closingModalOnEscape')) this.closeDialog(false, 0, false, null, true);
+                    if (this.holdsDraft()) {
+                        cover();
+                        this.showDraft();
+                    } else if (this.closingModal('closingModalOnEscape')) this.closeDialog(false, 0, false, null, true);
                     // A child that refuses to close keeps its entry, or the next Back would leave the page.
                     else cover();
                 }));
