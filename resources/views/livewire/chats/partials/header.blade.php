@@ -75,6 +75,8 @@
             </div>
             @endif
 
+            {{-- Nothing by default. A host can add this view. Beside a chat pane, that pane shows it. --}}
+            @includeIf('wirechat::livewire.partials.account', ['panel' => $this->panel, 'widget' => $this->isWidget(), 'spot' => 'list', 'class' => $this->isWidget() ? '@3xl:hidden' : 'md:hidden'])
 
         </div>
 

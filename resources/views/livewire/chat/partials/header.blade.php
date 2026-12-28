@@ -219,6 +219,9 @@
                 </x-wirechat::dropdown>
                 @endif
 
+                {{-- Nothing by default. A host can add this view. A narrow widget shows it above the chat list. --}}
+                @includeIf('wirechat::livewire.partials.account', ['panel' => $this->panel, 'widget' => $this->isWidget(), 'spot' => 'chat', 'class' => $this->isWidget() ? 'hidden @3xl:block' : ''])
+
             </div>
         </section>
 

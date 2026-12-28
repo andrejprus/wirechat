@@ -15,6 +15,7 @@ use App\Http\Middleware\TrustDevice;
 use App\Livewire\Account\ChatAppearance;
 use App\Livewire\Account\Devices;
 use App\Livewire\Account\Language;
+use App\Livewire\Account\Menu;
 use App\Livewire\Account\Profile;
 use App\Models\User;
 use App\Services\Account\ProfileDetails;
@@ -64,8 +65,8 @@ class AuthServiceProvider extends ServiceProvider
         View::composer('app::auth.field', AuthField::class);
         View::composer('app::auth.icon', AuthIcon::class);
         View::composer(['app::auth.locale', 'app::settings.language', 'app::settings.preferences'], LocaleSelector::class);
-        // The signed-in account under the chat list (app/views/overrides).
-        View::composer('wirechat::livewire.chats.partials.footer', AuthIdentity::class);
+        // The signed-in account in the top corner of the chat screens.
+        View::composer('app::account-menu', AuthIdentity::class);
         View::composer('wirechat::livewire.chats.settings.index', AuthProfileEntry::class);
         // Info::authorizeDialog has already checked private membership. Keep the
         // extended biography out of lists, search results and model payloads.
@@ -91,6 +92,7 @@ class AuthServiceProvider extends ServiceProvider
         Livewire::component('app.settings.chat-appearance', ChatAppearance::class);
         Livewire::component('app.settings.language', Language::class);
         Livewire::component('app.settings.devices', Devices::class);
+        Livewire::component('app.account-menu', Menu::class);
         View::getFinder()->prependNamespace('wirechat', $views.'/overrides');
         View::addNamespace('wirechat-package', $root.'/resources/views');
 

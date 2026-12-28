@@ -68,6 +68,7 @@
                 data-wc-wallpaper
                 class="absolute inset-0 flex items-center justify-center px-4 text-center"
             >
+                @includeIf('wirechat::livewire.partials.account', ['panel' => $this->panel, 'widget' => true, 'spot' => 'pane', 'class' => 'wc-account-corner'])
                 <div class="flex flex-col items-center gap-3">
                     <span class="grid size-16 place-items-center rounded-full bg-primary-500/10 text-primary-600 dark:text-primary-400">
                         <x-wirechat::icons.message-plus-circle class="size-7 dark:text-primary-400!" />

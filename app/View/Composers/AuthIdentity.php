@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\View\View;
 
 /**
- * wirechat::livewire.chats.partials.footer: the account the viewer is signed in with.
+ * app::account-menu: the account the viewer is signed in with.
  * It reads the signed-in model only, so no other person's address can get here.
  */
 class AuthIdentity
