@@ -1,4 +1,5 @@
 <div class="flex flex-col gap-4 text-sm">
+    @include('app::admin.loading')
     <div class="flex flex-wrap gap-1 border-b border-zinc-200 pb-2 dark:border-zinc-700">
         @foreach ($groups as $name)
             <x-wirechat::button wire:key="group-{{ $name }}" size="sm" wire:click="open('{{ $name }}')" :aria-pressed="$this->group === $name ? 'true' : 'false'"

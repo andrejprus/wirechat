@@ -23,6 +23,11 @@ class DeliverAnnouncement implements ShouldQueue
 
     public function handle(): void
     {
+        // Stopped before its start: nothing goes out.
+        if ($this->announcement->ends_at?->isPast()) {
+            return;
+        }
+
         $chat = in_array('chat', $this->announcement->channels, true);
         $mail = in_array('mail', $this->announcement->channels, true);
 

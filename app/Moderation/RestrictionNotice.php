@@ -38,6 +38,10 @@ class RestrictionNotice extends Notification
             $mail->line(__('account::restrictions.comment').': '.$restriction->comment);
         }
 
+        if ($restriction->mayBeAppealed()) {
+            $mail->line(__('account::restrictions.mail_appeal'));
+        }
+
         return $mail->action(__('account::restrictions.rules'), rtrim((string) config('app.url'), '/').'/rules');
     }
 }

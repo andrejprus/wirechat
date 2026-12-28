@@ -37,4 +37,5 @@ return [
     'answer_reported' => 'Answer to the reported person (sent by email)',
     'unfounded' => 'The report was unfounded',
     'mail_subject' => 'About report #:number',
+    'handled' => 'Handled by',
 ];

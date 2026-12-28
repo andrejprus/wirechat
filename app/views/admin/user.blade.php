@@ -1,4 +1,5 @@
 <div class="flex flex-col gap-4 text-sm wrap-anywhere">
+    @include('app::admin.loading')
     <div class="flex flex-wrap items-center gap-3">
         <x-wirechat::button size="sm" icon="previous" wire:click="closeCard">{{ __('account::restrictions.back') }}</x-wirechat::button>
         <x-wirechat::avatar :src="$avatar['src']" class="size-16" />

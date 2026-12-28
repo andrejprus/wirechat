@@ -1,4 +1,5 @@
 <div class="flex flex-col gap-5 text-sm wrap-anywhere">
+    @include('app::admin.loading')
     @if ($this->notice)
         <p role="status" class="flex items-center gap-2 rounded-lg bg-zinc-100 p-3 dark:bg-zinc-800"><x-wirechat::glyph name="check" />{{ __('account::usercard.done') }}</p>
     @endif
@@ -53,6 +54,11 @@
             @if ($this->orphanCount !== null)
                 <span role="status">{{ __('account::system.orphans', ['count' => $this->orphanCount]) }}</span>
                 @if ($this->orphanCount > 0)
+                    <ul class="w-full text-xs">
+                        @foreach ($this->orphanFiles as $path)
+                            <li>{{ $path }}</li>
+                        @endforeach
+                    </ul>
                     <x-wirechat::button size="sm" icon="trash" wire:click="deleteOrphans" wire:confirm="{{ __('account::system.delete') }}?" wire:loading.attr="disabled">{{ __('account::system.delete') }}</x-wirechat::button>
                 @endif
             @endif
@@ -69,6 +75,17 @@
             <div><dt class="text-zinc-500 dark:text-zinc-400">{{ __('account::system.waiting') }}</dt><dd class="font-medium">{{ $waiting ?? __('account::system.unknown') }}</dd></div>
         </dl>
     </section>
+
+    @if ($canJobs && $pending)
+        <section>
+            <h2 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="clock" />{{ __('account::system.waiting') }}</h2>
+            <ul>
+                @foreach ($pending as $job)
+                    <li wire:key="pending-{{ $job['id'] }}">#{{ $job['id'] }} · {{ $job['class'] }} · {{ $job['queue'] }} · {{ __('account::system.attempts') }}: {{ $job['attempts'] }} · {{ $job['created'] }}</li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
 
     @if ($canJobs)
         <section>

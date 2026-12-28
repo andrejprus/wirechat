@@ -51,6 +51,17 @@
                 @include('app::admin.field', ['name' => 'customReason', 'label' => __('account::restrictions.custom'), 'long' => false])
             @endif
 
+            @include('app::admin.field', ['name' => 'reportId', 'label' => __('account::restrictions.report_number'), 'long' => false, 'inputType' => 'number'])
+            @if ($isUser)
+                <x-wirechat::label class="flex items-center gap-2 text-sm">
+                    <x-wirechat::input type="checkbox" wire:model="endSessions" class="size-4 accent-primary-600" />
+                    {{ __('account::restrictions.end_sessions') }}
+                </x-wirechat::label>
+            @endif
+            @if ($blocking)
+                @include('app::admin.field', ['name' => 'banDays', 'label' => __('account::restrictions.ban_days'), 'long' => false, 'inputType' => 'number'])
+            @endif
+
             <div class="flex flex-wrap gap-3">
                 <x-wirechat::label class="flex flex-col gap-1 text-sm">
                     {{ __('account::restrictions.type') }}
@@ -70,11 +81,11 @@
                         </x-wirechat::select>
                     </x-wirechat::label>
                     @if ($this->duration === 'date')
-                        @include('app::admin.field', ['name' => 'until', 'label' => __('account::restrictions.durations.date'), 'long' => false, 'inputType' => 'date'])
+                        @include('app::admin.field', ['name' => 'until', 'label' => __('account::restrictions.durations.date'), 'long' => false, 'inputType' => 'datetime-local'])
                     @endif
                 @endif
                 @if ($selected !== 'email')
-                    @include('app::admin.field', ['name' => 'startsOn', 'label' => __('account::restrictions.starts_on').' ('.$zone.')', 'long' => false, 'inputType' => 'date'])
+                    @include('app::admin.field', ['name' => 'startsOn', 'label' => __('account::restrictions.starts_on').' ('.$zone.')', 'long' => false, 'inputType' => 'datetime-local'])
                 @endif
             </div>
 
@@ -158,6 +169,10 @@
                     <p>{{ __('account::restrictions.forbidden_actions') }}: {{ implode(', ', array_map(fn (string $action): string => __('account::restrictions.actions.'.$action), $case['actions'])) }}</p>
                 @endif
                 <p class="text-zinc-500 dark:text-zinc-400">{{ $case['starts'] }} – {{ $case['ends'] ?? __('account::restrictions.forever') }}</p>
+                <p class="text-zinc-500 dark:text-zinc-400">{{ __('account::restrictions.imposed', ['name' => $case['by'] ?? '—', 'time' => $case['at']]) }}</p>
+                @if ($case['report'])
+                    <p><x-wirechat::link class="underline" :href="route('admin.reports', ['open' => $case['report']])">{{ __('account::reports.number', ['number' => $case['report']]) }}</x-wirechat::link></p>
+                @endif
                 @if ($case['comment'])
                     <p dir="auto">{{ __('account::restrictions.comment') }}: {{ $case['comment'] }}</p>
                 @endif
@@ -174,7 +189,7 @@
                     <p>{{ __('account::restrictions.appeal') }}: {{ __('account::restrictions.appeal_states.'.$case['appeal']) }}</p>
                 @endif
                 @if ($case['lifted'])
-                    <p class="text-zinc-500 dark:text-zinc-400" dir="auto">{{ __('account::restrictions.states.lifted') }}: {{ $case['lifted'] }} {{ $case['liftReason'] }}</p>
+                    <p class="text-zinc-500 dark:text-zinc-400" dir="auto">{{ __('account::restrictions.states.lifted') }}: {{ $case['lifted'] }} · {{ $case['liftedBy'] }} {{ $case['liftReason'] }}</p>
                 @endif
                 @if ($restrictable && $case['open'])
                     @error('password') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror

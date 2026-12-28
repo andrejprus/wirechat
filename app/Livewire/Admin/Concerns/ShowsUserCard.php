@@ -321,6 +321,31 @@ trait ShowsUserCard
         ];
     }
 
+    /**
+     * What the edit form holds, for whoever may only look.
+     *
+     * @return array<string, string>
+     */
+    private function profileFacts(User $user): array
+    {
+        $fields = $this->cardFields($user);
+        $names = ['countries' => 'country_code', 'occupations' => 'occupation', 'timezones' => 'timezone'];
+        $facts = [];
+
+        foreach (['username', 'about', 'occupation', 'interests', 'country_code', 'city', 'timezone', 'locale'] as $name) {
+            $value = $fields['card'][$name] ?? '';
+            $list = array_search($name, $names, true);
+            $facts[__('account::users.profile.'.$name)] = match (true) {
+                $value === '' => '',
+                $name === 'locale' => SetLocale::LOCALES[$value] ?? $value,
+                $list !== false => array_column(ProfileOptions::list($list), 'label', 'value')[$value] ?? $value,
+                default => $value,
+            };
+        }
+
+        return $facts + [__('account::usercard.tags') => $fields['tags'], __('account::restrictions.note') => $fields['notes']];
+    }
+
     private function cardView(User $user, UserDirectory $directory): View
     {
         $administrator = $this->administrator();
@@ -372,7 +397,7 @@ trait ShowsUserCard
                 __('account::users.last_activity') => $date($directory->lastActive($user)),
                 __('account::admin.statistics.conversations') => (int) $numbers['chats']->get($id, 0),
                 __('account::admin.statistics.messages') => (int) $numbers['messages']->get($id, 0),
-            ] + $files, static fn (mixed $value): bool => filled($value)),
+            ] + $this->profileFacts($user) + $files, static fn (mixed $value): bool => filled($value)),
             'twoFactor' => DB::table('two_factor')->where('user_id', $id)->whereNotNull('confirmed_at')->exists(),
             'sessions' => array_map(fn (object $session): array => [
                 'id' => $session->id, 'ip' => $session->ip, 'device' => Device::describe($session->device),

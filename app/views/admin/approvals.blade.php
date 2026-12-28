@@ -1,4 +1,5 @@
 <div class="flex flex-col gap-3 text-sm wrap-anywhere">
+    @include('app::admin.loading')
     @include('app::admin.field', ['name' => 'password', 'label' => __('account::restrictions.password'), 'long' => false, 'inputType' => 'password'])
     <ul class="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-700">
         @forelse ($requests as $request)

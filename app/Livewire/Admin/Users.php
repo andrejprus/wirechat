@@ -91,7 +91,7 @@ class Users extends Component
 
     protected function columns(): array
     {
-        return collect(['id', 'email', 'username', 'role', 'country', 'language', 'groups', 'chats', 'messages', 'files', 'complaints', 'violations', 'registered', 'seen'])
+        return collect(['id', 'status', 'email', 'username', 'role', 'country', 'language', 'groups', 'chats', 'messages', 'files', 'complaints', 'violations', 'registered', 'seen'])
             ->mapWithKeys(fn (string $column): array => [$column => __('account::users.columns.'.$column)])->all();
     }
 
@@ -122,6 +122,13 @@ class Users extends Component
             $count = static fn (string $name): int => (int) $numbers[$name]->get($id, 0);
             $role = $user->isAdministrator() ? __('account::users.owner')
                 : ($roles->get($id)?->map(fn (RoleAssignment $held): ?string => $held->role?->label())->implode(', '));
+            $status = __('account::users.statuses.'.match (true) {
+                in_array($id, $held, true) => 'binned',
+                $user->isBlocked() => 'blocked',
+                $user->cases()->isNotEmpty() => 'limited',
+                ! $user->hasVerifiedEmail() => 'unverified',
+                default => 'active',
+            });
             $badges = array_values(array_filter([
                 $user->isBlocked() ? ['label' => __('account::admin.users.blocked'), 'icon' => 'ban', 'tone' => 'danger'] : null,
                 ! $user->isBlocked() && $user->cases()->isNotEmpty() ? ['label' => __('account::users.statuses.limited'), 'icon' => 'warning', 'tone' => 'warning'] : null,
@@ -138,6 +145,7 @@ class Users extends Component
                 'badges' => $badges,
                 'cells' => [
                     'id' => $id,
+                    'status' => $status,
                     'email' => $user->email,
                     'username' => $profile?->username ? '@'.$profile->username : null,
                     'role' => $role,

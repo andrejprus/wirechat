@@ -1,5 +1,9 @@
 @extends('wirechat::layouts.app')
 
+@push('wirechat-banner')
+    @include('app::banner')
+@endpush
+
 @section('content')
     <div class="h-full overflow-y-auto text-zinc-900 dark:text-zinc-100">
         <div class="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">

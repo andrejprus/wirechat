@@ -17,6 +17,7 @@ return [
     ],
     'duration' => 'Duration',
     'durations' => [
+        'forever' => 'Until lifted',
         '1h' => '1 hour',
         '1d' => '1 day',
         '3d' => '3 days',
@@ -103,4 +104,9 @@ return [
     'new_end' => 'New end date',
     'not_shorter' => 'The new end must be earlier than the current one.',
     'appeal_mail_subject' => 'The answer to your appeal',
+    'report_number' => 'Linked report (number)',
+    'end_sessions' => 'Sign out of every session now',
+    'ban_days' => 'Registration ban, days (empty: as long as the case)',
+    'imposed' => 'Imposed by :name, :time',
+    'mail_appeal' => 'You can appeal: sign in and open the notice about this case.',
 ];

@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Admin\SettingsCatalogue;
 use App\Services\Admin\Settings;
 use App\View\Composers\Brand;
+use App\View\Composers\SignInOptions;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -21,6 +22,7 @@ class SettingsServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer(['app::auth.layout', 'app::layouts.app-shell', 'app::banner'], Brand::class);
+        View::composer(['app::auth.login', 'app::auth.register'], SignInOptions::class);
 
         $this->app->booted(function (): void {
             $panel = Wirechat::getDefaultPanel();

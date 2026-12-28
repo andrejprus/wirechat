@@ -10,10 +10,12 @@
         @include('app::auth.field', ['name' => 'password', 'type' => 'password', 'label' => __('app::auth.fields.password'), 'autocomplete' => 'current-password'])
 
         <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <x-wirechat::label class="flex items-center gap-2 text-zinc-600 dark:text-zinc-300">
-                <x-wirechat::input type="checkbox" name="remember" value="1" class="size-4 accent-primary-600" :checked="(bool) old('remember')" />
-                {{ __('app::auth.login.remember') }}
-            </x-wirechat::label>
+            @if ($canRemember)
+                <x-wirechat::label class="flex items-center gap-2 text-zinc-600 dark:text-zinc-300">
+                    <x-wirechat::input type="checkbox" name="remember" value="1" class="size-4 accent-primary-600" :checked="(bool) old('remember')" />
+                    {{ __('app::auth.login.remember') }}
+                </x-wirechat::label>
+            @endif
             @include('app::auth.link', ['href' => route('password.request'), 'icon' => 'question', 'label' => __('app::auth.login.forgot')])
         </div>
 

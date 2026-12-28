@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Concerns;
 
 use App\Admin\Avatars;
 use App\Admin\Editing;
+use App\Admin\SessionRegistry;
 use App\Models\User;
 use App\Moderation\Ladder;
 use App\Moderation\Reasons;
@@ -90,6 +91,15 @@ trait ManagesCases
     #[FlatInput]
     public string $liftReason = '';
 
+    #[FlatInput]
+    public string $reportId = '';
+
+    #[FlatInput]
+    public string $banDays = '';
+
+    #[FlatInput]
+    public bool $endSessions = false;
+
     abstract protected function caseSubject(int $id): User|Group|null;
 
     /** @return list<string> */
@@ -148,6 +158,14 @@ trait ManagesCases
         }
     }
 
+    /** @return list<string> a limit can stand until it is lifted, a temporary block cannot */
+    private function durations(): array
+    {
+        $listed = array_keys(self::DURATIONS);
+
+        return $this->type === 'temporary' || ($this->type === '' && $this->caseTypes()[0] === 'temporary') ? $listed : [...$listed, 'forever'];
+    }
+
     /** Fills the comment with a saved template. */
     public function useCommentTemplate(mixed $id): void
     {
@@ -178,10 +196,13 @@ trait ManagesCases
 
         $this->validate([
             'type' => ['required', Rule::in($this->caseTypes())],
-            'duration' => [Rule::requiredIf($timed), Rule::in(array_keys(self::DURATIONS))],
-            'until' => [Rule::requiredIf($timed && $this->duration === 'date'), 'nullable', 'date_format:Y-m-d', 'after:today'],
+            'duration' => [Rule::requiredIf($timed), Rule::in($this->durations())],
+            'until' => [Rule::requiredIf($timed && $this->duration === 'date'), 'nullable', 'date_format:Y-m-d,Y-m-d\\TH:i', 'after:now'],
             // Confirming the address is asked for at once.
-            'startsOn' => $this->type === 'email' ? ['prohibited'] : ['nullable', 'date_format:Y-m-d', 'after:today'],
+            'startsOn' => $this->type === 'email' ? ['prohibited'] : ['nullable', 'date_format:Y-m-d,Y-m-d\\TH:i', 'after:now'],
+            'reportId' => ['nullable', 'integer', 'exists:reports,id'],
+            'banDays' => ['nullable', 'integer', 'between:1,3650'],
+            'endSessions' => ['boolean'],
             'reason' => ['required', Rule::in(Reasons::available())],
             'customReason' => [Rule::requiredIf($this->reason === Reasons::OTHER), 'string', 'max:500'],
             'comment' => [Rule::requiredIf($this->reason !== Reasons::OTHER && Reasons::commentRequired($this->reason)), 'string', 'max:2000'],
@@ -196,9 +217,14 @@ trait ManagesCases
 
         $zone = ViewerZone::of($administrator);
         $day = static fn (string $value): Carbon => Carbon::parse($value, $zone);
-        $starts = $this->startsOn === '' ? now() : $day($this->startsOn)->startOfDay()->utc();
+        // A date alone means its first moment to start and its last to end.
+        $starts = $this->startsOn === '' ? now() : (strlen($this->startsOn) === 10 ? $day($this->startsOn)->startOfDay() : $day($this->startsOn))->utc();
         $hours = self::DURATIONS[$this->duration] ?? null;
-        $ends = ! $timed ? null : ($hours === null ? $day($this->until)->endOfDay()->utc() : $starts->copy()->addHours($hours));
+        $ends = match (true) {
+            ! $timed, $this->duration === 'forever' => null,
+            $hours === null => (strlen($this->until) === 10 ? $day($this->until)->endOfDay() : $day($this->until))->utc(),
+            default => $starts->copy()->addHours($hours),
+        };
 
         if ($ends !== null && $ends <= $starts) {
             throw ValidationException::withMessages(['until' => __('account::restrictions.ends_before_start')]);
@@ -220,7 +246,18 @@ trait ManagesCases
             'appeal_until' => $this->appealUntil === '' ? null : $day($this->appealUntil)->endOfDay()->utc(),
             'evidence_path' => $file?->store('moderation/evidence', 'local') ?: null,
             'evidence_name' => $file ? mb_substr($file->getClientOriginalName(), -120) : null,
+            'report_id' => $this->reportId === '' ? null : (int) $this->reportId,
         ], $this->notify, $bans);
+
+        // The ban on registering may run for its own time.
+        if ($bans !== [] && $this->banDays !== '') {
+            RegistrationBan::query()->whereIn('restriction_id', Restriction::query()->where('subject_type', 'user')->where('subject_id', $subject->getKey())->latest('id')->limit(1)->pluck('id'))
+                ->update(['ends_at' => $starts->copy()->addDays((int) $this->banDays)]);
+        }
+
+        if ($this->endSessions && $subject instanceof User) {
+            app(SessionRegistry::class)->end($subject);
+        }
 
         $this->resetForm();
     }
@@ -268,7 +305,7 @@ trait ManagesCases
     private function resetForm(): void
     {
         $this->reset('type', 'duration', 'until', 'startsOn', 'reasonSearch', 'reason', 'customReason', 'comment', 'note', 'notify',
-            'appealable', 'appealUntil', 'banEmail', 'banDomain', 'banIp', 'forbidden', 'evidence', 'password', 'liftReason');
+            'appealable', 'appealUntil', 'banEmail', 'banDomain', 'banIp', 'reportId', 'banDays', 'endSessions', 'forbidden', 'evidence', 'password', 'liftReason');
         // What the list shows as chosen is what is sent.
         $this->type = $this->caseTypes()[0];
         $this->resetValidation();
@@ -298,6 +335,7 @@ trait ManagesCases
         $cases = Restriction::query()->where('subject_type', $isUser ? 'user' : 'group')->where('subject_id', $subject->getKey())
             ->with('appeals')->latest('id')->limit(50)->get();
         $date = static fn (?Carbon $at): ?string => $at?->copy()->setTimezone($zone)->isoFormat('LLL');
+        $authors = User::query()->whereKey($cases->pluck('created_by')->merge($cases->pluck('lifted_by'))->filter()->unique()->all())->pluck('name', 'id');
 
         return view('app::admin.restrict', [
             'busy' => Editing::open(($isUser ? 'user:' : 'group:').$subject->getKey(), $administrator),
@@ -312,7 +350,7 @@ trait ManagesCases
             'selected' => $type,
             'timed' => in_array($type, Restriction::TIMED, true),
             'blocking' => $isUser && in_array($type, Restriction::BLOCKING, true),
-            'durations' => array_keys(self::DURATIONS),
+            'durations' => $this->durations(),
             'forbiddable' => Restriction::ACTIONS,
             'address' => $isUser ? $this->lastAddress($subject) : null,
             'step' => $isUser ? Ladder::next($subject) : null,
@@ -320,6 +358,10 @@ trait ManagesCases
             'groups' => $groups,
             'custom' => $this->reason === Reasons::OTHER,
             'cases' => $cases->map(fn (Restriction $case): array => [
+                'by' => $authors->get($case->created_by),
+                'at' => $case->created_at?->copy()->setTimezone($zone)->isoFormat('LLL'),
+                'liftedBy' => $authors->get($case->lifted_by),
+                'report' => $case->report_id,
                 'id' => $case->id,
                 'state' => $case->state(),
                 'open' => in_array($case->state(), ['active', 'scheduled'], true),

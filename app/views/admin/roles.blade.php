@@ -1,4 +1,5 @@
 <div class="flex flex-col gap-4 text-sm wrap-anywhere">
+    @include('app::admin.loading')
     @if ($this->saved)
         <p role="status" class="flex items-center gap-2 rounded-lg bg-zinc-100 p-3 dark:bg-zinc-800"><x-wirechat::glyph name="check" />{{ __('account::usercard.done') }}</p>
     @endif

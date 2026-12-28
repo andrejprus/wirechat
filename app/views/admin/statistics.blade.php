@@ -1,4 +1,5 @@
 <div class="flex flex-col gap-5 text-sm wrap-anywhere">
+    @include('app::admin.loading')
     @if ($attention)
         <section aria-label="{{ __('account::statistics.needs_attention') }}" class="flex flex-wrap gap-2">
             @foreach ($attention as $item)

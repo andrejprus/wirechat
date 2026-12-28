@@ -1,4 +1,5 @@
 <div class="flex flex-col gap-4 text-sm wrap-anywhere">
+    @include('app::admin.loading')
     <div class="flex flex-wrap items-center gap-3">
         <x-wirechat::button size="sm" icon="previous" wire:click="back" wire:loading.attr="disabled">{{ __('account::reports.back') }}</x-wirechat::button>
         <h2 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="flag" />{{ __('account::reports.number', ['number' => $report->id]) }}</h2>
@@ -23,6 +24,16 @@
                         —
                     @endif
                 </dd>
+            </div>
+        @endforeach
+        <div>
+            <dt class="text-zinc-500 dark:text-zinc-400">{{ __('account::lists.kind') }}</dt>
+            <dd>{{ __('account::reports.targets.'.$report->target_type) }}</dd>
+        </div>
+        @foreach ($outcome as $label => $value)
+            <div wire:key="outcome-{{ $loop->index }}">
+                <dt class="text-zinc-500 dark:text-zinc-400">{{ $label }}</dt>
+                <dd class="whitespace-pre-line" dir="auto">{{ $value }}</dd>
             </div>
         @endforeach
         <div>

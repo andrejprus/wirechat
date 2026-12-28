@@ -27,4 +27,5 @@ return [
     'warning_subject' => 'Administration: warning',
     'warning_disk' => 'The disk is :percent% full.',
     'warning_queue' => ':count jobs are waiting.',
+    'all_files' => 'All files',
 ];

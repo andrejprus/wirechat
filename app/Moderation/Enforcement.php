@@ -105,7 +105,7 @@ class Enforcement
         abort_if($settings->archived, 403, __('account::groups.rules.archived'));
         abort_if($kind === 'file' && ! $settings->allow_files, 403, __('account::groups.rules.files'));
         abort_if($kind === 'voice' && ! $settings->allow_voice, 403, __('account::groups.rules.voice'));
-        abort_if(! $settings->allow_links && $body !== null && preg_match('~(https?://|www\.|\b[a-z0-9-]+\.(com|net|org|ru|lt|io|me)\b)~i', $body) === 1, 403, __('account::groups.rules.links'));
+        abort_if(! $settings->allow_links && $body !== null && preg_match('~(https?://|www\.|\b[a-z0-9-]+\.(com|net|org|ru|lt|io|me|info|biz|co|uk|de|fr|es|it|nl|pl|ua|by|kz|lv|ee|app|dev|xyz|top|site|online|shop|link|gg|tv|cc)\b)~i', $body) === 1, 403, __('account::groups.rules.links'));
 
         // An album or a text with files is one send, so it is asked once per request.
         $passed = 'wirechat.slow_mode.'.$conversationId;

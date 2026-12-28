@@ -1,4 +1,5 @@
 <div class="flex flex-col gap-5 text-sm wrap-anywhere">
+    @include('app::admin.loading')
     <section class="flex flex-col gap-3">
         <div class="flex flex-wrap items-end gap-2">
             @include('app::admin.field', ['name' => 'search', 'label' => __('account::restrictions.reason_search'), 'long' => false, 'live' => true])

@@ -10,15 +10,18 @@ use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Moderation\Announcement;
 use App\Moderation\Journal;
 use App\Moderation\ViewerZone;
+use App\Services\Account\ProfileOptions;
 use App\Services\Banners;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 
 class Announcements extends Component
@@ -101,6 +104,7 @@ class Announcements extends Component
             'form.ends' => ['nullable', 'date', 'after:now'],
             'form.importance' => ['required', 'integer', 'between:1,3'],
         ]);
+        $this->knownAudience((string) $this->form['audience'], trim((string) ($this->form['audience_value'] ?? '')));
         $zone = ViewerZone::of($administrator);
         $time = fn (string $field): ?Carbon => trim((string) ($this->form[$field] ?? '')) === '' ? null : Carbon::parse((string) $this->form[$field], $zone)->utc();
         $texts = static fn (array $values): array => array_filter(array_intersect_key(array_map(static fn (mixed $text): string => trim((string) $text), $values), SetLocale::LOCALES));
@@ -115,6 +119,20 @@ class Announcements extends Component
         $this->editingId = null;
     }
 
+    private function knownAudience(string $audience, string $value): void
+    {
+        $known = match ($audience) {
+            'locale' => isset(SetLocale::LOCALES[$value]),
+            'country' => in_array($value, array_column(ProfileOptions::list('countries'), 'value'), true),
+            'group' => ctype_digit($value) && Wirechat::groupModelClass()::query()->whereKey((int) $value)->exists(),
+            default => true,
+        };
+
+        if (! $known) {
+            throw ValidationException::withMessages(['form.audience_value' => __('account::announcements.unknown_audience')]);
+        }
+    }
+
     /** Sending cannot be taken back, so the password is asked for. */
     public function send(mixed $id, Banners $banners, Journal $journal): void
     {
@@ -126,7 +144,7 @@ class Announcements extends Component
         $banners->changed();
 
         if (array_intersect($one->channels, ['chat', 'mail']) !== []) {
-            DeliverAnnouncement::dispatch($one, $administrator);
+            DeliverAnnouncement::dispatch($one, $administrator)->delay($one->starts_at?->isFuture() ? $one->starts_at : null);
         }
     }
 

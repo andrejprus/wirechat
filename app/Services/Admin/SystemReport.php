@@ -165,6 +165,12 @@ class SystemReport
         ];
     }
 
+    /** @return list<object> the oldest of the jobs still waiting in the database queue */
+    public function pendingJobs(): array
+    {
+        return Schema::hasTable('jobs') ? DB::table('jobs')->orderBy('id')->limit(50)->get()->all() : [];
+    }
+
     /** @return list<object> */
     public function failedJobs(): array
     {

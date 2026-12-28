@@ -26,6 +26,7 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Models\Group;
@@ -622,8 +623,10 @@ trait ManagesGroup
             'ID' => $group->getKey(),
             __('account::groups.columns.created') => $date($group->created_at),
             __('account::groups.columns.activity') => $date(Wirechat::messageModelClass()::query()->withoutGlobalScopes()->where('conversation_id', $group->conversation_id)->max('created_at')),
-            __('account::groups.fields.link') => $group->inviteLinks()->whereNull('revoked_at')->latest('is_primary')->exists() ? __('account::users.yes') : __('account::users.no'),
-        ], filled(...));
+            __('account::admin.roles.owner') => $group->conversation->participants()->where('role', ParticipantRole::OWNER)->first()?->getRelationValue('participantable')?->getAttribute('name'),
+            __('account::groups.fields.link') => ($link = $group->inviteLinks()->whereNull('revoked_at')->latest('is_primary')->first()) === null
+                ? __('account::users.no') : route(Wirechat::getDefaultPanel()->generateRouteName('invite.show'), ['token' => $link->token]),
+        ] + ($data['canManage'] ? [] : $this->readOnlyFacts($group)), filled(...));
         $data['rights'] = GroupManagement::RIGHTS;
         $data['slowModes'] = GroupSettings::SLOW_MODES;
         $data['lifetimes'] = GroupManagement::LIFETIMES;
@@ -632,5 +635,25 @@ trait ManagesGroup
             ->map(static fn (JournalEntry $entry): array => ['time' => $date($entry->created_at), 'action' => JournalEntry::label($entry->action), 'actor' => $entry->actor_label])->all();
 
         return view('app::admin.group', $data);
+    }
+
+    /** @return array<string, string|null> what the form holds, for whoever may only look */
+    private function readOnlyFacts(Group $group): array
+    {
+        $settings = GroupSettings::query()->where('conversation_id', $group->conversation_id)->first();
+        $yes = static fn (mixed $on): string => __($on ? 'account::users.yes' : 'account::users.no');
+        $facts = [
+            __('account::groups.fields.name') => (string) $group->name,
+            __('account::groups.fields.description') => (string) $group->description,
+            __('account::groups.columns.type') => __('account::groups.states.'.($group->isPublic() ? 'public' : 'private')),
+            __('account::usercard.tags') => $settings?->tags,
+            __('account::restrictions.note') => $settings?->notes,
+        ];
+
+        foreach (['verified', 'hidden', 'archived'] as $flag) {
+            $facts[__('account::groups.fields.'.$flag)] = $yes($settings?->{$flag});
+        }
+
+        return $facts;
     }
 }

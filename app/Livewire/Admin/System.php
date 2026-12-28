@@ -7,6 +7,7 @@ use App\Livewire\Admin\Concerns\ConfirmsPassword;
 use App\Models\User;
 use App\Moderation\Journal;
 use App\Services\Admin\SystemReport;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -38,6 +39,10 @@ class System extends Component
 
     #[Locked]
     public ?int $orphanCount = null;
+
+    /** @var list<string> the first of the files without a record */
+    #[Locked]
+    public array $orphanFiles = [];
 
     #[Locked]
     public string $notice = '';
@@ -77,7 +82,9 @@ class System extends Component
     public function findOrphans(SystemReport $report): void
     {
         $this->administrator('storage.manage');
-        $this->orphanCount = count($report->orphans());
+        $orphans = $report->orphans();
+        $this->orphanCount = count($orphans);
+        $this->orphanFiles = array_slice($orphans, 0, 100);
     }
 
     public function deleteOrphans(SystemReport $report, Journal $journal): void
@@ -88,6 +95,7 @@ class System extends Component
         Storage::disk(Wirechat::storage()->disk())->delete($orphans);
         $journal->record($administrator, 'storage_cleared', null, null, ['lost_files' => count($orphans)]);
         $this->orphanCount = null;
+        $this->orphanFiles = [];
         $this->notice = 'cleaned';
     }
 
@@ -129,6 +137,7 @@ class System extends Component
             'space' => [
                 __('account::system.database') => $size($disk['database']),
                 __('account::system.free') => $size($disk['free']).' / '.$size($disk['total']),
+                __('account::system.all_files') => $size(array_sum(array_column($report->byKind(), 1))),
             ] + collect($report->byKind())->mapWithKeys(static fn (array $kind, string $name): array => [__('account::users.file_kinds.'.$name) => $kind[0].' · '.$size($kind[1])])->all(),
             'used' => $report->usedPercent(),
             'byUser' => array_map(static fn (array $row): array => [$row['user']->name ?? '—', $size($row['bytes'])], $report->byUser()),
@@ -139,12 +148,19 @@ class System extends Component
             'services' => $report->services(),
             'waiting' => $report->waitingJobs(),
             'canJobs' => $canJobs,
+            'pending' => $canJobs ? array_map(static fn (object $job): array => [
+                'id' => $job->id,
+                'queue' => $job->queue,
+                'class' => class_basename((string) (json_decode($job->payload, true)['displayName'] ?? '')),
+                'attempts' => $job->attempts,
+                'created' => Carbon::createFromTimestamp($job->created_at)->diffForHumans(),
+            ], $report->pendingJobs()) : [],
             'canStorage' => $canStorage,
             'jobs' => $canJobs ? array_map(static fn (object $job): array => [
                 'id' => $job->id,
                 'queue' => $job->queue,
                 'class' => class_basename((string) (json_decode($job->payload, true)['displayName'] ?? '')),
-                'attempts' => json_decode($job->payload, true)['attempts'] ?? null,
+                'attempts' => json_decode($job->payload, true)['attempts'] ?? json_decode($job->payload, true)['maxTries'] ?? null,
                 'failed' => $job->failed_at,
                 // The first line only: the rest can quote data.
                 'error' => mb_substr((string) strtok((string) $job->exception, "\n"), 0, 200),
