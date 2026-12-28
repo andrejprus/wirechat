@@ -17,9 +17,6 @@ return [
                 'label' => '새 그룹',
             ],
         ],
-        'messages' => [
-            'empty_search_result' => '검색 조건에 맞는 사용자를 찾을 수 없습니다.',
-        ],
     ],
 
     'group' => [
@@ -57,7 +54,6 @@ return [
         ],
         'messages' => [
             'members_limit_error' => '멤버 수는 :count명을 초과할 수 없습니다.',
-            'empty_search_result' => '검색 조건에 맞는 사용자를 찾을 수 없습니다.',
         ],
     ],
 ];

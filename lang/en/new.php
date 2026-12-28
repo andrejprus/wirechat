@@ -23,11 +23,6 @@ return [
             ],
 
         ],
-
-        'messages' => [
-
-            'empty_search_result' => 'No users found matching your search.',
-        ],
     ],
 
     // new-group component
@@ -71,7 +66,6 @@ return [
 
         'messages' => [
             'members_limit_error' => 'Members cannot exceed  :count',
-            'empty_search_result' => 'No users found matching your search.',
         ],
     ],
 

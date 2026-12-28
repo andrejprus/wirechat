@@ -17,9 +17,6 @@ return [
                 'label' => 'Uusi ryhmä',
             ],
         ],
-        'messages' => [
-            'empty_search_result' => 'Hakuasi vastaavia käyttäjiä ei löytynyt.',
-        ],
     ],
 
     'group' => [
@@ -57,7 +54,6 @@ return [
         ],
         'messages' => [
             'members_limit_error' => 'Jäsenten enimmäismäärä on :count.',
-            'empty_search_result' => 'Hakuasi vastaavia käyttäjiä ei löytynyt.',
         ],
     ],
 ];

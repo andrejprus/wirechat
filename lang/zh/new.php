@@ -17,9 +17,6 @@ return [
                 'label' => '新建群聊',
             ],
         ],
-        'messages' => [
-            'empty_search_result' => '未找到匹配的用户。',
-        ],
     ],
 
     'group' => [
@@ -57,7 +54,6 @@ return [
         ],
         'messages' => [
             'members_limit_error' => '群成员不能超过 :count 人。',
-            'empty_search_result' => '未找到匹配的用户。',
         ],
     ],
 ];

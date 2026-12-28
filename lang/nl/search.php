@@ -17,4 +17,7 @@ return [
     'clear_text' => 'Tekst wissen',
     'in_messages' => 'Zoeken in berichten',
     'own_account' => 'Dit is je eigen account. Je kunt jezelf niet schrijven.',
+    'people_hint' => 'Probeer een naam, @gebruikersnaam, volledig e-mailadres of telefoonnummer.',
+    'messages_hint' => 'Probeer andere woorden of een andere datum.',
+    'chats_hint' => 'Controleer de spelling of probeer een andere naam.',
 ];

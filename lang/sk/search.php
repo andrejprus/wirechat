@@ -17,4 +17,7 @@ return [
     'clear_text' => 'Vymazať text',
     'in_messages' => 'Hľadať v správach',
     'own_account' => 'Toto je váš vlastný účet. Sami sebe písať nemôžete.',
+    'people_hint' => 'Skúste meno, @prezývku, celý e-mail alebo telefónne číslo.',
+    'messages_hint' => 'Skúste iné slová alebo iný dátum.',
+    'chats_hint' => 'Skontrolujte pravopis alebo skúste iné meno.',
 ];

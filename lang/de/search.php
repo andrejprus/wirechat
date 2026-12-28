@@ -17,4 +17,7 @@ return [
     'clear_text' => 'Text löschen',
     'in_messages' => 'In Nachrichten suchen',
     'own_account' => 'Das ist dein eigenes Konto. Du kannst dir nicht selbst schreiben.',
+    'people_hint' => 'Versuche Name, @Benutzername, vollständige E-Mail-Adresse oder Telefonnummer.',
+    'messages_hint' => 'Versuche andere Wörter oder ein anderes Datum.',
+    'chats_hint' => 'Prüfe die Schreibweise oder versuche einen anderen Namen.',
 ];

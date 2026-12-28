@@ -17,9 +17,6 @@ return [
                 'label' => 'Új csoport',
             ],
         ],
-        'messages' => [
-            'empty_search_result' => 'Nem található a keresésnek megfelelő felhasználó.',
-        ],
     ],
     'group' => [
         'labels' => [
@@ -56,7 +53,6 @@ return [
         ],
         'messages' => [
             'members_limit_error' => 'A tagok maximális száma :count.',
-            'empty_search_result' => 'Nem található a keresésnek megfelelő felhasználó.',
         ],
     ],
 ];

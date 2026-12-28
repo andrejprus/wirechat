@@ -17,4 +17,7 @@ return [
     'clear_text' => 'Effacer le texte',
     'in_messages' => 'Rechercher dans les messages',
     'own_account' => 'Il s’agit de votre propre compte. Vous ne pouvez pas vous écrire à vous-même.',
+    'people_hint' => 'Essayez un nom, un @identifiant, une adresse e-mail complète ou un numéro de téléphone.',
+    'messages_hint' => 'Essayez d’autres mots ou une autre date.',
+    'chats_hint' => 'Vérifiez l’orthographe ou essayez un autre nom.',
 ];

@@ -9,7 +9,7 @@
             </header>
 
             @if ($segments === [])
-                <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('wirechat::group_rules.empty') }}</p>
+                <x-wirechat::empty-state icon="list" :title="__('wirechat::group_rules.empty')" />
             @else
                 <x-wirechat::group-rules :segments="$segments" />
             @endif

@@ -17,9 +17,6 @@ return [
                 'label' => 'Nová skupina',
             ],
         ],
-        'messages' => [
-            'empty_search_result' => 'Vášmu vyhľadávaniu nezodpovedajú žiadni používatelia.',
-        ],
     ],
     'group' => [
         'labels' => [
@@ -56,7 +53,6 @@ return [
         ],
         'messages' => [
             'members_limit_error' => 'Maximálny počet členov je :count.',
-            'empty_search_result' => 'Vášmu vyhľadávaniu nezodpovedajú žiadni používatelia.',
         ],
     ],
 ];

@@ -17,9 +17,6 @@ return [
                 'label' => 'Нова група',
             ],
         ],
-        'messages' => [
-            'empty_search_result' => 'За вашим запитом користувачів не знайдено.',
-        ],
     ],
     'group' => [
         'labels' => [
@@ -56,7 +53,6 @@ return [
         ],
         'messages' => [
             'members_limit_error' => 'Максимальна кількість учасників — :count.',
-            'empty_search_result' => 'За вашим запитом користувачів не знайдено.',
         ],
     ],
 ];

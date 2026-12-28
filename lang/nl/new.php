@@ -17,9 +17,6 @@ return [
                 'label' => 'Nieuwe groep',
             ],
         ],
-        'messages' => [
-            'empty_search_result' => 'Geen gebruikers gevonden die aan je zoekopdracht voldoen.',
-        ],
     ],
 
     'group' => [
@@ -57,7 +54,6 @@ return [
         ],
         'messages' => [
             'members_limit_error' => 'Maximumaantal leden: :count',
-            'empty_search_result' => 'Geen gebruikers gevonden die aan je zoekopdracht voldoen.',
         ],
     ],
 ];

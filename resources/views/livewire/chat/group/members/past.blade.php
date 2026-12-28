@@ -6,9 +6,7 @@
         <div wire:loading.delay wire:target="search" class="w-full"><x-wirechat::skeleton shape="rows" :count="4" /></div>
         <section wire:loading.delay.remove wire:target="search" class="my-4">
             @if ($pastMembers->isEmpty())
-                <div class="flex min-h-32 items-center justify-center text-center">
-                    <p class="text-sm text-gray-600 dark:text-gray-300">{{ __('wirechat::chat.group.past_members.labels.no_results') }}</p>
-                </div>
+                <x-wirechat::empty-state icon="users" :title="__('wirechat::chat.group.past_members.labels.no_results')" />
             @else
                 <ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
                     @foreach ($pastMembers as $pastMember)

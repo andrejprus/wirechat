@@ -17,4 +17,7 @@ return [
     'clear_text' => 'Metni temizle',
     'in_messages' => 'Mesajlarda ara',
     'own_account' => 'Bu sizin kendi hesabınız. Kendinize mesaj yazamazsınız.',
+    'people_hint' => 'Ad, @kullanıcı adı, tam e-posta adresi veya telefon numarası deneyin.',
+    'messages_hint' => 'Başka sözcükler veya farklı bir tarih deneyin.',
+    'chats_hint' => 'Yazımı kontrol edin veya başka bir ad deneyin.',
 ];

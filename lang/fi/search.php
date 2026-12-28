@@ -17,4 +17,7 @@ return [
     'clear_text' => 'Tyhjennä teksti',
     'in_messages' => 'Etsi viesteistä',
     'own_account' => 'Tämä on oma tilisi. Et voi kirjoittaa itsellesi.',
+    'people_hint' => 'Kokeile nimeä, @käyttäjänimeä, koko sähköpostiosoitetta tai puhelinnumeroa.',
+    'messages_hint' => 'Kokeile muita sanoja tai toista päivämäärää.',
+    'chats_hint' => 'Tarkista kirjoitusasu tai kokeile toista nimeä.',
 ];

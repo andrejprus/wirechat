@@ -27,6 +27,8 @@
         <section wire:loading.delay.remove wire:target="search" class="my-4">
             @if ($ownAccountSearched)
                 <x-wirechat::empty-state icon="user" dusk="own_account_search">{{ __('wirechat::search.own_account') }}</x-wirechat::empty-state>
+            @elseif (filled($search) && collect($users)->isEmpty())
+                <x-wirechat::empty-state icon="users" dusk="people_search_empty" :title="__('wirechat::lists.none_found')" :hint="__('wirechat::search.people_hint')" />
             @elseif ($users)
                 <ul class="overflow-auto flex flex-col">
                     @foreach ($userRows as ['user' => $user, 'isSelected' => $isSelected])

@@ -1,7 +1,11 @@
-{{-- A list or a section with nothing in it. --}}
-@props(['icon' => 'inbox'])
+{{-- A list or a section with nothing in it: a picture, what it is and, where it helps, what to try.
+     "compact" is for pickers and short places inside a form. --}}
+@props(['icon' => 'inbox', 'title' => null, 'hint' => null, 'compact' => false])
 
-<div {{ $attributes->class('flex flex-col items-center gap-2 px-4 py-8 text-center text-sm text-zinc-500 dark:text-zinc-400') }}>
-    <x-wirechat::glyph :name="$icon" bare class="size-8 text-zinc-400 dark:text-zinc-500" />
-    <p>{{ $slot }}</p>
+<div {{ $attributes->class(['wc-empty', 'wc-empty-compact' => $compact]) }}>
+    <span class="wc-empty-art"><x-wirechat::glyph :name="$icon" bare class="wc-empty-icon" /></span>
+    <p class="wc-empty-title">{{ $title ?? $slot }}</p>
+    @if ($hint)
+        <p class="wc-empty-hint">{{ $hint }}</p>
+    @endif
 </div>

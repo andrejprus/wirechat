@@ -92,9 +92,7 @@
             @endisset
         </div>
 
-        <p x-cloak x-show="term && !firstMatch" role="status" dusk="settings-empty" class="px-4 py-12 text-center text-sm text-zinc-600 dark:text-zinc-400">
-            {{ __('wirechat::chats.settings.search.empty') }}
-        </p>
+        <x-wirechat::empty-state icon="search" x-cloak x-show="term && !firstMatch" role="status" dusk="settings-empty" :title="__('wirechat::chats.settings.search.empty')" />
 
         @isset ($footerView)
             <div x-show="!term" class="wc-settings-group mt-4">

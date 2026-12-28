@@ -91,9 +91,7 @@
                     </div>
                 </div>
                 @empty
-                    <div class="py-12 text-center text-sm text-gray-500 dark:text-gray-400">
-                        {{ __('wirechat::chat.group.join.requests.labels.empty_state') }}
-                    </div>
+                    <x-wirechat::empty-state icon="users" :title="__('wirechat::chat.group.join.requests.labels.empty_state')" />
                 @endforelse
             </div>
 

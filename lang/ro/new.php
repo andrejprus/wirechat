@@ -17,9 +17,6 @@ return [
                 'label' => 'Grup nou',
             ],
         ],
-        'messages' => [
-            'empty_search_result' => 'Nu s-au găsit utilizatori care să corespundă căutării tale.',
-        ],
     ],
     'group' => [
         'labels' => [
@@ -56,7 +53,6 @@ return [
         ],
         'messages' => [
             'members_limit_error' => 'Numărul maxim de membri este :count.',
-            'empty_search_result' => 'Nu s-au găsit utilizatori care să corespundă căutării tale.',
         ],
     ],
 ];

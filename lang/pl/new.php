@@ -17,9 +17,6 @@ return [
                 'label' => 'Nowa grupa',
             ],
         ],
-        'messages' => [
-            'empty_search_result' => 'Nie znaleziono użytkowników spełniających kryteria wyszukiwania.',
-        ],
     ],
     'group' => [
         'labels' => [
@@ -56,7 +53,6 @@ return [
         ],
         'messages' => [
             'members_limit_error' => 'Maksymalna liczba członków to :count.',
-            'empty_search_result' => 'Nie znaleziono użytkowników spełniających kryteria wyszukiwania.',
         ],
     ],
 ];

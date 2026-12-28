@@ -17,4 +17,7 @@ return [
     'clear_text' => 'Xóa văn bản',
     'in_messages' => 'Tìm trong tin nhắn',
     'own_account' => 'Đây là tài khoản của chính bạn. Bạn không thể nhắn tin cho chính mình.',
+    'people_hint' => 'Hãy thử tên, @tên người dùng, email đầy đủ hoặc số điện thoại.',
+    'messages_hint' => 'Hãy thử từ khác hoặc ngày khác.',
+    'chats_hint' => 'Kiểm tra chính tả hoặc thử tên khác.',
 ];

@@ -15,9 +15,13 @@
 
     <div wire:loading.delay wire:target="search" class="w-full"><x-wirechat::skeleton shape="rows" :count="4" /></div>
     <ul wire:loading.delay.remove wire:target="search" class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
-        @if ($ownAccountSearched)
+        @if ($targets->isEmpty())
             <li>
-                <x-wirechat::empty-state icon="user" dusk="own_account_search">{{ __('wirechat::search.own_account') }}</x-wirechat::empty-state>
+                @if ($ownAccountSearched)
+                    <x-wirechat::empty-state icon="user" dusk="own_account_search">{{ __('wirechat::search.own_account') }}</x-wirechat::empty-state>
+                @else
+                    <x-wirechat::empty-state icon="users" dusk="people_search_empty" :title="__('wirechat::lists.none_found')" :hint="__('wirechat::search.people_hint')" />
+                @endif
             </li>
         @endif
         @foreach ($targets as $key => $target)

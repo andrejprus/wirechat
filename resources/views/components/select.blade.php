@@ -18,7 +18,7 @@
                 placeholder="{{ __('wirechat::chats.inputs.search.placeholder') }}" aria-label="{{ __('wirechat::chats.inputs.search.placeholder') }}"
                 class="mb-1 min-h-11 w-full shrink-0 rounded-md border border-zinc-200 bg-transparent px-3 text-base outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700" />
             <div role="listbox" data-wc-picker-options class="min-h-0 overflow-y-auto overscroll-contain"></div>
-            <p hidden role="status" data-wc-picker-empty class="px-2 py-2 text-sm text-zinc-500 dark:text-zinc-400">{{ __('wirechat::lists.none_found') }}</p>
+            <x-wirechat::empty-state icon="search" compact hidden role="status" data-wc-picker-empty :title="__('wirechat::lists.none_found')" />
         </div>
         <template data-wc-picker-option>
             <x-wirechat::dropdown-item role="option" tabindex="-1" class="min-h-10 shrink-0 aria-disabled:cursor-default aria-disabled:opacity-50 aria-selected:font-semibold pointer-coarse:min-h-11">

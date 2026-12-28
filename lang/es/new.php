@@ -17,9 +17,6 @@ return [
                 'label' => 'Nuevo grupo',
             ],
         ],
-        'messages' => [
-            'empty_search_result' => 'No se han encontrado usuarios que coincidan con tu búsqueda.',
-        ],
     ],
 
     'group' => [
@@ -57,7 +54,6 @@ return [
         ],
         'messages' => [
             'members_limit_error' => 'Número máximo de miembros: :count',
-            'empty_search_result' => 'No se han encontrado usuarios que coincidan con tu búsqueda.',
         ],
     ],
 ];

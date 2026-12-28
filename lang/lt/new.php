@@ -23,11 +23,6 @@ return [
             ],
 
         ],
-
-        'messages' => [
-
-            'empty_search_result' => 'Pagal jūsų paiešką naudotojų nerasta.',
-        ],
     ],
 
     // new-group component
@@ -71,7 +66,6 @@ return [
 
         'messages' => [
             'members_limit_error' => 'Narių skaičius negali viršyti :count',
-            'empty_search_result' => 'Pagal jūsų paiešką naudotojų nerasta.',
         ],
     ],
 

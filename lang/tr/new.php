@@ -21,10 +21,6 @@ return [
                 'label' => 'Yeni Grup',
             ],
         ],
-
-        'messages' => [
-            'empty_search_result' => 'Aramanızla eşleşen kullanıcı bulunamadı.',
-        ],
     ],
 
     // new-group component
@@ -66,7 +62,6 @@ return [
 
         'messages' => [
             'members_limit_error' => 'Üye sayısı :count\'ı aşamaz',
-            'empty_search_result' => 'Aramanızla eşleşen kullanıcı bulunamadı.',
         ],
     ],
 

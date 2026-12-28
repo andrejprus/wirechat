@@ -32,10 +32,7 @@
                 @endforeach
             </x-wirechat::settings-person>
         @empty
-            <div class="wc-settings-row">
-                <span class="wc-settings-symbol bg-zinc-500"><x-wirechat::settings-icon name="no-results" /></span>
-                {{ __('wirechat::presence.settings.no_results') }}
-            </div>
+            <x-wirechat::empty-state icon="users" compact :title="__('wirechat::presence.settings.no_results')" :hint="__('wirechat::search.people_hint')" />
         @endforelse
     </div>
 @endif

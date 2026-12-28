@@ -17,4 +17,7 @@ return [
     'clear_text' => 'Išvalyti tekstą',
     'in_messages' => 'Ieškoti žinutėse',
     'own_account' => 'Tai jūsų pačių paskyra. Sau rašyti negalite.',
+    'people_hint' => 'Pabandykite vardą, @slapyvardį, visą el. pašto adresą arba telefono numerį.',
+    'messages_hint' => 'Pabandykite kitus žodžius arba kitą datą.',
+    'chats_hint' => 'Patikrinkite rašybą arba pabandykite kitą vardą.',
 ];

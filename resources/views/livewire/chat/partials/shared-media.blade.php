@@ -12,7 +12,7 @@
 
         <x-wirechat::shared.state type="loading" :label="__('wirechat::chat.accessibility.loading')" shape="line" :count="3" x-show="loading && !counts" class="py-3" />
         <x-wirechat::shared.state type="error" :label="__('wirechat::shared.failed')" x-show="failed" x-cloak class="py-3!" />
-        <x-wirechat::shared.state type="empty" :label="__('wirechat::shared.nothing')" x-show="nothing" x-cloak class="py-3!" />
+        <x-wirechat::shared.state type="empty" :label="__('wirechat::shared.nothing')" x-show="nothing" x-cloak compact />
 
         <div x-show="recent.length" x-cloak class="grid grid-cols-4 gap-0.5 px-2 pb-1">
             <template x-for="item in recent" :key="item.id">

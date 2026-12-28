@@ -17,4 +17,7 @@ return [
     'clear_text' => '清除文字',
     'in_messages' => '在消息中搜索',
     'own_account' => '这是您自己的账号。您无法给自己发消息。',
+    'people_hint' => '试试姓名、@用户名、完整的邮箱地址或电话号码。',
+    'messages_hint' => '试试其他词语或日期。',
+    'chats_hint' => '请检查拼写或换一个名称试试。',
 ];

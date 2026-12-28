@@ -54,9 +54,7 @@
                 </x-wirechat::button>
             </x-wirechat::actions.open-modal>
         @empty
-            <div class="rounded-xl border border-dashed border-[var(--wc-light-border)] px-5 py-8 text-center text-sm text-gray-500 dark:border-[var(--wc-dark-border)] dark:text-gray-400">
-                {{ __('wirechat::chat.group.invite_link.labels.additional_links_empty') }}
-            </div>
+            <x-wirechat::empty-state icon="link" class="rounded-xl border border-dashed border-zinc-200 dark:border-zinc-700" :title="__('wirechat::chat.group.invite_link.labels.additional_links_empty')" />
         @endforelse
     </div>
 

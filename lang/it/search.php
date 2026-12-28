@@ -17,4 +17,7 @@ return [
     'clear_text' => 'Cancella testo',
     'in_messages' => 'Cerca nei messaggi',
     'own_account' => 'Questo è il tuo account. Non puoi scrivere a te stesso.',
+    'people_hint' => 'Prova con un nome, @nome utente, l’e-mail completa o il numero di telefono.',
+    'messages_hint' => 'Prova con altre parole o un’altra data.',
+    'chats_hint' => 'Controlla l’ortografia o prova un altro nome.',
 ];

@@ -17,9 +17,6 @@ return [
                 'label' => 'Grup baru',
             ],
         ],
-        'messages' => [
-            'empty_search_result' => 'Tidak ada pengguna yang cocok dengan pencarian Anda.',
-        ],
     ],
 
     'group' => [
@@ -57,7 +54,6 @@ return [
         ],
         'messages' => [
             'members_limit_error' => 'Jumlah anggota tidak boleh melebihi :count orang.',
-            'empty_search_result' => 'Tidak ada pengguna yang cocok dengan pencarian Anda.',
         ],
     ],
 ];

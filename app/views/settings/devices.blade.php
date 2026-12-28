@@ -78,7 +78,7 @@
                         </p>
                     </li>
                 @empty
-                    <li class="p-4 text-sm">{{ __('account::signins.none') }}</li>
+                    <li><x-wirechat::empty-state icon="lock" compact :title="__('account::signins.none')" /></li>
                 @endforelse
             </ul>
         </fieldset>

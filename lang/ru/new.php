@@ -23,11 +23,6 @@ return [
             ],
 
         ],
-
-        'messages' => [
-
-            'empty_search_result' => 'По вашему запросу пользователи не найдены.',
-        ],
     ],
 
     // new-group component
@@ -71,7 +66,6 @@ return [
 
         'messages' => [
             'members_limit_error' => 'Максимальное число участников: :count',
-            'empty_search_result' => 'По вашему запросу пользователи не найдены.',
         ],
     ],
 

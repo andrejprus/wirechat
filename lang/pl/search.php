@@ -17,4 +17,7 @@ return [
     'clear_text' => 'Wyczyść tekst',
     'in_messages' => 'Szukaj w wiadomościach',
     'own_account' => 'To Twoje własne konto. Nie możesz pisać do siebie.',
+    'people_hint' => 'Spróbuj imienia, @nazwy użytkownika, pełnego adresu e-mail lub numeru telefonu.',
+    'messages_hint' => 'Spróbuj innych słów lub innej daty.',
+    'chats_hint' => 'Sprawdź pisownię lub spróbuj innej nazwy.',
 ];

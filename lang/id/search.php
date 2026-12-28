@@ -17,4 +17,7 @@ return [
     'clear_text' => 'Hapus teks',
     'in_messages' => 'Cari di pesan',
     'own_account' => 'Ini akun Anda sendiri. Anda tidak dapat mengirim pesan ke diri sendiri.',
+    'people_hint' => 'Coba nama, @nama pengguna, email lengkap, atau nomor telepon.',
+    'messages_hint' => 'Coba kata lain atau tanggal lain.',
+    'chats_hint' => 'Periksa ejaan atau coba nama lain.',
 ];

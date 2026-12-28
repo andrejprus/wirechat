@@ -26,7 +26,7 @@
         class="wc-input w-full rounded-lg border border-zinc-200 bg-inherit p-2 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700 dark:text-white" />
 
     @if ($rows === [])
-        <p class="py-4 text-center text-sm text-zinc-500 dark:text-zinc-400">{{ __('wirechat::countries.none') }}</p>
+        <x-wirechat::empty-state icon="globe" compact :title="__('wirechat::countries.none')" />
     @else
         <div wire:loading.delay wire:target="countrySearch" class="w-full"><x-wirechat::skeleton shape="rows" :count="4" /></div>
         <ul wire:loading.delay.remove wire:target="countrySearch" class="flex flex-col">

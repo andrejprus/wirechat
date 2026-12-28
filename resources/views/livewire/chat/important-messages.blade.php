@@ -5,7 +5,7 @@
     @include('wirechat::livewire.scripts')
 
     @if ($items === [])
-        <p dusk="important-empty" class="px-6 py-10 text-center text-sm text-zinc-600 dark:text-zinc-400">{{ __('wirechat::chat.important.empty') }}</p>
+        <x-wirechat::empty-state icon="star" dusk="important-empty" :title="__('wirechat::chat.important.empty')" />
     @else
         <ul x-data="wirechatImportant" data-conversation="{{ $conversation->getKey() }}" class="divide-y divide-zinc-100 dark:divide-zinc-800">
             @foreach ($items as $item)

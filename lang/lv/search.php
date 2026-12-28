@@ -17,4 +17,7 @@ return [
     'clear_text' => 'Notīrīt tekstu',
     'in_messages' => 'Meklēt ziņās',
     'own_account' => 'Šis ir jūsu pašu konts. Sev rakstīt nevar.',
+    'people_hint' => 'Mēģiniet vārdu, @lietotājvārdu, pilnu e-pasta adresi vai tālruņa numuru.',
+    'messages_hint' => 'Mēģiniet citus vārdus vai citu datumu.',
+    'chats_hint' => 'Pārbaudiet pareizrakstību vai mēģiniet citu vārdu.',
 ];

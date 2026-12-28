@@ -17,9 +17,6 @@ return [
                 'label' => 'Jauna grupa',
             ],
         ],
-        'messages' => [
-            'empty_search_result' => 'Nav atrasts neviens meklēšanai atbilstošs lietotājs.',
-        ],
     ],
     'group' => [
         'labels' => [
@@ -56,7 +53,6 @@ return [
         ],
         'messages' => [
             'members_limit_error' => 'Maksimālais dalībnieku skaits ir :count.',
-            'empty_search_result' => 'Nav atrasts neviens meklēšanai atbilstošs lietotājs.',
         ],
     ],
 ];

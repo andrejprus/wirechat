@@ -20,10 +20,6 @@ return [
                 'label' => 'Nouveau groupe',
             ],
         ],
-
-        'messages' => [
-            'empty_search_result' => 'Aucun utilisateur trouvé correspondant à votre recherche.',
-        ],
     ],
 
     // new-group component
@@ -65,7 +61,6 @@ return [
 
         'messages' => [
             'members_limit_error' => 'Le nombre de membres ne peut pas dépasser :count',
-            'empty_search_result' => 'Aucun utilisateur trouvé correspondant à votre recherche.',
         ],
     ],
 ];

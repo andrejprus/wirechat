@@ -17,9 +17,6 @@ return [
                 'label' => '新しいグループ',
             ],
         ],
-        'messages' => [
-            'empty_search_result' => '検索条件に一致するユーザーが見つかりません。',
-        ],
     ],
 
     'group' => [
@@ -57,7 +54,6 @@ return [
         ],
         'messages' => [
             'members_limit_error' => 'グループのメンバーは:count人までです。',
-            'empty_search_result' => '検索条件に一致するユーザーが見つかりません。',
         ],
     ],
 ];

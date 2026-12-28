@@ -83,8 +83,8 @@
                 </div>
             </li>
         </template>
-        <li x-show="open && ! shown.length" role="presentation" class="px-2 py-3 text-sm text-zinc-500">
-            {{ $field['picker']['free'] ? __('account::profile.own_value') : __('account::profile.empty') }}
+        <li x-show="open && ! shown.length" role="presentation">
+            <x-wirechat::empty-state icon="search" compact :title="$field['picker']['free'] ? __('account::profile.own_value') : __('account::profile.empty')" />
         </li>
     </ul>
 </div>

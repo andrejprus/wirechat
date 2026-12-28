@@ -17,4 +17,7 @@ return [
     'clear_text' => 'Limpar texto',
     'in_messages' => 'Pesquisar nas mensagens',
     'own_account' => 'Esta é a sua própria conta. Não pode escrever a si mesmo.',
+    'people_hint' => 'Tente um nome, @nome de utilizador, o e-mail completo ou o número de telefone.',
+    'messages_hint' => 'Tente outras palavras ou outra data.',
+    'chats_hint' => 'Verifique a ortografia ou tente outro nome.',
 ];

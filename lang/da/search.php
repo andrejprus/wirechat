@@ -17,4 +17,7 @@ return [
     'clear_text' => 'Ryd tekst',
     'in_messages' => 'Søg i beskeder',
     'own_account' => 'Det er din egen konto. Du kan ikke skrive til dig selv.',
+    'people_hint' => 'Prøv et navn, @brugernavn, hele e-mailadressen eller et telefonnummer.',
+    'messages_hint' => 'Prøv andre ord eller en anden dato.',
+    'chats_hint' => 'Tjek stavningen, eller prøv et andet navn.',
 ];

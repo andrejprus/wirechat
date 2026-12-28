@@ -193,7 +193,7 @@
 
             @elseif (! $canLoadMore)
 
-            <span class="m-auto">{{__('wirechat::chat.group.members.labels.no_members_found')}}</span>
+            <x-wirechat::empty-state icon="users" :title="__('wirechat::chat.group.members.labels.no_members_found')" />
             @endif
 
             @if ($canLoadMore)

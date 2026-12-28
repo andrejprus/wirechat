@@ -20,9 +20,9 @@
             @endif
 
             @if ($listCount === 0)
-                <x-wirechat::empty-state>{{ __('wirechat::lists.no_lists') }}</x-wirechat::empty-state>
+                <x-wirechat::empty-state icon="list">{{ __('wirechat::lists.no_lists') }}</x-wirechat::empty-state>
             @elseif ($matches === 0)
-                <p wire:loading.delay.remove wire:target="listSearch" class="px-1 text-sm text-zinc-500 dark:text-zinc-400" role="status">{{ __('wirechat::lists.none_found') }}</p>
+                <x-wirechat::empty-state icon="search" compact wire:loading.delay.remove wire:target="listSearch" role="status" :title="__('wirechat::lists.none_found')" />
             @endif
 
             <div wire:loading.delay wire:target="listSearch" class="w-full"><x-wirechat::skeleton shape="rows" :count="3" /></div>
@@ -266,7 +266,9 @@
                                 </x-wirechat::header-button>
                             </li>
                         @empty
-                            <li class="px-4 py-3 text-sm text-zinc-500 dark:text-zinc-400">{{ __($memberCount === 0 ? 'wirechat::lists.empty_members' : 'wirechat::lists.none_found') }}</li>
+                            <li>
+                                <x-wirechat::empty-state compact :icon="$memberCount === 0 ? 'users' : 'search'" :title="__($memberCount === 0 ? 'wirechat::lists.empty_members' : 'wirechat::lists.none_found')" />
+                            </li>
                         @endforelse
                     </ul>
                 </section>
@@ -277,7 +279,7 @@
                         <x-wirechat::input type="search" wire:model.live.debounce.300ms="search" maxlength="100" dusk="contact-list-search"
                             placeholder="{{ __('wirechat::lists.search') }}" aria-label="{{ __('wirechat::lists.search') }}" class="h-11 w-full min-w-0 rounded-lg border border-zinc-300 bg-transparent px-3 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600" />
                         @if ($searching && $found->isEmpty())
-                            <p wire:loading.delay.remove wire:target="search" class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('wirechat::lists.none_found') }}</p>
+                            <x-wirechat::empty-state icon="users" compact wire:loading.delay.remove wire:target="search" :title="__('wirechat::lists.none_found')" :hint="__('wirechat::search.people_hint')" />
                         @endif
                     </div>
 
@@ -311,7 +313,7 @@
                                 placeholder="{{ __('wirechat::lists.search_groups') }}" aria-label="{{ __('wirechat::lists.search_groups') }}" class="h-11 w-full min-w-0 rounded-lg border border-zinc-300 bg-transparent px-3 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600" />
                         @endif
                         @if (! $groupsFound)
-                            <p wire:loading.delay.remove wire:target="groupSearch" class="text-sm text-zinc-500 dark:text-zinc-400" role="status">{{ __('wirechat::lists.no_groups') }}</p>
+                            <x-wirechat::empty-state icon="users" compact wire:loading.delay.remove wire:target="groupSearch" role="status" :title="__('wirechat::lists.no_groups')" />
                         @endif
                     </div>
                     <div wire:loading.delay wire:target="groupSearch" class="w-full"><x-wirechat::skeleton shape="rows" :count="3" /></div>

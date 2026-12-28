@@ -17,4 +17,7 @@ return [
     'clear_text' => 'Szöveg törlése',
     'in_messages' => 'Keresés az üzenetekben',
     'own_account' => 'Ez a saját fiókod. Magadnak nem írhatsz.',
+    'people_hint' => 'Próbáld névvel, @felhasználónévvel, teljes e-mail-címmel vagy telefonszámmal.',
+    'messages_hint' => 'Próbálj más szavakat vagy más dátumot.',
+    'chats_hint' => 'Ellenőrizd a helyesírást, vagy próbálj más nevet.',
 ];

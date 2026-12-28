@@ -17,9 +17,6 @@ return [
                 'label' => 'Ny grupp',
             ],
         ],
-        'messages' => [
-            'empty_search_result' => 'Inga användare matchade din sökning.',
-        ],
     ],
 
     'group' => [
@@ -57,7 +54,6 @@ return [
         ],
         'messages' => [
             'members_limit_error' => 'Max antal medlemmar: :count',
-            'empty_search_result' => 'Inga användare matchade din sökning.',
         ],
     ],
 ];

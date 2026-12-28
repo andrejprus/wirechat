@@ -41,17 +41,9 @@
     <div class="flex-1 overflow-y-auto overscroll-contain px-4" role="tabpanel" id="wc-requests-panel-{{ $this->getId() }}"
         aria-labelledby="wc-requests-{{ $isIncomingTab ? 'incoming' : 'outgoing' }}-{{ $this->getId() }}">
         @if (! $hasRequests)
-            <div class="flex min-h-40 items-center justify-center text-center" dusk="requests-empty-state">
-                <p class="max-w-64 text-sm font-normal leading-5 text-zinc-500 dark:text-zinc-400">
-                    {{ __('wirechat::chats.requests.labels.empty_state') }}
-                </p>
-            </div>
+            <x-wirechat::empty-state icon="chat" class="min-h-40" dusk="requests-empty-state" :title="__('wirechat::chats.requests.labels.empty_state')" />
         @elseif ($currentRequests->isEmpty())
-            <div class="flex min-h-40 items-center justify-center text-center" dusk="tab-empty-state">
-                <p class="max-w-64 text-sm font-normal leading-5 text-zinc-500 dark:text-zinc-400">
-                    {{ $this->currentEmptyState }}
-                </p>
-            </div>
+            <x-wirechat::empty-state icon="chat" class="min-h-40" dusk="tab-empty-state" :title="$this->currentEmptyState" />
         @else
             <div class="divide-y divide-zinc-200 dark:divide-zinc-800">
                 @foreach ($requestRows as ['request' => $request, 'peer' => $peer, 'preview' => $preview])

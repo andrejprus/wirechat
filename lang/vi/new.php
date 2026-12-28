@@ -17,9 +17,6 @@ return [
                 'label' => 'Nhóm mới',
             ],
         ],
-        'messages' => [
-            'empty_search_result' => 'Không tìm thấy người dùng phù hợp với tìm kiếm của bạn.',
-        ],
     ],
 
     'group' => [
@@ -57,7 +54,6 @@ return [
         ],
         'messages' => [
             'members_limit_error' => 'Nhóm chỉ được có tối đa :count thành viên.',
-            'empty_search_result' => 'Không tìm thấy người dùng phù hợp với tìm kiếm của bạn.',
         ],
     ],
 ];
