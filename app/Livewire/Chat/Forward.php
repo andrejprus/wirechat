@@ -100,8 +100,13 @@ class Forward extends ModalComponent
         $targets = Access::selfMessaging() && $matches($saved) ? ['self' => $this->target('self', 0, $saved, $user->wirechat_avatar_url)] : [];
         $known = [$user->getMorphClass().':'.$user->getKey() => true];
 
-        $chats = $user->conversations()->with(['participants.participantable', 'group.cover'])
+        $chats = $user->conversations()->with('group.cover')
             ->latest('updated_at')->limit($needle === '' ? self::OFFERED : self::SEARCHED)->get();
+        [$groups, $direct] = $chats->partition(fn (Conversation $chat): bool => $chat->isGroup());
+        // A private chat is named after the peer. A group only has to know that
+        // the viewer is in it, not every member.
+        $direct->load('participants.participantable');
+        $groups->load(['participants' => fn ($query) => $query->whereParticipantable($user)]);
 
         foreach ($chats as $chat) {
             if ($chat->isSelf() || count($targets) >= self::OFFERED || ($chat->isGroup() && ! Access::viewChat($user, $chat))) {

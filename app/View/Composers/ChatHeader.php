@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\View\Composers;
 
+use Illuminate\Database\Eloquent\Collection;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Support\Access;
@@ -40,7 +41,10 @@ class ChatHeader extends Composer
             'canReviewJoinRequests' => $canReviewJoinRequests,
             'pendingJoinRequestsCount' => $pendingCount,
             'latestJoinRequestId' => $latestId,
-            'ownsGroup' => $conversation->isGroup() && auth()->user()?->isOwnerOf($conversation),
+            // The viewer's membership is already here: isOwnerOf() reads it from the relation.
+            'ownsGroup' => $conversation->isGroup() && auth()->user()?->isOwnerOf($participant === null
+                ? $conversation
+                : $conversation->withoutRelations()->setRelation('participants', new Collection([$participant]))),
             'hasMessageRequests' => $hasMessageRequests,
             'hasActiveMessageRequest' => $hasActiveMessageRequest,
             'conversationActionId' => (string) $conversation->id,
