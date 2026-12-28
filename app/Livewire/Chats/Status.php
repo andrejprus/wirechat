@@ -103,15 +103,16 @@ class Status extends ModalComponent
     {
         $this->authorizeDialog();
         $emoji = EmojiCatalog::canonical(is_string($pasted) ? trim($pasted) : null);
+        $this->resetValidation(['emoji', 'pasted']);
 
+        // A key of its own: a later choice takes this message away, and never one about what is saved.
         if ($emoji === null) {
-            $this->addError('emoji', __('wirechat::status.errors.emoji'));
+            $this->addError('pasted', __('wirechat::status.errors.emoji'));
 
             return;
         }
 
         $this->emoji = $emoji;
-        $this->resetValidation('emoji');
     }
 
     /** Fills the form with a kept or lately used status. */

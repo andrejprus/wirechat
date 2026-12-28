@@ -143,7 +143,8 @@
                         class="wc-emoji-panel fixed inset-auto m-0 overflow-hidden rounded-xl border border-zinc-200 bg-[var(--wc-light-primary)] p-0 text-zinc-900 wc-shadow-raised [&:popover-open]:flex dark:border-zinc-700 dark:bg-[var(--wc-dark-primary)] dark:text-white">
                         @include('wirechat::livewire.chat.partials.emoji-catalog', ['pickerDusk' => 'status-emoji-picker'])
                     </div>
-                    @error('emoji') <x-wirechat::field-error x-show="!emojiChosen">{{ $message }}</x-wirechat::field-error> @enderror
+                    @error('pasted') <x-wirechat::field-error x-show="!emojiChosen">{{ $message }}</x-wirechat::field-error> @enderror
+                    @error('emoji') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
                 </div>
                 @error('text') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
 
