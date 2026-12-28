@@ -12,6 +12,7 @@ return [
     'period' => 'Ajanjakso',
     'previous' => 'Sitä edeltävä',
     'day' => 'Päivä',
+    'charts_unavailable' => 'Kaavioita ei voitu ladata. Luvut näytetään taulukkona.',
     'by_day' => 'Päivittäin',
     'by_reason' => 'Rajoitukset syyn mukaan',
     'by_language' => 'Tilit kielen mukaan',

@@ -12,6 +12,7 @@ return [
     'period' => 'Periods',
     'previous' => 'Iepriekš',
     'day' => 'Diena',
+    'charts_unavailable' => 'Diagrammas neizdevās ielādēt. Dati ir parādīti tabulā.',
     'by_day' => 'Pa dienām',
     'by_reason' => 'Ierobežojumi pēc iemesla',
     'by_language' => 'Konti pēc valodas',

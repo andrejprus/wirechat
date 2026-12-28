@@ -12,6 +12,7 @@ return [
     'period' => 'Período',
     'previous' => 'Antes',
     'day' => 'Dia',
+    'charts_unavailable' => 'Não foi possível carregar os gráficos. Os valores são apresentados numa tabela.',
     'by_day' => 'Por dia',
     'by_reason' => 'Restrições por motivo',
     'by_language' => 'Contas por idioma',

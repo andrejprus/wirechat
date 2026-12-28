@@ -84,9 +84,9 @@
         </div>
     </x-wirechat::card>
 
-    <div class="grid min-w-0 gap-4 @4xl:grid-cols-3">
-        @foreach ($charts as $title => $values)
-            @include('app::admin.chart')
+    <div class="grid min-w-0 items-start gap-4 @4xl:grid-cols-2">
+        @foreach ($charts as $chart)
+            @include('app::admin.chart', $chart)
         @endforeach
     </div>
 

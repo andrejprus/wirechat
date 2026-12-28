@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Admin\Chart;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
 use App\Models\User;
@@ -135,13 +136,17 @@ class System extends Component
         $disk = $report->disk();
         $canJobs = $administrator->canAdminister('jobs.manage');
         $canStorage = $administrator->canAdminister('storage.manage');
+        $kinds = collect($report->byKind())->mapWithKeys(static fn (array $kind, string $name): array => [__('account::users.file_kinds.'.$name) => $kind])->all();
+        $written = array_map(static fn (array $kind): string => $kind[0].' · '.$size($kind[1]), $kinds);
+        $bytes = array_map(static fn (array $kind): int => $kind[1], $kinds);
 
         return view('app::admin.system', [
             'space' => [
                 __('account::system.database') => $size($disk['database']),
                 __('account::system.free') => $size($disk['free']).' / '.$size($disk['total']),
-                __('account::system.all_files') => $size(array_sum(array_column($report->byKind(), 1))),
-            ] + collect($report->byKind())->mapWithKeys(static fn (array $kind, string $name): array => [__('account::users.file_kinds.'.$name) => $kind[0].' · '.$size($kind[1])])->all(),
+                __('account::system.all_files') => $size(array_sum($bytes)),
+            ] + $written,
+            'filesChart' => Chart::of(__('account::system.all_files'), $bytes, 'bar', $written),
             'used' => $report->usedPercent(),
             // The same limit as the warning of the statistics page.
             'diskTone' => $report->usedPercent() >= (int) app(Settings::class)->get('storage.warn_disk_percent', 90) ? 'warning' : 'accent',

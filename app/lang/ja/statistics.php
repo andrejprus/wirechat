@@ -12,6 +12,7 @@ return [
     'period' => '期間',
     'previous' => '前の期間',
     'day' => '日',
+    'charts_unavailable' => 'グラフを読み込めませんでした。数値は表で表示しています。',
     'by_day' => '日別',
     'by_reason' => '理由別の制限',
     'by_language' => '言語別のアカウント',

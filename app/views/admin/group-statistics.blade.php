@@ -19,7 +19,7 @@
     </ol>
 </x-wirechat::card>
 <div class="grid gap-4 @4xl:grid-cols-2">
-    @foreach ($charts as $title => $values)
-        @include('app::admin.chart')
+    @foreach ($charts as $chart)
+        @include('app::admin.chart', $chart)
     @endforeach
 </div>

@@ -12,6 +12,7 @@ return [
     'period' => 'Okres',
     'previous' => 'Wcześniej',
     'day' => 'Dzień',
+    'charts_unavailable' => 'Nie udało się wczytać wykresów. Dane są pokazane w tabeli.',
     'by_day' => 'Według dni',
     'by_reason' => 'Ograniczenia według powodu',
     'by_language' => 'Konta według języka',

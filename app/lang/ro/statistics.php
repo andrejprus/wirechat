@@ -12,6 +12,7 @@ return [
     'period' => 'Perioadă',
     'previous' => 'Anterior',
     'day' => 'Zi',
+    'charts_unavailable' => 'Graficele nu au putut fi încărcate. Cifrele sunt afișate într-un tabel.',
     'by_day' => 'Pe zile',
     'by_reason' => 'Restricții după motiv',
     'by_language' => 'Conturi după limbă',

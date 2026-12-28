@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Approval;
+use App\Admin\Chart;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Models\User;
@@ -102,30 +103,40 @@ class Statistics extends Component
         }
 
         $days = $period->daily($from, $to, $this->language, $this->country);
+        $chats = $period->chats();
+        $breakdowns = [
+            'by_reason' => collect($period->byReason($from, $to, $this->language, $this->country))->map(fn (int $total, string $code): array => [
+                'name' => Reasons::has($code) ? Reasons::label($code) : $code, 'total' => $total,
+                'url' => Reasons::has($code) && $administrator->canAdminister('reasons.manage') ? Refs::url('reason', $code) : null])->values()->all(),
+            'by_language' => collect($period->byProfile('locale'))->map(fn (int $total, string $code): array => [
+                'name' => $code, 'total' => $total, 'url' => $this->listed($administrator, 'users', ['language' => $code])])->values()->all(),
+            'by_country' => collect($period->byProfile('country_code'))->map(fn (int $total, string $code): array => [
+                'name' => $code, 'total' => $total, 'url' => $this->listed($administrator, 'users', ['country' => $code])])->values()->all(),
+        ];
         $charts = [];
 
-        foreach (['new_users', 'messages', 'reports'] as $name) {
-            // A chart of the last weeks; the table below has the whole period.
-            $charts[__('account::statistics.figures.'.$name)] = array_slice(array_map(static fn (array $counts): int => $counts[$name], $days), -31, preserve_keys: true);
+        foreach (['new_users', 'messages', 'reports', 'restrictions', 'appeals'] as $name) {
+            $charts[] = Chart::of(__('account::statistics.figures.'.$name), array_map(static fn (array $counts): int => $counts[$name], $days));
+        }
+
+        $charts[] = Chart::of(__('account::admin.statistics.conversations'), [
+            __('account::statistics.private_chats') => $chats['private'],
+            __('account::statistics.group_chats') => $chats['groups'],
+        ], 'bar');
+
+        foreach ($breakdowns as $title => $rows) {
+            $charts[] = Chart::of(__('account::statistics.'.$title), array_column($rows, 'total', 'name'), 'bar');
         }
 
         return view('app::admin.statistics', [
             'attention' => $this->attention($administrator, $system),
             'tiles' => $tiles,
-            'chats' => $period->chats(),
+            'chats' => $chats,
             'chatLinks' => ['private' => $this->listed($administrator, 'conversations', ['type' => 'private']), 'groups' => $this->listed($administrator, 'conversations', ['type' => 'group'])],
             'figures' => $figures,
             'days' => array_reverse($days, true),
             'charts' => $charts,
-            'breakdowns' => [
-                'by_reason' => collect($period->byReason($from, $to, $this->language, $this->country))->map(fn (int $total, string $code): array => [
-                    'name' => Reasons::has($code) ? Reasons::label($code) : $code, 'total' => $total,
-                    'url' => Reasons::has($code) && $administrator->canAdminister('reasons.manage') ? Refs::url('reason', $code) : null])->values()->all(),
-                'by_language' => collect($period->byProfile('locale'))->map(fn (int $total, string $code): array => [
-                    'name' => $code, 'total' => $total, 'url' => $this->listed($administrator, 'users', ['language' => $code])])->values()->all(),
-                'by_country' => collect($period->byProfile('country_code'))->map(fn (int $total, string $code): array => [
-                    'name' => $code, 'total' => $total, 'url' => $this->listed($administrator, 'users', ['country' => $code])])->values()->all(),
-            ],
+            'breakdowns' => $breakdowns,
         ]);
     }
 

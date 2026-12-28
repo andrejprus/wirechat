@@ -12,6 +12,7 @@ return [
     'period' => 'Periode',
     'previous' => 'Periode sebelumnya',
     'day' => 'Hari',
+    'charts_unavailable' => 'Grafik tidak dapat dimuat. Angka ditampilkan dalam bentuk tabel.',
     'by_day' => 'Per hari',
     'by_reason' => 'Pembatasan menurut alasan',
     'by_language' => 'Akun menurut bahasa',

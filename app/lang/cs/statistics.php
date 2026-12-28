@@ -12,6 +12,7 @@ return [
     'period' => 'Období',
     'previous' => 'Předtím',
     'day' => 'Den',
+    'charts_unavailable' => 'Grafy se nepodařilo načíst. Údaje jsou uvedeny v tabulce.',
     'by_day' => 'Po dnech',
     'by_reason' => 'Omezení podle důvodu',
     'by_language' => 'Účty podle jazyka',

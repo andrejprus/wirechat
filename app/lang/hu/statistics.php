@@ -12,6 +12,7 @@ return [
     'period' => 'Időszak',
     'previous' => 'Előző időszak',
     'day' => 'Nap',
+    'charts_unavailable' => 'A diagramokat nem sikerült betölteni. Az adatok táblázatban láthatók.',
     'by_day' => 'Naponta',
     'by_reason' => 'Korlátozások ok szerint',
     'by_language' => 'Fiókok nyelv szerint',

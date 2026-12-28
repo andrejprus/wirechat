@@ -12,6 +12,7 @@ return [
     'period' => 'Laikotarpis',
     'previous' => 'Ankstesnis laikotarpis',
     'day' => 'Diena',
+    'charts_unavailable' => 'Nepavyko įkelti diagramų. Duomenys pateikiami lentelėje.',
     'by_day' => 'Pagal dienas',
     'by_reason' => 'Apribojimai pagal priežastį',
     'by_language' => 'Paskyros pagal kalbą',

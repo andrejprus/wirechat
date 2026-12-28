@@ -9,7 +9,9 @@
     },
     "devDependencies": {
         "@fontsource/figtree": "^5.3.1",
+        "@google-web-components/google-chart": "^5.1.0",
         "@tailwindcss/postcss": "^4.3.5",
+        "@types/google.visualization": "^0.0.75",
         "emoji-picker-element": "^1.30.2",
         "emoji-picker-element-data": "^1.9.0",
         "laravel-echo": "^2.6.5",

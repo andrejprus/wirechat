@@ -12,6 +12,7 @@ return [
     'period' => 'Zeitraum',
     'previous' => 'Davor',
     'day' => 'Tag',
+    'charts_unavailable' => 'Die Diagramme konnten nicht geladen werden. Die Zahlen werden als Tabelle angezeigt.',
     'by_day' => 'Nach Tag',
     'by_reason' => 'Einschränkungen nach Grund',
     'by_language' => 'Konten nach Sprache',

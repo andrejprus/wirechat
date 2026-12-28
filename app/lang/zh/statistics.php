@@ -12,6 +12,7 @@ return [
     'period' => '时间段',
     'previous' => '上一时段',
     'day' => '日期',
+    'charts_unavailable' => '无法加载图表。数据以表格形式显示。',
     'by_day' => '按天',
     'by_reason' => '按原因统计限制',
     'by_language' => '按语言统计账号',

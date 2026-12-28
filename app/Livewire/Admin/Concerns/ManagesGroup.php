@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Concerns;
 
 use App\Admin\Avatars;
+use App\Admin\Chart;
 use App\Admin\Refs;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
@@ -612,16 +613,19 @@ trait ManagesGroup
         if ($tab === 'statistics') {
             $statistics = app(GroupDirectory::class)->statistics($group, $zone);
             $label = static fn (array $values, callable $name): array => collect($values)->mapWithKeys(static fn (mixed $value, mixed $key): array => [$name($key) => $value])->all();
+            $files = $label($statistics['files'], static fn (string $kind): string => __('account::users.file_kinds.'.$kind));
+            $written = array_map(static fn (array $kind): string => $kind[0].' · '.Number::fileSize($kind[1], 1), $files);
             $data['charts'] = [
-                __('account::groups.statistics.members') => $statistics['members'],
-                __('account::groups.statistics.left') => $statistics['left'],
-                __('account::groups.statistics.per_day') => $statistics['perDay'],
-                __('account::groups.statistics.per_hour') => $label($statistics['perHour'], static fn (int $hour): string => sprintf('%02d:00', $hour)),
-                __('account::groups.statistics.languages') => $label($statistics['languages'], static fn (string $code): string => SetLocale::LOCALES[$code] ?? $code),
+                Chart::of(__('account::groups.statistics.members'), $statistics['members'], 'line'),
+                Chart::of(__('account::groups.statistics.left'), $statistics['left']),
+                Chart::of(__('account::groups.statistics.per_day'), $statistics['perDay']),
+                Chart::of(__('account::groups.statistics.per_hour'), $label($statistics['perHour'], static fn (int $hour): string => sprintf('%02d:00', $hour))),
+                Chart::of(__('account::groups.statistics.languages'), $label($statistics['languages'], static fn (string $code): string => SetLocale::LOCALES[$code] ?? $code), 'bar'),
+                Chart::of(__('account::groups.statistics.space'), array_map(static fn (array $kind): int => $kind[1], $files), 'bar', $written),
             ];
             $refs = Refs::for($administrator);
             $data['active'] = array_map(static fn (array $entry): array => ['ref' => $refs->one('user', $entry['user']?->getKey()), 'name' => $entry['user']?->name, 'avatar' => Avatars::user($entry['user']), 'total' => $entry['total']], $statistics['active']);
-            $data['files'] = $label(array_map(static fn (array $kind): string => $kind[0].' · '.Number::fileSize($kind[1], 1), $statistics['files']), static fn (string $kind): string => __('account::users.file_kinds.'.$kind));
+            $data['files'] = $written;
             $data['space'] = Number::fileSize(array_sum(array_column($statistics['files'], 1)), 1);
             $data['risks'] = $label($statistics['risks'], static fn (string $risk): string => __('account::groups.statistics.risks.'.$risk));
 

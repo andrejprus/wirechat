@@ -12,6 +12,7 @@ return [
     'period' => '기간',
     'previous' => '이전 기간',
     'day' => '날짜',
+    'charts_unavailable' => '차트를 불러올 수 없습니다. 수치를 표로 표시합니다.',
     'by_day' => '일별',
     'by_reason' => '사유별 제한',
     'by_language' => '언어별 계정',

@@ -12,6 +12,7 @@ return [
     'period' => 'Dönem',
     'previous' => 'Önceki dönem',
     'day' => 'Gün',
+    'charts_unavailable' => 'Grafikler yüklenemedi. Rakamlar tablo olarak gösteriliyor.',
     'by_day' => 'Günlere göre',
     'by_reason' => 'Nedene göre kısıtlamalar',
     'by_language' => 'Dile göre hesaplar',

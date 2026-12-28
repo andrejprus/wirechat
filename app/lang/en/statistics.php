@@ -12,6 +12,7 @@ return [
     'period' => 'Period',
     'previous' => 'Before it',
     'day' => 'Day',
+    'charts_unavailable' => 'The charts could not be loaded. The figures are shown as a table.',
     'by_day' => 'By day',
     'by_reason' => 'Restrictions by reason',
     'by_language' => 'Accounts by language',

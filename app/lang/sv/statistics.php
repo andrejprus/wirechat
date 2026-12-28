@@ -12,6 +12,7 @@ return [
     'period' => 'Period',
     'previous' => 'Föregående',
     'day' => 'Dag',
+    'charts_unavailable' => 'Diagrammen kunde inte läsas in. Siffrorna visas i en tabell.',
     'by_day' => 'Per dag',
     'by_reason' => 'Begränsningar per orsak',
     'by_language' => 'Konton per språk',

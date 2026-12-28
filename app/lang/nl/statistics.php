@@ -12,6 +12,7 @@ return [
     'period' => 'Periode',
     'previous' => 'Daarvoor',
     'day' => 'Dag',
+    'charts_unavailable' => 'De grafieken konden niet worden geladen. De cijfers worden als tabel getoond.',
     'by_day' => 'Per dag',
     'by_reason' => 'Beperkingen per reden',
     'by_language' => 'Accounts per taal',

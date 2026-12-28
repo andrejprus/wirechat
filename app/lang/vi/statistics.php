@@ -12,6 +12,7 @@ return [
     'period' => 'Khoảng thời gian',
     'previous' => 'Kỳ trước',
     'day' => 'Ngày',
+    'charts_unavailable' => 'Không thể tải biểu đồ. Số liệu được hiển thị dưới dạng bảng.',
     'by_day' => 'Theo ngày',
     'by_reason' => 'Hạn chế theo lý do',
     'by_language' => 'Tài khoản theo ngôn ngữ',

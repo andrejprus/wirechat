@@ -17,6 +17,8 @@
             </x-wirechat::facts>
         </x-wirechat::card>
 
+        @include('app::admin.chart', $filesChart)
+
         <div class="grid min-w-0 items-start gap-4 @4xl:grid-cols-3">
             @foreach (['by_user' => $byUser, 'by_group' => $byGroup, 'largest' => $largest] as $title => $rows)
                 <x-wirechat::card :title="__('account::system.'.$title)" icon="list" wire:key="list-{{ $title }}">
