@@ -27,7 +27,7 @@ Route::middleware(['web', "wirechat.setPanel:{$panel}", 'auth', 'verified', Ensu
         Route::get('/report-files/{report}', ReportFileDownload::class)->whereNumber('report')->name('report-file');
         Route::get('/evidence/{case}', EvidenceDownload::class)->whereNumber('case')->name('evidence');
 
-        foreach (['statistics' => '/', 'users' => '/users', 'groups' => '/groups', 'reports' => '/reports', 'journal' => '/journal', 'sign-ins' => '/sign-ins', 'appeals' => '/appeals', 'bin' => '/bin', 'settings' => '/settings', 'roles' => '/roles', 'reasons' => '/reasons', 'system' => '/system', 'announcements' => '/announcements', 'approvals' => '/approvals'] as $page => $uri) {
+        foreach (['statistics' => '/', 'users' => '/users', 'groups' => '/groups', 'reports' => '/reports', 'journal' => '/journal', 'sign-ins' => '/sign-ins', 'appeals' => '/appeals', 'bin' => '/bin', 'settings' => '/settings', 'roles' => '/roles', 'search' => '/search', 'reasons' => '/reasons', 'system' => '/system', 'announcements' => '/announcements', 'approvals' => '/approvals'] as $page => $uri) {
             Route::view($uri, 'app::admin.page', ['panel' => $panel, 'page' => $page])->name($page);
         }
     });

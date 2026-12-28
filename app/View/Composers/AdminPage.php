@@ -21,6 +21,7 @@ class AdminPage
         'sign-ins' => ['account::moderation.nav.signins', 'login', 'users.view'],
         'bin' => ['account::removal.nav', 'trash', 'users.view'],
         'announcements' => ['account::announcements.nav', 'megaphone', 'announcements.manage'],
+        'search' => ['account::find.nav', 'search', 'users.view'],
         'approvals' => ['account::approvals.nav', 'check', 'users.restrict'],
         'roles' => ['account::roles.nav', 'shield', 'roles.manage'],
         'reasons' => ['account::reasons_admin.nav', 'list', 'reasons.manage'],
