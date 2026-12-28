@@ -8,6 +8,7 @@ use App\Moderation\Report;
 use App\Services\Admin\AccountRemoval;
 use App\Services\Admin\Alerts;
 use App\Services\Admin\GroupRemoval;
+use App\Services\Admin\RecordWorkerSeen;
 use App\Services\Admin\Settings;
 use App\Services\Admin\SystemReport;
 use Database\Seeders\AdminDataSeeder;
@@ -76,10 +77,10 @@ Schedule::call(static function (): void {
 
     // One probe waits at a time, so nothing piles up without a worker.
     if ($connection !== 'sync' && Cache::add('worker-probe', 1, 3600)) {
-        rescue(static fn () => dispatch(static function (): void {
-            Cache::forever('worker-seen', now()->timestamp);
-            Cache::forget('worker-probe');
-        })->onConnection($connection), static fn () => Cache::forget('worker-probe'), false);
+        // A block body, so the job is pushed inside rescue() and not after it, when the PendingDispatch is destroyed.
+        rescue(static function () use ($connection): void {
+            RecordWorkerSeen::dispatch()->onConnection($connection);
+        }, static fn () => Cache::forget('worker-probe'), false);
     }
 })->everyMinute()->name('admin:heartbeat');
 
