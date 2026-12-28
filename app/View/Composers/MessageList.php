@@ -43,7 +43,7 @@ class MessageList extends Composer
             'authParticipant' => $authParticipant,
             'isGroup' => $data['isGroup'] ?? $conversation->isGroup(),
         ];
-        $context['deletedQuotes'] = $component->deletedQuoteIds($data['loadedMessages'] ?? []);
+        $context['deletedQuotes'] = $component->deletedQuoteIds;
         // Decided once for the whole list; the delete actions ask again.
         $context['deletesBoth'] = $list['deleteForBothEnabled'] && ($data['isPrivate'] ?? $conversation->isPrivate());
         $context['deletesPeer'] = $context['deletesBoth'] && $conversation->allowsDeletingPeerMessages($auth);

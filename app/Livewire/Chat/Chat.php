@@ -2284,7 +2284,7 @@ class Chat extends Component
             // A missed event must not leave a mark standing after a reconnect.
             $this->replyMarkedIds,
             // Deleted for me on another device, also with the original outside the window.
-            $this->deletedQuoteIds($this->loadedMessages ?? []),
+            $this->deletedQuoteIds,
             $this->conversation->isGroup()
                 ? $this->canReviewRequests
                 : [$panel->hasClearChatAction(), $panel->hasDeleteChatAction()],

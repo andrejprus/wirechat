@@ -2,23 +2,29 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
+use Livewire\Attributes\Computed;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Support\Access;
 
-/** The message the composer answers, and the quoted part of it. */
+/**
+ * The message the composer answers, and the quoted part of it.
+ *
+ * @property-read array<int, true> $deletedQuoteIds
+ */
 trait ComposesReplies
 {
     /**
      * Originals of these replies that the viewer deleted for themselves: a
-     * reply must not show them their text or file again.
+     * reply must not show them their text or file again. Not cached: loading
+     * or deleting in the same request changes the answer.
      *
-     * @param  iterable<mixed>  $days  Loaded messages, grouped by day
      * @return array<int, true> keyed by message id
      */
-    public function deletedQuoteIds(iterable $days): array
+    #[Computed(cache: false)]
+    protected function deletedQuoteIds(): array
     {
-        $ids = collect($days)->flatten(1)->pluck('reply_id')->filter()->unique()->values()->all();
+        $ids = $this->flattenLoadedMessages()->pluck('reply_id')->filter()->unique()->values()->all();
 
         if ($ids === [] || ! $this->auth) {
             return [];
