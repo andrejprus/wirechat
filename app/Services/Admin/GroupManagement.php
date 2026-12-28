@@ -16,8 +16,8 @@ use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Participant;
-use Wirechat\Wirechat\Services\GroupOwnership;
 use Wirechat\Wirechat\Services\CountryRestrictions;
+use Wirechat\Wirechat\Services\GroupOwnership;
 use Wirechat\Wirechat\Support\LiveUpdates;
 
 /** Everything an administrator does to a group short of closing or removing it. */
