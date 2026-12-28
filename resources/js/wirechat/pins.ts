@@ -1,5 +1,5 @@
 import { component } from './alpine';
-import { dialogLayer } from './dialog-layer';
+import { closeOnBackdrop, dialogLayer } from './dialog-layer';
 
 interface Wire {
     pinMessage(token: string, forAll: boolean): Promise<void>;
@@ -51,8 +51,6 @@ export function wirechatPins() {
         closed() {
             layer.release();
         },
-        closeOnBackdrop(event: MouseEvent) {
-            if (event.target instanceof HTMLDialogElement) this.close();
-        },
+        closeOnBackdrop,
     });
 }

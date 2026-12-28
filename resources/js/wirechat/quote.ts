@@ -1,5 +1,5 @@
 import { component, onWire, type Stop } from './alpine';
-import { dialogLayer } from './dialog-layer';
+import { closeOnBackdrop, dialogLayer } from './dialog-layer';
 import { characters } from './quote-selection';
 
 interface Wire {
@@ -51,9 +51,7 @@ export function wirechatQuote() {
         closed() {
             layer.release();
         },
-        closeOnBackdrop(event: MouseEvent) {
-            if (event.target === this.dialog()) this.close();
-        },
+        closeOnBackdrop,
         confirm() {
             const { selectionStart, selectionEnd, value } = this.field();
             const part = value.slice(selectionStart, selectionEnd);

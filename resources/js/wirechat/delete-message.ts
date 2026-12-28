@@ -1,5 +1,5 @@
 import { component, onWire, type Stop } from './alpine';
-import { dialogLayer } from './dialog-layer';
+import { closeOnBackdrop, dialogLayer } from './dialog-layer';
 
 interface Wire {
     $on(name: string, callback: (detail: { ids?: number[] }) => void): unknown;
@@ -44,9 +44,7 @@ export function wirechatDeleteMessage() {
         closed() {
             layer.release();
         },
-        closeOnBackdrop(event: MouseEvent) {
-            if (event.target === this.dialog()) this.close();
-        },
+        closeOnBackdrop,
         confirm() {
             const everyone = this.canDeleteForEveryone && this.forEveryone;
             this.close();

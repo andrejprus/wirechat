@@ -1,5 +1,5 @@
 import { component } from './alpine';
-import { dialogLayer } from './dialog-layer';
+import { closeOnBackdrop, dialogLayer } from './dialog-layer';
 
 interface Reactor {
     name: string;
@@ -39,9 +39,15 @@ export function wirechatReactions() {
             this.loading = true;
             this.show('reactors');
             void this.$wire.reactionDetails(event.detail.token).then((reactors) => {
-                if (current === request) this.reactors = reactors;
-            }).finally(() => {
-                if (current === request) this.loading = false;
+                if (current !== request) return;
+                this.reactors = reactors;
+                this.loading = false;
+            }, () => {
+                if (current !== request) return;
+                this.loading = false;
+                // An empty list would say nobody reacted, and cover the notice of the failure.
+                // Queued behind the opening, which a cancelled request can beat.
+                setTimeout(() => this.close());
             });
         },
         pick(button: HTMLElement) {
@@ -74,8 +80,6 @@ export function wirechatReactions() {
             request++;
             layer.release();
         },
-        closeOnBackdrop(event: MouseEvent) {
-            if (event.target instanceof HTMLDialogElement) this.close();
-        },
+        closeOnBackdrop,
     });
 }

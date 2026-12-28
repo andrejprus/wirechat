@@ -1,6 +1,7 @@
 import { onMessagesRemoved } from './actions';
 import { component, type Id, type Stop } from './alpine';
 import { iso } from './calendar';
+import { closeOnBackdrop } from './dialog-layer';
 import { addLayer } from './layers';
 import { pageLanguage } from './locale';
 import { ask, latest, type Params } from './request';
@@ -580,9 +581,7 @@ export function wirechatGlobalSearch() {
             event.preventDefault();
             this.calendar = false;
         },
-        closeOnBackdrop(event: MouseEvent) {
-            if (event.target instanceof HTMLDialogElement) this.close();
-        },
+        closeOnBackdrop,
         enter() {
             if (this.pending) return void this.run();
             this.choose(this.active);
