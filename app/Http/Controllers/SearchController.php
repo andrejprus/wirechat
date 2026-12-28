@@ -177,7 +177,8 @@ class SearchController
             return ['items' => [], 'more' => false, 'total' => 0, 'next' => null];
         }
 
-        $page = $search->page($before, self::PAGE);
+        // Only the first page carries the total.
+        $page = $search->page($before, self::PAGE, $before === null && $counted);
         $messages = $page['messages'];
         $chats = $globalViewer === null ? [] : $this->chats($messages, $globalViewer);
 
@@ -190,7 +191,7 @@ class SearchController
             // The next page continues after the last message looked at, shown or not.
             'next' => $messages === [] ? null : $messages[array_key_last($messages)]->getKey(),
             'more' => $page['more'],
-            'total' => $before === null && $counted ? $search->count() : null,
+            'total' => $page['total'],
         ];
     }
 

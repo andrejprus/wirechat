@@ -25,30 +25,27 @@ final class Like
     /** SQLite's default SQLITE_MAX_LIKE_PATTERN_LENGTH. */
     private const int SQLITE_PATTERN_BYTES = 50000;
 
-    /** @var WeakMap<Sqlite, true>|null PDO connections that know the function. */
+    /** @var WeakMap<Sqlite, true>|null PDO connections that know the functions. */
     private static ?WeakMap $prepared = null;
-
-    /** @var WeakMap<Sqlite, true>|null PDO connections that can read bodies. */
-    private static ?WeakMap $readers = null;
 
     /**
      * @param  Builder<covariant \Illuminate\Database\Eloquent\Model>  $query
-     * @param  array{0: WirechatEncryption, 1: string, 2: string}|null  $body  For a message body: the reader, the envelope prefix and the `meta` column.
+     * @param  string|null  $meta  For a message body, which may be stored encrypted: its `meta` column.
      */
-    public static function orWhereContains(Builder $query, string $column, string $needle, ?array $body = null): void
+    public static function orWhereContains(Builder $query, string $column, string $needle, ?string $meta = null): void
     {
         $expression = $query->getGrammar()->wrap($column);
 
         /** @var Connection $connection */
         $connection = $query->getQuery()->getConnection();
 
-        if ($body !== null && self::readsBodies($connection, $body[0])) {
-            // Stored envelopes are searched by what they say; other rows never call PHP.
-            $expression = 'case when '.$expression." like '".$body[1]."%' then ".self::BODY."({$expression}, "
-                .$query->getGrammar()->wrap($body[2]).") else {$expression} end";
-        }
+        if (self::prepare($connection)) {
+            // Stored envelopes are searched by what they say; other rows are not decrypted.
+            if ($meta !== null) {
+                $expression = 'case when '.$expression." like '".WirechatEncryption::PREFIX."%' then ".self::BODY."({$expression}, "
+                    .$query->getGrammar()->wrap($meta).") else {$expression} end";
+            }
 
-        if (self::foldsOn($connection)) {
             $expression = self::FUNCTION."({$expression})";
             $needle = (string) self::fold($needle);
         }
@@ -65,33 +62,6 @@ final class Like
         $query->orWhereRaw($expression." like ? escape '!'", [$pattern]);
     }
 
-    /** Register the body reader on the SQLite connections a query can run on. */
-    private static function readsBodies(Connection $connection, WirechatEncryption $encryption): bool
-    {
-        self::$readers ??= new WeakMap;
-
-        foreach ([$connection->getPdo(), $connection->getReadPdo()] as $pdo) {
-            if (! $pdo instanceof Sqlite) {
-                return false;
-            }
-
-            if (! isset(self::$readers[$pdo])) {
-                $pdo->createFunction(self::BODY, static function (?string $body, ?string $meta) use ($encryption): ?string {
-                    try {
-                        $decoded = json_decode((string) $meta, true);
-
-                        return $encryption->decryptStringFromStorage($body, is_array($decoded) ? $decoded : null);
-                    } catch (Throwable) {
-                        return null;
-                    }
-                }, 2);
-                self::$readers[$pdo] = true;
-            }
-        }
-
-        return true;
-    }
-
     /**
      * What two texts that differ in upper and lower case only have in common.
      */
@@ -106,10 +76,10 @@ final class Like
     }
 
     /**
-     * Teach the SQLite connections a query can run on the folding function.
-     * A PDO made without PDO::connect() cannot learn it and keeps the plain LIKE.
+     * Teach the SQLite connections a query can run on the two functions.
+     * A PDO made without PDO::connect() cannot learn them and keeps the plain LIKE.
      */
-    private static function foldsOn(Connection $connection): bool
+    private static function prepare(Connection $connection): bool
     {
         self::$prepared ??= new WeakMap;
 
@@ -119,7 +89,18 @@ final class Like
             }
 
             if (! isset(self::$prepared[$pdo])) {
+                $encryption = app(WirechatEncryption::class);
+
                 $pdo->createFunction(self::FUNCTION, self::fold(...), 1, Sqlite::DETERMINISTIC);
+                $pdo->createFunction(self::BODY, static function (?string $body, ?string $meta) use ($encryption): ?string {
+                    try {
+                        $decoded = json_decode((string) $meta, true);
+
+                        return $encryption->decryptStringFromStorage($body, is_array($decoded) ? $decoded : null);
+                    } catch (Throwable) {
+                        return null;
+                    }
+                }, 2);
                 self::$prepared[$pdo] = true;
             }
         }

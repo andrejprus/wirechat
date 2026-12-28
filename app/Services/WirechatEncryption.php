@@ -84,16 +84,8 @@ class WirechatEncryption
             return $value;
         }
 
-        $payload = substr($value, strlen($this->prefix()));
-
-        if (! $this->hasLaravelEncryptedPayloadShape($payload)) {
-            throw new DecryptException('Invalid Wirechat encrypted payload.');
-        }
-
-        return $this->decryptPayload(
-            $payload,
-            $this->compressionFromMeta($meta),
-        );
+        // The encrypter refuses a malformed payload itself, so it is read only once.
+        return $this->decryptPayload(substr($value, strlen($this->prefix())), $this->compressionFromMeta($meta));
     }
 
     protected function decryptPayload(string $payload, string $compression): string

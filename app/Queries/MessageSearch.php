@@ -5,7 +5,6 @@ namespace Wirechat\Wirechat\Queries;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Wirechat\Wirechat\Models\Message;
-use Wirechat\Wirechat\Services\WirechatEncryption;
 use Wirechat\Wirechat\Support\Like;
 
 /**
@@ -35,7 +34,7 @@ final class MessageSearch
     {
         if ($term !== null && $term !== '') {
             $this->messages->where(function (Builder $query) use ($term): void {
-                Like::orWhereContains($query, 'body', $term, [app(WirechatEncryption::class), WirechatEncryption::PREFIX, 'meta']);
+                Like::orWhereContains($query, 'body', $term, 'meta');
                 $query->orWhereHas('attachment', fn (Builder $file) => $file->scopes(['nameContains' => [$term]]));
             });
         }
@@ -124,9 +123,12 @@ final class MessageSearch
     /**
      * Newest first, continuing after the message `$before` of an earlier page.
      *
-     * @return array{messages: list<Message>, more: bool}
+     * With `$counted` it also tells how many there are from there on, and reads the
+     * matches once: a text search decrypts every message it looks at.
+     *
+     * @return array{messages: list<Message>, more: bool, total: ?int}
      */
-    public function page(?int $before, int $limit): array
+    public function page(?int $before, int $limit, bool $counted = false): array
     {
         $query = clone $this->messages;
 
@@ -136,10 +138,19 @@ final class MessageSearch
                 ->orWhere(fn (Builder $tie) => $tie->where('created_at', $at)->where('id', '<', $before)));
         }
 
-        $found = $query->with(['attachment', 'participant.participantable'])
-            ->orderByDesc('created_at')->orderByDesc('id')->limit($limit + 1)->get();
+        $query->orderByDesc('created_at')->orderByDesc('id');
+        $total = null;
 
-        return ['messages' => array_values($found->take($limit)->all()), 'more' => $found->count() > $limit];
+        if ($counted) {
+            $ids = $query->toBase()->pluck($query->getModel()->getQualifiedKeyName());
+            $total = $ids->count();
+            // The conditions stay: only what matched and may still be seen is loaded.
+            $query->whereKey($ids->take($limit + 1)->all());
+        }
+
+        $found = $query->with(['attachment', 'participant.participantable'])->limit($limit + 1)->get();
+
+        return ['messages' => array_values($found->take($limit)->all()), 'more' => $found->count() > $limit, 'total' => $total];
     }
 
     /** The first message of the given day, or of the nearest day after it. */
