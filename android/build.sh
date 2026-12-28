@@ -60,6 +60,12 @@ while (($#)); do
             mv .local/cert.tmp .local/res/raw/wirechat_tls.pem
             identity https://wirechat.test --resolve "wirechat.test:443:$ip"
             printf '%s\n' "$ip" > .local/server
+            # Only for this Mac itself: its mDNS name outlives the address.
+            if command -v scutil >/dev/null && ifconfig | grep -qF "inet $ip "; then
+                printf '%s.local\n' "$(scutil --get LocalHostName)" > .local/name
+            else
+                rm -f .local/name
+            fi
             ;;
         --server)
             server=${2:?Give the public Wirechat HTTPS origin}
@@ -104,6 +110,7 @@ while (($#)); do
             identity "$server"
             mv .local/pins.tmp .local/pins/res/xml/network_security_config.xml
             printf '%s\n' "$server" > .local/server
+            rm -f .local/name
             ;;
         *) echo "Usage: ./build.sh [--check] [--local IP | --server https://host]" >&2; exit 2 ;;
     esac

@@ -422,10 +422,16 @@ public final class MainActivity extends Activity {
             } catch (IOException | RuntimeException failed) {
                 failure = untrusted(failed) ? R.string.error_certificate : R.string.error_connect;
             }
+            // Nothing right at this address: the computer may have been given another one.
+            Server moved = failure > 0 ? Discovery.relocate(context, target) : null;
             int result = failure;
             runOnUiThread(() -> {
                 if (isDestroyed() || request != generation) return;
-                if (result == 0) proven.run();
+                if (moved != null) {
+                    remember(moved);
+                    address.setText(moved.address);
+                    connect();
+                } else if (result == 0) proven.run();
                 else if (result == -1) showServerError();
                 else showSetup(result);
             });

@@ -201,6 +201,19 @@ public final class MessageService extends Service {
         } catch (IOException | JSONException | RuntimeException failed) {
             // Never the payload: it holds messages.
             Log.w(TAG, "Messages could not be checked: " + failed.getClass().getSimpleName());
+            if (failed instanceof IOException) follow(current);
+        }
+    }
+
+    /** Takes up the computer's new address, if that is why it did not answer. */
+    private void follow(Site current) {
+        Server moved = Discovery.relocate(this, current.server);
+        if (moved == null) return;
+        getSharedPreferences("wirechat", MODE_PRIVATE).edit().putString("address", moved.address).apply();
+        try {
+            worker.execute(this::configure);
+        } catch (RejectedExecutionException closing) {
+            // The service is going away, and reads the address when it starts.
         }
     }
 
