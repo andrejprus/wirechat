@@ -6,6 +6,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\WithFileUploads;
 use PDOException;
+use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Jobs\DeleteConversationJob;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
@@ -390,7 +391,11 @@ class Info extends ModalComponent
         $countriesEnabled = app(CountryRestrictions::class)->enabled();
         $countries = $countriesEnabled ? ($group?->allowedCountries() ?? []) : [];
 
+        $agesEnabled = app(AgeRestrictions::class)->enabled();
+
         return [
+            'minimumAge' => $agesEnabled ? $group?->minimumAge() : null,
+            'canManageAgeLimit' => $agesEnabled && Access::group(auth()->user(), 'manageAgeLimit', $group, $participant),
             'countryNames' => Countries::names($countries),
             'canManagePassword' => $hasInvitations && $this->panel()->hasGroupPasswords()
                 && Access::group(auth()->user(), 'manageInvites', $group, $participant),

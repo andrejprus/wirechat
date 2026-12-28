@@ -126,12 +126,12 @@ class AuthServiceProvider extends ServiceProvider
     protected function configureResetMail(): void
     {
         // Built from APP_URL, so a forged Host header cannot redirect the link.
-        ResetPassword::createUrlUsing(fn ($user, string $token) => rtrim(config('app.url'), '/').route('password.reset', [
+        ResetPassword::createUrlUsing(fn ($user, #[\SensitiveParameter] string $token) => rtrim(config('app.url'), '/').route('password.reset', [
             'token' => $token,
             'email' => $user->getEmailForPasswordReset(),
         ], false));
 
-        ResetPassword::toMailUsing(fn ($user, string $token) => $this->accountMail(
+        ResetPassword::toMailUsing(fn ($user, #[\SensitiveParameter] string $token) => $this->accountMail(
             $user->name,
             call_user_func(ResetPassword::$createUrlCallback, $user, $token),
             (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire'),

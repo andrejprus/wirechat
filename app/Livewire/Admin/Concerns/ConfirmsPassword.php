@@ -12,7 +12,7 @@ use Illuminate\Validation\ValidationException;
 trait ConfirmsPassword
 {
     /** A refused confirmation is written to the journal under the name of the action. */
-    private function confirmPassword(User $administrator, string $password, string $field, string $action): void
+    private function confirmPassword(User $administrator, #[\SensitiveParameter] string $password, string $field, string $action): void
     {
         $key = 'admin-password:'.$administrator->getKey();
 

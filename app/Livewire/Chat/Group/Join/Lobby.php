@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group\Join;
 
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Livewire\Attributes\Locked;
+use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Events\MemberJoinedByInvite;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Group\ChecksInviteContext;
@@ -60,9 +61,9 @@ class Lobby extends ModalComponent
     #[Locked]
     public bool $joinBlocked = false;
 
-    /** Why the viewer's country keeps them out, if it does. */
+    /** Why the countries or the minimum age of the group keep the viewer out, if they do. */
     #[Locked]
-    public ?string $countryNotice = null;
+    public ?string $limitNotice = null;
 
     #[\Override]
     public static function modalAttributes(): array
@@ -165,9 +166,15 @@ class Lobby extends ModalComponent
         $this->requiresPassword = ! $this->isMember && $this->group->hasPassword();
 
         $restrictions = app(CountryRestrictions::class);
-        $this->countryNotice = $this->isMember || $restrictions->admits($this->group, $auth)
+        $this->limitNotice = $this->isMember || $restrictions->admits($this->group, $auth)
             ? null
             : $restrictions->refusal($auth).' '.__('wirechat::countries.only', ['countries' => Countries::names($this->group->allowedCountries())]);
+
+        $ages = app(AgeRestrictions::class);
+
+        if ($this->limitNotice === null && ! $this->isMember && ! $ages->admits($this->group, $auth)) {
+            $this->limitNotice = $ages->refusal($auth).' '.__('wirechat::age.only', ['age' => $this->group->minimumAge()]);
+        }
     }
 
     public function proceed()
@@ -194,8 +201,8 @@ class Lobby extends ModalComponent
             return null;
         }
 
-        if ($this->countryNotice !== null) {
-            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: app(CountryRestrictions::class)->refusal($auth));
+        if ($this->limitNotice !== null) {
+            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: $this->limitNotice);
 
             return null;
         }

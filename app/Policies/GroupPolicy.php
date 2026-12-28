@@ -85,6 +85,15 @@ class GroupPolicy
         return $this->isAdmin($user, $group, $actorParticipant);
     }
 
+    /**
+     * Set the minimum age. The owner only: they have to meet it, and nobody
+     * else can set one that would shut the owner out.
+     */
+    public function manageAgeLimit($user, Group $group, ?Participant $actorParticipant = null): bool
+    {
+        return $this->isOwner($user, $group, $actorParticipant);
+    }
+
     public function deleteGroup($user, Group $group, ?Participant $actorParticipant = null): bool
     {
         return $this->isOwner($user, $group, $actorParticipant);

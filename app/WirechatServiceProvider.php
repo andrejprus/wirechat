@@ -30,6 +30,7 @@ use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chat\Drawer;
 use Wirechat\Wirechat\Livewire\Chat\Forward;
+use Wirechat\Wirechat\Livewire\Chat\Group\AgeLimit;
 use Wirechat\Wirechat\Livewire\Chat\Group\Countries as GroupCountries;
 use Wirechat\Wirechat\Livewire\Chat\Group\Info as GroupInfo;
 use Wirechat\Wirechat\Livewire\Chat\Group\Join\Lobby;
@@ -323,6 +324,7 @@ class WirechatServiceProvider extends ServiceProvider
         Livewire::component('wirechat.chat.group.members.banned', Banned::class);
         Livewire::component('wirechat.chat.group.permissions', Permissions::class);
         Livewire::component('wirechat.chat.group.countries', GroupCountries::class);
+        Livewire::component('wirechat.chat.group.age-limit', AgeLimit::class);
         Livewire::component('wirechat.chat.group.password', GroupPassword::class);
         Livewire::component('wirechat.chat.group.links.links', Links::class);
         Livewire::component('wirechat.chat.group.links.list', ListLinks::class);
@@ -432,6 +434,7 @@ class WirechatServiceProvider extends ServiceProvider
 
         foreach ([
             'chat.chat',
+            'chat.group.age-limit',
             'chat.group.countries',
             'chat.group.info',
             'chat.group.links.create',

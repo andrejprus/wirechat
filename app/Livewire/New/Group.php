@@ -10,6 +10,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
+use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Http\Resources\WirechatUserResource;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
@@ -89,6 +90,9 @@ class Group extends ModalComponent
     #[Locked]
     public bool $showCountries = false;
 
+    /** The value of the age select; empty means no limit. */
+    public $minimumAge = '';
+
     #[\Override]
     protected function toastsWhenBusy(string $methodName): bool
     {
@@ -144,7 +148,8 @@ class Group extends ModalComponent
                     (new WirechatUserResource($model))->resolve(),
                     [
                         'needs_contact' => $this->needsContactBeforeGroupAdd($model),
-                        'outside_countries' => ! $this->admitsChosen($model),
+                        'outside_limits' => ! $this->admitsChosen($model),
+                        'limit_label' => $this->limitLabel($model),
                         'presence' => $statuses[PresenceAudience::key($model)] ?? null,
                     ]
                 ))
@@ -184,7 +189,7 @@ class Group extends ModalComponent
         $model = $this->resolveGroupAddableSearchResult($id, $class);
 
         if ($model && ! $this->admitsChosen($model)) {
-            $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: app(CountryRestrictions::class)->refusal($model));
+            $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: $this->limitRefusal($model));
 
             return;
         }
@@ -214,20 +219,73 @@ class Group extends ModalComponent
         $this->showCountries = false;
         $this->reset('countrySearch');
 
+        $this->dropRefusedSelection(__('wirechat::countries.removed_selection'));
+    }
+
+    public function updatedMinimumAge(): void
+    {
+        abort_unless(app(AgeRestrictions::class)->enabled(), 403);
+        $this->resetValidation('minimumAge');
+
+        if ($this->ageSuitsCreator()) {
+            $this->dropRefusedSelection(__('wirechat::age.removed_selection'));
+        }
+    }
+
+    private function dropRefusedSelection(string $message): void
+    {
         $this->restoreSelectedMembers();
         $kept = $this->selectedMembers->filter(fn ($member) => $this->admitsChosen($member))->values();
 
         if ($kept->count() < $this->selectedMembers->count()) {
-            $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: __('wirechat::countries.removed_selection'));
+            $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: $message);
         }
 
         $this->selectedMembers = $kept;
         $this->updatedSearch();
     }
 
+    private function chosenAge(): ?int
+    {
+        if ($this->minimumAge === '' || $this->minimumAge === null) {
+            return null;
+        }
+
+        abort_unless(is_numeric($this->minimumAge) && in_array((int) $this->minimumAge, AgeRestrictions::AGES, true), 422);
+
+        return (int) $this->minimumAge;
+    }
+
+    private function ageSuitsCreator(): bool
+    {
+        $problem = app(AgeRestrictions::class)->problemForAuthor($this->chosenAge(), auth()->user());
+        $this->resetValidation('minimumAge');
+
+        if ($problem !== null) {
+            $this->addError('minimumAge', $problem);
+        }
+
+        return $problem === null;
+    }
+
+    /** Why a person cannot be picked, in words that do not tell their age. */
+    private function limitLabel($member): string
+    {
+        return __(app(CountryRestrictions::class)->allowedIn($this->allowedCountries, $member)
+            ? 'wirechat::age.member_label' : 'wirechat::countries.member_label');
+    }
+
+    private function limitRefusal($member): string
+    {
+        return app(CountryRestrictions::class)->allowedIn($this->allowedCountries, $member)
+            ? app(AgeRestrictions::class)->refusal($member)
+            : app(CountryRestrictions::class)->refusal($member);
+    }
+
     private function admitsChosen($member): bool
     {
-        return app(CountryRestrictions::class)->allowedIn($this->allowedCountries, $member);
+        return app(CountryRestrictions::class)->allowedIn($this->allowedCountries, $member)
+            && app(AgeRestrictions::class)->allows($this->chosenAge(), $member);
     }
 
     private function countriesSuitCreator(): bool
@@ -251,6 +309,10 @@ class Group extends ModalComponent
     public function validateDetails()
     {
         $this->validateGroupDetails();
+
+        if (! $this->ageSuitsCreator()) {
+            return;
+        }
 
         if ($this->sealPassword()) {
             $this->showAddMembers = true;
@@ -332,6 +394,12 @@ class Group extends ModalComponent
             return;
         }
 
+        if (! $this->ageSuitsCreator()) {
+            $this->showAddMembers = false;
+
+            return;
+        }
+
         $this->loadSelectionPrivacy();
         foreach ($this->selectedMembers as $participant) {
             if ($this->needsContactBeforeGroupAdd($participant)) {
@@ -343,7 +411,7 @@ class Group extends ModalComponent
             $this->authorizeCanBeAddedToGroups($participant);
 
             if (! $this->admitsChosen($participant)) {
-                $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: app(CountryRestrictions::class)->refusal($participant));
+                $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: $this->limitRefusal($participant));
 
                 return;
             }
@@ -370,6 +438,10 @@ class Group extends ModalComponent
 
             if ($this->allowedCountries !== []) {
                 $conversation->group->restrictToCountries($this->allowedCountries);
+            }
+
+            if ($this->chosenAge() !== null) {
+                $conversation->group->restrictToAge($this->chosenAge());
             }
 
             if ($password !== null) {
@@ -443,6 +515,7 @@ class Group extends ModalComponent
 
         $this->selectedMembers = collect();
         $this->allowedCountries = [];
+        $this->minimumAge = '';
     }
 
     /** The panel may hide the action, but a browser can open any component. */
@@ -484,6 +557,8 @@ class Group extends ModalComponent
         return [
             ...($this->showCountries ? $this->countryPickerData() : ['countryRows' => [], 'chosenCountries' => []]),
             'countriesEnabled' => $countriesEnabled,
+            'ageEnabled' => app(AgeRestrictions::class)->enabled(),
+            'ages' => AgeRestrictions::AGES,
             'passwordOffered' => $this->offersPassword(),
             'countrySummary' => $this->allowedCountries === []
                 ? __('wirechat::countries.everyone')
@@ -494,7 +569,8 @@ class Group extends ModalComponent
                 'user' => $user,
                 'isSelected' => $selected->has($user['type'].'|'.$user['id']),
                 'needsContact' => (bool) ($user['needs_contact'] ?? false),
-                'outsideCountries' => (bool) ($user['outside_countries'] ?? false),
+                'outsideLimits' => (bool) ($user['outside_limits'] ?? false),
+                'limitLabel' => (string) ($user['limit_label'] ?? ''),
             ])->values()->all(),
         ];
     }

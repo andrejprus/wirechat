@@ -72,31 +72,32 @@
                     'isSelected' => $isSelected,
                     'isBanned' => $isBanned,
                     'needsContact' => $needsContact,
-                    'outsideCountries' => $outsideCountries,
+                    'outsideLimits' => $outsideLimits,
+                    'limitLabel' => $limitLabel,
                 ])
                     <li
                         wire:key="users-{{ md5((string) $user['type']) }}-{{ $user['id'] }}"
                         @class([
                             'flex group gap-2 items-center p-2',
-                            'cursor-not-allowed opacity-60' => $isBanned || $needsContact || $outsideCountries,
-                            'cursor-pointer' => ! $isBanned && ! $needsContact && ! $outsideCountries,
+                            'cursor-not-allowed opacity-60' => $isBanned || $needsContact || $outsideLimits,
+                            'cursor-pointer' => ! $isBanned && ! $needsContact && ! $outsideLimits,
                         ])>
 
                         <x-wirechat::button variant="plain"
-                            :wire:click="! $isAlreadyAParticipant && ! $isBanned && ! $needsContact && ! $outsideCountries ? 'toggleMember('.json_encode((string) $user['id']).', '.json_encode($user['type']).')' : null"
-                            :aria-pressed="! $isAlreadyAParticipant && ! $isBanned && ! $needsContact && ! $outsideCountries ? ($isSelected ? 'true' : 'false') : null"
-                            :disabled="$isAlreadyAParticipant || $isBanned || $needsContact || $outsideCountries"
-                            :aria-disabled="$isAlreadyAParticipant || $isBanned || $needsContact || $outsideCountries ? 'true' : null"
+                            :wire:click="! $isAlreadyAParticipant && ! $isBanned && ! $needsContact && ! $outsideLimits ? 'toggleMember('.json_encode((string) $user['id']).', '.json_encode($user['type']).')' : null"
+                            :aria-pressed="! $isAlreadyAParticipant && ! $isBanned && ! $needsContact && ! $outsideLimits ? ($isSelected ? 'true' : 'false') : null"
+                            :disabled="$isAlreadyAParticipant || $isBanned || $needsContact || $outsideLimits"
+                            :aria-disabled="$isAlreadyAParticipant || $isBanned || $needsContact || $outsideLimits ? 'true' : null"
                             @class([
                                 'flex gap-2 items-center w-full min-w-0 text-start rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500',
-                                'cursor-not-allowed' => $isBanned || $needsContact || $outsideCountries,
-                                'cursor-pointer' => ! $isBanned && ! $needsContact && ! $outsideCountries,
+                                'cursor-not-allowed' => $isBanned || $needsContact || $outsideLimits,
+                                'cursor-pointer' => ! $isBanned && ! $needsContact && ! $outsideLimits,
                             ])>
                             <x-wirechat::avatar src="{{$user['wirechat_avatar_url']}}" class="w-10 h-10 shrink-0" />
 
                            <div @class(['min-w-0 flex-1', 'opacity-70' => $isAlreadyAParticipant || $isBanned]) >
                             <p
-                            @class(['transition-all truncate', 'group-hover:underline ' => !$isAlreadyAParticipant && ! $needsContact && ! $outsideCountries])>
+                            @class(['transition-all truncate', 'group-hover:underline ' => !$isAlreadyAParticipant && ! $needsContact && ! $outsideLimits])>
                                 {{ $user['wirechat_name'] }}</p>
 
                             <x-wirechat::person-about :subtitle="$user['wirechat_subtitle'] ?? null" :status="$user['presence'] ?? null" />
@@ -107,8 +108,8 @@
                                 {{__('wirechat::chat.group.add_members.messages.member_already_exists')}}
                                 @elseif ($isBanned)
                                 {{ __('wirechat::chat.group.add_members.messages.member_blocked') }}
-                                @elseif ($outsideCountries)
-                                {{ __('wirechat::countries.member_label') }}
+                                @elseif ($outsideLimits)
+                                {{ $limitLabel }}
                                 @elseif ($needsContact)
                                 {{ __('wirechat::chat.group.add_members.messages.contacts_only_label') }}
                                 @endif

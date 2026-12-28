@@ -7,6 +7,7 @@ use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
 use Livewire\WithFileUploads;
 use ReflectionMethod;
+use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Livewire\Concerns\CreatesGroupInvites;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InspectsRequest;
@@ -149,7 +150,9 @@ class AddMembers extends ModalComponent
             'belongsToConversation' => $model->belongsToConversation($membership),
             'isBanned' => (bool) $participant?->isBannedByAdmin(),
             'needsContact' => $this->needsContactBeforeGroupAdd($model),
-            'outsideCountries' => ! app(CountryRestrictions::class)->admits($this->conversation->group, $model),
+            'outsideLimits' => $this->limitRefusal($model) !== null,
+            'limitLabel' => app(CountryRestrictions::class)->admits($this->conversation->group, $model)
+                ? __('wirechat::age.member_label') : __('wirechat::countries.member_label'),
         ];
     }
 
@@ -189,8 +192,8 @@ class AddMembers extends ModalComponent
             }
             abort_if($participant?->hasExited(), 403, __('wirechat::errors.add_left', ['member' => $model->wirechat_name]));
 
-            if (! app(CountryRestrictions::class)->admits($this->conversation->group, $model)) {
-                $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: app(CountryRestrictions::class)->refusal($model));
+            if (($refusal = $this->limitRefusal($model)) !== null) {
+                $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: $refusal);
 
                 return;
             }
@@ -357,7 +360,7 @@ class AddMembers extends ModalComponent
         } else {
             $matches = $this->loadSearchResults();
             $unavailable = collect($this->users)
-                ->filter(fn (array $row) => $row['belongsToConversation'] || $row['isBanned'] || $row['needsContact'] || ($row['outsideCountries'] ?? false))
+                ->filter(fn (array $row) => $row['belongsToConversation'] || $row['isBanned'] || $row['needsContact'] || ($row['outsideLimits'] ?? false))
                 ->keyBy(fn (array $row) => $this->participantKey($row['type'], $row['id']));
 
             if ($recount) {
@@ -390,7 +393,8 @@ class AddMembers extends ModalComponent
                 'isSelected' => isset($selected[$this->participantKey($user['type'], $user['id'])]),
                 'isBanned' => (bool) ($user['isBanned'] ?? false),
                 'needsContact' => ! $user['belongsToConversation'] && (bool) ($user['needsContact'] ?? false),
-                'outsideCountries' => ! $user['belongsToConversation'] && (bool) ($user['outsideCountries'] ?? false),
+                'outsideLimits' => ! $user['belongsToConversation'] && (bool) ($user['outsideLimits'] ?? false),
+                'limitLabel' => (string) ($user['limitLabel'] ?? ''),
             ])->values()->all(),
         ];
     }
@@ -411,6 +415,18 @@ class AddMembers extends ModalComponent
             403,
             __('wirechat::errors.cannot_add_members')
         );
+    }
+
+    /** Why the countries or the minimum age of the group keep a person out, or null. */
+    private function limitRefusal(Model $member): ?string
+    {
+        foreach ([app(CountryRestrictions::class), app(AgeRestrictions::class)] as $restrictions) {
+            if (! $restrictions->admits($this->conversation->group, $member)) {
+                return $restrictions->refusal($member);
+            }
+        }
+
+        return null;
     }
 
     protected function canAddSelectedMember(Model $member): bool
@@ -457,8 +473,8 @@ class AddMembers extends ModalComponent
             return false;
         }
 
-        if (! app(CountryRestrictions::class)->admits($this->conversation->group, $member)) {
-            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: app(CountryRestrictions::class)->refusal($member));
+        if (($refusal = $this->limitRefusal($member)) !== null) {
+            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: $refusal);
 
             return false;
         }

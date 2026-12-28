@@ -102,14 +102,14 @@ class TwoFactor
         DB::table('two_factor')->where('user_id', $user->getKey())->delete();
     }
 
-    public function address(User $user, string $secret): string
+    public function address(User $user, #[\SensitiveParameter] string $secret): string
     {
         $issuer = (string) config('app.name');
 
         return 'otpauth://totp/'.rawurlencode($issuer.':'.$user->email).'?secret='.$secret.'&issuer='.rawurlencode($issuer);
     }
 
-    public function code(string $secret, int $step): string
+    public function code(#[\SensitiveParameter] string $secret, int $step): string
     {
         $bits = '';
 

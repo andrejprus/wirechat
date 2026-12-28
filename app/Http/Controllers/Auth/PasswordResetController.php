@@ -52,7 +52,7 @@ class PasswordResetController extends AuthController
         $data = $request->validated();
 
         // The broker checks the expiry and deletes the token after use.
-        $status = Password::reset($data, function ($user, string $password) {
+        $status = Password::reset($data, function ($user, #[\SensitiveParameter] string $password) {
             $user->forceFill([
                 'password' => $password,
                 'remember_token' => Str::random(60),

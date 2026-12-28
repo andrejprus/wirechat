@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
 use PDOException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Enums\JoinRequestStatus;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Info;
@@ -94,6 +95,15 @@ class Requests extends ModalComponent
         if ($request->requester instanceof Model && ! $request->requester->belongsToConversation($this->conversation)
             && ! $restrictions->admits($this->conversation->group, $request->requester)) {
             $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: $restrictions->refusal($request->requester));
+
+            return;
+        }
+
+        $ages = app(AgeRestrictions::class);
+
+        if ($request->requester instanceof Model && ! $request->requester->belongsToConversation($this->conversation)
+            && ! $ages->admits($this->conversation->group, $request->requester)) {
+            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: $ages->refusal($request->requester));
 
             return;
         }
@@ -238,11 +248,27 @@ class Requests extends ModalComponent
 
         $restrictions = app(CountryRestrictions::class);
 
+        $ages = app(AgeRestrictions::class);
+
+        if ($this->group->minimumAge() !== null) {
+            $ages->preload($requests->map->requester);
+        }
+
+        $refusals = [];
+        foreach ($requests as $request) {
+            if (! $request->requester instanceof Model) {
+                continue;
+            }
+
+            if (! $restrictions->admits($this->group, $request->requester)) {
+                $refusals[$request->getKey()] = __('wirechat::countries.member_label');
+            } elseif (! $ages->admits($this->group, $request->requester)) {
+                $refusals[$request->getKey()] = __('wirechat::age.member_label');
+            }
+        }
+
         return view('wirechat::livewire.chat.group.join.requests', [
-            'refusedRequestIds' => $requests
-                ->filter(fn ($request) => $request->requester instanceof Model && ! $restrictions->admits($this->group, $request->requester))
-                ->map->getKey()
-                ->all(),
+            'refusals' => $refusals,
             'requests' => $requests,
             'hasMoreRequests' => $this->hasMoreRequests,
             'pendingRequestsCount' => $pendingRequestsCount,

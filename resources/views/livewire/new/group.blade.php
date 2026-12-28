@@ -86,7 +86,7 @@
 
                         <x-wirechat::label class="my-2" for="description">@lang('wirechat::new.group.inputs.description.label')</x-wirechat::label>
 
-                        <x-wirechat::textarea id='description' wire:model='description' maxlength="500" placeholder="{{__('wirechat::new.group.inputs.description.placeholder')}}" rows="{{ $countriesEnabled || $passwordOffered ? 2 : 4 }}"
+                        <x-wirechat::textarea id='description' wire:model='description' maxlength="500" placeholder="{{__('wirechat::new.group.inputs.description.placeholder')}}" rows="{{ $countriesEnabled || $passwordOffered || $ageEnabled ? 2 : 4 }}"
                             class="wc-textarea w-full resize-none p-2 rounded-lg border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)] bg-inherit dark:text-white outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                         </x-wirechat::textarea>
 
@@ -117,6 +117,23 @@
                         @else
                             <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ __('wirechat::group_password.optional') }}</p>
                         @endif
+                    </div>
+                @endif
+
+                @if ($ageEnabled)
+                    <div class="mb-3 flex flex-col gap-1">
+                        <x-wirechat::label for="group-minimum-age">{{ __('wirechat::age.title') }}</x-wirechat::label>
+                        <x-wirechat::select id="group-minimum-age" wire:model.live="minimumAge" dusk="new_group_minimum_age"
+                            class="w-full rounded-lg border border-[var(--wc-light-border)] bg-[var(--wc-light-primary)] p-2 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-[var(--wc-dark-border)] dark:bg-[var(--wc-dark-primary)] dark:text-white">
+                            <option value="">{{ __('wirechat::age.none') }}</option>
+                            @foreach ($ages as $age)
+                                <option value="{{ $age }}">{{ __('wirechat::age.option', ['age' => $age]) }}</option>
+                            @endforeach
+                        </x-wirechat::select>
+
+                        @error('minimumAge')
+                            <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error>
+                        @enderror
                     </div>
                 @endif
 
@@ -218,15 +235,16 @@
                                     'user' => $user,
                                     'isSelected' => $isSelected,
                                     'needsContact' => $needsContact,
-                                    'outsideCountries' => $outsideCountries,
+                                    'outsideLimits' => $outsideLimits,
+                                    'limitLabel' => $limitLabel,
                                 ])
-                                <li wire:key="new-group-users-{{ md5((string) $user['type']) }}-{{ $user['id'] }}" @class(['flex gap-2 items-center p-2', 'group cursor-pointer' => ! $needsContact && ! $outsideCountries, 'cursor-not-allowed opacity-60' => $needsContact || $outsideCountries])>
+                                <li wire:key="new-group-users-{{ md5((string) $user['type']) }}-{{ $user['id'] }}" @class(['flex gap-2 items-center p-2', 'group cursor-pointer' => ! $needsContact && ! $outsideLimits, 'cursor-not-allowed opacity-60' => $needsContact || $outsideLimits])>
 
                                     <x-wirechat::button variant="plain"
-                                        :wire:click="! $needsContact && ! $outsideCountries ? 'toggleMember('.json_encode((string) $user['id']).', '.json_encode($user['type']).')' : null"
-                                        :aria-pressed="! $needsContact && ! $outsideCountries ? ($isSelected ? 'true' : 'false') : null"
-                                        :aria-disabled="$needsContact || $outsideCountries ? 'true' : null"
-                                        @class(['flex gap-2 items-center w-full text-start rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500', 'cursor-pointer' => ! $needsContact && ! $outsideCountries, 'cursor-not-allowed' => $needsContact || $outsideCountries])>
+                                        :wire:click="! $needsContact && ! $outsideLimits ? 'toggleMember('.json_encode((string) $user['id']).', '.json_encode($user['type']).')' : null"
+                                        :aria-pressed="! $needsContact && ! $outsideLimits ? ($isSelected ? 'true' : 'false') : null"
+                                        :aria-disabled="$needsContact || $outsideLimits ? 'true' : null"
+                                        @class(['flex gap-2 items-center w-full text-start rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500', 'cursor-pointer' => ! $needsContact && ! $outsideLimits, 'cursor-not-allowed' => $needsContact || $outsideLimits])>
                                         <x-wirechat::avatar  src="{{ $user['wirechat_avatar_url'] }}" class="w-10 h-10" />
 
                                         <div class="min-w-0 flex-1">
@@ -235,8 +253,8 @@
 
                                             <x-wirechat::person-about :subtitle="$user['wirechat_subtitle'] ?? null" :status="$user['presence'] ?? null" />
 
-                                            @if ($outsideCountries)
-                                                <span class="text-sm text-gray-600 dark:text-gray-400">{{ __('wirechat::countries.member_label') }}</span>
+                                            @if ($outsideLimits)
+                                                <span class="text-sm text-gray-600 dark:text-gray-400">{{ $limitLabel }}</span>
                                             @elseif ($needsContact)
                                                 <span class="text-sm text-gray-600 dark:text-gray-400">{{ __('wirechat::chat.group.add_members.messages.contacts_only_label') }}</span>
                                             @endif

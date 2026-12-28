@@ -53,6 +53,27 @@
         </x-wirechat::actions.open-chat-drawer>
     @endif
 
+    @if ($canManageAgeLimit)
+        <x-wirechat::actions.open-chat-drawer component="wirechat.chat.group.age-limit"
+            conversation="{{ $conversation?->id }}" :panel="$this->panel" :widget="$this->isWidget()">
+            <x-wirechat::info.row dusk="info-age-limit">
+                <x-wirechat::glyph name="lock" bare class="size-5 shrink-0" />
+                <span class="min-w-0 flex-1">
+                    <span class="block truncate">{{ __('wirechat::age.title') }}</span>
+                    <span class="block text-sm wrap-anywhere text-zinc-500 dark:text-zinc-400">{{ $minimumAge !== null ? __('wirechat::age.option', ['age' => $minimumAge]) : __('wirechat::age.none') }}</span>
+                </span>
+            </x-wirechat::info.row>
+        </x-wirechat::actions.open-chat-drawer>
+    @elseif ($minimumAge !== null)
+        <div dusk="info-age-limit" class="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-zinc-900 dark:text-white">
+            <x-wirechat::glyph name="lock" bare class="size-5 shrink-0" />
+            <span class="min-w-0 flex-1">
+                <span class="block truncate">{{ __('wirechat::age.title') }}</span>
+                <span class="block text-sm wrap-anywhere text-zinc-500 dark:text-zinc-400">{{ __('wirechat::age.option', ['age' => $minimumAge]) }}</span>
+            </span>
+        </div>
+    @endif
+
     @if ($canManageCountries)
         <x-wirechat::actions.open-chat-drawer component="wirechat.chat.group.countries"
             conversation="{{ $conversation?->id }}" :panel="$this->panel" :widget="$this->isWidget()">

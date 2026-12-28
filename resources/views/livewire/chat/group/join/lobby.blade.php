@@ -38,15 +38,15 @@
         <div
             @class([
                 'rounded-xl px-4 py-3 text-sm leading-6',
-                'bg-[var(--wc-light-secondary)] text-gray-700 dark:bg-[var(--wc-dark-secondary)] dark:text-gray-200' => ! $joinBlocked && $countryNotice === null,
-                'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-800/50' => $joinBlocked || $countryNotice !== null,
+                'bg-[var(--wc-light-secondary)] text-gray-700 dark:bg-[var(--wc-dark-secondary)] dark:text-gray-200' => ! $joinBlocked && $limitNotice === null,
+                'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-800/50' => $joinBlocked || $limitNotice !== null,
             ])>
             @if ($isMember)
                 {{ __('wirechat::chat.group.join.lobby.labels.already_member') }}
             @elseif ($joinBlocked)
                 {{ __('wirechat::chat.group.join.lobby.labels.join_blocked') }}
-            @elseif ($countryNotice !== null)
-                {{ $countryNotice }}
+            @elseif ($limitNotice !== null)
+                {{ $limitNotice }}
             @elseif ($hasPendingJoinRequest)
                 {{ __('wirechat::chat.group.join.lobby.labels.pending_review') }}
             @elseif ($requiresApproval)
@@ -58,7 +58,7 @@
             @endif
         </div>
 
-        @if ($requiresPassword && ! $joinBlocked && $countryNotice === null && ! $hasPendingJoinRequest)
+        @if ($requiresPassword && ! $joinBlocked && $limitNotice === null && ! $hasPendingJoinRequest)
             <div class="flex flex-col gap-2">
                 <x-wirechat::label for="{{ $this->getId() }}-password">{{ __('wirechat::group_password.enter') }}</x-wirechat::label>
                 <x-wirechat::input id="{{ $this->getId() }}-password" type="password" wire:model="password" wire:keydown.enter.prevent="proceed" maxlength="72" autocomplete="new-password" dusk="join_password_field"
@@ -78,7 +78,7 @@
             >
                {{ __('wirechat::chat.group.join.lobby.actions.cancel.label') }}
             </x-wirechat::button>
-            @if (! $joinBlocked && $countryNotice === null)
+            @if (! $joinBlocked && $limitNotice === null)
                 <x-wirechat::button
                     wire:click="proceed"
                     wire:loading.attr="disabled"

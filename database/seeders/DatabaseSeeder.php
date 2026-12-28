@@ -4,12 +4,14 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Accounts for local development. Their password is public, so they are
-     * never created anywhere else.
+     * Accounts for local development, never created anywhere else. They get
+     * WIRECHAT_DEMO_PASSWORD; without it each gets a random password, and the
+     * reset link sets a known one.
      */
     public function run(): void
     {
@@ -30,7 +32,7 @@ class DatabaseSeeder extends Seeder
         foreach ($accounts as $email => $name) {
             User::query()->firstOrCreate(
                 ['email' => $email],
-                ['name' => $name, 'password' => 'password', 'email_verified_at' => now()],
+                ['name' => $name, 'password' => config('demo.password') ?: Str::password(32), 'email_verified_at' => now()],
             );
         }
 
