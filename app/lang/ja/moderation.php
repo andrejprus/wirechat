@@ -29,6 +29,10 @@ return [
         'result' => '結果',
     ],
     'actions' => [
+        'user_edited' => 'アカウントを編集',
+        'user_verified' => '管理者がメールを確認',
+        'reset_sent' => 'パスワード再設定リンクを送信',
+        'verification_sent' => '確認メールを送信',
         'user_restricted' => 'ユーザーを制限',
         'user_unrestricted' => 'ユーザーの制限を解除',
         'group_blocked' => 'グループを制限',

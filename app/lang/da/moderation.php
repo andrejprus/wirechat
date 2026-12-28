@@ -29,6 +29,10 @@ return [
         'result' => 'Resultat',
     ],
     'actions' => [
+        'user_edited' => 'Konto redigeret',
+        'user_verified' => 'E-mail bekræftet af en administrator',
+        'reset_sent' => 'Link til nulstilling sendt',
+        'verification_sent' => 'Bekræftelsesmail sendt',
         'user_restricted' => 'Bruger begrænset',
         'user_unrestricted' => 'Brugerbegrænsning ophævet',
         'group_blocked' => 'Gruppe begrænset',

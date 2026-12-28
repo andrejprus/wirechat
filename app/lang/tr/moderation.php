@@ -29,6 +29,10 @@ return [
         'result' => 'Sonuç',
     ],
     'actions' => [
+        'user_edited' => 'Hesap düzenlendi',
+        'user_verified' => 'E-posta bir yönetici tarafından onaylandı',
+        'reset_sent' => 'Parola sıfırlama bağlantısı gönderildi',
+        'verification_sent' => 'Onay e-postası gönderildi',
         'user_restricted' => 'Kullanıcı kısıtlandı',
         'user_unrestricted' => 'Kullanıcı kısıtlaması kaldırıldı',
         'group_blocked' => 'Grup kısıtlandı',

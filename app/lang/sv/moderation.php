@@ -29,6 +29,10 @@ return [
         'result' => 'Resultat',
     ],
     'actions' => [
+        'user_edited' => 'Konto redigerat',
+        'user_verified' => 'E-post bekräftad av en administratör',
+        'reset_sent' => 'Återställningslänk skickad',
+        'verification_sent' => 'Bekräftelsemejl skickat',
         'user_restricted' => 'Användare begränsad',
         'user_unrestricted' => 'Användarbegränsning hävd',
         'group_blocked' => 'Grupp begränsad',

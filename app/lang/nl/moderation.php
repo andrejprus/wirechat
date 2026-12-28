@@ -29,6 +29,10 @@ return [
         'result' => 'Resultaat',
     ],
     'actions' => [
+        'user_edited' => 'Account bewerkt',
+        'user_verified' => 'E-mailadres door een beheerder bevestigd',
+        'reset_sent' => 'Herstellink verstuurd',
+        'verification_sent' => 'Bevestigingsmail verstuurd',
         'user_restricted' => 'Gebruiker beperkt',
         'user_unrestricted' => 'Gebruikersbeperking opgeheven',
         'group_blocked' => 'Groep beperkt',

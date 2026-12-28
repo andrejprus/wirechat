@@ -29,6 +29,10 @@ return [
         'result' => '결과',
     ],
     'actions' => [
+        'user_edited' => '계정 수정됨',
+        'user_verified' => '관리자가 이메일 확인',
+        'reset_sent' => '비밀번호 재설정 링크 보냄',
+        'verification_sent' => '확인 메일 보냄',
         'user_restricted' => '사용자 제한됨',
         'user_unrestricted' => '사용자 제한 해제됨',
         'group_blocked' => '그룹 제한됨',

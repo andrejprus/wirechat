@@ -29,6 +29,10 @@ return [
         'result' => 'Eredmény',
     ],
     'actions' => [
+        'user_edited' => 'Fiók módosítva',
+        'user_verified' => 'Az e-mailt adminisztrátor erősítette meg',
+        'reset_sent' => 'Jelszó-visszaállító link elküldve',
+        'verification_sent' => 'Megerősítő e-mail elküldve',
         'user_restricted' => 'Felhasználó korlátozva',
         'user_unrestricted' => 'Felhasználói korlátozás feloldva',
         'group_blocked' => 'Csoport korlátozva',

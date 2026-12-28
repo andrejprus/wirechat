@@ -29,6 +29,10 @@ return [
         'result' => 'Rezultat',
     ],
     'actions' => [
+        'user_edited' => 'Cont modificat',
+        'user_verified' => 'E-mail confirmat de un administrator',
+        'reset_sent' => 'Link de resetare trimis',
+        'verification_sent' => 'E-mail de confirmare trimis',
         'user_restricted' => 'Utilizator restricționat',
         'user_unrestricted' => 'Restricția utilizatorului ridicată',
         'group_blocked' => 'Grup restricționat',

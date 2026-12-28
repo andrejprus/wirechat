@@ -29,6 +29,10 @@ return [
         'result' => 'Rezultāts',
     ],
     'actions' => [
+        'user_edited' => 'Konts mainīts',
+        'user_verified' => 'E-pastu apstiprināja administrators',
+        'reset_sent' => 'Nosūtīta paroles atjaunošanas saite',
+        'verification_sent' => 'Nosūtīta apstiprinājuma vēstule',
         'user_restricted' => 'Lietotājs ierobežots',
         'user_unrestricted' => 'Lietotāja ierobežojums atcelts',
         'group_blocked' => 'Grupa ierobežota',

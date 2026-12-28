@@ -5,17 +5,62 @@ namespace App\Livewire\Admin;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ManagesCases;
 use App\Livewire\Admin\Concerns\PagesResults;
+use App\Livewire\Admin\Concerns\ShowsUserCard;
 use App\Models\User;
+use App\Moderation\Csv;
 use App\Moderation\Restriction;
-use Illuminate\Database\Eloquent\Builder;
+use App\Services\Admin\UserDirectory;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Livewire\Component;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Models\Group;
-use Wirechat\Wirechat\Support\Like;
 
 class Users extends Component
 {
-    use AuthorizesAdministrator, ManagesCases, PagesResults;
+    use AuthorizesAdministrator, ManagesCases, PagesResults, ShowsUserCard;
+
+    #[FlatInput]
+    public string $sort = 'newest';
+
+    #[FlatInput]
+    public string $filter = 'all';
+
+    #[FlatInput]
+    public int $perPage = 20;
+
+    public function updated(string $property): void
+    {
+        if (in_array($property, ['sort', 'filter', 'perPage'], true)) {
+            $this->page = 1;
+        }
+    }
+
+    /** Everything the search and the filter show, not only this page. */
+    public function export(UserDirectory $directory): StreamedResponse
+    {
+        $this->administrator();
+        $query = $directory->query($this->needle(), $this->filter, $this->sort);
+
+        $rows = (static function () use ($query, $directory) {
+            foreach ($query->get()->chunk(200) as $chunk) {
+                $numbers = $directory->numbers($chunk->modelKeys());
+
+                foreach ($chunk as $user) {
+                    $profile = $numbers['profiles']->get($user->getKey());
+
+                    yield [$user->getKey(), $user->name, $profile?->username, $user->email, $profile?->country_code, $profile?->locale,
+                        (int) $numbers['groups']->get($user->getKey(), 0), (int) $numbers['chats']->get($user->getKey(), 0), (int) $numbers['messages']->get($user->getKey(), 0),
+                        $user->created_at?->toIso8601String(), $numbers['seen']->get($user->getKey())];
+                }
+            }
+        })();
+
+        return Csv::download('users.csv', ['ID', __('app::auth.fields.name'), __('account::profile.username'), __('app::auth.fields.email'),
+            __('account::profile.country_code'), __('account::profile.locale'), __('account::admin.nav.groups'), __('account::admin.statistics.conversations'),
+            __('account::admin.statistics.messages'), __('account::usercard.registered'), __('account::usercard.last_sign_in')], $rows);
+    }
 
     protected function caseSubject(int $id): User|Group|null
     {
@@ -27,7 +72,7 @@ class Users extends Component
         return Restriction::TYPES;
     }
 
-    public function render(): View
+    public function render(UserDirectory $directory): View
     {
         $this->administrator();
 
@@ -39,26 +84,47 @@ class Users extends Component
             $this->managingId = null;
         }
 
-        $needle = $this->needle();
+        if ($this->cardId !== null) {
+            if ($carded = User::query()->find($this->cardId)) {
+                return $this->cardView($carded, $directory);
+            }
 
-        $query = User::query()->when($needle !== '', fn (Builder $users) => $users->where(function (Builder $match) use ($needle): void {
-            Like::orWhereContains($match, 'name', $needle);
-            Like::orWhereContains($match, 'email', $needle);
-            (new User)->applyWirechatUsernameSearch($match, $needle);
-        }))->when(Restriction::available(), fn (Builder $users) => $users->with('liveRestrictions'))->latest('id');
+            $this->cardId = null;
+        }
 
-        ['rows' => $users, 'pager' => $pager] = $this->pageOf($query);
+        $sort = in_array($this->sort, UserDirectory::SORTS, true) ? $this->sort : 'newest';
+        $filter = in_array($this->filter, UserDirectory::FILTERS, true) ? $this->filter : 'all';
+        $query = $directory->query($this->needle(), $filter, $sort)
+            ->when(Restriction::available(), fn ($users) => $users->with('liveRestrictions'));
+
+        ['rows' => $users, 'pager' => $pager] = $this->pageOf($query, in_array($this->perPage, UserDirectory::PAGE_SIZES, true) ? $this->perPage : 20);
+        $numbers = $directory->numbers($users->modelKeys());
 
         return view('app::admin.users', [
             'pager' => $pager,
-            'users' => $users->map(fn (User $user): array => [
-                'id' => $user->getKey(),
-                'name' => $user->name,
-                'email' => $user->email,
-                'administrator' => $user->isAdministrator(),
-                'blocked' => $user->isBlocked(),
-                'unverified' => ! $user->hasVerifiedEmail(),
-            ])->all(),
+            'sorts' => UserDirectory::SORTS,
+            'filters' => UserDirectory::FILTERS,
+            'sizes' => UserDirectory::PAGE_SIZES,
+            'users' => $users->map(function (User $user) use ($numbers): array {
+                $profile = $numbers['profiles']->get($user->getKey());
+                $seen = $numbers['seen']->get($user->getKey());
+
+                return [
+                    'id' => $user->getKey(),
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'username' => $profile?->username,
+                    'place' => implode(' · ', array_filter([$profile?->country_code, $profile?->locale])),
+                    'groups' => (int) $numbers['groups']->get($user->getKey(), 0),
+                    'chats' => (int) $numbers['chats']->get($user->getKey(), 0),
+                    'messages' => (int) $numbers['messages']->get($user->getKey(), 0),
+                    'registered' => $user->created_at?->isoFormat('LL'),
+                    'seen' => $seen === null ? null : Carbon::parse($seen, 'UTC')->isoFormat('LL'),
+                    'administrator' => $user->isAdministrator(),
+                    'blocked' => $user->isBlocked(),
+                    'unverified' => ! $user->hasVerifiedEmail(),
+                ];
+            })->all(),
         ]);
     }
 }

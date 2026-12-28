@@ -19,7 +19,7 @@ class Journal extends Component
 {
     use AuthorizesAdministrator, FiltersByDate, PagesResults;
 
-    public const array ACTIONS = ['user_blocked', 'user_unblocked', 'user_restricted', 'user_unrestricted', 'group_deleted', 'group_blocked', 'group_unblocked', 'appeal_decided'];
+    public const array ACTIONS = ['user_blocked', 'user_unblocked', 'user_restricted', 'user_unrestricted', 'group_deleted', 'group_blocked', 'group_unblocked', 'appeal_decided', 'user_edited', 'user_verified', 'reset_sent', 'verification_sent'];
 
     #[FlatInput]
     public string $action = '';

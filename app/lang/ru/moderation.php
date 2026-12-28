@@ -29,6 +29,10 @@ return [
         'result' => 'Результат',
     ],
     'actions' => [
+        'user_edited' => 'Аккаунт изменён',
+        'user_verified' => 'Email подтверждён администратором',
+        'reset_sent' => 'Отправлена ссылка сброса пароля',
+        'verification_sent' => 'Отправлено письмо подтверждения',
         'user_restricted' => 'Пользователь ограничен',
         'user_unrestricted' => 'Ограничение пользователя снято',
         'group_blocked' => 'Группа ограничена',

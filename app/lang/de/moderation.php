@@ -29,6 +29,10 @@ return [
         'result' => 'Ergebnis',
     ],
     'actions' => [
+        'user_edited' => 'Konto bearbeitet',
+        'user_verified' => 'E-Mail von einem Administrator bestätigt',
+        'reset_sent' => 'Link zum Zurücksetzen gesendet',
+        'verification_sent' => 'Bestätigungsmail gesendet',
         'user_restricted' => 'Benutzer eingeschränkt',
         'user_unrestricted' => 'Benutzereinschränkung aufgehoben',
         'group_blocked' => 'Gruppe eingeschränkt',

@@ -29,6 +29,10 @@ return [
         'result' => 'Hasil',
     ],
     'actions' => [
+        'user_edited' => 'Akun diubah',
+        'user_verified' => 'Email dikonfirmasi administrator',
+        'reset_sent' => 'Tautan atur ulang sandi dikirim',
+        'verification_sent' => 'Email konfirmasi dikirim',
         'user_restricted' => 'Pengguna dibatasi',
         'user_unrestricted' => 'Pembatasan pengguna dicabut',
         'group_blocked' => 'Grup dibatasi',

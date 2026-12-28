@@ -29,6 +29,10 @@ return [
         'result' => 'Resultado',
     ],
     'actions' => [
+        'user_edited' => 'Conta editada',
+        'user_verified' => 'Email confirmado por um administrador',
+        'reset_sent' => 'Ligação de reposição enviada',
+        'verification_sent' => 'Email de confirmação enviado',
         'user_restricted' => 'Utilizador restringido',
         'user_unrestricted' => 'Restrição do utilizador levantada',
         'group_blocked' => 'Grupo restringido',

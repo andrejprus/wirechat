@@ -29,6 +29,10 @@ return [
         'result' => 'Kết quả',
     ],
     'actions' => [
+        'user_edited' => 'Đã sửa tài khoản',
+        'user_verified' => 'Quản trị viên đã xác nhận email',
+        'reset_sent' => 'Đã gửi liên kết đặt lại mật khẩu',
+        'verification_sent' => 'Đã gửi email xác nhận',
         'user_restricted' => 'Đã hạn chế người dùng',
         'user_unrestricted' => 'Đã gỡ hạn chế người dùng',
         'group_blocked' => 'Đã hạn chế nhóm',

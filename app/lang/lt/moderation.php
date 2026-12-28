@@ -29,6 +29,10 @@ return [
         'result' => 'Rezultatas',
     ],
     'actions' => [
+        'user_edited' => 'Paskyra pakeista',
+        'user_verified' => 'El. paštą patvirtino administratorius',
+        'reset_sent' => 'Išsiųsta slaptažodžio atkūrimo nuoroda',
+        'verification_sent' => 'Išsiųstas patvirtinimo laiškas',
         'user_restricted' => 'Naudotojas apribotas',
         'user_unrestricted' => 'Naudotojo apribojimas panaikintas',
         'group_blocked' => 'Grupė apribota',

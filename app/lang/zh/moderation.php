@@ -29,6 +29,10 @@ return [
         'result' => '结果',
     ],
     'actions' => [
+        'user_edited' => '账号已编辑',
+        'user_verified' => '管理员已确认邮箱',
+        'reset_sent' => '已发送密码重置链接',
+        'verification_sent' => '已发送确认邮件',
         'user_restricted' => '用户已限制',
         'user_unrestricted' => '用户限制已解除',
         'group_blocked' => '群组已限制',

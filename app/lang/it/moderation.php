@@ -29,6 +29,10 @@ return [
         'result' => 'Esito',
     ],
     'actions' => [
+        'user_edited' => 'Account modificato',
+        'user_verified' => 'Email confermata da un amministratore',
+        'reset_sent' => 'Link di reimpostazione inviato',
+        'verification_sent' => 'Email di conferma inviata',
         'user_restricted' => 'Utente limitato',
         'user_unrestricted' => 'Limitazione dell’utente revocata',
         'group_blocked' => 'Gruppo limitato',

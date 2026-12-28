@@ -29,6 +29,10 @@ return [
         'result' => 'Wynik',
     ],
     'actions' => [
+        'user_edited' => 'Konto zmienione',
+        'user_verified' => 'E-mail potwierdzony przez administratora',
+        'reset_sent' => 'Wysłano link do resetu hasła',
+        'verification_sent' => 'Wysłano e-mail potwierdzający',
         'user_restricted' => 'Użytkownik ograniczony',
         'user_unrestricted' => 'Zdjęto ograniczenie użytkownika',
         'group_blocked' => 'Grupa ograniczona',

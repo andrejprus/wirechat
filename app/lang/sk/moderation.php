@@ -29,6 +29,10 @@ return [
         'result' => 'Výsledok',
     ],
     'actions' => [
+        'user_edited' => 'Účet upravený',
+        'user_verified' => 'E-mail potvrdený správcom',
+        'reset_sent' => 'Odoslaný odkaz na obnovenie hesla',
+        'verification_sent' => 'Odoslaný potvrdzovací e-mail',
         'user_restricted' => 'Používateľ obmedzený',
         'user_unrestricted' => 'Obmedzenie používateľa zrušené',
         'group_blocked' => 'Skupina obmedzená',

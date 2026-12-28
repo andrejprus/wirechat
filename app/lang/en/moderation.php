@@ -29,6 +29,10 @@ return [
         'result' => 'Result',
     ],
     'actions' => [
+        'user_edited' => 'Account edited',
+        'user_verified' => 'Email confirmed by an administrator',
+        'reset_sent' => 'Password reset link sent',
+        'verification_sent' => 'Confirmation email sent',
         'user_restricted' => 'User restricted',
         'user_unrestricted' => 'User restriction lifted',
         'group_blocked' => 'Group restricted',

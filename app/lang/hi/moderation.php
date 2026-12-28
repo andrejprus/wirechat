@@ -29,6 +29,10 @@ return [
         'result' => 'परिणाम',
     ],
     'actions' => [
+        'user_edited' => 'खाता बदला गया',
+        'user_verified' => 'प्रशासक ने ईमेल की पुष्टि की',
+        'reset_sent' => 'पासवर्ड रीसेट लिंक भेजा गया',
+        'verification_sent' => 'पुष्टि ईमेल भेजा गया',
         'user_restricted' => 'उपयोगकर्ता पर प्रतिबंध',
         'user_unrestricted' => 'उपयोगकर्ता का प्रतिबंध हटा',
         'group_blocked' => 'समूह पर प्रतिबंध',

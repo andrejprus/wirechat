@@ -29,6 +29,10 @@ return [
         'result' => 'Tulos',
     ],
     'actions' => [
+        'user_edited' => 'Tiliä muokattu',
+        'user_verified' => 'Ylläpitäjä vahvisti sähköpostin',
+        'reset_sent' => 'Palautuslinkki lähetetty',
+        'verification_sent' => 'Vahvistusviesti lähetetty',
         'user_restricted' => 'Käyttäjää rajoitettu',
         'user_unrestricted' => 'Käyttäjän rajoitus kumottu',
         'group_blocked' => 'Ryhmää rajoitettu',
