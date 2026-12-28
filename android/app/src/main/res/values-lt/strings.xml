@@ -45,6 +45,8 @@
     <string name="unlock">Atrakinti</string>
     <string name="lock_on">Programos užraktas įjungtas</string>
     <string name="lock_off">Programos užraktas išjungtas</string>
+    <string name="app_lock_turn_on">Įjungti programos užraktą</string>
+    <string name="app_lock_turn_off">Išjungti programos užraktą</string>
     <string name="lock_needs_screen">Pirmiausia telefone nustatykite ekrano užraktą</string>
     <string name="new_message">Nauja žinutė</string>
     <string name="permissions_title">Nepraleiskite naujų žinučių</string>

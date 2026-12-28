@@ -45,6 +45,8 @@
     <string name="unlock">Buka kunci</string>
     <string name="lock_on">Kunci aplikasi aktif</string>
     <string name="lock_off">Kunci aplikasi nonaktif</string>
+    <string name="app_lock_turn_on">Aktifkan kunci aplikasi</string>
+    <string name="app_lock_turn_off">Nonaktifkan kunci aplikasi</string>
     <string name="lock_needs_screen">Setel kunci layar di ponsel terlebih dahulu</string>
     <string name="new_message">Pesan baru</string>
     <string name="permissions_title">Jangan lewatkan pesan baru</string>

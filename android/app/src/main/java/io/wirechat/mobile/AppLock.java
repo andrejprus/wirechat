@@ -32,6 +32,8 @@ final class AppLock {
     private static boolean unlocked;
     private static long left;
     private static boolean switching;
+    /** The shortcut asked for a switch and no screen has taken it yet. */
+    private static boolean requested;
     /** How many of the app's screens are started: only time with none of them counts as away. */
     private static int screens;
 
@@ -77,9 +79,15 @@ final class AppLock {
         view.setDescendantFocusability(hidden ? ViewGroup.FOCUS_BLOCK_DESCENDANTS : focusability);
     }
 
-    /** Asked for from the app's shortcut; carried out once the app is on screen. */
-    void requestToggle() {
-        toggle = true;
+    /** From the app's shortcut; the main screen carries it out once it is there. */
+    static void requestToggle() {
+        requested = true;
+    }
+
+    /** Takes over what the shortcut asked for, ahead of {@link #resume}. */
+    void takeRequest() {
+        toggle |= requested;
+        requested = false;
     }
 
     /** Locks if the app was away too long. */
@@ -132,7 +140,9 @@ final class AppLock {
             answered(true);
             return;
         }
-        String title = activity.getString(change ? R.string.app_lock : R.string.unlock);
+        // A switch says which way it goes.
+        String title = activity.getString(!change ? R.string.unlock
+                : preferences.getBoolean(ENABLED, false) ? R.string.app_lock_turn_off : R.string.app_lock_turn_on);
         if (Build.VERSION.SDK_INT >= 30) {
             prompt = new CancellationSignal();
             new BiometricPrompt.Builder(activity)
@@ -179,6 +189,8 @@ final class AppLock {
             switching = false;
             boolean enabled = !preferences.getBoolean(ENABLED, false);
             preferences.edit().putBoolean(ENABLED, enabled).apply();
+            // The notifications that are up are redrawn to match.
+            MessageService.poke();
             Toast.makeText(activity, enabled ? R.string.lock_on : R.string.lock_off, Toast.LENGTH_LONG).show();
         }
         opened.run();

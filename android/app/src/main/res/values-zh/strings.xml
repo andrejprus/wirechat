@@ -45,6 +45,8 @@
     <string name="unlock">解锁</string>
     <string name="lock_on">应用锁已开启</string>
     <string name="lock_off">应用锁已关闭</string>
+    <string name="app_lock_turn_on">开启应用锁</string>
+    <string name="app_lock_turn_off">关闭应用锁</string>
     <string name="lock_needs_screen">请先在手机上设置屏幕锁定</string>
     <string name="new_message">新消息</string>
     <string name="permissions_title">不错过新消息</string>

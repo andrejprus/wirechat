@@ -45,6 +45,8 @@
     <string name="unlock">अनलॉक करें</string>
     <string name="lock_on">ऐप लॉक चालू है</string>
     <string name="lock_off">ऐप लॉक बंद है</string>
+    <string name="app_lock_turn_on">ऐप लॉक चालू करें</string>
+    <string name="app_lock_turn_off">ऐप लॉक बंद करें</string>
     <string name="lock_needs_screen">पहले फ़ोन पर स्क्रीन लॉक सेट करें</string>
     <string name="new_message">नया संदेश</string>
     <string name="permissions_title">कोई नया संदेश न छूटे</string>

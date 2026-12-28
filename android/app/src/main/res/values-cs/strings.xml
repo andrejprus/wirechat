@@ -45,6 +45,8 @@
     <string name="unlock">Odemknout</string>
     <string name="lock_on">Zámek aplikace je zapnutý</string>
     <string name="lock_off">Zámek aplikace je vypnutý</string>
+    <string name="app_lock_turn_on">Zapnout zámek aplikace</string>
+    <string name="app_lock_turn_off">Vypnout zámek aplikace</string>
     <string name="lock_needs_screen">Nejdřív v telefonu nastavte zámek obrazovky</string>
     <string name="new_message">Nová zpráva</string>
     <string name="permissions_title">Nezmeškejte nové zprávy</string>

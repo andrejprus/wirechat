@@ -55,6 +55,8 @@ final class NearbyStore extends SQLiteOpenHelper {
         boolean changed;
         /** The Bluetooth address it was last talked to at. */
         String bluetooth;
+        /** Who sent a request that the user has not picked; never stored. */
+        String from;
 
         Contact copy() {
             Contact copy = new Contact();

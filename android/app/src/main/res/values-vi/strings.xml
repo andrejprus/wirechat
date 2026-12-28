@@ -45,6 +45,8 @@
     <string name="unlock">Mở khóa</string>
     <string name="lock_on">Đã bật khóa ứng dụng</string>
     <string name="lock_off">Đã tắt khóa ứng dụng</string>
+    <string name="app_lock_turn_on">Bật khóa ứng dụng</string>
+    <string name="app_lock_turn_off">Tắt khóa ứng dụng</string>
     <string name="lock_needs_screen">Trước tiên hãy đặt khóa màn hình trên điện thoại</string>
     <string name="new_message">Tin nhắn mới</string>
     <string name="permissions_title">Đừng bỏ lỡ tin nhắn mới</string>

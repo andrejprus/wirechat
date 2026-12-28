@@ -90,6 +90,9 @@ final class Notifier {
             if (posted.getId() == MESSAGE_ID && posted.getTag() != null) shown.add(posted.getTag());
         }
         Set<String> wanted = new HashSet<>();
+        // With the app lock on, a notification says that something arrived and nothing about it.
+        boolean appLock = context.getSharedPreferences("wirechat", Context.MODE_PRIVATE)
+                .getBoolean(AppLock.ENABLED, false);
         SharedPreferences.Editor editor = state.edit();
         // Oldest first: the newest chat ends up on top.
         for (int i = chats.length() - 1; i >= 0; i--) {
@@ -99,8 +102,9 @@ final class Notifier {
             if (messages.length() == 0) continue;
             wanted.add(id);
             String last = messages.getJSONObject(messages.length() - 1).getString("id");
-            // With the mode, so that a changed privacy choice redraws what is shown.
-            String signature = last + "|" + chat.getInt("unread") + "|" + chat.optString("mode");
+            // With the mode and the lock, so that a changed privacy choice redraws what is shown.
+            String signature = last + "|" + chat.getInt("unread") + "|" + chat.optString("mode")
+                    + (appLock ? "|locked" : "");
             String before = state.getString(id, "");
             boolean fresh = !before.startsWith(last + "|");
             editor.putString(id, signature);
@@ -110,7 +114,7 @@ final class Notifier {
             }
             // A notification that was swiped away returns only with a new message.
             if (!fresh && (signature.equals(before) || !shown.contains(id))) continue;
-            manager.notify(id, MESSAGE_ID, build(chat, messages, site, fresh));
+            manager.notify(id, MESSAGE_ID, appLock ? generic(chat, messages, fresh) : build(chat, messages, site, fresh));
         }
         for (String id : shown) {
             if (!wanted.contains(id)) manager.cancel(id, MESSAGE_ID);
@@ -120,6 +124,38 @@ final class Notifier {
         }
         editor.apply();
         manager.cancel(ACCOUNT_ID);
+    }
+
+    /** What every notification of a chat has, whether or not it names it. */
+    private Notification.Builder message(JSONObject chat, long at, boolean alert) throws JSONException {
+        String channel = chat.getBoolean("sound") ? MESSAGES : SILENT;
+        Intent open = new Intent(context, MainActivity.class)
+                .setData(Uri.fromParts("chat", chat.getString("id"), null))
+                .putExtra(CHAT, chat.getString("path"))
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return new Notification.Builder(context, channel)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setWhen(at)
+                .setShowWhen(true)
+                .setNumber(chat.getInt("unread"))
+                .setBadgeIconType(Notification.BADGE_ICON_SMALL)
+                // The account keeps these off a locked screen altogether.
+                .setVisibility(chat.optBoolean("secret") ? Notification.VISIBILITY_SECRET : Notification.VISIBILITY_PRIVATE)
+                // Shown instead where the phone hides sensitive content on its lock screen.
+                .setPublicVersion(redacted(channel, at))
+                .setCategory(Notification.CATEGORY_MESSAGE)
+                .setOnlyAlertOnce(!alert)
+                .setAutoCancel(true)
+                .setContentIntent(PendingIntent.getActivity(context, 0, open,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+    }
+
+    /** Neither who nor what: no title, no text, no picture. */
+    private Notification generic(JSONObject chat, JSONArray messages, boolean alert) throws JSONException {
+        return message(chat, messages.getJSONObject(messages.length() - 1).getLong("at"), alert)
+                .setContentTitle(context.getString(R.string.app_name))
+                .setContentText(context.getString(R.string.new_message))
+                .build();
     }
 
     @SuppressWarnings("deprecation")
@@ -154,31 +190,13 @@ final class Notifier {
         // The one notification that names nobody carries no picture either.
         if (large == null && !ACCOUNT.equals(id)) large = face != null ? face : initial(chat.getString("title"));
         int unread = chat.getInt("unread");
-        Intent open = new Intent(context, MainActivity.class)
-                .setData(Uri.fromParts("chat", id, null))
-                .putExtra(CHAT, chat.getString("path"))
-                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         String line = group ? latest.getString("sender") + ": " + latest.getString("text") : latest.getString("text");
-        return new Notification.Builder(context, chat.getBoolean("sound") ? MESSAGES : SILENT)
-                .setSmallIcon(R.drawable.ic_notification)
+        return message(chat, latest.getLong("at"), alert)
                 .setStyle(style)
                 .setContentTitle(chat.getString("title"))
                 .setContentText(line)
                 .setLargeIcon(large)
-                .setWhen(latest.getLong("at"))
-                .setShowWhen(true)
-                .setNumber(unread)
-                .setBadgeIconType(Notification.BADGE_ICON_SMALL)
                 .setSubText(unread > 1 ? String.valueOf(unread) : null)
-                // The account keeps these off a locked screen altogether.
-                .setVisibility(chat.optBoolean("secret") ? Notification.VISIBILITY_SECRET : Notification.VISIBILITY_PRIVATE)
-                // Shown instead where the phone hides sensitive content on its lock screen.
-                .setPublicVersion(redacted(chat.getBoolean("sound") ? MESSAGES : SILENT, latest.getLong("at")))
-                .setCategory(Notification.CATEGORY_MESSAGE)
-                .setOnlyAlertOnce(!alert)
-                .setAutoCancel(true)
-                .setContentIntent(PendingIntent.getActivity(context, 0, open,
-                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
                 .build();
     }
 

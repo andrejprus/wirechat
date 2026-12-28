@@ -53,7 +53,6 @@ import javax.net.ssl.SSLPeerUnverifiedException;
 public final class MainActivity extends Activity {
     private static final String SETUP = "io.wirechat.mobile.SERVER";
     private static final int NETWORK = 100;
-    private static final String LOCK = "io.wirechat.mobile.LOCK";
     private static final String NOTIFICATIONS = "io.wirechat.mobile.NOTIFICATIONS";
     /** On screen, so a signed-out session is plain to see. */
     static volatile boolean visible;
@@ -182,10 +181,6 @@ public final class MainActivity extends Activity {
     }
 
     private void handle(Intent intent) {
-        if (LOCK.equals(intent.getAction())) {
-            lock.requestToggle();
-            return;
-        }
         if (NOTIFICATIONS.equals(intent.getAction())) {
             notificationSettings();
             return;
@@ -695,6 +690,7 @@ public final class MainActivity extends Activity {
             follow(web.getUrl());
         }
         update.resume();
+        lock.takeRequest();
         lock.resume(covered());
     }
 

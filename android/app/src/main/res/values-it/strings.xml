@@ -45,6 +45,8 @@
     <string name="unlock">Sblocca</string>
     <string name="lock_on">Blocco dell’app attivato</string>
     <string name="lock_off">Blocco dell’app disattivato</string>
+    <string name="app_lock_turn_on">Attiva il blocco dell’app</string>
+    <string name="app_lock_turn_off">Disattiva il blocco dell’app</string>
     <string name="lock_needs_screen">Imposta prima un blocco schermo sul telefono</string>
     <string name="new_message">Nuovo messaggio</string>
     <string name="permissions_title">Non perdere i nuovi messaggi</string>

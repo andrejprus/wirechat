@@ -21,9 +21,12 @@ import java.security.PrivateKey;
 import java.security.Signature;
 import java.security.spec.ECGenParameterSpec;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -44,8 +47,13 @@ final class Nearby {
     private static final String ALIAS = "wirechat-nearby-identity";
     /** Requests that were neither accepted nor blocked. */
     private static final int PENDING_MOST = 8;
+    /** How many of those one address may have, however many ids it shows. */
+    private static final int PENDING_EACH = 2;
     private static final int RECORDS_MOST = 64;
+    /** Seconds a connection may take. */
     private static final int DEADLINE = 30;
+    /** Seconds an incoming one has until it shows that an accepted phone is calling. */
+    private static final int GREETING = 10;
 
     /** One line of the list: a known phone, a request, or one that was only found. */
     static final class Entry {
@@ -71,6 +79,8 @@ final class Nearby {
     private final ExecutorService inbound = Executors.newCachedThreadPool();
     private final ScheduledExecutorService deadlines = Executors.newSingleThreadScheduledExecutor();
     private final Semaphore connections = new Semaphore(4);
+    /** Addresses of incoming connections that have not shown an accepted phone. */
+    private final Set<String> greeting = ConcurrentHashMap.newKeySet();
     private final NearbyProtocol.Limiter attempts = new NearbyProtocol.Limiter(120, 60000);
     private final NearbyProtocol.Limiter received = new NearbyProtocol.Limiter(60, 60000);
     private NearbyProtocol.Identity identity;
@@ -333,11 +343,12 @@ final class Nearby {
      * it was accepted. {@code met} gets its id, or null when nobody answered.
      */
     void hello(String id, String address, Consumer<String> met) {
+        picked(id);
         outbound.execute(() -> {
             String reached = null;
             for (Way way : ways(id, address)) {
                 try (NearbyLink link = way.open()) {
-                    ScheduledFuture<?> deadline = deadline(link);
+                    ScheduledFuture<?> deadline = deadline(link, DEADLINE);
                     try {
                         NearbyProtocol.Session session = connect(link, id);
                         state(session);
@@ -356,10 +367,16 @@ final class Nearby {
         });
     }
 
+    /** The user's own choice: strangers no longer push this request out of the list. */
+    private synchronized void picked(String id) {
+        NearbyStore.Contact asking = id == null ? null : pending.get(id);
+        if (asking != null) asking.from = null;
+    }
+
     /** Closes a connection that takes too long, however slowly its bytes keep coming. */
-    private ScheduledFuture<?> deadline(NearbyLink link) {
+    private ScheduledFuture<?> deadline(NearbyLink link, int seconds) {
         Runnable end = link::close;
-        return deadlines.schedule(end, DEADLINE, TimeUnit.SECONDS);
+        return deadlines.schedule(end, seconds, TimeUnit.SECONDS);
     }
 
     private interface Way {
@@ -388,7 +405,7 @@ final class Nearby {
         return NearbyProtocol.initiate(link.in, link.out, ownIdentity(), peer -> {
             String id = NearbyProtocol.hex(peer.id);
             if (expected != null && !expected.equals(id)) throw new IOException("Another phone answered");
-            return meet(peer, link.bluetooth, null).accepted;
+            return meet(peer, link.bluetooth, null, null).accepted;
         });
     }
 
@@ -397,13 +414,16 @@ final class Nearby {
         NearbyProtocol.Record record = session.receive();
         if (record.type != NearbyProtocol.STATE || record.body.length != 1) throw new IOException("Expected a state");
         boolean theirs = record.body[0] == 1;
-        meet(session.peer, null, theirs);
+        meet(session.peer, null, theirs, null);
         return theirs;
     }
 
-    /** Takes note of a phone that has proved its key. Refuses a blocked one, and a known one with another key. */
-    private synchronized NearbyStore.Contact meet(NearbyProtocol.Peer peer, String address, Boolean theirs)
-            throws IOException {
+    /**
+     * Takes note of a phone that has proved its key. Refuses a blocked one, and a known one with another key.
+     * {@code from} is the address of a phone that called, and null for one this phone called.
+     */
+    private synchronized NearbyStore.Contact meet(NearbyProtocol.Peer peer, String address, Boolean theirs,
+            String from) throws IOException {
         String id = NearbyProtocol.hex(peer.id);
         if (id.equals(NearbyProtocol.hex(ownIdentity().id()))) throw new IOException("This phone itself");
         for (NearbyStore.Contact other : store.contacts()) {
@@ -418,14 +438,11 @@ final class Nearby {
         }
         NearbyStore.Contact contact = kept != null ? kept : pending.get(id);
         if (contact == null) {
-            if (pending.size() >= PENDING_MOST) {
-                // Strangers cannot fill the list against the phone the user picked: the oldest makes room.
-                if (theirs != null) throw new IOException("Too many requests");
-                pending.remove(pending.keySet().iterator().next());
-            }
+            makeRoom(from);
             contact = new NearbyStore.Contact();
             contact.id = id;
             contact.key = peer.key;
+            contact.from = from;
             pending.put(id, contact);
         } else if (!contact.has(peer.key)) {
             // The first key stays, so that the code on the screen keeps its meaning.
@@ -433,11 +450,36 @@ final class Nearby {
         }
         contact.name = peer.name;
         contact.changed = false;
+        // This phone called it, so the request is the user's own from now on.
+        if (from == null) contact.from = null;
         if (address != null) contact.bluetooth = address;
         if (theirs != null) contact.theirs = theirs;
         if (kept != null) store.save(kept);
         changed();
         return contact;
+    }
+
+    /**
+     * Keeps the list of requests short without letting callers crowd out each other
+     * or the phones the user picked. {@code from} is null for such a phone.
+     */
+    private void makeRoom(String from) throws IOException {
+        if (from != null) {
+            int each = 0;
+            for (NearbyStore.Contact asking : pending.values()) {
+                if (from.equals(asking.from) && ++each >= PENDING_EACH) throw new IOException("Too many requests");
+            }
+        }
+        if (pending.size() < PENDING_MOST) return;
+        // The oldest request the user has not picked makes room.
+        for (Iterator<NearbyStore.Contact> asking = pending.values().iterator(); asking.hasNext();) {
+            if (asking.next().from != null) {
+                asking.remove();
+                return;
+            }
+        }
+        if (from != null) throw new IOException("Too many requests");
+        pending.remove(pending.keySet().iterator().next());
     }
 
     private void deliver(String id, String message) {
@@ -446,7 +488,7 @@ final class Nearby {
             NearbyStore.Message waiting = store.message(id, message, true);
             if (contact == null || waiting == null || !contact.accepted || contact.blocked) break;
             try (NearbyLink link = way.open()) {
-                ScheduledFuture<?> deadline = deadline(link);
+                ScheduledFuture<?> deadline = deadline(link, DEADLINE);
                 try {
                     NearbyProtocol.Session session = connect(link, id);
                     if (!state(session)) break;
@@ -481,28 +523,61 @@ final class Nearby {
     }
 
     private void incoming(NearbyLink link) {
-        if (!attempts.allow(link.remote, SystemClock.elapsedRealtime()) || !connections.tryAcquire()) {
+        // One address holds one place until it shows an accepted phone.
+        if (!attempts.allow(link.remote, SystemClock.elapsedRealtime()) || !greeting.add(link.remote)) {
+            link.close();
+            return;
+        }
+        if (!connections.tryAcquire()) {
+            greeting.remove(link.remote);
             link.close();
             return;
         }
         inbound.execute(() -> {
-            ScheduledFuture<?> deadline = deadline(link);
+            Visit visit = new Visit(link);
             try {
-                serve(link);
+                serve(visit);
             } catch (IOException | RuntimeException ended) {
                 // The usual end is the caller closing the connection.
                 Log.d(TAG, "Nearby connection ended: " + ended.getClass().getSimpleName());
             } finally {
-                deadline.cancel(false);
-                link.close();
-                connections.release();
+                visit.end();
             }
         });
     }
 
-    private void serve(NearbyLink link) throws IOException {
+    /** One incoming connection: its time limit, and the place its address holds while the caller is unknown. */
+    private final class Visit {
+        final NearbyLink link;
+        private ScheduledFuture<?> deadline;
+        private boolean unknown = true;
+
+        Visit(NearbyLink link) {
+            this.link = link;
+            deadline = deadline(link, GREETING);
+        }
+
+        /** An accepted phone gets the full time, and its next connection need not wait for this one. */
+        void accepted() {
+            unknown = false;
+            greeting.remove(link.remote);
+            deadline.cancel(false);
+            deadline = deadline(link, DEADLINE);
+        }
+
+        void end() {
+            deadline.cancel(false);
+            if (unknown) greeting.remove(link.remote);
+            link.close();
+            connections.release();
+        }
+    }
+
+    private void serve(Visit visit) throws IOException {
+        NearbyLink link = visit.link;
         NearbyProtocol.Session session = NearbyProtocol.respond(link.in, link.out, ownIdentity());
-        NearbyStore.Contact met = meet(session.peer, link.bluetooth, session.accepted);
+        NearbyStore.Contact met = meet(session.peer, link.bluetooth, session.accepted, link.remote);
+        if (met.accepted) visit.accepted();
         String id = met.id;
         session.send(NearbyProtocol.STATE, new byte[NearbyProtocol.ID], new byte[]{(byte) (met.accepted ? 1 : 0)});
         for (int i = 0; i < RECORDS_MOST; i++) {

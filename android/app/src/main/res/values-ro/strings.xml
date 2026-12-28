@@ -45,6 +45,8 @@
     <string name="unlock">Deblochează</string>
     <string name="lock_on">Blocarea aplicației este activată</string>
     <string name="lock_off">Blocarea aplicației este dezactivată</string>
+    <string name="app_lock_turn_on">Activează blocarea aplicației</string>
+    <string name="app_lock_turn_off">Dezactivează blocarea aplicației</string>
     <string name="lock_needs_screen">Setați mai întâi blocarea ecranului pe telefon</string>
     <string name="new_message">Mesaj nou</string>
     <string name="permissions_title">Nu pierdeți mesajele noi</string>

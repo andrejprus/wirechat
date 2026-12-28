@@ -45,6 +45,8 @@
     <string name="unlock">Kilidi aç</string>
     <string name="lock_on">Uygulama kilidi açık</string>
     <string name="lock_off">Uygulama kilidi kapalı</string>
+    <string name="app_lock_turn_on">Uygulama kilidini aç</string>
+    <string name="app_lock_turn_off">Uygulama kilidini kapat</string>
     <string name="lock_needs_screen">Önce telefonda bir ekran kilidi ayarlayın</string>
     <string name="new_message">Yeni mesaj</string>
     <string name="permissions_title">Yeni mesajları kaçırmayın</string>

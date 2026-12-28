@@ -45,6 +45,8 @@
     <string name="unlock">ロックを解除</string>
     <string name="lock_on">アプリロックはオンです</string>
     <string name="lock_off">アプリロックはオフです</string>
+    <string name="app_lock_turn_on">アプリロックをオンにする</string>
+    <string name="app_lock_turn_off">アプリロックをオフにする</string>
     <string name="lock_needs_screen">先にスマートフォンの画面ロックを設定してください</string>
     <string name="new_message">新着メッセージ</string>
     <string name="permissions_title">新着メッセージを見逃さないために</string>

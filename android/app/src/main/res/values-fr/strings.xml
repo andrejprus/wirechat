@@ -45,6 +45,8 @@
     <string name="unlock">Déverrouiller</string>
     <string name="lock_on">Verrouillage de l’application activé</string>
     <string name="lock_off">Verrouillage de l’application désactivé</string>
+    <string name="app_lock_turn_on">Activer le verrouillage de l’application</string>
+    <string name="app_lock_turn_off">Désactiver le verrouillage de l’application</string>
     <string name="lock_needs_screen">Configurez d’abord le verrouillage de l’écran du téléphone</string>
     <string name="new_message">Nouveau message</string>
     <string name="permissions_title">Ne manquez aucun message</string>

@@ -63,6 +63,14 @@
             android:exported="false"
             android:label="@string/language" />
 
+        <!-- The app-lock shortcut, handed on to the main screen. -->
+        <activity
+            android:name=".LockShortcutActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <!-- Without Google push services the app keeps its own connection to the Wirechat server. -->
         <service
             android:name=".MessageService"

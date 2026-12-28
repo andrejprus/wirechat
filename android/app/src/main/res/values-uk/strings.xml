@@ -45,6 +45,8 @@
     <string name="unlock">Розблокувати</string>
     <string name="lock_on">Блокування застосунку ввімкнено</string>
     <string name="lock_off">Блокування застосунку вимкнено</string>
+    <string name="app_lock_turn_on">Увімкнути блокування застосунку</string>
+    <string name="app_lock_turn_off">Вимкнути блокування застосунку</string>
     <string name="lock_needs_screen">Спочатку налаштуйте блокування екрана на телефоні</string>
     <string name="new_message">Нове повідомлення</string>
     <string name="permissions_title">Не пропустіть нові повідомлення</string>

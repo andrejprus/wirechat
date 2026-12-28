@@ -45,6 +45,8 @@
     <string name="unlock">Entsperren</string>
     <string name="lock_on">App-Sperre ist eingeschaltet</string>
     <string name="lock_off">App-Sperre ist ausgeschaltet</string>
+    <string name="app_lock_turn_on">App-Sperre einschalten</string>
+    <string name="app_lock_turn_off">App-Sperre ausschalten</string>
     <string name="lock_needs_screen">Richten Sie zuerst eine Displaysperre auf dem Telefon ein</string>
     <string name="new_message">Neue Nachricht</string>
     <string name="permissions_title">Keine neuen Nachrichten verpassen</string>

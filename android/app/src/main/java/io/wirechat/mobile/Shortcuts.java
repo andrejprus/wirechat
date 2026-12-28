@@ -29,7 +29,7 @@ final class Shortcuts {
         add(shortcuts, localized, "app_language", R.drawable.ic_language, R.string.language,
                 new Intent(Intent.ACTION_VIEW).setClass(context, LanguageActivity.class));
         add(shortcuts, localized, "app_lock", R.drawable.ic_lock, R.string.app_lock,
-                new Intent("io.wirechat.mobile.LOCK").setClass(context, MainActivity.class));
+                new Intent(Intent.ACTION_VIEW).setClass(context, LockShortcutActivity.class));
         add(shortcuts, localized, "app_notifications", R.drawable.ic_bell, R.string.notifications,
                 new Intent("io.wirechat.mobile.NOTIFICATIONS").setClass(context, MainActivity.class));
         try {

@@ -45,6 +45,8 @@
     <string name="unlock">Lås op</string>
     <string name="lock_on">Applåsen er slået til</string>
     <string name="lock_off">Applåsen er slået fra</string>
+    <string name="app_lock_turn_on">Slå applåsen til</string>
+    <string name="app_lock_turn_off">Slå applåsen fra</string>
     <string name="lock_needs_screen">Indstil først en skærmlås på telefonen</string>
     <string name="new_message">Ny besked</string>
     <string name="permissions_title">Gå ikke glip af nye beskeder</string>

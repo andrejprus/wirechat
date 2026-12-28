@@ -46,6 +46,8 @@
     <string name="unlock">Unlock</string>
     <string name="lock_on">App lock is on</string>
     <string name="lock_off">App lock is off</string>
+    <string name="app_lock_turn_on">Turn on app lock</string>
+    <string name="app_lock_turn_off">Turn off app lock</string>
     <string name="lock_needs_screen">Set a screen lock on the phone first</string>
     <string name="new_message">New message</string>
     <string name="permissions_title">Don’t miss new messages</string>

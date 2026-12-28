@@ -45,6 +45,8 @@
     <string name="unlock">Ontgrendelen</string>
     <string name="lock_on">App-vergrendeling staat aan</string>
     <string name="lock_off">App-vergrendeling staat uit</string>
+    <string name="app_lock_turn_on">App-vergrendeling inschakelen</string>
+    <string name="app_lock_turn_off">App-vergrendeling uitschakelen</string>
     <string name="lock_needs_screen">Stel eerst een schermvergrendeling in op de telefoon</string>
     <string name="new_message">Nieuw bericht</string>
     <string name="permissions_title">Mis geen nieuwe berichten</string>

@@ -45,6 +45,8 @@
     <string name="unlock">Разблокировать</string>
     <string name="lock_on">Блокировка приложения включена</string>
     <string name="lock_off">Блокировка приложения выключена</string>
+    <string name="app_lock_turn_on">Включить блокировку приложения</string>
+    <string name="app_lock_turn_off">Отключить блокировку приложения</string>
     <string name="lock_needs_screen">Сначала настройте блокировку экрана на телефоне</string>
     <string name="new_message">Новое сообщение</string>
     <string name="permissions_title">Не пропустите новые сообщения</string>
