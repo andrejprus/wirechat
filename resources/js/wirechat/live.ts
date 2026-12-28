@@ -1,4 +1,5 @@
 import { component, type Id } from './alpine';
+import { releaseIdleChannels } from './channels';
 import { disposer } from './disposer';
 
 interface LiveConfig {
@@ -39,7 +40,7 @@ export function wirechatLive(config: LiveConfig) {
                 const listener = (payload: Change) => this.changed(payload);
 
                 channel.listen(event, listener);
-                // Other components share the channel: remove this listener only, never leave.
+                // Other components share the channel: remove this listener only.
                 stops.add(() => channel.stopListening(event, listener));
             }
 
@@ -122,6 +123,7 @@ export function wirechatLive(config: LiveConfig) {
             this.timer = undefined;
             this.pending.clear();
             stops.dispose();
+            releaseIdleChannels();
         },
     });
 }

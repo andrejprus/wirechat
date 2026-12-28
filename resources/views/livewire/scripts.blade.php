@@ -1,3 +1,3 @@
 @assets
-    <script src="{{ asset('vendor/wirechat/wirechat.min.js') }}" data-navigate-once></script>
+    <script src="{{ $runtimeUrl }}" data-navigate-once data-navigate-track></script>
 @endassets

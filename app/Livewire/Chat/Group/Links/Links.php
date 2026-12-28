@@ -101,7 +101,8 @@ class Links extends ModalComponent
 
     public function render()
     {
-        $authParticipant = $this->authParticipant;
+        // Every access check below asks whether this place was removed: read that once.
+        $authParticipant = $this->authParticipant?->loadMissing('actions');
         $canManageInvites = Access::group(auth()->user(), 'manageInvites', $this->group, $authParticipant);
         // A refresh may follow another user's reset, even without broadcasts.
         // Never create a link as a side effect of rendering.

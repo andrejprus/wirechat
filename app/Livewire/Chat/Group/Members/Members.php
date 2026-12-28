@@ -283,6 +283,8 @@ class Members extends ModalComponent
         $this->initializePanel($this->panel);
         $this->perPage = $this->boundedPageSize('perPage');
         abort_unless(auth()->check(), 401);
+        // Livewire hands an empty model to a dialog opened without one.
+        abort_unless($conversation->exists, 404);
 
         $this->conversation = $conversation->load('group')->loadCount('participants');
 
@@ -366,6 +368,7 @@ class Members extends ModalComponent
     protected function wirechatViewData(array $data): array
     {
         $participant = $data['participant'] ?? $this->conversation->participant(auth()->user());
+        $participant?->loadMissing('actions');
         $authIsAdminInGroup = $participant?->isAdmin() ?? false;
         $authIsOwner = $participant?->isOwner() ?? false;
         $group = GroupMembership::forPolicy($this->conversation);

@@ -91,6 +91,7 @@ use Wirechat\Wirechat\Support\PanelContext;
 use Wirechat\Wirechat\Support\SQLiteConnectionFactory;
 use Wirechat\Wirechat\Support\SQLiteDatabaseManager;
 use Wirechat\Wirechat\View\Composers\AppLayout;
+use Wirechat\Wirechat\View\Composers\AssetUrls;
 use Wirechat\Wirechat\View\Composers\AttachmentBubble;
 use Wirechat\Wirechat\View\Composers\AudioPlayer;
 use Wirechat\Wirechat\View\Composers\ChatFooter;
@@ -422,6 +423,7 @@ class WirechatServiceProvider extends ServiceProvider
             'chats.partials.list' => ConversationList::class,
             'chats.partials.rows' => ConversationList::class,
             'presence' => PresenceConfig::class,
+            'scripts' => AssetUrls::class,
             'chat.partials.media-viewer' => MediaViewerConfig::class,
             'chat.partials.pinned-bar' => PinnedBar::class,
             'chat.partials.shared-media' => SharedMediaData::class,
@@ -434,6 +436,7 @@ class WirechatServiceProvider extends ServiceProvider
 
         // Blade components and pages.
         foreach ([
+            'components.appearance-script' => AssetUrls::class,
             'components.attachment-bubble' => AttachmentBubble::class,
             'components.audio-player' => AudioPlayer::class,
             'components.error-page' => ErrorPage::class,

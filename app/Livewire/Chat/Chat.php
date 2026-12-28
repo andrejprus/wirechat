@@ -2176,6 +2176,8 @@ class Chat extends Component
 
     public function render()
     {
+        // Every access check below asks whether this place was removed: read that once.
+        $this->authParticipant?->loadMissing('actions');
         $this->liveSignature = $this->currentLiveSignature();
         if ($this->errorsBeforeUpload !== []) {
             $this->getErrorBag()->merge($this->errorsBeforeUpload);

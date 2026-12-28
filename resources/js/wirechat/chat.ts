@@ -1,3 +1,4 @@
+import { releaseIdleChannels } from './channels';
 import { component, type Id } from './alpine';
 import { disposer } from './disposer';
 import { panelAccess, type AccessWire } from './access';
@@ -89,6 +90,8 @@ export function wirechatChat(conversationId: Id, broadcasting: boolean, picker: 
             clearTimeout(initialTimer);
             cancelAnimationFrame(initialFrame);
             realtime.dispose();
+            // Livewire stops this chat's listeners without leaving its channel.
+            releaseIdleChannels();
         },
     });
 }

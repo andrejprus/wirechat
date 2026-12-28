@@ -368,7 +368,8 @@ class Info extends ModalComponent
         // A public property wins over view data, so the view's $group is refreshed here:
         // after the group is deleted it must be null, not the model the request came with.
         $this->group = $this->conversation->group;
-        $participant = $this->viewer = $this->conversation->participant(auth()->user());
+        // Every access check of this render asks whether the place was removed: read that once.
+        $participant = $this->viewer = $this->conversation->participant(auth()->user())?->load('actions');
         $this->pendingJoinRequestsCount = $this->group?->requiresInviteApproval() && $this->reviewsJoinRequests($this->group, $participant)
             ? $this->group->pendingJoinRequests()->count()
             : 0;

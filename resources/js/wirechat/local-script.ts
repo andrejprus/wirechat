@@ -9,7 +9,14 @@ export function localScript<T>(path: () => string, read: (script: HTMLScriptElem
     return () => pending ??= new Promise<T>((resolve, reject) => {
         const file = path();
         const script = document.createElement('script');
-        script.src = runtime?.src ? new URL(file, runtime.src).href : '/vendor/wirechat/' + file;
+        if (runtime?.src) {
+            const url = new URL(file, runtime.src);
+            // The same release as the running bundle, past any cache.
+            url.search = new URL(runtime.src).search;
+            script.src = url.href;
+        } else {
+            script.src = '/vendor/wirechat/' + file;
+        }
         if (runtime?.nonce) script.nonce = runtime.nonce;
 
         const finish = (value?: T) => {
