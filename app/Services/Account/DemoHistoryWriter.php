@@ -106,7 +106,6 @@ final class DemoHistoryWriter
     {
         if (is_string($file)) {
             $name = $file;
-            $mime = 'image/jpeg';
             $source = self::SOURCE.$name;
             $bytes = file_get_contents($source);
             if ($bytes === false || $bytes === '') {

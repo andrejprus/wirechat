@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Support\AttachmentMeta;
+use Wirechat\Wirechat\Support\MediaOptimizer;
 
 final class Attachments
 {
@@ -94,6 +95,14 @@ final class Attachments
             $bytes = file_get_contents($source['path']);
             $mime = $source['mime'];
             $meta = $this->meta($source);
+            // Stored as every other picture is: drawn anew, without what it says about itself.
+            if (str_starts_with($mime, 'image/')) {
+                $image = MediaOptimizer::clean($bytes);
+                Dataset::ensure($image !== null, "Unreadable picture at {$key}.");
+                [$bytes, $mime] = [$image['bytes'], $image['mime']];
+                $name = pathinfo($name, PATHINFO_FILENAME).'.'.$image['extension'];
+                $meta = AttachmentMeta::fromBytes($bytes, $mime)->toArray();
+            }
             if ($voice || $video) {
                 $meta = AttachmentMeta::fromArray($meta)
                     ->withRecording($voice ? 'voice' : 'video_message', $voice ? (int) round($source['seconds']) : 5)->toArray();

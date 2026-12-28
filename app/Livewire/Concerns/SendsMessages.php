@@ -355,17 +355,22 @@ trait SendsMessages
                 $photo = $recorded === null && $this->panel()->hasPhotoCompression() && in_array($upload, $this->media, true);
                 $image = null;
                 $clean = null;
-                $refused = static fn (bool $asMedia) => ValidationException::withMessages([$asMedia ? 'media' : 'files' => __('wirechat::chat.labels.upload_failed')]);
+                $field = match (true) {
+                    $recorded !== null => 'recording',
+                    in_array($upload, $this->media, true) => 'media',
+                    default => 'files',
+                };
+                $refused = static fn () => ValidationException::withMessages([$field => __('wirechat::chat.labels.upload_failed')]);
 
                 // Nothing is stored with what it says about itself: place, time, device.
                 if ($recorded === null && MediaOptimizer::isPicture($upload)) {
                     $image = MediaOptimizer::clean((string) $upload->get(), $photo ? $this->panel()->getPhotoMaxSide() : null)
-                        ?? throw $refused(in_array($upload, $this->media, true));
+                        ?? throw $refused();
                 } else {
                     $clean = VideoMetadata::cleanedUpload($upload, $workspace);
 
                     if ($clean === false) {
-                        throw $refused(in_array($upload, $this->media, true));
+                        throw $refused();
                     }
                 }
 

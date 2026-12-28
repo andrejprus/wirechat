@@ -14,6 +14,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithAttachmentDownloads;
 use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Support\MediaOptimizer;
 use Wirechat\Wirechat\Support\Thumbnails;
 
 final readonly class MediaChecks
@@ -41,7 +42,10 @@ final readonly class MediaChecks
             } elseif (str_starts_with($source, 'documents/')) {
                 [, , $bytes] = Documents::fromSource($source);
             } else {
-                $bytes = file_get_contents($library->source($source)['path']);
+                $bytes = (string) file_get_contents($library->source($source)['path']);
+                if (str_starts_with($file->mime, 'image/')) {
+                    $bytes = MediaOptimizer::clean($bytes)['bytes'] ?? $bytes;
+                }
             }
             Dataset::ensure(hash('sha256', $bytes) === $file->sha256, "Cannot reproduce missing {$file->fixture} from the available sources.");
             Storage::disk($file->disk)->makeDirectory(dirname($file->path));

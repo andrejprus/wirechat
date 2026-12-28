@@ -62,8 +62,8 @@ class MessageForwarder
     {
         $ids = array_values(array_unique($ids));
         abort_if($ids === [] || count($ids) > self::LIMIT, 422);
-        abort_unless(! Access::closedSelfChat($conversation)
-            && method_exists($user, 'belongsToConversation') && $user->belongsToConversation($conversation), 403);
+        // Whoever may not open the chat takes nothing out of it, member or not.
+        abort_unless(Access::conversation($user, 'viewChat', $conversation), 403);
 
         // Nothing leaves a secret chat through the server.
         abort_if(app(SecretChats::class)->isSecret($conversation->getKey()), 403);
@@ -452,8 +452,10 @@ class MessageForwarder
     private function copyPicture(Filesystem $disk, Attachment $source, array &$paths): array
     {
         $bytes = (string) Storage::disk(Wirechat::storage()->diskOf((string) $source->file_path))->get($source->file_path);
-        $image = MediaOptimizer::isClean($bytes)
-            ? ['bytes' => $bytes, 'mime' => (string) $source->mime_type, 'extension' => pathinfo((string) $source->file_name, PATHINFO_EXTENSION)]
+        // Cut out what the file says without encoding it again, where it can be read through.
+        $stripped = MediaOptimizer::stripped($bytes);
+        $image = $stripped !== null
+            ? ['bytes' => $stripped, 'mime' => (string) $source->mime_type, 'extension' => pathinfo((string) $source->file_name, PATHINFO_EXTENSION)]
             : MediaOptimizer::clean($bytes)
                 ?? throw ValidationException::withMessages(['forward' => __('wirechat::chat.labels.upload_failed')]);
 

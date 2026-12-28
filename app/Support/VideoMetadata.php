@@ -80,23 +80,34 @@ class VideoMetadata
         }
 
         $isobmff = in_array($muxer, ['mp4', 'mov', '3gp', 'ipod'], true);
+        $run = static function (string ...$maps) use ($ffmpeg, $source, $target, $muxer, $isobmff, $timeout): ?Throwable {
+            $process = new Process([
+                $ffmpeg, '-nostdin', '-y', '-v', 'error',
+                // An upload is not to make ffmpeg open other files or addresses.
+                '-protocol_whitelist', 'file', '-format_whitelist', self::INPUTS, '-ignore_unknown',
+                '-i', $source,
+                // Film and sound only: no data or subtitle tracks, attachments or cover pictures.
+                ...$maps, '-c', 'copy', '-map_metadata', '-1', '-map_chapters', '-1',
+                '-fflags', '+bitexact', '-flags:v', '+bitexact', '-flags:a', '+bitexact',
+                ...($isobmff ? ['-write_tmcd', '0', '-empty_hdlr_name', '1', '-movflags', '+faststart'] : []),
+                '-f', $muxer, $target,
+            ]);
+            $process->setTimeout($timeout);
 
-        $process = new Process([
-            $ffmpeg, '-nostdin', '-y', '-v', 'error',
-            // An upload is not to make ffmpeg open other files or addresses.
-            '-protocol_whitelist', 'file', '-format_whitelist', self::INPUTS, '-ignore_unknown',
-            '-i', $source,
-            // Film and sound only: no data or subtitle tracks, attachments or cover pictures.
-            '-map', '0:V?', '-map', '0:a?', '-c', 'copy', '-map_metadata', '-1', '-map_chapters', '-1',
-            '-fflags', '+bitexact', '-flags:v', '+bitexact', '-flags:a', '+bitexact',
-            ...($isobmff ? ['-write_tmcd', '0', '-empty_hdlr_name', '1', '-movflags', '+faststart'] : []),
-            '-f', $muxer, $target,
-        ]);
-        $process->setTimeout($timeout);
+            try {
+                $process->mustRun();
 
-        try {
-            $process->mustRun();
-        } catch (Throwable $failure) {
+                return null;
+            } catch (Throwable $failure) {
+                return $failure;
+            }
+        };
+
+        // Some phones add a second sound track that cannot be copied: the first one is kept then.
+        $failure = $run('-map', '0:V?', '-map', '0:a?');
+        $failure = $failure === null ? null : $run('-map', '0:V?', '-map', '0:a:0?');
+
+        if ($failure !== null) {
             report($failure);
 
             return false;
@@ -126,9 +137,7 @@ class VideoMetadata
             return false;
         }
 
-        if (is_resource($stream)) {
-            fclose($stream);
-        }
+        fclose($stream);
 
         if (self::format($source) === null) {
             File::delete($source);

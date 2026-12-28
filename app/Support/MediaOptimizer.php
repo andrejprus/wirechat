@@ -82,14 +82,7 @@ class MediaOptimizer
             return null;
         }
 
-        $limit = ini_parse_quantity((string) ini_get('memory_limit'));
-        $needed = memory_get_usage() + $info[0] * $info[1] * 11 + 32 * 1024 * 1024;
-
-        if ($limit > 0 && $needed > $limit) {
-            ini_set('memory_limit', (string) $needed);
-        }
-
-        try {
+        return self::withMemoryFor($info[0] * $info[1], static function () use ($bytes, $side, $quality, $square): ?array {
             $source = @imagecreatefromstring($bytes);
 
             if ($source === false) {
@@ -133,15 +126,7 @@ class MediaOptimizer
             $made = self::encode($target, $quality);
 
             return $made === '' ? null : ['bytes' => $made, 'mime' => 'image/webp', 'extension' => 'webp'];
-        } catch (Throwable $failure) {
-            report($failure);
-
-            return null;
-        } finally {
-            if ($limit > 0 && $needed > $limit && memory_get_usage() < $limit) {
-                ini_set('memory_limit', (string) $limit);
-            }
-        }
+        });
     }
 
     /**
@@ -188,7 +173,7 @@ class MediaOptimizer
             return null;
         }
 
-        return $stripped !== null && self::isClean($stripped) && @getimagesizefromstring($stripped) !== false
+        return $stripped !== null && self::isClean($stripped) && self::decodes($stripped)
             && file_put_contents($target, $stripped) === strlen($stripped);
     }
 
@@ -334,6 +319,47 @@ class MediaOptimizer
         $angle = [3 => 180, 5 => 90, 6 => 270, 7 => 270, 8 => 90][$orientation] ?? 0;
 
         return $angle === 0 ? $image : (imagerotate($image, $angle, 0) ?: $image);
+    }
+
+    /** Whether a picture can be drawn from start to end. */
+    public static function decodes(string $bytes): bool
+    {
+        $info = @getimagesizefromstring($bytes);
+
+        return $info !== false && $info[0] * $info[1] <= self::MAX_PIXELS
+            && self::withMemoryFor($info[0] * $info[1], static fn (): ?array => @imagecreatefromstring($bytes) === false ? null : []) !== null;
+    }
+
+    /**
+     * Runs $work with room for decoding a picture of so many pixels. Null when
+     * the work says so or fails.
+     *
+     * @template TMade of array
+     *
+     * @param  callable(): (TMade|null)  $work
+     * @return TMade|null
+     */
+    private static function withMemoryFor(int $pixels, callable $work): ?array
+    {
+        $limit = ini_parse_quantity((string) ini_get('memory_limit'));
+        // GD holds the source and, while turning it, a second copy of it.
+        $needed = memory_get_usage() + $pixels * 11 + 32 * 1024 * 1024;
+
+        if ($limit > 0 && $needed > $limit) {
+            ini_set('memory_limit', (string) $needed);
+        }
+
+        try {
+            return $work();
+        } catch (Throwable $failure) {
+            report($failure);
+
+            return null;
+        } finally {
+            if ($limit > 0 && $needed > $limit && memory_get_usage() < $limit) {
+                ini_set('memory_limit', (string) $limit);
+            }
+        }
     }
 
     /** The first bytes of an upload, enough to tell what it is. */
