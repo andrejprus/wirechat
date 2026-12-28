@@ -12,4 +12,5 @@ return [
     'refused' => 'This member cannot become the owner.',
     'search_more' => 'Search by name to find others.',
     'before_leaving' => 'You own this group. Choose a new owner first.',
+    'leave' => 'Leave group',
 ];

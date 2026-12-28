@@ -12,4 +12,5 @@ return [
     'refused' => 'Acest membru nu poate deveni proprietar.',
     'search_more' => 'Caută după nume pentru a-i găsi pe alții.',
     'before_leaving' => 'Ești proprietarul. Alege mai întâi altul.',
+    'leave' => 'Părăsește grupul',
 ];

@@ -12,4 +12,5 @@ return [
     'refused' => 'Dieses Mitglied kann nicht Inhaber werden.',
     'search_more' => 'Suche nach dem Namen, um weitere zu finden.',
     'before_leaving' => 'Du bist Inhaber. Wähle zuerst einen neuen.',
+    'leave' => 'Gruppe verlassen',
 ];

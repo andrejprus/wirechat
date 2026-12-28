@@ -32,7 +32,7 @@
                 <x-wirechat::info.row danger dusk="info-leave-as-owner">
                     <x-wirechat::glyph name="leave" bare class="size-5 shrink-0" />
                     <span class="min-w-0">
-                        <span class="block">{{ __('wirechat::chat.group.info.actions.exit_group.label') }}</span>
+                        <span class="block">{{ __('wirechat::ownership.leave') }}</span>
                         <span class="block text-sm text-zinc-600 dark:text-zinc-400">{{ __('wirechat::ownership.before_leaving') }}</span>
                     </span>
                 </x-wirechat::info.row>

@@ -12,4 +12,5 @@ return [
     'refused' => 'Šis dalībnieks nevar kļūt par īpašnieku.',
     'search_more' => 'Citus atrodiet, meklējot pēc vārda.',
     'before_leaving' => 'Jūs esat īpašnieks. Vispirms izvēlieties jaunu.',
+    'leave' => 'Pamest grupu',
 ];

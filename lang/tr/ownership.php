@@ -12,4 +12,5 @@ return [
     'refused' => 'Bu üye sahip olamaz.',
     'search_more' => 'Diğerlerini bulmak için adla arayın.',
     'before_leaving' => 'Grubun sahibisiniz. Önce yeni bir sahip seçin.',
+    'leave' => 'Gruptan ayrıl',
 ];

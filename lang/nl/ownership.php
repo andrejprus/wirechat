@@ -12,4 +12,5 @@ return [
     'refused' => 'Dit lid kan geen eigenaar worden.',
     'search_more' => 'Zoek op naam om anderen te vinden.',
     'before_leaving' => 'Jij bent eigenaar. Kies eerst een nieuwe.',
+    'leave' => 'Groep verlaten',
 ];

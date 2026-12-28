@@ -12,4 +12,5 @@ return [
     'refused' => 'Thành viên này không thể làm chủ nhóm.',
     'search_more' => 'Tìm theo tên để thấy người khác.',
     'before_leaving' => 'Bạn là chủ nhóm. Hãy chọn chủ nhóm mới trước.',
+    'leave' => 'Rời nhóm',
 ];

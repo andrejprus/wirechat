@@ -12,4 +12,5 @@ return [
     'refused' => 'Tämä jäsen ei voi olla omistaja.',
     'search_more' => 'Etsi muita nimellä.',
     'before_leaving' => 'Omistat ryhmän. Valitse ensin uusi omistaja.',
+    'leave' => 'Poistu ryhmästä',
 ];

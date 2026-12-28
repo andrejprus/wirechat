@@ -12,4 +12,5 @@ return [
     'refused' => 'Anggota ini tidak bisa menjadi pemilik.',
     'search_more' => 'Cari menurut nama untuk yang lain.',
     'before_leaving' => 'Anda pemilik grup. Pilih pemilik baru dulu.',
+    'leave' => 'Tinggalkan grup',
 ];

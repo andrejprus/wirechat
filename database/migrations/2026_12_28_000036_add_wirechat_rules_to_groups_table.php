@@ -16,8 +16,12 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table(Wirechat::formatTableName('groups'), function (Blueprint $table): void {
-            $table->dropColumn('rules');
-        });
+        $groups = Wirechat::formatTableName('groups');
+
+        if (Schema::hasColumn($groups, 'rules')) {
+            Schema::table($groups, function (Blueprint $table) {
+                $table->dropColumn('rules');
+            });
+        }
     }
 };

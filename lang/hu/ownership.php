@@ -12,4 +12,5 @@ return [
     'refused' => 'Ez a tag nem lehet tulajdonos.',
     'search_more' => 'A többieket névre keresve találja meg.',
     'before_leaving' => 'Ön a tulajdonos. Előbb válasszon újat.',
+    'leave' => 'Kilépés a csoportból',
 ];

@@ -12,4 +12,5 @@ return [
     'refused' => 'Šis narys negali tapti savininku.',
     'search_more' => 'Kitus raskite ieškodami pagal vardą.',
     'before_leaving' => 'Jūs esate savininkas. Pirmiausia pasirinkite naują.',
+    'leave' => 'Palikti grupę',
 ];

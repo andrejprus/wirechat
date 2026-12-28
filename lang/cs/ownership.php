@@ -12,4 +12,5 @@ return [
     'refused' => 'Tento člen se nemůže stát vlastníkem.',
     'search_more' => 'Další najdete hledáním podle jména.',
     'before_leaving' => 'Jste vlastník. Nejprve vyberte nového.',
+    'leave' => 'Odejít ze skupiny',
 ];

@@ -12,4 +12,5 @@ return [
     'refused' => 'Dette medlem kan ikke blive ejer.',
     'search_more' => 'Søg på navn for at finde andre.',
     'before_leaving' => 'Du ejer gruppen. Vælg først en ny ejer.',
+    'leave' => 'Forlad gruppen',
 ];

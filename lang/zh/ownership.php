@@ -12,4 +12,5 @@ return [
     'refused' => '该成员无法成为群主。',
     'search_more' => '按姓名搜索查找其他成员。',
     'before_leaving' => '你是群主。请先选择新群主。',
+    'leave' => '离开群组',
 ];

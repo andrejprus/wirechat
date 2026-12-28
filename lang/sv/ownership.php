@@ -12,4 +12,5 @@ return [
     'refused' => 'Den här medlemmen kan inte bli ägare.',
     'search_more' => 'Sök på namn för att hitta fler.',
     'before_leaving' => 'Du äger gruppen. Välj först en ny ägare.',
+    'leave' => 'Lämna gruppen',
 ];

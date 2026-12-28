@@ -12,4 +12,5 @@ return [
     'refused' => 'Ta osoba nie może zostać właścicielem.',
     'search_more' => 'Pozostałych znajdziesz, szukając po nazwie.',
     'before_leaving' => 'Jesteś właścicielem. Najpierw wybierz nowego.',
+    'leave' => 'Opuść grupę',
 ];
