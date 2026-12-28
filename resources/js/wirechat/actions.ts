@@ -102,6 +102,8 @@ export function wirechatActions() {
             if (Object.keys(modalAttributes).length) {
                 detail = { ...detail, modalAttributes };
             }
+            // A menu closes on the pick and takes its item with it: the window returns to the menu's button.
+            focusInPlace(this.$el.closest('[x-ref="button"]')?.querySelector<HTMLElement>('[aria-expanded]'));
             openDrawer(this.$el, 'ChatListDrawer', detail);
         },
     });

@@ -1419,10 +1419,9 @@ $gutter: 'max(1rem, (100% - var(--wc-settings-content-width, 42rem)) / 2)';
     contain: none !important;
 }
 
-/* The shared dialog with a window in it: no backdrop, frame or margins, and above every other window. */
+/* The shared dialog with a window in it: no backdrop, frame or margins. */
 #{$dialog} {
     @apply overflow-hidden bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100;
-    z-index: calc(var(--wc-settings-z, 80) + 1);
 
     > div {
         @apply block min-h-0 p-0;

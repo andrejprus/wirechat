@@ -874,10 +874,9 @@
     contain: none !important;
 }
 
-/* The shared dialog with a window in it: no backdrop, frame or margins, and above every other window. */
+/* The shared dialog with a window in it: no backdrop, frame or margins. */
 [data-wc-modal-host][data-wc-settings-window] {
     @apply overflow-hidden bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100;
-    z-index: calc(var(--wc-settings-z, 80) + 1);
 }
 [data-wc-modal-host][data-wc-settings-window] > div {
     @apply block min-h-0 p-0;

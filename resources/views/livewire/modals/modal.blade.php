@@ -2,7 +2,7 @@
     @include('wirechat::livewire.scripts')
 
 
-    <div hidden wire:ignore data-wc-pending="dialog" class="group pointer-events-none fixed inset-0 z-[61]">
+    <div hidden wire:ignore data-wc-pending="dialog" class="group pointer-events-none fixed inset-0 z-[calc(var(--wc-settings-z,80)+2)]">
         <div class="wc-delay-in mx-auto mt-[15dvh] h-[min(26rem,70dvh)] w-[calc(100%-2rem)] overflow-hidden rounded-2xl wc-shadow-raised sm:max-w-lg">
             <x-wirechat::skeleton-cover shape="panel" :count="5" class="h-full group-data-[shape=info]:hidden group-data-[shape=settings]:hidden" />
             <x-wirechat::skeleton-cover shape="info" :count="2" class="hidden h-full group-data-[shape=info]:block" />
@@ -17,7 +17,7 @@
             x-on:close.stop="closeDialog(true)"
             x-on:keydown.escape.stop="closeOnEscapeKey()"
             tabindex="-1"
-        x-show="show" class="fixed   inset-0 z-[60] overflow-y-auto overscroll-contain" style="display: none;"
+        x-show="show" class="fixed inset-0 z-[calc(var(--wc-settings-z,80)+1)] overflow-y-auto overscroll-contain" style="display: none;"
             data-wc-modal-host x-bind:data-wc-settings-window="settingsWindow && (show || previousDrawerComponent) ? '' : null">
         <div class="flex items-end   justify-center min-h-screen px-4 pt-4 pb-10 text-center sm:block sm:p-0">
             <div x-show="show" x-on:click="closeOnBackdrop()" x-transition:enter="wc-enter"

@@ -1,4 +1,4 @@
-<x-wirechat::settings-page :title="__('wirechat::status.title')" :title-id="'wc-title-'.$this->getId()" heading-dusk="status-heading" :home="true" class="[--wc-settings-content-width:72rem]">
+<x-wirechat::settings-page :title="__('wirechat::status.title')" :title-id="'wc-title-'.$this->getId()" heading-dusk="status-heading" class="[--wc-settings-content-width:72rem]">
     @include('wirechat::livewire.scripts')
 
     <div class="wc-settings-body space-y-4" x-data="wirechatStatusWindow" x-on:wc-status-kept.window="toTop()">
