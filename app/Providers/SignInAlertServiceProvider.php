@@ -4,11 +4,13 @@ namespace App\Providers;
 
 use App\Auth\SignInAlerts;
 use App\Http\Controllers\Auth\SignInAlertController;
+use App\Livewire\Account\SignInAlertCards;
 use App\Models\User;
 use App\View\Composers\SignInAlertList;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 /** The alerts about sign-ins from new devices (see SignInAlerts). */
 class SignInAlertServiceProvider extends ServiceProvider
@@ -22,6 +24,7 @@ class SignInAlertServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('app::sign-in-alerts', SignInAlertList::class);
+        Livewire::component('app.sign-in-alerts', SignInAlertCards::class);
 
         Route::middleware(['web', 'auth', 'verified', 'throttle:30,1'])->controller(SignInAlertController::class)->group(function (): void {
             Route::post('/account/sign-ins/{alert}/confirm', 'confirm')->whereNumber('alert')->name('account.sign-ins.confirm');

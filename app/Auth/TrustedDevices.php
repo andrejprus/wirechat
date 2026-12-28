@@ -175,6 +175,8 @@ final class TrustedDevices
         $this->of($user)->where('id', $id)->delete();
         // A copy of the account-wide cookie from before the devices must not bring it back.
         $this->rotate($user);
+        // An alert about this device needs no answer any more.
+        app(SignInAlerts::class)->changed($user);
 
         return true;
     }
@@ -188,6 +190,7 @@ final class TrustedDevices
         app(SessionRegistry::class)->drop($user, static fn ($query) => $query->where('token', '!=', $token));
         $this->of($user)->when($current !== null, static fn ($query) => $query->where('id', '!=', $current))->delete();
         $this->rotate($user);
+        app(SignInAlerts::class)->changed($user);
     }
 
     public function forget(User $user): void

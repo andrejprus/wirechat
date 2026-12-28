@@ -12,6 +12,10 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Helpers\MorphClassResolver;
+
+use function Illuminate\Support\defer;
 
 /**
  * What the owner of an account is shown about a sign-in from a new device, and their answer.
@@ -61,7 +65,21 @@ final class SignInAlerts
                 'ip' => $request->ip() === null ? null : Crypt::encryptString($request->ip()),
                 'created_at' => now(),
             ]);
+            $this->changed($user);
         }
+    }
+
+    /** Tells the open pages of the account to look again. Broadcasting that is down changes nothing else. */
+    public function changed(User $user): void
+    {
+        // After the response: a server that hangs never holds up a sign-in.
+        defer(static fn () => rescue(static function () use ($user): void {
+            $panel = Wirechat::getDefaultPanel();
+
+            if ($panel?->hasLiveUpdates()) {
+                SignInAlertsChanged::dispatch($panel->getId().'.participant.'.MorphClassResolver::encode($user->getMorphClass()).'.'.$user->getKey());
+            }
+        }))->always();
     }
 
     /**
@@ -93,9 +111,15 @@ final class SignInAlerts
 
     public function confirm(User $user, int $id, ?int $current): bool
     {
-        return $this->mayConfirm($user, $current)
+        $confirmed = $this->mayConfirm($user, $current)
             && $this->unanswered($user)->where('id', $id)->where('device_id', '!=', $current)
                 ->update(['answer' => 'mine', 'closed_at' => now()]) === 1;
+
+        if ($confirmed) {
+            $this->changed($user);
+        }
+
+        return $confirmed;
     }
 
     /** Signs that device out. The alert stays until the password is changed or it is closed. */
@@ -113,6 +137,7 @@ final class SignInAlerts
 
         $this->devices->revoke($user, (int) $alert->device_id);
         $this->of($user)->where('id', $alert->id)->update(['answer' => 'not_me']);
+        $this->changed($user);
 
         return true;
     }
@@ -125,8 +150,9 @@ final class SignInAlerts
 
     public function closeRejected(User $user): void
     {
-        if ($this->available()) {
-            $this->of($user)->where('answer', 'not_me')->whereNull('closed_at')->update(['closed_at' => now()]);
+        if ($this->available()
+            && $this->of($user)->where('answer', 'not_me')->whereNull('closed_at')->update(['closed_at' => now()]) > 0) {
+            $this->changed($user);
         }
     }
 
