@@ -40,7 +40,7 @@ trait CreatesGroupInvites
 
     private function primaryInvites(Group $group, string $panelId)
     {
-        return $group->inviteLinks()->active()->where('panel_id', $panelId)->primary()->latest('id');
+        return $group->inviteLinks()->active()->forPanel($panelId)->primary()->latest('id');
     }
 
     protected function createInviteWithUniqueToken($inviteLinks, array $attributes, int $attempts = 5): Invite

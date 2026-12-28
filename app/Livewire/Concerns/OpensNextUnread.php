@@ -2,9 +2,7 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Queries\UnreadMessages;
@@ -57,8 +55,7 @@ trait OpensNextUnread
         $query->whereHasParticipant($auth->getKey(), $auth->getMorphClass());
         $query->withoutClosedSelfChats()
             ->whereKeyNot($this->conversation->getKey())
-            ->whereIn($table.'.type', [ConversationType::GROUP, ConversationType::SELF, ConversationType::PRIVATE])
-            ->where(fn (Builder $type) => $type->where($table.'.type', '<>', ConversationType::PRIVATE)->orHas('participants', '=', 2))
+            ->listable()
             ->whereIn($table.'.id', (new UnreadMessages($auth))->forAggregate()->select($messages.'.conversation_id'))
             ->withoutDeleted()
             ->withoutBlanks();

@@ -219,13 +219,7 @@ class Requests extends ModalComponent
         /** @var MessageRequest $request */
         $request = Wirechat::messageRequestModelClass()::query()
             ->pending()
-            ->where(function ($query) {
-                $query->where(function ($recipientQuery) {
-                    $recipientQuery->whereRecipient($this->auth);
-                })->orWhere(function ($senderQuery) {
-                    $senderQuery->whereSender($this->auth);
-                });
-            })
+            ->involving($this->auth)
             ->with('conversation')
             ->findOrFail($requestId);
 

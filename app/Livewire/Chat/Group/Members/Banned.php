@@ -4,7 +4,6 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group\Members;
 
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Livewire\Attributes\Locked;
-use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
@@ -129,9 +128,7 @@ class Banned extends ModalComponent
         $this->bannedMembers = $this->conversation->participants()
             ->withoutGlobalScopes()
             ->with(['participantable', 'actions.actor.participantable'])
-            ->whereHas('actions', function ($query) {
-                $query->whereIn('type', Actions::bannedValues());
-            })
+            ->banned()
             ->when(filled($this->search), function ($query) {
                 $search = new ParticipantSearch($this->panel()->getSearchableAttributes(), (string) $this->search);
                 $query->whereHas('participantable', $search->apply(...));

@@ -13,7 +13,6 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Session;
 use Livewire\Component;
-use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
@@ -29,7 +28,6 @@ use Wirechat\Wirechat\Queries\ParticipantSearch;
 use Wirechat\Wirechat\Queries\RecordingPreviews;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
-use Wirechat\Wirechat\Support\Like;
 use Wirechat\Wirechat\Support\Mute;
 use Wirechat\Wirechat\View\Composers\ChatsHeader;
 use Wirechat\Wirechat\View\Composers\ConversationList;
@@ -349,13 +347,7 @@ class Chats extends Component
         // recipient/status and sender/status indexes independently.
         return Wirechat::messageRequestModelClass()::query()
             ->whereHas('conversation')
-            ->where(function ($query) use ($user) {
-                $query->where(function ($recipientQuery) use ($user) {
-                    $recipientQuery->whereRecipient($user)->pending();
-                })->orWhere(function ($senderQuery) use ($user) {
-                    $senderQuery->whereSender($user)->pending();
-                });
-            })
+            ->pendingInvolving($user)
             ->count();
     }
 
@@ -514,28 +506,23 @@ class Chats extends Component
     /** The listed chats: membership, type and search or deleted/blank conditions. */
     private function conversationsQuery(Model $auth): Builder
     {
-        $table = Wirechat::conversationModelTable();
         $baseQuery = Wirechat::conversationModel()->newQuery();
         $baseQuery->whereHasParticipant($auth->getKey(), $auth->getMorphClass());
         $baseQuery->withoutClosedSelfChats();
-        $baseQuery->whereIn($table.'.type', [ConversationType::GROUP, ConversationType::SELF, ConversationType::PRIVATE])
-            ->where(function ($query) use ($table) {
-                $query->where($table.'.type', '<>', ConversationType::PRIVATE)
-                    ->orHas('participants', '=', 2);
-            });
+        $baseQuery->listable();
 
         if ($this->hasSearchTerm()) {
             $baseQuery = $this->applySearchConditions($baseQuery);
         } else {
-            $baseQuery->withoutDeleted()->where(function (Builder $query) use ($auth, $table): void {
+            $baseQuery->withoutDeleted()->where(function (Builder $query) use ($auth): void {
                 $query->withoutBlanks()
                     // A group nobody has written in yet is still its members' group.
                     // One the viewer cleared or deleted stays away until something new.
                     ->orWhere(fn (Builder $empty) => $empty
-                        ->where($table.'.type', ConversationType::GROUP)
+                        ->groupChats()
                         ->whereDoesntHave('messages', fn (Builder $messages) => $messages->withoutGlobalScope(WithoutRemovedMessages::class))
                         ->whereHas('participants', fn (Builder $participants) => $participants->whereParticipantable($auth)
-                            ->whereNull('conversation_cleared_at')->whereNull('conversation_deleted_at')));
+                            ->notClearedOrDeleted()));
             });
         }
 
@@ -961,7 +948,7 @@ class Chats extends Component
 
             if ($auth instanceof Model) {
                 $query->orWhere(function ($self) use ($auth, $search) {
-                    $self->where($self->qualifyColumn('type'), ConversationType::SELF)
+                    $self->selfChats()
                         ->whereHas('participants', function ($participants) use ($auth, $search) {
                             // The account type is known here. Only the peer branch
                             // needs Laravel to discover the possible morph types.
@@ -972,11 +959,7 @@ class Chats extends Component
             }
 
             $query->orWhereHas('group', function ($group) {
-                $group->where(function ($fields) {
-                    foreach (['name', 'description'] as $field) {
-                        Like::orWhereContains($fields, $field, (string) $this->search);
-                    }
-                });
+                $group->matchingText((string) $this->search);
             });
         });
     }

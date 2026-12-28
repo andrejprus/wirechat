@@ -5,7 +5,6 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group\Members;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
-use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\BoundsPageSize;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
@@ -137,15 +136,7 @@ class PastMembers extends ModalComponent
         $participants = $this->conversation->participants()
             ->withoutGlobalScopes()
             ->when($seen !== [], fn ($query) => $query->whereKeyNot($seen))
-            ->where(function ($query) {
-                $query->whereNotNull('exited_at')
-                    ->orWhereHas('actions', function ($actionQuery) {
-                        $actionQuery->whereIn('type', [
-                            Actions::REMOVED_BY_ADMIN->value,
-                            ...Actions::bannedValues(),
-                        ]);
-                    });
-            })
+            ->past()
             ->when(filled($this->search), function ($query) {
                 $search = new ParticipantSearch($this->panel()->getSearchableAttributes(), (string) $this->search);
                 $query->whereHas('participantable', $search->apply(...));

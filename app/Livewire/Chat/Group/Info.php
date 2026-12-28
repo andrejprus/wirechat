@@ -6,7 +6,6 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\WithFileUploads;
 use PDOException;
-use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Jobs\DeleteConversationJob;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
@@ -279,7 +278,7 @@ class Info extends ModalComponent
         // Ensure all participants are removed before deleting the group
         $hasOtherMembers = $this->conversation->participants()
             ->withoutParticipantable(auth()->user())
-            ->where('role', '!=', ParticipantRole::OWNER)
+            ->exceptOwners()
             ->exists();
 
         abort_if($hasOtherMembers, 403, __('wirechat::errors.remove_members_first'));

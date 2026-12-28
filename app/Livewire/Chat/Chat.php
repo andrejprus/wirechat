@@ -2460,7 +2460,7 @@ class Chat extends Component
 
         [$since, $until] = $this->unreadSpan;
         $unread = $this->conversation->messages()
-            ->where('participant_id', '!=', $this->authParticipant?->getKey())
+            ->fromOthers($this->authParticipant?->getKey())
             ->where('created_at', '<=', $until);
         if ($since !== '') {
             $unread->where('created_at', '>', $since);
@@ -2595,7 +2595,7 @@ class Chat extends Component
 
         /** @var Invite|null $invite */
         $invite = Wirechat::inviteModelClass()::query()
-            ->where('panel_id', $panel->getId())
+            ->forPanel($panel->getId())
             ->where('token', $token)
             ->with('inviteable.conversation')
             ->first();

@@ -118,7 +118,7 @@ class Lobby extends ModalComponent
     private static function activeInvite(Panel $panel, string $token): Invite
     {
         $invite = Wirechat::inviteModelClass()::query()
-            ->where('panel_id', $panel->getId())
+            ->forPanel($panel->getId())
             ->where('token', $token)
             ->with('inviteable')
             ->firstOrFail();

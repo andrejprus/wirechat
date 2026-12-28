@@ -46,7 +46,7 @@ class ListLinks extends Component
 
         $invites = $group->inviteLinks()
             ->active()
-            ->where('panel_id', $this->panel()->getId())
+            ->forPanel($this->panel()->getId())
             ->additional()
             ->with('createdBy')
             ->latest('id')

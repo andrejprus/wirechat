@@ -4,7 +4,6 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
-use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Enums\PrivacySetting;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Participant;
@@ -173,7 +172,7 @@ trait ProtectsGroupAddPrivacy
         $conversation = Wirechat::conversationModel();
 
         $shared = $conversation->newQueryWithoutScopes()
-            ->where('type', ConversationType::PRIVATE)
+            ->privateChats()
             ->whereIn($conversation->getKeyName(), $participants::withoutGlobalScopes()
                 ->whereParticipantable(auth()->user())
                 ->select('conversation_id'))
