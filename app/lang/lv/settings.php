@@ -25,6 +25,7 @@ return [
     'own_two_factor' => 'Vispirms iestatiet divfaktoru pierakstīšanos savam kontam.',
     'colors' => ['blue' => 'Zila', 'indigo' => 'Indigo', 'violet' => 'Violeta', 'purple' => 'Purpura', 'fuchsia' => 'Fuksīna', 'pink' => 'Rozā', 'rose' => 'Sārta', 'red' => 'Sarkana', 'orange' => 'Oranža', 'amber' => 'Dzintara', 'green' => 'Zaļa', 'emerald' => 'Smaragda', 'teal' => 'Zilganzaļa', 'cyan' => 'Ciāna', 'sky' => 'Debeszila', 'zinc' => 'Pelēka'],
     'options' => [
+        'chats' => ['who_creates_chats' => ['everyone' => 'Visi', 'staff' => 'Tikai komanda', 'administrators' => 'Tikai administratori'], 'who_creates_groups' => ['everyone' => 'Visi', 'staff' => 'Tikai komanda', 'administrators' => 'Tikai administratori']],
         'registration' => ['mode' => ['open' => 'Atvērta', 'closed' => 'Slēgta', 'invite' => 'Tikai ar uzaicinājuma saiti']],
         'security' => ['two_factor' => ['off' => 'Izslēgta', 'optional' => 'Ikviens var to ieslēgt', 'staff' => 'Obligāta personālam']],
     ],
@@ -34,7 +35,7 @@ return [
         'login' => ['attempts_per_minute' => 'Pierakstīšanās mēģinājumi minūtē no vienas adreses (0: tikai standarta ierobežojums)', 'remember' => 'Atļaut „atcerēties mani”'],
         'session' => ['lifetime' => 'Sesijas ilgums minūtēs'],
         'attachments' => ['enabled' => 'Pielikumi', 'media_types' => 'Foto un video tipi', 'file_types' => 'Failu tipi', 'media_max_kb' => 'Lielākais foto vai video (KB)', 'file_max_kb' => 'Lielākais fails (KB)', 'max_uploads' => 'Faili vienā ziņā', 'photo_compression' => 'Saspiest fotoattēlus', 'voice' => 'Balss ziņas', 'video_messages' => 'Video ziņas'],
-        'chats' => ['create_chats' => 'Dalībnieki sāk jaunas sarunas', 'create_groups' => 'Dalībnieki veido grupas', 'max_members' => 'Dalībnieki grupā', 'message_requests' => 'Sarunu pieprasījumi', 'forwarding' => 'Pārsūtīšana', 'reactions' => 'Reakcijas', 'editing' => 'Ziņu rediģēšana', 'deleting' => 'Ziņu dzēšana', 'pinning' => 'Piespraušana', 'read_times' => 'Izlasīšanas laiki'],
+        'chats' => ['who_creates_chats' => 'Kas var sākt sarunas', 'who_creates_groups' => 'Kas var veidot grupas', 'create_chats' => 'Dalībnieki sāk jaunas sarunas', 'create_groups' => 'Dalībnieki veido grupas', 'max_members' => 'Dalībnieki grupā', 'message_requests' => 'Sarunu pieprasījumi', 'forwarding' => 'Pārsūtīšana', 'reactions' => 'Reakcijas', 'editing' => 'Ziņu rediģēšana', 'deleting' => 'Ziņu dzēšana', 'pinning' => 'Piespraušana', 'read_times' => 'Izlasīšanas laiki'],
         'limits' => ['messages_per_minute' => 'Ziņas minūtē', 'new_chats_per_day' => 'Jaunas sarunas dienā (0: bez ierobežojuma)', 'invites_per_day' => 'Uzaicinājuma saites dienā (0: bez ierobežojuma)', 'registrations_per_ip_per_day' => 'Reģistrācijas no vienas adreses dienā (0: bez ierobežojuma)'],
         'interface' => ['name' => 'Lietotnes nosaukums', 'color' => 'Akcenta krāsa', 'locale' => 'Noklusējuma valoda', 'logo' => 'Logotips', 'icon' => 'Ikona', 'banner' => 'Paziņojums katrā lapā', 'banner_until' => 'Rādīt paziņojumu līdz', 'maintenance' => 'Apkopes režīms', 'maintenance_text' => 'Apkopes teksts'],
         'mail' => ['from_name' => 'Sūtītāja vārds', 'from_address' => 'Sūtītāja adrese'],

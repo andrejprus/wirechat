@@ -25,6 +25,7 @@ return [
     'own_two_factor' => 'Richte zuerst die Zwei-Faktor-Anmeldung für dein eigenes Konto ein.',
     'colors' => ['blue' => 'Blau', 'indigo' => 'Indigo', 'violet' => 'Violett', 'purple' => 'Lila', 'fuchsia' => 'Fuchsia', 'pink' => 'Pink', 'rose' => 'Rosé', 'red' => 'Rot', 'orange' => 'Orange', 'amber' => 'Bernstein', 'green' => 'Grün', 'emerald' => 'Smaragd', 'teal' => 'Blaugrün', 'cyan' => 'Cyan', 'sky' => 'Himmelblau', 'zinc' => 'Grau'],
     'options' => [
+        'chats' => ['who_creates_chats' => ['everyone' => 'Alle', 'staff' => 'Nur das Team', 'administrators' => 'Nur Administratoren'], 'who_creates_groups' => ['everyone' => 'Alle', 'staff' => 'Nur das Team', 'administrators' => 'Nur Administratoren']],
         'registration' => ['mode' => ['open' => 'Offen', 'closed' => 'Geschlossen', 'invite' => 'Nur über einen Einladungslink']],
         'security' => ['two_factor' => ['off' => 'Aus', 'optional' => 'Jeder darf sie aktivieren', 'staff' => 'Pflicht für das Team']],
     ],
@@ -34,7 +35,7 @@ return [
         'login' => ['attempts_per_minute' => 'Anmeldeversuche pro Minute von einer Adresse (0: nur Standardlimit)', 'remember' => '„Angemeldet bleiben“ erlauben'],
         'session' => ['lifetime' => 'Sitzungsdauer in Minuten'],
         'attachments' => ['enabled' => 'Anhänge', 'media_types' => 'Foto- und Videotypen', 'file_types' => 'Dateitypen', 'media_max_kb' => 'Größtes Foto oder Video (KB)', 'file_max_kb' => 'Größte Datei (KB)', 'max_uploads' => 'Dateien pro Nachricht', 'photo_compression' => 'Fotos komprimieren', 'voice' => 'Sprachnachrichten', 'video_messages' => 'Videonachrichten'],
-        'chats' => ['create_chats' => 'Mitglieder beginnen neue Chats', 'create_groups' => 'Mitglieder erstellen Gruppen', 'max_members' => 'Mitglieder pro Gruppe', 'message_requests' => 'Nachrichtenanfragen', 'forwarding' => 'Weiterleiten', 'reactions' => 'Reaktionen', 'editing' => 'Nachrichten bearbeiten', 'deleting' => 'Nachrichten löschen', 'pinning' => 'Anpinnen', 'read_times' => 'Lesezeiten'],
+        'chats' => ['who_creates_chats' => 'Wer Chats beginnen darf', 'who_creates_groups' => 'Wer Gruppen erstellen darf', 'create_chats' => 'Mitglieder beginnen neue Chats', 'create_groups' => 'Mitglieder erstellen Gruppen', 'max_members' => 'Mitglieder pro Gruppe', 'message_requests' => 'Nachrichtenanfragen', 'forwarding' => 'Weiterleiten', 'reactions' => 'Reaktionen', 'editing' => 'Nachrichten bearbeiten', 'deleting' => 'Nachrichten löschen', 'pinning' => 'Anpinnen', 'read_times' => 'Lesezeiten'],
         'limits' => ['messages_per_minute' => 'Nachrichten pro Minute', 'new_chats_per_day' => 'Neue Chats pro Tag (0: kein Limit)', 'invites_per_day' => 'Einladungslinks pro Tag (0: kein Limit)', 'registrations_per_ip_per_day' => 'Registrierungen pro Adresse und Tag (0: kein Limit)'],
         'interface' => ['name' => 'Name der Anwendung', 'color' => 'Akzentfarbe', 'locale' => 'Standardsprache', 'logo' => 'Logo', 'icon' => 'Symbol', 'banner' => 'Hinweis auf jeder Seite', 'banner_until' => 'Hinweis anzeigen bis', 'maintenance' => 'Wartungsmodus', 'maintenance_text' => 'Wartungstext'],
         'mail' => ['from_name' => 'Absendername', 'from_address' => 'Absenderadresse'],

@@ -5,6 +5,7 @@
  */
 
 use App\Http\Controllers\Admin\PhotoController;
+use App\Http\Controllers\ManifestController;
 use App\Http\Middleware\EnsureAdministrator;
 use App\Moderation\AppealFileDownload;
 use App\Moderation\EvidenceDownload;
@@ -14,6 +15,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 
 // Public: what accounts can be restricted for.
 Route::middleware('web')->group(fn () => Route::view('/rules', 'app::rules')->name('rules'));
+Route::middleware('web')->get('/site.webmanifest', ManifestController::class)->name('manifest');
 
 // The pages wear the colours and layout of the chat panel.
 $panel = Wirechat::getDefaultPanel()->getId();

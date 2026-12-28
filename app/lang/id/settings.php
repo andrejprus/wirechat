@@ -25,6 +25,7 @@ return [
     'own_two_factor' => 'Siapkan dulu verifikasi dua langkah untuk akun Anda sendiri.',
     'colors' => ['blue' => 'Biru', 'indigo' => 'Nila', 'violet' => 'Violet', 'purple' => 'Ungu', 'fuchsia' => 'Fuchsia', 'pink' => 'Merah muda', 'rose' => 'Mawar', 'red' => 'Merah', 'orange' => 'Oranye', 'amber' => 'Kuning ambar', 'green' => 'Hijau', 'emerald' => 'Zamrud', 'teal' => 'Hijau kebiruan', 'cyan' => 'Sian', 'sky' => 'Biru langit', 'zinc' => 'Abu-abu'],
     'options' => [
+        'chats' => ['who_creates_chats' => ['everyone' => 'Semua orang', 'staff' => 'Hanya staf', 'administrators' => 'Hanya administrator'], 'who_creates_groups' => ['everyone' => 'Semua orang', 'staff' => 'Hanya staf', 'administrators' => 'Hanya administrator']],
         'registration' => ['mode' => ['open' => 'Terbuka', 'closed' => 'Ditutup', 'invite' => 'Hanya lewat tautan undangan']],
         'security' => ['two_factor' => ['off' => 'Nonaktif', 'optional' => 'Siapa pun boleh mengaktifkan', 'staff' => 'Wajib untuk staf']],
     ],
@@ -34,7 +35,7 @@ return [
         'login' => ['attempts_per_minute' => 'Percobaan masuk per menit dari satu alamat (0: hanya batas standar)', 'remember' => 'Izinkan "tetap masuk"'],
         'session' => ['lifetime' => 'Durasi sesi dalam menit'],
         'attachments' => ['enabled' => 'Lampiran', 'media_types' => 'Jenis foto dan video', 'file_types' => 'Jenis berkas', 'media_max_kb' => 'Foto atau video terbesar (KB)', 'file_max_kb' => 'Berkas terbesar (KB)', 'max_uploads' => 'Berkas per pesan', 'photo_compression' => 'Kompres foto', 'voice' => 'Pesan suara', 'video_messages' => 'Pesan video'],
-        'chats' => ['create_chats' => 'Anggota dapat memulai obrolan baru', 'create_groups' => 'Anggota dapat membuat grup', 'max_members' => 'Anggota per grup', 'message_requests' => 'Permintaan pesan', 'forwarding' => 'Meneruskan', 'reactions' => 'Reaksi', 'editing' => 'Mengubah pesan', 'deleting' => 'Menghapus pesan', 'pinning' => 'Menyematkan', 'read_times' => 'Waktu dibaca'],
+        'chats' => ['who_creates_chats' => 'Siapa yang boleh memulai obrolan', 'who_creates_groups' => 'Siapa yang boleh membuat grup', 'create_chats' => 'Anggota dapat memulai obrolan baru', 'create_groups' => 'Anggota dapat membuat grup', 'max_members' => 'Anggota per grup', 'message_requests' => 'Permintaan pesan', 'forwarding' => 'Meneruskan', 'reactions' => 'Reaksi', 'editing' => 'Mengubah pesan', 'deleting' => 'Menghapus pesan', 'pinning' => 'Menyematkan', 'read_times' => 'Waktu dibaca'],
         'limits' => ['messages_per_minute' => 'Pesan per menit', 'new_chats_per_day' => 'Obrolan baru per hari (0: tanpa batas)', 'invites_per_day' => 'Tautan undangan per hari (0: tanpa batas)', 'registrations_per_ip_per_day' => 'Pendaftaran per alamat per hari (0: tanpa batas)'],
         'interface' => ['name' => 'Nama aplikasi', 'color' => 'Warna aksen', 'locale' => 'Bahasa bawaan', 'logo' => 'Logo', 'icon' => 'Ikon', 'banner' => 'Pemberitahuan di setiap halaman', 'banner_until' => 'Tampilkan pemberitahuan sampai', 'maintenance' => 'Mode pemeliharaan', 'maintenance_text' => 'Teks pemeliharaan'],
         'mail' => ['from_name' => 'Nama pengirim', 'from_address' => 'Alamat pengirim'],

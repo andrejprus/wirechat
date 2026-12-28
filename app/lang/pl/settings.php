@@ -25,6 +25,7 @@ return [
     'own_two_factor' => 'Najpierw skonfiguruj logowanie dwuskładnikowe na swoim koncie.',
     'colors' => ['blue' => 'Niebieski', 'indigo' => 'Indygo', 'violet' => 'Fioletowy', 'purple' => 'Purpurowy', 'fuchsia' => 'Fuksja', 'pink' => 'Różowy', 'rose' => 'Różany', 'red' => 'Czerwony', 'orange' => 'Pomarańczowy', 'amber' => 'Bursztynowy', 'green' => 'Zielony', 'emerald' => 'Szmaragdowy', 'teal' => 'Morski', 'cyan' => 'Cyjan', 'sky' => 'Błękitny', 'zinc' => 'Szary'],
     'options' => [
+        'chats' => ['who_creates_chats' => ['everyone' => 'Wszyscy', 'staff' => 'Tylko zespół', 'administrators' => 'Tylko administratorzy'], 'who_creates_groups' => ['everyone' => 'Wszyscy', 'staff' => 'Tylko zespół', 'administrators' => 'Tylko administratorzy']],
         'registration' => ['mode' => ['open' => 'Otwarta', 'closed' => 'Zamknięta', 'invite' => 'Tylko przez link z zaproszeniem']],
         'security' => ['two_factor' => ['off' => 'Wyłączone', 'optional' => 'Każdy może włączyć', 'staff' => 'Wymagane dla personelu']],
     ],
@@ -34,7 +35,7 @@ return [
         'login' => ['attempts_per_minute' => 'Próby logowania na minutę z jednego adresu (0: tylko standardowy limit)', 'remember' => 'Zezwalaj na „zapamiętaj mnie”'],
         'session' => ['lifetime' => 'Długość sesji w minutach'],
         'attachments' => ['enabled' => 'Załączniki', 'media_types' => 'Typy zdjęć i filmów', 'file_types' => 'Typy plików', 'media_max_kb' => 'Największe zdjęcie lub film (KB)', 'file_max_kb' => 'Największy plik (KB)', 'max_uploads' => 'Pliki na wiadomość', 'photo_compression' => 'Kompresuj zdjęcia', 'voice' => 'Wiadomości głosowe', 'video_messages' => 'Wiadomości wideo'],
-        'chats' => ['create_chats' => 'Członkowie rozpoczynają nowe czaty', 'create_groups' => 'Członkowie tworzą grupy', 'max_members' => 'Członkowie na grupę', 'message_requests' => 'Prośby o rozmowę', 'forwarding' => 'Przekazywanie', 'reactions' => 'Reakcje', 'editing' => 'Edycja wiadomości', 'deleting' => 'Usuwanie wiadomości', 'pinning' => 'Przypinanie', 'read_times' => 'Godziny odczytu'],
+        'chats' => ['who_creates_chats' => 'Kto może rozpoczynać czaty', 'who_creates_groups' => 'Kto może tworzyć grupy', 'create_chats' => 'Członkowie rozpoczynają nowe czaty', 'create_groups' => 'Członkowie tworzą grupy', 'max_members' => 'Członkowie na grupę', 'message_requests' => 'Prośby o rozmowę', 'forwarding' => 'Przekazywanie', 'reactions' => 'Reakcje', 'editing' => 'Edycja wiadomości', 'deleting' => 'Usuwanie wiadomości', 'pinning' => 'Przypinanie', 'read_times' => 'Godziny odczytu'],
         'limits' => ['messages_per_minute' => 'Wiadomości na minutę', 'new_chats_per_day' => 'Nowe czaty dziennie (0: bez limitu)', 'invites_per_day' => 'Linki z zaproszeniem dziennie (0: bez limitu)', 'registrations_per_ip_per_day' => 'Rejestracje z jednego adresu dziennie (0: bez limitu)'],
         'interface' => ['name' => 'Nazwa aplikacji', 'color' => 'Kolor akcentu', 'locale' => 'Język domyślny', 'logo' => 'Logo', 'icon' => 'Ikona', 'banner' => 'Komunikat na każdej stronie', 'banner_until' => 'Pokazuj komunikat do', 'maintenance' => 'Tryb konserwacji', 'maintenance_text' => 'Tekst o konserwacji'],
         'mail' => ['from_name' => 'Nazwa nadawcy', 'from_address' => 'Adres nadawcy'],

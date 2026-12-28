@@ -25,6 +25,7 @@ return [
     'own_two_factor' => 'Hãy thiết lập đăng nhập hai lớp cho tài khoản của bạn trước.',
     'colors' => ['blue' => 'Xanh dương', 'indigo' => 'Chàm', 'violet' => 'Tím violet', 'purple' => 'Tím', 'fuchsia' => 'Hồng cánh sen', 'pink' => 'Hồng', 'rose' => 'Đỏ hồng', 'red' => 'Đỏ', 'orange' => 'Cam', 'amber' => 'Hổ phách', 'green' => 'Xanh lá', 'emerald' => 'Ngọc lục bảo', 'teal' => 'Xanh mòng két', 'cyan' => 'Xanh lơ', 'sky' => 'Xanh da trời', 'zinc' => 'Xám'],
     'options' => [
+        'chats' => ['who_creates_chats' => ['everyone' => 'Mọi người', 'staff' => 'Chỉ nhân viên', 'administrators' => 'Chỉ quản trị viên'], 'who_creates_groups' => ['everyone' => 'Mọi người', 'staff' => 'Chỉ nhân viên', 'administrators' => 'Chỉ quản trị viên']],
         'registration' => ['mode' => ['open' => 'Mở', 'closed' => 'Đóng', 'invite' => 'Chỉ qua liên kết mời']],
         'security' => ['two_factor' => ['off' => 'Tắt', 'optional' => 'Ai cũng có thể bật', 'staff' => 'Bắt buộc với nhân sự']],
     ],
@@ -34,7 +35,7 @@ return [
         'login' => ['attempts_per_minute' => 'Số lần thử đăng nhập mỗi phút từ một địa chỉ (0: chỉ giới hạn tiêu chuẩn)', 'remember' => 'Cho phép "duy trì đăng nhập"'],
         'session' => ['lifetime' => 'Thời lượng phiên tính bằng phút'],
         'attachments' => ['enabled' => 'Tệp đính kèm', 'media_types' => 'Loại ảnh và video', 'file_types' => 'Loại tệp', 'media_max_kb' => 'Ảnh hoặc video lớn nhất (KB)', 'file_max_kb' => 'Tệp lớn nhất (KB)', 'max_uploads' => 'Số tệp mỗi tin nhắn', 'photo_compression' => 'Nén ảnh', 'voice' => 'Tin nhắn thoại', 'video_messages' => 'Tin nhắn video'],
-        'chats' => ['create_chats' => 'Thành viên bắt đầu cuộc trò chuyện mới', 'create_groups' => 'Thành viên tạo nhóm', 'max_members' => 'Số thành viên mỗi nhóm', 'message_requests' => 'Yêu cầu nhắn tin', 'forwarding' => 'Chuyển tiếp', 'reactions' => 'Cảm xúc', 'editing' => 'Sửa tin nhắn', 'deleting' => 'Xóa tin nhắn', 'pinning' => 'Ghim', 'read_times' => 'Thời điểm đã đọc'],
+        'chats' => ['who_creates_chats' => 'Ai được bắt đầu trò chuyện', 'who_creates_groups' => 'Ai được tạo nhóm', 'create_chats' => 'Thành viên bắt đầu cuộc trò chuyện mới', 'create_groups' => 'Thành viên tạo nhóm', 'max_members' => 'Số thành viên mỗi nhóm', 'message_requests' => 'Yêu cầu nhắn tin', 'forwarding' => 'Chuyển tiếp', 'reactions' => 'Cảm xúc', 'editing' => 'Sửa tin nhắn', 'deleting' => 'Xóa tin nhắn', 'pinning' => 'Ghim', 'read_times' => 'Thời điểm đã đọc'],
         'limits' => ['messages_per_minute' => 'Số tin nhắn mỗi phút', 'new_chats_per_day' => 'Cuộc trò chuyện mới mỗi ngày (0: không giới hạn)', 'invites_per_day' => 'Liên kết mời mỗi ngày (0: không giới hạn)', 'registrations_per_ip_per_day' => 'Số đăng ký mỗi địa chỉ mỗi ngày (0: không giới hạn)'],
         'interface' => ['name' => 'Tên ứng dụng', 'color' => 'Màu nhấn', 'locale' => 'Ngôn ngữ mặc định', 'logo' => 'Logo', 'icon' => 'Biểu tượng', 'banner' => 'Thông báo trên mọi trang', 'banner_until' => 'Hiện thông báo đến', 'maintenance' => 'Chế độ bảo trì', 'maintenance_text' => 'Nội dung khi bảo trì'],
         'mail' => ['from_name' => 'Tên người gửi', 'from_address' => 'Địa chỉ người gửi'],

@@ -25,6 +25,7 @@ return [
     'own_two_factor' => 'Najprv si nastavte dvojfaktorové prihlásenie pre vlastný účet.',
     'colors' => ['blue' => 'Modrá', 'indigo' => 'Indigová', 'violet' => 'Fialková', 'purple' => 'Purpurová', 'fuchsia' => 'Fuksiová', 'pink' => 'Ružová', 'rose' => 'Malinová', 'red' => 'Červená', 'orange' => 'Oranžová', 'amber' => 'Jantárová', 'green' => 'Zelená', 'emerald' => 'Smaragdová', 'teal' => 'Modrozelená', 'cyan' => 'Azúrová', 'sky' => 'Nebeská modrá', 'zinc' => 'Sivá'],
     'options' => [
+        'chats' => ['who_creates_chats' => ['everyone' => 'Všetci', 'staff' => 'Iba tím', 'administrators' => 'Iba administrátori'], 'who_creates_groups' => ['everyone' => 'Všetci', 'staff' => 'Iba tím', 'administrators' => 'Iba administrátori']],
         'registration' => ['mode' => ['open' => 'Otvorená', 'closed' => 'Uzavretá', 'invite' => 'Iba cez odkaz s pozvánkou']],
         'security' => ['two_factor' => ['off' => 'Vypnuté', 'optional' => 'Ktokoľvek si ho môže zapnúť', 'staff' => 'Povinné pre personál']],
     ],
@@ -34,7 +35,7 @@ return [
         'login' => ['attempts_per_minute' => 'Pokusy o prihlásenie za minútu z jednej adresy (0: iba štandardný limit)', 'remember' => 'Povoliť „zapamätať si ma“'],
         'session' => ['lifetime' => 'Dĺžka relácie v minútach'],
         'attachments' => ['enabled' => 'Prílohy', 'media_types' => 'Typy fotiek a videí', 'file_types' => 'Typy súborov', 'media_max_kb' => 'Najväčšia fotka alebo video (KB)', 'file_max_kb' => 'Najväčší súbor (KB)', 'max_uploads' => 'Súbory na správu', 'photo_compression' => 'Komprimovať fotky', 'voice' => 'Hlasové správy', 'video_messages' => 'Videosprávy'],
-        'chats' => ['create_chats' => 'Členovia začínajú nové čety', 'create_groups' => 'Členovia vytvárajú skupiny', 'max_members' => 'Členov na skupinu', 'message_requests' => 'Žiadosti o čet', 'forwarding' => 'Preposielanie', 'reactions' => 'Reakcie', 'editing' => 'Úprava správ', 'deleting' => 'Odstraňovanie správ', 'pinning' => 'Pripínanie', 'read_times' => 'Časy prečítania'],
+        'chats' => ['who_creates_chats' => 'Kto môže začínať chaty', 'who_creates_groups' => 'Kto môže vytvárať skupiny', 'create_chats' => 'Členovia začínajú nové čety', 'create_groups' => 'Členovia vytvárajú skupiny', 'max_members' => 'Členov na skupinu', 'message_requests' => 'Žiadosti o čet', 'forwarding' => 'Preposielanie', 'reactions' => 'Reakcie', 'editing' => 'Úprava správ', 'deleting' => 'Odstraňovanie správ', 'pinning' => 'Pripínanie', 'read_times' => 'Časy prečítania'],
         'limits' => ['messages_per_minute' => 'Správy za minútu', 'new_chats_per_day' => 'Nové čety za deň (0: bez limitu)', 'invites_per_day' => 'Odkazy s pozvánkou za deň (0: bez limitu)', 'registrations_per_ip_per_day' => 'Registrácie z jednej adresy za deň (0: bez limitu)'],
         'interface' => ['name' => 'Názov aplikácie', 'color' => 'Farba zvýraznenia', 'locale' => 'Predvolený jazyk', 'logo' => 'Logo', 'icon' => 'Ikona', 'banner' => 'Upozornenie na každej stránke', 'banner_until' => 'Zobrazovať upozornenie do', 'maintenance' => 'Režim údržby', 'maintenance_text' => 'Text počas údržby'],
         'mail' => ['from_name' => 'Meno odosielateľa', 'from_address' => 'Adresa odosielateľa'],

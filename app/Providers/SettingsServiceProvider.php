@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Admin\SettingsCatalogue;
+use App\Services\Admin\CreationRights;
 use App\Services\Admin\Settings;
 use Illuminate\Support\ServiceProvider;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -34,6 +35,9 @@ class SettingsServiceProvider extends ServiceProvider
                     SettingsCatalogue::apply($key, $stored[$key], $panel);
                 }
             }
+
+            // After the switches above, so that "off" stays off.
+            CreationRights::apply($panel);
         });
     }
 }

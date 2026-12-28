@@ -25,6 +25,7 @@ return [
     'own_two_factor' => 'Configurează mai întâi autentificarea în doi pași pentru contul tău.',
     'colors' => ['blue' => 'Albastru', 'indigo' => 'Indigo', 'violet' => 'Violet', 'purple' => 'Mov', 'fuchsia' => 'Fucsia', 'pink' => 'Roz', 'rose' => 'Trandafiriu', 'red' => 'Roșu', 'orange' => 'Portocaliu', 'amber' => 'Chihlimbar', 'green' => 'Verde', 'emerald' => 'Smarald', 'teal' => 'Verde-albăstrui', 'cyan' => 'Cyan', 'sky' => 'Albastru deschis', 'zinc' => 'Gri'],
     'options' => [
+        'chats' => ['who_creates_chats' => ['everyone' => 'Toți', 'staff' => 'Doar echipa', 'administrators' => 'Doar administratorii'], 'who_creates_groups' => ['everyone' => 'Toți', 'staff' => 'Doar echipa', 'administrators' => 'Doar administratorii']],
         'registration' => ['mode' => ['open' => 'Deschisă', 'closed' => 'Închisă', 'invite' => 'Doar printr-un link de invitație']],
         'security' => ['two_factor' => ['off' => 'Oprită', 'optional' => 'Oricine o poate activa', 'staff' => 'Obligatorie pentru personal']],
     ],
@@ -34,7 +35,7 @@ return [
         'login' => ['attempts_per_minute' => 'Încercări de autentificare pe minut de la o adresă (0: doar limita standard)', 'remember' => 'Permite „ține-mă minte”'],
         'session' => ['lifetime' => 'Durata sesiunii în minute'],
         'attachments' => ['enabled' => 'Atașamente', 'media_types' => 'Tipuri de fotografii și video', 'file_types' => 'Tipuri de fișiere', 'media_max_kb' => 'Cea mai mare fotografie sau video (KB)', 'file_max_kb' => 'Cel mai mare fișier (KB)', 'max_uploads' => 'Fișiere pe mesaj', 'photo_compression' => 'Comprimă fotografiile', 'voice' => 'Mesaje vocale', 'video_messages' => 'Mesaje video'],
-        'chats' => ['create_chats' => 'Membrii încep conversații noi', 'create_groups' => 'Membrii creează grupuri', 'max_members' => 'Membri pe grup', 'message_requests' => 'Cereri de conversație', 'forwarding' => 'Redirecționare', 'reactions' => 'Reacții', 'editing' => 'Editarea mesajelor', 'deleting' => 'Ștergerea mesajelor', 'pinning' => 'Fixare', 'read_times' => 'Orele citirii'],
+        'chats' => ['who_creates_chats' => 'Cine poate începe conversații', 'who_creates_groups' => 'Cine poate crea grupuri', 'create_chats' => 'Membrii încep conversații noi', 'create_groups' => 'Membrii creează grupuri', 'max_members' => 'Membri pe grup', 'message_requests' => 'Cereri de conversație', 'forwarding' => 'Redirecționare', 'reactions' => 'Reacții', 'editing' => 'Editarea mesajelor', 'deleting' => 'Ștergerea mesajelor', 'pinning' => 'Fixare', 'read_times' => 'Orele citirii'],
         'limits' => ['messages_per_minute' => 'Mesaje pe minut', 'new_chats_per_day' => 'Conversații noi pe zi (0: fără limită)', 'invites_per_day' => 'Linkuri de invitație pe zi (0: fără limită)', 'registrations_per_ip_per_day' => 'Înregistrări pe adresă pe zi (0: fără limită)'],
         'interface' => ['name' => 'Numele aplicației', 'color' => 'Culoare de accent', 'locale' => 'Limba implicită', 'logo' => 'Logo', 'icon' => 'Pictogramă', 'banner' => 'Notificare pe fiecare pagină', 'banner_until' => 'Afișează notificarea până la', 'maintenance' => 'Mod de mentenanță', 'maintenance_text' => 'Textul de mentenanță'],
         'mail' => ['from_name' => 'Numele expeditorului', 'from_address' => 'Adresa expeditorului'],

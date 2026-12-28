@@ -25,6 +25,7 @@ return [
     'own_two_factor' => 'Önce kendi hesabınız için iki adımlı girişi ayarlayın.',
     'colors' => ['blue' => 'Mavi', 'indigo' => 'Çivit mavisi', 'violet' => 'Menekşe', 'purple' => 'Mor', 'fuchsia' => 'Fuşya', 'pink' => 'Pembe', 'rose' => 'Gül', 'red' => 'Kırmızı', 'orange' => 'Turuncu', 'amber' => 'Kehribar', 'green' => 'Yeşil', 'emerald' => 'Zümrüt', 'teal' => 'Deniz mavisi', 'cyan' => 'Camgöbeği', 'sky' => 'Gök mavisi', 'zinc' => 'Gri'],
     'options' => [
+        'chats' => ['who_creates_chats' => ['everyone' => 'Herkes', 'staff' => 'Yalnızca ekip', 'administrators' => 'Yalnızca yöneticiler'], 'who_creates_groups' => ['everyone' => 'Herkes', 'staff' => 'Yalnızca ekip', 'administrators' => 'Yalnızca yöneticiler']],
         'registration' => ['mode' => ['open' => 'Açık', 'closed' => 'Kapalı', 'invite' => 'Yalnızca davet bağlantısıyla']],
         'security' => ['two_factor' => ['off' => 'Kapalı', 'optional' => 'Herkes açabilir', 'staff' => 'Personel için zorunlu']],
     ],
@@ -34,7 +35,7 @@ return [
         'login' => ['attempts_per_minute' => 'Bir adresten dakikada giriş denemesi (0: yalnızca standart sınır)', 'remember' => '“Beni hatırla” seçeneğine izin ver'],
         'session' => ['lifetime' => 'Oturum süresi (dakika)'],
         'attachments' => ['enabled' => 'Ekler', 'media_types' => 'Fotoğraf ve video türleri', 'file_types' => 'Dosya türleri', 'media_max_kb' => 'En büyük fotoğraf veya video (KB)', 'file_max_kb' => 'En büyük dosya (KB)', 'max_uploads' => 'Mesaj başına dosya', 'photo_compression' => 'Fotoğrafları sıkıştır', 'voice' => 'Sesli mesajlar', 'video_messages' => 'Video mesajlar'],
-        'chats' => ['create_chats' => 'Üyeler yeni sohbet başlatır', 'create_groups' => 'Üyeler grup oluşturur', 'max_members' => 'Grup başına üye', 'message_requests' => 'Mesaj istekleri', 'forwarding' => 'İletme', 'reactions' => 'Tepkiler', 'editing' => 'Mesaj düzenleme', 'deleting' => 'Mesaj silme', 'pinning' => 'Sabitleme', 'read_times' => 'Okunma zamanları'],
+        'chats' => ['who_creates_chats' => 'Kim sohbet başlatabilir', 'who_creates_groups' => 'Kim grup oluşturabilir', 'create_chats' => 'Üyeler yeni sohbet başlatır', 'create_groups' => 'Üyeler grup oluşturur', 'max_members' => 'Grup başına üye', 'message_requests' => 'Mesaj istekleri', 'forwarding' => 'İletme', 'reactions' => 'Tepkiler', 'editing' => 'Mesaj düzenleme', 'deleting' => 'Mesaj silme', 'pinning' => 'Sabitleme', 'read_times' => 'Okunma zamanları'],
         'limits' => ['messages_per_minute' => 'Dakikada mesaj', 'new_chats_per_day' => 'Günde yeni sohbet (0: sınır yok)', 'invites_per_day' => 'Günde davet bağlantısı (0: sınır yok)', 'registrations_per_ip_per_day' => 'Adres başına günlük kayıt (0: sınır yok)'],
         'interface' => ['name' => 'Uygulama adı', 'color' => 'Vurgu rengi', 'locale' => 'Varsayılan dil', 'logo' => 'Logo', 'icon' => 'Simge', 'banner' => 'Her sayfadaki bildirim', 'banner_until' => 'Bildirimi şu zamana kadar göster', 'maintenance' => 'Bakım modu', 'maintenance_text' => 'Bakım metni'],
         'mail' => ['from_name' => 'Gönderen adı', 'from_address' => 'Gönderen adresi'],

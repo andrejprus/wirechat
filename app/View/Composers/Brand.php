@@ -40,6 +40,8 @@ class Brand
         $view->with([
             'brandLogo' => $picture('interface.logo'),
             'brandIcon' => $picture('interface.icon'),
+            'touchIcon' => $picture('interface.icon') ?? '/brand/icon-180.png',
+            'manifestUrl' => $picture('interface.logo') || $picture('interface.icon') ? route('manifest', absolute: false) : '/manifest.json',
             'announcements' => $this->announcements(),
             'banner' => $banner !== '' && ($until === '' || Carbon::parse($until)->endOfDay()->isFuture()) ? $banner : null,
         ]);

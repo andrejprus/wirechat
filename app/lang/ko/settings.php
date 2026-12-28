@@ -25,6 +25,7 @@ return [
     'own_two_factor' => '먼저 내 계정에 2단계 인증을 설정하세요.',
     'colors' => ['blue' => '파랑', 'indigo' => '남색', 'violet' => '바이올렛', 'purple' => '보라', 'fuchsia' => '자홍', 'pink' => '분홍', 'rose' => '장미색', 'red' => '빨강', 'orange' => '주황', 'amber' => '호박색', 'green' => '초록', 'emerald' => '에메랄드', 'teal' => '청록', 'cyan' => '시안', 'sky' => '하늘색', 'zinc' => '회색'],
     'options' => [
+        'chats' => ['who_creates_chats' => ['everyone' => '모두', 'staff' => '운영진만', 'administrators' => '관리자만'], 'who_creates_groups' => ['everyone' => '모두', 'staff' => '운영진만', 'administrators' => '관리자만']],
         'registration' => ['mode' => ['open' => '개방', 'closed' => '마감', 'invite' => '초대 링크를 통해서만']],
         'security' => ['two_factor' => ['off' => '끔', 'optional' => '누구나 켤 수 있음', 'staff' => '직원 필수']],
     ],
@@ -34,7 +35,7 @@ return [
         'login' => ['attempts_per_minute' => '한 주소의 분당 로그인 시도 횟수(0: 기본 제한만 적용)', 'remember' => '"로그인 상태 유지" 허용'],
         'session' => ['lifetime' => '세션 시간(분)'],
         'attachments' => ['enabled' => '첨부 파일', 'media_types' => '사진 및 동영상 형식', 'file_types' => '파일 형식', 'media_max_kb' => '사진·동영상 최대 크기(KB)', 'file_max_kb' => '파일 최대 크기(KB)', 'max_uploads' => '메시지당 파일 수', 'photo_compression' => '사진 압축', 'voice' => '음성 메시지', 'video_messages' => '영상 메시지'],
-        'chats' => ['create_chats' => '멤버가 새 채팅 시작', 'create_groups' => '멤버가 그룹 만들기', 'max_members' => '그룹당 멤버 수', 'message_requests' => '메시지 요청', 'forwarding' => '전달', 'reactions' => '반응', 'editing' => '메시지 수정', 'deleting' => '메시지 삭제', 'pinning' => '고정', 'read_times' => '읽은 시간'],
+        'chats' => ['who_creates_chats' => '채팅을 시작할 수 있는 사람', 'who_creates_groups' => '그룹을 만들 수 있는 사람', 'create_chats' => '멤버가 새 채팅 시작', 'create_groups' => '멤버가 그룹 만들기', 'max_members' => '그룹당 멤버 수', 'message_requests' => '메시지 요청', 'forwarding' => '전달', 'reactions' => '반응', 'editing' => '메시지 수정', 'deleting' => '메시지 삭제', 'pinning' => '고정', 'read_times' => '읽은 시간'],
         'limits' => ['messages_per_minute' => '분당 메시지 수', 'new_chats_per_day' => '하루 새 채팅 수(0: 제한 없음)', 'invites_per_day' => '하루 초대 링크 수(0: 제한 없음)', 'registrations_per_ip_per_day' => '주소당 하루 가입 수(0: 제한 없음)'],
         'interface' => ['name' => '애플리케이션 이름', 'color' => '강조 색상', 'locale' => '기본 언어', 'logo' => '로고', 'icon' => '아이콘', 'banner' => '모든 페이지에 표시할 알림', 'banner_until' => '알림 표시 기한', 'maintenance' => '점검 모드', 'maintenance_text' => '점검 안내 문구'],
         'mail' => ['from_name' => '보내는 사람 이름', 'from_address' => '보내는 사람 주소'],

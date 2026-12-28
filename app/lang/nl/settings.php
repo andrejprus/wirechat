@@ -25,6 +25,7 @@ return [
     'own_two_factor' => 'Stel eerst tweestapsverificatie in voor je eigen account.',
     'colors' => ['blue' => 'Blauw', 'indigo' => 'Indigo', 'violet' => 'Violet', 'purple' => 'Paars', 'fuchsia' => 'Fuchsia', 'pink' => 'Roze', 'rose' => 'Rozerood', 'red' => 'Rood', 'orange' => 'Oranje', 'amber' => 'Amber', 'green' => 'Groen', 'emerald' => 'Smaragdgroen', 'teal' => 'Blauwgroen', 'cyan' => 'Cyaan', 'sky' => 'Hemelsblauw', 'zinc' => 'Grijs'],
     'options' => [
+        'chats' => ['who_creates_chats' => ['everyone' => 'Iedereen', 'staff' => 'Alleen het team', 'administrators' => 'Alleen beheerders'], 'who_creates_groups' => ['everyone' => 'Iedereen', 'staff' => 'Alleen het team', 'administrators' => 'Alleen beheerders']],
         'registration' => ['mode' => ['open' => 'Open', 'closed' => 'Gesloten', 'invite' => 'Alleen via een uitnodigingslink']],
         'security' => ['two_factor' => ['off' => 'Uit', 'optional' => 'Iedereen mag het inschakelen', 'staff' => 'Verplicht voor medewerkers']],
     ],
@@ -34,7 +35,7 @@ return [
         'login' => ['attempts_per_minute' => 'Aanmeldpogingen per minuut vanaf één adres (0: alleen de standaardlimiet)', 'remember' => '"Onthoud mij" toestaan'],
         'session' => ['lifetime' => 'Sessieduur in minuten'],
         'attachments' => ['enabled' => 'Bijlagen', 'media_types' => 'Soorten foto\'s en video\'s', 'file_types' => 'Bestandstypen', 'media_max_kb' => 'Grootste foto of video (KB)', 'file_max_kb' => 'Grootste bestand (KB)', 'max_uploads' => 'Bestanden per bericht', 'photo_compression' => 'Foto\'s comprimeren', 'voice' => 'Spraakberichten', 'video_messages' => 'Videoberichten'],
-        'chats' => ['create_chats' => 'Leden starten nieuwe chats', 'create_groups' => 'Leden maken groepen', 'max_members' => 'Leden per groep', 'message_requests' => 'Berichtverzoeken', 'forwarding' => 'Doorsturen', 'reactions' => 'Reacties', 'editing' => 'Berichten bewerken', 'deleting' => 'Berichten verwijderen', 'pinning' => 'Vastzetten', 'read_times' => 'Leestijden'],
+        'chats' => ['who_creates_chats' => 'Wie chats mag starten', 'who_creates_groups' => 'Wie groepen mag maken', 'create_chats' => 'Leden starten nieuwe chats', 'create_groups' => 'Leden maken groepen', 'max_members' => 'Leden per groep', 'message_requests' => 'Berichtverzoeken', 'forwarding' => 'Doorsturen', 'reactions' => 'Reacties', 'editing' => 'Berichten bewerken', 'deleting' => 'Berichten verwijderen', 'pinning' => 'Vastzetten', 'read_times' => 'Leestijden'],
         'limits' => ['messages_per_minute' => 'Berichten per minuut', 'new_chats_per_day' => 'Nieuwe chats per dag (0: geen limiet)', 'invites_per_day' => 'Uitnodigingslinks per dag (0: geen limiet)', 'registrations_per_ip_per_day' => 'Registraties per adres per dag (0: geen limiet)'],
         'interface' => ['name' => 'Naam van de applicatie', 'color' => 'Accentkleur', 'locale' => 'Standaardtaal', 'logo' => 'Logo', 'icon' => 'Pictogram', 'banner' => 'Mededeling op elke pagina', 'banner_until' => 'Mededeling tonen tot', 'maintenance' => 'Onderhoudsmodus', 'maintenance_text' => 'Onderhoudstekst'],
         'mail' => ['from_name' => 'Naam van de afzender', 'from_address' => 'Adres van de afzender'],

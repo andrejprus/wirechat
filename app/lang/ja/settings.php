@@ -25,6 +25,7 @@ return [
     'own_two_factor' => '先にご自身のアカウントで二要素認証を設定してください。',
     'colors' => ['blue' => '青', 'indigo' => '藍', 'violet' => 'すみれ色', 'purple' => '紫', 'fuchsia' => 'フクシア', 'pink' => 'ピンク', 'rose' => 'ローズ', 'red' => '赤', 'orange' => 'オレンジ', 'amber' => '琥珀色', 'green' => '緑', 'emerald' => 'エメラルド', 'teal' => '青緑', 'cyan' => 'シアン', 'sky' => '空色', 'zinc' => 'グレー'],
     'options' => [
+        'chats' => ['who_creates_chats' => ['everyone' => '全員', 'staff' => 'スタッフのみ', 'administrators' => '管理者のみ'], 'who_creates_groups' => ['everyone' => '全員', 'staff' => 'スタッフのみ', 'administrators' => '管理者のみ']],
         'registration' => ['mode' => ['open' => '受付中', 'closed' => '停止', 'invite' => '招待リンクからのみ']],
         'security' => ['two_factor' => ['off' => 'オフ', 'optional' => '誰でも有効にできる', 'staff' => 'スタッフは必須']],
     ],
@@ -34,7 +35,7 @@ return [
         'login' => ['attempts_per_minute' => '1つのアドレスからの1分あたりのログイン試行回数（0：標準の制限のみ）', 'remember' => '「ログイン状態を保持する」を許可'],
         'session' => ['lifetime' => 'セッションの長さ（分）'],
         'attachments' => ['enabled' => '添付ファイル', 'media_types' => '写真と動画の形式', 'file_types' => 'ファイル形式', 'media_max_kb' => '写真・動画の最大サイズ（KB）', 'file_max_kb' => 'ファイルの最大サイズ（KB）', 'max_uploads' => '1メッセージあたりのファイル数', 'photo_compression' => '写真を圧縮', 'voice' => '音声メッセージ', 'video_messages' => 'ビデオメッセージ'],
-        'chats' => ['create_chats' => 'メンバーが新しいチャットを始める', 'create_groups' => 'メンバーがグループを作成する', 'max_members' => 'グループあたりのメンバー数', 'message_requests' => 'メッセージリクエスト', 'forwarding' => '転送', 'reactions' => 'リアクション', 'editing' => 'メッセージの編集', 'deleting' => 'メッセージの削除', 'pinning' => 'ピン留め', 'read_times' => '既読日時'],
+        'chats' => ['who_creates_chats' => 'チャットを開始できる人', 'who_creates_groups' => 'グループを作成できる人', 'create_chats' => 'メンバーが新しいチャットを始める', 'create_groups' => 'メンバーがグループを作成する', 'max_members' => 'グループあたりのメンバー数', 'message_requests' => 'メッセージリクエスト', 'forwarding' => '転送', 'reactions' => 'リアクション', 'editing' => 'メッセージの編集', 'deleting' => 'メッセージの削除', 'pinning' => 'ピン留め', 'read_times' => '既読日時'],
         'limits' => ['messages_per_minute' => '1分あたりのメッセージ数', 'new_chats_per_day' => '1日あたりの新規チャット数（0：無制限）', 'invites_per_day' => '1日あたりの招待リンク数（0：無制限）', 'registrations_per_ip_per_day' => '1アドレスあたりの1日の登録数（0：無制限）'],
         'interface' => ['name' => 'アプリケーション名', 'color' => 'アクセントカラー', 'locale' => '既定の言語', 'logo' => 'ロゴ', 'icon' => 'アイコン', 'banner' => '全ページに表示するお知らせ', 'banner_until' => 'お知らせの表示期限', 'maintenance' => 'メンテナンスモード', 'maintenance_text' => 'メンテナンス中の文章'],
         'mail' => ['from_name' => '差出人名', 'from_address' => '差出人アドレス'],

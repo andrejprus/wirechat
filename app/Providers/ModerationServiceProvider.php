@@ -12,6 +12,7 @@ use App\Moderation\InviteJoins;
 use App\Moderation\Restriction;
 use App\Moderation\Restrictions;
 use App\Services\Admin\Alerts;
+use App\Services\Admin\CreationRights;
 use App\Services\Admin\GroupManagement;
 use App\Services\Admin\Settings;
 use Illuminate\Auth\Events\Verified;
@@ -98,6 +99,14 @@ class ModerationServiceProvider extends ServiceProvider
             }
         });
         $this->on('creating', MessageRequest::class, static fn () => $refuse('new_chats'));
+        // Who may start chats and groups at all, when an administrator narrowed it.
+        // On creation only: chats that exist keep opening.
+        $this->on('creating', Wirechat::conversationModelClass(), static function (Conversation $conversation): void {
+            if (! $conversation->isSelf()) {
+                CreationRights::refuse($conversation->isGroup() ? 'groups' : 'chats');
+            }
+        });
+        $this->on('creating', MessageRequest::class, static fn () => CreationRights::refuse('chats'));
         // Daily limits an administrator may set. Off until then.
         $daily = static function (string $key): void {
             $limit = (int) app(Settings::class)->get($key, 0);

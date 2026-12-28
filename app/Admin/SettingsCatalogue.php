@@ -54,6 +54,8 @@ class SettingsCatalogue
             'attachments.voice' => $bool('attachments', true, 'voiceMessages'),
             'attachments.video_messages' => $bool('attachments', true, 'videoMessages'),
 
+            'chats.who_creates_chats' => $choice('chats', 'everyone', ['everyone', 'staff', 'administrators']),
+            'chats.who_creates_groups' => $choice('chats', 'everyone', ['everyone', 'staff', 'administrators']),
             'chats.create_chats' => $bool('chats', true, 'createChatAction'),
             'chats.create_groups' => $bool('chats', true, 'createGroupAction'),
             'chats.max_members' => $int('chats', null, 2, 100000, 'maxGroupMembers'),

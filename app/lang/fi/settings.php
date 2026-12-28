@@ -25,6 +25,7 @@ return [
     'own_two_factor' => 'Ota ensin kaksivaiheinen kirjautuminen käyttöön omalla tililläsi.',
     'colors' => ['blue' => 'Sininen', 'indigo' => 'Indigo', 'violet' => 'Violetti', 'purple' => 'Purppura', 'fuchsia' => 'Fuksia', 'pink' => 'Pinkki', 'rose' => 'Ruusu', 'red' => 'Punainen', 'orange' => 'Oranssi', 'amber' => 'Meripihka', 'green' => 'Vihreä', 'emerald' => 'Smaragdi', 'teal' => 'Sinivihreä', 'cyan' => 'Syaani', 'sky' => 'Taivaansininen', 'zinc' => 'Harmaa'],
     'options' => [
+        'chats' => ['who_creates_chats' => ['everyone' => 'Kaikki', 'staff' => 'Vain henkilökunta', 'administrators' => 'Vain ylläpitäjät'], 'who_creates_groups' => ['everyone' => 'Kaikki', 'staff' => 'Vain henkilökunta', 'administrators' => 'Vain ylläpitäjät']],
         'registration' => ['mode' => ['open' => 'Avoin', 'closed' => 'Suljettu', 'invite' => 'Vain kutsulinkin kautta']],
         'security' => ['two_factor' => ['off' => 'Pois', 'optional' => 'Kuka tahansa voi ottaa käyttöön', 'staff' => 'Pakollinen henkilökunnalle']],
     ],
@@ -34,7 +35,7 @@ return [
         'login' => ['attempts_per_minute' => 'Kirjautumisyrityksiä minuutissa yhdestä osoitteesta (0: vain vakioraja)', 'remember' => 'Salli "muista minut"'],
         'session' => ['lifetime' => 'Istunnon pituus minuutteina'],
         'attachments' => ['enabled' => 'Liitteet', 'media_types' => 'Kuva- ja videotyypit', 'file_types' => 'Tiedostotyypit', 'media_max_kb' => 'Suurin kuva tai video (kt)', 'file_max_kb' => 'Suurin tiedosto (kt)', 'max_uploads' => 'Tiedostoja viestiä kohden', 'photo_compression' => 'Pakkaa kuvat', 'voice' => 'Ääniviestit', 'video_messages' => 'Videoviestit'],
-        'chats' => ['create_chats' => 'Jäsenet aloittavat uusia keskusteluja', 'create_groups' => 'Jäsenet luovat ryhmiä', 'max_members' => 'Jäseniä ryhmässä', 'message_requests' => 'Viestipyynnöt', 'forwarding' => 'Edelleenlähetys', 'reactions' => 'Reaktiot', 'editing' => 'Viestien muokkaus', 'deleting' => 'Viestien poisto', 'pinning' => 'Kiinnittäminen', 'read_times' => 'Lukuajat'],
+        'chats' => ['who_creates_chats' => 'Kuka saa aloittaa keskusteluja', 'who_creates_groups' => 'Kuka saa luoda ryhmiä', 'create_chats' => 'Jäsenet aloittavat uusia keskusteluja', 'create_groups' => 'Jäsenet luovat ryhmiä', 'max_members' => 'Jäseniä ryhmässä', 'message_requests' => 'Viestipyynnöt', 'forwarding' => 'Edelleenlähetys', 'reactions' => 'Reaktiot', 'editing' => 'Viestien muokkaus', 'deleting' => 'Viestien poisto', 'pinning' => 'Kiinnittäminen', 'read_times' => 'Lukuajat'],
         'limits' => ['messages_per_minute' => 'Viestejä minuutissa', 'new_chats_per_day' => 'Uusia keskusteluja päivässä (0: ei rajaa)', 'invites_per_day' => 'Kutsulinkkejä päivässä (0: ei rajaa)', 'registrations_per_ip_per_day' => 'Rekisteröitymisiä osoitteesta päivässä (0: ei rajaa)'],
         'interface' => ['name' => 'Sovelluksen nimi', 'color' => 'Korostusväri', 'locale' => 'Oletuskieli', 'logo' => 'Logo', 'icon' => 'Kuvake', 'banner' => 'Ilmoitus jokaisella sivulla', 'banner_until' => 'Näytä ilmoitus asti', 'maintenance' => 'Huoltotila', 'maintenance_text' => 'Huoltotilan teksti'],
         'mail' => ['from_name' => 'Lähettäjän nimi', 'from_address' => 'Lähettäjän osoite'],

@@ -25,6 +25,7 @@ return [
     'own_two_factor' => 'Konfigurera först tvåfaktorsinloggning för ditt eget konto.',
     'colors' => ['blue' => 'Blå', 'indigo' => 'Indigo', 'violet' => 'Violett', 'purple' => 'Lila', 'fuchsia' => 'Fuchsia', 'pink' => 'Rosa', 'rose' => 'Rosenröd', 'red' => 'Röd', 'orange' => 'Orange', 'amber' => 'Bärnsten', 'green' => 'Grön', 'emerald' => 'Smaragd', 'teal' => 'Blågrön', 'cyan' => 'Cyan', 'sky' => 'Himmelsblå', 'zinc' => 'Grå'],
     'options' => [
+        'chats' => ['who_creates_chats' => ['everyone' => 'Alla', 'staff' => 'Endast personalen', 'administrators' => 'Endast administratörer'], 'who_creates_groups' => ['everyone' => 'Alla', 'staff' => 'Endast personalen', 'administrators' => 'Endast administratörer']],
         'registration' => ['mode' => ['open' => 'Öppen', 'closed' => 'Stängd', 'invite' => 'Endast via inbjudningslänk']],
         'security' => ['two_factor' => ['off' => 'Av', 'optional' => 'Vem som helst kan slå på den', 'staff' => 'Krävs för personalen']],
     ],
@@ -34,7 +35,7 @@ return [
         'login' => ['attempts_per_minute' => 'Inloggningsförsök per minut från en adress (0: endast standardgränsen)', 'remember' => 'Tillåt ”håll mig inloggad”'],
         'session' => ['lifetime' => 'Sessionens längd i minuter'],
         'attachments' => ['enabled' => 'Bilagor', 'media_types' => 'Foto- och videotyper', 'file_types' => 'Filtyper', 'media_max_kb' => 'Största foto eller video (KB)', 'file_max_kb' => 'Största fil (KB)', 'max_uploads' => 'Filer per meddelande', 'photo_compression' => 'Komprimera foton', 'voice' => 'Röstmeddelanden', 'video_messages' => 'Videomeddelanden'],
-        'chats' => ['create_chats' => 'Medlemmar startar nya chattar', 'create_groups' => 'Medlemmar skapar grupper', 'max_members' => 'Medlemmar per grupp', 'message_requests' => 'Meddelandeförfrågningar', 'forwarding' => 'Vidarebefordran', 'reactions' => 'Reaktioner', 'editing' => 'Redigering av meddelanden', 'deleting' => 'Borttagning av meddelanden', 'pinning' => 'Fästa meddelanden', 'read_times' => 'Lästider'],
+        'chats' => ['who_creates_chats' => 'Vem får starta chattar', 'who_creates_groups' => 'Vem får skapa grupper', 'create_chats' => 'Medlemmar startar nya chattar', 'create_groups' => 'Medlemmar skapar grupper', 'max_members' => 'Medlemmar per grupp', 'message_requests' => 'Meddelandeförfrågningar', 'forwarding' => 'Vidarebefordran', 'reactions' => 'Reaktioner', 'editing' => 'Redigering av meddelanden', 'deleting' => 'Borttagning av meddelanden', 'pinning' => 'Fästa meddelanden', 'read_times' => 'Lästider'],
         'limits' => ['messages_per_minute' => 'Meddelanden per minut', 'new_chats_per_day' => 'Nya chattar per dag (0: ingen gräns)', 'invites_per_day' => 'Inbjudningslänkar per dag (0: ingen gräns)', 'registrations_per_ip_per_day' => 'Registreringar per adress och dag (0: ingen gräns)'],
         'interface' => ['name' => 'Applikationens namn', 'color' => 'Accentfärg', 'locale' => 'Standardspråk', 'logo' => 'Logotyp', 'icon' => 'Ikon', 'banner' => 'Meddelande på alla sidor', 'banner_until' => 'Visa meddelandet till', 'maintenance' => 'Underhållsläge', 'maintenance_text' => 'Text vid underhåll'],
         'mail' => ['from_name' => 'Avsändarens namn', 'from_address' => 'Avsändarens adress'],
