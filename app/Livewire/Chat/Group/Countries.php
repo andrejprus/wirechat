@@ -28,6 +28,13 @@ class Countries extends ModalComponent
     #[Locked]
     public Conversation $conversation;
 
+    /** It takes the whole window, as the settings do. */
+    #[\Override]
+    public static function modalAttributes(): array
+    {
+        return ['settingsWindow' => true] + parent::modalAttributes();
+    }
+
     public function mount(): void
     {
         abort_unless(auth()->check(), 401);

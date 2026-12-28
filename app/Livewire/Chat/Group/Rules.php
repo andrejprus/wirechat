@@ -27,6 +27,13 @@ class Rules extends ModalComponent
     /** Not `$rules`, which Livewire reads as validation rules. */
     public mixed $text = '';
 
+    /** It takes the whole window, as the settings do. */
+    #[\Override]
+    public static function modalAttributes(): array
+    {
+        return ['settingsWindow' => true] + parent::modalAttributes();
+    }
+
     public function mount(): void
     {
         abort_unless(auth()->check(), 401);

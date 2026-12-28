@@ -17,7 +17,9 @@
             x-on:close.stop="closeDialog(true)"
             x-on:keydown.escape.stop="closeOnEscapeKey()"
             tabindex="-1"
-        x-show="show" class="fixed   inset-0 z-[60] overflow-y-auto overscroll-contain" style="display: none;">
+        x-show="show" class="fixed   inset-0 z-[60] overflow-y-auto overscroll-contain" style="display: none;"
+            {{-- A page that is a window of its own takes the whole screen, as the settings do. --}}
+            data-wc-modal-host x-bind:data-wc-settings-window="settingsWindow && (show || previousDrawerComponent) ? '' : null">
         <div class="flex items-end   justify-center min-h-screen px-4 pt-4 pb-10 text-center sm:block sm:p-0">
             <div x-show="show" x-on:click="closeOnBackdrop()" x-transition:enter="wc-enter"
                 x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
@@ -45,6 +47,7 @@
                         x-bind:data-wc-entering="transitioningDrawerComponent && activeModalComponent === @js($id) ? '' : null"
                         class="relative col-start-1 row-start-1 min-w-0"
                         x-bind:inert="activeModalComponent !== @js($id)"
+                        x-on:close-chat-drawer.camel="onClose($event)"
                         x-ref="{{ $id }}"
                         wire:key="modal-{{ $id }}"
                         @isset($component['modalAttributes']['widgetId'])

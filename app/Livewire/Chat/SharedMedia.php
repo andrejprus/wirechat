@@ -35,7 +35,7 @@ class SharedMedia extends ModalComponent
     #[\Override]
     public static function modalAttributes(): array
     {
-        return ['destroyOnClose' => true] + parent::modalAttributes();
+        return ['settingsWindow' => true, 'destroyOnClose' => true] + parent::modalAttributes();
     }
 
     #[\Override]

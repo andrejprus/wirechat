@@ -845,23 +845,69 @@
     }
 }
 /* Only the settings stack takes the whole screen. Other drawers stay in the list. */
-:is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window] {
+:is(#chats-drawer, [id^="chats-drawer-"], #chat-drawer, [id^="chat-drawer-"])[data-wc-settings-window] {
     @apply fixed visible inset-0 overflow-hidden pointer-events-auto bg-zinc-100 dark:bg-zinc-950;
     padding: 0;
     z-index: var(--wc-settings-z, 80);
     height: 100dvh;
     container: wc-settings-window/inline-size;
 }
-:is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window] > div {
+:is(#chats-drawer, [id^="chats-drawer-"], #chat-drawer, [id^="chat-drawer-"])[data-wc-settings-window] > div {
     @apply size-full overflow-hidden bg-zinc-100 dark:bg-zinc-950;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-:is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window] .wc-settings-body,
-:is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window] .wc-settings-footer {
+:is(#chats-drawer, [id^="chats-drawer-"], #chat-drawer, [id^="chat-drawer-"])[data-wc-settings-window] [data-wc-pane][inert]:not(:has(.wc-settings-page)) {
+    visibility: hidden;
+}
+
+:is(:is(#chats-drawer, [id^="chats-drawer-"], #chat-drawer, [id^="chat-drawer-"])[data-wc-settings-window], [data-wc-modal-host][data-wc-settings-window]) .wc-settings-body,
+:is(:is(#chats-drawer, [id^="chats-drawer-"], #chat-drawer, [id^="chat-drawer-"])[data-wc-settings-window], [data-wc-modal-host][data-wc-settings-window]) .wc-settings-footer {
     padding-inline: max(1rem, (100% - var(--wc-settings-content-width, 42rem)) / 2);
 }
-:is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window] .wc-settings-page:not([data-wc-settings-wide]) > header {
+:is(:is(#chats-drawer, [id^="chats-drawer-"], #chat-drawer, [id^="chat-drawer-"])[data-wc-settings-window], [data-wc-modal-host][data-wc-settings-window]) .wc-settings-page:not([data-wc-settings-wide]) > header {
     padding-inline-start: max(1rem, (100% - var(--wc-settings-content-width, 42rem)) / 2);
+}
+
+/* A chat and the page's pane keep what they draw inside themselves: a window opened from a chat
+     has to get out. */
+:is([data-wc-chat-root], [data-wc-main]):has([data-wc-settings-window]) {
+    contain: none !important;
+}
+
+/* The shared dialog with a window in it: no backdrop, frame or margins, and above every other window. */
+[data-wc-modal-host][data-wc-settings-window] {
+    @apply overflow-hidden bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100;
+    z-index: calc(var(--wc-settings-z, 80) + 1);
+}
+[data-wc-modal-host][data-wc-settings-window] > div {
+    @apply block min-h-0 p-0;
+    height: 100dvh;
+}
+[data-wc-modal-host][data-wc-settings-window] > div > :not(#chat-dialog-container) {
+    display: none;
+}
+[data-wc-modal-host][data-wc-settings-window] #chat-dialog-container {
+    @apply relative m-0 grid size-full max-w-none rounded-none text-start;
+    grid-template-rows: minmax(0, 1fr);
+    box-shadow: none;
+    transform: none;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+[data-wc-modal-host][data-wc-settings-window] #chat-dialog-container > [data-wc-pane] {
+    min-height: 0;
+}
+[data-wc-modal-host][data-wc-settings-window] #chat-dialog-container > [data-wc-pane] > * {
+    height: 100%;
+    overflow-y: auto;
+}
+[data-wc-modal-host][data-wc-settings-window] #chat-dialog-container > [data-wc-pane] > :not(.wc-settings-page) {
+    border: 0;
+    border-radius: 0;
+    padding-inline: max(1rem, (100% - var(--wc-settings-content-width, 42rem)) / 2);
+}
+[data-wc-modal-host][data-wc-settings-window] .wc-people-window {
+    block-size: 100%;
+    max-block-size: none;
 }
 
 /* In a widget the window covers the widget, not the host page. */
@@ -869,11 +915,11 @@
     contain: layout;
 }
 
-[data-wc-widget] :is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window] {
+[data-wc-widget] :is(#chats-drawer, [id^="chats-drawer-"], #chat-drawer, [id^="chat-drawer-"])[data-wc-settings-window] {
     height: 100%;
     border-radius: var(--radius-lg);
 }
-[data-wc-widget] :is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window] > div {
+[data-wc-widget] :is(#chats-drawer, [id^="chats-drawer-"], #chat-drawer, [id^="chat-drawer-"])[data-wc-settings-window] > div {
     padding: 0;
 }
 
@@ -890,11 +936,11 @@
 
 /* The window comes and goes together with what is in it. */
 @media (prefers-reduced-motion: no-preference) {
-    :is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window] {
+    :is(#chats-drawer, [id^="chats-drawer-"], #chat-drawer, [id^="chat-drawer-"])[data-wc-settings-window] {
         animation: wc-fade var(--wc-fade) ease-out;
         transition: opacity var(--wc-fade-out) ease-in;
     }
-    :is(#chats-drawer, [id^="chats-drawer-"])[data-wc-settings-window]:not([data-wc-open], [aria-modal]) {
+    :is(#chats-drawer, [id^="chats-drawer-"], #chat-drawer, [id^="chat-drawer-"])[data-wc-settings-window]:not([data-wc-open], [aria-modal]) {
         opacity: 0;
     }
 }

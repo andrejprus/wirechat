@@ -1,7 +1,6 @@
-<div class="min-h-screen w-full bg-[var(--wc-light-primary)] text-gray-900 dark:bg-[var(--wc-dark-primary)] dark:text-white">
-    <x-wirechat::drawer-header :title="__('wirechat::ownership.title')" :title-id="'wc-title-'.$this->getId()" />
-
-    <section class="flex flex-col gap-3 px-4 pb-4">
+<x-wirechat::settings-page :title="__('wirechat::ownership.title')" :title-id="'wc-title-'.$this->getId()" close="closeChatDrawer">
+    <div class="wc-settings-body">
+    <section class="wc-settings-group flex flex-col gap-3 p-4">
         <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('wirechat::ownership.hint') }}</p>
 
         <x-wirechat::search-input :label="__('wirechat::chat.group.members.inputs.search.placeholder')" id="{{ $this->getId() }}-owner-search"
@@ -36,4 +35,5 @@
             <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('wirechat::ownership.search_more') }}</p>
         @endif
     </section>
-</div>
+    </div>
+</x-wirechat::settings-page>

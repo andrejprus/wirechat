@@ -18,7 +18,8 @@ export function dialogLayer() {
                 if (!owner.isConnected || !element.isConnected || element.open) return;
                 prepare?.(element);
                 element.showModal();
-                release = addLayer(owner, close);
+                // Over a window that fills the screen, Back closes the question before the window, also on a desktop.
+                release = addLayer(owner, close, document.querySelector('[data-wc-settings-window]') !== null);
             });
         },
         /** The dialog closed, or its component leaves the page. */

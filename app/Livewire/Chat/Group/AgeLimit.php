@@ -27,6 +27,13 @@ class AgeLimit extends ModalComponent
     /** The value of the age select; empty means no limit. */
     public $minimumAge = '';
 
+    /** It takes the whole window, as the settings do. */
+    #[\Override]
+    public static function modalAttributes(): array
+    {
+        return ['settingsWindow' => true] + parent::modalAttributes();
+    }
+
     public function mount(): void
     {
         abort_unless(auth()->check(), 401);

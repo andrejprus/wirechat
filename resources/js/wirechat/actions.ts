@@ -68,12 +68,12 @@ export function openDrawer(trigger: HTMLElement, type: 'ChatDrawer' | 'ChatListD
 
 export function wirechatActions() {
     return component()({
-        openWirechatModal(event: MouseEvent, name: string, args: OpenDialog['arguments']) {
+        openWirechatModal(event: MouseEvent, name: string, args: OpenDialog['arguments'], wholeScreen = false) {
             focusButton(event);
             window.Livewire.dispatch('openWirechatModal', {
                 component: name,
                 arguments: args,
-                modalAttributes: { widgetId: widgetOwner(this.$el) },
+                modalAttributes: { widgetId: widgetOwner(this.$el), ...(wholeScreen ? { settingsWindow: true } : {}) },
             });
         },
         openChatDrawer(event: MouseEvent, detail: OpenDialog) {

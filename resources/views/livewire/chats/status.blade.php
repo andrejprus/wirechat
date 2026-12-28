@@ -1,10 +1,13 @@
-{{-- The viewer's own status, in the window of the settings. --}}
-<x-wirechat::settings-page :title="__('wirechat::status.title')" :title-id="'wc-title-'.$this->getId()" heading-dusk="status-heading" :home="true">
+{{-- The viewer's own status, in the window of the settings. Where there is room, what can be picked
+     stands at the start and the form stays in view beside it. --}}
+<x-wirechat::settings-page :title="__('wirechat::status.title')" :title-id="'wc-title-'.$this->getId()" heading-dusk="status-heading" :home="true" class="[--wc-settings-content-width:72rem]">
     @include('wirechat::livewire.scripts')
 
     <div class="wc-settings-body space-y-4" x-data="wirechatStatusWindow" x-on:wc-status-kept.window="toTop()">
         <p class="px-3 text-sm text-zinc-600 dark:text-zinc-400">{{ __('wirechat::status.hint') }}</p>
 
+        <div @class(['grid grid-cols-1 items-start gap-4', '@3xl/wc-settings:grid-cols-2' => $allowed])>
+        <div class="@container min-w-0 space-y-4">
         @if ($current)
             <div class="wc-settings-group flex flex-col gap-2 p-4" dusk="status-current" x-data x-on:wc-status-ended="$wire.$refresh()">
                 <x-wirechat::user-status :status="$current" class="text-base text-zinc-900! dark:text-white!" />
@@ -23,10 +26,10 @@
                     <div class="flex min-h-9 items-center justify-between gap-2 px-3">
                         <h3 class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">{{ __('wirechat::status.own') }}</h3>
                     </div>
-                    <ul class="wc-settings-group grid grid-cols-1 gap-1 p-2 sm:grid-cols-2">
+                    <ul class="wc-settings-group grid grid-cols-1 gap-1 p-2 @lg:grid-cols-2">
                         @foreach ($own as $choice)
                             <li class="flex min-w-0 items-center gap-1" wire:key="status-choice-{{ $choice['id'] }}">
-                                <x-wirechat::button variant="plain" wire:click="useChoice({{ $choice['id'] }})" dusk="status-choice-{{ $choice['id'] }}"
+                                <x-wirechat::button variant="plain" wire:click="useChoice({{ $choice['id'] }})" x-on:click="showForm()" dusk="status-choice-{{ $choice['id'] }}"
                                     class="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-2 text-start text-sm outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-white dark:hover:bg-zinc-800">
                                     <span class="w-5 shrink-0 text-center" aria-hidden="true">
                                         @if (filled($choice['emoji']))
@@ -56,10 +59,10 @@
                             {{ __('wirechat::status.clear_recent') }}
                         </x-wirechat::button>
                     </div>
-                    <ul class="wc-settings-group grid grid-cols-1 gap-1 p-2 sm:grid-cols-2">
+                    <ul class="wc-settings-group grid grid-cols-1 gap-1 p-2 @lg:grid-cols-2">
                         @foreach ($recent as $choice)
                             <li class="flex min-w-0 items-center gap-1" wire:key="status-choice-{{ $choice['id'] }}">
-                                <x-wirechat::button variant="plain" wire:click="useChoice({{ $choice['id'] }})" dusk="status-choice-{{ $choice['id'] }}"
+                                <x-wirechat::button variant="plain" wire:click="useChoice({{ $choice['id'] }})" x-on:click="showForm()" dusk="status-choice-{{ $choice['id'] }}"
                                     class="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-2 text-start text-sm outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-white dark:hover:bg-zinc-800">
                                     <span class="w-5 shrink-0 text-center" aria-hidden="true">
                                         @if (filled($choice['emoji']))
@@ -82,10 +85,10 @@
             @endif
 
             @if ($presets !== [])
-                <ul class="wc-settings-group grid grid-cols-1 gap-1 p-2 sm:grid-cols-2">
+                <ul class="wc-settings-group grid grid-cols-1 gap-1 p-2 @lg:grid-cols-2">
                     @foreach ($presets as $key => $preset)
                         <li class="flex min-w-0 items-center gap-1" wire:key="status-preset-{{ $key }}">
-                            <x-wirechat::button variant="plain" wire:click="choosePreset('{{ $key }}')" dusk="status-preset-{{ $key }}"
+                            <x-wirechat::button variant="plain" wire:click="choosePreset('{{ $key }}')" x-on:click="showForm()" dusk="status-preset-{{ $key }}"
                                 class="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-2 text-start text-sm outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-white dark:hover:bg-zinc-800">
                                 <x-wirechat::glyph :name="$preset['glyph']" bare class="size-5 shrink-0 {{ $preset['colour'] }}" />
                                 <span class="min-w-0 flex-1 truncate">{{ __('wirechat::status.presets.'.$key) }}</span>
@@ -107,7 +110,13 @@
                 </x-wirechat::button>
             @endif
 
-            <form wire:submit="save" class="wc-settings-group flex flex-col gap-3 p-4" novalidate>
+        @else
+            <p class="px-3 text-sm" role="status">{{ __('wirechat::status.not_allowed') }}</p>
+        @endif
+        </div>
+
+        @if ($allowed)
+            <form wire:submit="save" x-ref="form" class="wc-settings-group flex min-w-0 flex-col gap-3 p-4 @3xl/wc-settings:sticky @3xl/wc-settings:top-0" novalidate>
                 <div class="flex flex-col gap-2" x-data="wirechatStatusEmoji" x-on:click.outside="emojiOpen = false" x-on:keydown.escape="escapeEmoji($event)">
                     <div class="flex items-end gap-2" x-ref="span">
                         <div class="flex shrink-0 flex-col gap-1.5">
@@ -165,8 +174,7 @@
                     {{ __('wirechat::status.save') }}
                 </x-wirechat::button>
             </form>
-        @else
-            <p class="px-3 text-sm" role="status">{{ __('wirechat::status.not_allowed') }}</p>
         @endif
+        </div>
     </div>
 </x-wirechat::settings-page>

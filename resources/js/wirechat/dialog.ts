@@ -326,7 +326,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
                     } else if (this.closingModal('closingModalOnEscape')) this.closeDialog(false, 0, false, null, true);
                     // A child that refuses to close keeps its entry, or the next Back would leave the page.
                     else cover();
-                }, settings && this.settingsWindow));
+                }, this.settingsWindow));
                 cover();
             }
             this.watchRedirect(id);
@@ -448,7 +448,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         },
         /** The incoming page fades in over the outgoing one, which stays until then. */
         transition(from: string, id: string, entry: Entry) {
-            if (settings) this.configureWindow(entry);
+            this.configureWindow(entry);
             if (!from || from === id) return;
 
             this.previousDrawerComponent = from;
@@ -511,14 +511,16 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             return this.shouldShowDrawerComponent(id) ? 'opacity-100' : 'opacity-0';
         },
 
-        // The list drawer can also host the settings window.
+        // Each host can hold a window over the whole screen: the settings and whatever is like them.
         settingsWindow: false,
         /** In a widget the window covers the widget only, and leaves the host page usable. */
         get modalWindow(): boolean {
             return this.show && this.settingsWindow && !containingWidget(this.$wire.$el);
         },
         configureWindow(entry: Entry) {
-            this.settingsWindow = entry.modalAttributes.settingsWindow === true;
+            // What a window of the shared dialog opens stays in that window, not in a small box.
+            const stack = drawer ? [] : this.componentHistory.map(key => this.entries[key]);
+            this.settingsWindow = [...stack, entry].some(item => item?.modalAttributes.settingsWindow === true);
         },
         findOpener() {
             const active = document.activeElement as HTMLElement | null;

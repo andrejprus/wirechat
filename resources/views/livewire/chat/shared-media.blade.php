@@ -1,7 +1,6 @@
 {{-- Everything shared in the chat: a tab per kind, month by month. --}}
-<div id="{{ $this->wirechatElementId('shared-media') }}" class="flex min-h-full flex-col bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-secondary)]">
-    <x-wirechat::info.header :title="__('wirechat::chat.search.shared')" :title-id="'wc-title-'.$this->getId()" :back="true" />
-
+<x-wirechat::settings-page id="{{ $this->wirechatElementId('shared-media') }}" :title="__('wirechat::chat.search.shared')" :title-id="'wc-title-'.$this->getId()" close="closeChatDrawer" class="[--wc-settings-content-width:72rem]">
+    <div class="wc-settings-body">
     @if ($sharedEnabled)
         @include('wirechat::livewire.scripts')
         <section x-data="wirechatSharedMedia" wire:ignore wire:key="wc-shared-all-{{ $conversation->getKey() }}" dusk="shared-window"
@@ -58,4 +57,5 @@
             <div x-ref="more" class="h-6"></div>
         </section>
     @endif
-</div>
+    </div>
+</x-wirechat::settings-page>

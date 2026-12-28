@@ -14,7 +14,7 @@
             </div>
             @if ($group)
                 {{-- Members, adding, removing and leaving are those of every group. --}}
-                <x-wirechat::actions.open-modal component="wirechat.chat.group.info" :conversation="$conversationId" :panel="$panel->getId()">
+                <x-wirechat::actions.open-modal component="wirechat.chat.group.info" :conversation="$conversationId" :panel="$panel->getId()" :whole-screen="true">
                     <x-wirechat::button icon="info" size="sm">{{ __('wirechat::secret.group_info') }}</x-wirechat::button>
                 </x-wirechat::actions.open-modal>
             @endif
