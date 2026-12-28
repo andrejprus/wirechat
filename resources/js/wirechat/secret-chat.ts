@@ -298,11 +298,12 @@ function controller(root: HTMLElement) {
 
     /** The signing key of a sender's browser, remembered so that old messages outlast it. */
     async function signerKey(sender: string, id: string): Promise<string | null> {
+        // Verified when it was stored: it outlives later new keys of the sender.
+        const known = await read<string>(at('signer', sender, id));
+        if (known) return known;
         const identity = state?.identities[sender];
         const pinned = sender === config.me ? device?.identity : await read<string>(at('pin', sender));
         if (pinned !== undefined && identity && identity.signPublic !== pinned) return null;
-        const known = await read<string>(at('signer', sender, id));
-        if (known) return known;
         const signer = state?.devices.find(one => one.uuid === id && one.owner === sender);
         if (!signer || !identity || !await deviceIsAuthentic(signer, identity)) return null;
         await write(at('signer', sender, id), signer.signPublic);
@@ -317,7 +318,9 @@ function controller(root: HTMLElement) {
     }
 
     async function open(message: Message): Promise<Shown> {
-        const cached = decrypted.get(`${message.id}:${message.body}`);
+        // The sender is part of what was checked: the same text under another name is checked again.
+        const cacheKey = `${message.id}:${message.sender}:${message.body}`;
+        const cached = decrypted.get(cacheKey);
         if (cached) return { ...cached, message };
         const envelope = message.body === null ? null : readEnvelope(message.body);
         const key = envelope ? await read<CryptoKey>(at('key', config.conversation, envelope.v)) : undefined;
@@ -325,7 +328,7 @@ function controller(root: HTMLElement) {
         const payload = envelope && key && (!config.group || await isSigned(message.sender, envelope))
             ? await decryptMessage(key, config.conversation, message.sender, envelope) : null;
         const result = { message, payload, uuid: payload ? envelope!.u : null };
-        if (payload && !gone) decrypted.set(`${message.id}:${message.body}`, result);
+        if (payload && !gone) decrypted.set(cacheKey, result);
 
         return result;
     }
@@ -391,7 +394,7 @@ function controller(root: HTMLElement) {
             if (item.uuid && used.has(item.uuid)) item.payload = null;
             else if (item.uuid) used.add(item.uuid);
         }
-        const signature = JSON.stringify(items.map(item => [item.message.id, item.message.body, item.payload !== null]));
+        const signature = JSON.stringify(items.map(item => [item.message.id, item.message.sender, item.message.body, item.payload !== null]));
         part('locked').hidden = !items.some(item => item.message.body !== null && item.payload === null);
         read_up_to = Math.max(0, ...messages.filter(message => message.sender !== config.me).map(message => message.id));
         if (signature === drawn) return;

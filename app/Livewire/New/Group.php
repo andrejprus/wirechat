@@ -354,7 +354,7 @@ class Group extends ModalComponent
 
     private function offersEncryption(): bool
     {
-        return $this->panel()->hasSecretGroups() && app(SecretChats::class)->ready();
+        return $this->panel()->hasSecretGroups() && app(SecretChats::class)->ready() && app(SecretChats::class)->keepsEpochs();
     }
 
     public function removePassword(): void

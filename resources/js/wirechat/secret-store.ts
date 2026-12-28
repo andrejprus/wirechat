@@ -33,8 +33,9 @@ export const write = (key: string, value: unknown) => run('readwrite', store => 
 export async function wipe(owner: string): Promise<void> {
     const keys = await run('readonly', store => store.getAllKeys());
     for (const key of keys) {
-        // Pinned identities stay: a changed safety number must still be noticed.
-        if (typeof key === 'string' && key.startsWith(`${owner}|`) && !key.startsWith(`${owner}|pin|`)) {
+        // Pinned identities, accepted members and verified signing keys stay: they are public, and
+        // a change or a newcomer must still be noticed.
+        if (typeof key === 'string' && key.startsWith(`${owner}|`) && !['pin', 'roster', 'signer'].some(kept => key.startsWith(`${owner}|${kept}|`))) {
             await run('readwrite', store => store.delete(key));
         }
     }

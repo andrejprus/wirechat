@@ -160,7 +160,10 @@ class SecretChatController extends Controller
             $names[$this->secrets->ref($person)] = (string) $person->wirechat_name;
         }
 
-        $directory = array_values(array_unique([...$owners, ...array_keys($names)]));
+        $wraps = $this->secrets->query('keys')->where('conversation_id', $chat->getKey())
+            ->whereIn('recipient', ['device:'.$device, 'recovery:'.$this->secrets->ref($user)])->orderBy('version')->get();
+        // Whoever made a key may have left since, and their signature is still checked.
+        $directory = array_values(array_unique([...$owners, ...array_keys($names), ...$wraps->pluck('signer')->all()]));
 
         return $this->json([
             'canSend' => $this->canSend($chat, $peer),
@@ -172,8 +175,7 @@ class SecretChatController extends Controller
             'current' => $this->secrets->isCurrent($chat->getKey(), $owners),
             'epoch' => $this->epoch($chat, $version),
             'recipients' => $this->secrets->recipients($owners),
-            'wraps' => $this->wraps($this->secrets->query('keys')->where('conversation_id', $chat->getKey())
-                ->whereIn('recipient', ['device:'.$device, 'recovery:'.$this->secrets->ref($user)])->orderBy('version')->get()),
+            'wraps' => $this->wraps($wraps),
             'messages' => $messages->map(fn (Message $message): array => $this->message($message))->all(),
         ]);
     }
@@ -434,7 +436,7 @@ class SecretChatController extends Controller
      */
     private function chat(string $conversation, bool $closed = false): array
     {
-        abort_unless($this->secrets->ready() && $this->secrets->isSecret($conversation), 404);
+        abort_unless($this->secrets->ready() && $this->secrets->keepsEpochs() && $this->secrets->isSecret($conversation), 404);
         $user = $this->user();
         $chat = Wirechat::conversationModelClass()::query()->findOrFail($conversation);
         abort_unless(Access::viewChat($user, $chat) && $user->belongsToConversation($chat), 403);

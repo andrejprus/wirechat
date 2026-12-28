@@ -63,7 +63,16 @@ class SecretChats
 
     public function ready(): bool
     {
-        return $this->ready = $this->ready || (Schema::hasTable($this->table('chats')) && Schema::hasTable($this->table('epochs')));
+        return $this->ready = $this->ready || Schema::hasTable($this->table('chats'));
+    }
+
+    /**
+     * Whether keys can be made. Apart from ready(): a host that has not migrated yet
+     * must still treat its secret chats as secret.
+     */
+    public function keepsEpochs(): bool
+    {
+        return Schema::hasTable($this->table('epochs'));
     }
 
     public function table(string $name): string
