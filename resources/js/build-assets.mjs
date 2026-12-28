@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
+import { pickerData } from './build-emoji.mjs';
 
 const modules = fileURLToPath(new URL('../../node_modules/', import.meta.url));
 const dist = fileURLToPath(new URL('../../dist/', import.meta.url));
@@ -104,8 +105,9 @@ await bundle('emoji/picker.js', {
     formats: ['es'],
 }, [localEmojiData("import.meta.url.replace(/[^/]*$/, 'data.json')")]);
 
-assets.set('emoji/data.json', readFileSync(modules + 'emoji-picker-element-data/en/emojibase/data.json'));
-assets.set('emoji/data-ru.json', readFileSync(modules + 'emoji-picker-element-data/ru/emojibase/data.json'));
+for (const [name, file] of Object.entries(pickerData)) {
+    assets.set(`emoji/${name}`, readFileSync(file));
+}
 
 // Figtree, woff2 only, in the weights the layout uses.
 const css = ['400', '500', '600']

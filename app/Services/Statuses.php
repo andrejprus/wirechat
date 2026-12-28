@@ -26,12 +26,6 @@ class Statuses
     /** Expiry choices; "custom" takes a time of its own. */
     public const array DURATIONS = [StatusDuration::HALF_HOUR->value, StatusDuration::HOUR->value, StatusDuration::FOUR_HOURS->value, StatusDuration::TODAY->value, StatusDuration::WEEK->value, StatusDuration::CUSTOM->value, StatusDuration::NEVER->value];
 
-    public static function isEmoji(string $value): bool
-    {
-        return strlen($value) <= 40 && grapheme_strlen($value) === 1
-            && preg_match('/\p{Extended_Pictographic}|\p{Regional_Indicator}|\x{20E3}/u', $value) === 1;
-    }
-
     /** The end of a chosen duration, in the application's zone; null for "never". */
     public function endOf(string $duration, string $timezone, ?CarbonImmutable $custom = null): ?CarbonImmutable
     {

@@ -21,6 +21,7 @@ use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\ContactLists;
 use Wirechat\Wirechat\Services\ListChats;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\EmojiCatalog;
 
 /**
  * The viewer's own contact lists: make, change and delete them, and choose who
@@ -169,8 +170,9 @@ class Lists extends ModalComponent
 
     public function chooseIcon(mixed $icon): void
     {
-        abort_unless(ContactLists::isEmoji($icon), 422);
-        $this->icon = $icon;
+        $chosen = EmojiCatalog::canonical($icon);
+        abort_unless($chosen !== null, 422);
+        $this->icon = $chosen;
     }
 
     public function chooseColour(mixed $colour): void

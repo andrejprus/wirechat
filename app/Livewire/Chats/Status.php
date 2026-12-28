@@ -21,6 +21,7 @@ use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\DateFormats;
 use Wirechat\Wirechat\Services\StatusChoices;
 use Wirechat\Wirechat\Services\Statuses;
+use Wirechat\Wirechat\Support\EmojiCatalog;
 
 /** The viewer's own status: write one, pick how long it stays, or clear it. */
 class Status extends ModalComponent
@@ -95,6 +96,22 @@ class Status extends ModalComponent
         $this->emoji = self::PRESETS[$key]['emoji'];
         $this->duration = self::PRESETS[$key]['duration'];
         $this->resetValidation();
+    }
+
+    /** A pasted emoji replaces the chosen one only when the picker offers it. */
+    public function pasteEmoji(mixed $pasted): void
+    {
+        $this->authorizeDialog();
+        $emoji = EmojiCatalog::canonical(is_string($pasted) ? trim($pasted) : null);
+
+        if ($emoji === null) {
+            $this->addError('emoji', __('wirechat::status.errors.emoji'));
+
+            return;
+        }
+
+        $this->emoji = $emoji;
+        $this->resetValidation('emoji');
     }
 
     /** Fills the form with a kept or lately used status. */
@@ -269,11 +286,13 @@ class Status extends ModalComponent
         validator(['text' => $text], ['text' => ['required', 'string', 'max:'.Statuses::TEXT_LENGTH]],
             attributes: ['text' => __('wirechat::status.text')])->validate();
 
-        if ($emoji !== '' && ! Statuses::isEmoji($emoji)) {
+        $chosen = EmojiCatalog::canonical($emoji);
+
+        if ($emoji !== '' && $chosen === null) {
             throw ValidationException::withMessages(['emoji' => __('wirechat::status.errors.emoji')]);
         }
 
-        return [$text, $emoji === '' ? null : $emoji];
+        return [$text, $chosen];
     }
 
     /** Whether it is one of the ready statuses that the person still has on the list. */

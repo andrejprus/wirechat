@@ -20,6 +20,7 @@ use Wirechat\Wirechat\Models\ContactListMember;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ParticipantSearch;
+use Wirechat\Wirechat\Support\EmojiCatalog;
 use Wirechat\Wirechat\Support\MorphPairs;
 
 /**
@@ -135,13 +136,6 @@ class ContactLists
         return ContactList::query()->ownedBy($owner)->findOrFail((int) $id);
     }
 
-    /** Exactly one emoji, so that the picture can never carry words. */
-    public static function isEmoji(mixed $value): bool
-    {
-        return is_string($value) && strlen($value) <= 40 && grapheme_strlen($value) === 1
-            && preg_match('/\p{Extended_Pictographic}|\p{Regional_Indicator}|\x{20E3}/u', $value) === 1;
-    }
-
     /**
      * A new list, or with `$list` the new values of one the owner has.
      *
@@ -157,7 +151,7 @@ class ContactLists
 
         $values = Validator::make($input, [
             'name' => ['required', 'string', 'max:'.self::NAME_LENGTH],
-            'icon' => ['required', 'string', fn (string $attribute, mixed $value, Closure $fail) => self::isEmoji($value) || $fail(__('wirechat::lists.choose_icon'))],
+            'icon' => ['required', 'string', fn (string $attribute, mixed $value, Closure $fail) => EmojiCatalog::canonical($value) !== null || $fail(__('wirechat::lists.choose_icon'))],
             'colour' => ['required', 'in:'.implode(',', self::COLOURS)],
             'description' => ['nullable', 'string', 'max:'.self::DESCRIPTION_LENGTH],
             'shows_chip' => ['required', 'boolean'],
@@ -170,6 +164,7 @@ class ContactLists
         ])->validate();
 
         $values['description'] = ($values['description'] ?? '') === '' ? null : $values['description'];
+        $values['icon'] = EmojiCatalog::canonical($values['icon']);
 
         // One transaction, so that requests sent together cannot pass the limit or name two defaults.
         return DB::transaction(function () use ($owner, $values, $list): ContactList {
