@@ -3,6 +3,7 @@ const chatClients = new Map();
 self.addEventListener('message', event => {
     if (event.data?.type === 'REGISTER_CHAT' && event.source?.id && event.data.tag) {
         chatClients.set(event.source.id, event.data.tag);
+        event.source.postMessage?.({ type: 'WIRECHAT_CLIENT', id: event.source.id });
     }
 
     if (event.data?.type === 'SHOW_NOTIFICATION') {
@@ -38,7 +39,8 @@ self.addEventListener('notificationclick', event => {
 
                 // A restarted worker loses the registrations. Only reuse an
                 // unregistered window when it is already on this exact URL.
-                const panel = windows.filter(client => chatClients.get(client.id) === targetTab);
+                const announcer = event.notification.data.client;
+                const panel = windows.filter(client => client.id === announcer || chatClients.get(client.id) === targetTab);
                 const exact = client => client.url === targetUrl && 'focus' in client;
                 const open = panel.find(exact) ?? windows.find(client => !chatClients.has(client.id) && exact(client));
                 if (open) return open.focus();

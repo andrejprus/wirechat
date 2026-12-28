@@ -16,12 +16,15 @@ export interface ChatTarget {
     conversation: Id;
     panel: string;
     tab: string;
+    /** The service worker's id of the window that announced the message. */
+    client?: string;
 }
 
 const DATABASE = 'wirechat-alerts';
 const STORE = 'announced';
 let audio: AudioContext | undefined;
 let listening = false;
+let client: string | undefined;
 
 const wait = (milliseconds: number) => new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
 
@@ -89,8 +92,13 @@ function claim(entry: string): Promise<boolean> {
                 const count = store.count();
                 count.onsuccess = () => {
                     if (count.result <= 200) return;
-                    store.clear();
-                    store.put(Date.now(), entry);
+                    // Recent ids stay: a slower tab may not have asked yet.
+                    store.openCursor().onsuccess = (event) => {
+                        const cursor = (event.target as IDBRequest<IDBCursorWithValue | null>).result;
+                        if (!cursor) return;
+                        if (cursor.value < Date.now() - 60_000) cursor.delete();
+                        cursor.continue();
+                    };
                 };
                 transaction.oncomplete = () => { database.close(); resolve(first); };
                 transaction.onabort = () => { database.close(); resolve(true); };
@@ -110,8 +118,14 @@ export function watching(conversation: Id, url: string): boolean {
         .some((header) => header.checkVisibility?.({ visibilityProperty: true }) ?? header.getClientRects().length > 0);
 }
 
+/** The worker answers a registration with the id it knows this window by. */
+function identify({ data }: MessageEvent<{ type?: string; id?: string } | null>) {
+    if (data?.type === 'WIRECHAT_CLIENT') client = data.id;
+}
+
 /** Lets a click on a notification find this tab. */
 export function registerTab(tab: string) {
+    navigator.serviceWorker?.addEventListener?.('message', identify);
     void navigator.serviceWorker?.ready
         ?.then((registration) => registration.active?.postMessage({ type: 'REGISTER_CHAT', tag: tab }));
 }
@@ -132,7 +146,8 @@ async function show(title: string, options: Alert['options']) {
     if (registration?.active) {
         // A restarted worker has forgotten its tabs.
         registration.active.postMessage({ type: 'REGISTER_CHAT', tag: options.data.tab });
-        await registration.showNotification(title, options);
+        // A worker stopped since then has no tabs, so the notification names this one.
+        await registration.showNotification(title, { ...options, data: { ...options.data, client } });
 
         return;
     }
