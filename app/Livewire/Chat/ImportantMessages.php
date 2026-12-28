@@ -77,7 +77,7 @@ class ImportantMessages extends ModalComponent
                 'id' => $message->getKey(),
                 'sender' => $message->belongsToAuth()
                     ? __('wirechat::chat.labels.you')
-                    : $message->sendable?->wirechat_name ?? __('wirechat::chat.labels.user'),
+                    : $message->sendable->wirechat_name ?? __('wirechat::chat.labels.user'),
                 'text' => filled($message->body) ? $message->body : Attachment::previewLabel($message->attachment, $hidden),
                 'sentAt' => $message->created_at?->toIso8601String(),
                 'date' => $message->created_at?->isoFormat('ll LT'),
