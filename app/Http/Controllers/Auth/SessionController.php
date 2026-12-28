@@ -26,13 +26,14 @@ class SessionController extends AuthController
 
         $key = 'auth-login:'.$credentials['email'].'|'.$request->ip();
 
-        // Caps guesses at one account from many addresses. Temporary, and the
-        // same for unknown addresses, so it does not tell which accounts exist.
+        // Caps guesses at one account from many addresses. One address cannot
+        // reach it (5 a minute) and so cannot lock the owner out. The same for
+        // unknown addresses, so it does not tell which accounts exist.
         $account = 'auth-login-account:'.$credentials['email'];
 
         $this->throttle('auth-login-ip:'.$request->ip(), 30);
         $this->throttle($key, 5);
-        $this->throttle($account, 20, 900);
+        $this->throttle($account, 30, 300);
 
         $blocked = null;
         // Asked only once the password is right, so it tells a stranger nothing.
