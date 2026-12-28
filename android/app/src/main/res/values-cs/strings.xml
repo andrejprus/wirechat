@@ -8,6 +8,9 @@
     <string name="web_help">Zadejte HTTPS adresu serveru Wirechat.</string>
     <string name="error_connect">K Wirechatu se nepodařilo připojit</string>
     <string name="session_expired">Platnost relace vypršela. Zkuste se přihlásit znovu.</string>
+    <string name="error_server">Server vrátil chybu. Zkuste to za chvíli znovu.</string>
+    <string name="retry">Zkusit znovu</string>
+    <string name="change_server">Změnit adresu serveru</string>
     <string name="error_address">Zkontrolujte adresu serveru</string>
     <string name="error_network">V nastavení Androidu povolte přístup k místní síti.</string>
     <string name="error_webview">Aktualizujte Android System WebView a zkuste to znovu.</string>

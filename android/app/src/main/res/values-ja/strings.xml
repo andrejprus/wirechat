@@ -8,6 +8,9 @@
     <string name="web_help">Wirechat サーバーの HTTPS アドレスを入力してください。</string>
     <string name="error_connect">Wirechat に接続できませんでした</string>
     <string name="session_expired">セッションの有効期限が切れました。もう一度ログインしてください。</string>
+    <string name="error_server">サーバーでエラーが発生しました。しばらくしてからもう一度お試しください。</string>
+    <string name="retry">再試行</string>
+    <string name="change_server">サーバーアドレスを変更</string>
     <string name="error_address">サーバーのアドレスを確認してください</string>
     <string name="error_network">Android の設定でローカルネットワークへのアクセスを許可してください。</string>
     <string name="error_webview">Android System WebView を更新して、もう一度お試しください。</string>

@@ -1,6 +1,6 @@
 // The server owns authentication, CSRF, translations and redirects. A failed
 // sign-in should leave the same form, selection and keyboard on the phone.
-((connectionError, sessionExpired) => {
+((connectionError, sessionExpired, serverError) => {
     if (window !== window.top || location.pathname !== '/login') return;
 
     const install = () => {
@@ -91,7 +91,7 @@
                     showError(sessionExpired);
                     return;
                 }
-                showError(connectionError);
+                showError(response.status >= 500 ? serverError : connectionError);
             } catch {
                 showError(connectionError);
             } finally {

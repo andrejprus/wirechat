@@ -8,6 +8,9 @@
     <string name="web_help">Wirechat sunucunuzun HTTPS adresini girin.</string>
     <string name="error_connect">Wirechat’e bağlanılamadı</string>
     <string name="session_expired">Oturum süresi doldu. Tekrar giriş yapmayı deneyin.</string>
+    <string name="error_server">Sunucu bir hata döndürdü. Birazdan tekrar deneyin.</string>
+    <string name="retry">Tekrar dene</string>
+    <string name="change_server">Sunucu adresini değiştir</string>
     <string name="error_address">Sunucu adresini kontrol edin</string>
     <string name="error_network">Android ayarlarından yerel ağ erişimine izin verin.</string>
     <string name="error_webview">Android System WebView uygulamasını güncelleyip tekrar deneyin.</string>

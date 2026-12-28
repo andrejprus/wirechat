@@ -8,6 +8,9 @@
     <string name="web_help">Введіть HTTPS-адресу свого сервера Wirechat.</string>
     <string name="error_connect">Не вдалося підключитися до Wirechat</string>
     <string name="session_expired">Термін дії сеансу минув. Увійдіть ще раз.</string>
+    <string name="error_server">Помилка сервера. Спробуйте ще раз трохи згодом.</string>
+    <string name="retry">Спробувати ще раз</string>
+    <string name="change_server">Змінити адресу сервера</string>
     <string name="error_address">Перевірте адресу сервера</string>
     <string name="error_network">Дозвольте доступ до локальної мережі в налаштуваннях Android.</string>
     <string name="error_webview">Оновіть Android System WebView і спробуйте ще раз.</string>

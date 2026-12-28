@@ -8,6 +8,9 @@
     <string name="web_help">Nhập địa chỉ HTTPS của máy chủ Wirechat.</string>
     <string name="error_connect">Không thể kết nối với Wirechat</string>
     <string name="session_expired">Phiên đã hết hạn. Hãy đăng nhập lại.</string>
+    <string name="error_server">Máy chủ trả về lỗi. Hãy thử lại sau giây lát.</string>
+    <string name="retry">Thử lại</string>
+    <string name="change_server">Đổi địa chỉ máy chủ</string>
     <string name="error_address">Kiểm tra địa chỉ máy chủ</string>
     <string name="error_network">Cho phép truy cập mạng cục bộ trong phần cài đặt Android.</string>
     <string name="error_webview">Cập nhật Android System WebView rồi thử lại.</string>

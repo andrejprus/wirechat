@@ -8,6 +8,9 @@
     <string name="web_help">Įveskite savo „Wirechat“ serverio HTTPS adresą.</string>
     <string name="error_connect">Nepavyko prisijungti prie „Wirechat“</string>
     <string name="session_expired">Seansas baigėsi. Bandykite prisijungti dar kartą.</string>
+    <string name="error_server">Serveris grąžino klaidą. Netrukus bandykite dar kartą.</string>
+    <string name="retry">Bandyti dar kartą</string>
+    <string name="change_server">Keisti serverio adresą</string>
     <string name="error_address">Patikrinkite serverio adresą</string>
     <string name="error_network">„Android“ nustatymuose leiskite pasiekti vietinį tinklą.</string>
     <string name="error_webview">Atnaujinkite „Android System WebView“ ir bandykite dar kartą.</string>

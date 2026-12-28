@@ -8,6 +8,9 @@
     <string name="web_help">अपने Wirechat सर्वर का HTTPS पता डालें।</string>
     <string name="error_connect">Wirechat से कनेक्ट नहीं हो सका</string>
     <string name="session_expired">सेशन खत्म हो गया है। फिर से साइन इन करें।</string>
+    <string name="error_server">सर्वर ने गड़बड़ी लौटाई। थोड़ी देर में फिर से कोशिश करें।</string>
+    <string name="retry">फिर से कोशिश करें</string>
+    <string name="change_server">सर्वर का पता बदलें</string>
     <string name="error_address">सर्वर का पता जाँचें</string>
     <string name="error_network">Android की सेटिंग में स्थानीय नेटवर्क का ऐक्सेस दें।</string>
     <string name="error_webview">Android System WebView अपडेट करके फिर कोशिश करें।</string>

@@ -8,6 +8,9 @@
     <string name="web_help">Masukkan alamat HTTPS server Wirechat Anda.</string>
     <string name="error_connect">Tidak dapat terhubung ke Wirechat</string>
     <string name="session_expired">Sesi berakhir. Coba masuk lagi.</string>
+    <string name="error_server">Server mengembalikan kesalahan. Coba lagi sebentar lagi.</string>
+    <string name="retry">Coba lagi</string>
+    <string name="change_server">Ubah alamat server</string>
     <string name="error_address">Periksa alamat server</string>
     <string name="error_network">Izinkan akses jaringan lokal di setelan Android.</string>
     <string name="error_webview">Perbarui Android System WebView dan coba lagi.</string>

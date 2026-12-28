@@ -8,6 +8,9 @@
     <string name="web_help">Introdu adresa HTTPS a serverului Wirechat.</string>
     <string name="error_connect">Conexiunea la Wirechat a eșuat</string>
     <string name="session_expired">Sesiunea a expirat. Încearcă să te conectezi din nou.</string>
+    <string name="error_server">Serverul a returnat o eroare. Încearcă din nou peste puțin timp.</string>
+    <string name="retry">Încearcă din nou</string>
+    <string name="change_server">Schimbă adresa serverului</string>
     <string name="error_address">Verifică adresa serverului</string>
     <string name="error_network">Permite accesul la rețeaua locală în setările Android.</string>
     <string name="error_webview">Actualizează Android System WebView și încearcă din nou.</string>

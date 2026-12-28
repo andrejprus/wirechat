@@ -8,6 +8,9 @@
     <string name="web_help">Ievadiet sava Wirechat servera HTTPS adresi.</string>
     <string name="error_connect">Neizdevās izveidot savienojumu ar Wirechat</string>
     <string name="session_expired">Sesija ir beigusies. Mēģiniet pieteikties vēlreiz.</string>
+    <string name="error_server">Serveris atgrieza kļūdu. Pēc brīža mēģiniet vēlreiz.</string>
+    <string name="retry">Mēģināt vēlreiz</string>
+    <string name="change_server">Mainīt servera adresi</string>
     <string name="error_address">Pārbaudiet servera adresi</string>
     <string name="error_network">Android iestatījumos atļaujiet piekļuvi lokālajam tīklam.</string>
     <string name="error_webview">Atjauniniet Android System WebView un mēģiniet vēlreiz.</string>

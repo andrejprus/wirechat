@@ -8,6 +8,9 @@
     <string name="web_help">Introduza o endereço HTTPS do servidor Wirechat.</string>
     <string name="error_connect">Não foi possível estabelecer ligação ao Wirechat</string>
     <string name="session_expired">A sessão expirou. Volte a iniciar sessão.</string>
+    <string name="error_server">O servidor devolveu um erro. Tente novamente dentro de momentos.</string>
+    <string name="retry">Tentar novamente</string>
+    <string name="change_server">Alterar o endereço do servidor</string>
     <string name="error_address">Verifique o endereço do servidor</string>
     <string name="error_network">Permita o acesso à rede local nas definições do Android.</string>
     <string name="error_webview">Atualize o Android System WebView e tente novamente.</string>

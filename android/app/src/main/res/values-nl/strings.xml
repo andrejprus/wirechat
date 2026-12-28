@@ -8,6 +8,9 @@
     <string name="web_help">Voer het HTTPS-adres van je Wirechat-server in.</string>
     <string name="error_connect">Kan geen verbinding maken met Wirechat</string>
     <string name="session_expired">De sessie is verlopen. Log opnieuw in.</string>
+    <string name="error_server">De server heeft een fout gemeld. Probeer het zo opnieuw.</string>
+    <string name="retry">Opnieuw proberen</string>
+    <string name="change_server">Serveradres wijzigen</string>
     <string name="error_address">Controleer het serveradres</string>
     <string name="error_network">Sta toegang tot het lokale netwerk toe in de Android-instellingen.</string>
     <string name="error_webview">Werk Android System WebView bij en probeer het opnieuw.</string>

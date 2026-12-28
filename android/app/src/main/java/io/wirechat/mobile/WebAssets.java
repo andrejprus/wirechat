@@ -24,6 +24,7 @@ final class WebAssets {
 
     static String login(Context context) {
         return read(context, "login.js") + "(" + JSONObject.quote(context.getString(R.string.error_connect))
-                + "," + JSONObject.quote(context.getString(R.string.session_expired)) + ");";
+                + "," + JSONObject.quote(context.getString(R.string.session_expired))
+                + "," + JSONObject.quote(context.getString(R.string.error_server)) + ");";
     }
 }

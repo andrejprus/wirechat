@@ -57,6 +57,24 @@
                     android:text="@string/reset" android:textSize="15sp" android:textColor="@color/accent"
                     android:visibility="gone" android:textAllCaps="false" />
             </LinearLayout>
+            <LinearLayout
+                android:id="@+id/server_error" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:visibility="gone">
+                <TextView
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp" android:textColor="@color/warning" android:gravity="center"
+                    android:accessibilityLiveRegion="polite" android:textSize="16sp" android:text="@string/error_server" />
+                <Button
+                    android:id="@+id/retry" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:minHeight="52dp" android:layout_marginTop="26dp" android:background="@drawable/connect"
+                    android:text="@string/retry" android:textSize="17sp" android:textColor="@color/button_text"
+                    android:fontFamily="sans-serif-medium" android:textAllCaps="false" android:padding="12dp" />
+                <Button
+                    android:id="@+id/change_server" style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" android:minHeight="48dp" android:text="@string/change_server"
+                    android:textSize="15sp" android:textColor="@color/accent" android:textAllCaps="false" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 

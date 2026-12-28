@@ -8,6 +8,9 @@
     <string name="web_help">Indtast HTTPS-adressen på din Wirechat-server.</string>
     <string name="error_connect">Kunne ikke oprette forbindelse til Wirechat</string>
     <string name="session_expired">Sessionen er udløbet. Prøv at logge ind igen.</string>
+    <string name="error_server">Serveren returnerede en fejl. Prøv igen om lidt.</string>
+    <string name="retry">Prøv igen</string>
+    <string name="change_server">Skift serveradresse</string>
     <string name="error_address">Kontrollér serveradressen</string>
     <string name="error_network">Tillad adgang til lokalnetværket i Androids indstillinger.</string>
     <string name="error_webview">Opdater Android System WebView, og prøv igen.</string>

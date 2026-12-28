@@ -8,6 +8,9 @@
     <string name="web_help">Anna Wirechat-palvelimesi HTTPS-osoite.</string>
     <string name="error_connect">Yhteyttä Wirechatiin ei voitu muodostaa</string>
     <string name="session_expired">Istunto päättyi. Kirjaudu uudelleen sisään.</string>
+    <string name="error_server">Palvelin palautti virheen. Yritä hetken kuluttua uudelleen.</string>
+    <string name="retry">Yritä uudelleen</string>
+    <string name="change_server">Vaihda palvelimen osoite</string>
     <string name="error_address">Tarkista palvelimen osoite</string>
     <string name="error_network">Salli lähiverkon käyttö Androidin asetuksissa.</string>
     <string name="error_webview">Päivitä Android System WebView ja yritä uudelleen.</string>

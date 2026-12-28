@@ -8,6 +8,9 @@
     <string name="web_help">Gib die HTTPS-Adresse deines Wirechat-Servers ein.</string>
     <string name="error_connect">Verbindung mit Wirechat fehlgeschlagen</string>
     <string name="session_expired">Die Sitzung ist abgelaufen. Melde dich erneut an.</string>
+    <string name="error_server">Der Server hat einen Fehler gemeldet. Versuchen Sie es gleich noch einmal.</string>
+    <string name="retry">Erneut versuchen</string>
+    <string name="change_server">Serveradresse ändern</string>
     <string name="error_address">Überprüfe die Serveradresse</string>
     <string name="error_network">Erlaube in den Android-Einstellungen den Zugriff auf das lokale Netzwerk.</string>
     <string name="error_webview">Aktualisiere Android System WebView und versuche es erneut.</string>

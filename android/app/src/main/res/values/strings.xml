@@ -9,6 +9,9 @@
     <string name="web_help">Enter the HTTPS address of your Wirechat server.</string>
     <string name="error_connect">Could not reach Wirechat</string>
     <string name="session_expired">The session expired. Try signing in again.</string>
+    <string name="error_server">The server returned an error. Try again in a moment.</string>
+    <string name="retry">Try again</string>
+    <string name="change_server">Change server address</string>
     <string name="error_address">Check the server address</string>
     <string name="error_network">Allow local network access in Android settings.</string>
     <string name="error_webview">Update Android System WebView and try again.</string>

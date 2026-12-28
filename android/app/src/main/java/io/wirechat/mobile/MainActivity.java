@@ -69,12 +69,14 @@ public final class MainActivity extends Activity {
         setup.setSmoothScrollingEnabled(android.animation.ValueAnimator.areAnimatorsEnabled());
         address = findViewById(R.id.address);
         View form = findViewById(R.id.form);
+        View serverError = findViewById(R.id.server_error);
         View root = findViewById(R.id.root);
         // Keep the composer above the keyboard and both system bars. Limit the
         // width of the address form on tablets, never that of the chat itself.
         setup.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
             int side = Math.max(0, (r - l - dp(448)) / 2);
             form.setPadding(side, 0, side, 0);
+            serverError.setPadding(side, 0, side, 0);
         });
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
@@ -92,6 +94,9 @@ public final class MainActivity extends Activity {
         ((TextView) findViewById(R.id.help)).setText(BuildConfig.LOCAL_SITE
                 ? R.string.lan_help : R.string.web_help);
         findViewById(R.id.connect).setOnClickListener(v -> connect());
+        // A fresh GET of the site, never a resubmission of the request that failed.
+        findViewById(R.id.retry).setOnClickListener(v -> connect());
+        findViewById(R.id.change_server).setOnClickListener(v -> showSetup(0));
         findViewById(R.id.reset).setOnClickListener(v -> {
             address.setText(BuildConfig.DEFAULT_SERVER);
             connect();
@@ -121,14 +126,25 @@ public final class MainActivity extends Activity {
 
     private void showSetup(int error) {
         dispose();
-        setup.setVisibility(View.VISIBLE);
-        findViewById(R.id.progress).setVisibility(View.GONE);
-        findViewById(R.id.form).setVisibility(View.VISIBLE);
+        showPanel(R.id.form);
         findViewById(R.id.reset).setVisibility(BuildConfig.DEFAULT_SERVER.isEmpty()
                 || BuildConfig.DEFAULT_SERVER.contentEquals(address.getText()) ? View.GONE : View.VISIBLE);
         TextView message = findViewById(R.id.failure);
         message.setVisibility(error == 0 ? View.GONE : View.VISIBLE);
         if (error != 0) message.setText(error);
+    }
+
+    /** The server answered, so its address is right: offer a retry instead of the setup form. */
+    private void showServerError() {
+        dispose();
+        showPanel(R.id.server_error);
+    }
+
+    private void showPanel(int panel) {
+        setup.setVisibility(View.VISIBLE);
+        for (int id : new int[]{R.id.progress, R.id.form, R.id.server_error}) {
+            findViewById(id).setVisibility(id == panel ? View.VISIBLE : View.GONE);
+        }
     }
 
     private void connect() {
@@ -142,9 +158,7 @@ public final class MainActivity extends Activity {
         address.setText(server.address);
         address.clearFocus();
         getSystemService(InputMethodManager.class).hideSoftInputFromWindow(address.getWindowToken(), 0);
-        setup.setVisibility(View.VISIBLE);
-        findViewById(R.id.progress).setVisibility(View.VISIBLE);
-        findViewById(R.id.form).setVisibility(View.GONE);
+        showPanel(R.id.progress);
         loading = true;
         if (Build.VERSION.SDK_INT >= 37 && server.needsLocalNetwork()
                 && checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK) != PackageManager.PERMISSION_GRANTED) {
@@ -307,7 +321,11 @@ public final class MainActivity extends Activity {
 
         @Override public void onReceivedHttpError(WebView view, WebResourceRequest request,
                                                   WebResourceResponse response) {
-            if (request.isForMainFrame() && response.getStatusCode() >= 500) fail(view);
+            if (!request.isForMainFrame() || response.getStatusCode() < 500) return;
+            // Destroying the view drops the callbacks the error page still has to deliver.
+            browser.post(() -> {
+                if (view == web) showServerError();
+            });
         }
 
         @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
