@@ -175,7 +175,8 @@ export function escapeSelect(event: KeyboardEvent) {
 }
 
 export function wirechatSettings() {
-    return component()({
+    // The window around the list knows which section it shows.
+    return component<unknown, { currentSection?: string }>()({
         query: '',
         init() {
             this.$watch('query', () => {
@@ -189,6 +190,9 @@ export function wirechatSettings() {
         matches(item?: HTMLElement | null) {
             const text = item?.dataset.wcSearch;
             return text !== undefined && normalize(text).includes(this.term);
+        },
+        isCurrentSection(name?: string) {
+            return Boolean(name) && this.currentSection === name ? 'true' : false;
         },
         showSetting(item: HTMLElement | null, searchOnly: boolean) {
             return this.term ? this.matches(item) : !searchOnly;

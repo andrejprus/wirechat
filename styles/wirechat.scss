@@ -1140,6 +1140,17 @@ $list-width: var(--wc-settings-list-width, 20rem);
         }
     }
 
+    /* The row of the section shown beside the list. */
+    #{$stack} [data-wc-settings-index] {
+        .wc-settings-row:is(button)[aria-current="true"] {
+            @apply bg-primary-100 dark:bg-primary-950;
+        }
+
+        .wc-settings-edit[aria-current="true"] {
+            @apply ring-2 ring-primary-500;
+        }
+    }
+
     /* A wide window keeps rows at a readable length. */
     #{$stack} > div:not(:first-child) :is(.wc-settings-body, header),
     #{$stack} > div:first-child .wc-settings-page:not([data-wc-settings-index]) :is(.wc-settings-body, header) {

@@ -570,6 +570,13 @@
         width: auto !important;
         translate: none !important;
     }
+    /* The row of the section shown beside the list. */
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]) [data-wc-settings-index] .wc-settings-row:is(button)[aria-current="true"] {
+        @apply bg-primary-100 dark:bg-primary-950;
+    }
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]) [data-wc-settings-index] .wc-settings-edit[aria-current="true"] {
+        @apply ring-2 ring-primary-500;
+    }
     /* A wide window keeps rows at a readable length. */
     [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]) > div:not(:first-child) :is(.wc-settings-body, header),
     [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]) > div:first-child .wc-settings-page:not([data-wc-settings-index]) :is(.wc-settings-body, header) {

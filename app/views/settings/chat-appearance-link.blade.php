@@ -4,6 +4,8 @@
         :focus-setting="$setting" :data-wc-search-only="(bool) $setting"
         x-cloak x-show="showSetting($el.firstElementChild, $el.hasAttribute('data-wc-search-only'))">
         <x-wirechat::button variant="plain" class="wc-settings-row app-chat-entry"
+            :data-wc-opens="$setting ? false : 'app.settings.chat-appearance'"
+            x-bind:aria-current="isCurrentSection($el.dataset.wcOpens)"
             dusk="{{ $setting ? 'settings-result-'.$setting : 'settings-chat-appearance' }}"
             data-wc-search="{{ __('app::auth.chat_appearance.'.($setting ?? 'heading')) }} {{ $setting === 'background' ? $chatBackgroundSearch : '' }}">
             <span class="wc-settings-symbol bg-sky-600">

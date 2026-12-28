@@ -47,6 +47,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
     const activeProperty = drawer ? 'activeDrawerComponent' : 'activeComponent';
     let stopRedirect: Stop | undefined;
     let redirecting: Element | undefined;
+    let stopWidth: Stop | undefined;
     // One per child on the way to the one shown, for the phone's Back.
     const layers = new Map<string, Stop>();
 
@@ -89,6 +90,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             return ids.slice(0, Math.max(0, ids.indexOf(this.activeId)));
         },
         init() {
+            if (settings) this.watchWidth();
             const id = this.$wire.get(activeProperty);
             if (id) this.activate(id);
 
@@ -103,6 +105,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             });
         },
         destroy() {
+            stopWidth?.();
             this.cancelPending();
             dropLayers();
         },
@@ -119,7 +122,14 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         onOpen(event: CustomEvent<{ id?: string }>) {
             if (event.target !== window && event.target !== this.$wire.$el) return;
             const id = event.detail?.id;
-            if (id && id === this.$wire.get(activeProperty)) this.activate(id);
+            if (!id || id !== this.$wire.get(activeProperty)) return;
+            // The window was closed while its first section was on the way.
+            if (!this.show && this.defaultRequest && this.entries[id]?.name === this.defaultRequest) {
+                this.defaultRequest = '';
+                this.$wire.returnToDialog(id, null, true);
+                return;
+            }
+            this.activate(id);
         },
         onPanelDenied(event: CustomEvent<{ panel: string; viewer: string; signedOut?: boolean }>) {
             const { panel, viewer, signedOut } = event.detail ?? {};
@@ -157,7 +167,9 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
                 // A drawer losing access also sends a force-close to the shared page modal.
                 return;
             }
-            this.closeDialog(data.force, data.skipPreviousModals, data.destroySkipped, target);
+            // A Back button names nothing; a child that closes itself, after saving say, names how.
+            const back = data.force === undefined && data.skipPreviousModals === undefined;
+            this.closeDialog(data.force, data.skipPreviousModals, data.destroySkipped, target, back);
         },
         closingModal(eventName: string) {
             const entry = this.entries[this.activeId];
@@ -170,7 +182,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         },
         closeOnEscapeKey() {
             if (this.closeOnEscape && this.closingModal('closingModalOnEscape')) {
-                this.closeDialog(this.closeOnEscapeIsForceful === true);
+                this.closeDialog(this.closeOnEscapeIsForceful === true, 0, false, null, true);
             }
         },
         focusSettingsButton(event: MouseEvent) {
@@ -181,7 +193,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
                 this.closeDialog(true);
             }
         },
-        closeDialog(force = false, skipPreviousModals = 0, destroySkipped = false, source?: Element | null) {
+        closeDialog(force = false, skipPreviousModals = 0, destroySkipped = false, source?: Element | null, back = false) {
             const id = this.activeId;
             const entry = this.entries[id];
             if (!this.show || !entry) return;
@@ -198,11 +210,16 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             }
 
             let skip = Number.isSafeInteger(skipPreviousModals) ? Math.max(0, skipPreviousModals) : 0;
-            if (drawer && !force && this.fromList[id] && this.settingsList()) {
+            if (drawer && !force && this.fromList[id] && this.settingsIndex()) {
                 skip = Math.max(0, this.componentHistory.length - 1);
                 destroySkipped = true;
             }
-            const previous = force ? null : this.componentHistory.at(-1 - skip) ?? null;
+            let previous = force ? null : this.componentHistory.at(-1 - skip) ?? null;
+            // Beside its section the list is already in view, so Back from there leaves the window.
+            if (back && previous && previous === this.settingsList()) {
+                previous = null;
+                destroySkipped = true;
+            }
             // Reveal a previous child only after the server has rechecked its viewer.
             if (!previous) this.hide();
             // One id-checked operation replaces a destroy followed by a delayed reset.
@@ -214,17 +231,22 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
 
             const from = this.activeId;
             const list = drawer ? this.settingsList() : null;
-            if (!back && list && id !== list) this.fromList[id] = Boolean(this.$refs[list]?.contains(document.activeElement));
+            const automatic = !back && list !== null && id !== list && entry.name === this.defaultRequest;
+            if (!back && list && id !== list) this.fromList[id] = automatic || Boolean(this.$refs[list]?.contains(document.activeElement));
+            if (!this.show || id !== list) this.defaultRequest = '';
             this.cancelPending();
             if (!this.show) {
                 this.opener = this.findOpener();
-            } else if (!back && from !== id && this.$refs[from]?.contains(document.activeElement)) {
-                this.returnFocus[from] = document.activeElement as HTMLElement;
+            } else if (!back && from !== id) {
+                // The control used may be on the page before, or in the list beside it.
+                const used = [from, list].find(key => key && key !== id && this.$refs[key]?.contains(document.activeElement));
+                if (used) this.returnFocus[used] = document.activeElement as HTMLElement;
             }
 
             this.show = true;
             this.activeId = id;
-            this.titleId = null;
+            // The section opened by itself leaves the focus and the window's title where they are.
+            if (!automatic) this.titleId = null;
             for (const key of Object.keys(this.returnFocus)) {
                 if (!this.entries[key] || this.entries[key].retained) delete this.returnFocus[key];
             }
@@ -234,17 +256,18 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             this.closeOnEscapeIsForceful = attributes.closeOnEscapeIsForceful ?? false;
             this.closeOnClickAway = attributes.closeOnClickAway ?? false;
             if (drawer) this.transition(from, id, back, entry);
+            if (settings) this.currentSection = this.sectionName(id);
             if (layers.has(id)) {
                 dropLayers(id);
             } else if (!entry.modalAttributes.widgetId && ![true, 1, '1'].includes(entry.arguments?.widget ?? false)) {
                 layers.set(id, addLayer(this.$el, () => {
                     layers.delete(id);
                     // Back is one step, also where Escape closes the whole stack.
-                    if (this.activeId === id && this.closingModal('closingModalOnEscape')) this.closeDialog();
+                    if (this.activeId === id && this.closingModal('closingModalOnEscape')) this.closeDialog(false, 0, false, null, true);
                 }));
             }
             this.watchRedirect(id);
-            this.focusComponent(id, back ? null : attributes.focusSetting);
+            if (!automatic) this.focusComponent(id, back ? null : attributes.focusSetting);
         },
         watchRedirect(id: string) {
             const generation = this.generation;
@@ -299,6 +322,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
                 const previous = this.returnFocus[id];
                 const target = previous?.getClientRects().length ? previous : (root.querySelector<HTMLElement>('[autofocus]') ?? root.querySelector<HTMLElement>(this.focusable));
                 (target ?? this.$el).focus({ preventScroll: true });
+                if (settings) this.openDefaultSection(id);
             };
             this.$nextTick(focus);
         },
@@ -309,6 +333,8 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
             this.activeId = '';
             this.titleId = null;
             this.returnFocus = {};
+            this.fromList = {};
+            this.currentSection = '';
             const opener = this.opener;
             this.opener = null;
             const generation = this.generation;
@@ -374,13 +400,48 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         },
         /** The section list, while it is shown beside the chosen section. */
         settingsList(): string | null {
-            if (!this.settingsWindow || !window.matchMedia('(width >= 48rem)').matches) return null;
+            return this.wide ? this.settingsIndex() : null;
+        },
+        settingsIndex(): string | null {
+            if (!this.settingsWindow) return null;
             const first = Object.keys(this.entries)[0];
 
             return first && this.$refs[first]?.querySelector('[data-wc-settings-index]') ? first : null;
         },
         // Sections chosen from the list beside them: Back leads to the list, not to the one before.
         fromList: {} as Record<string, boolean>,
+        /** Whether the window has room for the list and a section side by side. */
+        wide: false,
+        /** The component of the section on show, which marks its row in the list. */
+        currentSection: '',
+        /** The component asked for on the user's behalf, until it arrives. */
+        defaultRequest: '',
+        watchWidth() {
+            const media = window.matchMedia?.('(width >= 48rem)');
+            if (!media) return;
+            const changed = () => {
+                this.wide = media.matches;
+                this.openDefaultSection(this.activeId);
+            };
+            this.wide = media.matches;
+            media.addEventListener('change', changed);
+            stopWidth = () => media.removeEventListener('change', changed);
+        },
+        /** Beside the list, a section is always on show: at first the first one. */
+        openDefaultSection(id: string) {
+            if (!this.show || this.activeId !== id || this.settingsList() !== id || this.defaultRequest) return;
+            const row = this.$refs[id]?.querySelector<HTMLElement>('[data-wc-settings-default]');
+            if (!row?.dataset.wcOpens) return;
+            this.defaultRequest = row.dataset.wcOpens;
+            row.click();
+        },
+        sectionName(id: string): string {
+            if (!this.settingsIndex()) return '';
+            // A page opened from inside a section keeps that section marked.
+            const path = [...this.componentHistory, id];
+            const section = [...path].reverse().find(key => this.fromList[key]) ?? path[1];
+            return section ? this.entries[section]?.name ?? '' : '';
+        },
         drawerComponentTransitionClasses(id: string) {
             const isActive = this.activeDrawerComponent === id;
             const isPrevious = this.previousDrawerComponent === id;

@@ -37,7 +37,8 @@
                 @isset ($profileEditor)
                     <x-wirechat::actions.open-chats-drawer :component="$profileEditor" :widget="$this->isWidget()" :panel="$this->panel"
                         class="absolute -end-1 -bottom-1">
-                        <x-wirechat::button variant="plain" dusk="settings-edit-profile" class="wc-gradient wc-settings-edit grid size-9 place-items-center rounded-full border-[3px] border-zinc-100 bg-primary-600 text-white transition-colors hover:bg-primary-700 dark:border-zinc-950"
+                        <x-wirechat::button variant="plain" dusk="settings-edit-profile" data-wc-opens="{{ $profileEditor }}"
+                            x-bind:aria-current="isCurrentSection($el.dataset.wcOpens)" class="wc-gradient wc-settings-edit grid size-9 place-items-center rounded-full border-[3px] border-zinc-100 bg-primary-600 text-white transition-colors hover:bg-primary-700 dark:border-zinc-950"
                             aria-label="{{ __('wirechat::chats.settings.edit_profile') }}">
                             <x-wirechat::settings-icon name="edit" class="size-4" />
                         </x-wirechat::button>
@@ -59,7 +60,8 @@
             @isset ($profileEditor)
                 <x-wirechat::actions.open-chats-drawer :component="$profileEditor" :widget="$this->isWidget()" :panel="$this->panel"
                     x-cloak x-show="term && matches($el.firstElementChild)">
-                    <x-wirechat::settings-link icon="edit" dusk="settings-result-profile"
+                    <x-wirechat::settings-link icon="edit" dusk="settings-result-profile" data-wc-opens="{{ $profileEditor }}"
+                        x-bind:aria-current="isCurrentSection($el.dataset.wcOpens)"
                         :label="__('wirechat::chats.settings.edit_profile')" :keywords="$profileKeywords ?? ''" :description="$profileName" />
                 </x-wirechat::actions.open-chats-drawer>
             @endisset
@@ -67,6 +69,8 @@
                 <x-wirechat::actions.open-chats-drawer :component="$section['component']" :widget="$this->isWidget()" :panel="$this->panel"
                     x-show="!term || matches($el.firstElementChild)">
                     <x-wirechat::settings-link :icon="$section['icon']" dusk="settings-option-{{ str_replace('_', '-', $key) }}"
+                        :data-wc-settings-default="$loop->first" data-wc-opens="{{ $section['component'] }}"
+                        x-bind:aria-current="isCurrentSection($el.dataset.wcOpens)"
                         :label="__('wirechat::chats.settings.options.'.$key.'.label')"
                         :description="__('wirechat::chats.settings.options.'.$key.'.description')" />
                 </x-wirechat::actions.open-chats-drawer>
