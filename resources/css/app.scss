@@ -395,6 +395,9 @@
         clip-path: inset(50%);
     }
     .wc-table tbody > tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 1rem;
         padding: 0.75rem;
     }
     .wc-table tbody > tr + tr:not(.wc-table-detail) {
@@ -407,12 +410,12 @@
         padding: 0.125rem 0;
     }
     .wc-table td[data-label] {
-        display: flex;
-        gap: 0.75rem;
-        justify-content: space-between;
+        min-width: 0;
     }
     .wc-table td[data-label]::before {
+        display: block;
         content: attr(data-label);
+        font-size: var(--text-xs);
         color: var(--color-zinc-500);
     }
     .dark .wc-table td[data-label]::before {
@@ -422,10 +425,15 @@
         display: none;
     }
     .wc-table td.wc-table-main {
+        grid-column: 1/-1;
         padding-bottom: 0.5rem;
     }
     .wc-table td.wc-table-actions {
+        grid-column: 1/-1;
         padding-top: 0.5rem;
+    }
+    .wc-table tr.wc-table-detail > td {
+        grid-column: 1/-1;
     }
     .wc-table td.wc-table-actions > div {
         flex-wrap: wrap;
@@ -435,7 +443,6 @@
         min-width: 0;
         white-space: pre-line;
         overflow-wrap: anywhere;
-        text-align: end;
         font-variant-numeric: tabular-nums;
     }
     @container (min-width: 48rem) {
@@ -445,8 +452,10 @@
         .wc-table tbody {
             display: table-row-group;
         }
-        .wc-table tr {
+        .wc-table tr,
+        .wc-table tbody > tr {
             display: table-row;
+            padding: 0;
         }
         .wc-table thead {
             position: static;
@@ -458,7 +467,9 @@
         .wc-table th,
         .wc-table td,
         .wc-table td[data-label],
-        .wc-table td[data-empty] {
+        .wc-table td[data-empty],
+        .wc-table td.wc-table-main,
+        .wc-table td.wc-table-actions {
             display: table-cell;
             padding: 0.75rem;
             vertical-align: top;
@@ -520,7 +531,6 @@
         .wc-table .wc-table-value {
             width: max-content;
             max-width: 18rem;
-            text-align: start;
         }
         .wc-table-pane {
             position: sticky;

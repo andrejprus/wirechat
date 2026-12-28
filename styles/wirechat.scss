@@ -922,7 +922,11 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
             clip-path: inset(50%);
         }
 
+        // Two facts abreast; the name and the actions take the whole line.
         tbody > tr {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: 1rem;
             padding: 0.75rem;
         }
 
@@ -939,12 +943,12 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         }
 
         td[data-label] {
-            display: flex;
-            gap: 0.75rem;
-            justify-content: space-between;
+            min-width: 0;
 
             &::before {
+                display: block;
                 content: attr(data-label);
+                font-size: var(--text-xs);
                 color: var(--color-zinc-500);
 
                 @include dark {
@@ -958,11 +962,17 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         }
 
         td.wc-table-main {
+            grid-column: 1 / -1;
             padding-bottom: 0.5rem;
         }
 
         td.wc-table-actions {
+            grid-column: 1 / -1;
             padding-top: 0.5rem;
+        }
+
+        tr.wc-table-detail > td {
+            grid-column: 1 / -1;
         }
 
         td.wc-table-actions > div {
@@ -974,7 +984,6 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
             min-width: 0;
             white-space: pre-line;
             overflow-wrap: anywhere;
-            text-align: end;
             font-variant-numeric: tabular-nums;
         }
     }
@@ -987,8 +996,10 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
                 display: table-row-group;
             }
 
-            tr {
+            tr,
+            tbody > tr {
                 display: table-row;
+                padding: 0;
             }
 
             thead {
@@ -1002,7 +1013,9 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
             th,
             td,
             td[data-label],
-            td[data-empty] {
+            td[data-empty],
+            td.wc-table-main,
+            td.wc-table-actions {
                 display: table-cell;
                 padding: 0.75rem;
                 vertical-align: top;
@@ -1077,7 +1090,6 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
             .wc-table-value {
                 width: max-content;
                 max-width: 18rem;
-                text-align: start;
             }
         }
 
