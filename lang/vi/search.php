@@ -16,4 +16,5 @@ return [
     'pick_end' => 'Chọn ngày cuối',
     'clear_text' => 'Xóa văn bản',
     'in_messages' => 'Tìm trong tin nhắn',
+    'own_account' => 'Đây là tài khoản của chính bạn. Bạn không thể nhắn tin cho chính mình.',
 ];

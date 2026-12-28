@@ -391,6 +391,7 @@ class AddMembers extends ModalComponent
 
         return [
             'countryNames' => Countries::names($countries),
+            'ownAccountSearched' => $this->searchedOwnAccount($this->users),
             'userRows' => collect($this->users)->map(fn (array $user, int|string $key): array => [
                 'key' => $key,
                 'user' => $user,

@@ -230,6 +230,12 @@ class Forward extends ModalComponent
 
     public function render()
     {
-        return view('wirechat::livewire.chat.forward', ['targets' => $this->targets(), 'count' => count($this->messages)]);
+        $targets = $this->targets();
+
+        return view('wirechat::livewire.chat.forward', [
+            'targets' => $targets,
+            'count' => count($this->messages),
+            'ownAccountSearched' => $this->searchedOwnAccount($targets),
+        ]);
     }
 }

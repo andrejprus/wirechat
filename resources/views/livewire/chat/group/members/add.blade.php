@@ -62,7 +62,9 @@
 <div class="relative w-full p-2 ">
     <div wire:loading.delay wire:target="search" class="w-full"><x-wirechat::skeleton shape="rows" :count="4" /></div>
     <section wire:loading.delay.remove wire:target="search" class="my-4">
-        @if ($users)
+        @if ($ownAccountSearched)
+            <x-wirechat::empty-state icon="user" dusk="own_account_search">{{ __('wirechat::search.own_account') }}</x-wirechat::empty-state>
+        @elseif ($users)
 
             <ul class="overflow-auto flex flex-col">
 

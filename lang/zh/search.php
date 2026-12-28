@@ -16,4 +16,5 @@ return [
     'pick_end' => '请选择结束日期',
     'clear_text' => '清除文字',
     'in_messages' => '在消息中搜索',
+    'own_account' => '这是您自己的账号。您无法给自己发消息。',
 ];

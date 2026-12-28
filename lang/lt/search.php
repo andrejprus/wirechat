@@ -16,4 +16,5 @@ return [
     'pick_end' => 'Pasirinkite paskutinę dieną',
     'clear_text' => 'Išvalyti tekstą',
     'in_messages' => 'Ieškoti žinutėse',
+    'own_account' => 'Tai jūsų pačių paskyra. Sau rašyti negalite.',
 ];

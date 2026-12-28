@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Admin\RoleAssignment;
 use App\Moderation\Restrictable;
+use App\Services\Account\Discovery;
 use App\Services\Account\Nicknames;
 use App\Services\Account\ProfileDetails;
 use App\Services\Account\ProfilePhoto;
@@ -29,7 +30,9 @@ use Wirechat\Wirechat\Traits\InteractsWithWirechat;
 class User extends Authenticatable implements MustVerifyEmail, WirechatUser
 {
     use HasFactory, Notifiable;
-    use InteractsWithWirechat;
+    use InteractsWithWirechat {
+        isOwnWirechatIdentifier as isOwnEmailOrUsername;
+    }
     use Restrictable;
 
     /** @var array<string, array<int, string>> */
@@ -134,6 +137,18 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
     private function hasNickname(): bool
     {
         return $this->getTable() === (new self)->getTable() && ProfileDetails::availableForDisplay(request());
+    }
+
+    /** The phone number finds an account too. */
+    public function isOwnWirechatIdentifier(string $needle): bool
+    {
+        if ($this->isOwnEmailOrUsername($needle)) {
+            return true;
+        }
+
+        $phone = Discovery::available() ? Discovery::normalise($needle) : null;
+
+        return $phone !== null && $phone === app(Discovery::class)->phone($this);
     }
 
     /** @return list<string> */

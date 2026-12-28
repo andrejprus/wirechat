@@ -254,6 +254,7 @@ class Send extends ModalComponent
         $selected = $this->selectedMembers->mapWithKeys(fn ($member): array => [$member->getMorphClass().'|'.$member->getKey() => true]);
 
         return view('wirechat::livewire.chat.group.links.send', [
+            'ownAccountSearched' => $this->searchedOwnAccount($this->users),
             'userRows' => collect($this->users)->map(fn (array $user): array => [
                 'user' => $user,
                 'isSelected' => $selected->has($user['type'].'|'.$user['id']),

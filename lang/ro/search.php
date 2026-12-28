@@ -16,4 +16,5 @@ return [
     'pick_end' => 'Alege ultima zi',
     'clear_text' => 'Șterge textul',
     'in_messages' => 'Caută în mesaje',
+    'own_account' => 'Acesta este propriul tău cont. Nu îți poți scrie ție însuți.',
 ];

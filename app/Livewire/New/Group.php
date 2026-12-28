@@ -669,6 +669,7 @@ class Group extends ModalComponent
                 : Countries::names($this->allowedCountries),
             'photoIsUpload' => $this->photo instanceof TemporaryUploadedFile,
             'selectedMemberCount' => $this->memberCountWithOwner(),
+            'ownAccountSearched' => $this->searchedOwnAccount($this->users),
             'userRows' => collect($this->users)->map(fn (array $user): array => [
                 'user' => $user,
                 'isSelected' => $selected->has($user['type'].'|'.$user['id']),

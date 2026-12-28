@@ -16,4 +16,5 @@ return [
     'pick_end' => 'Vyberte poslední den',
     'clear_text' => 'Vymazat text',
     'in_messages' => 'Hledat ve zprávách',
+    'own_account' => 'Toto je váš vlastní účet. Sami sobě psát nemůžete.',
 ];

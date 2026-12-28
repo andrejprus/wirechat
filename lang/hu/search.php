@@ -16,4 +16,5 @@ return [
     'pick_end' => 'Válassza ki az utolsó napot',
     'clear_text' => 'Szöveg törlése',
     'in_messages' => 'Keresés az üzenetekben',
+    'own_account' => 'Ez a saját fiókod. Magadnak nem írhatsz.',
 ];

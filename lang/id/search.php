@@ -16,4 +16,5 @@ return [
     'pick_end' => 'Pilih hari terakhir',
     'clear_text' => 'Hapus teks',
     'in_messages' => 'Cari di pesan',
+    'own_account' => 'Ini akun Anda sendiri. Anda tidak dapat mengirim pesan ke diri sendiri.',
 ];

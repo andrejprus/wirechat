@@ -16,4 +16,5 @@ return [
     'pick_end' => 'Escolha o último dia',
     'clear_text' => 'Limpar texto',
     'in_messages' => 'Pesquisar nas mensagens',
+    'own_account' => 'Esta é a sua própria conta. Não pode escrever a si mesmo.',
 ];

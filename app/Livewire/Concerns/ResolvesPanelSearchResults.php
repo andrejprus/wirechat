@@ -12,6 +12,19 @@ trait ResolvesPanelSearchResults
         abort_unless($key === null && ($value === null || is_string($value)), 422);
     }
 
+    /**
+     * Whether nobody is listed because the search names the account doing it,
+     * which is left out where nobody writes to themselves.
+     */
+    protected function searchedOwnAccount(mixed $listed): bool
+    {
+        $user = auth()->user();
+
+        return collect($listed)->isEmpty() && ! $this->panel()->hasSelfMessaging()
+            && is_string($this->search) && $user !== null
+            && $user->isOwnWirechatIdentifier($this->search);
+    }
+
     private function matchesPanelSearchResult(Model $model, mixed $id, string $class): bool
     {
         return (is_string($id) || is_int($id))

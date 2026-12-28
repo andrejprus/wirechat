@@ -78,7 +78,9 @@
 
                     </ul>
                 @else
-                    @if (!empty($search))
+                    @if ($ownAccountSearched)
+                        <x-wirechat::empty-state icon="user" dusk="own_account_search">{{ __('wirechat::search.own_account') }}</x-wirechat::empty-state>
+                    @elseif (!empty($search))
 
                         <span class="m-auto">@lang('wirechat::new.chat.messages.empty_search_result')</span>
                     @endif

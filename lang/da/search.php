@@ -16,4 +16,5 @@ return [
     'pick_end' => 'Vælg den sidste dag',
     'clear_text' => 'Ryd tekst',
     'in_messages' => 'Søg i beskeder',
+    'own_account' => 'Det er din egen konto. Du kan ikke skrive til dig selv.',
 ];

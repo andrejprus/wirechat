@@ -16,4 +16,5 @@ return [
     'pick_end' => 'Valitse viimeinen päivä',
     'clear_text' => 'Tyhjennä teksti',
     'in_messages' => 'Etsi viesteistä',
+    'own_account' => 'Tämä on oma tilisi. Et voi kirjoittaa itsellesi.',
 ];

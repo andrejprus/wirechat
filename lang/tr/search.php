@@ -16,4 +16,5 @@ return [
     'pick_end' => 'Son günü seçin',
     'clear_text' => 'Metni temizle',
     'in_messages' => 'Mesajlarda ara',
+    'own_account' => 'Bu sizin kendi hesabınız. Kendinize mesaj yazamazsınız.',
 ];

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
 use Throwable;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
@@ -524,6 +525,20 @@ trait InteractsWithWirechat
      * @param  Builder<covariant Model>  $query
      */
     public function applyWirechatUsernameSearch(Builder $query, string $needle): void {}
+
+    /**
+     * Whether a search holds exactly what finds this account: its e-mail or its
+     * username, with or without the at sign. A model that is also found by
+     * something else extends this.
+     */
+    public function isOwnWirechatIdentifier(string $needle): bool
+    {
+        $needle = Str::lower(trim($needle));
+        $email = Str::lower((string) $this->getAttribute('email'));
+        $username = Str::lower((string) $this->getAttribute('wirechat_username'));
+
+        return ($email !== '' && $needle === $email) || ($username !== '' && ltrim($needle, '@') === $username);
+    }
 
     /**
      * Get the short subtitle shown under the user's Wirechat name.

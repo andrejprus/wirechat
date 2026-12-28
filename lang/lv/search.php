@@ -16,4 +16,5 @@ return [
     'pick_end' => 'Izvēlieties pēdējo dienu',
     'clear_text' => 'Notīrīt tekstu',
     'in_messages' => 'Meklēt ziņās',
+    'own_account' => 'Šis ir jūsu pašu konts. Sev rakstīt nevar.',
 ];

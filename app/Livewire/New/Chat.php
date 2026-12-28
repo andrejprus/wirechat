@@ -149,6 +149,7 @@ class Chat extends ModalComponent
     public function render()
     {
         return view('wirechat::livewire.new.chat', [
+            'ownAccountSearched' => $this->searchedOwnAccount($this->users),
             'canCreateGroup' => $this->panel()->hasGroups() && $this->panel()->hasCreateGroupAction()
                 && Access::createGroups(auth()->user()),
         ]);

@@ -16,4 +16,5 @@ return [
     'pick_end' => 'Kies de laatste dag',
     'clear_text' => 'Tekst wissen',
     'in_messages' => 'Zoeken in berichten',
+    'own_account' => 'Dit is je eigen account. Je kunt jezelf niet schrijven.',
 ];
