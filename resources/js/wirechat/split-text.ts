@@ -57,7 +57,9 @@ function choose(best: (number | undefined)[], lengths: number[], from: number, l
 }
 
 /** Null when the text needs more than `maxParts` messages. */
-export function splitText(text: string, limit: number, maxParts: number): string[] | null {
+export function splitText(draft: string, limit: number, maxParts: number): string[] | null {
+    // What trails a text that has to be cut would make an empty message of its own.
+    const text = textLength(draft) > limit ? draft.trimEnd() : draft;
     const total = textLength(text);
     if (total <= limit) return [text];
     if (total > limit * maxParts) return null;
@@ -82,7 +84,8 @@ export function splitText(text: string, limit: number, maxParts: number): string
     while (from < count) {
         const used = textLength(prefix);
         if (used + lengths[count]! - lengths[from]! <= limit) {
-            parts.push(prefix + text.slice(offsets[from]));
+            const rest = text.slice(offsets[from]);
+            if (rest.trim()) parts.push(prefix + rest);
             break;
         }
 

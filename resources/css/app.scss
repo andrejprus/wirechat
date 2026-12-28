@@ -3234,7 +3234,7 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
 
 /* A keyboard reader who reaches a link in the folded part sees all of it. */
 .wc-clamp[data-open="false"]:not(:has(.wc-message-text :focus-visible)) > .wc-message-text {
-    max-height: 21rem;
+    max-height: 18rem;
     overflow: hidden;
     mask-image: linear-gradient(to bottom, black 80%, transparent);
 }

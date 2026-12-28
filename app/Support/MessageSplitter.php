@@ -27,6 +27,11 @@ final class MessageSplitter
      */
     public static function split(string $text, int $limit, int $maxParts, array $labels = []): ?array
     {
+        // What trails a text that has to be cut would make an empty message of its own.
+        if (mb_strlen($text) > $limit) {
+            $text = (string) preg_replace('/\s+\z/u', '', $text);
+        }
+
         if (mb_strlen($text) <= $limit) {
             return [$text];
         }
@@ -54,7 +59,11 @@ final class MessageSplitter
             $used = mb_strlen($prefix);
 
             if ($used + $lengths[$count] - $lengths[$from] <= $limit) {
-                $parts[] = $prefix.substr($text, $offsets[$from]);
+                $rest = substr($text, $offsets[$from]);
+
+                if (preg_match('/\S/u', $rest)) {
+                    $parts[] = $prefix.$rest;
+                }
 
                 break;
             }
@@ -102,7 +111,7 @@ final class MessageSplitter
                 }
             }
 
-            if (trim($piece) !== '') {
+            if (preg_match('/\S/u', $piece)) {
                 $parts[] = $piece;
             }
 

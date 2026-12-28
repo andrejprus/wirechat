@@ -158,6 +158,8 @@ class DeviceFeedController
         $muted = Mute::active($participant->muted_until);
         $unread = $muted ? 0 : (clone $history)->count();
         $latest = $history->with(['participant.participantable', 'attachment'])
+            // A long text sent as several messages is announced by its first one.
+            ->where(static fn ($query) => $query->whereNull('meta->split->part')->orWhere('meta->split->part', 1))
             ->reorder()->latest()->orderByDesc(Wirechat::messageModel()->getKeyName())
             // A muted chat still announces a mention of this member.
             ->limit($muted ? 100 : self::MESSAGES)
