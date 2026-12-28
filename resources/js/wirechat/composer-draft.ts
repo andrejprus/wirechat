@@ -55,7 +55,9 @@ export function wirechatDraft(body?: string | null) {
             resize();
             if (this.$refs.body) {
                 retry = keepResending(this.$refs.body, this.$wire, {
-                    busy: () => this.sending || Boolean(this.undoSecondsLeft || this.transfer.field) || this.$wire.editingMessageId != null,
+                    // An open photo editor is still changing what a repeated send would carry.
+                    busy: () => this.sending || Boolean(this.undoSecondsLeft || this.transfer.field) || this.$wire.editingMessageId != null
+                        || Boolean(this.footer?.querySelector('[data-wc-photo-editor] dialog[open]')),
                     send: () => this.sendDraft(true),
                     waiting: value => { this.resending = value; },
                 });

@@ -196,14 +196,19 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
             if (transfer.disposed || transfer.attempt !== attempt) return;
             const added: string[] = [];
             uploadFiles(composer, 'media', files, () => {
-                added.forEach((name, index) => {
+                // A photo still too large is left out, so match by file and not by place.
+                const renamed: string[] = [];
+                added.forEach(name => {
                     const original = originals.get(name);
-                    if (original) original.edit = edits[index];
+                    const index = original ? files.indexOf(original.file) : -1;
+                    if (!original || index < 0) return;
+                    renamed[index] = name;
+                    original.edit = edits[index];
                     if (tagged[index]?.length) void wire.applyPhotoEdit(name, null, tagged[index]);
                 });
                 // Uploading again puts them last: back to their places.
-                const order = names.map(name => held.includes(name) ? added[held.indexOf(name)] : name);
-                if (order.every(Boolean)) void wire.reorderUploads('media', order as string[]);
+                const order = names.map(name => held.includes(name) ? renamed[held.indexOf(name)] : name);
+                void wire.reorderUploads('media', order.filter((name): name is string => Boolean(name)));
             }, added);
         },
         cancelReply() {

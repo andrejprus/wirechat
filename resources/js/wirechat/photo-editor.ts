@@ -22,7 +22,7 @@ interface Member extends Tag {
     username?: string | null;
 }
 
-type Editing = Uploading & { $wire: Composer; originals(): Map<string, Original> };
+type Editing = Uploading & { $wire: Composer; originals(): Map<string, Original>; undoSecondsLeft?: number };
 
 const colours = ['#ffffff', '#000000', '#ef4444', '#facc15', '#22c55e', '#3b82f6'];
 const font = 'system-ui, sans-serif';
@@ -134,7 +134,8 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
                 this.$dispatch('wirechat-toast', { type: 'error', message: config.failed });
                 return;
             }
-            if (current !== opening || !trigger.isConnected) return;
+            // A send or its countdown may have started while the photo was being read.
+            if (current !== opening || !trigger.isConnected || this.transfer.field || this.sending || this.undoSecondsLeft) return;
             this.forget();
             base = file;
             name = upload;
@@ -258,6 +259,9 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
             this.close();
             if (!changed) return wire.applyPhotoEdit(replaced, null, ids);
             transfer.field = 'media';
+            const attempt = transfer.attempt;
+            // Cancelling raises the attempt and frees the field, which is then no longer ours.
+            const stopped = () => transfer.disposed || transfer.attempt !== attempt;
             let file = source;
             try {
                 // With every text removed the picture it was drawn on comes back.
@@ -265,6 +269,7 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
                     const rules = this.uploadOptions.media;
                     const type = source.type !== 'image/jpeg' && rules.extensions.includes('png') ? 'image/png' : 'image/jpeg';
                     const blob = await render(source, layers, type);
+                    if (stopped()) return;
                     if (!blob) throw new Error('not drawn');
                     const extension = blob.type === 'image/png' ? 'png' : 'jpg';
                     file = new File([blob], `${source.name.replace(/\.[^.]*$/, '')}.${extension}`, { type: blob.type });
@@ -276,11 +281,12 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
                     }
                 }
             } catch {
+                if (stopped()) return;
                 transfer.field = null;
                 this.$dispatch('wirechat-toast', { type: 'error', message: config.failed });
                 return;
             }
-            if (transfer.disposed) return;
+            if (stopped()) return;
             const added: string[] = [];
             uploadFiles(this, 'media', [file], () => {
                 const [uploaded] = added;
