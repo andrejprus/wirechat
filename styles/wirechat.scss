@@ -635,6 +635,11 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         @apply bg-transparent hover:bg-zinc-100/70 dark:hover:bg-zinc-800;
         @apply focus:outline-hidden focus:bg-zinc-100/70 dark:focus:bg-zinc-800 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500;
         @apply transition duration-150 ease-in-out;
+
+        // Every entry's picture takes one column, whichever component drew it.
+        .wc-glyph {
+            @apply m-0 size-4;
+        }
     }
 
     .wc-reaction-picker > :where(button) {
@@ -871,21 +876,31 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         @apply appearance-none p-0 inline-block align-middle select-none shrink-0;
         print-color-adjust: exact;
         background-origin: border-box;
-        color: var(--_wc-control-accent);
+        // The accent of the panel, as on its switches.
+        color: var(--wc-checkbox-accent, var(--wc-brand-primary, var(--_wc-control-accent)));
         background-color: var(--_wc-control-bg);
         border: 1px solid var(--_wc-control-border);
         box-shadow: none;
+        @apply size-5 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50;
+
+        &:not(:disabled):hover {
+            border-color: var(--wc-checkbox-accent, var(--wc-brand-primary, var(--_wc-control-accent)));
+        }
+
+        @include on('motion') {
+            transition: background-color 150ms ease-out, border-color 150ms ease-out;
+        }
     }
 
-    @each $toggle, $radius in ('checkbox': 0, 'radio': 100%) {
+    @each $toggle, $radius in ('checkbox': 0.375rem, 'radio': 100%) {
         .wc-#{$toggle} {
             border-radius: var(--wc-#{$toggle}-radius, #{$radius});
         }
     }
 
-    #{selector.append($toggles, ':focus')} {
+    #{selector.append($toggles, ':focus-visible')} {
         @include focus-ring(transparent, 2px);
-        box-shadow: 0 0 0 2px var(--wc-control-ring-offset, var(--color-white)), 0 0 0 4px var(--_wc-control-accent);
+        box-shadow: 0 0 0 2px var(--wc-control-ring-offset, var(--color-white)), 0 0 0 4px var(--wc-checkbox-accent, var(--wc-brand-primary, var(--_wc-control-accent)));
     }
 
     $filled: list.join(selector.append($toggles, ':checked'), '.wc-checkbox:indeterminate', comma);
@@ -898,6 +913,17 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         background-repeat: no-repeat;
     }
 
+    // The mark grows in over the shade of the other filled controls.
+    @include on('motion') {
+        #{$filled} {
+            animation: wc-tick 180ms ease-out;
+        }
+    }
+
+    @keyframes wc-tick {
+        from { background-size: 30% 30%, 100% 100%; }
+    }
+
     // Kind, state and drawing of the mark. "indeterminate" comes last so that it wins.
     $marks: (
         ('checkbox', 'checked', 'checkbox', "<svg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'><path d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/></svg>"),
@@ -906,13 +932,13 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
     );
     @each $kind, $state, $variable, $drawing in $marks {
         .wc-#{$kind}:#{$state} {
-            background-image: var(--wc-#{$variable}-icon, #{svg-url($drawing)});
+            background-image: var(--wc-#{$variable}-icon, #{svg-url($drawing)}), linear-gradient(to bottom right, transparent, #{ink(0.25)});
         }
     }
 
     @include on('hover') {
         #{$filled} {
-            &:hover,
+            &:not(:disabled):hover,
             &:focus {
                 border-color: transparent;
                 background-color: currentColor;

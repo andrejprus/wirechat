@@ -19,7 +19,7 @@
                     </div>
                 @elseif ($column['type'] === 'check')
                     <x-wirechat::label class="flex min-h-9 cursor-pointer items-center gap-2 text-sm">
-                        <x-wirechat::input type="checkbox" x-model="row.{{ $column['name'] }}" class="size-4" />
+                        <x-wirechat::checkbox x-model="row.{{ $column['name'] }}" />
                         {{ $column['label'] }}
                     </x-wirechat::label>
                 @else

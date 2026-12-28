@@ -33,11 +33,11 @@
         @endif
         <div class="flex flex-wrap gap-x-4 text-sm">
             <x-wirechat::label class="flex min-h-11 cursor-pointer items-center gap-2">
-                <x-wirechat::input type="checkbox" wire:model="hideName" dusk="forward-hide-name" class="size-5 rounded accent-primary-500" />
+                <x-wirechat::checkbox wire:model="hideName" dusk="forward-hide-name" />
                 {{ __('wirechat::chat.actions.forward.hide_name') }}
             </x-wirechat::label>
             <x-wirechat::label class="flex min-h-11 cursor-pointer items-center gap-2">
-                <x-wirechat::input type="checkbox" wire:model="hideCaptions" dusk="forward-hide-captions" class="size-5 rounded accent-primary-500" />
+                <x-wirechat::checkbox wire:model="hideCaptions" dusk="forward-hide-captions" />
                 {{ __('wirechat::chat.actions.forward.hide_captions') }}
             </x-wirechat::label>
         </div>

@@ -12,7 +12,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
             @if ($canRemember)
                 <x-wirechat::label class="flex items-center gap-2 text-zinc-600 dark:text-zinc-300">
-                    <x-wirechat::input type="checkbox" name="remember" value="1" class="size-4 accent-primary-600" :checked="(bool) old('remember')" />
+                    <x-wirechat::checkbox name="remember" value="1" :checked="(bool) old('remember')" />
                     {{ __('app::auth.login.remember') }}
                 </x-wirechat::label>
             @endif

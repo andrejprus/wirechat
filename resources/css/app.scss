@@ -128,6 +128,9 @@
         @apply focus:outline-hidden focus:bg-zinc-100/70 dark:focus:bg-zinc-800 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500;
         @apply transition duration-150 ease-in-out;
     }
+    .wc-dropdown-item .wc-glyph {
+        @apply m-0 size-4;
+    }
     .wc-reaction-picker > :where(button) {
         @apply rounded-md p-1 text-lg leading-none hover:bg-zinc-100 dark:hover:bg-zinc-800;
     }
@@ -367,21 +370,30 @@
         @apply appearance-none p-0 inline-block align-middle select-none shrink-0;
         print-color-adjust: exact;
         background-origin: border-box;
-        color: var(--_wc-control-accent);
+        color: var(--wc-checkbox-accent, var(--wc-brand-primary, var(--_wc-control-accent)));
         background-color: var(--_wc-control-bg);
         border: 1px solid var(--_wc-control-border);
         box-shadow: none;
+        @apply size-5 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50;
+    }
+    .wc-checkbox:not(:disabled):hover, .wc-radio:not(:disabled):hover {
+        border-color: var(--wc-checkbox-accent, var(--wc-brand-primary, var(--_wc-control-accent)));
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .wc-checkbox, .wc-radio {
+            transition: background-color 150ms ease-out, border-color 150ms ease-out;
+        }
     }
     .wc-checkbox {
-        border-radius: var(--wc-checkbox-radius, 0);
+        border-radius: var(--wc-checkbox-radius, 0.375rem);
     }
     .wc-radio {
         border-radius: var(--wc-radio-radius, 100%);
     }
-    .wc-checkbox:focus, .wc-radio:focus {
+    .wc-checkbox:focus-visible, .wc-radio:focus-visible {
         outline: 2px solid transparent;
         outline-offset: 2px;
-        box-shadow: 0 0 0 2px var(--wc-control-ring-offset, var(--color-white)), 0 0 0 4px var(--_wc-control-accent);
+        box-shadow: 0 0 0 2px var(--wc-control-ring-offset, var(--color-white)), 0 0 0 4px var(--wc-checkbox-accent, var(--wc-brand-primary, var(--_wc-control-accent)));
     }
     .wc-checkbox:checked, .wc-radio:checked, .wc-checkbox:indeterminate {
         border-color: transparent;
@@ -390,17 +402,27 @@
         background-position: center;
         background-repeat: no-repeat;
     }
+    @media (prefers-reduced-motion: no-preference) {
+        .wc-checkbox:checked, .wc-radio:checked, .wc-checkbox:indeterminate {
+            animation: wc-tick 180ms ease-out;
+        }
+    }
+    @keyframes wc-tick {
+        from {
+            background-size: 30% 30%, 100% 100%;
+        }
+    }
     .wc-checkbox:checked {
-        background-image: var(--wc-checkbox-icon, url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3E%3C/svg%3E"));
+        background-image: var(--wc-checkbox-icon, url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3E%3C/svg%3E")), linear-gradient(to bottom right, transparent, rgba(0, 0, 0, 0.25));
     }
     .wc-radio:checked {
-        background-image: var(--wc-radio-icon, url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3C/svg%3E"));
+        background-image: var(--wc-radio-icon, url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3C/svg%3E")), linear-gradient(to bottom right, transparent, rgba(0, 0, 0, 0.25));
     }
     .wc-checkbox:indeterminate {
-        background-image: var(--wc-checkbox-indeterminate-icon, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 16'%3E%3Cpath stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 8h8'/%3E%3C/svg%3E"));
+        background-image: var(--wc-checkbox-indeterminate-icon, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 16'%3E%3Cpath stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 8h8'/%3E%3C/svg%3E")), linear-gradient(to bottom right, transparent, rgba(0, 0, 0, 0.25));
     }
     @media (hover: hover) {
-        .wc-checkbox:checked:hover, .wc-checkbox:checked:focus, .wc-radio:checked:hover, .wc-radio:checked:focus, .wc-checkbox:indeterminate:hover, .wc-checkbox:indeterminate:focus {
+        .wc-checkbox:checked:not(:disabled):hover, .wc-checkbox:checked:focus, .wc-radio:checked:not(:disabled):hover, .wc-radio:checked:focus, .wc-checkbox:indeterminate:not(:disabled):hover, .wc-checkbox:indeterminate:focus {
             border-color: transparent;
             background-color: currentColor;
         }

@@ -56,7 +56,7 @@
         class="wc-gradient-surface w-[min(22rem,calc(100vw-2rem))] p-4 dark:bg-zinc-900 dark:text-white">
         <h2 class="text-sm font-semibold">{{ __('wirechat::chat.pins.heading') }}</h2>
         <x-wirechat::label class="mt-3 flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-            <x-wirechat::input type="checkbox" x-model="forBoth" dusk="pin-for-both" class="size-5 rounded accent-primary-500" />
+            <x-wirechat::checkbox x-model="forBoth" dusk="pin-for-both" />
             {{ __('wirechat::chat.pins.also_for', ['name' => $receiver?->wirechat_name ?? __('wirechat::chat.labels.user')]) }}
         </x-wirechat::label>
         <div class="mt-3 flex justify-end gap-2">

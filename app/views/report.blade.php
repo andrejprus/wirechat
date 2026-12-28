@@ -28,7 +28,7 @@
             @include('app::admin.field', ['name' => 'comment', 'label' => __('account::reports.comment'), 'long' => true])
             @if ($this->kind === 'message')
                 <x-wirechat::label class="flex items-center gap-2">
-                    <x-wirechat::input type="checkbox" wire:model="attach" class="size-4 accent-primary-600" />
+                    <x-wirechat::checkbox wire:model="attach" />
                     {{ __('account::reports.attach') }}
                 </x-wirechat::label>
             @endif

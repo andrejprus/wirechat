@@ -200,6 +200,21 @@ test('screen views are built from components', () => {
     }
 });
 
+test('every checkbox and radio button is a styled one', () => {
+    for (const folder of ['resources/views', 'app/views']) {
+        for (const file of readdirSync(folder, { recursive: true }).filter(name => name.endsWith('.blade.php'))) {
+            const path = join(folder, file).replaceAll('\\', '/');
+            const source = readFileSync(path, 'utf8');
+            if (/components\/checkbox(-switch)?\.blade\.php$/.test(path)) continue;
+            assert.doesNotMatch(source, /type=["']checkbox["']/, path + ': use x-wirechat::checkbox or checkbox-switch');
+            // A radio button is drawn by what follows it, or by the class.
+            for (const [tag] of source.matchAll(/<(?:x-wirechat::)?input\b[\s\S]*?\/?>(?=\s*(?:<|\{\{|@|$))/g)) {
+                if (/type=["']radio["']/.test(tag)) assert.match(tag, /sr-only|wc-radio/, path + ': ' + tag);
+            }
+        }
+    }
+});
+
 test('rejects commented-out code in Blade views', () => {
     for (const markup of [
         '{{-- <svg viewBox="0 0 24 24">\n    <path d="m19.5 8.25-7.5 7.5" />\n</svg>   --}}',

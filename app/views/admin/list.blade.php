@@ -115,8 +115,8 @@
                                 <td role="cell" class="wc-table-main">
                                     <div class="flex items-start gap-3">
                                         @if ($bulkActions)
-                                            <x-wirechat::input type="checkbox" value="{{ $row['id'] }}" wire:model.live="selected" aria-label="{{ __('account::lists.select', ['name' => $row['title']]) }}"
-                                                class="wc-checkbox mt-2.5 size-4 rounded" />
+                                            <x-wirechat::checkbox value="{{ $row['id'] }}" wire:model.live="selected" aria-label="{{ __('account::lists.select', ['name' => $row['title']]) }}"
+                                                class="mt-2" />
                                         @endif
                                         @isset($row['avatar'])
                                             <x-wirechat::avatar :src="$row['avatar']['src']" :group="$row['avatar']['group']" class="size-9" />

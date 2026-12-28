@@ -12,7 +12,7 @@
             {{-- Only a private chat has one other person to name. --}}
             @if ($conversation->isPrivate())
                 <x-wirechat::label x-show="offersChoice" class="mt-3 flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-                    <x-wirechat::input type="checkbox" x-model="forEveryone" dusk="delete-for-everyone-choice" class="size-5 shrink-0 rounded accent-primary-500" />
+                    <x-wirechat::checkbox x-model="forEveryone" dusk="delete-for-everyone-choice" />
                     <span class="min-w-0 wrap-anywhere">{{ __('wirechat::chat.actions.delete_message.also_for', ['name' => $receiver?->wirechat_name ?? __('wirechat::chat.labels.user')]) }}</span>
                 </x-wirechat::label>
             @endif
