@@ -25,5 +25,3 @@ export function disposer() {
         },
     };
 }
-
-export type Disposer = ReturnType<typeof disposer>;

@@ -193,6 +193,8 @@ function controller(root: HTMLElement) {
 
             return;
         }
+        // The page left while the answer was on its way.
+        if (gone) return;
         state = next;
 
         const theirs = next.identities[config.peer];
@@ -217,7 +219,7 @@ function controller(root: HTMLElement) {
         const key = envelope ? await read<CryptoKey>(at('key', config.conversation, envelope.v)) : undefined;
         const payload = envelope && key ? await decryptMessage(key, config.conversation, message.sender, envelope) : null;
         const result = { message, payload, uuid: payload ? envelope!.u : null };
-        if (payload) decrypted.set(`${message.id}:${message.body}`, result);
+        if (payload && !gone) decrypted.set(`${message.id}:${message.body}`, result);
 
         return result;
     }
@@ -274,6 +276,8 @@ function controller(root: HTMLElement) {
 
     async function draw(messages: Message[]) {
         const items = await Promise.all(messages.map(open));
+        // Leaving cleared the list: no readable text goes back into it.
+        if (gone) return;
         const used = new Set<string>();
         for (const item of items) {
             // A repeated identifier is a replayed message.

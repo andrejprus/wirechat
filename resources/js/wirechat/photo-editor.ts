@@ -36,8 +36,6 @@ export function taggedPeople(trigger: HTMLElement | null): Tag[] {
     }
 }
 
-export const taggedIds = (trigger: HTMLElement | null) => taggedPeople(trigger).map(tag => tag.id);
-
 export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: [], failed: '', tooLarge: '' }) {
     const layer = dialogLayer();
     const emojiLayer = dialogLayer();
@@ -56,7 +54,8 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
         canTag: config.canTag,
         stickers: config.stickers,
         colours,
-        src: '',
+        // Null while closed: an empty address fires an error event when a chat opens.
+        src: null as string | null,
         drawable: false,
         width: 0,
         draft: '',
@@ -229,7 +228,7 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
             if (this.src) URL.revokeObjectURL(this.src);
             drawing = undefined;
             held = undefined;
-            this.src = '';
+            this.src = null;
             this.drawable = false;
             this.draft = '';
             this.search = '';

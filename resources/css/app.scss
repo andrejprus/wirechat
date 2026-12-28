@@ -6,6 +6,7 @@
 /* Sources and theme. */
 @source '../views/**/*.blade.php';
 @source '../../dist/wirechat.min.js';
+@source '../../dist/secret/chat.min.js';
 @source '../../app/Livewire/**/*.php';
 /*
  * Theming: every `--wc-*` variable read as `var(--wc-name, default)` below is optional. The

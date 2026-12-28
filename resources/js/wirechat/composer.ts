@@ -1,7 +1,7 @@
 // The footer of a chat: the state shared by a new message, a reply and an edit.
 import { focusInPlace } from './dom';
 import { component } from './alpine';
-import { accepted, extensionOf, uploadFiles, warn } from './composer-uploads';
+import { accepted, extensionOf, resetTransfer, uploadFiles, warn } from './composer-uploads';
 import type { Composer, Original, Transfer, UploadOptions } from './composer-wire';
 import { emojiPicker } from './emoji';
 import { followLayer } from './layers';
@@ -133,12 +133,11 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
             else rest?.();
         },
         cancelTransfer() {
-            const { field, transmitting } = this.transfer;
+            const { transfer } = this;
+            const { field, transmitting } = transfer;
             if (!field) return;
-            this.transfer.attempt++;
-            this.transfer.field = null;
-            this.transfer.transmitting = false;
-            this.transfer.progress = 0;
+            transfer.attempt++;
+            resetTransfer(transfer);
             if (transmitting) this.$wire.cancelUpload(field);
         },
         cancelReply() {

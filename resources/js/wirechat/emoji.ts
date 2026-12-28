@@ -72,19 +72,19 @@ export function emojiPicker() {
             const mount = () => {
                 if (!disposed) this.emojiPickerMounted = true;
             };
-            const load = () => {
+            const connect = () => {
                 if (emojiPickerReady()) return mount();
-                void loadEmojiPicker().then(mount, () => {
+                void load().then(mount, () => {
                     if (!disposed) this.emojiPickerState = 'failed';
                 });
             };
             const failed = this.emojiPickerState === 'failed';
             this.emojiPickerState = 'loading';
-            if (!failed || !this.emojiPickerMounted) return load();
+            if (!failed || !this.emojiPickerMounted) return connect();
             // An element that could not read its data never tries again: take a new one.
             stopWatchingPicker?.();
             this.emojiPickerMounted = false;
-            void this.$nextTick(load);
+            void this.$nextTick(connect);
         },
         configureEmojiPicker(picker: Picker, labels?: Picker['i18n']) {
             // Read the common labels only when a picker actually mounts. The

@@ -51,6 +51,12 @@ interface PhotoEdit {
     tooLarge: string;
 }
 
+export function resetTransfer(transfer: Transfer) {
+    transfer.field = null;
+    transfer.transmitting = false;
+    transfer.progress = 0;
+}
+
 export function uploadFiles(composer: Uploading, type: Field, files: File[], after?: (name?: string) => void, edit?: PhotoEdit) {
     const { transfer, uploadOptions: options } = composer;
     const rules = options.compression;
@@ -58,12 +64,7 @@ export function uploadFiles(composer: Uploading, type: Field, files: File[], aft
     transfer.progress = 0;
     const attempt = transfer.attempt;
     const stopped = () => transfer.disposed || transfer.attempt !== attempt;
-    const reset = () => {
-        if (stopped()) return;
-        transfer.field = null;
-        transfer.transmitting = false;
-        transfer.progress = 0;
-    };
+    const reset = () => { if (!stopped()) resetTransfer(transfer); };
     if (type !== 'media' || (!edit?.layers.length && (!rules || !files.some(isPhoto)))) {
         return transmit(files);
     }

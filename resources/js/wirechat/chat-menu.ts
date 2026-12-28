@@ -69,6 +69,8 @@ export function wirechatChatMenu() {
         },
 
         destroy() {
+            // An answer still on its way must not open a menu for a list that left.
+            wanted++;
             this.close(false);
             listening?.abort();
             press?.abort();
