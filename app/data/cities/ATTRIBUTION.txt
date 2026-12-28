@@ -3,3 +3,5 @@ Cities above 15,000 people; Lithuania from 500 people and its municipal centres.
 app/data/timezones.json: the time zones of the countries and of these cities, from the
 timezone column of the GeoNames cities15000 dump: per country that of the capital (else of
 the largest city), and by name the cities that differ from it.
+Corrected by hand: countries of one zone keep it, Kota Sambas (ID) is Asia/Pontianak and
+Antarctica is Antarctica/McMurdo.
