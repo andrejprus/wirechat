@@ -69,7 +69,7 @@ class Bin extends Component
 
         $this->purgingId = null;
         $this->resetConfirmation();
-        $this->notifyDone(__('account::usercard.done'), key: 'admin');
+        $this->notifyRecorded($removal->kind === 'group' ? 'group_deleted' : 'account_purged');
     }
 
     private function rightFor(Removal $removal): string
