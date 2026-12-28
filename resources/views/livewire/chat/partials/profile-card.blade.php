@@ -1,5 +1,5 @@
 {{-- What a person says about themselves. An application gives it as rows ("wirechat_details") or as one subtitle. --}}
-@if (filled($receiver?->getAttributes()['wirechat_details'] ?? null) || filled($receiver?->getAttributes()['wirechat_tags'] ?? null) || filled($receiver?->wirechat_subtitle))
+@if (filled($receiver?->getAttributes()['wirechat_details'] ?? null) || filled($receiver?->getAttributes()['wirechat_tags'] ?? null) || filled($receiver?->wirechat_visible_subtitle))
     <x-wirechat::info.card dusk="info-profile">
         <dl>
             @if (filled($receiver->getAttributes()['wirechat_details'] ?? null))
@@ -15,9 +15,9 @@
                         </dd>
                     </div>
                 @endforeach
-            @elseif (filled($receiver->wirechat_subtitle))
+            @elseif (filled($receiver->wirechat_visible_subtitle))
                 <div class="px-4 py-2">
-                    <dd class="wrap-anywhere whitespace-pre-line text-[15px] dark:text-white" dir="auto">{{ $receiver->wirechat_subtitle }}</dd>
+                    <dd class="wrap-anywhere whitespace-pre-line text-[15px] dark:text-white" dir="auto">{{ $receiver->wirechat_visible_subtitle }}</dd>
                 </div>
             @endif
         </dl>

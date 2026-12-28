@@ -90,13 +90,14 @@ class AuthServiceProvider extends ServiceProvider
         // extended biography out of lists, search results and model payloads.
         View::composer('wirechat::livewire.chat.info', static function ($view): void {
             $receiver = $view->getData()['receiver'] ?? null;
-            if ($receiver instanceof User && auth()->user() instanceof User && ProfileDetails::available()
-                && app(Privacy::class)->showsProfile($receiver)) {
+            if ($receiver instanceof User && auth()->user() instanceof User && ProfileDetails::available()) {
                 $profile = $receiver->profile()->first();
                 if ($profile) {
-                    $view->with('receiver', (clone $receiver)->setAttribute('wirechat_subtitle', $profile->introduction())
-                        ->setAttribute('wirechat_tags', $profile->interests ?? [])
-                        ->setAttribute('wirechat_details', $profile->details()));
+                    // Whoever may not see the profile still gets the username, to know who this is.
+                    $shown = app(Privacy::class)->showsProfile($receiver);
+                    $view->with('receiver', (clone $receiver)->setAttribute('wirechat_subtitle', $shown ? $profile->introduction() : null)
+                        ->setAttribute('wirechat_tags', $shown ? $profile->interests ?? [] : [])
+                        ->setAttribute('wirechat_details', $shown ? $profile->details() : $profile->identity()));
                 }
             }
         });

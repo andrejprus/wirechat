@@ -63,6 +63,16 @@ final class UserProfile extends Model
         return $details;
     }
 
+    /**
+     * The row of details() that everybody sees.
+     *
+     * @return list<array{label: string, value: string}>
+     */
+    public function identity(): array
+    {
+        return $this->username ? [['label' => __('account::profile.username'), 'value' => '@'.$this->username]] : [];
+    }
+
     /** Only the contact fields shown inside an authorized private chat. */
     public function introduction(): string
     {

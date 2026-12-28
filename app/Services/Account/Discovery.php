@@ -76,7 +76,10 @@ final class Discovery
         return preg_match('/\A[1-9]\d{7,14}\z/', $digits) === 1 ? '+'.$digits : null;
     }
 
-    /** The dialling code of a country, for the hint; empty where unknown. */
+    /**
+     * The dialling code of a country, for the hint; empty where unknown.
+     * Data of GeoNames (countryInfo.txt), see app/data/dialling.json.
+     */
     public static function diallingCode(string $country): string
     {
         $codes = (array) json_decode((string) file_get_contents(dirname(__DIR__, 2).'/data/dialling.json'), true);
