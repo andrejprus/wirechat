@@ -627,7 +627,7 @@
         container: wc-settings/size;
     }
     .wc-settings-body {
-        @apply min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 wrap-anywhere;
+        @apply relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 wrap-anywhere;
         scrollbar-width: thin;
     }
     .wc-settings-group {

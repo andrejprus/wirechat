@@ -1191,7 +1191,8 @@ $profile-on-show: '> div:not([inert]:not([data-wc-closing]), [data-wc-entering])
     }
 
     .wc-settings-body {
-        @apply min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 wrap-anywhere;
+        // Positioned, so that hidden radios and captions scroll with it and stretch nothing around it.
+        @apply relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 wrap-anywhere;
         scrollbar-width: thin;
     }
 

@@ -89,6 +89,7 @@
     <x-wirechat::button
         variant="plain"
         dusk="group-invite-action"
+        icon="users"
         data-wc-invite-token="{{ $encryptedInviteLink }}"
         wire:click="handleOpenChat($event.currentTarget.dataset.wcInviteToken)"
         data-invite-link="true"
