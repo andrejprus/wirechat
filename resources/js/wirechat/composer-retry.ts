@@ -4,8 +4,11 @@ import { disposer } from './disposer';
 import { quietFailures } from './failures';
 import { privateEvent } from './private-storage';
 
-/** Waits between attempts, for a connection that returns without the browser saying so. */
-const delays = [5_000, 15_000, 30_000, 60_000, 120_000];
+/**
+ * Waits between attempts, for a connection that returns without the browser saying
+ * so: about a quarter of an hour in all, then the send is given up.
+ */
+const delays = [5_000, 15_000, 30_000, 60_000, ...Array<number>(7).fill(120_000)];
 /** After reconnecting the chat first reads what it missed. */
 const reconnect = 1_000;
 /** These change what a send carries, not always visibly. */
@@ -24,6 +27,7 @@ export interface RetryWire {
     $hook?(name: 'morphed', callback: () => void): (() => void) | undefined;
     $interceptAction?(callback: (hooks: { action: { name: string } }) => void): (() => void) | undefined;
     interceptMessage(name: 'canSendAgain', callback: (hooks: { onError(handler: () => void): void }) => void): () => void;
+    interceptMessage(callback: (hooks: { message: object; onFinish(handler: () => void): void }) => void): () => void;
 }
 
 interface Composer {
@@ -41,6 +45,8 @@ export function keepResending(input: HTMLTextAreaElement, wire: RetryWire, compo
     let tried = 0;
     let running = false;
     let stopped = false;
+    /** Requests of this chat that have not finished. */
+    const pending = new Set<object>();
 
     /** Everything a send carries. The reply is a model, which only the snapshot names. */
     const mark = () => JSON.stringify([
@@ -56,7 +62,12 @@ export function keepResending(input: HTMLTextAreaElement, wire: RetryWire, compo
         clearTimeout(timer);
         if (delay !== undefined) timer = setTimeout(() => void attempt(), delay);
     };
-    const backOff = () => later(delays[tried++]);
+    const backOff = () => {
+        const delay = delays[tried++];
+        // Nothing would ever send it: the notice must not go on saying so. Offline, 'online' still will.
+        if (delay === undefined && window.navigator.onLine !== false) return disarm();
+        later(delay);
+    };
 
     async function attempt() {
         check();
@@ -80,7 +91,9 @@ export function keepResending(input: HTMLTextAreaElement, wire: RetryWire, compo
             check();
             if (armed !== expected) return;
             if (!allowed) return disarm();
-            if (composer.busy()) return later(delays[0]);
+            // Behind another request this one would be built later, from a draft
+            // that may have changed by then.
+            if (composer.busy() || pending.size) return later(reconnect);
             await composer.send();
         } finally {
             running = false;
@@ -90,12 +103,21 @@ export function keepResending(input: HTMLTextAreaElement, wire: RetryWire, compo
 
     const stops = disposer();
     stops.on(input, 'input', check);
-    stops.on(window, 'online', () => { if (armed !== undefined) later(reconnect); });
+    stops.on(window, 'online', () => {
+        if (armed === undefined) return;
+        // The network is often not ready yet when the browser says so.
+        tried = 0;
+        later(reconnect);
+    });
     stops.on(window, privateEvent, disarm);
     stops.on(document, 'livewire:navigating', disarm);
     stops.add(wire.$hook?.('morphed', check));
     stops.add(wire.$interceptAction?.(({ action }) => { if (changes.has(action.name)) disarm(); }));
     stops.add(wire.interceptMessage('canSendAgain', ({ onError }) => onError(disarm)));
+    stops.add(wire.interceptMessage(({ message, onFinish }) => {
+        pending.add(message);
+        onFinish(() => pending.delete(message));
+    }));
 
     return {
         mark,

@@ -118,10 +118,9 @@ export function wirechatDraft(body?: string | null) {
                 // Only a send without any answer is repeated.
                 let lost = false;
                 let sent: string | undefined;
-                const expected = retry?.mark();
                 const started = Date.now();
                 retry?.disarm();
-                const stop = this.$wire.interceptMessage('sendMessage', ({ onSend, onSuccess, onCancel, onFailure, onError, cancel }) => {
+                const stop = this.$wire.interceptMessage('sendMessage', ({ onSend, onSuccess, onCancel, onFailure, onError }) => {
                     let submitted: string;
                     onCancel(markRejected);
                     onFailure(() => { lost = true; markRejected(); });
@@ -137,8 +136,6 @@ export function wirechatDraft(body?: string | null) {
                         });
                     });
                     sent = retry?.mark();
-                    // A queued request is built only now: what changed meanwhile is not sent.
-                    if (repeated && sent !== expected) cancel();
                 });
                 const wire = this.$wire;
                 const attempt = wire.sendAttempt;
