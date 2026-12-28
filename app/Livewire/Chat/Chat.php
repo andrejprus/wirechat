@@ -10,6 +10,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Js;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
@@ -228,6 +229,9 @@ class Chat extends Component
 
     #[Locked]
     public $totalMessageCount;
+
+    /** @var array<string, HtmlString> Message menu entries drawn in this request, by what they were drawn for. */
+    private array $drawnMenuEntries = [];
 
     #[FlatInput]
     public array $media = [];
@@ -2280,6 +2284,18 @@ class Chat extends Component
                 ? $this->incomingMessageId
                 : null,
         ];
+    }
+
+    /**
+     * Menu entries that name no message, since the click finds it: rows with the
+     * same permissions share one rendering of them.
+     *
+     * @param  array<string, mixed>  $data  everything the partial reads
+     */
+    protected function repeatedMenuEntries(string $partial, array $data): HtmlString
+    {
+        return $this->drawnMenuEntries[app()->getLocale().$partial.serialize($data)]
+            ??= new HtmlString(view('wirechat::livewire.chat.partials.'.$partial, $data)->render());
     }
 
     protected function keepsSearchBar(): bool

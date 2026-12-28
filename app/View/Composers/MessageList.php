@@ -71,6 +71,7 @@ class MessageList extends Composer
                 'components.actions.copy', 'components.attachment-bubble', 'components.video', 'components.recording-player',
                 'components.receipt', 'components.audio-player', 'components.player-icons',
                 'components.button', 'components.glyph', 'components.unread-divider', 'livewire.chat.partials.message-actions',
+                'livewire.chat.partials.message-menu-reactions', 'livewire.chat.partials.message-menu-entries',
                 'components.link', 'components.wallpaper-chip', 'components.textarea', 'components.field-error',
                 'livewire.chat.partials.read-info', 'livewire.chat.partials.mention-list', 'livewire.chat.partials.reply',
                 'livewire.chat.partials.edit-form', 'livewire.chat.partials.reactions',
