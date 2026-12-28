@@ -209,7 +209,7 @@ class AccountRemoval
                     $heir->forceFill(['exited_at' => null]);
                 }
 
-                if ($arrives && $heir !== null) {
+                if ($arrives) {
                     app(MembershipMessages::class)->record($membership->conversation, $heir, 'added');
                 }
             }
