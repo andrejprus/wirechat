@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <group android:translateX="22" android:translateY="22">
-        <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
-            android:pathData="M14,6h24a10,10 0,0 1,10 10v5H32A11,11 0,0 0,21 32v6h-1l-11,9v-10.6A10,10 0,0 1,4 28V16A10,10 0,0 1,14 6ZM32,24h20a8,8 0,0 1,8 8v12a8,8 0,0 1,-6 7.75V60l-10,-8H32a8,8 0,0 1,-8 -8V32a8,8 0,0 1,8 -8ZM31,39l4,-4 4,5 10,-11 4,4 -14,15Z" />
+    <group android:translateX="22" android:translateY="21.5">
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+        android:pathData="M32 11C19 11 9 19.7 9 31c0 5.4 2.3 10.2 6.1 13.8L12.5 54l11.3-4.2c2.6.8 5.3 1.2 8.2 1.2 13 0 23-8.7 23-20S45 11 32 11ZM15.96 29.1L21.96 38.6A3 3 0 0 0 26.9 38.8L32 32L37.1 38.8A3 3 0 0 0 42.04 38.6L48.04 29.1A3 3 0 0 0 42.96 25.9L39.29 31.72L34.4 25.2A3 3 0 0 0 29.6 25.2L24.71 31.72L21.04 25.9A3 3 0 0 0 15.96 29.1Z" />
     </group>
 </vector>

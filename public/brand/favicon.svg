@@ -1,12 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Logo: two message bubbles, the second accepted">
-    <style>@media (prefers-color-scheme: dark) { .a { fill: #2dd4bf } .b { fill: #fbbf24 } }</style>
-    <!-- First message. The gap around the second bubble is cut out, so it works on any background. -->
-    <mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
-        <path fill="#fff" d="M0 0h64v64H0z"/>
-        <path fill="#000" stroke="#000" stroke-width="6" stroke-linejoin="round" d="M32 24h20a8 8 0 0 1 8 8v12a8 8 0 0 1-6 7.75V60l-10-8H32a8 8 0 0 1-8-8V32a8 8 0 0 1 8-8Z"/>
-    </mask>
-    <path class="a" fill="#0f766e" mask="url(#gap)" d="M14 6h24a10 10 0 0 1 10 10v12a10 10 0 0 1-10 10H20l-11 9v-10.6A10 10 0 0 1 4 28V16A10 10 0 0 1 14 6Z"/>
-    <!-- Second bubble: the conversation that opens once the request is accepted. -->
-    <path class="b" fill="#f59e0b" d="M32 24h20a8 8 0 0 1 8 8v12a8 8 0 0 1-6 7.75V60l-10-8H32a8 8 0 0 1-8-8V32a8 8 0 0 1 8-8Z"/>
-    <path class="c" fill="none" stroke="#18181b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M33.5 38.5l5.5 5.5 11-11.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Wirechat">
+    <rect width="64" height="64" rx="15" fill="#0f766e"/>
+    <path fill="#fff" d="M32 11C19 11 9 19.7 9 31c0 5.4 2.3 10.2 6.1 13.8L12.5 54l11.3-4.2c2.6.8 5.3 1.2 8.2 1.2 13 0 23-8.7 23-20S45 11 32 11Z"/>
+    <path fill="#0f766e" d="M15.96 29.1L21.96 38.6A3 3 0 0 0 26.9 38.8L32 32L37.1 38.8A3 3 0 0 0 42.04 38.6L48.04 29.1A3 3 0 0 0 42.96 25.9L39.29 31.72L34.4 25.2A3 3 0 0 0 29.6 25.2L24.71 31.72L21.04 25.9A3 3 0 0 0 15.96 29.1Z"/>
 </svg>

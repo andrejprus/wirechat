@@ -2584,11 +2584,11 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
     height: var(--wc-app-logo-size, --spacing(7));
     margin-right: var(--wc-app-logo-gap, --spacing(2));
     vertical-align: var(--wc-app-logo-offset, -0.3rem);
-    background: var(--wc-app-logo, url("/brand/logo.svg")) center / contain no-repeat;
+    background: var(--wc-app-logo, url("/brand/logo.svg?v=2")) center / contain no-repeat;
 }
 
 .dark:has(> head > meta[name="wirechat-app"]) h2[dusk="heading"]::before {
-    background-image: var(--wc-app-logo-dark, url("/brand/logo-dark.svg"));
+    background-image: var(--wc-app-logo-dark, url("/brand/logo-dark.svg?v=2"));
 }
 
 /* Keep the framing controls beside the preview in short dialogs and widgets. */

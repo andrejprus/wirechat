@@ -7,6 +7,7 @@
     <color name="line">#D4D4D8</color>
     <color name="accent">#0F766E</color>
     <color name="brand">#0F766E</color>
+    <color name="mark">#0F766E</color>
     <color name="button_text">#FFFFFF</color>
     <color name="warning">#B42318</color>
     <bool name="light_bars">true</bool>

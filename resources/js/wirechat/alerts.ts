@@ -139,7 +139,21 @@ export function openChat({ url, conversation, panel }: ChatTarget) {
     }
 }
 
-async function show(title: string, options: Alert['options']) {
+/** The host's own pictures, named by meta tags. A sender's avatar comes before the icon. */
+function hostPictures() {
+    const pictures: { icon?: string; badge?: string } = {};
+
+    for (const name of ['icon', 'badge'] as const) {
+        const content = document.querySelector<HTMLMetaElement>('meta[name="wirechat-notification-' + name + '"]')?.content;
+        if (content) pictures[name] = content;
+    }
+
+    return pictures;
+}
+
+async function show(title: string, alert: Alert['options']) {
+    const options = { ...hostPictures(), ...alert };
+
     // Phones show notifications only through a service worker.
     const registration = await navigator.serviceWorker?.getRegistration?.().catch(() => undefined);
 

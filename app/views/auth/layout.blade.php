@@ -5,7 +5,7 @@
     @include('app::layouts.app-shell')
     <meta name="referrer" content="same-origin">
     <title>{{ $title }} - {{ config('app.name') }}</title>
-    <link rel="icon" href="{{ $brandIcon ?? '/brand/favicon.svg' }}">
+    <link rel="icon" href="{{ $brandIcon ?? '/brand/favicon.svg?v=2' }}">
 
     <x-wirechat::appearance-script />
 
@@ -19,8 +19,8 @@
             @if ($brandLogo)
                 <img src="{{ $brandLogo }}" alt="" width="56" height="56" class="mx-auto mb-3 size-14">
             @else
-                <img src="/brand/logo.svg" alt="" width="56" height="56" class="mx-auto mb-3 size-14 dark:hidden">
-                <img src="/brand/logo-dark.svg" alt="" width="56" height="56" class="mx-auto mb-3 hidden size-14 dark:block">
+                <img src="/brand/logo.svg?v=2" alt="" width="56" height="56" class="mx-auto mb-3 size-14 dark:hidden">
+                <img src="/brand/logo-dark.svg?v=2" alt="" width="56" height="56" class="mx-auto mb-3 hidden size-14 dark:block">
             @endif
             <p class="mb-6 text-center text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                 {{ config('app.name') }}
