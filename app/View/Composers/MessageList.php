@@ -61,6 +61,9 @@ class MessageList extends Composer
                 'components.actions.copy', 'components.attachment-bubble', 'components.video', 'components.recording-player',
                 'components.receipt', 'components.audio-player', 'components.player-icons',
                 'components.button', 'components.glyph', 'components.unread-divider', 'livewire.chat.partials.message-actions',
+                'components.link', 'components.wallpaper-chip', 'components.textarea', 'components.field-error',
+                'livewire.chat.partials.read-info', 'livewire.chat.partials.mention-list', 'livewire.chat.partials.reply',
+                'livewire.chat.partials.edit-form', 'livewire.chat.partials.reactions',
             );
         if ($usesHistoryViewport) {
             $title = $context['isGroup'] ? $conversation->group?->name : $component->receiver?->wirechat_name;
@@ -140,6 +143,7 @@ class MessageList extends Composer
                 ], array_slice($list['reactionEmojis'], 0, 6))
                 : [],
             'usesHistoryViewport' => $usesHistoryViewport,
+            'searchesMessages' => $panel->hasMessageSearch(),
             'replyPhotos' => ReplyPreview::images($parents, $conversation, $panel),
         ];
     }
@@ -349,6 +353,9 @@ class MessageList extends Composer
             $video = MediaFrame::video($attachment);
         }
 
+        $sender = $parent ? ($message->ownedBy($auth) ? $you : $name($message)) : null;
+        $receiver = $parent ? ($parent->ownedBy($auth) ? $you : $name($parent)) : null;
+
         return $video + [
             'key' => $key,
             'message' => $message,
@@ -387,8 +394,15 @@ class MessageList extends Composer
             // Neighbours within the same day.
             'previousMessage' => $key > 0 ? $messageGroup->get($key - 1) : null,
             'nextMessage' => $key < $messageGroup->count() - 1 ? $messageGroup->get($key + 1) : null,
-            'sender' => $parent ? ($message->ownedBy($auth) ? $you : $name($message)) : null,
-            'receiver' => $parent ? ($parent->ownedBy($auth) ? $you : $name($parent)) : null,
+            'sender' => $sender,
+            'receiver' => $receiver,
+            'replyLabel' => match (true) {
+                ! $parent => null,
+                $parent->ownedBy($auth) && $message->ownedBy($auth) => __('wirechat::chat.labels.you_replied_to_yourself'),
+                $parent->ownedBy($auth) => __('wirechat::chat.labels.participant_replied_to_you', ['sender' => $sender]),
+                $message->ownedBy($parent->sendable) => __('wirechat::chat.labels.participant_replied_to_themself', ['sender' => $sender]),
+                default => __('wirechat::chat.labels.participant_replied_other_participant', ['sender' => $sender, 'receiver' => $receiver]),
+            },
             'reactionGroups' => $context['hasReactions'] ? $this->reactionGroups($message, $context['authParticipant']) : [],
         ];
     }

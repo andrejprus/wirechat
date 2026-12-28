@@ -26,6 +26,7 @@ class ChatFooter extends Composer
             'livewire.chat.partials.file', 'livewire.chat.partials.group-invite',
             'livewire.chat.partials.previews', 'livewire.chat.partials.recorder', 'livewire.chat.partials.media-viewer',
             'livewire.presence', 'livewire.chat.partials.activity', 'livewire.chat.partials.status',
+            'livewire.chat.partials.receiver-name',
         );
     }
 
