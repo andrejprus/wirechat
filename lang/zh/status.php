@@ -6,6 +6,7 @@ return [
     'set' => '设置状态',
     'text' => '状态文字',
     'choose_emoji' => '选择表情符号', 'clear_emoji' => '移除表情符号',
+    'own' => '你的快捷状态', 'recent' => '最近使用', 'clear_recent' => '清除最近使用', 'clear_recent_confirm' => '移除所有最近使用的状态？', 'remove' => '移除“:name”', 'remove_confirm' => '从列表中移除“:name”？', 'restore' => '恢复预设状态', 'keep' => '保存为快捷状态',
     'emoji' => '表情符号',
     'expires' => '清除时间',
     'clear' => '清除状态',

@@ -6,6 +6,7 @@ return [
     'set' => 'Set a status',
     'text' => 'Status text',
     'choose_emoji' => 'Choose emoji', 'clear_emoji' => 'Remove emoji',
+    'own' => 'Your quick statuses', 'recent' => 'Recent', 'clear_recent' => 'Clear recent', 'clear_recent_confirm' => 'Remove all recent statuses?', 'remove' => 'Remove :name', 'remove_confirm' => 'Remove “:name” from the list?', 'restore' => 'Restore ready-made statuses', 'keep' => 'Keep as quick status',
     'emoji' => 'Emoji',
     'expires' => 'Clear after',
     'clear' => 'Clear status',

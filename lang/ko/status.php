@@ -6,6 +6,7 @@ return [
     'set' => '상태 설정',
     'text' => '상태 문구',
     'choose_emoji' => '이모지 선택', 'clear_emoji' => '이모지 제거',
+    'own' => '내 빠른 상태', 'recent' => '최근', 'clear_recent' => '최근 항목 지우기', 'clear_recent_confirm' => '최근 상태를 모두 삭제할까요?', 'remove' => '“:name” 삭제', 'remove_confirm' => '“:name”을(를) 목록에서 삭제할까요?', 'restore' => '기본 상태 복원', 'keep' => '빠른 상태로 저장',
     'emoji' => '이모지',
     'expires' => '다음 시간 후 지우기',
     'clear' => '상태 지우기',

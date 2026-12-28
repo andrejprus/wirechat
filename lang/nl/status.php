@@ -6,6 +6,7 @@ return [
     'set' => 'Status instellen',
     'text' => 'Statustekst',
     'choose_emoji' => 'Emoji kiezen', 'clear_emoji' => 'Emoji verwijderen',
+    'own' => 'Je snelle statussen', 'recent' => 'Recent', 'clear_recent' => 'Recente wissen', 'clear_recent_confirm' => 'Alle recente statussen verwijderen?', 'remove' => '“:name” verwijderen', 'remove_confirm' => '“:name” uit de lijst verwijderen?', 'restore' => 'Kant-en-klare statussen herstellen', 'keep' => 'Bewaren als snelle status',
     'emoji' => 'Emoji',
     'expires' => 'Wissen na',
     'clear' => 'Status wissen',

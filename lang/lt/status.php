@@ -6,6 +6,7 @@ return [
     'set' => 'Nustatyti būseną',
     'text' => 'Būsenos tekstas',
     'choose_emoji' => 'Pasirinkti jaustuką', 'clear_emoji' => 'Pašalinti jaustuką',
+    'own' => 'Jūsų greitosios būsenos', 'recent' => 'Naujausios', 'clear_recent' => 'Išvalyti naujausias', 'clear_recent_confirm' => 'Pašalinti visas naujausias būsenas?', 'remove' => 'Pašalinti „:name“', 'remove_confirm' => 'Pašalinti „:name“ iš sąrašo?', 'restore' => 'Atkurti paruoštas būsenas', 'keep' => 'Išsaugoti kaip greitąją būseną',
     'emoji' => 'Jaustukas',
     'expires' => 'Išvalyti po',
     'clear' => 'Išvalyti būseną',

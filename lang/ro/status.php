@@ -6,6 +6,7 @@ return [
     'set' => 'Setează o stare',
     'text' => 'Textul stării',
     'choose_emoji' => 'Alege emoji', 'clear_emoji' => 'Elimină emoji',
+    'own' => 'Stările tale rapide', 'recent' => 'Recente', 'clear_recent' => 'Șterge recentele', 'clear_recent_confirm' => 'Elimini toate stările recente?', 'remove' => 'Elimină „:name”', 'remove_confirm' => 'Elimini „:name” din listă?', 'restore' => 'Restaurează stările predefinite', 'keep' => 'Păstrează ca stare rapidă',
     'emoji' => 'Emoji',
     'expires' => 'Șterge după',
     'clear' => 'Șterge starea',

@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\Livewire\Chats;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -13,8 +14,10 @@ use Wirechat\Wirechat\Livewire\Concerns\OffersEmojiCatalog;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
+use Wirechat\Wirechat\Models\StatusChoice;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\DateFormats;
+use Wirechat\Wirechat\Services\StatusChoices;
 use Wirechat\Wirechat\Services\Statuses;
 
 /** The viewer's own status: write one, pick how long it stays, or clear it. */
@@ -101,23 +104,60 @@ class Status extends ModalComponent
         $this->resetValidation();
     }
 
+    /** Fills the form with a kept or lately used status. */
+    public function useChoice(mixed $id): void
+    {
+        $choice = app(StatusChoices::class)->find($this->choiceOwner(), $this->choiceId($id));
+        abort_unless($choice !== null, 404);
+
+        $this->text = (string) $choice->text;
+        $this->emoji = (string) $choice->emoji;
+        $this->resetValidation();
+    }
+
+    /** Keeps what the form holds as a quick choice, without setting it. */
+    public function keepChoice(): void
+    {
+        $owner = $this->choiceOwner();
+        [$text, $emoji] = $this->written();
+
+        if ($this->withinRateLimit('status')) {
+            app(StatusChoices::class)->keep($owner, $text, $emoji);
+            $this->resetValidation();
+        }
+    }
+
+    public function removeChoice(mixed $id): void
+    {
+        app(StatusChoices::class)->forget($this->choiceOwner(), $this->choiceId($id));
+    }
+
+    public function clearRecent(): void
+    {
+        app(StatusChoices::class)->forgetRecent($this->choiceOwner());
+    }
+
+    public function removePreset(mixed $key): void
+    {
+        abort_unless(is_string($key) && isset(self::PRESETS[$key]), 422);
+        app(StatusChoices::class)->hide($this->choiceOwner(), $key);
+    }
+
+    public function restorePresets(): void
+    {
+        app(StatusChoices::class)->restore($this->choiceOwner());
+    }
+
     public function save(): void
     {
         abort_unless(auth()->check(), 401);
         $this->authorizeDialog();
         abort_unless($this->panel()->allowsStatusOf(auth()->user()), 403, __('wirechat::status.not_allowed'));
 
-        $text = is_string($this->text) ? trim((string) preg_replace('/[\s\p{Cc}]+/u', ' ', $this->text)) : '';
-        $emoji = is_string($this->emoji) ? trim($this->emoji) : '';
+        [$text, $emoji] = $this->written();
 
-        validator(['text' => $text, 'duration' => $this->duration], [
-            'text' => ['required', 'string', 'max:'.Statuses::TEXT_LENGTH],
-            'duration' => ['required', Rule::in(Statuses::DURATIONS)],
-        ], attributes: ['text' => __('wirechat::status.text'), 'duration' => __('wirechat::status.expires')])->validate();
-
-        if ($emoji !== '' && ! Statuses::isEmoji($emoji)) {
-            throw ValidationException::withMessages(['emoji' => __('wirechat::status.errors.emoji')]);
-        }
+        validator(['duration' => $this->duration], ['duration' => ['required', Rule::in(Statuses::DURATIONS)]],
+            attributes: ['duration' => __('wirechat::status.expires')])->validate();
 
         $end = app(Statuses::class)->endOf($this->duration, $this->zone(), $this->duration === 'custom' ? $this->customEnd() : null);
 
@@ -125,7 +165,12 @@ class Status extends ModalComponent
             return;
         }
 
-        app(Statuses::class)->set(auth()->user(), $text, $emoji === '' ? null : $emoji, $end);
+        app(Statuses::class)->set(auth()->user(), $text, $emoji, $end);
+
+        // A ready status is on the list already.
+        if (! $this->isPreset($text, $emoji)) {
+            app(StatusChoices::class)->remember(auth()->user(), $text, $emoji);
+        }
 
         $this->text = $text;
         $this->resetValidation();
@@ -154,12 +199,20 @@ class Status extends ModalComponent
         $statuses = app(Statuses::class);
         $status = $statuses->of($user);
         $zone = $this->zone();
+        $choices = app(StatusChoices::class)->of($user);
+        $hidden = $choices->get('hidden')?->pluck('fingerprint')->all() ?? [];
+        $listed = fn (string $kind): array => $choices->get($kind)?->map(fn (StatusChoice $choice): array => [
+            'id' => $choice->getKey(), 'text' => (string) $choice->text, 'emoji' => $choice->emoji,
+        ])->all() ?? [];
 
         return view('wirechat::livewire.chats.status', [
             'current' => $status === null ? null : ['text' => $status->text, 'emoji' => $status->emoji, 'ends' => $status->expires_at?->getTimestamp()],
             'currentUntil' => $status?->expires_at === null ? null : app(DateFormats::class)->current()->dateTime($status->expires_at->toImmutable()->setTimezone($zone)),
             'allowed' => $this->panel()->allowsStatusOf($user),
-            'presets' => self::PRESETS,
+            'presets' => array_diff_key(self::PRESETS, array_flip($hidden)),
+            'removedPresets' => $hidden !== [],
+            'own' => $listed('own'),
+            'recent' => $listed('recent'),
             'durations' => Statuses::DURATIONS,
             'durationGlyphs' => self::DURATION_GLYPHS,
             ...$this->pickerData(),
@@ -179,6 +232,55 @@ class Status extends ModalComponent
     public static function authorizeDialogAccess(Panel $panel, array $arguments): void
     {
         abort_unless($panel->hasStatuses() && auth()->check(), 403, __('wirechat::errors.resource_forbidden'));
+    }
+
+    /**
+     * The checked text and emoji of the form.
+     *
+     * @return array{string, ?string}
+     *
+     * @throws ValidationException
+     */
+    private function written(): array
+    {
+        $text = is_string($this->text) ? trim((string) preg_replace('/[\s\p{Cc}]+/u', ' ', $this->text)) : '';
+        $emoji = is_string($this->emoji) ? trim($this->emoji) : '';
+
+        validator(['text' => $text], ['text' => ['required', 'string', 'max:'.Statuses::TEXT_LENGTH]],
+            attributes: ['text' => __('wirechat::status.text')])->validate();
+
+        if ($emoji !== '' && ! Statuses::isEmoji($emoji)) {
+            throw ValidationException::withMessages(['emoji' => __('wirechat::status.errors.emoji')]);
+        }
+
+        return [$text, $emoji === '' ? null : $emoji];
+    }
+
+    private function isPreset(string $text, ?string $emoji): bool
+    {
+        foreach (self::PRESETS as $key => $preset) {
+            if ($preset['emoji'] === $emoji && __('wirechat::status.presets.'.$key) === $text) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** The person whose list is changed, once they may change it. */
+    private function choiceOwner(): Model
+    {
+        abort_unless(auth()->check(), 401);
+        $this->authorizeDialog();
+
+        return auth()->user();
+    }
+
+    private function choiceId(mixed $id): int
+    {
+        abort_unless(is_int($id) || (is_string($id) && ctype_digit($id)), 422);
+
+        return (int) $id;
     }
 
     private function zone(): string

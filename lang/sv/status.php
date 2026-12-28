@@ -6,6 +6,7 @@ return [
     'set' => 'Ange en status',
     'text' => 'Statustext',
     'choose_emoji' => 'Välj emoji', 'clear_emoji' => 'Ta bort emoji',
+    'own' => 'Dina snabbstatusar', 'recent' => 'Senaste', 'clear_recent' => 'Rensa senaste', 'clear_recent_confirm' => 'Ta bort alla senaste statusar?', 'remove' => 'Ta bort ”:name”', 'remove_confirm' => 'Ta bort ”:name” från listan?', 'restore' => 'Återställ färdiga statusar', 'keep' => 'Spara som snabbstatus',
     'emoji' => 'Emoji',
     'expires' => 'Rensa efter',
     'clear' => 'Rensa status',

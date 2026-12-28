@@ -6,6 +6,7 @@ return [
     'set' => 'Aseta tila',
     'text' => 'Tilan teksti',
     'choose_emoji' => 'Valitse emoji', 'clear_emoji' => 'Poista emoji',
+    'own' => 'Omat pikatilat', 'recent' => 'Viimeisimmät', 'clear_recent' => 'Tyhjennä viimeisimmät', 'clear_recent_confirm' => 'Poistetaanko kaikki viimeisimmät tilat?', 'remove' => 'Poista ”:name”', 'remove_confirm' => 'Poistetaanko ”:name” luettelosta?', 'restore' => 'Palauta valmiit tilat', 'keep' => 'Tallenna pikatilaksi',
     'emoji' => 'Emoji',
     'expires' => 'Poista, kun on kulunut',
     'clear' => 'Poista tila',

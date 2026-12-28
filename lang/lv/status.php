@@ -6,6 +6,7 @@ return [
     'set' => 'Iestatīt statusu',
     'text' => 'Statusa teksts',
     'choose_emoji' => 'Izvēlēties emocijzīmi', 'clear_emoji' => 'Noņemt emocijzīmi',
+    'own' => 'Jūsu ātrie statusi', 'recent' => 'Nesenie', 'clear_recent' => 'Notīrīt nesenos', 'clear_recent_confirm' => 'Noņemt visus nesenos statusus?', 'remove' => 'Noņemt “:name”', 'remove_confirm' => 'Noņemt “:name” no saraksta?', 'restore' => 'Atjaunot gatavos statusus', 'keep' => 'Saglabāt kā ātro statusu',
     'emoji' => 'Emocijzīme',
     'expires' => 'Notīrīt pēc',
     'clear' => 'Notīrīt statusu',

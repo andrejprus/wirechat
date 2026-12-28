@@ -6,6 +6,7 @@ return [
     'set' => 'Imposta uno stato',
     'text' => 'Testo dello stato',
     'choose_emoji' => 'Scegli emoji', 'clear_emoji' => 'Rimuovi emoji',
+    'own' => 'I tuoi stati rapidi', 'recent' => 'Recenti', 'clear_recent' => 'Cancella recenti', 'clear_recent_confirm' => 'Rimuovere tutti gli stati recenti?', 'remove' => 'Rimuovi “:name”', 'remove_confirm' => 'Rimuovere “:name” dall’elenco?', 'restore' => 'Ripristina stati predefiniti', 'keep' => 'Salva come stato rapido',
     'emoji' => 'Emoji',
     'expires' => 'Cancella dopo',
     'clear' => 'Cancella stato',

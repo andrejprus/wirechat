@@ -6,6 +6,7 @@ return [
     'set' => 'Đặt trạng thái',
     'text' => 'Nội dung trạng thái',
     'choose_emoji' => 'Chọn biểu tượng cảm xúc', 'clear_emoji' => 'Xóa biểu tượng cảm xúc',
+    'own' => 'Trạng thái nhanh của bạn', 'recent' => 'Gần đây', 'clear_recent' => 'Xóa mục gần đây', 'clear_recent_confirm' => 'Xóa mọi trạng thái gần đây?', 'remove' => 'Xóa “:name”', 'remove_confirm' => 'Xóa “:name” khỏi danh sách?', 'restore' => 'Khôi phục trạng thái có sẵn', 'keep' => 'Lưu làm trạng thái nhanh',
     'emoji' => 'Biểu tượng cảm xúc',
     'expires' => 'Xóa sau',
     'clear' => 'Xóa trạng thái',

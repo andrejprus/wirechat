@@ -6,6 +6,7 @@ return [
     'set' => 'Állapot beállítása',
     'text' => 'Állapot szövege',
     'choose_emoji' => 'Emoji kiválasztása', 'clear_emoji' => 'Emoji eltávolítása',
+    'own' => 'Saját gyors állapotok', 'recent' => 'Legutóbbiak', 'clear_recent' => 'Legutóbbiak törlése', 'clear_recent_confirm' => 'Eltávolítja az összes legutóbbi állapotot?', 'remove' => '„:name” eltávolítása', 'remove_confirm' => 'Eltávolítja a listából: „:name”?', 'restore' => 'Kész állapotok visszaállítása', 'keep' => 'Mentés gyors állapotként',
     'emoji' => 'Emoji',
     'expires' => 'Törlés ennyi idő után',
     'clear' => 'Állapot törlése',

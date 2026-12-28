@@ -6,6 +6,7 @@ return [
     'set' => 'Definir um estado',
     'text' => 'Texto do estado',
     'choose_emoji' => 'Escolher emoji', 'clear_emoji' => 'Remover emoji',
+    'own' => 'Os seus estados rápidos', 'recent' => 'Recentes', 'clear_recent' => 'Limpar recentes', 'clear_recent_confirm' => 'Remover todos os estados recentes?', 'remove' => 'Remover “:name”', 'remove_confirm' => 'Remover “:name” da lista?', 'restore' => 'Restaurar estados predefinidos', 'keep' => 'Guardar como estado rápido',
     'emoji' => 'Emoji',
     'expires' => 'Limpar após',
     'clear' => 'Limpar estado',

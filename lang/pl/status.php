@@ -6,6 +6,7 @@ return [
     'set' => 'Ustaw status',
     'text' => 'Tekst statusu',
     'choose_emoji' => 'Wybierz emoji', 'clear_emoji' => 'Usuń emoji',
+    'own' => 'Twoje szybkie statusy', 'recent' => 'Ostatnie', 'clear_recent' => 'Wyczyść ostatnie', 'clear_recent_confirm' => 'Usunąć wszystkie ostatnie statusy?', 'remove' => 'Usuń „:name”', 'remove_confirm' => 'Usunąć „:name” z listy?', 'restore' => 'Przywróć gotowe statusy', 'keep' => 'Zachowaj jako szybki status',
     'emoji' => 'Emoji',
     'expires' => 'Wyczyść po',
     'clear' => 'Wyczyść status',

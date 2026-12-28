@@ -6,6 +6,7 @@ return [
     'set' => 'ステータスを設定',
     'text' => 'ステータスの本文',
     'choose_emoji' => '絵文字を選択', 'clear_emoji' => '絵文字を削除',
+    'own' => '自分のクイックステータス', 'recent' => '最近使用', 'clear_recent' => '最近使用を消去', 'clear_recent_confirm' => '最近使用したステータスをすべて削除しますか？', 'remove' => '「:name」を削除', 'remove_confirm' => '「:name」をリストから削除しますか？', 'restore' => '用意されたステータスを戻す', 'keep' => 'クイックステータスとして保存',
     'emoji' => '絵文字',
     'expires' => '消去するまで',
     'clear' => 'ステータスを消去',

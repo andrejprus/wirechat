@@ -6,6 +6,7 @@ return [
     'set' => 'Durum belirle',
     'text' => 'Durum metni',
     'choose_emoji' => 'Emoji seç', 'clear_emoji' => 'Emojiyi kaldır',
+    'own' => 'Hızlı durumlarınız', 'recent' => 'Son kullanılanlar', 'clear_recent' => 'Son kullanılanları temizle', 'clear_recent_confirm' => 'Tüm son durumlar kaldırılsın mı?', 'remove' => '“:name” durumunu kaldır', 'remove_confirm' => '“:name” listeden kaldırılsın mı?', 'restore' => 'Hazır durumları geri yükle', 'keep' => 'Hızlı durum olarak sakla',
     'emoji' => 'Emoji',
     'expires' => 'Şu süre sonunda temizle',
     'clear' => 'Durumu temizle',

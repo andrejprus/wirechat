@@ -18,16 +18,94 @@
         @endif
 
         @if ($allowed)
-            <div class="wc-settings-group grid grid-cols-1 gap-1 p-2 sm:grid-cols-2">
-                @foreach ($presets as $key => $preset)
-                    <x-wirechat::button variant="plain" wire:key="status-preset-{{ $key }}" wire:click="choosePreset('{{ $key }}')" dusk="status-preset-{{ $key }}"
-                        class="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 text-start text-sm outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-white dark:hover:bg-zinc-800">
-                        <x-wirechat::glyph :name="$preset['glyph']" bare class="size-5 shrink-0 {{ $preset['colour'] }}" />
-                        <span class="min-w-0 flex-1 truncate">{{ __('wirechat::status.presets.'.$key) }}</span>
-                        <span aria-hidden="true">{{ $preset['emoji'] }}</span>
-                    </x-wirechat::button>
-                @endforeach
-            </div>
+            @if ($own !== [])
+                <section class="space-y-1" dusk="status-own">
+                    <div class="flex min-h-9 items-center justify-between gap-2 px-3">
+                        <h3 class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">{{ __('wirechat::status.own') }}</h3>
+                    </div>
+                    <ul class="wc-settings-group grid grid-cols-1 gap-1 p-2 sm:grid-cols-2">
+                        @foreach ($own as $choice)
+                            <li class="flex min-w-0 items-center gap-1" wire:key="status-choice-{{ $choice['id'] }}">
+                                <x-wirechat::button variant="plain" wire:click="useChoice({{ $choice['id'] }})" dusk="status-choice-{{ $choice['id'] }}"
+                                    class="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-2 text-start text-sm outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-white dark:hover:bg-zinc-800">
+                                    <span class="w-5 shrink-0 text-center" aria-hidden="true">
+                                        @if (filled($choice['emoji']))
+                                            {{ $choice['emoji'] }}
+                                        @else
+                                            <x-wirechat::glyph name="smile" bare class="size-5 text-amber-600 dark:text-amber-400" />
+                                        @endif
+                                    </span>
+                                    <span class="min-w-0 flex-1 truncate" dir="auto">{{ $choice['text'] }}</span>
+                                </x-wirechat::button>
+                                <x-wirechat::header-button class="size-11! shrink-0" wire:click="removeChoice({{ $choice['id'] }})" data-wc-danger
+                                    wire:confirm="{{ __('wirechat::status.remove_confirm', ['name' => $choice['text']]) }}" wire:loading.attr="disabled"
+                                    aria-label="{{ __('wirechat::status.remove', ['name' => $choice['text']]) }}" title="{{ __('wirechat::status.remove', ['name' => $choice['text']]) }}" dusk="status-choice-remove-{{ $choice['id'] }}">
+                                    <x-wirechat::glyph name="trash" bare class="size-5 text-red-600 dark:text-red-400" />
+                                </x-wirechat::header-button>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
+
+            @if ($recent !== [])
+                <section class="space-y-1" dusk="status-recent">
+                    <div class="flex min-h-9 items-center justify-between gap-2 px-3">
+                        <h3 class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">{{ __('wirechat::status.recent') }}</h3>
+                        <x-wirechat::button variant="link" wire:click="clearRecent" wire:confirm="{{ __('wirechat::status.clear_recent_confirm') }}" data-wc-danger dusk="status-recent-clear">
+                            {{ __('wirechat::status.clear_recent') }}
+                        </x-wirechat::button>
+                    </div>
+                    <ul class="wc-settings-group grid grid-cols-1 gap-1 p-2 sm:grid-cols-2">
+                        @foreach ($recent as $choice)
+                            <li class="flex min-w-0 items-center gap-1" wire:key="status-choice-{{ $choice['id'] }}">
+                                <x-wirechat::button variant="plain" wire:click="useChoice({{ $choice['id'] }})" dusk="status-choice-{{ $choice['id'] }}"
+                                    class="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-2 text-start text-sm outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-white dark:hover:bg-zinc-800">
+                                    <span class="w-5 shrink-0 text-center" aria-hidden="true">
+                                        @if (filled($choice['emoji']))
+                                            {{ $choice['emoji'] }}
+                                        @else
+                                            <x-wirechat::glyph name="smile" bare class="size-5 text-amber-600 dark:text-amber-400" />
+                                        @endif
+                                    </span>
+                                    <span class="min-w-0 flex-1 truncate" dir="auto">{{ $choice['text'] }}</span>
+                                </x-wirechat::button>
+                                <x-wirechat::header-button class="size-11! shrink-0" wire:click="removeChoice({{ $choice['id'] }})" data-wc-danger
+                                    wire:confirm="{{ __('wirechat::status.remove_confirm', ['name' => $choice['text']]) }}" wire:loading.attr="disabled"
+                                    aria-label="{{ __('wirechat::status.remove', ['name' => $choice['text']]) }}" title="{{ __('wirechat::status.remove', ['name' => $choice['text']]) }}" dusk="status-choice-remove-{{ $choice['id'] }}">
+                                    <x-wirechat::glyph name="trash" bare class="size-5 text-red-600 dark:text-red-400" />
+                                </x-wirechat::header-button>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
+
+            @if ($presets !== [])
+                <ul class="wc-settings-group grid grid-cols-1 gap-1 p-2 sm:grid-cols-2">
+                    @foreach ($presets as $key => $preset)
+                        <li class="flex min-w-0 items-center gap-1" wire:key="status-preset-{{ $key }}">
+                            <x-wirechat::button variant="plain" wire:click="choosePreset('{{ $key }}')" dusk="status-preset-{{ $key }}"
+                                class="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-2 text-start text-sm outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-white dark:hover:bg-zinc-800">
+                                <x-wirechat::glyph :name="$preset['glyph']" bare class="size-5 shrink-0 {{ $preset['colour'] }}" />
+                                <span class="min-w-0 flex-1 truncate">{{ __('wirechat::status.presets.'.$key) }}</span>
+                                <span aria-hidden="true">{{ $preset['emoji'] }}</span>
+                            </x-wirechat::button>
+                            <x-wirechat::header-button class="size-11! shrink-0" wire:click="removePreset('{{ $key }}')" data-wc-danger
+                                wire:confirm="{{ __('wirechat::status.remove_confirm', ['name' => __('wirechat::status.presets.'.$key)]) }}" wire:loading.attr="disabled"
+                                aria-label="{{ __('wirechat::status.remove', ['name' => __('wirechat::status.presets.'.$key)]) }}" title="{{ __('wirechat::status.remove', ['name' => __('wirechat::status.presets.'.$key)]) }}" dusk="status-preset-remove-{{ $key }}">
+                                <x-wirechat::glyph name="trash" bare class="size-5 text-zinc-500 dark:text-zinc-400" />
+                            </x-wirechat::header-button>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+
+            @if ($removedPresets)
+                <x-wirechat::button variant="link" wire:click="restorePresets" icon="reset" dusk="status-presets-restore">
+                    {{ __('wirechat::status.restore') }}
+                </x-wirechat::button>
+            @endif
 
             <form wire:submit="save" class="wc-settings-group flex flex-col gap-3 p-4" novalidate>
                 <div class="flex flex-col gap-2" x-data="wirechatStatusEmoji" x-on:click.outside="emojiOpen = false" x-on:keydown.escape="escapeEmoji($event)">
@@ -78,6 +156,10 @@
                     </x-wirechat::field>
                     @error('until') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
                 @endif
+
+                <x-wirechat::button variant="secondary" icon="star" wire:click="keepChoice" wire:loading.attr="disabled" wire:target="keepChoice" dusk="status-keep">
+                    {{ __('wirechat::status.keep') }}
+                </x-wirechat::button>
 
                 <x-wirechat::button type="submit" variant="primary" icon="check" wire:loading.attr="disabled" wire:target="save" dusk="status-save">
                     {{ __('wirechat::status.save') }}

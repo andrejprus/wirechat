@@ -6,6 +6,7 @@ return [
     'set' => 'Angiv en status',
     'text' => 'Statustekst',
     'choose_emoji' => 'Vælg emoji', 'clear_emoji' => 'Fjern emoji',
+    'own' => 'Dine hurtige statusser', 'recent' => 'Seneste', 'clear_recent' => 'Ryd seneste', 'clear_recent_confirm' => 'Fjern alle seneste statusser?', 'remove' => 'Fjern “:name”', 'remove_confirm' => 'Fjern “:name” fra listen?', 'restore' => 'Gendan færdige statusser', 'keep' => 'Gem som hurtig status',
     'emoji' => 'Emoji',
     'expires' => 'Ryd efter',
     'clear' => 'Ryd status',

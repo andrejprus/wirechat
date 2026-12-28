@@ -6,6 +6,7 @@ return [
     'set' => 'Atur status',
     'text' => 'Teks status',
     'choose_emoji' => 'Pilih emoji', 'clear_emoji' => 'Hapus emoji',
+    'own' => 'Status cepat Anda', 'recent' => 'Terbaru', 'clear_recent' => 'Hapus terbaru', 'clear_recent_confirm' => 'Hapus semua status terbaru?', 'remove' => 'Hapus “:name”', 'remove_confirm' => 'Hapus “:name” dari daftar?', 'restore' => 'Pulihkan status siap pakai', 'keep' => 'Simpan sebagai status cepat',
     'emoji' => 'Emoji',
     'expires' => 'Hapus setelah',
     'clear' => 'Hapus status',

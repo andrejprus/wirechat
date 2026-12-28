@@ -6,6 +6,7 @@ return [
     'set' => 'Définir un statut',
     'text' => 'Texte du statut',
     'choose_emoji' => 'Choisir un émoji', 'clear_emoji' => 'Retirer l’émoji',
+    'own' => 'Vos statuts rapides', 'recent' => 'Récents', 'clear_recent' => 'Effacer les récents', 'clear_recent_confirm' => 'Retirer tous les statuts récents ?', 'remove' => 'Retirer « :name »', 'remove_confirm' => 'Retirer « :name » de la liste ?', 'restore' => 'Rétablir les statuts proposés', 'keep' => 'Garder comme statut rapide',
     'emoji' => 'Emoji',
     'expires' => 'Effacer après',
     'clear' => 'Effacer le statut',

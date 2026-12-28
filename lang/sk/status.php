@@ -6,6 +6,7 @@ return [
     'set' => 'Nastaviť stav',
     'text' => 'Text stavu',
     'choose_emoji' => 'Vybrať emoji', 'clear_emoji' => 'Odstrániť emoji',
+    'own' => 'Vaše rýchle stavy', 'recent' => 'Nedávne', 'clear_recent' => 'Vymazať nedávne', 'clear_recent_confirm' => 'Odstrániť všetky nedávne stavy?', 'remove' => 'Odstrániť „:name“', 'remove_confirm' => 'Odstrániť „:name“ zo zoznamu?', 'restore' => 'Obnoviť pripravené stavy', 'keep' => 'Uložiť ako rýchly stav',
     'emoji' => 'Emoji',
     'expires' => 'Vymazať po',
     'clear' => 'Vymazať stav',

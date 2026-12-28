@@ -1,0 +1,100 @@
+<?php
+
+namespace Wirechat\Wirechat\Services;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+use Wirechat\Wirechat\Models\StatusChoice;
+
+/** A person's own list of quick statuses. Every query is bound to the owner. */
+class StatusChoices
+{
+    public const int RECENT = 8;
+
+    public const int OWN = 20;
+
+    /** @return Collection<string, Collection<int, StatusChoice>> by kind, the latest first */
+    public function of(Model $owner): Collection
+    {
+        return $this->query($owner)->latest('updated_at')->latest('id')->get()->toBase()->groupBy('kind');
+    }
+
+    public function find(Model $owner, int $id): ?StatusChoice
+    {
+        return $this->query($owner)->whereIn('kind', ['own', 'recent'])->whereKey($id)->first();
+    }
+
+    /** A status that was just set. One that is kept already is not listed twice. */
+    public function remember(Model $owner, string $text, ?string $emoji): void
+    {
+        $fingerprint = $this->fingerprint($text, $emoji);
+
+        if ($this->query($owner, 'own')->where('fingerprint', $fingerprint)->exists()) {
+            return;
+        }
+
+        $this->put($owner, 'recent', $fingerprint, $text, $emoji);
+        $this->trim($owner, 'recent', self::RECENT);
+    }
+
+    /** Keeps a status until its owner removes it, beyond the few recent ones. */
+    public function keep(Model $owner, string $text, ?string $emoji): void
+    {
+        $fingerprint = $this->fingerprint($text, $emoji);
+
+        $this->query($owner, 'recent')->where('fingerprint', $fingerprint)->delete();
+        $this->put($owner, 'own', $fingerprint, $text, $emoji);
+        $this->trim($owner, 'own', self::OWN);
+    }
+
+    public function forget(Model $owner, int $id): void
+    {
+        $this->query($owner)->whereIn('kind', ['own', 'recent'])->whereKey($id)->delete();
+    }
+
+    public function forgetRecent(Model $owner): void
+    {
+        $this->query($owner, 'recent')->delete();
+    }
+
+    /** Takes a ready status off the owner's list. */
+    public function hide(Model $owner, string $preset): void
+    {
+        $this->put($owner, 'hidden', $preset, null, null);
+    }
+
+    public function restore(Model $owner): void
+    {
+        $this->query($owner, 'hidden')->delete();
+    }
+
+    private function put(Model $owner, string $kind, string $fingerprint, ?string $text, ?string $emoji): void
+    {
+        StatusChoice::query()->updateOrCreate(
+            ['owner_type' => $owner->getMorphClass(), 'owner_id' => $owner->getKey(), 'kind' => $kind, 'fingerprint' => $fingerprint],
+            ['text' => $text, 'emoji' => $emoji],
+        )->touch();
+    }
+
+    private function trim(Model $owner, string $kind, int $keep): void
+    {
+        $gone = $this->query($owner, $kind)->latest('updated_at')->latest('id')->skip($keep)->take($keep)->pluck('id');
+
+        if ($gone->isNotEmpty()) {
+            $this->query($owner, $kind)->whereKey($gone->all())->delete();
+        }
+    }
+
+    private function fingerprint(string $text, ?string $emoji): string
+    {
+        return hash_hmac('sha256', $emoji."\n".$text, (string) config('app.key'));
+    }
+
+    /** @return Builder<StatusChoice> */
+    private function query(Model $owner, ?string $kind = null): Builder
+    {
+        return StatusChoice::query()->where('owner_type', $owner->getMorphClass())->where('owner_id', $owner->getKey())
+            ->when($kind, fn (Builder $query) => $query->where('kind', $kind));
+    }
+}
