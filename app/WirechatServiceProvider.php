@@ -22,6 +22,7 @@ use Livewire\Livewire;
 use Wirechat\Wirechat\Console\Commands\DeleteExpiredMessage;
 use Wirechat\Wirechat\Console\Commands\InstallWirechat;
 use Wirechat\Wirechat\Console\Commands\MakePanelCommand;
+use Wirechat\Wirechat\Console\Commands\PrivatizeAttachments;
 use Wirechat\Wirechat\Console\Commands\SetupNotifications;
 use Wirechat\Wirechat\Console\Commands\SignMessages;
 use Wirechat\Wirechat\Console\Commands\UpgradeMorphColumns;
@@ -132,6 +133,7 @@ class WirechatServiceProvider extends ServiceProvider
                 DeleteExpiredMessage::class,
                 SignMessages::class,
                 VerifyMessages::class,
+                PrivatizeAttachments::class,
                 InstallWirechat::class,
                 SetupNotifications::class,
                 MakePanelCommand::class,

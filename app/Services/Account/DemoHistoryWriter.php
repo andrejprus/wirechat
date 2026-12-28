@@ -121,7 +121,7 @@ final class DemoHistoryWriter
         }
 
         $storage = Wirechat::storage();
-        $disk = Storage::disk($storage->disk());
+        $disk = Storage::disk($parent instanceof Group ? $storage->disk() : $storage->messageDisk());
         $filename = Str::random(40).'.'.pathinfo($name, PATHINFO_EXTENSION);
         $path = trim($storage->attachmentsDirectory().'/demo-history/'.$filename, '/');
         $parent->getConnection()->afterRollBack(static fn () => $disk->delete($path));

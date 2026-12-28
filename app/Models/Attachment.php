@@ -223,10 +223,11 @@ class Attachment extends Model
         static::deleted($coverChanged);
 
         static::deleted(function (Attachment $media) {
-            $disk = Wirechat::storage()->disk();
-
-            if (Storage::disk($disk)->exists($media->file_path)) {
-                Storage::disk($disk)->delete($media->file_path);
+            // Both disks: a copy may have been left behind on the public one.
+            foreach (Wirechat::storage()->disks() as $disk) {
+                if (Storage::disk($disk)->exists($media->file_path)) {
+                    Storage::disk($disk)->delete($media->file_path);
+                }
             }
 
             Thumbnails::delete((string) $media->file_path);
@@ -412,7 +413,7 @@ class Attachment extends Model
                 }
 
                 try {
-                    $disk = Storage::disk(Wirechat::storage()->disk());
+                    $disk = Storage::disk(Wirechat::storage()->diskOf($path));
 
                     if (! $disk->exists($path)) {
                         return null;
@@ -492,7 +493,8 @@ class Attachment extends Model
 
         if ($seconds === null) {
             try {
-                $seconds = MediaDuration::probe(Storage::disk(Wirechat::storage()->disk())->path((string) $this->file_path)) ?? 0;
+                $path = (string) $this->file_path;
+                $seconds = MediaDuration::probe(Storage::disk(Wirechat::storage()->diskOf($path))->path($path)) ?? 0;
             } catch (Throwable) {
                 $seconds = 0;
             }

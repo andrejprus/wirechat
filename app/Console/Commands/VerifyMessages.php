@@ -63,10 +63,8 @@ class VerifyMessages extends Command
 
         $fileOk = $fileUnsigned = $missing = 0;
         $fileFailed = [];
-        $disk = Storage::disk(Wirechat::storage()->disk());
-
         $attachments->getConnection()->table($attachments->getTable())
-            ->chunkById($chunk, function ($rows) use ($signatures, $strict, $disk, &$fileOk, &$fileUnsigned, &$missing, &$fileFailed): void {
+            ->chunkById($chunk, function ($rows) use ($signatures, $strict, &$fileOk, &$fileUnsigned, &$missing, &$fileFailed): void {
                 foreach ($rows as $row) {
                     $status = $signatures->attachmentStatus((array) $row);
 
@@ -78,7 +76,7 @@ class VerifyMessages extends Command
 
                     $path = (string) $row->file_path;
 
-                    if ($status === MessageSignatures::OK && ! $disk->exists($path)) {
+                    if ($status === MessageSignatures::OK && ! Storage::disk(Wirechat::storage()->diskOf($path))->exists($path)) {
                         $missing++;
 
                         continue;

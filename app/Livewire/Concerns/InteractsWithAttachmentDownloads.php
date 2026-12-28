@@ -38,7 +38,7 @@ trait InteractsWithAttachmentDownloads
         abort_unless(app(MessageSignatures::class)->fileIntact($attachment), 404);
 
         $path = $attachment->file_path ?? $attachment->file_name;
-        $disk = Storage::disk($this->storageDisk());
+        $disk = Storage::disk($this->storageDisk((string) $path));
         abort_unless(filled($path) && $disk->exists($path), 404);
 
         return $disk->download($path, $this->downloadName($attachment));
@@ -96,8 +96,9 @@ trait InteractsWithAttachmentDownloads
         return null;
     }
 
-    protected function storageDisk(): string
+    /** The disk that holds the file at the path. */
+    protected function storageDisk(string $path = ''): string
     {
-        return Wirechat::storage()->disk();
+        return Wirechat::storage()->diskOf($path);
     }
 }

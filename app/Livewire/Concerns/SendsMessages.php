@@ -333,7 +333,7 @@ trait SendsMessages
     {
         $messageModel = Wirechat::messageModelClass();
         $connection = (new $messageModel)->getConnection();
-        $diskName = Wirechat::storage()->disk();
+        $diskName = Wirechat::storage()->messageDisk();
         $disk = null;
         $directory = Wirechat::storage()->attachmentsDirectory();
         $paths = [];

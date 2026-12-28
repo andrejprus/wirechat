@@ -23,7 +23,7 @@ class AttachmentController extends Controller
         $this->authorizeAttachmentDownload($file);
         abort_unless(app(MessageSignatures::class)->fileIntact($file), 404);
 
-        $disk = Storage::disk($this->storageDisk());
+        $disk = Storage::disk($this->storageDisk((string) $file->file_path));
         abort_unless($disk->exists($file->file_path), 404);
 
         return $this->serve((string) $file->file_path, (string) $file->mime_type, $this->downloadName($file));
@@ -31,7 +31,7 @@ class AttachmentController extends Controller
 
     protected function serve(string $filePath, string $mime, string $name): Response
     {
-        $disk = Storage::disk($this->storageDisk());
+        $disk = Storage::disk($this->storageDisk($filePath));
 
         // Only types a browser cannot run as a page are shown in place.
         $inline = $mime === 'application/pdf'

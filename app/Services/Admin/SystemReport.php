@@ -107,31 +107,32 @@ class SystemReport
     /** @return list<string> files on the disk that no record points to */
     public function orphans(): array
     {
-        $disk = Storage::disk(Wirechat::storage()->disk());
         $known = DB::table((new (Wirechat::attachmentModelClass()))->getTable())->pluck('file_path')->flip();
         $directory = Wirechat::storage()->attachmentsDirectory();
         $orphans = [];
 
-        foreach ($disk->allFiles($directory) as $path) {
-            // Resized copies sit next to the file they were made from.
-            $original = preg_replace('~\.[a-z]+\.webp$~', '', $path);
+        foreach (Wirechat::storage()->disks() as $name) {
+            $disk = Storage::disk($name);
 
-            // A file of an upload still running is newer than an hour.
-            if (! $known->has($path) && ! $known->has($original) && $disk->lastModified($path) < now()->subHour()->timestamp) {
-                $orphans[] = $path;
+            foreach ($disk->allFiles($directory) as $path) {
+                // Resized copies sit next to the file they were made from.
+                $original = preg_replace('~\.[a-z]+\.webp$~', '', $path);
+
+                // A file of an upload still running is newer than an hour.
+                if (! $known->has($path) && ! $known->has($original) && $disk->lastModified($path) < now()->subHour()->timestamp) {
+                    $orphans[] = $path;
+                }
             }
         }
 
-        return $orphans;
+        return array_values(array_unique($orphans));
     }
 
     /** @return list<string> the other way round: records whose file is not on the disk */
     public function missing(): array
     {
-        $disk = Storage::disk(Wirechat::storage()->disk());
-
         return DB::table((new (Wirechat::attachmentModelClass()))->getTable())->orderBy('id')->pluck('file_path')
-            ->reject(static fn (string $path): bool => $disk->exists($path))->values()->all();
+            ->reject(static fn (string $path): bool => Storage::disk(Wirechat::storage()->diskOf($path))->exists($path))->values()->all();
     }
 
     /** Messages whose file is of the kind and older than the days. */

@@ -214,8 +214,8 @@ class MessageSignatures
         $intact = false;
 
         if ($status === self::OK && is_string($row['content_hash'])) {
-            $disk = Storage::disk(Wirechat::storage()->disk());
             $path = (string) $row['file_path'];
+            $disk = Storage::disk(Wirechat::storage()->diskOf($path));
 
             try {
                 $local = $disk->path($path);
@@ -256,7 +256,7 @@ class MessageSignatures
     private function hashNow(string $path): ?string
     {
         try {
-            $stream = Storage::disk(Wirechat::storage()->disk())->readStream($path);
+            $stream = Storage::disk(Wirechat::storage()->diskOf($path))->readStream($path);
 
             if (! is_resource($stream)) {
                 return null;

@@ -97,7 +97,7 @@ final class Attachments
         }
 
         $storage = Wirechat::storage();
-        $disk = Storage::disk($storage->disk());
+        $disk = Storage::disk($storage->messageDisk());
         if ($repair) {
             Dataset::ensure($owned && $owned->source === $id && hash_equals($owned->sha256, hash('sha256', $bytes)),
                 "The original source changed at {$key}.");
@@ -121,6 +121,6 @@ final class Attachments
         }
         $attachment->saveOrFail();
         $this->m->own('attachment', $key, $attachment);
-        $this->m->file($key, $storage->disk(), $path, $id, $mime, $source['width'] ?? null, $source['height'] ?? null);
+        $this->m->file($key, $storage->messageDisk(), $path, $id, $mime, $source['width'] ?? null, $source['height'] ?? null);
     }
 }

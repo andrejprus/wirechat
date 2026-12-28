@@ -202,7 +202,7 @@ final readonly class Ownership
             $name = substr($fixture, 7);
             $valid = in_array($name, Reports::NAMES, true) && $file->path === $directory.$name;
         } else {
-            $disk = Wirechat::storage()->disk();
+            $disk = str_starts_with($fixture, 'cover/') ? Wirechat::storage()->disk() : Wirechat::storage()->messageDisk();
             $prefix = trim(Wirechat::storage()->attachmentsDirectory(), '/').'/';
             if (! str_starts_with($fixture, 'cover/')) {
                 $prefix .= $directory;

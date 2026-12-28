@@ -61,15 +61,13 @@ class SignMessages extends Command
         $this->listIds('Failed message ids', $failed);
 
         $signedFiles = 0;
-        $disk = Storage::disk(Wirechat::storage()->disk());
-
         $attachments->getConnection()->table($attachments->getTable())->whereNull('signature')
-            ->chunkById($chunk, function ($rows) use ($attachments, $signatures, $disk, &$signedFiles, &$missing): void {
+            ->chunkById($chunk, function ($rows) use ($attachments, $signatures, &$signedFiles, &$missing): void {
                 // Files are read before the write lock is taken.
                 $values = [];
                 foreach ($rows as $row) {
                     $hash = $signatures->hashFile((string) $row->file_path);
-                    $missing += $hash === null && ! $disk->exists((string) $row->file_path) ? 1 : 0;
+                    $missing += $hash === null && ! Storage::disk(Wirechat::storage()->diskOf((string) $row->file_path))->exists((string) $row->file_path) ? 1 : 0;
                     $values[$row->id] = $signatures->signAttachment((array) $row, $hash);
                     $signatures->forgetHash((string) $row->file_path);
                 }

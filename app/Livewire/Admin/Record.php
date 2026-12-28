@@ -369,8 +369,8 @@ class Record extends Component
         $message = $file->getAttribute('attachable_type') !== Wirechat::messageModel()->getMorphClass() ? null
             : Wirechat::messageModelClass()::query()->withoutGlobalScope(WithoutRemovedMessages::class)->find($file->getAttribute('attachable_id'));
         $sender = $message === null ? null : Wirechat::participantModelClass()::query()->withoutGlobalScopes()->find($message->getAttribute('participant_id'));
-        $disk = (string) config('wirechat.storage.disk', 'public');
         $path = (string) $file->getAttribute('file_path');
+        $disk = Wirechat::storage()->diskOf($path);
         $size = rescue(static fn (): ?string => Storage::disk($disk)->exists($path) ? (string) Number::fileSize(Storage::disk($disk)->size($path), 1) : null, null, false);
 
         return [

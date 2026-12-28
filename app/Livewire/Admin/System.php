@@ -107,7 +107,9 @@ class System extends Component
         $administrator = $this->administrator('storage.manage');
         $this->confirmPassword($administrator, $this->password, 'password', 'storage_cleared');
         $orphans = $report->orphans();
-        Storage::disk(Wirechat::storage()->disk())->delete($orphans);
+        foreach (Wirechat::storage()->disks() as $disk) {
+            Storage::disk($disk)->delete($orphans);
+        }
         $report->forgetOverview();
         $journal->record($administrator, 'storage_cleared', null, null, ['lost_files' => count($orphans)]);
         $this->orphanCount = null;

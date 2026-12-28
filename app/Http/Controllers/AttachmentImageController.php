@@ -24,7 +24,7 @@ class AttachmentImageController extends AttachmentController
 
         abort_unless((bool) Wirechat::currentPanel()?->hasImageThumbnails() && Thumbnails::supports($file), 404);
 
-        $disk = Storage::disk($this->storageDisk());
+        $disk = Storage::disk($this->storageDisk((string) $file->file_path));
         abort_unless($disk->exists($file->file_path), 404);
 
         $copy = Thumbnails::make($file, $size);

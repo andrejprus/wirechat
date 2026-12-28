@@ -55,7 +55,8 @@ class Thumbnails
             return null;
         }
 
-        $disk = Storage::disk(Wirechat::storage()->disk());
+        // The copy stays beside its source.
+        $disk = Storage::disk(Wirechat::storage()->diskOf($source));
         $target = self::path($source, $size);
 
         // Only the copy this application made is served: its hash is kept when it is written.
@@ -125,11 +126,13 @@ class Thumbnails
             return;
         }
 
-        $disk = Storage::disk(Wirechat::storage()->disk());
+        foreach (Wirechat::storage()->disks() as $name) {
+            $disk = Storage::disk($name);
 
-        foreach (array_keys(self::SIZES) as $size) {
-            if ($disk->exists(self::path($source, $size))) {
-                $disk->delete(self::path($source, $size));
+            foreach (array_keys(self::SIZES) as $size) {
+                if ($disk->exists(self::path($source, $size))) {
+                    $disk->delete(self::path($source, $size));
+                }
             }
         }
     }

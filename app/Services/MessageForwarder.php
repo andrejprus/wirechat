@@ -222,7 +222,7 @@ class MessageForwarder
             return null;
         }
 
-        $disk = Storage::disk(Wirechat::storage()->disk());
+        $disk = Storage::disk(Wirechat::storage()->messageDisk());
         $paths = [];
 
         try {
@@ -341,7 +341,12 @@ class MessageForwarder
             throw new RuntimeException('The file failed its signature check.');
         }
 
-        if (! $disk->copy($source->file_path, $path)) {
+        $from = Wirechat::storage()->diskOf((string) $source->file_path);
+        $copied = $from === Wirechat::storage()->messageDisk()
+            ? $disk->copy($source->file_path, $path)
+            : $disk->writeStream($path, Storage::disk($from)->readStream($source->file_path));
+
+        if (! $copied) {
             throw new RuntimeException('The storage disk could not copy the file.');
         }
 

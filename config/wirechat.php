@@ -127,6 +127,15 @@ return [
          * until you move them to a private one.
          */
         'protect_attachments' => env('WIRECHAT_PROTECT_ATTACHMENTS', false),
+
+        /*
+         * A disk with no public address for message files, such as `local`.
+         * Group photos stay on the disk above. Setting it also links messages
+         * to the membership-checked route. Files stored earlier are still read
+         * from the disk above until you move them with
+         * `wirechat:privatize-attachments`.
+         */
+        'private_disk' => env('WIRECHAT_PRIVATE_DISK'),
         'directories' => [
             'attachments' => 'attachments',
         ],
