@@ -1,26 +1,44 @@
-{{-- The editor that replaces the bubble of the message being edited. --}}
-<form wire:submit="updateMessage" wire:key="edit-{{ $message->id }}" dusk="edit_message_form"
-    class="wc-shadow flex w-64 max-w-full flex-col gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-2 sm:w-96 dark:border-zinc-700 dark:bg-zinc-800">
-    @if ($isGroup)
-        @include('wirechat::livewire.chat.partials.mention-list', ['field' => 'editMentionIds', 'class' => 'relative'])
+{{-- The composer while a sent message is being edited. --}}
+<form x-on:submit.prevent="saveEdit()" x-on:keydown.escape="escapeEdit($event)" wire:key="edit-{{ $editingMessageId }}" dusk="edit_message_form"
+    class="relative flex w-full flex-col gap-1">
+    @if ($conversation->isGroup())
+        @include('wirechat::livewire.chat.partials.mention-list', ['field' => 'editMentionIds', 'class' => 'wc-shadow-raised absolute inset-x-2 bottom-full z-50 mb-1 sm:inset-x-6 sm:max-w-sm'])
     @endif
-    <x-wirechat::textarea wire:model="editBody" rows="3" data-wc-mention-input maxlength="{{ $this->panel()->getMaxMessageLength() }}"
-        aria-label="{{ __('wirechat::chat.actions.edit_message.heading') }}"
-        :aria-invalid="$errors->has('editBody') ? 'true' : null"
-        :aria-describedby="$errors->has('editBody') ? 'wc-edit-error-'.$this->getId() : null"
-        x-data="wirechatEditor({{ json_encode($focusMessageEditor ?? true) }})"
-        x-on:keydown.enter="saveOnEnter($event)"
-        x-on:keydown.escape.stop.prevent="$wire.cancelEditingMessage()"
-        class="wc-gradient-surface w-full resize-none rounded-lg border border-zinc-200 bg-white text-base text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"></x-wirechat::textarea>
-    @error('editBody')
-        <x-wirechat::field-error id="wc-edit-error-{{ $this->getId() }}">{{ $message }}</x-wirechat::field-error>
-    @enderror
-    <div class="flex justify-end gap-2 text-sm">
-        <x-wirechat::button variant="plain" wire:click="cancelEditingMessage" class="rounded-md px-3 py-1 text-zinc-600 hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-700" icon="x">
-            @lang('wirechat::chat.actions.edit_message.cancel')
-        </x-wirechat::button>
-        <x-wirechat::button variant="plain" type="submit" class="wc-gradient rounded-md bg-primary-600 px-3 py-1 font-medium text-white hover:bg-primary-700" icon="check">
-            @lang('wirechat::chat.actions.edit_message.save')
+
+    <div dusk="edit_message_bar" role="status" class="flex w-full items-center gap-3 px-px py-1">
+        <x-wirechat::glyph name="edit" bare class="size-5 shrink-0 text-primary-600 dark:text-primary-400" />
+        <div class="min-w-0 flex-1 border-s-2 border-primary-500 ps-2">
+            <h6 class="truncate text-sm font-medium text-zinc-900 dark:text-white">{{ __('wirechat::chat.actions.edit_message.heading') }}</h6>
+            <p class="truncate text-sm text-zinc-500 dark:text-zinc-300" dir="auto">{{ $editingPreview }}</p>
+        </div>
+        <x-wirechat::button variant="plain" x-on:click="cancelEdit()" ::disabled="saving" dusk="cancel_edit_button"
+            aria-label="{{ __('wirechat::chat.actions.edit_message.cancel') }}" title="{{ __('wirechat::chat.actions.edit_message.cancel') }}"
+            class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full text-zinc-500 hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-zinc-400 dark:hover:bg-zinc-800">
+            <x-wirechat::glyph name="x" bare class="size-5" stroke="2" />
         </x-wirechat::button>
     </div>
+
+    <div class="flex w-full items-center gap-2">
+        <div class="flex min-w-0 w-full items-center rounded-[1.5rem] px-1 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)] ring-primary-500/40 focus-within:ring-2">
+            <x-wirechat::textarea id="{{ $this->wirechatElementId('chat-edit-field') }}" wire:model="editBody" rows="1" data-wc-mention-input data-wc-edit-field
+                autocomplete="off" maxlength="{{ $this->panel()->getMaxMessageLength() }}"
+                aria-label="{{ __('wirechat::chat.actions.edit_message.heading') }}"
+                :aria-invalid="$errors->has('editBody') ? 'true' : null"
+                :aria-describedby="$errors->has('editBody') ? 'wc-edit-error-'.$this->getId() : null"
+                x-data="wirechatEditor({{ json_encode($focusMessageEditor ?? true) }})"
+                x-bind:readonly="saving"
+                x-on:input="fit()"
+                x-on:keydown.enter="saveOnEnter($event)"
+                class="wc-textarea bg-inherit dark:bg-inherit w-full resize-none max-h-40 sm:max-h-72 border-0 outline-0 focus:border-0 focus:ring-0 focus:shadow-none rounded-[1.5rem] px-3 py-2.5 text-[15px] leading-5 dark:text-white focus:outline-hidden"></x-wirechat::textarea>
+        </div>
+        <x-wirechat::button variant="plain" type="submit" ::disabled="saving" dusk="save_edit_button"
+            aria-label="{{ __('wirechat::chat.actions.edit_message.save') }}" title="{{ __('wirechat::chat.actions.edit_message.save') }}"
+            class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-(--primary-600) text-white transition hover:brightness-110 disabled:cursor-progress outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2">
+            <x-wirechat::glyph name="check" bare class="size-5" stroke="2" />
+        </x-wirechat::button>
+    </div>
+
+    @error('editBody')
+        <x-wirechat::field-error id="wc-edit-error-{{ $this->getId() }}" class="w-full">{{ $message }}</x-wirechat::field-error>
+    @enderror
 </form>

@@ -39,7 +39,6 @@ class MessageList extends Composer
             'conversation' => $conversation,
             'authParticipant' => $authParticipant,
             'isGroup' => $data['isGroup'] ?? $conversation->isGroup(),
-            'editingMessageId' => $data['editingMessageId'] ?? null,
         ];
         // Decided once for the whole list; the delete actions ask again.
         $context['deletesBoth'] = $list['deleteForBothEnabled'] && ($data['isPrivate'] ?? $conversation->isPrivate());
@@ -113,7 +112,7 @@ class MessageList extends Composer
                         'revision' => $revision,
                         'reuse' => $revision !== null && ($known[$message->id] ?? null) === $revision,
                     ];
-                    if (! $row['isEditing'] && ! $row['isEmoji'] && str_contains((string) $message->body, '/')) {
+                    if (! $row['isEmoji'] && str_contains((string) $message->body, '/')) {
                         $links[] = $message;
                     }
                 }
@@ -242,7 +241,7 @@ class MessageList extends Composer
     private function revision(array $scope, int|string $date, array $row): ?string
     {
         $message = $row['message'];
-        if ($message::class !== Message::class || $row['parent'] || $row['attachment'] || $row['isEditing'] || $row['forwardedFrom'] || $row['service']
+        if ($message::class !== Message::class || $row['parent'] || $row['attachment'] || $row['forwardedFrom'] || $row['service']
             || $row['reactionGroups'] || $message->isAttachment()
             // A relative invitation route can resolve to a changing preview.
             || str_contains((string) $message->body, '/') || Wirechat::containsLink((string) $message->body)) {
@@ -384,7 +383,8 @@ class MessageList extends Composer
             'canReactToMessage' => $canReact,
             'canSeeReactors' => $canSeeReactors,
             'canShowReadInfo' => $canShowReadInfo,
-            'isEditing' => $canEdit && $context['editingMessageId'] === $message->id,
+            // Published body views still read it. Editing happens in the composer.
+            'isEditing' => false,
             'hasDropdownMessageActions' => $hasDropdown,
             'hasSingleMessageAction' => $menuEntries === 1 && ! $canShowReadInfo,
             'opensAttachment' => $opensAttachment,

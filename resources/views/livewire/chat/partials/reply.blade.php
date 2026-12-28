@@ -1,5 +1,5 @@
 {{-- The message a reply answers: who replied to whom, and the quoted text, photo or video. --}}
-<div @if ($hasDropdownMessageActions && ! $isEditing) data-wc-message-content @endif @class([
+<div @if ($hasDropdownMessageActions) data-wc-message-content @endif @class([
     'max-w-fit   flex flex-col gap-y-2',
     'ml-auto' => $belongsToAuth,
 ])>

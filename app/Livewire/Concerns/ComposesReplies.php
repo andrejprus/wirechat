@@ -23,6 +23,10 @@ trait ComposesReplies
         $this->replyMessage = $message;
         $this->replyQuote = null;
         $this->dispatch('focus-input-field');
+        // Choosing a reply leaves the edit: the composer shows one of them.
+        if ($this->editingMessageId !== null) {
+            $this->dispatch('wc-reply-chosen');
+        }
         $this->refreshComposerPreviews();
     }
 

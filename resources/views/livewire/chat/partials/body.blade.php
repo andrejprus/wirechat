@@ -68,7 +68,6 @@
                 'canDownloadAttachment' => $canDownloadAttachment,
                 'canEditMessage' => $canEditMessage,
                 'canReactToMessage' => $canReactToMessage,
-                'isEditing' => $isEditing,
                 'hasDropdownMessageActions' => $hasDropdownMessageActions,
                 'hasSingleMessageAction' => $hasSingleMessageAction,
                 'opensAttachment' => $opensAttachment,
@@ -226,7 +225,7 @@
 
 
                                 {{-- Message body --}}
-                                <div @if ($hasDropdownMessageActions && ! $isEditing) data-wc-message-content @endif class="relative flex min-w-0 max-w-[95%] flex-col gap-2">
+                                <div @if ($hasDropdownMessageActions) data-wc-message-content @endif class="relative flex min-w-0 max-w-[95%] flex-col gap-2">
                                     {{-- Show sender name for group messages. --}}
 
 
@@ -287,9 +286,7 @@
                                     @endif
 
                                     {{-- if message is emoji then don't show the styled messagebody layout --}}
-                                    @if ($isEditing)
-                                        @include('wirechat::livewire.chat.partials.edit-form')
-                                    @elseif ($isEmoji)
+                                    @if ($isEmoji)
                                         <p class="text-5xl dark:text-white ">
                                             {{ $message->body }}
                                         </p>
@@ -300,7 +297,7 @@
                                     {{-- If message is not emoji then show the message body styles --}}
                                     {{-- -------------------- --}}
 
-                                    @if ($message->body && !$isEmoji && !$isEditing)
+                                    @if ($message->body && !$isEmoji)
                                     @include('wirechat::livewire.chat.partials.message', [ 'previousMessage' => $previousMessage, 'message' => $message, 'nextMessage' => $nextMessage, 'belongsToAuth' => $belongsToAuth, 'isGroup' => $isGroup, 'attachment' => $attachment])
                                     @endif
 

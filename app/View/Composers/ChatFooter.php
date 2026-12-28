@@ -22,7 +22,8 @@ class ChatFooter extends Composer
     {
         return self::shippedViews(
             'livewire.chat.chat', 'livewire.chat.partials.header', 'livewire.chat.partials.body',
-            'livewire.chat.partials.footer', 'livewire.chat.partials.message', 'livewire.chat.partials.image',
+            'livewire.chat.partials.footer', 'livewire.chat.partials.footer-notice', 'livewire.chat.partials.draft-form',
+            'livewire.chat.partials.edit-form', 'livewire.chat.partials.message', 'livewire.chat.partials.image',
             'livewire.chat.partials.file', 'livewire.chat.partials.group-invite',
             'livewire.chat.partials.previews', 'livewire.chat.partials.recorder', 'livewire.chat.partials.media-viewer',
             'livewire.presence', 'livewire.chat.partials.activity', 'livewire.chat.partials.status',

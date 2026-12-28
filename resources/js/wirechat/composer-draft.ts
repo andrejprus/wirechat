@@ -1,0 +1,147 @@
+import { component, type Stop } from './alpine';
+import { fitField, pressedArrowUp, submitsOnEnter } from './composer-keys';
+import type { Composer } from './composer-wire';
+import type { wirechatComposer } from './composer';
+import { draftKey, keepDraft } from './draft';
+
+type ComposerState = ReturnType<typeof wirechatComposer>;
+
+export function wirechatDraft(body?: string | null) {
+    let stopMorph: Stop | undefined;
+    let stop: Stop | undefined;
+    let sizes: ResizeObserver | undefined;
+    let frame: number | undefined;
+    let kept: ReturnType<typeof keepDraft> | undefined;
+    return component<Composer, ComposerState & { $refs: { body: HTMLTextAreaElement } }>()({
+        // Older published forms pass an entangled body. New forms bind the wire
+        // property directly, so a detached widget has no second draft to sync.
+        body,
+        init() {
+            // Resetting a multiline draft to one row during a morph can
+            // briefly expose an unread message and clamp the scroll offset.
+            stopMorph = this.$wire.$hook?.('morph', ({ toEl }) => {
+                const input = this.$refs.body;
+                if (!input?.id || !input.style.height) return;
+                const next = toEl.querySelector<HTMLTextAreaElement>('textarea[x-ref="body"]');
+                if (next?.id === input.id && !next.style.height) next.style.height = input.style.height;
+            });
+            // A deferred value restored after a visit changes without an input event.
+            const resize = () => {
+                if (frame !== undefined) return;
+                frame = requestAnimationFrame(() => {
+                    frame = undefined;
+                    const input = this.$refs.body;
+                    if (!input?.isConnected || !input.clientWidth) return;
+                    if (input.value) this.resizeDraft();
+                    else input.style.removeProperty('height');
+                });
+            };
+            stop = this.$wire.$hook?.('morphed', resize);
+            if ('ResizeObserver' in window) {
+                let width = 0;
+                sizes = new ResizeObserver(([entry]) => {
+                    if (entry && width !== entry.contentRect.width) {
+                        width = entry.contentRect.width;
+                        resize();
+                    }
+                });
+                // The field itself: the send button narrows it while the form keeps its width.
+                sizes.observe(this.$refs.body);
+            }
+            resize();
+            const { wcDraftScope: scope, wcDraftChat: chat } = this.$el.dataset ?? {};
+            if (!scope || !chat || !this.$refs.body) return;
+            kept = keepDraft(draftKey(scope, chat), this.$refs.body, this.$wire);
+            // After a visit restored by Back has put its own text in place.
+            this.$nextTick(() => void kept?.restore(() => this.resizeDraft()));
+        },
+        destroy() {
+            kept?.stop();
+            stopMorph?.();
+            stop?.();
+            sizes?.disconnect();
+            if (frame !== undefined) cancelAnimationFrame(frame);
+        },
+        focusDraft(event: Event) {
+            if (event.target !== this.$wire.$el && event.target !== window) return;
+            if (this.$wire.editingMessageId == null) this.$refs.body?.focus({ preventScroll: true });
+            else this.footer?.querySelector<HTMLTextAreaElement>('textarea[data-wc-edit-field]')?.focus({ preventScroll: true });
+        },
+        resizeDraft() {
+            fitField(this.$refs.body);
+        },
+        hasDraftContent() {
+            const body = this.body === undefined ? this.$wire.body : this.body;
+            return Boolean(body?.trim() || this.$wire.media.length || this.$wire.files.length);
+        },
+        sendOnEnter(event: KeyboardEvent) {
+            if (submitsOnEnter(event)) this.sendDraft();
+        },
+        /** The text on its way, and whether ArrowUp asked to edit it once it arrived. */
+        submitted: undefined as string | undefined,
+        editWhenSent: false,
+        /** ArrowUp in an empty composer edits the last message. */
+        editOnArrowUp(event: KeyboardEvent) {
+            const input = this.$refs.body;
+            if (!pressedArrowUp(event) || input.dataset.wcEditLast === undefined || this.transfer.field) return;
+            // The sent text stays in the field until the server answers.
+            if (this.sending) {
+                if (input.value !== this.submitted) return;
+                event.preventDefault();
+                this.editWhenSent = true;
+                return;
+            }
+            if (input.value || this.$wire.media.length || this.$wire.files.length) return;
+            event.preventDefault();
+            void this.editLast();
+        },
+        async sendDraft() {
+            if (this.transfer.field || this.sending) return;
+            if (this.hasDraftContent()) {
+                this.sending = true;
+                const input = this.$refs.body;
+                let rejected = false;
+                const markRejected = () => { rejected = true };
+                const stop = this.$wire.interceptMessage('sendMessage', ({ onSend, onSuccess, onCancel, onFailure, onError }) => {
+                    let submitted: string;
+                    onCancel(markRejected);
+                    onFailure(markRejected);
+                    onError(markRejected);
+                    onSend(() => { submitted = input.value });
+                    onSuccess(({ onSync }) => {
+                        // A successful send clears the submitted text. Keep later typing
+                        // in the same Alpine transaction, before the next queued update.
+                        const next = input.value;
+                        if (!input.isConnected || next === submitted) return;
+                        onSync(() => {
+                            if (this.$wire.body === null) this.$wire.body = next;
+                        });
+                    });
+                });
+                const wire = this.$wire;
+                const attempt = wire.sendAttempt;
+                const draft = kept;
+                draft?.sending();
+                this.submitted = input.value;
+                this.editWhenSent = false;
+                try {
+                    await wire.sendMessage();
+                } catch (error) {
+                    // Livewire already reported the transport error or cancellation.
+                    // Preserve its dialog and access recheck. Surface unrelated failures.
+                    if (!rejected) throw error;
+                } finally {
+                    stop();
+                    this.sending = false;
+                    // Only the server changes the attempt, after accepting a message.
+                    draft?.settle(wire.sendAttempt !== attempt);
+                }
+                // Only when the message was accepted and nothing was written since.
+                if (this.editWhenSent && wire.sendAttempt !== attempt && !wire.body && !wire.media.length && !wire.files.length) {
+                    await this.editLast();
+                }
+                this.editWhenSent = false;
+            }
+        }
+    });
+}
