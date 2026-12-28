@@ -23,7 +23,7 @@
             @method('DELETE')
             <x-wirechat::label class="flex flex-col gap-1 text-sm">
                 {{ __('account::restrictions.password') }}
-                <x-wirechat::input type="password" name="password" required autocomplete="current-password" class="rounded-lg border border-zinc-200 bg-white px-2 py-1.5 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100" />
+                <x-wirechat::input type="password" name="password" required autocomplete="current-password" class="app-input" />
             </x-wirechat::label>
             @error('password') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
             <x-wirechat::button type="submit" size="sm" icon="shield-off">{{ __('account::settings.two_factor.disable') }}</x-wirechat::button>
@@ -33,7 +33,7 @@
             @csrf
             <x-wirechat::label class="flex flex-col gap-1 text-sm">
                 {{ __('account::settings.two_factor.code') }}
-                <x-wirechat::input type="text" name="code" required autocomplete="one-time-code" inputmode="text" maxlength="20" class="rounded-lg border border-zinc-200 bg-white px-2 py-1.5 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100" />
+                <x-wirechat::input type="text" name="code" required autocomplete="one-time-code" inputmode="text" maxlength="20" class="app-input" />
             </x-wirechat::label>
             @error('code') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
             @include('app::auth.submit', ['label' => __('account::settings.two_factor.confirm'), 'icon' => 'check-circle'])

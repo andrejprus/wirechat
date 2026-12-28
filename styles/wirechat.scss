@@ -2409,6 +2409,11 @@ $pair-offset: calc(var(--wc-tile) + var(--wc-album-gap));
     [data-invalid] .app-field {
         @apply border-red-600 dark:border-red-400;
     }
+
+    /* The small fields of the two-step sign-in and restriction pages. */
+    .app-input {
+        @apply rounded-lg border border-zinc-200 bg-white px-2 py-1.5 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100;
+    }
 }
 
 /* The accompanying application: a light edge keeps black emoji of the interests visible. */

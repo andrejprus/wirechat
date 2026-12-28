@@ -33,7 +33,7 @@
                     @csrf
                     <x-wirechat::label for="appeal-{{ $case['number'] }}">{{ __('account::restrictions.appeal_text') }}</x-wirechat::label>
                     <x-wirechat::textarea id="appeal-{{ $case['number'] }}" name="body" rows="3" maxlength="3000" required
-                        class="rounded-lg border border-zinc-200 bg-white px-2 py-1.5 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"></x-wirechat::textarea>
+                        class="app-input text-sm"></x-wirechat::textarea>
                     <x-wirechat::label class="flex flex-col gap-1">
                         {{ __('account::appeals.file') }}
                         <x-wirechat::input type="file" name="file" accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.txt" />
