@@ -987,7 +987,13 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
     }
 
     @container (min-width: 48rem) {
-        .wc-table {
+        // Ten columns and more cannot sit side by side: such a record stays a
+        // card, with as many facts abreast as the box takes.
+        .wc-table:has(thead th:nth-child(10)) > tbody > tr {
+            grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+        }
+
+        .wc-table:not(:has(thead th:nth-child(10))) {
             display: table;
 
             tbody {
@@ -1015,7 +1021,7 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
             td.wc-table-main,
             td.wc-table-actions {
                 display: table-cell;
-                padding: 0.75rem;
+                padding: 0.625rem 0.4rem;
                 vertical-align: top;
                 text-align: start;
             }
@@ -1027,7 +1033,6 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
             th {
                 font-size: var(--text-xs);
                 font-weight: 500;
-                white-space: nowrap;
                 color: var(--color-zinc-500);
                 border-bottom: 1px solid var(--color-zinc-200);
 
@@ -1045,49 +1050,22 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
                 }
             }
 
-            // Name and actions stay in view while the columns between them scroll.
-            .wc-table-main,
-            .wc-table-actions {
-                position: sticky;
-                z-index: 1;
-                background-color: var(--color-white);
-
-                @include dark {
-                    background-color: var(--color-zinc-900);
-                }
-            }
-
             .wc-table-main {
-                left: 0;
-                width: 18rem;
-                min-width: 16rem;
-                max-width: 20rem;
-                border-inline-end: 1px solid var(--color-zinc-100);
-
-                @include dark {
-                    border-color: var(--color-zinc-800);
-                }
+                width: 16rem;
+                min-width: 11.5rem;
             }
 
             .wc-table-actions {
-                right: 0;
                 width: 1%;
-                border-inline-start: 1px solid var(--color-zinc-100);
-
-                @include dark {
-                    border-color: var(--color-zinc-800);
-                }
             }
 
             td.wc-table-actions > div {
-                flex-wrap: nowrap;
                 justify-content: flex-end;
                 white-space: nowrap;
             }
 
             .wc-table-value {
-                width: max-content;
-                max-width: 18rem;
+                overflow-wrap: break-word;
             }
         }
 

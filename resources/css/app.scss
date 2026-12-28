@@ -446,91 +446,70 @@
         font-variant-numeric: tabular-nums;
     }
     @container (min-width: 48rem) {
-        .wc-table {
+        .wc-table:has(thead th:nth-child(10)) > tbody > tr {
+            grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+        }
+        .wc-table:not(:has(thead th:nth-child(10))) {
             display: table;
         }
-        .wc-table tbody {
+        .wc-table:not(:has(thead th:nth-child(10))) tbody {
             display: table-row-group;
         }
-        .wc-table tr,
-        .wc-table tbody > tr {
+        .wc-table:not(:has(thead th:nth-child(10))) tr,
+        .wc-table:not(:has(thead th:nth-child(10))) tbody > tr {
             display: table-row;
             padding: 0;
         }
-        .wc-table thead {
+        .wc-table:not(:has(thead th:nth-child(10))) thead {
             position: static;
             display: table-header-group;
             width: auto;
             height: auto;
             clip-path: none;
         }
-        .wc-table th,
-        .wc-table td,
-        .wc-table td[data-label],
-        .wc-table td[data-empty],
-        .wc-table td.wc-table-main,
-        .wc-table td.wc-table-actions {
+        .wc-table:not(:has(thead th:nth-child(10))) th,
+        .wc-table:not(:has(thead th:nth-child(10))) td,
+        .wc-table:not(:has(thead th:nth-child(10))) td[data-label],
+        .wc-table:not(:has(thead th:nth-child(10))) td[data-empty],
+        .wc-table:not(:has(thead th:nth-child(10))) td.wc-table-main,
+        .wc-table:not(:has(thead th:nth-child(10))) td.wc-table-actions {
             display: table-cell;
-            padding: 0.75rem;
+            padding: 0.625rem 0.4rem;
             vertical-align: top;
             text-align: start;
         }
-        .wc-table td[data-label]::before {
+        .wc-table:not(:has(thead th:nth-child(10))) td[data-label]::before {
             content: none;
         }
-        .wc-table th {
+        .wc-table:not(:has(thead th:nth-child(10))) th {
             font-size: var(--text-xs);
             font-weight: 500;
-            white-space: nowrap;
             color: var(--color-zinc-500);
             border-bottom: 1px solid var(--color-zinc-200);
         }
-        .dark .wc-table th {
+        .dark .wc-table:not(:has(thead th:nth-child(10))) th {
             color: var(--color-zinc-400);
             border-color: var(--color-zinc-800);
         }
-        .wc-table tbody > tr + tr:not(.wc-table-detail) > td {
+        .wc-table:not(:has(thead th:nth-child(10))) tbody > tr + tr:not(.wc-table-detail) > td {
             border-top: 1px solid var(--color-zinc-200);
         }
-        .dark .wc-table tbody > tr + tr:not(.wc-table-detail) > td {
+        .dark .wc-table:not(:has(thead th:nth-child(10))) tbody > tr + tr:not(.wc-table-detail) > td {
             border-color: var(--color-zinc-800);
         }
-        .wc-table .wc-table-main,
-        .wc-table .wc-table-actions {
-            position: sticky;
-            z-index: 1;
-            background-color: var(--color-white);
+        .wc-table:not(:has(thead th:nth-child(10))) .wc-table-main {
+            width: 16rem;
+            min-width: 11.5rem;
         }
-        .dark .wc-table .wc-table-main,
-        .dark .wc-table .wc-table-actions {
-            background-color: var(--color-zinc-900);
-        }
-        .wc-table .wc-table-main {
-            left: 0;
-            width: 18rem;
-            min-width: 16rem;
-            max-width: 20rem;
-            border-inline-end: 1px solid var(--color-zinc-100);
-        }
-        .dark .wc-table .wc-table-main {
-            border-color: var(--color-zinc-800);
-        }
-        .wc-table .wc-table-actions {
-            right: 0;
+        .wc-table:not(:has(thead th:nth-child(10))) .wc-table-actions {
             width: 1%;
-            border-inline-start: 1px solid var(--color-zinc-100);
         }
-        .dark .wc-table .wc-table-actions {
-            border-color: var(--color-zinc-800);
-        }
-        .wc-table td.wc-table-actions > div {
-            flex-wrap: nowrap;
+        .wc-table:not(:has(thead th:nth-child(10))) td.wc-table-actions > div {
             justify-content: flex-end;
             white-space: nowrap;
         }
-        .wc-table .wc-table-value {
-            width: max-content;
-            max-width: 18rem;
+        .wc-table:not(:has(thead th:nth-child(10))) .wc-table-value {
+            overflow-wrap: break-word;
         }
         .wc-table-pane {
             position: sticky;
