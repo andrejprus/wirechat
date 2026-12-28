@@ -16,10 +16,10 @@ use App\Moderation\ReportNotice;
 use App\Moderation\Restriction;
 use App\Moderation\Template;
 use App\Moderation\ViewerZone;
+use App\Services\Admin\Alerts;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -153,26 +153,24 @@ class Reports extends Component
 
     protected function sorts(): array
     {
-        return collect(self::SORTS)->mapWithKeys(static fn (string $sort): array => [$sort => __('account::reports.sorts.'.$sort)])->all();
+        return $this->translated('account::reports.sorts', self::SORTS);
     }
 
     protected function filterFields(): array
     {
-        $select = static fn (string $label, array $options): array => ['label' => $label, 'type' => 'select', 'options' => $options];
-
         return [
-            'status' => $select(__('account::users.status'), ['waiting' => __('account::reports.waiting')] + $this->translated('statuses', Report::STATUSES)),
-            'type' => $select(__('account::lists.kind'), $this->translated('targets', Report::TARGETS)),
-            'priority' => $select(__('account::reports.priority'), $this->translated('priorities', ['3', '2', '1'])),
-            'assignee' => $select(__('account::reports.assignee'), ['mine' => __('account::reports.mine'), 'nobody' => __('account::reports.nobody')]),
-            'due' => $select(__('account::reports.due'), ['overdue' => __('account::reports.overdue')]),
+            'status' => $this->selectFilter(__('account::users.status'), ['waiting' => __('account::reports.waiting')] + $this->translated('account::reports.statuses', Report::STATUSES)),
+            'type' => $this->selectFilter(__('account::lists.kind'), $this->translated('account::reports.targets', Report::TARGETS)),
+            'priority' => $this->selectFilter(__('account::reports.priority'), $this->translated('account::reports.priorities', ['3', '2', '1'])),
+            'assignee' => $this->selectFilter(__('account::reports.assignee'), ['mine' => __('account::reports.mine'), 'nobody' => __('account::reports.nobody')]),
+            'due' => $this->selectFilter(__('account::reports.due'), ['overdue' => __('account::reports.overdue')]),
             ...$this->dateFilters(),
         ];
     }
 
     protected function columns(): array
     {
-        return $this->translated('columns', ['reporter', 'reason', 'priority', 'status', 'assignee', 'created', 'due']);
+        return $this->translated('account::reports.columns', ['reporter', 'reason', 'priority', 'status', 'assignee', 'created', 'due']);
     }
 
     protected function bulkActions(): array
@@ -213,7 +211,7 @@ class Reports extends Component
         $accounts = Avatars::accounts($records->pluck('reporter_id')->merge($records->pluck('reported_user_id'))->merge($records->pluck('assignee_id')));
         $groups = Wirechat::groupModelClass()::query()->with('cover')->whereKey($records->pluck('reported_group_id')->filter()->unique()->all())->get()->keyBy('id');
         $zone = ViewerZone::of($this->administrator());
-        $date = static fn (?Carbon $at): ?string => $at?->copy()->setTimezone($zone)->isoFormat('LLL');
+        $date = ViewerZone::dates($zone);
         $canHandle = $this->administrator()->canAdminister('reports.handle');
 
         $refs = Refs::for($this->administrator());
@@ -275,7 +273,7 @@ class Reports extends Component
         }
 
         $zone = ViewerZone::of($this->administrator());
-        $date = static fn (mixed $at): ?string => $at === null ? null : Carbon::parse($at, 'UTC')->setTimezone($zone)->isoFormat('LLL');
+        $date = ViewerZone::dates($zone);
         $similar = Report::query()->whereKeyNot($report->id)->where(static function (Builder $same) use ($report): void {
             $same->where(static fn (Builder $target) => $target->where('target_type', $report->target_type)->where('target_id', $report->target_id));
 
@@ -329,8 +327,7 @@ class Reports extends Component
     /** @return array<int, string> the staff who may handle reports */
     private function moderators(): array
     {
-        return User::query()->where('is_staff', true)->orWhereIn(DB::raw('lower(email)'), array_map(mb_strtolower(...), (array) config('admin.emails')))
-            ->orderBy('name')->get()->filter(static fn (User $user): bool => $user->canAdminister('reports.handle'))->pluck('name', 'id')->all();
+        return app(Alerts::class)->staff('reports.handle')->pluck('name', 'id')->all();
     }
 
     private function assign(User $administrator, Report $report): void
@@ -339,14 +336,5 @@ class Reports extends Component
             $report->update(['assignee_id' => $administrator->getKey(), 'status' => $report->status === 'new' ? 'working' : $report->status]);
             app(Journal::class)->record($administrator, 'report_taken', $report);
         });
-    }
-
-    /**
-     * @param  list<string>  $values
-     * @return array<string, string>
-     */
-    private function translated(string $group, array $values): array
-    {
-        return collect($values)->mapWithKeys(static fn (string $value): array => [$value => __('account::reports.'.$group.'.'.$value)])->all();
     }
 }

@@ -467,10 +467,7 @@ trait ManagesGroup
         $query = Wirechat::participantModelClass()::query()->withoutGlobalScopes()->with('participantable', 'actions')
             ->where('conversation_id', $group->conversation_id)
             ->when($this->filterValue('member_role') !== '', fn (Builder $members) => $members->where('role', $this->filterValue('member_role')))
-            ->when($needle !== '', static fn (Builder $members) => $members->whereHasMorph('participantable', [User::class], static fn (Builder $users) => $users->where(static function (Builder $match) use ($needle): void {
-                Like::orWhereContains($match, 'name', $needle);
-                Like::orWhereContains($match, 'email', $needle);
-            })));
+            ->when($needle !== '', static fn (Builder $members) => $members->whereHasMorph('participantable', [User::class], static fn (Builder $users) => $users->scopes(['nameOrEmailContains' => [$needle]])));
 
         match ($state) {
             'current' => $query->scopes(['staying'])->whereDoesntHave('actions', static fn (Builder $actions) => $actions->scopes(['removedByAdmin'])),
@@ -494,7 +491,7 @@ trait ManagesGroup
     {
         $group = $this->openGroup();
         $zone = ViewerZone::of($this->administrator());
-        $date = static fn (mixed $at): ?string => $at === null ? null : Carbon::parse($at, 'UTC')->setTimezone($zone)->isoFormat('LL');
+        $date = ViewerZone::dates($zone, 'LL');
         $limits = GroupMemberLimit::query()->where('conversation_id', $group->conversation_id)
             ->scopes(['inForce'])->get()->keyBy('user_id');
         $adds = DB::table('group_member_adds')->whereIn('participant_id', $records->modelKeys())->pluck('added_by', 'participant_id');
@@ -585,7 +582,7 @@ trait ManagesGroup
     {
         $administrator = $this->administrator();
         $zone = ViewerZone::of($administrator);
-        $date = static fn (mixed $at): ?string => $at === null ? null : Carbon::parse($at, 'UTC')->setTimezone($zone)->isoFormat('LLL');
+        $date = ViewerZone::dates($zone);
         $tab = in_array($this->tab, self::TABS, true) ? $this->tab : 'overview';
         $data = [
             'group' => ['id' => (int) $group->getKey(), 'name' => $this->title($group), 'avatar' => Avatars::group($group)],

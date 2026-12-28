@@ -12,7 +12,6 @@ use App\Moderation\SignIn;
 use App\Moderation\ViewerZone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\View\View;
 use Livewire\Component;
 use Wirechat\Wirechat\Support\Like;
 
@@ -104,12 +103,5 @@ class SignIns extends Component
                 'actions' => $account === null ? [] : [['label' => __('account::usercard.open'), 'icon' => 'user', 'href' => route('admin.users', ['open' => $account->getKey()])]],
             ];
         })->all();
-    }
-
-    public function render(): View
-    {
-        $this->administrator();
-
-        return $this->listView();
     }
 }

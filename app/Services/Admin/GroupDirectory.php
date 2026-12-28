@@ -161,7 +161,7 @@ class GroupDirectory
         $accounts = User::query()->whereKey($top->keys()->all())->get()->keyBy('id');
         $memberIds = Wirechat::participantModelClass()::query()->where('conversation_id', $conversation)->where('participantable_type', (new User)->getMorphClass())->pluck('participantable_id');
         $files = $this->files([$conversation])
-            ->selectRaw("case when file.mime_type like 'image/%' then 'images' when file.mime_type like 'video/%' then 'videos' when file.mime_type like 'audio/%' then 'audio' else 'documents' end as kind, count(*) as total, coalesce(sum(json_extract(file.meta, '$.size')), 0) as bytes")
+            ->selectRaw(SystemReport::KIND.' as kind, count(*) as total, '.SystemReport::SIZE.' as bytes')
             ->groupBy('kind')->get();
 
         return [

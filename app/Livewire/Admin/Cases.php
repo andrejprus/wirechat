@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
+use App\Livewire\Admin\Concerns\HoldsPassword;
 use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Models\User;
 use App\Moderation\Restriction;
@@ -13,7 +14,6 @@ use App\Moderation\ViewerZone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -22,21 +22,13 @@ use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 /** Every restriction case, of accounts and of groups. */
 class Cases extends Component
 {
-    use AuthorizesAdministrator, ConfirmsPassword;
+    use AuthorizesAdministrator, ConfirmsPassword, HoldsPassword;
 
     /** @use ListsRecords<Model> */
     use ListsRecords;
 
     #[FlatInput]
     public string $liftReason = '';
-
-    #[FlatInput]
-    public string $password = '';
-
-    public function dehydrate(): void
-    {
-        $this->password = '';
-    }
 
     protected function bulkActions(): array
     {
@@ -118,7 +110,7 @@ class Cases extends Component
         $users = $refs->many('user', $records->where('subject_type', 'user')->pluck('subject_id')->merge($records->pluck('created_by')));
         $groups = $refs->many('group', $records->where('subject_type', 'group')->pluck('subject_id'));
         $refs->prime('report', $records->pluck('report_id'));
-        $time = static fn (mixed $at): ?string => $at === null ? null : Carbon::parse($at)->setTimezone($zone)->isoFormat('LLL');
+        $time = ViewerZone::dates($zone);
 
         return $records->map(function (Model $record) use ($refs, $users, $groups, $time): array {
             abort_unless($record instanceof Restriction, 404);

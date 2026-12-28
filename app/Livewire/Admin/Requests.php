@@ -12,10 +12,7 @@ use App\Moderation\Journal;
 use App\Moderation\ViewerZone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Carbon;
-use Illuminate\View\View;
 use Livewire\Component;
-use Wirechat\Wirechat\Support\Like;
 
 /** What people asked for about their data. */
 class Requests extends Component
@@ -48,12 +45,9 @@ class Requests extends Component
 
     protected function filterFields(): array
     {
-        $select = static fn (string $label, string $group, array $values): array => ['label' => $label, 'type' => 'select',
-            'options' => collect($values)->mapWithKeys(static fn (string $value): array => [$value => __($group.'.'.$value)])->all()];
-
         return [
-            'status' => $select(__('account::users.status'), 'account::removal.request_states', self::STATUSES),
-            'type' => $select(__('account::lists.kind'), 'account::removal.request_types', self::TYPES),
+            'status' => $this->selectFilter(__('account::users.status'), $this->translated('account::removal.request_states', self::STATUSES)),
+            'type' => $this->selectFilter(__('account::lists.kind'), $this->translated('account::removal.request_types', self::TYPES)),
             ...$this->dateFilters(),
         ];
     }
@@ -104,8 +98,7 @@ class Requests extends Component
             ->when($this->filterValue('status') !== '', fn (Builder $all) => $all->where('status', $this->filterValue('status')))
             ->when($this->filterValue('type') !== '', fn (Builder $all) => $all->where('type', $this->filterValue('type')))
             ->when($needle !== '', static fn (Builder $all) => $all->whereIn('user_id', User::query()->where(static function (Builder $match) use ($needle): void {
-                Like::orWhereContains($match, 'name', $needle);
-                Like::orWhereContains($match, 'email', $needle);
+                $match->scopes(['nameOrEmailContains' => [$needle]]);
             })->select('id')))
             ->orderByRaw("status = 'new' desc");
 
@@ -117,7 +110,7 @@ class Requests extends Component
     {
         $administrator = $this->administrator();
         $zone = ViewerZone::of($administrator);
-        $date = static fn (?Carbon $at): ?string => $at?->copy()->setTimezone($zone)->isoFormat('LL');
+        $date = ViewerZone::dates($zone, 'LL');
         $users = Avatars::accounts($records->pluck('user_id')->merge($records->pluck('handled_by')));
         $refs = Refs::for($administrator);
         $refs->prime('user', $records->pluck('user_id')->merge($records->pluck('handled_by')));
@@ -149,12 +142,5 @@ class Requests extends Component
                 ] : [],
             ];
         })->all();
-    }
-
-    public function render(): View
-    {
-        $this->administrator();
-
-        return $this->listView();
     }
 }

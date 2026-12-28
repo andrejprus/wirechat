@@ -9,7 +9,6 @@ use App\Moderation\ViewerZone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
 use Wirechat\Wirechat\Enums\JoinRequestStatus;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Invite;
@@ -29,9 +28,9 @@ trait ListsGroupLinks
     {
         $options = $this->tab === 'invites'
             ? ['active' => __('account::groups.invites.active'), 'inactive' => __('account::groups.invites.inactive')]
-            : collect(JoinRequestStatus::cases())->mapWithKeys(static fn (JoinRequestStatus $status): array => [$status->value => __('account::groups.requests.states.'.$status->value)])->all();
+            : $this->translated('account::groups.requests.states', array_column(JoinRequestStatus::cases(), 'value'));
 
-        return ['link_state' => ['label' => __('account::users.status'), 'type' => 'select', 'options' => $options], ...$this->dateFilters()];
+        return ['link_state' => $this->selectFilter(__('account::users.status'), $options), ...$this->dateFilters()];
     }
 
     /** @return array<string, string> */
@@ -102,10 +101,7 @@ trait ListsGroupLinks
         } else {
             $query = $this->betweenFilterDates($group->joinRequests()->getQuery())
                 ->when($state !== '', static fn (Builder $requests) => $requests->where('status', $state))
-                ->when($needle !== '', static fn (Builder $requests) => $requests->whereIn('requester_id', User::query()->where(static function (Builder $match) use ($needle): void {
-                    Like::orWhereContains($match, 'name', $needle);
-                    Like::orWhereContains($match, 'email', $needle);
-                })->select('id'))->where('requester_type', (new User)->getMorphClass()));
+                ->when($needle !== '', static fn (Builder $requests) => $requests->whereIn('requester_id', User::query()->scopes(['nameOrEmailContains' => [$needle]])->select('id'))->where('requester_type', (new User)->getMorphClass()));
         }
 
         return $this->sorting() === 'oldest' ? $query->oldest('id') : $query->latest('id');
@@ -119,7 +115,7 @@ trait ListsGroupLinks
     {
         $administrator = $this->administrator();
         $zone = ViewerZone::of($administrator);
-        $date = static fn (mixed $at): ?string => $at === null ? null : Carbon::parse($at, 'UTC')->setTimezone($zone)->isoFormat('LLL');
+        $date = ViewerZone::dates($zone);
         $person = static fn (mixed $type, mixed $id): mixed => $type === (new User)->getMorphClass() ? $id : null;
         $people = $records->pluck('created_by_id')->merge($records->pluck('requester_id'))->merge($records->pluck('reviewed_by_id'));
         $accounts = Avatars::accounts($people);

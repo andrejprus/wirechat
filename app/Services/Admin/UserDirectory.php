@@ -14,7 +14,6 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Wirechat\Wirechat\Facades\Wirechat;
-use Wirechat\Wirechat\Support\Like;
 
 /** The accounts an administrator looks through, and the numbers shown beside them. */
 class UserDirectory
@@ -34,8 +33,7 @@ class UserDirectory
 
         $query = User::query()
             ->when($needle !== '', fn (Builder $users) => $users->where(function (Builder $match) use ($needle): void {
-                Like::orWhereContains($match, 'name', $needle);
-                Like::orWhereContains($match, 'email', $needle);
+                $match->scopes(['nameOrEmailContains' => [$needle]]);
                 (new User)->applyWirechatUsernameSearch($match, $needle);
 
                 if (ctype_digit($needle)) {
@@ -139,7 +137,7 @@ class UserDirectory
     public function filesByKind(User $user): array
     {
         return $this->filesBy($user->getKey())
-            ->selectRaw("case when file.mime_type like 'image/%' then 'images' when file.mime_type like 'video/%' then 'videos' when file.mime_type like 'audio/%' then 'audio' else 'documents' end as kind, count(*) as total, coalesce(sum(json_extract(file.meta, '$.size')), 0) as bytes")
+            ->selectRaw(SystemReport::KIND.' as kind, count(*) as total, '.SystemReport::SIZE.' as bytes')
             ->groupBy('kind')->get()->mapWithKeys(static fn (object $row): array => [$row->kind => [(int) $row->total, (int) $row->bytes]])->all();
     }
 

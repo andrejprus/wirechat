@@ -9,6 +9,7 @@ use App\Admin\Role;
 use App\Admin\RoleAssignment;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
+use App\Livewire\Admin\Concerns\HoldsPassword;
 use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Models\User;
 use App\Moderation\Journal;
@@ -28,7 +29,7 @@ use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 class Roles extends Component
 {
     /** @use ListsRecords<Role> */
-    use AuthorizesAdministrator, ConfirmsPassword, ListsRecords;
+    use AuthorizesAdministrator, ConfirmsPassword, HoldsPassword, ListsRecords;
 
     /** The role being edited; 0 is a new one. */
     #[Locked]
@@ -46,16 +47,8 @@ class Roles extends Component
     #[FlatInput]
     public array $rights = [];
 
-    #[FlatInput]
-    public string $password = '';
-
     #[Locked]
     public bool $saved = false;
-
-    public function dehydrate(): void
-    {
-        $this->password = '';
-    }
 
     public function edit(mixed $id): void
     {
@@ -245,7 +238,7 @@ class Roles extends Component
     {
         $administrator = $this->administrator();
         $zone = ViewerZone::of($administrator);
-        $date = static fn (?Carbon $at): ?string => $at?->copy()->setTimezone($zone)->isoFormat('LL');
+        $date = ViewerZone::dates($zone, 'LL');
         $held = RoleAssignment::query()->whereIn('role_id', $records->modelKeys())->latest('id')->get();
         $people = $held->pluck('user_id')->merge($held->pluck('assigned_by'));
         $accounts = Avatars::accounts($people);

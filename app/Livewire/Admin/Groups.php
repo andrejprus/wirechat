@@ -71,7 +71,7 @@ class Groups extends Component
             return ['oldest' => __('account::lists.sorts.oldest'), 'newest' => __('account::lists.sorts.newest')];
         }
 
-        return collect(GroupDirectory::SORTS)->mapWithKeys(fn (string $sort): array => [$sort => __('account::groups.sorts.'.$sort)])->all();
+        return $this->translated('account::groups.sorts', GroupDirectory::SORTS);
     }
 
     protected function bulkActions(): array
@@ -92,23 +92,20 @@ class Groups extends Component
 
     protected function filterFields(): array
     {
-        $select = static fn (string $label, string $group, array $values): array => ['label' => $label, 'type' => 'select',
-            'options' => collect($values)->mapWithKeys(static fn (string $value): array => [$value => __($group.'.'.$value)])->all()];
-
         if ($this->listingLinks()) {
             return $this->linkFilters();
         }
 
         if ($this->listingMembers()) {
             return [
-                'member_state' => $select(__('account::users.status'), 'account::groups.member_states', ['current', 'left', 'removed', 'banned', 'limited']),
-                'member_role' => $select(__('account::users.role'), 'account::admin.roles', ['owner', 'admin', 'participant']),
+                'member_state' => $this->selectFilter(__('account::users.status'), $this->translated('account::groups.member_states', ['current', 'left', 'removed', 'banned', 'limited'])),
+                'member_role' => $this->selectFilter(__('account::users.role'), $this->translated('account::admin.roles', ['owner', 'admin', 'participant'])),
                 ...$this->dateFilters(),
             ];
         }
 
         return [
-            'state' => $select(__('account::lists.kind'), 'account::groups.states', GroupDirectory::STATES),
+            'state' => $this->selectFilter(__('account::lists.kind'), $this->translated('account::groups.states', GroupDirectory::STATES)),
             ...$this->dateFilters(),
             'min_members' => ['label' => __('account::groups.min_members'), 'type' => 'number'],
             'min_messages' => ['label' => __('account::groups.min_messages'), 'type' => 'number'],

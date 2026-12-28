@@ -17,7 +17,7 @@ class Alerts
     {
         return User::query()->where('is_staff', true)
             ->orWhereIn(DB::raw('lower(email)'), array_map(mb_strtolower(...), (array) config('admin.emails')))
-            ->get()->filter(static fn (User $user): bool => $user->canAdminister($ability))->values();
+            ->orderBy('name')->get()->filter(static fn (User $user): bool => $user->canAdminister($ability))->values();
     }
 
     /** @param list<array{string, array<string, string|int>}> $lines */

@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
-use Illuminate\View\View;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
 
@@ -63,12 +62,5 @@ class Files extends Component
             'icon' => 'file',
             'cells' => ['created' => Carbon::parse($record->getAttribute('created_at'))->setTimezone($zone)->isoFormat('LLL')],
         ])->all();
-    }
-
-    public function render(): View
-    {
-        $this->administrator();
-
-        return $this->listView();
     }
 }

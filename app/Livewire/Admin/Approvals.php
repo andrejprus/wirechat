@@ -7,6 +7,7 @@ use App\Admin\Avatars;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
+use App\Livewire\Admin\Concerns\HoldsPassword;
 use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Moderation\ViewerZone;
 use App\Services\Admin\Approvals as Queue;
@@ -16,24 +17,15 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\View\View;
 use Livewire\Component;
-use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Support\Like;
 
 /** Removals and permanent bans waiting for a second administrator. */
 class Approvals extends Component
 {
     /** @use ListsRecords<Approval> */
-    use AuthorizesAdministrator, ConfirmsPassword, ListsRecords;
+    use AuthorizesAdministrator, ConfirmsPassword, HoldsPassword, ListsRecords;
 
     private const array KINDS = ['account_remove', 'group_remove', 'group_merge', 'restrict', 'appeal'];
-
-    #[FlatInput]
-    public string $password = '';
-
-    public function dehydrate(): void
-    {
-        $this->password = '';
-    }
 
     public function decide(mixed $id, mixed $approve, Queue $queue): void
     {
@@ -59,7 +51,7 @@ class Approvals extends Component
             'status' => ['label' => __('account::users.status'), 'type' => 'select', 'options' => [
                 'open' => __('account::extras.waiting'), 'approved' => __('account::approvals.approved'), 'refused' => __('account::approvals.refused'),
             ]],
-            'kind' => ['label' => __('account::lists.kind'), 'type' => 'select', 'options' => collect(self::KINDS)->mapWithKeys(static fn (string $kind): array => [$kind => __('account::approvals.kinds.'.$kind)])->all()],
+            'kind' => $this->selectFilter(__('account::lists.kind'), $this->translated('account::approvals.kinds', self::KINDS)),
             ...$this->dateFilters(),
         ];
     }

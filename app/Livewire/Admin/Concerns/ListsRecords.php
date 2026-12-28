@@ -97,6 +97,32 @@ trait ListsRecords
         return $this->builtFields[$this->listKey()] ??= $this->filterFields();
     }
 
+    /**
+     * @param  array<int|string, string>  $options
+     * @return array{label: string, type: string, options: array<int|string, string>}
+     */
+    protected function selectFilter(string $label, array $options): array
+    {
+        return ['label' => $label, 'type' => 'select', 'options' => $options];
+    }
+
+    /**
+     * Values with their names, each found under the group of translations.
+     *
+     * @param  iterable<int|string>  $values
+     * @return array<int|string, string>
+     */
+    protected function translated(string $group, iterable $values): array
+    {
+        $names = [];
+
+        foreach ($values as $value) {
+            $names[$value] = __($group.'.'.$value);
+        }
+
+        return $names;
+    }
+
     /** @return array<string, string> column => label */
     protected function columns(): array
     {
@@ -107,6 +133,14 @@ trait ListsRecords
     protected function bulkActions(): array
     {
         return [];
+    }
+
+    /** A page that is only its list needs no render() of its own. */
+    public function render(): View
+    {
+        $this->administrator();
+
+        return $this->listView();
     }
 
     /** A link from another page arrives already narrowed: ?q=…&f[name]=value. */

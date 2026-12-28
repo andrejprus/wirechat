@@ -69,7 +69,7 @@ class Users extends Component
 
     protected function sorts(): array
     {
-        return collect(UserDirectory::SORTS)->mapWithKeys(fn (string $sort): array => [$sort => __('account::users.sorts.'.$sort)])->all();
+        return $this->translated('account::users.sorts', UserDirectory::SORTS);
     }
 
     protected function bulkActions(): array
@@ -110,28 +110,26 @@ class Users extends Component
     protected function filterFields(): array
     {
         $yes = ['yes' => __('account::users.yes')];
-        $select = static fn (string $label, array $options): array => ['label' => $label, 'type' => 'select', 'options' => $options];
         $profiles = ProfileDetails::available()
             ? (new User)->profile()->getRelated()->newQuery()->toBase()->distinct()->get(['country_code', 'locale'])
             : collect();
 
         return [
-            'status' => $select(__('account::users.status'), collect(UserDirectory::STATUSES)->mapWithKeys(fn (string $status): array => [$status => __('account::users.statuses.'.$status)])->all()),
-            'role' => $select(__('account::users.role'), ['owner' => __('account::users.owner')] + Role::query()->oldest('id')->get()->mapWithKeys(fn (Role $role): array => [$role->id => $role->label()])->all()),
-            'verified' => $select(__('account::users.email_confirmed'), $yes + ['no' => __('account::users.no')]),
-            'country' => $select(__('account::profile.country_code'), $profiles->pluck('country_code')->filter()->unique()->mapWithKeys(fn (string $code): array => [$code => ProfileOptions::country($code)])->sort()->all()),
-            'language' => $select(__('account::profile.locale'), $profiles->pluck('locale')->filter()->unique()->mapWithKeys(fn (string $code): array => [$code => SetLocale::LOCALES[$code] ?? $code])->all()),
+            'status' => $this->selectFilter(__('account::users.status'), $this->translated('account::users.statuses', UserDirectory::STATUSES)),
+            'role' => $this->selectFilter(__('account::users.role'), ['owner' => __('account::users.owner')] + Role::query()->oldest('id')->get()->mapWithKeys(fn (Role $role): array => [$role->id => $role->label()])->all()),
+            'verified' => $this->selectFilter(__('account::users.email_confirmed'), $yes + ['no' => __('account::users.no')]),
+            'country' => $this->selectFilter(__('account::profile.country_code'), $profiles->pluck('country_code')->filter()->unique()->mapWithKeys(fn (string $code): array => [$code => ProfileOptions::country($code)])->sort()->all()),
+            'language' => $this->selectFilter(__('account::profile.locale'), $profiles->pluck('locale')->filter()->unique()->mapWithKeys(fn (string $code): array => [$code => SetLocale::LOCALES[$code] ?? $code])->all()),
             ...$this->dateFilters(),
-            'complaints' => $select(__('account::users.complaints'), ['yes' => __('account::users.has_some')]),
-            'restrictions' => $select(__('account::users.restrictions'), ['yes' => __('account::users.has_some')]),
+            'complaints' => $this->selectFilter(__('account::users.complaints'), ['yes' => __('account::users.has_some')]),
+            'restrictions' => $this->selectFilter(__('account::users.restrictions'), ['yes' => __('account::users.has_some')]),
             'inactive' => ['label' => __('account::users.inactive_days'), 'type' => 'number'],
         ];
     }
 
     protected function columns(): array
     {
-        return collect(['id', 'status', 'email', 'username', 'role', 'country', 'language', 'groups', 'chats', 'messages', 'files', 'complaints', 'violations', 'registered', 'seen'])
-            ->mapWithKeys(fn (string $column): array => [$column => __('account::users.columns.'.$column)])->all();
+        return $this->translated('account::users.columns', ['id', 'status', 'email', 'username', 'role', 'country', 'language', 'groups', 'chats', 'messages', 'files', 'complaints', 'violations', 'registered', 'seen']);
     }
 
     /** @return Builder<User> */

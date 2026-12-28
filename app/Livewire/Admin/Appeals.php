@@ -121,7 +121,7 @@ class Appeals extends Component
     protected function filterFields(): array
     {
         return [
-            'status' => ['label' => __('account::users.status'), 'type' => 'select', 'options' => collect(Appeal::STATUSES)->mapWithKeys(fn (string $status): array => [$status => __('account::restrictions.appeal_states.'.$status)])->all()],
+            'status' => $this->selectFilter(__('account::users.status'), $this->translated('account::restrictions.appeal_states', Appeal::STATUSES)),
             ...$this->dateFilters(),
         ];
     }

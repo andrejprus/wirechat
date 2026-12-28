@@ -7,6 +7,7 @@ use App\Admin\TwoFactor;
 use App\Http\Middleware\SetLocale;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
+use App\Livewire\Admin\Concerns\HoldsPassword;
 use App\Models\User;
 use App\Moderation\Journal;
 use App\Moderation\ViewerZone;
@@ -29,7 +30,7 @@ use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 /** The application's settings: current and standard value, who changed what, and back to standard. */
 class Settings extends Component
 {
-    use AuthorizesAdministrator, ConfirmsPassword, WithFileUploads;
+    use AuthorizesAdministrator, ConfirmsPassword, HoldsPassword, WithFileUploads;
 
     #[FlatInput]
     public string $group = 'registration';
@@ -41,20 +42,12 @@ class Settings extends Component
     /** @var array<mixed> uploaded pictures, by field */
     public array $uploads = [];
 
-    #[FlatInput]
-    public string $password = '';
-
     #[Locked]
     public string $notice = '';
 
     public function mount(): void
     {
         $this->fill_form();
-    }
-
-    public function dehydrate(): void
-    {
-        $this->password = '';
     }
 
     public function open(mixed $group): void

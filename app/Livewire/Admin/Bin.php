@@ -14,7 +14,6 @@ use App\Services\Admin\AccountRemoval;
 use App\Services\Admin\GroupRemoval;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -87,7 +86,7 @@ class Bin extends Component
     {
         return [
             'kind' => ['label' => __('account::lists.kind'), 'type' => 'select', 'options' => ['user' => __('account::admin.nav.users'), 'group' => __('account::admin.nav.groups')]],
-            'variant' => ['label' => __('account::removal.variant'), 'type' => 'select', 'options' => collect(AccountRemoval::VARIANTS)->mapWithKeys(fn (string $variant): array => [$variant => __('account::removal.variants.'.$variant)])->all()],
+            'variant' => $this->selectFilter(__('account::removal.variant'), $this->translated('account::removal.variants', AccountRemoval::VARIANTS)),
             ...$this->dateFilters(),
         ];
     }
@@ -128,7 +127,7 @@ class Bin extends Component
     protected function listRows(Collection $records): array
     {
         $zone = ViewerZone::of($this->administrator());
-        $date = static fn (?Carbon $at): ?string => $at?->copy()->setTimezone($zone)->isoFormat('LL');
+        $date = ViewerZone::dates($zone, 'LL');
         $users = Avatars::accounts($records->pluck('created_by')->merge($records->where('kind', 'user')->pluck('subject_id')));
         $groups = Wirechat::groupModelClass()::query()->with('cover')->whereKey($records->where('kind', 'group')->pluck('subject_id')->all())->get()->keyBy('id');
 

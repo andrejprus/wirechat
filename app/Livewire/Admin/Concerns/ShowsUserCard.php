@@ -29,7 +29,6 @@ use App\Services\Account\ProfilePhoto;
 use App\Services\Admin\UserDirectory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
@@ -352,7 +351,7 @@ trait ShowsUserCard
         $refs = Refs::for($this->administrator());
         $administrator = $this->administrator();
         $zone = ViewerZone::of($administrator);
-        $date = static fn (mixed $at): ?string => $at === null ? null : Carbon::parse($at, 'UTC')->setTimezone($zone)->isoFormat('LLL');
+        $date = ViewerZone::dates($zone);
         $id = (int) $user->getKey();
         $numbers = $directory->numbers([$id]);
         $held = in_array($id, Removal::held('user'), true);

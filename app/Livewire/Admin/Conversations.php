@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
-use Illuminate\View\View;
 use Livewire\Component;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -37,8 +36,7 @@ class Conversations extends Component
     protected function filterFields(): array
     {
         return [
-            'type' => ['label' => __('account::lists.kind'), 'type' => 'select', 'options' => collect(ConversationType::cases())
-                ->mapWithKeys(static fn (ConversationType $type): array => [$type->value => __('account::records.conversation_types.'.$type->value)])->all()],
+            'type' => $this->selectFilter(__('account::lists.kind'), $this->translated('account::records.conversation_types', array_column(ConversationType::cases(), 'value'))),
             ...$this->dateFilters(),
         ];
     }
@@ -88,12 +86,5 @@ class Conversations extends Component
                 ],
             ];
         })->all();
-    }
-
-    public function render(): View
-    {
-        $this->administrator();
-
-        return $this->listView();
     }
 }

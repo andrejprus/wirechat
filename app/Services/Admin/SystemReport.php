@@ -19,9 +19,11 @@ class SystemReport
 
     private const string CACHE = 'admin-system-report';
 
-    private const string SIZE = "coalesce(sum(json_extract(file.meta, '$.size')), 0)";
+    /** Bytes of the files of a query on "file". */
+    public const string SIZE = "coalesce(sum(json_extract(file.meta, '$.size')), 0)";
 
-    private const string KIND = "case when file.mime_type like 'image/%' then 'images' when file.mime_type like 'video/%' then 'videos' when file.mime_type like 'audio/%' then 'audio' else 'documents' end";
+    /** Which of KINDS a row of "file" is. */
+    public const string KIND = "case when file.mime_type like 'image/%' then 'images' when file.mime_type like 'video/%' then 'videos' when file.mime_type like 'audio/%' then 'audio' else 'documents' end";
 
     /** @return array{database: int, free: int, total: int} bytes */
     public function disk(): array

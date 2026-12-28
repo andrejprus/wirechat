@@ -7,6 +7,7 @@ use App\Http\Middleware\SetLocale;
 use App\Jobs\DeliverAnnouncement;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
+use App\Livewire\Admin\Concerns\HoldsPassword;
 use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Moderation\Announcement;
 use App\Moderation\Journal;
@@ -29,7 +30,7 @@ use Wirechat\Wirechat\Support\Like;
 class Announcements extends Component
 {
     /** @use ListsRecords<Model> */
-    use AuthorizesAdministrator, ConfirmsPassword, ListsRecords;
+    use AuthorizesAdministrator, ConfirmsPassword, HoldsPassword, ListsRecords;
 
     /** The announcement being written; 0 is a new one. */
     #[Locked]
@@ -53,14 +54,6 @@ class Announcements extends Component
 
     #[FlatInput]
     public string $language = '';
-
-    #[FlatInput]
-    public string $password = '';
-
-    public function dehydrate(): void
-    {
-        $this->password = '';
-    }
 
     public function edit(mixed $id): void
     {
@@ -241,7 +234,7 @@ class Announcements extends Component
     protected function listRows(Collection $records): array
     {
         $zone = ViewerZone::of($this->administrator());
-        $date = static fn (?Carbon $at): ?string => $at?->copy()->setTimezone($zone)->isoFormat('LLL');
+        $date = ViewerZone::dates($zone);
 
         $refs = Refs::for($this->administrator());
 
@@ -296,7 +289,7 @@ class Announcements extends Component
     /**
      * The total, then each channel. A letter's opening cannot be seen, only its button.
      *
-     * @param  array{readers: int, channels: array<string, int>}  $reads
+     * @param  array{readers: int, confirmations: int, channels: array<string, int>}  $reads
      */
     private function readLine(Announcement $one, array $reads): string
     {

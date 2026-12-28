@@ -7,6 +7,7 @@ use App\Admin\Device;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
+use App\Livewire\Admin\Concerns\HoldsPassword;
 use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Models\User;
 use App\Moderation\JournalEntry;
@@ -18,13 +19,12 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
-use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Support\Like;
 
 class Journal extends Component
 {
     /** @use ListsRecords<JournalEntry> */
-    use AuthorizesAdministrator, ConfirmsPassword, ListsRecords;
+    use AuthorizesAdministrator, ConfirmsPassword, HoldsPassword, ListsRecords;
 
     public const array SUBJECTS = ['user', 'group', 'report', 'role', 'setting', 'reason', 'announcement'];
 
@@ -32,17 +32,9 @@ class Journal extends Component
     #[Locked]
     public ?int $undoing = null;
 
-    #[FlatInput]
-    public string $password = '';
-
     /** "undone" or "cannot_undo" after the confirmation. */
     #[Locked]
     public ?string $outcome = null;
-
-    public function dehydrate(): void
-    {
-        $this->password = '';
-    }
 
     public function askUndo(mixed $id, Undo $undo): void
     {
@@ -85,7 +77,6 @@ class Journal extends Component
 
     protected function filterFields(): array
     {
-        $select = static fn (string $label, array $options): array => ['label' => $label, 'type' => 'select', 'options' => $options];
         $text = static fn (string $label): array => ['label' => $label, 'type' => 'text'];
         $column = static fn (string $name): array => JournalEntry::query()->toBase()->whereNotNull($name)->distinct()->orderBy($name)->pluck($name)->all();
         $actions = collect($column('action'))->mapWithKeys(fn (string $action): array => [$action => JournalEntry::label($action)])->sort()->all();
@@ -93,13 +84,13 @@ class Journal extends Component
         $roles = collect($column('role'))->mapWithKeys(static fn (string $role): array => [$role => $role])->all();
 
         return [
-            'action' => $select(__('account::moderation.columns.action'), $actions),
+            'action' => $this->selectFilter(__('account::moderation.columns.action'), $actions),
             'actor' => $text(__('account::moderation.columns.actor')),
-            'role' => $select(__('account::users.role'), $roles),
-            'subject' => $select(__('account::moderation.columns.subject'), collect(self::SUBJECTS)->mapWithKeys(fn (string $type): array => [$type => __('account::journal.subjects.'.$type)])->all()),
+            'role' => $this->selectFilter(__('account::users.role'), $roles),
+            'subject' => $this->selectFilter(__('account::moderation.columns.subject'), $this->translated('account::journal.subjects', self::SUBJECTS)),
             'subject_id' => ['label' => __('account::moderation.columns.number_of_subject'), 'type' => 'number'],
-            'reason' => $select(__('account::moderation.columns.reason'), $reasons),
-            'result' => $select(__('account::moderation.columns.result'), ['success' => __('account::journal.results.success'), 'refused' => __('account::journal.results.refused')]),
+            'reason' => $this->selectFilter(__('account::moderation.columns.reason'), $reasons),
+            'result' => $this->selectFilter(__('account::moderation.columns.result'), $this->translated('account::journal.results', ['success', 'refused'])),
             'ip' => $text(__('account::moderation.columns.ip')),
             'device' => $text(__('account::moderation.columns.device')),
             'before' => $text(__('account::moderation.columns.before')),

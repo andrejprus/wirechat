@@ -28,7 +28,7 @@ use Wirechat\Wirechat\Models\Group;
 /** The form and history of the cases of one account or group. */
 trait ManagesCases
 {
-    use ConfirmsPassword, WithFileUploads;
+    use ConfirmsPassword, HoldsPassword, WithFileUploads;
 
     private const array DURATIONS = ['1h' => 1, '1d' => 24, '3d' => 72, '7d' => 168, '30d' => 720, '90d' => 2160, '1y' => 8760, 'date' => null];
 
@@ -87,9 +87,6 @@ trait ManagesCases
     public $evidence = null;
 
     #[FlatInput]
-    public string $password = '';
-
-    #[FlatInput]
     public string $liftReason = '';
 
     #[FlatInput]
@@ -105,12 +102,6 @@ trait ManagesCases
 
     /** @return list<string> */
     abstract protected function caseTypes(): array;
-
-    /** The password never goes back to the browser, whatever the request was for. */
-    public function dehydrateManagesCases(): void
-    {
-        $this->password = '';
-    }
 
     public function manage(mixed $id): void
     {
@@ -341,7 +332,7 @@ trait ManagesCases
         $type = $this->type !== '' ? $this->type : $this->caseTypes()[0];
         $cases = Restriction::query()->where('subject_type', $isUser ? 'user' : 'group')->where('subject_id', $subject->getKey())
             ->with('appeals')->latest('id')->limit(50)->get();
-        $date = static fn (?Carbon $at): ?string => $at?->copy()->setTimezone($zone)->isoFormat('LLL');
+        $date = ViewerZone::dates($zone);
         $refs = Refs::for($this->administrator());
         $refs->prime('case', $cases->modelKeys());
         $refs->prime('user', $cases->pluck('created_by')->merge($cases->pluck('lifted_by')));
@@ -369,7 +360,7 @@ trait ManagesCases
             'cases' => $cases->map(fn (Restriction $case): array => [
                 'ref' => $refs->one('case', $case->id),
                 'by' => $refs->one('user', $case->created_by),
-                'at' => $case->created_at?->copy()->setTimezone($zone)->isoFormat('LLL'),
+                'at' => $date($case->created_at),
                 'liftedBy' => $refs->one('user', $case->lifted_by),
                 'report' => $case->report_id,
                 'language' => $case->locale === null ? null : (SetLocale::LOCALES[$case->locale] ?? $case->locale),

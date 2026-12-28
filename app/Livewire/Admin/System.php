@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Admin\Chart;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
+use App\Livewire\Admin\Concerns\HoldsPassword;
 use App\Models\User;
 use App\Moderation\Journal;
 use App\Services\Admin\Settings;
@@ -23,16 +24,13 @@ use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 /** Space taken, cleanup, failed jobs and the services. */
 class System extends Component
 {
-    use AuthorizesAdministrator, ConfirmsPassword;
+    use AuthorizesAdministrator, ConfirmsPassword, HoldsPassword;
 
     #[FlatInput]
     public string $days = '365';
 
     #[FlatInput]
     public string $kind = 'videos';
-
-    #[FlatInput]
-    public string $password = '';
 
     /** @var array{int, int}|null files and bytes the chosen cleanup would delete */
     #[Locked]
@@ -54,11 +52,6 @@ class System extends Component
 
     #[Locked]
     public string $notice = '';
-
-    public function dehydrate(): void
-    {
-        $this->password = '';
-    }
 
     public function updated(string $property): void
     {
