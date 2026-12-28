@@ -32,8 +32,8 @@ trait HasMessageActions
 
     protected bool|Closure $messageSearch = false;
 
-    /** @var array<int, string>|Closure */
-    protected array|Closure $reactionEmojis = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+    /** @var array<int, string>|Closure|null Null takes the list from config('wirechat.reaction_emojis'). */
+    protected array|Closure|null $reactionEmojis = null;
 
     /**
      * Offer "Copy" on messages that have text.
@@ -141,7 +141,7 @@ trait HasMessageActions
     /** @return array<int, string> */
     public function getReactionEmojis(): array
     {
-        return array_values((array) $this->evaluate($this->reactionEmojis));
+        return array_values((array) $this->evaluate($this->reactionEmojis ?? config('wirechat.reaction_emojis', [])));
     }
 
     public function deleteMessageActions(bool|Closure $condition = true): static
