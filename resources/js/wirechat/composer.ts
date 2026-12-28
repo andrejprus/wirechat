@@ -64,7 +64,13 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
         },
         async cancelEdit() {
             if (this.saving) return;
-            await this.$wire.cancelEditingMessage();
+            // An Enter right after Escape must not save the edit being dropped.
+            this.saving = true;
+            try {
+                await this.$wire.cancelEditingMessage();
+            } finally {
+                this.saving = false;
+            }
             this.focusDraftField();
         },
         escapeEdit(event: KeyboardEvent) {
