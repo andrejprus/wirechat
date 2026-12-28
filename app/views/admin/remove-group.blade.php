@@ -7,7 +7,7 @@
             <x-wirechat::check wire:model="notifyMembers">{{ __('account::groups.removal.notify') }}</x-wirechat::check>
             <div class="flex flex-wrap gap-2">
                 <x-wirechat::button type="submit" size="sm" variant="danger" icon="trash" wire:loading.attr="disabled"
-                    wire:confirm="{{ __('account::groups.removal.confirm') }}">{{ __('account::admin.groups.delete') }}</x-wirechat::button>
+                    data-wc-danger wire:confirm="{{ __('account::groups.removal.confirm') }}">{{ __('account::admin.groups.delete') }}</x-wirechat::button>
                 <x-wirechat::button size="sm" icon="x" wire:click="cancelRemove">{{ __('account::restrictions.back') }}</x-wirechat::button>
             </div>
         </div>

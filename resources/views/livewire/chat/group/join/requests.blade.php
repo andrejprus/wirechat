@@ -20,7 +20,7 @@
                             variant="plain"
                             wire:click="dismissAll"
                             wire:loading.attr="disabled"
-                            wire:confirm="{{ __('wirechat::chat.group.join.requests.actions.dismiss_all.confirmation_message') }}"
+                            data-wc-danger wire:confirm="{{ __('wirechat::chat.group.join.requests.actions.dismiss_all.confirmation_message') }}"
                             class="inline-flex disabled:cursor-not-allowed disabled:opacity-80 transition-all text-red-700 dark:text-red-400 items-center justify-center rounded-md px-3 py-2 text-sm font-medium hover:bg-red-50 dark:hover:bg-red-500/10" icon="x">
                             {{ __('wirechat::chat.group.join.requests.actions.dismiss_all.label') }}
                         </x-wirechat::button>

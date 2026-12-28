@@ -12,6 +12,7 @@ import { wirechatAutoLoad } from './wirechat/auto-load';
 import { wirechatChats } from './wirechat/chats';
 import { wirechatChatMenu } from './wirechat/chat-menu';
 import { wirechatAttachments, wirechatComposer, wirechatDraft, wirechatEditor } from './wirechat/composer';
+import { styleConfirms, wirechatConfirm } from './wirechat/confirm';
 import { wirechatCopy } from './wirechat/copy';
 import { wirechatDeleteMessage } from './wirechat/delete-message';
 import { ChatDrawer, ChatListDrawer, WirechatModal } from './wirechat/dialog';
@@ -58,6 +59,7 @@ smoothMouseWheel();
 showFailedRequests();
 showPendingSkeletons();
 renewExpiredLinks();
+styleConfirms();
 
 register({
     wirechatAccess,
@@ -69,6 +71,7 @@ register({
     wirechatChatMenu,
     wirechatHistory,
     wirechatComposer,
+    wirechatConfirm,
     wirechatCopy,
     wirechatDeleteMessage,
     wirechatDraft,

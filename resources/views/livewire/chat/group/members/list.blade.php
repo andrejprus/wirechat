@@ -160,7 +160,7 @@
                                             @if ($canRemoveOrBanMember)
                                             <x-wirechat::dropdown-button
                                                 wire:click="removeFromGroup('{{ $participantActionId }}')" wire:loading.attr="disabled" wire:target="removeFromGroup"
-                                                wire:confirm="{{__('wirechat::chat.group.members.actions.remove_from_group.confirmation_message',['member'=>$memberName])}}"
+                                                data-wc-danger wire:confirm="{{__('wirechat::chat.group.members.actions.remove_from_group.confirmation_message',['member'=>$memberName])}}"
                                                 class="text-red-700 dark:text-red-400 ">
                                                 <x-wirechat::glyph name="user-minus" />
                                                 {{__('wirechat::chat.group.members.actions.remove_from_group.label')}}
@@ -168,7 +168,7 @@
 
                                             <x-wirechat::dropdown-button
                                                 wire:click="banMember('{{ $participantActionId }}')" wire:loading.attr="disabled" wire:target="banMember"
-                                                wire:confirm="{{__('wirechat::chat.group.members.actions.ban_member.confirmation_message',['member'=>$memberName])}}"
+                                                data-wc-danger wire:confirm="{{__('wirechat::chat.group.members.actions.ban_member.confirmation_message',['member'=>$memberName])}}"
                                                 class="text-red-700 dark:text-red-400 ">
                                                 <x-wirechat::glyph name="ban" />
                                                 {{__('wirechat::chat.group.members.actions.ban_member.label')}}

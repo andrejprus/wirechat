@@ -84,7 +84,7 @@
                     <span role="status" class="font-semibold">{{ __('account::lists.selected', ['count' => count($this->selected)]) }}</span>
                     <x-wirechat::button size="sm" variant="subtle" icon="x" wire:click="clearSelection">{{ __('account::lists.clear') }}</x-wirechat::button>
                     @foreach ($bulkActions as $action => $bulk)
-                        <x-wirechat::button wire:key="bulk-{{ $action }}" size="sm" :variant="($bulk['danger'] ?? false) ? 'danger' : 'default'" :icon="$bulk['icon']" wire:click="bulk('{{ $action }}')" wire:loading.attr="disabled"
+                        <x-wirechat::button wire:key="bulk-{{ $action }}" size="sm" :variant="($bulk['danger'] ?? false) ? 'danger' : 'default'" :icon="$bulk['icon']" wire:click="bulk('{{ $action }}')" :data-wc-danger="($bulk['danger'] ?? false) ?: null" wire:loading.attr="disabled"
                             wire:confirm="{{ __('account::lists.confirm_bulk', ['action' => $bulk['label']]) }}">{{ $bulk['label'] }}</x-wirechat::button>
                     @endforeach
                 @endif
@@ -171,7 +171,7 @@
                                                     <x-wirechat::glyph :name="$action['icon']" />{{ $action['label'] }}
                                                 </x-wirechat::link>
                                             @else
-                                                <x-wirechat::button size="sm" :variant="($action['danger'] ?? false) ? 'danger' : 'default'" :icon="$action['icon']" wire:click="{{ $action['click'] }}" wire:loading.attr="disabled" :wire:confirm="$action['confirm'] ?? null">{{ $action['label'] }}</x-wirechat::button>
+                                                <x-wirechat::button size="sm" :variant="($action['danger'] ?? false) ? 'danger' : 'default'" :icon="$action['icon']" wire:click="{{ $action['click'] }}" wire:loading.attr="disabled" :wire:confirm="$action['confirm'] ?? null" :data-wc-danger="($action['danger'] ?? false) ?: null">{{ $action['label'] }}</x-wirechat::button>
                                             @endif
                                         @endforeach
                                     </div>

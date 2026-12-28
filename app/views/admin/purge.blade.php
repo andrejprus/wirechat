@@ -3,7 +3,7 @@
     @include('app::admin.confirm')
     <div class="flex flex-wrap gap-2">
         <x-wirechat::button type="submit" size="sm" variant="danger" icon="trash" wire:loading.attr="disabled"
-            wire:confirm="{{ __('account::removal.confirm_purge') }}">{{ __('account::removal.purge_now') }}</x-wirechat::button>
+            data-wc-danger wire:confirm="{{ __('account::removal.confirm_purge') }}">{{ __('account::removal.purge_now') }}</x-wirechat::button>
         <x-wirechat::button size="sm" icon="x" wire:click="cancelPurge">{{ __('account::restrictions.back') }}</x-wirechat::button>
     </div>
 </form>

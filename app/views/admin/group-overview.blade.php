@@ -47,14 +47,14 @@
                 @include('app::admin.field', ['name' => 'confirmName', 'label' => __('account::groups.removal.type_name'), 'long' => false])
                 <div class="flex flex-col gap-3 border-t border-zinc-200 pt-3 dark:border-zinc-800">
                     @include('app::admin.field', ['name' => 'mergeInto', 'label' => __('account::groups.manage.merge_into'), 'long' => false, 'inputType' => 'number'])
-                    <x-wirechat::button size="sm" variant="danger" icon="forward" class="self-start" wire:click="merge" wire:loading.attr="disabled" wire:confirm="{{ __('account::groups.manage.merge') }}?">{{ __('account::groups.manage.merge') }}</x-wirechat::button>
+                    <x-wirechat::button size="sm" variant="danger" icon="forward" class="self-start" wire:click="merge" data-wc-danger wire:loading.attr="disabled" wire:confirm="{{ __('account::groups.manage.merge') }}?">{{ __('account::groups.manage.merge') }}</x-wirechat::button>
                 </div>
                 <div class="flex flex-col gap-3 border-t border-zinc-200 pt-3 dark:border-zinc-800">
                     <div class="grid gap-3 @lg:grid-cols-2">
                         @include('app::admin.field', ['name' => 'clearFrom', 'label' => __('account::moderation.filters.from'), 'long' => false, 'inputType' => 'date'])
                         @include('app::admin.field', ['name' => 'clearTo', 'label' => __('account::moderation.filters.to'), 'long' => false, 'inputType' => 'date'])
                     </div>
-                    <x-wirechat::button size="sm" variant="danger" icon="broom" class="self-start" wire:click="clearMessages" wire:loading.attr="disabled" wire:confirm="{{ __('account::groups.manage.clear') }}?">{{ __('account::groups.manage.clear') }}</x-wirechat::button>
+                    <x-wirechat::button size="sm" variant="danger" icon="broom" class="self-start" wire:click="clearMessages" data-wc-danger wire:loading.attr="disabled" wire:confirm="{{ __('account::groups.manage.clear') }}?">{{ __('account::groups.manage.clear') }}</x-wirechat::button>
                 </div>
             </x-wirechat::disclosure>
         @endif

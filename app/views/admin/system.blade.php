@@ -52,7 +52,7 @@
                 @foreach ($pending as $job)
                     <li wire:key="pending-{{ $job['id'] }}" class="flex items-center justify-between gap-3 py-1">
                         <span class="min-w-0">#{{ $job['id'] }}, {{ $job['class'] }}, {{ $job['queue'] }}, {{ __('account::system.attempts') }}: {{ $job['attempts'] }}, {{ $job['created'] }}</span>
-                        <x-wirechat::button variant="icon" icon="trash" wire:click="dropJob({{ (int) $job['id'] }})" wire:confirm="{{ __('account::system.delete') }}?" wire:loading.attr="disabled"
+                        <x-wirechat::button variant="icon" icon="trash" wire:click="dropJob({{ (int) $job['id'] }})" data-wc-danger wire:confirm="{{ __('account::system.delete') }}?" wire:loading.attr="disabled"
                             aria-label="{{ __('account::system.delete') }}: #{{ $job['id'] }}" title="{{ __('account::system.delete') }}"></x-wirechat::button>
                     </li>
                 @endforeach
@@ -78,7 +78,7 @@
             <div class="max-w-xs">@include('app::admin.field', ['name' => 'password', 'label' => __('account::restrictions.password'), 'long' => false, 'inputType' => 'password'])</div>
             @if ($found)
                 <p role="status" wire:loading.delay.remove wire:target="look">{{ $found }}</p>
-                <x-wirechat::button size="sm" variant="danger" icon="trash" class="self-start" wire:click="clean" wire:confirm="{{ __('account::system.cleanup') }}?" wire:loading.attr="disabled">{{ __('account::system.delete') }}</x-wirechat::button>
+                <x-wirechat::button size="sm" variant="danger" icon="trash" class="self-start" wire:click="clean" data-wc-danger wire:confirm="{{ __('account::system.cleanup') }}?" wire:loading.attr="disabled">{{ __('account::system.delete') }}</x-wirechat::button>
             @endif
             <div class="flex flex-wrap items-center gap-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
                 <x-wirechat::button size="sm" icon="search" wire:click="findOrphans" wire:loading.attr="disabled">{{ __('account::system.find_orphans') }}</x-wirechat::button>
@@ -91,7 +91,7 @@
                                 <li>{{ $path }}</li>
                             @endforeach
                         </ul>
-                        <x-wirechat::button size="sm" variant="danger" icon="trash" wire:click="deleteOrphans" wire:confirm="{{ __('account::system.delete') }}?" wire:loading.attr="disabled">{{ __('account::system.delete') }}</x-wirechat::button>
+                        <x-wirechat::button size="sm" variant="danger" icon="trash" wire:click="deleteOrphans" data-wc-danger wire:confirm="{{ __('account::system.delete') }}?" wire:loading.attr="disabled">{{ __('account::system.delete') }}</x-wirechat::button>
                     @endif
                 @endif
                 @if ($this->missingCount !== null)

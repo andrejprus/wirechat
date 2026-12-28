@@ -14,7 +14,7 @@
 
         <div class="flex flex-wrap items-center justify-end gap-3">
             @if ($hasPassword)
-                <x-wirechat::button variant="link" wire:click="remove" wire:confirm="{{ __('wirechat::group_password.remove_confirm') }}" wire:loading.attr="disabled" wire:target="save,remove" dusk="remove_group_password" icon="trash">
+                <x-wirechat::button variant="link" wire:click="remove" data-wc-danger wire:confirm="{{ __('wirechat::group_password.remove_confirm') }}" wire:loading.attr="disabled" wire:target="save,remove" dusk="remove_group_password" icon="trash">
                     {{ __('wirechat::group_password.remove') }}
                 </x-wirechat::button>
             @endif

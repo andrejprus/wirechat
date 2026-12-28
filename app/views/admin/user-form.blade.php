@@ -6,7 +6,7 @@
                     <x-wirechat::input type="file" wire:model="photo" accept=".jpg,.jpeg,.png,.webp" class="wc-file text-sm" />
                 </x-wirechat::field>
                 @if ($hasPhoto)
-                    <x-wirechat::button size="sm" icon="trash" wire:click="removePhoto" wire:loading.attr="disabled" wire:confirm="{{ __('account::users.remove_photo') }}?">{{ __('account::users.remove_photo') }}</x-wirechat::button>
+                    <x-wirechat::button size="sm" icon="trash" wire:click="removePhoto" data-wc-danger wire:loading.attr="disabled" wire:confirm="{{ __('account::users.remove_photo') }}?">{{ __('account::users.remove_photo') }}</x-wirechat::button>
                 @endif
             </div>
             @error('photo') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror

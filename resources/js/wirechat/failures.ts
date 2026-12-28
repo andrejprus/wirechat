@@ -1,3 +1,4 @@
+import { askConfirm } from './ask';
 import { containingWidget } from './dom';
 import { component } from './alpine';
 
@@ -43,6 +44,18 @@ export function reportFailure(status: number, owner: Owner): boolean {
     return !window.dispatchEvent(new CustomEvent('wc-failure', { detail, cancelable: true }));
 }
 
+/*
+ * An expired page or an empty answer, which Livewire asks about with confirm().
+ * Only the package's own pages: a host's page keeps Livewire's prompt.
+ */
+function offerReload(status: number): boolean {
+    const text = document.querySelector<HTMLElement>('[data-wc-reload]')?.dataset;
+    if (!text || !document.documentElement.hasAttribute('data-wirechat-appearance') || (status !== 419 && status !== 200)) return false;
+    void askConfirm({ message: (status === 419 ? text.wcExpired : text.wcUnexpected) ?? '', label: text.wcReload })
+        .then(confirmed => { if (confirmed) window.location.reload(); });
+    return true;
+}
+
 export function showFailedRequests() {
     if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
     const install = () => {
@@ -61,6 +74,7 @@ export function showFailedRequests() {
             onError(({ response, preventDefault }) => {
                 const own = owners();
                 if (own && reportFailure(response.status, own[0]!)) preventDefault();
+                else if (offerReload(response.status)) preventDefault();
             });
             // No answer at all: the connection is gone.
             onFailure(() => {

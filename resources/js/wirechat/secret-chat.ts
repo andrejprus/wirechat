@@ -2,6 +2,7 @@
  * The secret chat page. It is drawn here and nowhere else: no Livewire state, no drafts
  * in storage, and readable text only ever through textContent.
  */
+import { askConfirm } from './ask';
 import {
     createDevice, createIdentity, decryptMessage, deviceIsAuthentic, encryptMessage, newRecoveryCode, normalizeCode, openBackup,
     readEnvelope, recoveryIsAuthentic, safetyNumber, unwrapChatKey, uuid, wrapChatKey,
@@ -383,7 +384,8 @@ function controller(root: HTMLElement) {
     }
 
     async function remove(item: Shown) {
-        if (!window.confirm(text('delete_confirm'))) return;
+        const confirmed = await askConfirm({ message: text('delete_confirm'), label: text('delete'), danger: true, owner: root });
+        if (!confirmed || gone) return;
         await serially(async () => {
             await call('DELETE', `${config.urls.messages}/${item.message.id}`);
             await refresh();
@@ -410,11 +412,14 @@ function controller(root: HTMLElement) {
         on('setup-next', 'click', confirmCode);
         on('confirm', 'submit', finishSetup);
         on('restore', 'submit', restore);
-        on('reset', 'click', () => {
-            if (!window.confirm(text('reset_confirm'))) return;
-            replacing = true;
-            setUp();
-        });
+        part('reset').addEventListener('click', event => {
+            event.preventDefault();
+            void askConfirm({ message: text('reset_confirm'), label: text('confirm'), danger: true, owner: root }).then(confirmed => {
+                if (!confirmed || gone) return;
+                replacing = true;
+                void serially(async () => setUp()).catch(() => { part('failed').hidden = false; });
+            });
+        }, { signal: listeners.signal });
         on('unlock', 'click', () => step('restore'));
         on('form', 'submit', send);
         on('cancel', 'click', () => compose(undefined, undefined));

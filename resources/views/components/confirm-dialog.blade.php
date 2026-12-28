@@ -1,0 +1,34 @@
+{{-- The one question of a page: what wire:confirm and the scripts ask before they act. Printed by @wirechatAssets. --}}
+<div x-data="wirechatConfirm" x-on:wirechat-confirm.window="ask($event)" x-on:livewire:navigating.document="close()" x-on:click.stop data-wc-reload="{{ __('wirechat::errors.actions.reload') }}"
+    data-wc-expired="{{ __('wirechat::errors.pages.419.text') }}" data-wc-unexpected="{{ __('wirechat::errors.unexpected') }}">
+    @once
+        @include('wirechat::livewire.scripts')
+    @endonce
+    <x-wirechat::native-dialog x-ref="dialog" role="alertdialog" aria-labelledby="wc-confirm-message" dusk="confirm-dialog" stop-escape
+        class="w-[min(22rem,calc(100vw-2rem))] p-0 text-center dark:bg-zinc-800 dark:text-zinc-100">
+        <div class="p-5">
+            <span aria-hidden="true" class="mx-auto grid size-12 place-items-center rounded-full [&>svg]:!m-0 [&>svg]:!size-6"
+                x-bind:class="danger ? 'bg-red-500/10 text-red-600 dark:text-red-400' : 'bg-primary-500/10 text-primary-600 dark:text-primary-400'">
+                <span x-ref="icon" class="contents"></span>
+                <span x-show="plain" class="contents"><x-wirechat::glyph name="warning" /></span>
+            </span>
+            <p id="wc-confirm-message" x-text="message" class="mt-3 text-base font-medium whitespace-pre-line wrap-anywhere"></p>
+
+            <x-wirechat::input type="text" readonly dir="ltr" x-show="value" x-bind:value="value" x-on:focus="$el.select()" autofocus
+                aria-labelledby="wc-confirm-message" class="mt-3 w-full rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-start text-sm dark:border-zinc-600" />
+
+            <div class="mt-5 flex flex-wrap justify-center gap-2">
+                <x-wirechat::button variant="plain" autofocus x-on:click="close()" icon="x" dusk="confirm-cancel"
+                    class="min-h-11 flex-1 cursor-pointer justify-center rounded-lg bg-zinc-100 px-4 text-sm font-medium text-zinc-800 hover:bg-zinc-200 dark:bg-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-600">
+                    <span x-show="! value">{{ __('wirechat::chat.actions.delete_message.cancel') }}</span>
+                    <span x-show="value">{{ __('wirechat::chat.accessibility.close') }}</span>
+                </x-wirechat::button>
+                <x-wirechat::button variant="plain" x-show="! value" x-on:click="confirm($event)" dusk="confirm-accept"
+                    class="min-h-11 flex-1 cursor-pointer justify-center rounded-lg px-4 text-sm font-semibold text-white"
+                    x-bind:class="danger ? 'bg-red-600 hover:bg-red-700' : 'wc-gradient bg-primary-600 hover:bg-primary-700'">
+                    <span x-text="label"></span>
+                </x-wirechat::button>
+            </div>
+        </div>
+    </x-wirechat::native-dialog>
+</div>

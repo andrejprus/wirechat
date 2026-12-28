@@ -3,7 +3,7 @@
 @if ($items !== [])
     <x-wirechat::info.card {{ $attributes }}>
         @foreach ($items as $item)
-            <x-wirechat::info.row danger wire:click="{{ $item['action'] }}" wire:confirm="{{ $item['confirm'] }}" wire:loading.attr="disabled" wire:target="{{ $item['action'] }}">
+            <x-wirechat::info.row danger data-wc-danger data-wc-confirm-label="{{ $item['label'] }}" wire:click="{{ $item['action'] }}" wire:confirm="{{ $item['confirm'] }}" wire:loading.attr="disabled" wire:target="{{ $item['action'] }}">
                 <x-wirechat::icon :icon="$item['icon']" default="wirechat::icons.trash" :icon-attributes="$item['iconAttributes']" class="size-5 shrink-0" />
                 <span class="min-w-0">
                     <span class="block">{{ $item['label'] }}</span>

@@ -568,6 +568,7 @@ class WirechatServiceProvider extends ServiceProvider
 
         return Blade::render('@livewire("wirechat.modal")')."\n"
             .Blade::render('<x-wirechat::toast/>')."\n"
+            .Blade::render('<x-wirechat::confirm-dialog/>')."\n"
             .$script;
     }
 

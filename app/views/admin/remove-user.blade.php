@@ -46,7 +46,7 @@
             @include('app::admin.field', ['name' => 'confirmEmail', 'label' => __('account::removal.confirm_email'), 'long' => false])
 
             <x-wirechat::button type="submit" size="sm" variant="danger" icon="trash" class="self-start" wire:loading.attr="disabled"
-                wire:confirm="{{ __('account::removal.confirm') }}">{{ __('account::removal.title') }}</x-wirechat::button>
+                data-wc-danger wire:confirm="{{ __('account::removal.confirm') }}">{{ __('account::removal.title') }}</x-wirechat::button>
         </x-wirechat::card>
     </form>
 </div>

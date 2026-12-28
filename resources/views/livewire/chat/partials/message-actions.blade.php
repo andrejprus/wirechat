@@ -65,7 +65,7 @@
 @endif
 
 @if ($canDeleteMessageForEveryone && ! $usesDeleteDialog)
-    <x-wirechat::dropdown-item dusk="delete_message_for_everyone" wire:click="deleteForEveryone(messageToken($event))" wire:confirm="{{ __('wirechat::chat.actions.delete_for_everyone.confirmation_message') }}">
+    <x-wirechat::dropdown-item dusk="delete_message_for_everyone" data-wc-danger wire:click="deleteForEveryone(messageToken($event))" wire:confirm="{{ __('wirechat::chat.actions.delete_for_everyone.confirmation_message') }}">
         <x-wirechat::glyph name="trash" />
         @lang('wirechat::chat.actions.delete_for_everyone.label')
     </x-wirechat::dropdown-item>
@@ -74,7 +74,7 @@
 
 {{-- Dont show delete for me if is group --}}
 @if ($canDeleteMessageForMe && ! $usesDeleteDialog)
-<x-wirechat::dropdown-item dusk="delete_message_for_me" wire:click="deleteForMe(messageToken($event))" wire:confirm="{{ __('wirechat::chat.actions.delete_for_me.confirmation_message') }}">
+<x-wirechat::dropdown-item dusk="delete_message_for_me" data-wc-danger wire:click="deleteForMe(messageToken($event))" wire:confirm="{{ __('wirechat::chat.actions.delete_for_me.confirmation_message') }}">
     <x-wirechat::glyph name="trash" />
     @lang('wirechat::chat.actions.delete_for_me.label')
 </x-wirechat::dropdown-item>

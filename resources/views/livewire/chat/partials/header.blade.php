@@ -193,14 +193,14 @@
                         {{-- Only show delete and clear if conversation is NOT group --}}
                         @if (!$conversation->isGroup() && ! $hasActiveMessageRequest)
                             @if($this->panel()->hasClearChatAction())
-                            <x-wirechat::dropdown-item dusk="clear-chat-action" wire:click="clearConversation" wire:confirm="{{ __('wirechat::chat.actions.clear_chat.confirmation_message') }}">
+                            <x-wirechat::dropdown-item dusk="clear-chat-action" wire:click="clearConversation" data-wc-danger wire:confirm="{{ __('wirechat::chat.actions.clear_chat.confirmation_message') }}">
                                 <x-wirechat::glyph name="broom" />
                                 @lang('wirechat::chat.actions.clear_chat.label')
                             </x-wirechat::dropdown-item>
                             @endif
 
                            @if($this->panel()->hasDeleteChatAction())
-                            <x-wirechat::dropdown-item dusk="delete-chat-action" wire:click="deleteConversation" wire:confirm="{{ __('wirechat::chat.actions.delete_chat.confirmation_message') }}" class="text-red-700 dark:text-red-400">
+                            <x-wirechat::dropdown-item dusk="delete-chat-action" wire:click="deleteConversation" data-wc-danger wire:confirm="{{ __('wirechat::chat.actions.delete_chat.confirmation_message') }}" class="text-red-700 dark:text-red-400">
                                 <x-wirechat::glyph name="trash" />
                                 @lang('wirechat::chat.actions.delete_chat.label')
                             </x-wirechat::dropdown-item>
@@ -210,7 +210,7 @@
 
 
                         @if ($conversation->isGroup() && ! $ownsGroup)
-                            <x-wirechat::dropdown-item wire:click="exitConversation" wire:confirm="{{ __('wirechat::chat.actions.exit_group.confirmation_message') }}" class="text-red-700 dark:text-gray-400">
+                            <x-wirechat::dropdown-item wire:click="exitConversation" data-wc-danger wire:confirm="{{ __('wirechat::chat.actions.exit_group.confirmation_message') }}" class="text-red-700 dark:text-gray-400">
                                 <x-wirechat::glyph name="logout" :mirror="true" />
                                 @lang('wirechat::chat.actions.exit_group.label')
                             </x-wirechat::dropdown-item>

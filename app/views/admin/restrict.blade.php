@@ -126,7 +126,7 @@
                     @include('app::admin.field', ['name' => 'password', 'label' => __('account::restrictions.password'), 'long' => false, 'inputType' => 'password'])
 
                     <x-wirechat::button type="submit" size="sm" variant="danger" icon="ban" class="self-start" wire:loading.attr="disabled"
-                        wire:confirm="{{ __('account::restrictions.confirm_case') }}">{{ __('account::restrictions.restrict') }}</x-wirechat::button>
+                        data-wc-danger wire:confirm="{{ __('account::restrictions.confirm_case') }}">{{ __('account::restrictions.restrict') }}</x-wirechat::button>
                 </x-wirechat::card>
             </form>
         @endif

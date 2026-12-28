@@ -38,7 +38,7 @@
                                 @endif
                                 @if (! $device['current'])
                                     <x-wirechat::button variant="secondary" wire:click="{{ $device['device'] ? 'end' : 'endSession' }}({{ $device['id'] }})"
-                                        wire:confirm="{{ __('account::devices.end_confirm') }}" wire:loading.attr="disabled" dusk="end-{{ $device['key'] }}" icon="logout"
+                                        data-wc-danger wire:confirm="{{ __('account::devices.end_confirm') }}" wire:loading.attr="disabled" dusk="end-{{ $device['key'] }}" icon="logout"
                                         class="!text-red-700 dark:!text-red-400">
                                         {{ __('account::devices.end') }}
                                     </x-wirechat::button>
@@ -50,7 +50,7 @@
             </ul>
         </fieldset>
 
-        <x-wirechat::button variant="secondary" wire:click="endOthers" wire:confirm="{{ __('account::devices.end_others_confirm') }}"
+        <x-wirechat::button variant="secondary" wire:click="endOthers" data-wc-danger wire:confirm="{{ __('account::devices.end_others_confirm') }}"
             wire:loading.attr="disabled" dusk="end-other-devices" icon="logout" class="!text-red-700 dark:!text-red-400">
             {{ __('account::devices.end_others') }}
         </x-wirechat::button>

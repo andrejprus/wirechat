@@ -49,7 +49,7 @@
                             @endunless
                             <x-wirechat::button size="sm" icon="reset" wire:click="sendReset" wire:loading.attr="disabled" wire:confirm="{{ __('account::usercard.send_reset') }}?">{{ __('account::usercard.send_reset') }}</x-wirechat::button>
                             @if ($twoFactor)
-                                <x-wirechat::button size="sm" icon="shield-off" wire:click="resetTwoFactor" wire:loading.attr="disabled" wire:confirm="{{ __('account::users.reset_two_factor') }}?">{{ __('account::users.reset_two_factor') }}</x-wirechat::button>
+                                <x-wirechat::button size="sm" icon="shield-off" wire:click="resetTwoFactor" data-wc-danger wire:loading.attr="disabled" wire:confirm="{{ __('account::users.reset_two_factor') }}?">{{ __('account::users.reset_two_factor') }}</x-wirechat::button>
                             @endif
                         </div>
                     @endif
@@ -62,7 +62,7 @@
                                     <span class="block text-xs text-zinc-500 dark:text-zinc-400">{{ __('account::users.session_started') }}: {{ $session['started'] }}. {{ __('account::users.last_activity') }}: {{ $session['seen'] }}</span>
                                 </div>
                                 @if ($canEdit)
-                                    <x-wirechat::button size="sm" icon="logout" wire:click="endSession({{ $session['id'] }})" wire:loading.attr="disabled" wire:confirm="{{ __('account::users.end_session') }}?">{{ __('account::users.end_session') }}</x-wirechat::button>
+                                    <x-wirechat::button size="sm" icon="logout" wire:click="endSession({{ $session['id'] }})" data-wc-danger wire:loading.attr="disabled" wire:confirm="{{ __('account::users.end_session') }}?">{{ __('account::users.end_session') }}</x-wirechat::button>
                                 @endif
                             </li>
                         @empty
@@ -70,7 +70,7 @@
                         @endforelse
                     </ul>
                     @if ($canEdit && $sessions)
-                        <x-wirechat::button size="sm" variant="danger" icon="logout" class="self-start" wire:click="endAllSessions" wire:loading.attr="disabled" wire:confirm="{{ __('account::users.end_all') }}?">{{ __('account::users.end_all') }}</x-wirechat::button>
+                        <x-wirechat::button size="sm" variant="danger" icon="logout" class="self-start" wire:click="endAllSessions" data-wc-danger wire:loading.attr="disabled" wire:confirm="{{ __('account::users.end_all') }}?">{{ __('account::users.end_all') }}</x-wirechat::button>
                     @endif
 
                     @if ($failures)

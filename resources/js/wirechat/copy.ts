@@ -1,3 +1,4 @@
+import { askConfirm } from './ask';
 import { focusInPlace } from './dom';
 
 function copyWithSelection(value: string) {
@@ -45,7 +46,7 @@ export function wirechatCopy() {
                     detail: { type: 'success', message: success },
                 }));
             } else {
-                window.prompt(prompt, value);
+                void askConfirm({ message: prompt, value });
             }
         },
     };

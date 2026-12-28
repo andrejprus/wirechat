@@ -15,7 +15,7 @@
         </label>
     @else
         <button type="button" aria-label="{{ __('wirechat::chat.accessibility.delete_photo') }}" wire:target="photo,deletePhoto" wire:loading.attr="disabled"
-            wire:confirm="{{ __('wirechat::chat.group.info.actions.delete_photo.confirmation_message') }}" wire:click="deletePhoto"
+            wire:confirm="{{ __('wirechat::chat.group.info.actions.delete_photo.confirmation_message') }}" wire:click="deletePhoto" data-wc-danger
             class="wc-gradient absolute -bottom-1 -end-1 grid size-9 cursor-pointer place-items-center rounded-full border-2 border-[var(--wc-light-secondary)] bg-red-600 text-white outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-not-allowed dark:border-[var(--wc-dark-primary)]">
             <x-wirechat::icons.trash class="size-4" />
         </button>
