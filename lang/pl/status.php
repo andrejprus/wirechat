@@ -17,6 +17,7 @@ return [
     'errors' => [
         'emoji' => 'Wybierz jedno emoji.',
         'until' => 'Wybierz czas w przyszłości, najdalej za rok.',
+        'kept' => 'Możesz zachować najwyżej :max szybkich statusów. Najpierw usuń któryś.',
     ],
     'durations' => [
         '30m' => '30 minutach',

@@ -17,6 +17,7 @@ return [
     'errors' => [
         'emoji' => 'Choose one emoji.',
         'until' => 'Choose a time in the future, within a year.',
+        'kept' => 'You can keep at most :max quick statuses. Remove one first.',
     ],
     'durations' => [
         '30m' => '30 minutes',

@@ -17,6 +17,7 @@ return [
     'errors' => [
         'emoji' => 'Scegli una sola emoji.',
         'until' => 'Scegli un momento futuro, entro un anno.',
+        'kept' => 'Puoi salvare al massimo :max stati rapidi. Prima rimuovine uno.',
     ],
     'durations' => [
         '30m' => '30 minuti',

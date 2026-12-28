@@ -17,6 +17,7 @@ return [
     'errors' => [
         'emoji' => 'Izvēlieties vienu emocijzīmi.',
         'until' => 'Izvēlieties laiku nākotnē, ne vēlāk kā pēc gada.',
+        'kept' => 'Jums var būt ne vairāk kā :max ātrie statusi. Vispirms kādu noņemiet.',
     ],
     'durations' => [
         '30m' => '30 minūtēm',

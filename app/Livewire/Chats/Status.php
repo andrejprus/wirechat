@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Enums\StatusDuration;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
@@ -59,6 +60,10 @@ class Status extends ModalComponent
     #[FlatInput]
     public mixed $until = '';
 
+    /** @var array{string, string}|null the duration and end taken over from the status in force */
+    #[Locked]
+    public ?array $copied = null;
+
     #[\Override]
     public static function modalAttributes(): array
     {
@@ -84,6 +89,7 @@ class Status extends ModalComponent
             $this->emoji = (string) $status->emoji;
             $this->duration = $status->expires_at === null ? 'never' : 'custom';
             $this->until = (string) $status->expires_at?->setTimezone($this->zone())->format(self::LOCAL);
+            $this->copied = [$this->duration, $this->until];
         }
     }
 
@@ -95,6 +101,7 @@ class Status extends ModalComponent
         $this->text = __('wirechat::status.presets.'.$key);
         $this->emoji = self::PRESETS[$key]['emoji'];
         $this->duration = self::PRESETS[$key]['duration'];
+        $this->copied = null;
         $this->resetValidation();
     }
 
@@ -123,6 +130,12 @@ class Status extends ModalComponent
 
         $this->text = (string) $choice->text;
         $this->emoji = (string) $choice->emoji;
+
+        // Another status does not inherit the end of the one in force, unless the person set it.
+        if ($this->copied === [$this->duration, $this->until]) {
+            $this->reset('duration', 'until', 'copied');
+        }
+
         $this->resetValidation();
     }
 
@@ -210,7 +223,7 @@ class Status extends ModalComponent
 
         app(Statuses::class)->clear(auth()->user());
 
-        $this->reset('text', 'emoji', 'duration', 'until');
+        $this->reset('text', 'emoji', 'duration', 'until', 'copied');
         $this->resetValidation();
         $this->dispatch('wc-profile-updated');
         $this->notifyDone(__('wirechat::toasts.status_cleared'));
@@ -283,6 +296,11 @@ class Status extends ModalComponent
     {
         $text = is_string($this->text) ? trim((string) preg_replace('/[\s\p{Cc}]+/u', ' ', $this->text)) : '';
         $emoji = is_string($this->emoji) ? trim($this->emoji) : '';
+
+        // Characters that draw nothing on their own make no status.
+        if (preg_replace('/[\p{Z}\p{Cc}\p{Cf}\x{034F}\x{115F}\x{1160}\x{17B4}\x{17B5}\x{180B}-\x{180F}\x{2800}\x{3164}\x{FE00}-\x{FE0F}\x{FFA0}\x{E0100}-\x{E01EF}]+/u', '', $text) === '') {
+            $text = '';
+        }
 
         validator(['text' => $text], ['text' => ['required', 'string', 'max:'.Statuses::TEXT_LENGTH]],
             attributes: ['text' => __('wirechat::status.text')])->validate();

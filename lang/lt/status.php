@@ -17,6 +17,7 @@ return [
     'errors' => [
         'emoji' => 'Pasirinkite vieną jaustuką.',
         'until' => 'Pasirinkite būsimą laiką, ne vėliau kaip po metų.',
+        'kept' => 'Galite turėti daugiausia :max greitųjų būsenų. Pirma vieną pašalinkite.',
     ],
     'durations' => [
         '30m' => '30 minučių',

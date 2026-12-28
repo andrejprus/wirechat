@@ -17,6 +17,7 @@ return [
     'errors' => [
         'emoji' => 'Pilih satu emoji.',
         'until' => 'Pilih waktu mendatang, paling lama setahun.',
+        'kept' => 'Anda dapat menyimpan paling banyak :max status cepat. Hapus salah satu dulu.',
     ],
     'durations' => [
         '30m' => '30 menit',

@@ -17,6 +17,7 @@ return [
     'errors' => [
         'emoji' => 'Kies één emoji.',
         'until' => 'Kies een tijdstip in de toekomst, binnen een jaar.',
+        'kept' => 'Je kunt hoogstens :max snelle statussen bewaren. Verwijder er eerst een.',
     ],
     'durations' => [
         '30m' => '30 minuten',

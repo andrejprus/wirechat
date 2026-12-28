@@ -5,6 +5,8 @@ namespace Wirechat\Wirechat\Services;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Wirechat\Wirechat\Models\StatusChoice;
 
 /** A person's own list of quick statuses. Every query is bound to the owner. */
@@ -42,14 +44,24 @@ class StatusChoices
         $this->trim($owner, 'recent', self::RECENT);
     }
 
-    /** Keeps a status until its owner removes it, beyond the few recent ones. */
+    /**
+     * Keeps a status until its owner removes it, beyond the few recent ones.
+     *
+     * @throws ValidationException when the list of kept ones is full
+     */
     public function keep(Model $owner, string $text, ?string $emoji): void
     {
         $fingerprint = $this->fingerprint($text, $emoji);
 
-        $this->dropRecent($owner, $text);
-        $this->put($owner, 'own', $fingerprint, $text, $emoji);
-        $this->trim($owner, 'own', self::OWN);
+        // One transaction, so that requests sent together cannot pass the limit.
+        DB::transaction(function () use ($owner, $fingerprint, $text, $emoji): void {
+            if (! $this->query($owner, 'own')->where('fingerprint', $fingerprint)->exists() && $this->query($owner, 'own')->count() >= self::OWN) {
+                throw ValidationException::withMessages(['text' => __('wirechat::status.errors.kept', ['max' => self::OWN])]);
+            }
+
+            $this->dropRecent($owner, $text);
+            $this->put($owner, 'own', $fingerprint, $text, $emoji);
+        });
     }
 
     public function forget(Model $owner, int $id): void

@@ -17,6 +17,7 @@ return [
     'errors' => [
         'emoji' => 'Vyberte jedno emoji.',
         'until' => 'Vyberte čas v budoucnosti, nejvýše za rok.',
+        'kept' => 'Můžete mít nejvýše :max rychlých stavů. Nejdřív některý odeberte.',
     ],
     'durations' => [
         '30m' => '30 minutách',

@@ -17,6 +17,7 @@ return [
     'errors' => [
         'emoji' => 'Välj en emoji.',
         'until' => 'Välj en tidpunkt i framtiden, inom ett år.',
+        'kept' => 'Du kan ha högst :max snabbstatusar. Ta bort en först.',
     ],
     'durations' => [
         '30m' => '30 minuter',

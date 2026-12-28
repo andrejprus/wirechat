@@ -17,6 +17,7 @@ return [
     'errors' => [
         'emoji' => 'Valitse yksi emoji.',
         'until' => 'Valitse tuleva ajankohta, enintään vuoden päähän.',
+        'kept' => 'Pikatiloja voi olla enintään :max. Poista ensin jokin.',
     ],
     'durations' => [
         '30m' => '30 minuuttia',

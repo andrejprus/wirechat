@@ -17,6 +17,7 @@ return [
     'errors' => [
         'emoji' => 'Alege un singur emoji.',
         'until' => 'Alege un moment viitor, în cel mult un an.',
+        'kept' => 'Poți păstra cel mult :max stări rapide. Elimină mai întâi una.',
     ],
     'durations' => [
         '30m' => '30 de minute',

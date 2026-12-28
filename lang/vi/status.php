@@ -17,6 +17,7 @@ return [
     'errors' => [
         'emoji' => 'Chọn một biểu tượng cảm xúc.',
         'until' => 'Chọn thời điểm trong tương lai, trong vòng một năm.',
+        'kept' => 'Bạn có thể lưu tối đa :max trạng thái nhanh. Hãy xóa bớt một trạng thái trước.',
     ],
     'durations' => [
         '30m' => '30 phút',

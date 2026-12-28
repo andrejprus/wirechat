@@ -17,6 +17,7 @@ return [
     'errors' => [
         'emoji' => 'Válassz egy emojit.',
         'until' => 'Válassz jövőbeli időpontot, legfeljebb egy éven belül.',
+        'kept' => 'Legfeljebb :max gyors állapotot tarthatsz meg. Előbb távolíts el egyet.',
     ],
     'durations' => [
         '30m' => '30 perc',

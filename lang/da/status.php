@@ -17,6 +17,7 @@ return [
     'errors' => [
         'emoji' => 'Vælg én emoji.',
         'until' => 'Vælg et tidspunkt i fremtiden, højst et år frem.',
+        'kept' => 'Du kan højst have :max hurtige statusser. Fjern først en af dem.',
     ],
     'durations' => [
         '30m' => '30 minutter',

@@ -155,9 +155,7 @@ class Lists extends ModalComponent
 
         $this->back();
         $this->editing = $found->getKey();
-        [$this->name, $this->icon, $this->colour] = [$found->name, $found->icon, $found->colour];
-        [$this->description, $this->showsChip, $this->isDefault] = [(string) $found->description, $found->shows_chip, $found->is_default];
-        $this->parent = (string) $found->parent_id;
+        $this->loadForm($found);
     }
 
     public function back(): void
@@ -191,7 +189,10 @@ class Lists extends ModalComponent
         ], $this->editing === null ? null : $this->current());
 
         $this->changed();
-        $this->edit($list->getKey());
+        // Not edit(): what is searched and ticked in the open list stays.
+        [$this->editing, $this->creating] = [$list->getKey(), false];
+        $this->loadForm($this->current());
+        $this->resetValidation();
         $this->notifyDone(__($new ? 'wirechat::toasts.list_created' : 'wirechat::toasts.list_saved'));
     }
 
@@ -297,6 +298,8 @@ class Lists extends ModalComponent
         abort_unless($entry !== null && $entry['peer'] === null, 403);
 
         $this->lists()->toggleChat($this->owner(), $this->current(), $entry['chat']);
+        // Its tick is for the side of the list it has just left.
+        $this->pickedGroups = array_values(array_diff($this->strings($this->pickedGroups), [(string) $entry['chat']->getKey()]));
         $this->changed();
         $this->notifyDone(__('wirechat::toasts.list_changed'));
     }
@@ -352,6 +355,7 @@ class Lists extends ModalComponent
     public function removePerson(mixed $member): void
     {
         $this->lists()->remove($this->current(), $member);
+        $this->picked = array_values(array_diff($this->strings($this->picked), array_map(strval(...), $this->ids([$member]))));
         $this->changed();
         $this->notifyDone(__('wirechat::toasts.list_changed'));
     }
@@ -488,8 +492,10 @@ class Lists extends ModalComponent
     private function chosenLists(): array
     {
         $ids = $this->ids($this->chosen);
+        // As shown: a list comes before the lists inside it, so a merge never goes into one that is to go.
+        $shown = array_column($this->lists()->tree($this->lists()->of($this->owner())), 'list');
 
-        return array_values($this->lists()->of($this->owner())->filter(fn (ContactList $list): bool => in_array($list->getKey(), $ids, true))->all());
+        return array_values(array_filter($shown, fn (ContactList $list): bool => in_array($list->getKey(), $ids, true)));
     }
 
     /** @param  array<int, ContactList>  $gone */
@@ -526,6 +532,13 @@ class Lists extends ModalComponent
     {
         return $this->lists()->partners($this->owner(), $this->panel(), is_string($this->search) ? $this->search : '')
             ->keyBy(fn (Model $person): string => MorphClassResolver::encode($person->getMorphClass()).'.'.$person->getKey());
+    }
+
+    private function loadForm(ContactList $list): void
+    {
+        [$this->name, $this->icon, $this->colour] = [$list->name, $list->icon, $list->colour];
+        [$this->description, $this->showsChip, $this->isDefault] = [(string) $list->description, $list->shows_chip, $list->is_default];
+        $this->parent = (string) $list->parent_id;
     }
 
     private function current(): ContactList

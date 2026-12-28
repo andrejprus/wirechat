@@ -17,6 +17,7 @@ return [
     'errors' => [
         'emoji' => 'Tek bir emoji seçin.',
         'until' => 'Bir yıl içinde, ileri bir zaman seçin.',
+        'kept' => 'En fazla :max hızlı durum saklayabilirsiniz. Önce birini kaldırın.',
     ],
     'durations' => [
         '30m' => '30 dakika',
