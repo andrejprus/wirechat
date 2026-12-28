@@ -19,8 +19,10 @@ class ReverbBroadcaster extends PusherBroadcaster
             throw new AccessDeniedHttpException;
         }
 
-        return $this->decodePusherResponse($request, $this->getPusher()->authorizeChannel(
-            $request->channel_name, $request->socket_id, ReverbSession::grantData($request->session()->getId(), $user::class.':'.$user->getAuthIdentifier())
-        ));
+        $grant = ReverbSession::grantData(
+            $request->session()->getId(), $user::class.':'.$user->getAuthIdentifier(), $request->socket_id, $request->channel_name,
+        );
+
+        return $this->decodePusherResponse($request, $this->getPusher()->authorizeChannel($request->channel_name, $request->socket_id, $grant));
     }
 }

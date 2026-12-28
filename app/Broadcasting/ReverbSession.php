@@ -21,7 +21,7 @@ final class ReverbSession
 
     private const string REVOKED = 'reverb-revoked:';
 
-    public static function grantData(string $sessionId, string $account): string
+    public static function grantData(string $sessionId, string $account, string $socket, string $channel): string
     {
         $identity = self::identity(hash('sha256', $sessionId));
 
@@ -29,12 +29,35 @@ final class ReverbSession
         // session ID stays on the server, encrypted.
         Cache::put(self::SESSION.$identity, Crypt::encryptString($sessionId), now()->addWeek());
 
-        return json_encode([
+        $grant = [
             'user_id' => $identity,
             'account' => substr(hash_hmac('sha256', $account, (string) config('app.key')), 0, 32),
             'issued_at' => (int) (microtime(true) * 1_000_000),
             'expires_at' => time() + config('reverb.subscribe_timeout'),
-        ], JSON_THROW_ON_ERROR);
+        ];
+
+        return json_encode($grant + ['proof' => self::proof($socket, $channel, $grant)], JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * Whether the application itself wrote this grant for this socket and channel.
+     * The signature of the channel alone only shows knowledge of the server's secret.
+     */
+    public static function proven(?string $data, string $socket, string $channel): bool
+    {
+        $grant = json_decode((string) $data, true, 3);
+
+        return is_string($grant['proof'] ?? null) && is_string($grant['user_id'] ?? null) && is_string($grant['account'] ?? null)
+            && is_int($grant['issued_at'] ?? null) && is_int($grant['expires_at'] ?? null)
+            && hash_equals(self::proof($socket, $channel, $grant), $grant['proof']);
+    }
+
+    /** @param  array{user_id: string, account: string, issued_at: int, expires_at: int}  $grant */
+    private static function proof(string $socket, string $channel, array $grant): string
+    {
+        $signed = implode('|', ['wirechat-grant', $socket, $channel, $grant['user_id'], $grant['account'], $grant['issued_at'], $grant['expires_at']]);
+
+        return substr(hash_hmac('sha256', $signed, (string) config('app.key')), 0, 32);
     }
 
     /** Whether this login was ended, or lost access, after the grant was signed. */
