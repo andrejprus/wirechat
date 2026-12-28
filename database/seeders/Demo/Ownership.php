@@ -45,6 +45,8 @@ final readonly class Ownership
         'user_sessions' => ['user_id' => 'user'],
         'announcement_reads' => ['user_id' => 'user'],
         'announcement_messages' => ['user_id' => 'user'],
+        'occasion_settings' => ['user_id' => 'user'],
+        'occasion_marks' => ['user_id' => 'user', 'peer_id' => 'user'],
     ];
 
     /**
@@ -159,7 +161,7 @@ final readonly class Ownership
             foreach (Schema::getForeignKeys($table) as $fk) {
                 $target = $tables[$fk['foreign_table']] ?? null;
                 if ($target && $fk['foreign_columns'] === ['id']) {
-                    $ref = DB::table($table)->whereIn($fk['columns'][0], $m->ids($target))->value($fk['columns'][0]);
+                    $ref = $this->hostRows($table)->whereIn($fk['columns'][0], $m->ids($target))->value($fk['columns'][0]);
                     Dataset::ensure($ref === null, "Host table {$table} references {$target} #{$ref}. Preserving the dataset.");
                 }
             }

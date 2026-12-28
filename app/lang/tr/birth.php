@@ -2,7 +2,7 @@
 
 return [
     'label' => 'Doğum tarihi',
-    'hint' => 'Yalnızca grupların yaş sınırları için kullanılır. Başkaları asla görmez. Bu sizin beyanınızdır, doğrulama değildir ve bir kez belirlenebilir.',
+    'hint' => 'Grupların yaş sınırları ve doğum günü hatırlatıcıları için kullanılır. Başkaları en fazla gün ve ayı görür; bunu gizlilik ayarlarından kapatabilirsiniz. Bu sizin beyanınızdır, doğrulama değildir ve bir kez belirlenebilir.',
     'save' => 'Doğum tarihini kaydet',
     'saved' => 'Doğum tarihi kaydedildi.',
     'kept' => 'Doğum tarihiniz kaydedildi. Yalnızca bir yönetici düzeltebilir.',

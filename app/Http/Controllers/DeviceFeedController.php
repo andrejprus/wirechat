@@ -42,11 +42,15 @@ class DeviceFeedController
             $chats = [$this->anonymous($panel, $chats, $content, $request->boolean('lockscreen'))];
         }
 
+        $total = array_sum(array_column($chats, 'unread'));
+        // After the above: the host's entries are no unread messages.
+        $chats = [...$chats, ...$panel->getDeviceNotifications($user, $settings, $request->boolean('lockscreen'))];
+
         return response()->json([
             'channel' => 'private-'.$panel->getId().'.participant.'
                 .MorphClassResolver::encode($user->getMorphClass()).'.'.$user->getKey(),
             'key' => $this->socketKey($panel),
-            'total' => array_sum(array_column($chats, 'unread')),
+            'total' => $total,
             'chats' => $chats,
         ])->header('Cache-Control', 'no-store, private');
     }

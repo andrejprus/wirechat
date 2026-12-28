@@ -43,6 +43,8 @@
         @if ($this->panel()->hasMessagePinning())
             @include('wirechat::livewire.chat.partials.pinned-bar', ['pinState' => $this->pinState, 'pinnedMessages' => $this->pinnedMessages, 'currentPin' => $this->pinnedMessages->isEmpty() ? null : $this->pinnedMessages[$this->pinIndex % $this->pinnedMessages->count()], 'attachmentsHidden' => $this->attachmentsHidden])
         @endif
+        {{-- Nothing by default. A host can add this view, for example for a reminder about this chat. --}}
+        @includeIf('wirechat::livewire.chat.partials.notice')
         {{-- ---------- --}}
         {{-- -Body----- --}}
         {{-- ---------- --}}

@@ -2,7 +2,7 @@
 
 return [
     'label' => 'Ngày sinh',
-    'hint' => 'Chỉ dùng cho giới hạn độ tuổi của nhóm. Người khác không bao giờ thấy. Đây là lời khai của bạn, không phải xác minh, và chỉ đặt được một lần.',
+    'hint' => 'Dùng cho giới hạn độ tuổi của nhóm và lời nhắc sinh nhật. Người khác nhiều nhất chỉ thấy ngày và tháng, và bạn có thể tắt trong quyền riêng tư. Đây là lời khai của bạn, không phải xác minh, và chỉ đặt được một lần.',
     'save' => 'Lưu ngày sinh',
     'saved' => 'Đã lưu ngày sinh.',
     'kept' => 'Ngày sinh của bạn đã được lưu. Chỉ quản trị viên mới có thể sửa.',

@@ -2,7 +2,7 @@
 
 return [
     'label' => 'Data di nascita',
-    'hint' => 'Serve solo per i limiti di età dei gruppi. Gli altri non la vedono mai. È una tua dichiarazione, non una verifica, e puoi impostarla una sola volta.',
+    'hint' => 'Serve per i limiti di età dei gruppi e i promemoria di compleanno. Gli altri vedono al massimo giorno e mese, e puoi disattivarlo nella privacy. È una tua dichiarazione, non una verifica, e puoi impostarla una sola volta.',
     'save' => 'Salva data di nascita',
     'saved' => 'Data di nascita salvata.',
     'kept' => 'La data di nascita è salvata. Solo un amministratore può correggerla.',

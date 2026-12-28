@@ -2,7 +2,7 @@
 
 return [
     'label' => 'Születési dátum',
-    'hint' => 'Csak a csoportok korhatáraihoz használjuk. Mások sosem látják. Ez a saját nyilatkozatod, nem ellenőrzés, és egyszer adható meg.',
+    'hint' => 'A csoportok korhatáraihoz és a születésnapi emlékeztetőkhöz használjuk. Mások legfeljebb a napot és a hónapot látják, ez az adatvédelmi beállításoknál kikapcsolható. Ez a saját nyilatkozatod, nem ellenőrzés, és egyszer adható meg.',
     'save' => 'Születési dátum mentése',
     'saved' => 'Születési dátum mentve.',
     'kept' => 'A születési dátumod mentve van. Csak adminisztrátor javíthatja.',

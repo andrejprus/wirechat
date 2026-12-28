@@ -2,7 +2,7 @@
 
 return [
     'label' => 'Dátum narodenia',
-    'hint' => 'Slúži len na vekové obmedzenia skupín. Ostatní ho nikdy neuvidia. Je to vaše vlastné tvrdenie, nie overenie veku, a dá sa nastaviť raz.',
+    'hint' => 'Slúži na vekové obmedzenia skupín a pripomienky narodenín. Ostatní vidia najviac deň a mesiac, čo sa dá vypnúť v súkromí. Je to vaše vlastné tvrdenie, nie overenie veku, a dá sa nastaviť raz.',
     'save' => 'Uložiť dátum narodenia',
     'saved' => 'Dátum narodenia uložený.',
     'kept' => 'Dátum narodenia je uložený. Opraviť ho môže len správca.',

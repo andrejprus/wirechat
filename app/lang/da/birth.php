@@ -2,7 +2,7 @@
 
 return [
     'label' => 'Fødselsdato',
-    'hint' => 'Bruges kun til gruppers aldersgrænser. Andre ser den aldrig. Det er din egen oplysning, ikke en kontrol, og du kan angive den én gang.',
+    'hint' => 'Bruges til gruppers aldersgrænser og påmindelser om fødselsdage. Andre ser højst dag og måned, og det kan slås fra under privatliv. Det er din egen oplysning, ikke en kontrol, og du kan angive den én gang.',
     'save' => 'Gem fødselsdato',
     'saved' => 'Fødselsdatoen er gemt.',
     'kept' => 'Din fødselsdato er gemt. Kun en administrator kan rette den.',

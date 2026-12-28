@@ -2,7 +2,7 @@
 
 return [
     'label' => 'Geboortedatum',
-    'hint' => 'Wordt alleen gebruikt voor leeftijdsgrenzen van groepen. Anderen zien hem nooit. Het is je eigen opgave, geen controle, en je kunt hem één keer instellen.',
+    'hint' => 'Wordt gebruikt voor leeftijdsgrenzen van groepen en verjaardagsherinneringen. Anderen zien hoogstens dag en maand, wat je bij privacy kunt uitzetten. Het is je eigen opgave, geen controle, en je kunt hem één keer instellen.',
     'save' => 'Geboortedatum opslaan',
     'saved' => 'Geboortedatum opgeslagen.',
     'kept' => 'Je geboortedatum is opgeslagen. Alleen een beheerder kan hem corrigeren.',

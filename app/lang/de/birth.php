@@ -2,7 +2,7 @@
 
 return [
     'label' => 'Geburtsdatum',
-    'hint' => 'Wird nur für Altersgrenzen von Gruppen verwendet. Andere sehen es nie. Es ist deine eigene Angabe, keine Altersprüfung, und kann nur einmal festgelegt werden.',
+    'hint' => 'Wird für Altersgrenzen von Gruppen und Geburtstagserinnerungen verwendet. Andere sehen höchstens Tag und Monat, abschaltbar unter Datenschutz. Es ist deine eigene Angabe, keine Altersprüfung, und kann nur einmal festgelegt werden.',
     'save' => 'Geburtsdatum speichern',
     'saved' => 'Geburtsdatum gespeichert.',
     'kept' => 'Dein Geburtsdatum ist gespeichert. Nur ein Administrator kann es korrigieren.',

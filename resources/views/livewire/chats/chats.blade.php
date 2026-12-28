@@ -23,6 +23,8 @@
         ])
     @endif
     @includeWhen($this->showsListHeader, 'wirechat::livewire.chats.partials.header')
+    {{-- Nothing by default. A host can add this view, for example for a reminder above the list. --}}
+    @includeIf('wirechat::livewire.chats.partials.notice')
 
     <div x-ref="chatList"
           @scroll.self.debounce="loadMoreIfNeeded($el)"

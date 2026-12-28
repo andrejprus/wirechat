@@ -2,7 +2,7 @@
 
 return [
     'label' => 'Dzimšanas datums',
-    'hint' => 'Tiek izmantots tikai grupu vecuma ierobežojumiem. Citi to neredz. Tas ir jūsu paša apgalvojums, nevis vecuma pārbaude; to var iestatīt vienu reizi.',
+    'hint' => 'Tiek izmantots grupu vecuma ierobežojumiem un dzimšanas dienu atgādinājumiem. Citi redz labākajā gadījumā dienu un mēnesi, un to var izslēgt privātuma iestatījumos. Tas ir jūsu paša apgalvojums, nevis vecuma pārbaude; to var iestatīt vienu reizi.',
     'save' => 'Saglabāt dzimšanas datumu',
     'saved' => 'Dzimšanas datums saglabāts.',
     'kept' => 'Dzimšanas datums ir saglabāts. To var labot tikai administrators.',

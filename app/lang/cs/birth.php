@@ -2,7 +2,7 @@
 
 return [
     'label' => 'Datum narození',
-    'hint' => 'Slouží jen pro věková omezení skupin. Ostatní ho nikdy neuvidí. Je to vaše vlastní tvrzení, ne ověření věku, a lze ho nastavit jednou.',
+    'hint' => 'Slouží pro věková omezení skupin a připomínky narozenin. Ostatní vidí nanejvýš den a měsíc, což lze vypnout v nastavení soukromí. Je to vaše vlastní tvrzení, ne ověření věku, a lze ho nastavit jednou.',
     'save' => 'Uložit datum narození',
     'saved' => 'Datum narození uloženo.',
     'kept' => 'Datum narození je uloženo. Opravit ho může jen správce.',

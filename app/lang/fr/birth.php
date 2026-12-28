@@ -2,7 +2,7 @@
 
 return [
     'label' => 'Date de naissance',
-    'hint' => 'Sert uniquement aux limites d\'âge des groupes. Les autres ne la voient jamais. C\'est votre propre déclaration, pas une vérification, et elle ne se définit qu\'une fois.',
+    'hint' => 'Sert aux limites d’âge des groupes et aux rappels d’anniversaire. Les autres voient au plus le jour et le mois, ce que vous pouvez désactiver dans la confidentialité. C’est votre propre déclaration, pas une vérification, et elle ne se définit qu’une fois.',
     'save' => 'Enregistrer la date de naissance',
     'saved' => 'Date de naissance enregistrée.',
     'kept' => 'Votre date de naissance est enregistrée. Seul un administrateur peut la corriger.',

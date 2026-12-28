@@ -2,7 +2,7 @@
 
 return [
     'label' => 'Födelsedatum',
-    'hint' => 'Används bara för gruppers åldersgränser. Andra ser det aldrig. Det är din egen uppgift, ingen kontroll, och du kan ange det en gång.',
+    'hint' => 'Används för gruppers åldersgränser och födelsedagspåminnelser. Andra ser högst dag och månad, vilket du kan stänga av under integritet. Det är din egen uppgift, ingen kontroll, och du kan ange det en gång.',
     'save' => 'Spara födelsedatum',
     'saved' => 'Födelsedatumet har sparats.',
     'kept' => 'Ditt födelsedatum är sparat. Endast en administratör kan rätta det.',

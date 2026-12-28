@@ -2,7 +2,7 @@
 
 return [
     'label' => 'Data de nascimento',
-    'hint' => 'Usada apenas para os limites de idade dos grupos. Os outros nunca a veem. É uma declaração sua, não uma verificação, e só pode ser definida uma vez.',
+    'hint' => 'Usada para os limites de idade dos grupos e os lembretes de aniversário. Os outros veem no máximo o dia e o mês, o que pode desativar na privacidade. É uma declaração sua, não uma verificação, e só pode ser definida uma vez.',
     'save' => 'Guardar data de nascimento',
     'saved' => 'Data de nascimento guardada.',
     'kept' => 'A sua data de nascimento está guardada. Só um administrador a pode corrigir.',

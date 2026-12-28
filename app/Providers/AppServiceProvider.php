@@ -224,6 +224,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->register(AuthServiceProvider::class);
         // The pages under /admin.
         $this->app->register(AdminServiceProvider::class);
+        // Reminders of birthdays and anniversaries.
+        $this->app->register(OccasionServiceProvider::class);
 
         if ($this->app->environment(['local', 'testing'])) {
             User::saved(static function (User $user): void {

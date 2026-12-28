@@ -2,7 +2,7 @@
 
 return [
     'label' => 'Data urodzenia',
-    'hint' => 'Służy tylko do ograniczeń wiekowych grup. Inni jej nie widzą. To Twoje własne oświadczenie, a nie weryfikacja wieku; możesz ją ustawić raz.',
+    'hint' => 'Służy do ograniczeń wiekowych grup i przypomnień o urodzinach. Inni widzą najwyżej dzień i miesiąc, co można wyłączyć w prywatności. To Twoje własne oświadczenie, a nie weryfikacja wieku; możesz ją ustawić raz.',
     'save' => 'Zapisz datę urodzenia',
     'saved' => 'Zapisano datę urodzenia.',
     'kept' => 'Data urodzenia jest zapisana. Poprawić ją może tylko administrator.',

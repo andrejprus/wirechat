@@ -8,6 +8,7 @@ use App\Moderation\Enforcement;
 use App\Moderation\Removal;
 use App\Providers\AppServiceProvider;
 use App\Services\Account\BirthDate;
+use App\Services\Account\Occasions;
 use App\Services\Account\ProfileDetails;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelProvider;
+use Wirechat\Wirechat\Settings\UserSettings;
 use Wirechat\Wirechat\Support\Like;
 
 /** The application's chat panel. */
@@ -122,6 +124,9 @@ class ChatPanelProvider extends PanelProvider
             ->broadcasting(fn () => AppServiceProvider::hasBroadcaster())
             // Web push also needs the service worker of `php artisan wirechat:setup-notifications`.
             ->webPushNotifications(fn () => AppServiceProvider::hasBroadcaster() && is_file(public_path('sw.js')))
+            // Birthdays and anniversaries reach the Android app with the messages.
+            ->deviceNotifications(static fn (Model $user, UserSettings $settings, bool $keepsOffLockScreen): array => $user instanceof User
+                ? app(Occasions::class)->deviceNotifications($user, $settings, $keepsOffLockScreen) : [])
             ->favicon('/brand/favicon.svg?v=2')
             // The package layout with the tags that make the application installable.
             ->layout('app::layouts.chat');

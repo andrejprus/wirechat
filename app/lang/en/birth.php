@@ -2,7 +2,7 @@
 
 return [
     'label' => 'Birth date',
-    'hint' => 'Used only for age limits of groups. Others never see it. It is your own statement, not a verification, and you can set it once.',
+    'hint' => 'Used for age limits of groups and birthday reminders. Others see at most the day and month, which you can turn off under privacy. It is your own statement, not a verification, and you can set it once.',
     'save' => 'Save birth date',
     'saved' => 'Birth date saved.',
     'kept' => 'Your birth date is saved. Only an administrator can correct it.',

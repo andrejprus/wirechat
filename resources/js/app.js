@@ -5,6 +5,7 @@ import './chat-appearance';
 import './language-picker';
 import './zone-cookie';
 import './navigation';
+import './occasions';
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
 

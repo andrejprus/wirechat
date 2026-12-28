@@ -2,7 +2,7 @@
 
 return [
     'label' => 'Gimimo data',
-    'hint' => 'Naudojama tik grupių amžiaus riboms. Kiti jos nemato. Tai jūsų pačių teiginys, o ne amžiaus patikrinimas; ją galima nustatyti vieną kartą.',
+    'hint' => 'Naudojama grupių amžiaus riboms ir gimtadienių priminimams. Kiti mato daugiausia dieną ir mėnesį, o tai galima išjungti privatumo nustatymuose. Tai jūsų pačių teiginys, o ne amžiaus patikrinimas; ją galima nustatyti vieną kartą.',
     'save' => 'Išsaugoti gimimo datą',
     'saved' => 'Gimimo data išsaugota.',
     'kept' => 'Gimimo data išsaugota. Ją pataisyti gali tik administratorius.',

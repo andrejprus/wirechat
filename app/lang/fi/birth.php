@@ -2,7 +2,7 @@
 
 return [
     'label' => 'Syntymäaika',
-    'hint' => 'Käytetään vain ryhmien ikärajoihin. Muut eivät näe sitä. Se on oma ilmoituksesi, ei iän tarkistus, ja sen voi asettaa kerran.',
+    'hint' => 'Käytetään ryhmien ikärajoihin ja syntymäpäivämuistutuksiin. Muut näkevät enintään päivän ja kuukauden, ja sen voi estää yksityisyysasetuksissa. Se on oma ilmoituksesi, ei iän tarkistus, ja sen voi asettaa kerran.',
     'save' => 'Tallenna syntymäaika',
     'saved' => 'Syntymäaika tallennettu.',
     'kept' => 'Syntymäaikasi on tallennettu. Vain ylläpitäjä voi korjata sen.',
