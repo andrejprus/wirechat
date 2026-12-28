@@ -3,8 +3,8 @@
 <div {{ $attributes->class('p-1') }}>
     <p x-show="countText()" x-text="countText()" role="status" dusk="search-count" class="px-3 pt-2 text-xs tabular-nums text-zinc-500 dark:text-zinc-400"></p>
     <div x-show="!searched && !loading">{{ $slot }}</div>
-    <x-wirechat::shared.state type="loading" :label="__('wirechat::chat.search.title')" x-show="loading && !items.length" x-cloak />
-    <x-wirechat::shared.state type="empty" :label="__('wirechat::chat.search.none')" x-show="searched && !loading && !error && !more && !items.length" x-cloak dusk="search-empty" />
+    <x-wirechat::shared.state type="loading" :label="__('wirechat::chat.search.title')" x-show="loading && !items.length && (!searched || more)" x-cloak />
+    <x-wirechat::shared.state type="empty" :label="__('wirechat::chat.search.none')" x-show="searched && !error && !more && !items.length" x-cloak dusk="search-empty" />
     <template x-for="(item, index) in items" :key="item.id"><x-wirechat::search-result /></template>
     <x-wirechat::shared.state type="error" :label="__('wirechat::shared.failed')" x-show="error" x-cloak dusk="search-error" />
     <div x-ref="more" x-show="more && !error" class="flex justify-center py-1">

@@ -205,6 +205,8 @@ function finder() {
 
                 return;
             }
+            // What stands, an empty result too, stays until the answer; a failure does not say "nothing found".
+            if (this.error) this.searched = false;
             Object.assign(this, { loading: true, error: false });
             try {
                 const answer = await ask<Answer>(this.$root.dataset.url!, params, signal);
@@ -238,6 +240,7 @@ function finder() {
         },
         retry(this: State) {
             this.error = false;
+            if (!this.items.length) this.searched = false;
             void (this.items.length ? this.loadMore() : this.run());
         },
         /** Loads the next page once the end of the list comes into view. */
@@ -445,7 +448,7 @@ export function wirechatSearch() {
         },
         get counter(): string {
             if (!this.searched || this.error) return '';
-            if (!this.items.length) return this.loading ? '' : this.$root.dataset.none!;
+            if (!this.items.length) return this.loading && this.more ? '' : this.$root.dataset.none!;
 
             return this.$root.dataset.counter!.replace(':current', String(this.index + 1)).replace(':total', String(this.total ?? this.items.length));
         },
@@ -516,6 +519,8 @@ export function wirechatSearch() {
 /** Search of all chats, in a dialog of the chat list. */
 export function wirechatGlobalSearch() {
     let release: Stop | undefined;
+    /** Results stay while their dialog fades out, a little longer than the fade of the stylesheet. */
+    let clearing: number | undefined;
     const base = finder();
 
     return component()({
@@ -526,7 +531,15 @@ export function wirechatGlobalSearch() {
         },
         destroy() {
             this.stopFinding();
+            clearTimeout(clearing);
             release?.();
+        },
+        /** Empties what the last visit left, once it can no longer be seen. */
+        clear() {
+            clearTimeout(clearing);
+            clearing = undefined;
+            this.forget();
+            this.calendar = false;
         },
         criteria(): Params | null {
             if (!this.q.trim() && !this.type && !this.since && !this.until) return null;
@@ -560,6 +573,7 @@ export function wirechatGlobalSearch() {
         show(query: string) {
             const dialog = this.$refs.dialog as HTMLDialogElement;
             if (dialog.open) return;
+            if (clearing !== undefined) this.clear();
             dialog.showModal();
             release = addLayer(this.$root, () => this.close());
             if (query) this.q = query;
@@ -570,8 +584,9 @@ export function wirechatGlobalSearch() {
             (this.$refs.dialog as HTMLDialogElement).close();
         },
         closed() {
-            this.forget();
-            this.calendar = false;
+            // Nothing on the way may change what is fading out.
+            this.stopFinding();
+            clearing = window.setTimeout(() => this.clear(), 200);
             release?.();
             release = undefined;
         },
