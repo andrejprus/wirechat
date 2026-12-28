@@ -32,11 +32,13 @@ final class NewDeviceSignIn extends Notification implements ShouldBeEncrypted, S
     {
         return (new MailMessage)
             ->subject(__('account::devices.mail.subject'))
+            ->greeting(__('app::auth.mail.greeting', ['name' => (string) data_get($notifiable, 'name')]))
             ->line(__('account::devices.mail.intro'))
             ->line(__('account::devices.mail.device', ['device' => $this->device ?? __('account::devices.unknown')]))
             ->line(__('account::devices.mail.ip', ['ip' => $this->ip ?? '-']))
             ->line(__('account::devices.mail.time', ['time' => $this->at->locale(app()->getLocale())->isoFormat('LLL z')]))
             ->line(__('account::devices.mail.advice'))
-            ->action(__('account::devices.mail.action'), (string) config('app.url'));
+            ->action(__('account::devices.mail.action'), (string) config('app.url'))
+            ->salutation((string) config('app.name'));
     }
 }
