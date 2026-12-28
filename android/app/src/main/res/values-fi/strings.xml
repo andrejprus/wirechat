@@ -29,8 +29,6 @@
     <string name="sign_in_again">Kirjaudu uudelleen saadaksesi viestit</string>
     <string name="notifications_off">Wirechatin ilmoitukset ovat pois päältä</string>
     <string name="you">Sinä</string>
-    <string name="samsung_hint">Samsung voi asettaa Wirechatin lepotilaan, jolloin viestit lakkaavat saapumasta. Avaa akun asetuksista ”Sovellusten virranhallinta” (tai ”Taustakäytön rajoitukset”), sitten sovellukset, joita ei koskaan aseteta lepotilaan, ja lisää Wirechat.</string>
-    <string name="samsung_open">Avaa asetukset</string>
     <string name="later">Myöhemmin</string>
     <string name="version_label">Versio %1$s</string>
     <string name="channel_updates">Päivitykset</string>
@@ -49,4 +47,7 @@
     <string name="lock_off">Sovelluslukko ei ole käytössä</string>
     <string name="lock_needs_screen">Määritä ensin puhelimeen näytön lukitus</string>
     <string name="new_message">Uusi viesti</string>
+    <string name="permissions_title">Älä missaa uusia viestejä</string>
+    <string name="permissions_text">Salli Wirechatin lähettää ilmoituksia. Muuten saat tietää uusista viesteistä vasta, kun avaat sovelluksen.</string>
+    <string name="permissions_allow">Salli</string>
 </resources>

@@ -29,8 +29,6 @@
     <string name="sign_in_again">メッセージを受信するには再度ログインしてください</string>
     <string name="notifications_off">Wirechatの通知はオフです</string>
     <string name="you">自分</string>
-    <string name="samsung_hint">Samsung端末はWirechatをスリープ状態にすることがあり、その場合メッセージが届かなくなります。バッテリー設定で「アプリの電力管理」（または「バックグラウンドでの使用を制限」）を開き、スリープ状態にしないアプリにWirechatを追加してください。</string>
-    <string name="samsung_open">設定を開く</string>
     <string name="later">後で</string>
     <string name="version_label">バージョン %1$s</string>
     <string name="channel_updates">アップデート</string>
@@ -49,4 +47,7 @@
     <string name="lock_off">アプリロックはオフです</string>
     <string name="lock_needs_screen">先にスマートフォンの画面ロックを設定してください</string>
     <string name="new_message">新着メッセージ</string>
+    <string name="permissions_title">新着メッセージを見逃さないために</string>
+    <string name="permissions_text">Wirechatに通知の送信を許可してください。許可しないと、アプリを開くまで新着メッセージに気づけません。</string>
+    <string name="permissions_allow">許可する</string>
 </resources>

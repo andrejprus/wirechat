@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
 
     <FrameLayout android:id="@+id/browser" android:layout_width="match_parent" android:layout_height="match_parent" />
@@ -111,6 +112,39 @@
     <io.wirechat.mobile.LoadingStrip
         android:id="@+id/loading_strip" android:layout_width="match_parent" android:layout_height="4dp"
         android:layout_gravity="top" android:importantForAccessibility="no" android:visibility="gone" />
+
+    <ScrollView
+        android:id="@+id/permissions" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:fillViewport="true" android:background="@color/canvas" android:clickable="true"
+        android:visibility="gone">
+        <LinearLayout
+            android:id="@+id/permissions_form" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center"
+            android:padding="24dp">
+            <ImageView
+                android:layout_width="72dp" android:layout_height="72dp"
+                android:src="@drawable/brand" android:importantForAccessibility="no" />
+            <TextView
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="20dp" android:gravity="center" android:text="@string/permissions_title"
+                android:fontFamily="sans-serif-medium" android:textSize="22sp" android:textColor="@color/ink"
+                android:accessibilityHeading="true" tools:targetApi="28" />
+            <TextView
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:gravity="center" android:lineSpacingExtra="3dp"
+                android:text="@string/permissions_text" android:textColor="@color/note" android:textSize="16sp" />
+            <Button
+                android:id="@+id/allow" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:minHeight="52dp" android:layout_marginTop="26dp" android:background="@drawable/connect"
+                android:text="@string/permissions_allow" android:textSize="17sp" android:textColor="@color/button_text"
+                android:fontFamily="sans-serif-medium" android:textAllCaps="false" android:padding="12dp" />
+            <Button
+                android:id="@+id/later" style="?android:attr/borderlessButtonStyle"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:minHeight="48dp" android:text="@string/later"
+                android:textSize="15sp" android:textColor="@color/accent" android:textAllCaps="false" />
+        </LinearLayout>
+    </ScrollView>
 
     <LinearLayout
         android:id="@+id/lock" android:layout_width="match_parent" android:layout_height="match_parent"

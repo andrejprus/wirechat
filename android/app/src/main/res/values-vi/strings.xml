@@ -29,8 +29,6 @@
     <string name="sign_in_again">Đăng nhập lại để nhận tin nhắn</string>
     <string name="notifications_off">Thông báo của Wirechat đang tắt</string>
     <string name="you">Bạn</string>
-    <string name="samsung_hint">Samsung có thể cho Wirechat ngủ, khi đó tin nhắn sẽ không đến nữa. Trong cài đặt pin, mở “Quản lý nguồn điện ứng dụng” (hoặc “Giới hạn sử dụng trong nền”), rồi mở danh sách ứng dụng không bao giờ ngủ và thêm Wirechat.</string>
-    <string name="samsung_open">Mở cài đặt</string>
     <string name="later">Để sau</string>
     <string name="version_label">Phiên bản %1$s</string>
     <string name="channel_updates">Bản cập nhật</string>
@@ -49,4 +47,7 @@
     <string name="lock_off">Đã tắt khóa ứng dụng</string>
     <string name="lock_needs_screen">Trước tiên hãy đặt khóa màn hình trên điện thoại</string>
     <string name="new_message">Tin nhắn mới</string>
+    <string name="permissions_title">Đừng bỏ lỡ tin nhắn mới</string>
+    <string name="permissions_text">Cho phép Wirechat gửi thông báo. Nếu không, bạn chỉ biết có tin nhắn mới khi mở ứng dụng.</string>
+    <string name="permissions_allow">Cho phép</string>
 </resources>

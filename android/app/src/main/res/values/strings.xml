@@ -30,8 +30,6 @@
     <string name="sign_in_again">Sign in again to receive messages</string>
     <string name="notifications_off">Notifications for Wirechat are turned off</string>
     <string name="you">You</string>
-    <string name="samsung_hint">Samsung can put Wirechat to sleep, and messages then stop arriving. In the battery settings open “App power management” (or “Background usage limits”), then the apps that are never put to sleep, and add Wirechat.</string>
-    <string name="samsung_open">Open settings</string>
     <string name="later">Later</string>
     <string name="version_label">Version %1$s</string>
     <string name="channel_updates">Updates</string>
@@ -50,4 +48,7 @@
     <string name="lock_off">App lock is off</string>
     <string name="lock_needs_screen">Set a screen lock on the phone first</string>
     <string name="new_message">New message</string>
+    <string name="permissions_title">Don’t miss new messages</string>
+    <string name="permissions_text">Allow Wirechat to notify you. Without this, you won’t know about new messages until you open the app.</string>
+    <string name="permissions_allow">Allow</string>
 </resources>

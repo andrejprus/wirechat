@@ -29,8 +29,6 @@
     <string name="sign_in_again">Vuelve a iniciar sesión para recibir mensajes</string>
     <string name="notifications_off">Las notificaciones de Wirechat están desactivadas</string>
     <string name="you">Tú</string>
-    <string name="samsung_hint">Samsung puede suspender Wirechat y entonces dejan de llegar los mensajes. En los ajustes de batería abre «Gestión de energía de aplicaciones» (o «Límites de uso en segundo plano»), después las aplicaciones que nunca se suspenden, y añade Wirechat.</string>
-    <string name="samsung_open">Abrir ajustes</string>
     <string name="later">Más tarde</string>
     <string name="version_label">Versión %1$s</string>
     <string name="channel_updates">Actualizaciones</string>
@@ -49,4 +47,7 @@
     <string name="lock_off">Bloqueo de la aplicación desactivado</string>
     <string name="lock_needs_screen">Configura primero un bloqueo de pantalla en el teléfono</string>
     <string name="new_message">Mensaje nuevo</string>
+    <string name="permissions_title">No te pierdas los mensajes nuevos</string>
+    <string name="permissions_text">Permite que Wirechat te envíe notificaciones. Sin esto, no verás los mensajes nuevos hasta abrir la aplicación.</string>
+    <string name="permissions_allow">Permitir</string>
 </resources>

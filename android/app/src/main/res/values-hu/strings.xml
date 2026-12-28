@@ -29,8 +29,6 @@
     <string name="sign_in_again">Jelentkezz be újra az üzenetek fogadásához</string>
     <string name="notifications_off">A Wirechat értesítései ki vannak kapcsolva</string>
     <string name="you">Te</string>
-    <string name="samsung_hint">A Samsung alvó állapotba helyezheti a Wirechatet, és akkor nem érkeznek üzenetek. Az akkumulátor beállításaiban nyissa meg az „Alkalmazások energiagazdálkodása” (vagy „Háttérhasználati korlátok”) menüt, majd a soha nem altatott alkalmazások listáját, és adja hozzá a Wirechatet.</string>
-    <string name="samsung_open">Beállítások megnyitása</string>
     <string name="later">Később</string>
     <string name="version_label">%1$s verzió</string>
     <string name="channel_updates">Frissítések</string>
@@ -49,4 +47,7 @@
     <string name="lock_off">Az alkalmazászár ki van kapcsolva</string>
     <string name="lock_needs_screen">Először állítson be képernyőzárat a telefonon</string>
     <string name="new_message">Új üzenet</string>
+    <string name="permissions_title">Ne maradjon le az új üzenetekről</string>
+    <string name="permissions_text">Engedélyezze, hogy a Wirechat értesítéseket küldjön. Enélkül az új üzenetekről csak az alkalmazás megnyitásakor értesül.</string>
+    <string name="permissions_allow">Engedélyezés</string>
 </resources>

@@ -29,8 +29,6 @@
     <string name="sign_in_again">Log ind igen for at modtage beskeder</string>
     <string name="notifications_off">Notifikationer fra Wirechat er slået fra</string>
     <string name="you">Dig</string>
-    <string name="samsung_hint">Samsung kan sætte Wirechat i dvale, og så kommer der ikke flere beskeder. Åbn “Strømstyring for apps” (eller “Begrænsninger for baggrundsforbrug”) i batteriindstillingerne, derefter listen over apps, der aldrig sættes i dvale, og tilføj Wirechat.</string>
-    <string name="samsung_open">Åbn indstillinger</string>
     <string name="later">Senere</string>
     <string name="version_label">Version %1$s</string>
     <string name="channel_updates">Opdateringer</string>
@@ -49,4 +47,7 @@
     <string name="lock_off">Applåsen er slået fra</string>
     <string name="lock_needs_screen">Indstil først en skærmlås på telefonen</string>
     <string name="new_message">Ny besked</string>
+    <string name="permissions_title">Gå ikke glip af nye beskeder</string>
+    <string name="permissions_text">Tillad Wirechat at sende notifikationer. Ellers ser du først nye beskeder, når du åbner appen.</string>
+    <string name="permissions_allow">Tillad</string>
 </resources>

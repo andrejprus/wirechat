@@ -29,8 +29,6 @@
     <string name="sign_in_again">请重新登录以接收消息</string>
     <string name="notifications_off">Wirechat 通知已关闭</string>
     <string name="you">我</string>
-    <string name="samsung_hint">三星手机可能会让 Wirechat 进入睡眠状态，之后将收不到消息。请在电池设置中打开“应用程序电源管理”（或“后台使用限制”），再打开永不睡眠的应用程序列表，添加 Wirechat。</string>
-    <string name="samsung_open">打开设置</string>
     <string name="later">以后再说</string>
     <string name="version_label">版本 %1$s</string>
     <string name="channel_updates">更新</string>
@@ -49,4 +47,7 @@
     <string name="lock_off">应用锁已关闭</string>
     <string name="lock_needs_screen">请先在手机上设置屏幕锁定</string>
     <string name="new_message">新消息</string>
+    <string name="permissions_title">不错过新消息</string>
+    <string name="permissions_text">请允许 Wirechat 发送通知。否则，您只有打开应用后才能看到新消息。</string>
+    <string name="permissions_allow">允许</string>
 </resources>

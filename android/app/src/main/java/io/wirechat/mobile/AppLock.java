@@ -71,7 +71,7 @@ final class AppLock {
         activity.getSystemService(InputMethodManager.class).hideSoftInputFromWindow(screen.getWindowToken(), 0);
     }
 
-    private static void hide(ViewGroup view, boolean hidden, int focusability) {
+    static void hide(ViewGroup view, boolean hidden, int focusability) {
         view.setImportantForAccessibility(hidden ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
                 : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
         view.setDescendantFocusability(hidden ? ViewGroup.FOCUS_BLOCK_DESCENDANTS : focusability);

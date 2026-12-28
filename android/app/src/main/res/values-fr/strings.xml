@@ -29,8 +29,6 @@
     <string name="sign_in_again">Reconnectez-vous pour recevoir les messages</string>
     <string name="notifications_off">Les notifications de Wirechat sont désactivées</string>
     <string name="you">Vous</string>
-    <string name="samsung_hint">Samsung peut mettre Wirechat en veille, et les messages n’arrivent alors plus. Dans les paramètres de batterie, ouvrez « Gestion de l’alimentation des applications » (ou « Limites d’utilisation en arrière-plan »), puis les applications jamais mises en veille, et ajoutez Wirechat.</string>
-    <string name="samsung_open">Ouvrir les paramètres</string>
     <string name="later">Plus tard</string>
     <string name="version_label">Version %1$s</string>
     <string name="channel_updates">Mises à jour</string>
@@ -49,4 +47,7 @@
     <string name="lock_off">Verrouillage de l’application désactivé</string>
     <string name="lock_needs_screen">Configurez d’abord le verrouillage de l’écran du téléphone</string>
     <string name="new_message">Nouveau message</string>
+    <string name="permissions_title">Ne manquez aucun message</string>
+    <string name="permissions_text">Autorisez Wirechat à vous envoyer des notifications. Sinon, vous ne verrez les nouveaux messages qu’en ouvrant l’application.</string>
+    <string name="permissions_allow">Autoriser</string>
 </resources>

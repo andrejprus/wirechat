@@ -29,8 +29,6 @@
     <string name="sign_in_again">Войдите снова, чтобы получать сообщения</string>
     <string name="notifications_off">Уведомления Wirechat выключены</string>
     <string name="you">Вы</string>
-    <string name="samsung_hint">Samsung может усыпить Wirechat, и сообщения перестанут приходить. В настройках батареи откройте «Управление питанием приложений» (или «Ограничения в фоновом режиме»), затем «Приложения без спящего режима» и добавьте Wirechat.</string>
-    <string name="samsung_open">Открыть настройки</string>
     <string name="later">Позже</string>
     <string name="version_label">Версия %1$s</string>
     <string name="channel_updates">Обновления</string>
@@ -49,4 +47,7 @@
     <string name="lock_off">Блокировка приложения выключена</string>
     <string name="lock_needs_screen">Сначала настройте блокировку экрана на телефоне</string>
     <string name="new_message">Новое сообщение</string>
+    <string name="permissions_title">Не пропустите новые сообщения</string>
+    <string name="permissions_text">Разрешите Wirechat присылать уведомления. Без этого вы узнаете о новых сообщениях, только когда откроете приложение.</string>
+    <string name="permissions_allow">Разрешить</string>
 </resources>

@@ -29,8 +29,6 @@
     <string name="sign_in_again">Zaloguj się ponownie, aby otrzymywać wiadomości</string>
     <string name="notifications_off">Powiadomienia Wirechat są wyłączone</string>
     <string name="you">Ty</string>
-    <string name="samsung_hint">Samsung może uśpić Wirechat i wtedy wiadomości przestają przychodzić. W ustawieniach baterii otwórz „Zarządzanie energią aplikacji” (lub „Limity użycia w tle”), następnie listę aplikacji nigdy nieusypianych i dodaj Wirechat.</string>
-    <string name="samsung_open">Otwórz ustawienia</string>
     <string name="later">Później</string>
     <string name="version_label">Wersja %1$s</string>
     <string name="channel_updates">Aktualizacje</string>
@@ -49,4 +47,7 @@
     <string name="lock_off">Blokada aplikacji jest wyłączona</string>
     <string name="lock_needs_screen">Najpierw ustaw blokadę ekranu w telefonie</string>
     <string name="new_message">Nowa wiadomość</string>
+    <string name="permissions_title">Nie przegap nowych wiadomości</string>
+    <string name="permissions_text">Pozwól Wirechat wysyłać powiadomienia. Bez tego o nowych wiadomościach dowiesz się dopiero po otwarciu aplikacji.</string>
+    <string name="permissions_allow">Zezwól</string>
 </resources>

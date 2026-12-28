@@ -29,8 +29,6 @@
     <string name="sign_in_again">Erneut anmelden, um Nachrichten zu erhalten</string>
     <string name="notifications_off">Benachrichtigungen von Wirechat sind deaktiviert</string>
     <string name="you">Du</string>
-    <string name="samsung_hint">Samsung kann Wirechat in den Ruhezustand versetzen, dann kommen keine Nachrichten mehr an. Öffnen Sie in den Akkueinstellungen „App-Energieverwaltung“ (oder „Grenzen für Hintergrundnutzung“), dann die Apps, die nie in den Ruhezustand versetzt werden, und fügen Sie Wirechat hinzu.</string>
-    <string name="samsung_open">Einstellungen öffnen</string>
     <string name="later">Später</string>
     <string name="version_label">Version %1$s</string>
     <string name="channel_updates">Updates</string>
@@ -49,4 +47,7 @@
     <string name="lock_off">App-Sperre ist ausgeschaltet</string>
     <string name="lock_needs_screen">Richten Sie zuerst eine Displaysperre auf dem Telefon ein</string>
     <string name="new_message">Neue Nachricht</string>
+    <string name="permissions_title">Keine neuen Nachrichten verpassen</string>
+    <string name="permissions_text">Erlauben Sie Wirechat, Sie zu benachrichtigen. Sonst erfahren Sie von neuen Nachrichten erst, wenn Sie die App öffnen.</string>
+    <string name="permissions_allow">Erlauben</string>
 </resources>

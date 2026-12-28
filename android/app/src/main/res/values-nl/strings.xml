@@ -29,8 +29,6 @@
     <string name="sign_in_again">Log opnieuw in om berichten te ontvangen</string>
     <string name="notifications_off">Meldingen van Wirechat staan uit</string>
     <string name="you">Jij</string>
-    <string name="samsung_hint">Samsung kan Wirechat in de slaapstand zetten en dan komen er geen berichten meer binnen. Open in de batterij-instellingen ‘Energiebeheer apps’ (of ‘Limieten achtergrondgebruik’), dan de apps die nooit in de slaapstand gaan, en voeg Wirechat toe.</string>
-    <string name="samsung_open">Instellingen openen</string>
     <string name="later">Later</string>
     <string name="version_label">Versie %1$s</string>
     <string name="channel_updates">Updates</string>
@@ -49,4 +47,7 @@
     <string name="lock_off">App-vergrendeling staat uit</string>
     <string name="lock_needs_screen">Stel eerst een schermvergrendeling in op de telefoon</string>
     <string name="new_message">Nieuw bericht</string>
+    <string name="permissions_title">Mis geen nieuwe berichten</string>
+    <string name="permissions_text">Sta toe dat Wirechat meldingen stuurt. Anders zie je nieuwe berichten pas als je de app opent.</string>
+    <string name="permissions_allow">Toestaan</string>
 </resources>

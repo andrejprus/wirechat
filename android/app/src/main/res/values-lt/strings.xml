@@ -29,8 +29,6 @@
     <string name="sign_in_again">Prisijunkite iš naujo, kad gautumėte žinutes</string>
     <string name="notifications_off">Wirechat pranešimai išjungti</string>
     <string name="you">Jūs</string>
-    <string name="samsung_hint">„Samsung“ gali užmigdyti „Wirechat“, ir tada žinutės nebeateina. Akumuliatoriaus nustatymuose atidarykite „Programų energijos valdymas“ (arba „Naudojimo fone apribojimai“), tada niekada neužmigdomų programų sąrašą ir pridėkite „Wirechat“.</string>
-    <string name="samsung_open">Atidaryti nustatymus</string>
     <string name="later">Vėliau</string>
     <string name="version_label">Versija %1$s</string>
     <string name="channel_updates">Naujiniai</string>
@@ -49,4 +47,7 @@
     <string name="lock_off">Programos užraktas išjungtas</string>
     <string name="lock_needs_screen">Pirmiausia telefone nustatykite ekrano užraktą</string>
     <string name="new_message">Nauja žinutė</string>
+    <string name="permissions_title">Nepraleiskite naujų žinučių</string>
+    <string name="permissions_text">Leiskite „Wirechat“ siųsti pranešimus. Kitaip apie naujas žinutes sužinosite tik atidarę programėlę.</string>
+    <string name="permissions_allow">Leisti</string>
 </resources>

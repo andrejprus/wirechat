@@ -29,8 +29,6 @@
     <string name="sign_in_again">Mesaj almak için tekrar giriş yapın</string>
     <string name="notifications_off">Wirechat bildirimleri kapalı</string>
     <string name="you">Siz</string>
-    <string name="samsung_hint">Samsung, Wirechat’i uyku moduna alabilir ve o zaman mesajlar gelmez. Pil ayarlarında “Uygulama güç yönetimi”ni (veya “Arka plan kullanım sınırları”nı) açın, ardından hiç uyutulmayan uygulamalar listesine Wirechat’i ekleyin.</string>
-    <string name="samsung_open">Ayarları aç</string>
     <string name="later">Sonra</string>
     <string name="version_label">Sürüm %1$s</string>
     <string name="channel_updates">Güncellemeler</string>
@@ -49,4 +47,7 @@
     <string name="lock_off">Uygulama kilidi kapalı</string>
     <string name="lock_needs_screen">Önce telefonda bir ekran kilidi ayarlayın</string>
     <string name="new_message">Yeni mesaj</string>
+    <string name="permissions_title">Yeni mesajları kaçırmayın</string>
+    <string name="permissions_text">Wirechat’in bildirim göndermesine izin verin. Aksi halde yeni mesajları ancak uygulamayı açınca görürsünüz.</string>
+    <string name="permissions_allow">İzin ver</string>
 </resources>

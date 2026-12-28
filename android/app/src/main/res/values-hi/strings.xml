@@ -29,8 +29,6 @@
     <string name="sign_in_again">संदेश पाने के लिए फिर से साइन इन करें</string>
     <string name="notifications_off">Wirechat की सूचनाएँ बंद हैं</string>
     <string name="you">आप</string>
-    <string name="samsung_hint">Samsung, Wirechat को स्लीप में डाल सकता है, और तब संदेश आना बंद हो जाते हैं। बैटरी सेटिंग में “ऐप पावर प्रबंधन” (या “बैकग्राउंड उपयोग सीमा”) खोलें, फिर कभी स्लीप न होने वाले ऐप्स की सूची में Wirechat जोड़ें।</string>
-    <string name="samsung_open">सेटिंग खोलें</string>
     <string name="later">बाद में</string>
     <string name="version_label">संस्करण %1$s</string>
     <string name="channel_updates">अपडेट</string>
@@ -49,4 +47,7 @@
     <string name="lock_off">ऐप लॉक बंद है</string>
     <string name="lock_needs_screen">पहले फ़ोन पर स्क्रीन लॉक सेट करें</string>
     <string name="new_message">नया संदेश</string>
+    <string name="permissions_title">कोई नया संदेश न छूटे</string>
+    <string name="permissions_text">Wirechat को सूचनाएँ भेजने दें। इसके बिना ऐप खोलने तक आपको नए संदेशों का पता नहीं चलेगा।</string>
+    <string name="permissions_allow">अनुमति दें</string>
 </resources>

@@ -29,8 +29,6 @@
     <string name="sign_in_again">Увійдіть знову, щоб отримувати повідомлення</string>
     <string name="notifications_off">Сповіщення Wirechat вимкнено</string>
     <string name="you">Ви</string>
-    <string name="samsung_hint">Samsung може приспати Wirechat, і тоді повідомлення перестануть надходити. У налаштуваннях акумулятора відкрийте «Керування живленням програм» (або «Обмеження фонового використання»), потім список програм, які ніколи не засинають, і додайте Wirechat.</string>
-    <string name="samsung_open">Відкрити налаштування</string>
     <string name="later">Пізніше</string>
     <string name="version_label">Версія %1$s</string>
     <string name="channel_updates">Оновлення</string>
@@ -49,4 +47,7 @@
     <string name="lock_off">Блокування застосунку вимкнено</string>
     <string name="lock_needs_screen">Спочатку налаштуйте блокування екрана на телефоні</string>
     <string name="new_message">Нове повідомлення</string>
+    <string name="permissions_title">Не пропустіть нові повідомлення</string>
+    <string name="permissions_text">Дозвольте Wirechat надсилати сповіщення. Без цього ви дізнаєтеся про нові повідомлення, лише коли відкриєте застосунок.</string>
+    <string name="permissions_allow">Дозволити</string>
 </resources>

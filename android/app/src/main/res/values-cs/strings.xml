@@ -29,8 +29,6 @@
     <string name="sign_in_again">Pro příjem zpráv se znovu přihlaste</string>
     <string name="notifications_off">Oznámení Wirechat jsou vypnutá</string>
     <string name="you">Vy</string>
-    <string name="samsung_hint">Samsung může Wirechat uspat a zprávy pak přestanou chodit. V nastavení baterie otevřete „Správa napájení aplikací“ (nebo „Limity využití na pozadí“), pak seznam aplikací, které se neuspávají, a přidejte Wirechat.</string>
-    <string name="samsung_open">Otevřít nastavení</string>
     <string name="later">Později</string>
     <string name="version_label">Verze %1$s</string>
     <string name="channel_updates">Aktualizace</string>
@@ -49,4 +47,7 @@
     <string name="lock_off">Zámek aplikace je vypnutý</string>
     <string name="lock_needs_screen">Nejdřív v telefonu nastavte zámek obrazovky</string>
     <string name="new_message">Nová zpráva</string>
+    <string name="permissions_title">Nezmeškejte nové zprávy</string>
+    <string name="permissions_text">Povolte Wirechatu posílat oznámení. Bez toho se o nových zprávách dozvíte až po otevření aplikace.</string>
+    <string name="permissions_allow">Povolit</string>
 </resources>

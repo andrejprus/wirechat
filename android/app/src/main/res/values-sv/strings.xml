@@ -29,8 +29,6 @@
     <string name="sign_in_again">Logga in igen för att ta emot meddelanden</string>
     <string name="notifications_off">Aviseringar för Wirechat är avstängda</string>
     <string name="you">Du</string>
-    <string name="samsung_hint">Samsung kan försätta Wirechat i viloläge, och då slutar meddelanden att komma. Öppna ”Strömhantering för appar” (eller ”Gränser för bakgrundsanvändning”) i batteriinställningarna, sedan apparna som aldrig försätts i viloläge, och lägg till Wirechat.</string>
-    <string name="samsung_open">Öppna inställningar</string>
     <string name="later">Senare</string>
     <string name="version_label">Version %1$s</string>
     <string name="channel_updates">Uppdateringar</string>
@@ -49,4 +47,7 @@
     <string name="lock_off">Applåset är av</string>
     <string name="lock_needs_screen">Ställ först in ett skärmlås på telefonen</string>
     <string name="new_message">Nytt meddelande</string>
+    <string name="permissions_title">Missa inga nya meddelanden</string>
+    <string name="permissions_text">Tillåt att Wirechat skickar aviseringar. Annars ser du nya meddelanden först när du öppnar appen.</string>
+    <string name="permissions_allow">Tillåt</string>
 </resources>

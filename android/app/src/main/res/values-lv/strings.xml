@@ -29,8 +29,6 @@
     <string name="sign_in_again">Pierakstieties vēlreiz, lai saņemtu ziņas</string>
     <string name="notifications_off">Wirechat paziņojumi ir izslēgti</string>
     <string name="you">Jūs</string>
-    <string name="samsung_hint">Samsung var iemidzināt Wirechat, un tad ziņas vairs nepienāk. Akumulatora iestatījumos atveriet “Lietotņu enerģijas pārvaldība” (vai “Fona lietojuma ierobežojumi”), pēc tam nekad neiemidzināmo lietotņu sarakstu un pievienojiet Wirechat.</string>
-    <string name="samsung_open">Atvērt iestatījumus</string>
     <string name="later">Vēlāk</string>
     <string name="version_label">Versija %1$s</string>
     <string name="channel_updates">Atjauninājumi</string>
@@ -49,4 +47,7 @@
     <string name="lock_off">Lietotnes bloķēšana ir izslēgta</string>
     <string name="lock_needs_screen">Vispirms tālrunī iestatiet ekrāna bloķēšanu</string>
     <string name="new_message">Jauna ziņa</string>
+    <string name="permissions_title">Nepalaidiet garām jaunas ziņas</string>
+    <string name="permissions_text">Atļaujiet Wirechat sūtīt paziņojumus. Citādi par jaunām ziņām uzzināsiet tikai tad, kad atvērsiet lietotni.</string>
+    <string name="permissions_allow">Atļaut</string>
 </resources>

@@ -3,7 +3,6 @@ package io.wirechat.mobile;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
@@ -15,7 +14,6 @@ import android.net.Uri;
 import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.View;
@@ -47,21 +45,14 @@ import androidx.webkit.WebViewFeature;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.security.cert.CertificateException;
-import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
 
 import javax.net.ssl.SSLPeerUnverifiedException;
 
 public final class MainActivity extends Activity {
     private static final String SETUP = "io.wirechat.mobile.SERVER";
     private static final int NETWORK = 100;
-    private static final int NOTIFY = 101;
-    // 101 to 103 are taken by MediaChrome and Downloads, 105 by UpdateGate.
-    private static final int BATTERY = 104;
     private static final String LOCK = "io.wirechat.mobile.LOCK";
-    /** Set by install.sh once it has added the app to Samsung's list, which no app can read. */
-    private static final String SAMSUNG_LISTED = "io.wirechat.mobile.SAMSUNG_LISTED";
     private static final String NOTIFICATIONS = "io.wirechat.mobile.NOTIFICATIONS";
     /** On screen, so a signed-out session is plain to see. */
     static volatile boolean visible;
@@ -77,11 +68,10 @@ public final class MainActivity extends Activity {
     private Server server;
     private int generation;
     private boolean loading;
-    private boolean asked;
     private String chat;
-    private AlertDialog samsungHint;
     private UpdateGate update;
     private AppLock lock;
+    private Permissions permissionScreen;
     /** The load that waits for the lock to open, by its generation. */
     private int held = -1;
     private final Runnable timeout = () -> showSetup(R.string.error_connect);
@@ -100,6 +90,7 @@ public final class MainActivity extends Activity {
         View form = findViewById(R.id.form);
         View serverError = findViewById(R.id.server_error);
         View updating = findViewById(R.id.update);
+        View asking = findViewById(R.id.permissions_form);
         View root = findViewById(R.id.root);
         // Keep the composer above the keyboard and both system bars. Limit the
         // width of the address form on tablets, never that of the chat itself.
@@ -108,6 +99,9 @@ public final class MainActivity extends Activity {
             form.setPadding(side, 0, side, 0);
             serverError.setPadding(side, 0, side, 0);
             updating.setPadding(side, 0, side, 0);
+            // Inside its own margin, which the screen keeps on a phone.
+            int inner = Math.max(dp(24), side);
+            asking.setPadding(inner, dp(24), inner, dp(24));
         });
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
@@ -145,6 +139,7 @@ public final class MainActivity extends Activity {
         ((TextView) findViewById(R.id.version)).setText(getString(R.string.version_label, BuildConfig.VERSION_NAME));
         update = new UpdateGate(this);
         lock = new AppLock(this, preferences);
+        permissionScreen = new Permissions(this, preferences);
         if (state == null) handle(getIntent());
         if (SETUP.equals(getIntent().getAction()) || address.length() == 0) showSetup(0);
         else connect();
@@ -169,9 +164,6 @@ public final class MainActivity extends Activity {
     }
 
     private void handle(Intent intent) {
-        if (intent.getBooleanExtra(SAMSUNG_LISTED, false)) {
-            preferences.edit().putBoolean("samsung_asked", true).apply();
-        }
         if (LOCK.equals(intent.getAction())) {
             lock.requestToggle();
             return;
@@ -193,7 +185,7 @@ public final class MainActivity extends Activity {
         web.loadUrl(server.origin + path);
     }
 
-    private void notificationSettings() {
+    void notificationSettings() {
         Intent settings = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                 .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
         try {
@@ -213,7 +205,6 @@ public final class MainActivity extends Activity {
         if (path.equals("/chats") || path.startsWith("/chats/")) {
             preferences.edit().putBoolean("signed_in", true).apply();
             MessageService.start(this);
-            askForNotifications();
         }
         MessageService.poke();
     }
@@ -235,11 +226,12 @@ public final class MainActivity extends Activity {
         return lock.locked() && !update.blocking();
     }
 
-    private void applyLock() {
+    void applyLock() {
         boolean covered = covered();
         // A full-screen video would lie above the lock screen.
         if (covered && chrome != null) chrome.exitFullscreen();
         lock.cover(covered, loading);
+        permissionScreen.update(loading || update.blocking(), covered);
         if (!covered && held == generation) {
             held = -1;
             openSite();
@@ -253,73 +245,6 @@ public final class MainActivity extends Activity {
         web.onResume();
         if (!loading) openChat();
         follow(web.getUrl());
-    }
-
-    private void askForNotifications() {
-        if (asked || !visible) return;
-        asked = true;
-        if (Build.VERSION.SDK_INT >= 33
-                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-                && !preferences.getBoolean("notifications_asked", false)) {
-            preferences.edit().putBoolean("notifications_asked", true).apply();
-            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFY);
-            return;
-        }
-        if (Notifier.blocked(this)) Toast.makeText(this, R.string.notifications_off, Toast.LENGTH_LONG).show();
-        askForBackground();
-    }
-
-    /** Without the exemption Doze cuts the network of a sleeping phone. */
-    @SuppressLint("BatteryLife")
-    private void askForBackground() {
-        if (!preferences.getBoolean("battery_asked", false)
-                && !getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName())) {
-            try {
-                startActivityForResult(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                        appUri()), BATTERY);
-                preferences.edit().putBoolean("battery_asked", true).apply();
-                return;
-            } catch (ActivityNotFoundException missing) {
-                // Some builds have no such screen. The alarm still checks in while dozing.
-            }
-        }
-        adviseSamsung();
-    }
-
-    private Uri appUri() {
-        return Uri.fromParts("package", getPackageName(), null);
-    }
-
-    /** Samsung also puts apps to sleep by its own list, which only the user can change. Asked once. */
-    private void adviseSamsung() {
-        if (!"samsung".equalsIgnoreCase(Build.MANUFACTURER) || isFinishing()
-                || preferences.getBoolean("samsung_asked", false)) return;
-        preferences.edit().putBoolean("samsung_asked", true).apply();
-        samsungHint = new AlertDialog.Builder(this)
-                .setMessage(R.string.samsung_hint)
-                .setPositiveButton(R.string.samsung_open, (dialog, button) -> openSamsungBattery())
-                .setNegativeButton(R.string.later, null)
-                .show();
-    }
-
-    private void openSamsungBattery() {
-        String care = "com.samsung.android.lool";
-        List<Intent> screens = new ArrayList<>();
-        // Older Device Care ignores the list number and shows the sleeping apps instead.
-        if (Build.VERSION.SDK_INT >= 33) {
-            screens.add(new Intent("com.samsung.android.sm.ACTION_OPEN_CHECKABLE_LISTACTIVITY")
-                    .setPackage(care).putExtra("activity_type", 2));
-        }
-        screens.add(new Intent("com.samsung.android.sm.ACTION_BATTERY").setPackage(care));
-        screens.add(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, appUri()));
-        for (Intent screen : screens) {
-            try {
-                startActivity(screen);
-                return;
-            } catch (ActivityNotFoundException | SecurityException unavailable) {
-                // The next screen is further from the list, but exists on more phones.
-            }
-        }
     }
 
     void showSetup(int error) {
@@ -658,9 +583,8 @@ public final class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] grants) {
         super.onRequestPermissionsResult(code, permissions, grants);
-        if (code == NOTIFY) {
-            if (Notifier.blocked(this)) Toast.makeText(this, R.string.notifications_off, Toast.LENGTH_LONG).show();
-            askForBackground();
+        if (code == Permissions.NOTIFY) {
+            permissionScreen.answered();
             MessageService.poke();
         } else if (code == NETWORK && loading && web == null) {
             if (grants.length == 1 && grants[0] == PackageManager.PERMISSION_GRANTED) open();
@@ -676,10 +600,6 @@ public final class MainActivity extends Activity {
         }
         // onResume looks at what the user chose.
         if (code == UpdateGate.SOURCES) return;
-        if (code == BATTERY) {
-            adviseSamsung();
-            return;
-        }
         if (chrome != null) chrome.onResult(code, result, data);
         if (downloads != null) downloads.onResult(code, result, data);
     }
@@ -697,6 +617,10 @@ public final class MainActivity extends Activity {
             return;
         }
         if (chrome != null && chrome.exitFullscreen()) return;
+        if (permissionScreen.showing()) {
+            permissionScreen.later();
+            return;
+        }
         // Back leaves the app: there is nothing behind a required update.
         if (update.blocking()) moveTaskToBack(true);
         else if (loading) showSetup(0);
@@ -766,7 +690,6 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
-        if (samsungHint != null) samsungHint.dismiss();
         lock.destroy();
         update.destroy();
         dispose();

@@ -29,8 +29,6 @@
     <string name="sign_in_again">Masuk lagi untuk menerima pesan</string>
     <string name="notifications_off">Notifikasi Wirechat dimatikan</string>
     <string name="you">Anda</string>
-    <string name="samsung_hint">Samsung dapat menidurkan Wirechat, lalu pesan tidak lagi masuk. Di setelan baterai, buka “Manajemen daya aplikasi” (atau “Batas penggunaan latar belakang”), lalu daftar aplikasi yang tidak pernah ditidurkan, dan tambahkan Wirechat.</string>
-    <string name="samsung_open">Buka setelan</string>
     <string name="later">Nanti</string>
     <string name="version_label">Versi %1$s</string>
     <string name="channel_updates">Pembaruan</string>
@@ -49,4 +47,7 @@
     <string name="lock_off">Kunci aplikasi nonaktif</string>
     <string name="lock_needs_screen">Setel kunci layar di ponsel terlebih dahulu</string>
     <string name="new_message">Pesan baru</string>
+    <string name="permissions_title">Jangan lewatkan pesan baru</string>
+    <string name="permissions_text">Izinkan Wirechat mengirim notifikasi. Tanpa ini, Anda baru tahu ada pesan baru saat membuka aplikasi.</string>
+    <string name="permissions_allow">Izinkan</string>
 </resources>

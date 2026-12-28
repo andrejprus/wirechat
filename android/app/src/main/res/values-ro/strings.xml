@@ -29,8 +29,6 @@
     <string name="sign_in_again">Autentifică-te din nou pentru a primi mesaje</string>
     <string name="notifications_off">Notificările Wirechat sunt dezactivate</string>
     <string name="you">Tu</string>
-    <string name="samsung_hint">Samsung poate trece Wirechat în repaus, iar mesajele nu mai sosesc. În setările bateriei deschideți „Gestionare energie aplicații” (sau „Limite de utilizare în fundal”), apoi lista aplicațiilor care nu intră niciodată în repaus și adăugați Wirechat.</string>
-    <string name="samsung_open">Deschide setările</string>
     <string name="later">Mai târziu</string>
     <string name="version_label">Versiunea %1$s</string>
     <string name="channel_updates">Actualizări</string>
@@ -49,4 +47,7 @@
     <string name="lock_off">Blocarea aplicației este dezactivată</string>
     <string name="lock_needs_screen">Setați mai întâi blocarea ecranului pe telefon</string>
     <string name="new_message">Mesaj nou</string>
+    <string name="permissions_title">Nu pierdeți mesajele noi</string>
+    <string name="permissions_text">Permiteți ca Wirechat să trimită notificări. Altfel, veți afla de mesajele noi abia când deschideți aplicația.</string>
+    <string name="permissions_allow">Permite</string>
 </resources>
