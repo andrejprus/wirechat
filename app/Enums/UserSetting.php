@@ -12,6 +12,8 @@ enum UserSetting: string
     case GROUP_MESSAGE_NOTIFICATIONS = 'group_message_notifications_enabled';
     case NOTIFICATION_PREVIEWS = 'notification_previews_enabled';
     case NOTIFICATION_CONTENT = 'notification_content';
+    case DATE_FORMAT = 'date_format';
+    case TIME_FORMAT = 'time_format';
     case SOUND = 'sound_enabled';
     case READ_RECEIPTS = 'read_receipts_enabled';
     case TYPING_INDICATOR = 'typing_indicator_enabled';

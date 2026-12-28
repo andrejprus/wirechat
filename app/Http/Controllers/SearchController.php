@@ -22,6 +22,7 @@ use Wirechat\Wirechat\Policies\ConversationPolicy;
 use Wirechat\Wirechat\Queries\MessageSearch;
 use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Services\ChatLocks;
+use Wirechat\Wirechat\Services\DateFormats;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Like;
 use Wirechat\Wirechat\Support\MediaDuration;
@@ -238,6 +239,7 @@ class SearchController
         $sender = $message->participant?->participantable;
         $body = (string) $message->body;
         $at = $message->created_at?->toImmutable()->setTimezone($zone)->locale(app()->getLocale());
+        $formats = app(DateFormats::class)->current();
 
         $item = [
             'id' => $message->getKey(),
@@ -245,13 +247,13 @@ class SearchController
             'sender' => (string) ($sender->wirechat_name ?? __('wirechat::chat.labels.user')),
             // The accessor answers null to a viewer the owner hides the photo from.
             'avatar' => $sender?->wirechat_avatar_url,
-            'time' => $at?->isoFormat('lll'),
-            'clock' => $at?->isoFormat('LT'),
+            'time' => $at === null ? null : $formats->dateTime($at, 'lll'),
+            'clock' => $at === null ? null : $formats->time($at),
             'day' => match (true) {
                 $at === null => '',
                 $at->isToday() => __('wirechat::chat.message_groups.today'),
                 $at->isYesterday() => __('wirechat::chat.message_groups.yesterday'),
-                default => $at->isoFormat('LL'),
+                default => $formats->date($at),
             },
             'month' => $at?->isoFormat('MMMM YYYY'),
             'text' => $text = $this->snippet($body, $term),
@@ -292,7 +294,7 @@ class SearchController
             'size' => $attachment->getAttribute('formatted_size'),
             'extension' => $attachment->extension,
             'category' => SharedMedia::category((string) $attachment->extension),
-            'date' => $at?->isoFormat('ll'),
+            'date' => $at === null ? null : $formats->date($at, 'll'),
             'duration' => $duration = $attachment->durationSeconds(),
             'length' => $duration === null ? null : MediaDuration::label($duration),
         ]);

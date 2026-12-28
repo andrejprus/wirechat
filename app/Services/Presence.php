@@ -224,7 +224,7 @@ class Presence
             return ['online' => true, 'text' => __('wirechat::presence.status.online')];
         }
 
-        return ['online' => false, 'text' => $seen === null ? __('wirechat::presence.status.long_ago') : $this->lastSeen($seen, $timezone)];
+        return ['online' => false, 'text' => $seen === null ? __('wirechat::presence.status.long_ago') : $this->lastSeen($viewer, $seen, $timezone)];
     }
 
     /**
@@ -453,7 +453,7 @@ class Presence
         };
     }
 
-    private function lastSeen(CarbonInterface $seen, string $timezone): string
+    private function lastSeen(Model|Authenticatable $viewer, CarbonInterface $seen, string $timezone): string
     {
         $minutes = (int) $seen->diffInMinutes(now(), true);
 
@@ -474,16 +474,17 @@ class Presence
 
         $local = $seen->toImmutable()->setTimezone($timezone)->locale(app()->getLocale());
         $today = now($timezone)->startOfDay();
+        $formats = app(DateFormats::class)->for($viewer);
 
         if ($local >= $today) {
-            return __('wirechat::presence.status.today_at', ['time' => $local->isoFormat('LT')]);
+            return __('wirechat::presence.status.today_at', ['time' => $formats->time($local)]);
         }
 
         if ($local >= $today->copy()->subDay()) {
-            return __('wirechat::presence.status.yesterday_at', ['time' => $local->isoFormat('LT')]);
+            return __('wirechat::presence.status.yesterday_at', ['time' => $formats->time($local)]);
         }
 
-        return __('wirechat::presence.status.on_date', ['date' => $local->isoFormat($local->year === $today->year ? 'D MMMM' : 'LL')]);
+        return __('wirechat::presence.status.on_date', ['date' => $local->year === $today->year ? $formats->day($local) : $formats->date($local)]);
     }
 
     private function isSame(Model|Authenticatable $first, Model|Authenticatable $second): bool

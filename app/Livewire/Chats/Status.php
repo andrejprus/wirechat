@@ -13,6 +13,7 @@ use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Services\DateFormats;
 use Wirechat\Wirechat\Services\Statuses;
 
 /** The viewer's own status: write one, pick how long it stays, or clear it. */
@@ -144,7 +145,7 @@ class Status extends ModalComponent
 
         return view('wirechat::livewire.chats.status', [
             'current' => $status === null ? null : ['text' => $status->text, 'emoji' => $status->emoji, 'ends' => $status->expires_at?->getTimestamp()],
-            'currentUntil' => $status?->expires_at?->setTimezone($zone)->locale(app()->getLocale())->isoFormat('LLL'),
+            'currentUntil' => $status?->expires_at === null ? null : app(DateFormats::class)->current()->dateTime($status->expires_at->toImmutable()->setTimezone($zone)),
             'allowed' => $this->panel()->allowsStatusOf($user),
             'presets' => self::PRESETS,
             'durations' => Statuses::DURATIONS,

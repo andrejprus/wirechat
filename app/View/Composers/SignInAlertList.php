@@ -11,6 +11,7 @@ use App\Moderation\ViewerZone;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Services\DateFormats;
 
 /** app::sign-in-alerts: the sign-ins from new devices the viewer has not answered for. */
 class SignInAlertList
@@ -34,7 +35,7 @@ class SignInAlertList
                 'signInAlerts' => array_map(static fn (array $alert): array => [
                     ...$alert,
                     'label' => $alert['label'] ?? __('account::devices.unknown'),
-                    'time' => Carbon::parse($alert['at'], config('app.timezone'))->setTimezone($zone)->locale(app()->getLocale())->isoFormat('LL LT'),
+                    'time' => app(DateFormats::class)->for($user)->dateTime(Carbon::parse($alert['at'], config('app.timezone'))->setTimezone($zone), 'LL LT'),
                 ], array_slice($pending, 0, 1)),
                 // One card at a time, so that the chats stay in reach on a phone.
                 'moreAlerts' => max(0, count($pending) + (int) $passwordDue - 1),

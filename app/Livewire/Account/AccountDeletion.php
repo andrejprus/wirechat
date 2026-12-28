@@ -48,7 +48,7 @@ class AccountDeletion extends Component
             return [];
         }
 
-        $date = ViewerZone::dates(ViewerZone::of($user), 'LL');
+        $date = ViewerZone::chosenDates($user, ViewerZone::of($user));
 
         return $requests->map(static fn (AccountRequest $entry): array => [
             'id' => $entry->id,

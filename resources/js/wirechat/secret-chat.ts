@@ -2,6 +2,7 @@
  * The page of a secret chat or an encrypted group. It is drawn here and nowhere else: no Livewire state, no drafts
  * in storage, and readable text only ever through textContent.
  */
+import { dateTimeFormat } from './date-format';
 import { askConfirm } from './ask';
 import {
     createDevice, createIdentity, decryptMessage, deviceIsAuthentic, encryptMessage, epochIsSigned, keyCheck, messageIsSigned,
@@ -371,7 +372,7 @@ function controller(root: HTMLElement) {
         const actions = document.createElement('div');
         actions.className = 'flex gap-2 text-xs text-zinc-500 dark:text-zinc-400';
         const time = document.createElement('time');
-        time.textContent = item.message.at ? new Date(item.message.at).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'short', timeStyle: 'short' }) : '';
+        time.textContent = item.message.at ? dateTimeFormat({ dateStyle: 'short', timeStyle: 'short' })(new Date(item.message.at)) : '';
         actions.append(time);
         if (item.message.edited) actions.append(text('edited'));
         if (item.payload) {

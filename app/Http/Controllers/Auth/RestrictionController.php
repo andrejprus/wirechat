@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
+use Wirechat\Wirechat\Services\DateFormats;
 use Wirechat\Wirechat\Support\MediaOptimizer;
 
 /** A blocked person can read and appeal restrictions using a short-lived session marker. */
@@ -44,7 +45,8 @@ class RestrictionController
         }
 
         $zone = ViewerZone::of($user);
-        $date = static fn (?Carbon $at): ?string => $at?->copy()->setTimezone($zone)->locale(app()->getLocale())->isoFormat('LLL z');
+        $formats = app(DateFormats::class)->for($user);
+        $date = static fn (?Carbon $at): ?string => $at === null ? null : $formats->dateTime($at->copy()->setTimezone($zone), 'LLL z');
 
         return view('app::auth.blocked', [
             'blocked' => $user->isBlocked(),

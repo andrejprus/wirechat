@@ -187,7 +187,7 @@ class Devices extends SettingsPage
     public function render(): View
     {
         $user = $this->account();
-        $date = ViewerZone::dates(ViewerZone::of($user), 'LL LT');
+        $date = ViewerZone::chosenDates($user, ViewerZone::of($user), 'LL LT');
 
         return view('app::settings.devices', [
             'signIns' => SignIn::query()->where('user_id', $user->getKey())->where('succeeded', true)->latest('id')->limit(10)->get()

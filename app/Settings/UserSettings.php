@@ -4,7 +4,9 @@ namespace Wirechat\Wirechat\Settings;
 
 use Wirechat\Wirechat\Contracts\TypedColumn;
 use Wirechat\Wirechat\Enums\AutoArchivePeriod;
+use Wirechat\Wirechat\Enums\DateFormat;
 use Wirechat\Wirechat\Enums\NotificationContent;
+use Wirechat\Wirechat\Enums\TimeFormat;
 use Wirechat\Wirechat\Enums\WaitingReplyDelay;
 
 final class UserSettings implements TypedColumn
@@ -21,6 +23,8 @@ final class UserSettings implements TypedColumn
         public bool $typing_indicator_enabled = true,
         public string $waiting_reply_after = 'off',
         public string $auto_archive_after = 'off',
+        public string $date_format = 'auto',
+        public string $time_format = 'auto',
     ) {}
 
     /** Without a choice of its own, the older previews switch decides. */
@@ -51,6 +55,10 @@ final class UserSettings implements TypedColumn
                 ?? WaitingReplyDelay::OFF)->value,
             auto_archive_after: (AutoArchivePeriod::tryFrom(is_string($data['auto_archive_after'] ?? null) ? $data['auto_archive_after'] : '')
                 ?? AutoArchivePeriod::OFF)->value,
+            date_format: (DateFormat::tryFrom(is_string($data['date_format'] ?? null) ? $data['date_format'] : '')
+                ?? DateFormat::AUTO)->value,
+            time_format: (TimeFormat::tryFrom(is_string($data['time_format'] ?? null) ? $data['time_format'] : '')
+                ?? TimeFormat::AUTO)->value,
         );
     }
 
@@ -71,6 +79,8 @@ final class UserSettings implements TypedColumn
             'typing_indicator_enabled' => $this->typing_indicator_enabled,
             'waiting_reply_after' => $this->waiting_reply_after,
             'auto_archive_after' => $this->auto_archive_after,
+            'date_format' => $this->date_format,
+            'time_format' => $this->time_format,
         ];
     }
 

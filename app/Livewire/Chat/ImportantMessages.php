@@ -12,6 +12,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\ChatLocks;
+use Wirechat\Wirechat\Services\DateFormats;
 use Wirechat\Wirechat\Services\ImportantMessages as Marks;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\ViewerTime;
@@ -82,7 +83,7 @@ class ImportantMessages extends ModalComponent
                     : $message->sendable->wirechat_name ?? __('wirechat::chat.labels.user'),
                 'text' => filled($message->body) ? $message->body : Attachment::previewLabel($message->attachment, $hidden),
                 'sentAt' => $message->created_at?->toIso8601String(),
-                'date' => $message->created_at?->toImmutable()->setTimezone(ViewerTime::zone())->isoFormat('ll LT'),
+                'date' => $message->created_at === null ? null : app(DateFormats::class)->current()->dateTime($message->created_at->toImmutable()->setTimezone(ViewerTime::zone()), 'll LT'),
             ])->all(),
             'hasMore' => $messages->count() > $this->limit,
         ]);

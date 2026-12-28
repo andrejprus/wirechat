@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\Support;
 
 use Carbon\CarbonInterface;
+use Wirechat\Wirechat\Services\DateFormats;
 use Wirechat\Wirechat\Services\Presence;
 
 /**
@@ -20,6 +21,6 @@ class ViewerTime
 
     public static function clock(?CarbonInterface $at): string
     {
-        return $at === null ? '' : $at->toImmutable()->setTimezone(self::zone())->format('H:i');
+        return $at === null ? '' : app(DateFormats::class)->current()->time($at->toImmutable()->setTimezone(self::zone()), 'HH:mm');
     }
 }

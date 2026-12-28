@@ -6,6 +6,7 @@ use App\Models\User;
 use Closure;
 use DateTimeZone;
 use Illuminate\Support\Carbon;
+use Wirechat\Wirechat\Services\DateFormats;
 use Wirechat\Wirechat\Services\Presence;
 
 /** The time zone dates are written and read in for someone. */
@@ -41,6 +42,26 @@ class ViewerZone
     private static function known(mixed $zone): ?string
     {
         return is_string($zone) && in_array($zone, timezone_identifiers_list(DateTimeZone::ALL_WITH_BC), true) ? $zone : null;
+    }
+
+    /**
+     * As dates(), in the date and time format the user chose.
+     *
+     * @return Closure(mixed): ?string
+     */
+    public static function chosenDates(User $user, string $zone, string $auto = 'LL'): Closure
+    {
+        $formats = app(DateFormats::class)->for($user);
+
+        return static function (mixed $at) use ($formats, $zone, $auto): ?string {
+            if ($at === null) {
+                return null;
+            }
+
+            $local = Carbon::parse($at, 'UTC')->setTimezone($zone);
+
+            return str_contains($auto, 'LT') ? $formats->dateTime($local, $auto) : $formats->date($local, $auto);
+        };
     }
 
     /**

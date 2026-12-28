@@ -1,9 +1,9 @@
+import { dateFormat } from './date-format';
 import { onMessagesRemoved } from './actions';
 import { component, type Id, type Stop } from './alpine';
 import { iso } from './calendar';
 import { closeOnBackdrop } from './dialog-layer';
 import { addLayer } from './layers';
-import { pageLanguage } from './locale';
 import { ask, latest, type Params } from './request';
 
 /** A piece of a text; "hit" is what was searched for. */
@@ -339,7 +339,8 @@ function finder() {
             void this.loadDays();
         },
         dateText(this: State): string {
-            const format = (date: string) => new Date(date + 'T00:00').toLocaleDateString(pageLanguage(), { dateStyle: 'medium' });
+            const write = dateFormat({ dateStyle: 'medium' });
+            const format = (date: string) => write(new Date(date + 'T00:00'));
             if (!this.since && !this.until) return '';
             if (this.since === this.until) return format(this.since);
 

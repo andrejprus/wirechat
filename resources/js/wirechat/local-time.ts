@@ -1,3 +1,4 @@
+import { chosenFormats, dateFormat, timeFormat } from './date-format';
 import { pageLanguage, timeZone } from './locale';
 
 // A history morph often reuses the same nodes. Keep only the last value
@@ -13,8 +14,8 @@ function byElement<T>(format: (date: Date) => T) {
     };
 }
 
-function build(locale: string | undefined, timeZone: string) {
-    const time = new Intl.DateTimeFormat(locale, { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+function build(locale: string | undefined, timeZone: string, chosen: string) {
+    const time = timeFormat({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, timeZone);
     const calendar = new Intl.DateTimeFormat(locale, {
         calendar: 'gregory', numberingSystem: 'latn', timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
     });
@@ -27,11 +28,12 @@ function build(locale: string | undefined, timeZone: string) {
     return {
         locale,
         timeZone,
-        time: byElement(date => time.format(date)),
+        chosen,
+        time: byElement(time),
         date: byElement(date => ({ date, number: day(date) })),
         today: () => day(new Date()),
         weekday: new Intl.DateTimeFormat(locale, { timeZone, weekday: 'long' }),
-        older: new Intl.DateTimeFormat(locale, { timeZone, day: '2-digit', month: '2-digit', year: 'numeric' }),
+        older: dateFormat({ day: '2-digit', month: '2-digit', year: 'numeric' }, timeZone),
     };
 }
 
@@ -46,7 +48,8 @@ export function localizeChatTimes(container: HTMLElement): boolean {
         if (!zone) return false;
 
         const locale = pageLanguage();
-        if (!current || current.locale !== locale || current.timeZone !== zone) current = build(locale, zone);
+        const chosen = Object.values(chosenFormats()).join(' ');
+        if (!current || current.locale !== locale || current.timeZone !== zone || current.chosen !== chosen) current = build(locale, zone, chosen);
         const formats = current;
         const todayDayNumber = formats.today();
         let previousDayNumber: number | null | undefined;
@@ -76,7 +79,7 @@ export function localizeChatTimes(container: HTMLElement): boolean {
                 } else if (daysAgo !== 0) {
                     label = daysAgo > 1 && daysAgo <= 7
                         ? formats.weekday.format(local.date)
-                        : formats.older.format(local.date);
+                        : formats.older(local.date);
                 }
 
                 if (label !== undefined && element.textContent !== label) element.textContent = label;

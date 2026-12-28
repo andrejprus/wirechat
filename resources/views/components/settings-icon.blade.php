@@ -26,6 +26,10 @@
             <ellipse cx="12" cy="12" rx="4" ry="9.5" />
             <path d="M3 12h18" />
             @break
+        @case('calendar')
+            <rect x="3.5" y="5" width="17" height="16" rx="3" />
+            <path d="M3.5 10h17M8 3v4m8-4v4" />
+            @break
         @case('logout')
             <path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m5-13 5 5-5 5M9 12h12" />
             @break

@@ -10,6 +10,7 @@ use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Wirechat\Wirechat\Services\DateFormats;
 
 /** The letter about a sign-in from a device the account has not used (Notification::locale()). */
 final class NewDeviceSignIn extends Notification implements ShouldBeEncrypted, ShouldQueue
@@ -36,7 +37,7 @@ final class NewDeviceSignIn extends Notification implements ShouldBeEncrypted, S
             ->line(__('account::devices.mail.intro'))
             ->line(__('account::devices.mail.device', ['device' => $this->device ?? __('account::devices.unknown')]))
             ->line(__('account::devices.mail.ip', ['ip' => $this->ip ?? '-']))
-            ->line(__('account::devices.mail.time', ['time' => $this->at->locale(app()->getLocale())->isoFormat('LLL z')]))
+            ->line(__('account::devices.mail.time', ['time' => app(DateFormats::class)->for($notifiable)->dateTime($this->at, 'LLL z')]))
             ->line(__('account::devices.mail.advice'))
             ->action(__('account::devices.mail.action'), (string) config('app.url'))
             ->salutation((string) config('app.name'));

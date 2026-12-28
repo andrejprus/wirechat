@@ -4,6 +4,7 @@ namespace App\Moderation;
 
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Wirechat\Wirechat\Services\DateFormats;
 
 /** Tells an owner what is going to happen to the account. */
 class RemovalNotice extends Notification
@@ -26,7 +27,7 @@ class RemovalNotice extends Notification
             ->line(__('account::restrictions.reason').': '.Reasons::label($removal->reason_code, app()->getLocale()));
 
         if ($removal->purge_at !== null) {
-            $mail->line(__('account::removal.mail.purge_at', ['date' => $removal->purge_at->locale(app()->getLocale())->isoFormat('LL')]));
+            $mail->line(__('account::removal.mail.purge_at', ['date' => app(DateFormats::class)->for($notifiable)->date($removal->purge_at)]));
         }
 
         return $mail->action(__('account::restrictions.rules'), rtrim((string) config('app.url'), '/').'/rules');

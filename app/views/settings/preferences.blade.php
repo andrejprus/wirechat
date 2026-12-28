@@ -50,6 +50,8 @@
     </x-wirechat::button>
 </x-wirechat::actions.open-chats-drawer>
 
+@include('wirechat::livewire.chats.settings.partials.date-time-entry')
+
 @if (! $this->isWidget())
     <x-wirechat::actions.open-chats-drawer component="app.settings.devices" :panel="$this->panel"
         x-show="!term || matches($el.firstElementChild)">

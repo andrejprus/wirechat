@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Livewire\Chat\Group\Links;
 
+use Carbon\CarbonInterface;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Livewire\Chat\Group\ChecksInviteContext;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
@@ -11,8 +12,10 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Services\DateFormats;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\Support\ViewerTime;
 
 class Show extends ModalComponent
 {
@@ -74,9 +77,10 @@ class Show extends ModalComponent
 
         return view('wirechat::livewire.chat.group.links.show', [
             'inviteUrl' => $this->invite->isActive() ? $this->panel()->inviteRouteIfRegistered($this->invite->token) : null,
-            'createdAtLabel' => $this->invite->created_at?->avoidMutation()
-                ->locale(app()->getLocale())
-                ->translatedFormat(__('wirechat::chat.date_formats.date_time')),
+            'createdAtLabel' => $this->invite->created_at === null ? null : app(DateFormats::class)->current()->dateTime(
+                $this->invite->created_at->toImmutable()->setTimezone(ViewerTime::zone()),
+                static fn (CarbonInterface $at): string => $at->translatedFormat(__('wirechat::chat.date_formats.date_time')),
+            ),
             'canRevokeLink' => ! $this->invite->is_primary && ! $this->invite->revoked_at,
             'canSendLink' => Access::createChats($user) && Access::group($user, 'inviteViaLink', $this->group, $this->authParticipant),
         ]);

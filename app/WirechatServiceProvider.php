@@ -63,6 +63,7 @@ use Wirechat\Wirechat\Livewire\Chats\ChatsDrawer;
 use Wirechat\Wirechat\Livewire\Chats\Lists as ChatsLists;
 use Wirechat\Wirechat\Livewire\Chats\Requests as ChatsRequests;
 use Wirechat\Wirechat\Livewire\Chats\Settings\ChatList as ChatsSettingsChatList;
+use Wirechat\Wirechat\Livewire\Chats\Settings\DateAndTime as ChatsSettingsDateAndTime;
 use Wirechat\Wirechat\Livewire\Chats\Settings\Index as ChatsSettings;
 use Wirechat\Wirechat\Livewire\Chats\Settings\Notifications as ChatsSettingsNotifications;
 use Wirechat\Wirechat\Livewire\Chats\Settings\SecurityPrivacy as ChatsSettingsSecurityPrivacy;
@@ -274,6 +275,8 @@ class WirechatServiceProvider extends ServiceProvider
     #[\Override]
     public function register()
     {
+        $this->app->scoped(Services\DateFormats::class);
+
         SQLiteDatabaseManager::restrictConnections($this->app['config']);
         $this->app->scoped(Privacy::class);
         $this->app->scoped(MessageSignatures::class);
@@ -335,6 +338,7 @@ class WirechatServiceProvider extends ServiceProvider
         Livewire::component('wirechat.chats.status', ChatsStatus::class);
         Livewire::component('wirechat.chats.settings.chat-list', ChatsSettingsChatList::class);
         Livewire::component('wirechat.chats.settings.notifications', ChatsSettingsNotifications::class);
+        Livewire::component('wirechat.chats.settings.date-and-time', ChatsSettingsDateAndTime::class);
         Livewire::component('wirechat.chats.settings.security-privacy', ChatsSettingsSecurityPrivacy::class);
 
         // modal
@@ -596,7 +600,11 @@ class WirechatServiceProvider extends ServiceProvider
             ])->render();
         }
 
-        return Blade::render('@livewire("wirechat.modal")')."\n"
+        // What resources/js/wirechat/date-format.ts writes dates by.
+        $formats = app(Services\DateFormats::class)->for($viewer);
+
+        return '<span hidden data-wirechat-formats data-date="'.$formats->dateFormat->value.'" data-time="'.$formats->timeFormat->value.'"></span>'."\n"
+            .Blade::render('@livewire("wirechat.modal")')."\n"
             .Blade::render('<x-wirechat::toast/>')."\n"
             .$dialog."\n"
             .$script;

@@ -3,6 +3,8 @@
 namespace Wirechat\Wirechat\Helpers;
 
 use Carbon\CarbonInterface;
+use Wirechat\Wirechat\Services\DateFormats;
+use Wirechat\Wirechat\Support\ViewerTime;
 
 class Helper
 {
@@ -43,7 +45,7 @@ class Helper
      */
     public static function formatChatDate(CarbonInterface $timestamp): string
     {
-        $messageDate = $timestamp->avoidMutation()->locale(app()->getLocale());
+        $messageDate = $timestamp->toImmutable()->setTimezone(ViewerTime::zone())->locale(app()->getLocale());
 
         if ($messageDate->isToday()) {
             $groupKey = __('wirechat::chat.message_groups.today');
@@ -52,7 +54,10 @@ class Helper
         } elseif ($messageDate->greaterThanOrEqualTo($timestamp::now()->subDays(7))) {
             $groupKey = $messageDate->translatedFormat('l');
         } else {
-            $groupKey = $messageDate->translatedFormat(__('wirechat::chat.date_formats.date'));
+            $groupKey = app(DateFormats::class)->current()->date(
+                $messageDate,
+                static fn (CarbonInterface $day): string => $day->translatedFormat(__('wirechat::chat.date_formats.date')),
+            );
         }
 
         return $groupKey;

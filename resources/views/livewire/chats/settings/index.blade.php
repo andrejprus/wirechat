@@ -84,8 +84,11 @@
                 @endforeach
             @endforeach
 
+            {{-- A host's own preferences place the entry themselves, beside the language. --}}
             @isset ($preferencesView)
                 @include($preferencesView)
+            @else
+                @include('wirechat::livewire.chats.settings.partials.date-time-entry')
             @endisset
         </div>
 

@@ -1,3 +1,4 @@
+import { dateFormat } from './date-format';
 import { component } from './alpine';
 import { pageLanguage } from './locale';
 
@@ -150,7 +151,7 @@ export function wirechatCalendar() {
             const since = this.ranged ? this.anchor || this.spanStart : this.picked;
             const until = this.ranged ? (this.anchor ? '' : this.spanEnd) : '';
             // One formatter for the whole month, not one for each day.
-            const full = new Intl.DateTimeFormat(pageLanguage(), { dateStyle: 'full' });
+            const full = dateFormat({ dateStyle: 'full' });
 
             return [
                 ...Array<null>(blanks).fill(null),
@@ -159,7 +160,7 @@ export function wirechatCalendar() {
 
                     return {
                         day: index + 1, date,
-                        label: full.format(parse(date)),
+                        label: full(parse(date)),
                         active: this.enabled(date),
                         marked: marked.has(date),
                         chosen: date === since || date === until,
