@@ -22,9 +22,13 @@ return [
     ],
     'profile' => [
         'heading' => 'Hồ sơ',
-        'description' => 'Ai xem được tiểu sử, nghề nghiệp, sở thích, thành phố và sinh nhật của bạn. Tên, tên người dùng và ảnh vẫn hiển thị.',
+        'description' => 'Ai có thể thấy tiểu sử, nghề nghiệp, học vấn, công việc, liên kết, sở thích, thành phố và sinh nhật của bạn. Tên, tên người dùng và ảnh vẫn hiển thị.',
         'friends' => 'Chỉ bạn bè đã xác nhận',
         'friends_hint' => 'Những người có cuộc trò chuyện riêng đã được chấp nhận với bạn: yêu cầu được chấp nhận hoặc cả hai đã nhắn tin.',
+    ],
+    'marital_status' => [
+        'heading' => 'Tình trạng hôn nhân',
+        'description' => 'Ai có thể thấy tình trạng hôn nhân của bạn. Người không xem được hồ sơ của bạn sẽ không bao giờ thấy.',
     ],
     'profile_photo' => [
         'heading' => 'Ảnh hồ sơ',

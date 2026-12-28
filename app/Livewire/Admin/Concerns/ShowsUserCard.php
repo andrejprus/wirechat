@@ -26,6 +26,7 @@ use App\Moderation\SecurityNotice;
 use App\Moderation\SignIn;
 use App\Moderation\ViewerZone;
 use App\Services\Account\BirthDate;
+use App\Services\Account\ProfileBackground;
 use App\Services\Account\ProfileDetails;
 use App\Services\Account\ProfileOptions;
 use App\Services\Account\ProfilePhoto;
@@ -194,6 +195,17 @@ trait ShowsUserCard
         }
 
         $this->done = true;
+    }
+
+    /** Takes one entry out of the open form; saving the form makes it final. */
+    public function removeCardEntry(mixed $list, mixed $index): void
+    {
+        $this->administrator('users.edit');
+        abort_unless(is_string($list) && isset(ProfileBackground::LISTS[$list]) && is_int($index), 422);
+
+        $rows = ProfileBackground::decode($this->card[$list] ?? '');
+        unset($rows[$index]);
+        $this->card[$list] = ProfileBackground::encode(array_values($rows));
     }
 
     /** The date itself is never shown here, and the journal records only that it changed. */
@@ -416,6 +428,12 @@ trait ShowsUserCard
             };
         }
 
+        foreach (array_keys(ProfileBackground::LISTS) as $list) {
+            $facts[__('account::background.'.$list)] = ProfileBackground::summary($list, $fields['card'][$list] ?? '');
+        }
+        $status = $fields['card']['marital_status'] ?? '';
+        $facts[__('account::background.marital_status')] = $status === '' ? '' : __('account::background.statuses.'.$status);
+
         return $facts + [__('account::usercard.tags') => $fields['tags'], __('account::restrictions.note') => $fields['notes']];
     }
 
@@ -483,6 +501,11 @@ trait ShowsUserCard
             'occupations' => $choices('occupations'),
             'zones' => $choices('timezones'),
             'locales' => SetLocale::LOCALES,
+            'statuses' => ProfileBackground::statuses(),
+            'entries' => array_map(
+                fn (string $list): array => ProfileBackground::details($list, ProfileBackground::decode($this->card[$list] ?? '')),
+                array_combine($lists = array_keys(ProfileBackground::LISTS), $lists),
+            ),
             'facts' => array_filter([
                 __('account::usercard.registered') => $date($user->created_at),
                 __('account::usercard.last_sign_in') => $date($numbers['seen']->get($id)),

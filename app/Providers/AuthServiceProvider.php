@@ -49,6 +49,7 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
+use Wirechat\Wirechat\Enums\PrivacySetting;
 use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Services\SecretChats;
 
@@ -95,9 +96,11 @@ class AuthServiceProvider extends ServiceProvider
                 if ($profile) {
                     // Whoever may not see the profile still gets the username, to know who this is.
                     $shown = app(Privacy::class)->showsProfile($receiver);
+                    // The marital status needs both: the profile and its own audience.
+                    $marital = $shown && app(Privacy::class)->allows($receiver, auth()->user(), PrivacySetting::MARITAL_STATUS);
                     $view->with('receiver', (clone $receiver)->setAttribute('wirechat_subtitle', $shown ? $profile->introduction() : null)
                         ->setAttribute('wirechat_tags', $shown ? $profile->interests ?? [] : [])
-                        ->setAttribute('wirechat_details', $shown ? $profile->details() : $profile->identity()));
+                        ->setAttribute('wirechat_details', $shown ? $profile->details($marital) : $profile->identity()));
                 }
             }
         });

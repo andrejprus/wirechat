@@ -22,9 +22,13 @@ return [
     ],
     'profile' => [
         'heading' => 'Profil',
-        'description' => 'Siapa yang dapat melihat bio, pekerjaan, minat, kota, dan ulang tahun Anda. Nama, nama pengguna, dan foto tetap terlihat.',
+        'description' => 'Siapa yang dapat melihat bio, pekerjaan, pendidikan, tempat kerja, tautan, minat, kota, dan ulang tahun Anda. Nama, nama pengguna, dan foto tetap terlihat.',
         'friends' => 'Hanya teman terkonfirmasi',
         'friends_hint' => 'Orang yang memiliki obrolan pribadi yang diterima dengan Anda: permintaan diterima, atau Anda berdua sudah menulis.',
+    ],
+    'marital_status' => [
+        'heading' => 'Status pernikahan',
+        'description' => 'Siapa yang dapat melihat status pernikahan Anda. Yang tidak dapat melihat profil Anda tidak akan pernah melihatnya.',
     ],
     'profile_photo' => [
         'heading' => 'Foto profil',

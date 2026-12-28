@@ -1,5 +1,6 @@
 import { showLanguage } from './language-picker';
 import { appPicker } from './picker';
+import { appRows } from './profile-rows';
 import { component, register } from './wirechat/alpine';
 import { containingWidget, focusInPlace } from './wirechat/dom';
 import { getJson } from './wirechat/request';
@@ -89,6 +90,8 @@ function WirechatProfileEditor() {
             lookups++;
             this.$wire.name = name;
             this.$wire.details = details;
+            // A list may hold an entry that was added and not yet written.
+            for (const list of this.$root.querySelectorAll('[x-data="appRows"]')) list.dispatchEvent(new CustomEvent('discarded'));
             this.resetPhoto();
         },
 
@@ -248,4 +251,4 @@ function WirechatProfileEditor() {
     });
 }
 
-register({ WirechatProfileEditor, appPicker });
+register({ WirechatProfileEditor, appPicker, appRows });

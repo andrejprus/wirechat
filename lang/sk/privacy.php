@@ -22,9 +22,13 @@ return [
     ],
     'profile' => [
         'heading' => 'Profil',
-        'description' => 'Kto vidí váš popis, povolanie, záujmy, mesto a narodeniny. Meno, používateľské meno a fotka zostávajú viditeľné.',
+        'description' => 'Kto vidí váš opis, povolanie, vzdelanie, prácu, odkazy, záujmy, mesto a narodeniny. Meno, používateľské meno a fotka zostávajú viditeľné.',
         'friends' => 'Len potvrdení priatelia',
         'friends_hint' => 'Ľudia, s ktorými máte prijatý súkromný čet: žiadosť bola prijatá alebo ste písali obaja.',
+    ],
+    'marital_status' => [
+        'heading' => 'Rodinný stav',
+        'description' => 'Kto vidí váš rodinný stav. Kto nevidí váš profil, neuvidí ani ten.',
     ],
     'profile_photo' => [
         'heading' => 'Profilová fotka',

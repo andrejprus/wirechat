@@ -22,9 +22,13 @@ return [
     ],
     'profile' => [
         'heading' => 'Perfil',
-        'description' => 'Quién puede ver tu biografía, ocupación, intereses, ciudad y cumpleaños. Tu nombre, nombre de usuario y foto siguen visibles.',
+        'description' => 'Quién puede ver tu presentación, ocupación, estudios, trabajo, enlaces, intereses, ciudad y cumpleaños. Tu nombre, nombre de usuario y foto siguen visibles.',
         'friends' => 'Solo amigos confirmados',
         'friends_hint' => 'Personas con un chat privado aceptado contigo: se aceptó la solicitud o los dos habéis escrito.',
+    ],
+    'marital_status' => [
+        'heading' => 'Estado civil',
+        'description' => 'Quién puede ver tu estado civil. Quien no puede ver tu perfil no lo ve nunca.',
     ],
     'profile_photo' => [
         'heading' => 'Foto de perfil',

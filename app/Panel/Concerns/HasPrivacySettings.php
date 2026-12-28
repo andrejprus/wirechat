@@ -41,4 +41,22 @@ trait HasPrivacySettings
     {
         return (bool) $this->evaluate($this->hasProfilePrivacy);
     }
+
+    protected bool|Closure $hasMaritalStatusPrivacy = false;
+
+    /**
+     * Adds "Who can see my marital status" to the privacy settings, for an
+     * application that stores one. Confirmed friends only, unless changed.
+     */
+    public function maritalStatusPrivacy(bool|Closure $condition = true): static
+    {
+        $this->hasMaritalStatusPrivacy = $condition;
+
+        return $this;
+    }
+
+    public function hasMaritalStatusPrivacy(): bool
+    {
+        return (bool) $this->evaluate($this->hasMaritalStatusPrivacy);
+    }
 }

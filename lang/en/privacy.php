@@ -22,9 +22,13 @@ return [
     ],
     'profile' => [
         'heading' => 'Profile',
-        'description' => 'Who can see your bio, occupation, interests, city and birthday. Your name, username and photo stay visible.',
+        'description' => 'Who can see your bio, occupation, education, work, links, interests, city and birthday. Your name, username and photo stay visible.',
         'friends' => 'Confirmed friends only',
         'friends_hint' => 'People with an accepted private chat with you: your request was accepted, or you have both written.',
+    ],
+    'marital_status' => [
+        'heading' => 'Marital status',
+        'description' => 'Who can see your marital status. People who cannot see your profile never see it.',
     ],
     'profile_photo' => [
         'heading' => 'Profile photo',

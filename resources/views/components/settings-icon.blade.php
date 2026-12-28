@@ -63,6 +63,11 @@
             <path d="M4 7.5h3L8.5 5h7L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1Z" />
             <circle cx="12" cy="13.5" r="3.5" />
             @break
+        @case('marital-status')
+            <circle cx="9" cy="14" r="6" />
+            <circle cx="15" cy="14" r="6" />
+            <path d="M9.5 4h5" />
+            @break
         @case('forwarded-messages')
             <path d="m14.5 5 6 6-6 6M20 11h-9a7 7 0 0 0-7 7v1" />
             @break

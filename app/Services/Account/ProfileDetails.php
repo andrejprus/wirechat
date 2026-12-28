@@ -38,6 +38,10 @@ final class ProfileDetails
     {
         $fields = $profile?->only(UserProfile::FIELDS) ?? array_fill_keys(UserProfile::FIELDS, '');
         $fields['interests'] = implode(', ', $profile->interests ?? []);
+        foreach (array_keys(ProfileBackground::LISTS) as $list) {
+            $fields[$list] = ProfileBackground::encode($profile?->{$list});
+        }
+        $fields['marital_status'] = (string) $profile?->marital_status;
 
         return $fields;
     }
@@ -59,7 +63,7 @@ final class ProfileDetails
         }
         $labels = [];
         foreach (UserProfile::FIELDS as $key) {
-            $labels['details.'.$key] = __('account::profile.'.$key);
+            $labels['details.'.$key] = self::label($key);
         }
         $data = Validator::make(['details' => $fields], [
             'details.username' => ['bail', 'nullable', 'string', 'max:64', 'regex:/\A[a-z0-9][a-z0-9._-]{1,62}[a-z0-9]\z/',
@@ -71,6 +75,10 @@ final class ProfileDetails
             'details.locale' => ['nullable', 'string', Rule::in(array_keys(SetLocale::LOCALES))],
             'details.timezone' => ['nullable', 'string', 'timezone:all'],
             'details.interests' => ['nullable', 'string', 'max:300'],
+            'details.education' => ['nullable', 'string', 'max:10000'],
+            'details.workplaces' => ['nullable', 'string', 'max:10000'],
+            'details.social_links' => ['nullable', 'string', 'max:10000'],
+            'details.marital_status' => ['nullable', 'string', Rule::in(ProfileBackground::STATUSES)],
         ], [
             'regex' => __('account::profile.format'),
             'unique' => __('account::profile.taken'),
@@ -82,7 +90,18 @@ final class ProfileDetails
             $data['interests'] = self::interests($data['interests']);
         }
 
+        foreach (array_keys(ProfileBackground::LISTS) as $list) {
+            if (array_key_exists($list, $data)) {
+                $data[$list] = ProfileBackground::validate($list, $data[$list]);
+            }
+        }
+
         return $data;
+    }
+
+    public static function label(string $field): string
+    {
+        return __((isset(ProfileBackground::LISTS[$field]) || $field === 'marital_status' ? 'account::background.' : 'account::profile.').$field);
     }
 
     private const int INTERESTS = 20;

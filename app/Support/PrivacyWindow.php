@@ -26,7 +26,7 @@ class PrivacyWindow
      */
     private const array SECTIONS = [
         'reach' => ['messages', 'voice_messages', 'groups'],
-        'visibility' => [self::LAST_SEEN, 'profile', 'profile_photo', 'forwarded_messages'],
+        'visibility' => [self::LAST_SEEN, 'profile', 'marital_status', 'profile_photo', 'forwarded_messages'],
     ];
 
     public function __construct(private readonly Panel $panel, private readonly Model $owner) {}
@@ -101,6 +101,10 @@ class PrivacyWindow
                 continue;
             }
 
+            if ($setting === PrivacySetting::MARITAL_STATUS && ! $this->panel->hasMaritalStatusPrivacy()) {
+                continue;
+            }
+
             $list = $exceptions->get($setting->value, collect());
             $rules[$setting->value] = [
                 'anchor' => match ($setting) {
@@ -110,14 +114,15 @@ class PrivacyWindow
                     PrivacySetting::PROFILE_PHOTO => 'profile-photo',
                     PrivacySetting::FORWARDS => 'forwarded-messages',
                     PrivacySetting::PROFILE => 'profile',
+                    PrivacySetting::MARITAL_STATUS => 'marital-status',
                 },
                 'audience' => $privacy->audience($this->owner, $setting)->value,
                 // Telegram has no "nobody" for who may write first.
                 'choices' => in_array($setting, [PrivacySetting::MESSAGES, PrivacySetting::PROFILE], true)
                     ? ['everybody', 'contacts'] : ['everybody', 'contacts', 'nobody'],
                 // A profile's contacts are confirmed friends, and are called so.
-                'labels' => $setting === PrivacySetting::PROFILE ? ['contacts' => __('wirechat::privacy.profile.friends')] : [],
-                'hints' => $setting === PrivacySetting::PROFILE ? ['contacts' => __('wirechat::privacy.profile.friends_hint')] : [],
+                'labels' => $setting->countsFriendsOnly() ? ['contacts' => __('wirechat::privacy.profile.friends')] : [],
+                'hints' => $setting->countsFriendsOnly() ? ['contacts' => __('wirechat::privacy.profile.friends_hint')] : [],
                 'always' => $list->where('allowed', true),
                 'never' => $list->where('allowed', false),
             ];

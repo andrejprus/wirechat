@@ -22,9 +22,13 @@ return [
     ],
     'profile' => [
         'heading' => 'Profil',
-        'description' => 'Hakkınızda yazısını, mesleğinizi, ilgi alanlarınızı, şehrinizi ve doğum gününüzü kimler görebilir. Adınız, kullanıcı adınız ve fotoğrafınız görünür kalır.',
+        'description' => 'Açıklamanızı, mesleğinizi, eğitiminizi, işinizi, bağlantılarınızı, ilgi alanlarınızı, şehrinizi ve doğum gününüzü kimler görebilir. Adınız, kullanıcı adınız ve fotoğrafınız görünür kalır.',
         'friends' => 'Yalnızca onaylı arkadaşlar',
         'friends_hint' => 'Sizinle kabul edilmiş özel sohbeti olan kişiler: istek kabul edildi ya da ikiniz de yazdınız.',
+    ],
+    'marital_status' => [
+        'heading' => 'Medeni durum',
+        'description' => 'Medeni durumunuzu kimler görebilir. Profilinizi göremeyenler bunu asla göremez.',
     ],
     'profile_photo' => [
         'heading' => 'Profil fotoğrafı',

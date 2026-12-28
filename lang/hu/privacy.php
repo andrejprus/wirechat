@@ -22,9 +22,13 @@ return [
     ],
     'profile' => [
         'heading' => 'Profil',
-        'description' => 'Ki láthatja a bemutatkozását, foglalkozását, érdeklődési köreit, városát és születésnapját. A neve, felhasználóneve és fotója látható marad.',
+        'description' => 'Ki láthatja a bemutatkozását, foglalkozását, végzettségét, munkahelyét, linkjeit, érdeklődését, városát és születésnapját. A neve, felhasználóneve és fotója látható marad.',
         'friends' => 'Csak megerősített ismerősök',
         'friends_hint' => 'Akikkel elfogadott privát csevegése van: a kérést elfogadták, vagy mindketten írtak.',
+    ],
+    'marital_status' => [
+        'heading' => 'Családi állapot',
+        'description' => 'Ki láthatja a családi állapotát. Aki a profilját nem látja, ezt sem látja soha.',
     ],
     'profile_photo' => [
         'heading' => 'Profilkép',

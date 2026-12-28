@@ -34,6 +34,29 @@
                 </x-wirechat::select>
             </x-wirechat::field>
         @endforeach
+        <x-wirechat::field :label="__('account::background.marital_status')">
+            <x-wirechat::select wire:model="card.marital_status" class="wc-select">
+                <option value="">{{ __('account::background.not_specified') }}</option>
+                @foreach ($statuses as $status)
+                    <option value="{{ $status['value'] }}">{{ $status['label'] }}</option>
+                @endforeach
+            </x-wirechat::select>
+        </x-wirechat::field>
+        @foreach ($entries as $list => $rows)
+            <div wire:key="card-{{ $list }}" class="flex flex-col gap-1">
+                <p class="font-semibold">{{ __('account::background.'.$list) }}</p>
+                @forelse ($rows as $index => $row)
+                    <div wire:key="card-{{ $list }}-{{ $index }}" class="flex flex-wrap items-center gap-2">
+                        <span class="min-w-0 flex-1 wrap-anywhere whitespace-pre-line">{{ $row['label'] }}: {{ $row['url'] ?? $row['value'] }}</span>
+                        <x-wirechat::button size="sm" icon="trash" wire:click="removeCardEntry('{{ $list }}', {{ $index }})" data-wc-danger wire:loading.attr="disabled"
+                            wire:confirm="{{ __('account::background.remove_question') }}">{{ __('account::background.remove') }}</x-wirechat::button>
+                    </div>
+                @empty
+                    <p class="text-zinc-500 dark:text-zinc-400">{{ __('account::admin.empty') }}</p>
+                @endforelse
+                @error('details.'.$list) <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
+            </div>
+        @endforeach
         <x-wirechat::field :label="__('account::profile.locale')">
             <x-wirechat::select wire:model="card.locale" class="wc-select">
                 <option value=""></option>

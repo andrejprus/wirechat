@@ -15,6 +15,7 @@
             'bg-blue-600' => $icon === 'profile-photo',
             'bg-indigo-600' => $icon === 'profile',
             'bg-amber-600' => $icon === 'forwarded-messages',
+            'bg-pink-600' => $icon === 'marital-status',
         ])>
             <x-wirechat::settings-icon :name="$icon" />
         </span>

@@ -103,11 +103,11 @@ class Privacy
             $key = $this->key($owner);
             $audience = isset($settings[$key]) && ! $settings[$key]->groups_can_add_me
                 ? LastSeenVisibility::NOBODY
-                : ($rules->get($key)->audience ?? LastSeenVisibility::EVERYBODY);
+                : ($rules->get($key)->audience ?? $setting->defaultAudience());
 
             $answers[$key] = ! $this->blocked($owner, $peer) && ($exceptions->get($key)->allowed ?? match ($audience) {
                 LastSeenVisibility::EVERYBODY => true,
-                LastSeenVisibility::CONTACTS => $setting === PrivacySetting::PROFILE
+                LastSeenVisibility::CONTACTS => $setting->countsFriendsOnly()
                     ? ($friends ??= app(Friends::class)->of($peer))->has($key)
                     : $contacts->hasContact($owner, $peer),
                 LastSeenVisibility::NOBODY => false,
@@ -180,7 +180,7 @@ class Privacy
             return LastSeenVisibility::NOBODY;
         }
 
-        return $rule->audience ?? LastSeenVisibility::EVERYBODY;
+        return $rule->audience ?? $setting->defaultAudience();
     }
 
     public function setAudience(Model $owner, PrivacySetting $setting, LastSeenVisibility $audience): void

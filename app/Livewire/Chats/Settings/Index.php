@@ -45,6 +45,7 @@ class Index extends SettingsPage
                 'profile-photo' => __('wirechat::privacy.profile_photo.heading'),
                 'forwarded-messages' => __('wirechat::privacy.forwarded_messages.heading'),
                 ...$this->panel()->hasProfilePrivacy() ? ['profile' => __('wirechat::privacy.profile.heading')] : [],
+                ...$this->panel()->hasMaritalStatusPrivacy() ? ['marital-status' => __('wirechat::privacy.marital_status.heading')] : [],
             ];
         }
 

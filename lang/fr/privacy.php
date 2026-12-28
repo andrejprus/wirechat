@@ -22,9 +22,13 @@ return [
     ],
     'profile' => [
         'heading' => 'Profil',
-        'description' => 'Qui voit votre bio, votre profession, vos centres d’intérêt, votre ville et votre anniversaire. Votre nom, nom d’utilisateur et photo restent visibles.',
+        'description' => 'Qui peut voir votre présentation, profession, études, travail, liens, centres d’intérêt, ville et anniversaire. Votre nom, nom d’utilisateur et photo restent visibles.',
         'friends' => 'Amis confirmés uniquement',
         'friends_hint' => 'Les personnes ayant une discussion privée acceptée avec vous : la demande a été acceptée ou vous avez tous deux écrit.',
+    ],
+    'marital_status' => [
+        'heading' => 'Situation familiale',
+        'description' => 'Qui peut voir votre situation familiale. Les personnes qui ne voient pas votre profil ne la voient jamais.',
     ],
     'profile_photo' => [
         'heading' => 'Photo de profil',

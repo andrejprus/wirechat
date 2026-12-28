@@ -22,9 +22,13 @@ return [
     ],
     'profile' => [
         'heading' => 'Profiili',
-        'description' => 'Kuka näkee kuvauksesi, ammattisi, kiinnostuksen kohteesi, kaupunkisi ja syntymäpäiväsi. Nimi, käyttäjänimi ja kuva näkyvät edelleen.',
+        'description' => 'Kuka näkee esittelysi, ammattisi, koulutuksesi, työsi, linkkisi, kiinnostuksen kohteesi, kaupunkisi ja syntymäpäiväsi. Nimi, käyttäjänimi ja kuva pysyvät näkyvissä.',
         'friends' => 'Vain vahvistetut kaverit',
         'friends_hint' => 'Henkilöt, joilla on kanssasi hyväksytty yksityiskeskustelu: pyyntö on hyväksytty tai olette molemmat kirjoittaneet.',
+    ],
+    'marital_status' => [
+        'heading' => 'Siviilisääty',
+        'description' => 'Kuka näkee siviilisäätysi. Ne, jotka eivät näe profiiliasi, eivät näe sitä koskaan.',
     ],
     'profile_photo' => [
         'heading' => 'Profiilikuva',

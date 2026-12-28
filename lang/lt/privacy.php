@@ -22,9 +22,13 @@ return [
     ],
     'profile' => [
         'heading' => 'Profilis',
-        'description' => 'Kas mato jūsų aprašymą, profesiją, pomėgius, miestą ir gimtadienį. Vardas, naudotojo vardas ir nuotrauka lieka matomi.',
+        'description' => 'Kas mato jūsų aprašymą, veiklą, išsilavinimą, darbą, nuorodas, pomėgius, miestą ir gimtadienį. Vardas, naudotojo vardas ir nuotrauka lieka matomi.',
         'friends' => 'Tik patvirtinti draugai',
         'friends_hint' => 'Žmonės, su kuriais turite priimtą privatų pokalbį: užklausa priimta arba abu rašėte.',
+    ],
+    'marital_status' => [
+        'heading' => 'Šeiminė padėtis',
+        'description' => 'Kas mato jūsų šeiminę padėtį. Nematantys jūsų profilio jos niekada nemato.',
     ],
     'profile_photo' => [
         'heading' => 'Profilio nuotrauka',

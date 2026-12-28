@@ -22,9 +22,13 @@ return [
     ],
     'profile' => [
         'heading' => 'Profil',
-        'description' => 'Kdo vidí váš popis, povolání, zájmy, město a narozeniny. Jméno, uživatelské jméno a fotka zůstávají viditelné.',
+        'description' => 'Kdo vidí váš popis, povolání, vzdělání, práci, odkazy, zájmy, město a narozeniny. Jméno, uživatelské jméno a fotka zůstávají viditelné.',
         'friends' => 'Jen potvrzení přátelé',
         'friends_hint' => 'Lidé, se kterými máte přijatý soukromý chat: žádost byla přijata, nebo jste psali oba.',
+    ],
+    'marital_status' => [
+        'heading' => 'Rodinný stav',
+        'description' => 'Kdo vidí váš rodinný stav. Kdo nevidí váš profil, neuvidí ani ten.',
     ],
     'profile_photo' => [
         'heading' => 'Profilová fotka',

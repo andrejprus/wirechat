@@ -22,9 +22,13 @@ return [
     ],
     'profile' => [
         'heading' => 'Profil',
-        'description' => 'Wer deine Info, deinen Beruf, deine Interessen, deine Stadt und deinen Geburtstag sieht. Name, Benutzername und Foto bleiben sichtbar.',
+        'description' => 'Wer deine Beschreibung, deinen Beruf, deine Ausbildung, Arbeit, Links, Interessen, Stadt und deinen Geburtstag sehen kann. Name, Benutzername und Foto bleiben sichtbar.',
         'friends' => 'Nur bestätigte Freunde',
         'friends_hint' => 'Personen mit einem angenommenen privaten Chat mit dir: Die Anfrage wurde angenommen oder ihr habt beide geschrieben.',
+    ],
+    'marital_status' => [
+        'heading' => 'Familienstand',
+        'description' => 'Wer deinen Familienstand sehen kann. Wer dein Profil nicht sieht, sieht ihn nie.',
     ],
     'profile_photo' => [
         'heading' => 'Profilbild',

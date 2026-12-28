@@ -22,9 +22,13 @@ return [
     ],
     'profile' => [
         'heading' => 'Profil',
-        'description' => 'Cine vă vede descrierea, ocupația, interesele, orașul și ziua de naștere. Numele, numele de utilizator și fotografia rămân vizibile.',
+        'description' => 'Cine vă poate vedea descrierea, ocupația, studiile, munca, linkurile, interesele, orașul și ziua de naștere. Numele, numele de utilizator și fotografia rămân vizibile.',
         'friends' => 'Doar prieteni confirmați',
         'friends_hint' => 'Persoane cu un chat privat acceptat cu dvs.: cererea a fost acceptată sau ați scris amândoi.',
+    ],
+    'marital_status' => [
+        'heading' => 'Stare civilă',
+        'description' => 'Cine vă poate vedea starea civilă. Cine nu vă vede profilul nu o vede niciodată.',
     ],
     'profile_photo' => [
         'heading' => 'Fotografie de profil',

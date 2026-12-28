@@ -22,9 +22,13 @@ return [
     ],
     'profile' => [
         'heading' => 'Profil',
-        'description' => 'Vem som ser din beskrivning, ditt yrke, dina intressen, din stad och din födelsedag. Namn, användarnamn och foto syns fortfarande.',
+        'description' => 'Vem som kan se din presentation, sysselsättning, utbildning, arbete, länkar, intressen, ort och födelsedag. Namn, användarnamn och foto förblir synliga.',
         'friends' => 'Endast bekräftade vänner',
         'friends_hint' => 'Personer med en accepterad privat chatt med dig: förfrågan har accepterats eller ni har båda skrivit.',
+    ],
+    'marital_status' => [
+        'heading' => 'Civilstånd',
+        'description' => 'Vem som kan se ditt civilstånd. Den som inte kan se din profil ser det aldrig.',
     ],
     'profile_photo' => [
         'heading' => 'Profilbild',

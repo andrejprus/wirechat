@@ -22,9 +22,13 @@ return [
     ],
     'profile' => [
         'heading' => 'Profils',
-        'description' => 'Kas redz jūsu aprakstu, nodarbošanos, intereses, pilsētu un dzimšanas dienu. Vārds, lietotājvārds un foto paliek redzami.',
+        'description' => 'Kas redz jūsu aprakstu, nodarbošanos, izglītību, darbu, saites, intereses, pilsētu un dzimšanas dienu. Vārds, lietotājvārds un fotoattēls paliek redzami.',
         'friends' => 'Tikai apstiprināti draugi',
         'friends_hint' => 'Cilvēki, ar kuriem jums ir pieņemta privātā tērzēšana: pieprasījums pieņemts vai abi esat rakstījuši.',
+    ],
+    'marital_status' => [
+        'heading' => 'Ģimenes stāvoklis',
+        'description' => 'Kas redz jūsu ģimenes stāvokli. Tie, kas neredz jūsu profilu, to neredz nekad.',
     ],
     'profile_photo' => [
         'heading' => 'Profila fotoattēls',

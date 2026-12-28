@@ -22,9 +22,13 @@ return [
     ],
     'profile' => [
         'heading' => 'Profil',
-        'description' => 'Hvem kan se din beskrivelse, dit erhverv, dine interesser, din by og din fødselsdag. Navn, brugernavn og foto er stadig synlige.',
+        'description' => 'Hvem der kan se din beskrivelse, beskæftigelse, uddannelse, arbejde, links, interesser, by og fødselsdag. Navn, brugernavn og foto forbliver synlige.',
         'friends' => 'Kun bekræftede venner',
         'friends_hint' => 'Personer med en accepteret privat chat med dig: anmodningen er accepteret, eller I har begge skrevet.',
+    ],
+    'marital_status' => [
+        'heading' => 'Civilstand',
+        'description' => 'Hvem der kan se din civilstand. Dem, der ikke kan se din profil, ser den aldrig.',
     ],
     'profile_photo' => [
         'heading' => 'Profilbillede',

@@ -22,9 +22,13 @@ return [
     ],
     'profile' => [
         'heading' => 'Profiel',
-        'description' => 'Wie je bio, beroep, interesses, woonplaats en verjaardag ziet. Je naam, gebruikersnaam en foto blijven zichtbaar.',
+        'description' => 'Wie je bio, beroep, opleiding, werk, links, interesses, plaats en verjaardag kan zien. Je naam, gebruikersnaam en foto blijven zichtbaar.',
         'friends' => 'Alleen bevestigde vrienden',
         'friends_hint' => 'Mensen met een geaccepteerde privéchat met jou: het verzoek is geaccepteerd of jullie hebben allebei geschreven.',
+    ],
+    'marital_status' => [
+        'heading' => 'Burgerlijke staat',
+        'description' => 'Wie je burgerlijke staat kan zien. Wie je profiel niet kan zien, ziet die nooit.',
     ],
     'profile_photo' => [
         'heading' => 'Profielfoto',

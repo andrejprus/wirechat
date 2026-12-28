@@ -51,14 +51,15 @@ final class ProfileForm
 
         $sections = [['account', null, $optional ? [$name, self::field('username', $details, $uid), $email] : [$name, $email]]];
         if ($optional) {
-            $sections[] = ['about', __('account::profile.visibility'), self::fields(['bio', 'occupation', 'interests'], $details, $uid)];
+            $sections[] = ['about', __('account::profile.visibility'), self::fields(['bio', 'occupation', 'interests', 'marital_status'], $details, $uid)];
+            $sections[] = ['background', null, self::fields(['education', 'workplaces', 'social_links'], $details, $uid)];
             $sections[] = ['location', null, self::fields(['country_code', 'city'], $details, $uid)];
             $sections[] = ['preferences', null, self::fields(['locale', 'timezone'], $details, $uid)];
         }
 
         return array_map(fn (array $section): array => [
             'key' => $section[0],
-            'title' => __('account::profile.section_'.$section[0]),
+            'title' => __($section[0] === 'background' ? 'account::background.section' : 'account::profile.section_'.$section[0]),
             'note' => $section[1],
             'fields' => array_map(fn (array $field): array => self::checked($field, $errors), $section[2]),
         ], $sections);
@@ -113,12 +114,20 @@ final class ProfileForm
             'errorKey' => "details.{$name}",
             'errorId' => "wc-details-{$name}-{$uid}",
             'hintId' => "wc-hint-{$name}-{$uid}",
-            'label' => __('account::profile.'.$name),
+            'label' => ProfileDetails::label($name),
             'hint' => null,
         ];
 
         if (isset(self::PICKERS[$name])) {
             return [...$field, 'type' => 'picker', 'picker' => self::picker($name, $value, $uid)];
+        }
+
+        if (isset(ProfileBackground::LISTS[$name])) {
+            return [...$field, 'type' => 'rows', 'rows' => self::rows($name, $value)];
+        }
+
+        if ($name === 'marital_status') {
+            return [...$field, 'type' => 'choice', 'choices' => ProfileBackground::statuses()];
         }
 
         if ($name === 'username') {
@@ -152,6 +161,26 @@ final class ProfileForm
                 InterestCatalogue::emojisFor(array_values(array_filter(array_map(trim(...), explode(',', $value))))),
                 JSON_UNESCAPED_UNICODE | JSON_FORCE_OBJECT,
             ) : '',
+        ];
+    }
+
+    /** @return array{value: string, max: int, columns: list<array<string, mixed>>} */
+    private static function rows(string $list, string $value): array
+    {
+        $text = static fn (string $name): array => ['name' => $name, 'type' => 'text', 'label' => __('account::background.fields.'.$name), 'max' => 120];
+        $year = static fn (string $name): array => ['name' => $name, 'type' => 'year', 'label' => __('account::background.fields.'.$name),
+            'first' => ProfileBackground::firstYear(), 'latest' => ProfileBackground::latestYear($list)];
+        $choice = static fn (string $name, array $choices): array => ['name' => $name, 'type' => 'choice', 'label' => __('account::background.fields.'.$name), 'choices' => $choices];
+
+        return [
+            'value' => $value,
+            'max' => ProfileBackground::LISTS[$list],
+            'columns' => match ($list) {
+                'education' => [$choice('level', ProfileBackground::levels()), $text('institution'), $text('study'), $year('year')],
+                'workplaces' => [$text('company'), $text('position'), $text('city'), $year('from'), $year('to'),
+                    ['name' => 'current', 'type' => 'check', 'label' => __('account::background.fields.current')]],
+                default => [$choice('network', ProfileBackground::networks()), ['name' => 'url', 'type' => 'text', 'label' => __('account::background.fields.url'), 'max' => SocialLinks::LENGTH]],
+            },
         ];
     }
 }

@@ -22,9 +22,13 @@ return [
     ],
     'profile' => [
         'heading' => 'Perfil',
-        'description' => 'Quem pode ver a sua bio, profissão, interesses, cidade e aniversário. O nome, o nome de utilizador e a foto continuam visíveis.',
+        'description' => 'Quem pode ver a sua apresentação, ocupação, formação, trabalho, ligações, interesses, cidade e aniversário. O nome, nome de utilizador e foto continuam visíveis.',
         'friends' => 'Apenas amigos confirmados',
         'friends_hint' => 'Pessoas com uma conversa privada aceite consigo: o pedido foi aceite ou ambos escreveram.',
+    ],
+    'marital_status' => [
+        'heading' => 'Estado civil',
+        'description' => 'Quem pode ver o seu estado civil. Quem não vê o seu perfil nunca o vê.',
     ],
     'profile_photo' => [
         'heading' => 'Foto do perfil',

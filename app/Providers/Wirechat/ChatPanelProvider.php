@@ -117,6 +117,7 @@ class ChatPanelProvider extends PanelProvider
             ->privacySettings()
             // Bio, occupation, interests, city and birthday: everybody, or confirmed friends.
             ->profilePrivacy()
+            ->maritalStatusPrivacy()
             // Photos lose the place they were taken unless the sender says otherwise.
             // Every picture is kept as WebP with no metadata at all.
             ->copyMessageAction()
