@@ -224,7 +224,9 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
                 skip = Math.max(0, this.componentHistory.length - 1);
                 destroySkipped = true;
             }
-            let previous = force ? null : this.componentHistory.at(-1 - skip) ?? null;
+            // The list is where the window starts: nothing lies behind it.
+            const root = force || (drawer && id === this.settingsIndex());
+            let previous = root ? null : this.componentHistory.at(-1 - skip) ?? null;
             // Beside its section the list is already in view, so Back from there leaves the window.
             // A section that stands alone, such as the profile form, leads back to the list.
             if (back && previous && previous === this.settingsList() && this.$refs[previous]?.offsetWidth !== 0) {
@@ -418,9 +420,9 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         },
         settingsIndex(): string | null {
             if (!this.settingsWindow) return null;
-            const first = Object.keys(this.entries)[0];
-
-            return first && this.$refs[first]?.querySelector('[data-wc-settings-index]') ? first : null;
+            // Not always the first entry: a window reopened while a section was on its
+            // way finds the list behind that section.
+            return Object.keys(this.entries).find(key => this.$refs[key]?.querySelector('[data-wc-settings-index]')) ?? null;
         },
         // Sections chosen from the list beside them: Back leads to the list, not to the one before.
         fromList: {} as Record<string, boolean>,
