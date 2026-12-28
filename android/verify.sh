@@ -27,7 +27,9 @@ if grep -qE ':(debuggable|testOnly)\(.*\)=true' <<<"$manifest"; then exit 1; fi
 python3 - "$file" <<'PY'
 from pathlib import Path
 import re
+import subprocess
 import sys
+from urllib.parse import urlsplit
 import zipfile
 
 def require(condition, message):
@@ -64,6 +66,29 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
                     'Wrong public server certificate')
     for path in certs:
         require(apk.read(path).count(b'-----BEGIN CERTIFICATE-----') == 1, 'Expected one public leaf')
+
+# The network security config as Android will read it from this APK.
+def aapt2(*command):
+    return subprocess.run(['aapt2', 'dump', *command], check=True, capture_output=True, text=True).stdout
+
+compiled = re.search(r'xml/network_security_config\s+\(\) \(file\) (\S+)', aapt2('resources', sys.argv[1]))
+require(compiled, 'Missing network security config')
+config = aapt2('xmltree', sys.argv[1], '--file', compiled[1])
+require('E: base-config' in config and not re.search(r'cleartextTrafficPermitted="?true', config),
+        'Cleartext traffic is not switched off')
+require(not re.search(r'src="?user\b', config), 'User certificate authorities are trusted')
+require('overridePins' not in config and 'debug-overrides' not in config, 'Pins can be overridden')
+origin = server.read_text().strip() if server.exists() else ''
+if origin.startswith('https://'):
+    def pinned(tree):
+        return (re.findall(r"E: domain [^\n]*\n[^\n]*\n\s*T: '([^']+)'", tree),
+                sorted(re.findall(r"E: pin \([^\n]*\n[^\n]*\n\s*T: '([^']+)'", tree)))
+
+    generated = Path('.local/pins/res/xml/network_security_config.xml').read_text()
+    host, pins = pinned(config)
+    require(host == [urlsplit(origin).hostname] and pins, 'The HTTPS origin is not pinned')
+    require(pins == sorted(re.findall(r'<pin digest="SHA-256">([^<]+)</pin>', generated))
+            and re.search(r'expiration="?\d{4}-\d\d-\d\d', config), 'Stale certificate pins')
 PY
 shasum -a 256 "$file"
 echo 'Wirechat APK contents and signature verified'

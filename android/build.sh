@@ -35,6 +35,38 @@ while (($#)); do
                 if (url.protocol !== "https:" || ![url.origin, url.origin + "/"].includes(input)
                     || !/^[a-z0-9.-]+$/.test(url.hostname)) throw Error("Expected a canonical HTTPS origin without path or credentials")
             ' "$server"
+            # Pin the keys of every certificate a normal, verified connection presents.
+            # No redirects: another host's certificates must not end up in the pins.
+            curl --silent --show-error --head --noproxy '*' --max-time 12 \
+                -o /dev/null -w '%{certs}' "$server" > .local/certs.tmp
+            mkdir -p .local/pins/res/xml
+            node -e '
+                const fs = require("node:fs")
+                const { X509Certificate, createHash } = require("node:crypto")
+                const chain = fs.readFileSync(".local/certs.tmp", "utf8")
+                    .match(/-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----/g)
+                if (!chain) throw Error("The server presented no certificates")
+                const pins = new Set(chain.map((pem) => createHash("sha256")
+                    .update(new X509Certificate(pem).publicKey.export({ type: "spki", format: "der" }))
+                    .digest("base64")))
+                const expires = new Date()
+                expires.setUTCFullYear(expires.getUTCFullYear() + 1)
+                fs.writeFileSync(".local/pins.tmp", [
+                    `<?xml version="1.0" encoding="utf-8"?>`,
+                    `<network-security-config>`,
+                    `    <base-config cleartextTrafficPermitted="false" />`,
+                    `    <domain-config cleartextTrafficPermitted="false">`,
+                    `        <domain includeSubdomains="false">${new URL(process.argv[1]).hostname}</domain>`,
+                    `        <pin-set expiration="${expires.toISOString().slice(0, 10)}">`,
+                    ...[...pins].map((pin) => `            <pin digest="SHA-256">${pin}</pin>`),
+                    `        </pin-set>`,
+                    `    </domain-config>`,
+                    `</network-security-config>`,
+                    ``,
+                ].join("\n"))
+            ' "$server"
+            rm .local/certs.tmp
+            mv .local/pins.tmp .local/pins/res/xml/network_security_config.xml
             printf '%s\n' "$server" > .local/server
             ;;
         *) echo "Usage: ./build.sh [--check] [--local IP | --server https://host]" >&2; exit 2 ;;

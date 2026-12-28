@@ -13,6 +13,15 @@ def localSite = server ==~ /[0-9.]+/
 if (localSite && !rootProject.file('.local/res/raw/wirechat_tls.pem').isFile()) {
     throw new GradleException('Run ./build.sh --local <IP> to configure the LAN site')
 }
+// An HTTPS profile is pinned to the keys captured for its own host, never another one's.
+def pinned = server.startsWith('https://')
+if (pinned) {
+    def pins = rootProject.file('.local/pins/res/xml/network_security_config.xml')
+    def domain = '<domain includeSubdomains="false">' + new URI(server).host.toLowerCase(Locale.ROOT) + '</domain>'
+    if (!pins.isFile() || !pins.text.contains(domain)) {
+        throw new GradleException("Run ./build.sh --server ${server} to pin the certificates of this host")
+    }
+}
 
 android {
     namespace = 'io.wirechat.mobile'
@@ -32,6 +41,8 @@ android {
         main {
             if (localSite) {
                 res.srcDirs += ['src/lan/res', rootProject.file('.local/res')]
+            } else if (pinned) {
+                res.srcDirs += [rootProject.file('.local/pins/res')]
             } else {
                 res.srcDirs += ['src/https/res']
             }

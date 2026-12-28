@@ -7,6 +7,7 @@
     <string name="lan_help">Maak verbinding met hetzelfde wifi-netwerk als de computer waarop Wirechat draait. Voer het IP-adres van de computer of het HTTPS-adres van je server in.</string>
     <string name="web_help">Voer het HTTPS-adres van je Wirechat-server in.</string>
     <string name="error_connect">Kan geen verbinding maken met Wirechat</string>
+    <string name="error_certificate">De verbinding is niet veilig: het certificaat van de server wordt niet vertrouwd.</string>
     <string name="session_expired">De sessie is verlopen. Log opnieuw in.</string>
     <string name="error_server">De server heeft een fout gemeld. Probeer het zo opnieuw.</string>
     <string name="retry">Opnieuw proberen</string>

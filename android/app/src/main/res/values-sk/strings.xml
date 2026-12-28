@@ -7,6 +7,7 @@
     <string name="lan_help">Pripojte sa k rovnakej sieti Wi-Fi ako počítač s aplikáciou Wirechat. Zadajte jeho IP adresu alebo HTTPS adresu svojho servera.</string>
     <string name="web_help">Zadajte HTTPS adresu svojho servera Wirechat.</string>
     <string name="error_connect">Nepodarilo sa pripojiť k aplikácii Wirechat</string>
+    <string name="error_certificate">Pripojenie nie je zabezpečené: certifikát servera nie je dôveryhodný.</string>
     <string name="session_expired">Platnosť relácie uplynula. Skúste sa znova prihlásiť.</string>
     <string name="error_server">Server vrátil chybu. O chvíľu to skúste znova.</string>
     <string name="retry">Skúsiť znova</string>

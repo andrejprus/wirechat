@@ -7,6 +7,7 @@
     <string name="lan_help">Verbinde dich mit demselben WLAN wie der Computer mit Wirechat. Gib seine IP-Adresse oder die HTTPS-Adresse deines Servers ein.</string>
     <string name="web_help">Gib die HTTPS-Adresse deines Wirechat-Servers ein.</string>
     <string name="error_connect">Verbindung mit Wirechat fehlgeschlagen</string>
+    <string name="error_certificate">Die Verbindung ist nicht sicher: Das Zertifikat des Servers ist nicht vertrauenswürdig.</string>
     <string name="session_expired">Die Sitzung ist abgelaufen. Melde dich erneut an.</string>
     <string name="error_server">Der Server hat einen Fehler gemeldet. Versuchen Sie es gleich noch einmal.</string>
     <string name="retry">Erneut versuchen</string>

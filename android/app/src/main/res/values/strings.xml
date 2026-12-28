@@ -8,6 +8,7 @@
     <string name="lan_help">Join the same Wi-Fi as the computer running Wirechat. Enter its IP address or your server’s HTTPS address.</string>
     <string name="web_help">Enter the HTTPS address of your Wirechat server.</string>
     <string name="error_connect">Could not reach Wirechat</string>
+    <string name="error_certificate">The connection is not secure: the server’s certificate is not trusted.</string>
     <string name="session_expired">The session expired. Try signing in again.</string>
     <string name="error_server">The server returned an error. Try again in a moment.</string>
     <string name="retry">Try again</string>

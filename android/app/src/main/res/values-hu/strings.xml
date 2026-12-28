@@ -7,6 +7,7 @@
     <string name="lan_help">Csatlakozzon ugyanahhoz a Wi-Fi-hálózathoz, mint a Wirechatet futtató számítógép. Adja meg annak IP-címét vagy a kiszolgáló HTTPS-címét.</string>
     <string name="web_help">Adja meg a Wirechat-kiszolgáló HTTPS-címét.</string>
     <string name="error_connect">Nem sikerült csatlakozni a Wirechathez</string>
+    <string name="error_certificate">A kapcsolat nem biztonságos: a kiszolgáló tanúsítványa nem megbízható.</string>
     <string name="session_expired">A munkamenet lejárt. Jelentkezzen be újra.</string>
     <string name="error_server">A kiszolgáló hibát adott vissza. Próbálja újra egy kis idő múlva.</string>
     <string name="retry">Újrapróbálás</string>

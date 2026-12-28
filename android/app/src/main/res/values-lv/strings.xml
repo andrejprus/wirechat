@@ -7,6 +7,7 @@
     <string name="lan_help">Pievienojieties tam pašam Wi-Fi tīklam, kuram pievienots dators ar Wirechat. Ievadiet tā IP adresi vai sava servera HTTPS adresi.</string>
     <string name="web_help">Ievadiet sava Wirechat servera HTTPS adresi.</string>
     <string name="error_connect">Neizdevās izveidot savienojumu ar Wirechat</string>
+    <string name="error_certificate">Savienojums nav drošs: servera sertifikātam nevar uzticēties.</string>
     <string name="session_expired">Sesija ir beigusies. Mēģiniet pieteikties vēlreiz.</string>
     <string name="error_server">Serveris atgrieza kļūdu. Pēc brīža mēģiniet vēlreiz.</string>
     <string name="retry">Mēģināt vēlreiz</string>

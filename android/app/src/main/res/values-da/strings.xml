@@ -7,6 +7,7 @@
     <string name="lan_help">Brug samme Wi-Fi som computeren med Wirechat. Indtast computerens IP-adresse eller serverens HTTPS-adresse.</string>
     <string name="web_help">Indtast HTTPS-adressen på din Wirechat-server.</string>
     <string name="error_connect">Kunne ikke oprette forbindelse til Wirechat</string>
+    <string name="error_certificate">Forbindelsen er ikke sikker: Serverens certifikat er ikke betroet.</string>
     <string name="session_expired">Sessionen er udløbet. Prøv at logge ind igen.</string>
     <string name="error_server">Serveren returnerede en fejl. Prøv igen om lidt.</string>
     <string name="retry">Prøv igen</string>

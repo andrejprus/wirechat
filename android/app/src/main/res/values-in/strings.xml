@@ -7,6 +7,7 @@
     <string name="lan_help">Gunakan Wi-Fi yang sama dengan komputer yang menjalankan Wirechat. Masukkan alamat IP komputer atau alamat HTTPS server Anda.</string>
     <string name="web_help">Masukkan alamat HTTPS server Wirechat Anda.</string>
     <string name="error_connect">Tidak dapat terhubung ke Wirechat</string>
+    <string name="error_certificate">Koneksi tidak aman: sertifikat server tidak tepercaya.</string>
     <string name="session_expired">Sesi berakhir. Coba masuk lagi.</string>
     <string name="error_server">Server mengembalikan kesalahan. Coba lagi sebentar lagi.</string>
     <string name="retry">Coba lagi</string>

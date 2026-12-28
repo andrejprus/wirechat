@@ -10,6 +10,7 @@ import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Insets;
 import android.net.Uri;
+import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
@@ -21,6 +22,7 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.SslErrorHandler;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -343,6 +345,8 @@ public final class MainActivity extends Activity {
 
     private final class Client extends WebViewClient {
         private final Server site;
+        /** The last page asked for, written off the UI thread. */
+        private volatile String page;
 
         Client(Server site) {
             this.site = site;
@@ -367,6 +371,7 @@ public final class MainActivity extends Activity {
         }
 
         @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+            if (request.isForMainFrame()) page = request.getUrl().toString();
             // POSTs do not always reach shouldOverrideUrlLoading.
             if (request.isForMainFrame() && !site.owns(request.getUrl().toString())) {
                 return new WebResourceResponse("text/plain", "utf-8", 403, "Forbidden", null,
@@ -409,7 +414,18 @@ public final class MainActivity extends Activity {
         }
 
         @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-            if (request.isForMainFrame()) fail(view);
+            if (!request.isForMainFrame()) return;
+            fail(view, error.getErrorCode() == ERROR_FAILED_SSL_HANDSHAKE
+                    ? R.string.error_certificate : R.string.error_connect);
+        }
+
+        @Override public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
+            // Never proceed: no certificate problem is safe to pass over.
+            handler.cancel();
+            android.util.Log.i("WirechatProbe", "onReceivedSslError " + error.getPrimaryError() + " loading=" + loading);
+            // Also reported for parts of a page, which only stay missing.
+            String url = error.getUrl();
+            if (site.owns(url) && (loading || url.equals(page))) fail(view, R.string.error_certificate);
         }
 
         @Override public void onReceivedHttpError(WebView view, WebResourceRequest request,
@@ -427,8 +443,12 @@ public final class MainActivity extends Activity {
         }
 
         private void fail(WebView view) {
+            fail(view, R.string.error_connect);
+        }
+
+        private void fail(WebView view, int message) {
             browser.post(() -> {
-                if (view == web) showSetup(R.string.error_connect);
+                if (view == web) showSetup(message);
             });
         }
     }

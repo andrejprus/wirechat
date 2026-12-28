@@ -7,6 +7,7 @@
     <string name="lan_help">Wirechat을 실행하는 컴퓨터와 같은 Wi-Fi에 연결하세요. 컴퓨터의 IP 주소나 서버의 HTTPS 주소를 입력하세요.</string>
     <string name="web_help">Wirechat 서버의 HTTPS 주소를 입력하세요.</string>
     <string name="error_connect">Wirechat에 연결할 수 없습니다</string>
+    <string name="error_certificate">연결이 안전하지 않습니다. 서버 인증서를 신뢰할 수 없습니다.</string>
     <string name="session_expired">세션이 만료되었습니다. 다시 로그인하세요.</string>
     <string name="error_server">서버에서 오류가 발생했습니다. 잠시 후 다시 시도하세요.</string>
     <string name="retry">다시 시도</string>

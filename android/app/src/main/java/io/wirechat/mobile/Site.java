@@ -9,6 +9,7 @@ import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.net.Socket;
@@ -16,6 +17,8 @@ import java.net.URI;
 import java.net.URL;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -75,6 +78,7 @@ final class Site implements Closeable {
         URL url = new URL(server.origin + path);
         HttpsURLConnection connection = (HttpsURLConnection) (proxy == null
                 ? url.openConnection() : url.openConnection(proxy));
+        connection.setSSLSocketFactory(ModernTls.INSTANCE);
         try {
             CookieManager jar = CookieManager.getInstance();
             String cookies = jar.getCookie(url.toString());
@@ -144,8 +148,7 @@ final class Site implements Closeable {
         try {
             plain.connect(target, 10000);
             plain.setSoTimeout(15000);
-            SSLSocket secure = (SSLSocket) ((SSLSocketFactory) SSLSocketFactory.getDefault())
-                    .createSocket(plain, origin.getHost(), port, true);
+            SSLSocket secure = (SSLSocket) ModernTls.INSTANCE.createSocket(plain, origin.getHost(), port, true);
             SSLParameters parameters = secure.getSSLParameters();
             parameters.setEndpointIdentificationAlgorithm("HTTPS");
             secure.setSSLParameters(parameters);
@@ -154,6 +157,58 @@ final class Site implements Closeable {
         } catch (IOException | RuntimeException failed) {
             plain.close();
             throw failed;
+        }
+    }
+
+    /**
+     * The platform's sockets, so its trust checks and the network security
+     * config still apply, limited to TLS 1.2 or newer.
+     */
+    private static final class ModernTls extends SSLSocketFactory {
+        // One instance, so that HTTPS connections keep being reused.
+        static final ModernTls INSTANCE = new ModernTls();
+        private final SSLSocketFactory platform = (SSLSocketFactory) SSLSocketFactory.getDefault();
+
+        private static Socket limit(Socket socket) {
+            SSLSocket secure = (SSLSocket) socket;
+            List<String> protocols = new ArrayList<>(Arrays.asList(secure.getSupportedProtocols()));
+            protocols.retainAll(Arrays.asList("TLSv1.2", "TLSv1.3"));
+            secure.setEnabledProtocols(protocols.toArray(new String[0]));
+            return secure;
+        }
+
+        @Override public Socket createSocket() throws IOException {
+            return limit(platform.createSocket());
+        }
+
+        @Override public Socket createSocket(Socket plain, String host, int port, boolean close) throws IOException {
+            return limit(platform.createSocket(plain, host, port, close));
+        }
+
+        @Override public Socket createSocket(String host, int port) throws IOException {
+            return limit(platform.createSocket(host, port));
+        }
+
+        @Override public Socket createSocket(String host, int port, InetAddress local, int localPort)
+                throws IOException {
+            return limit(platform.createSocket(host, port, local, localPort));
+        }
+
+        @Override public Socket createSocket(InetAddress host, int port) throws IOException {
+            return limit(platform.createSocket(host, port));
+        }
+
+        @Override public Socket createSocket(InetAddress host, int port, InetAddress local, int localPort)
+                throws IOException {
+            return limit(platform.createSocket(host, port, local, localPort));
+        }
+
+        @Override public String[] getDefaultCipherSuites() {
+            return platform.getDefaultCipherSuites();
+        }
+
+        @Override public String[] getSupportedCipherSuites() {
+            return platform.getSupportedCipherSuites();
         }
     }
 

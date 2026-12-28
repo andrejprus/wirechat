@@ -7,6 +7,7 @@
     <string name="lan_help">Подключитесь к той же сети Wi-Fi, что и компьютер с Wirechat. Укажите его IP-адрес или HTTPS-адрес своего сервера.</string>
     <string name="web_help">Укажите HTTPS-адрес своего сервера Wirechat.</string>
     <string name="error_connect">Не удалось подключиться к Wirechat</string>
+    <string name="error_certificate">Соединение не защищено: сертификат сервера не вызывает доверия.</string>
     <string name="session_expired">Срок сеанса истёк. Попробуйте войти ещё раз.</string>
     <string name="error_server">Ошибка сервера. Повторите попытку чуть позже.</string>
     <string name="retry">Повторить</string>

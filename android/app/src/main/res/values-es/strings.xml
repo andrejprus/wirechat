@@ -7,6 +7,7 @@
     <string name="lan_help">Conéctate a la misma red wifi que el equipo donde se ejecuta Wirechat. Introduce su dirección IP o la dirección HTTPS de tu servidor.</string>
     <string name="web_help">Introduce la dirección HTTPS de tu servidor de Wirechat.</string>
     <string name="error_connect">No se pudo conectar con Wirechat</string>
+    <string name="error_certificate">La conexión no es segura: el certificado del servidor no es de confianza.</string>
     <string name="session_expired">La sesión ha caducado. Vuelve a iniciar sesión.</string>
     <string name="error_server">El servidor devolvió un error. Inténtalo de nuevo en un momento.</string>
     <string name="retry">Reintentar</string>

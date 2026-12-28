@@ -7,6 +7,7 @@
     <string name="lan_help">Anslut till samma Wi-Fi som datorn som kör Wirechat. Ange datorns IP-adress eller serverns HTTPS-adress.</string>
     <string name="web_help">Ange HTTPS-adressen till din Wirechat-server.</string>
     <string name="error_connect">Det gick inte att ansluta till Wirechat</string>
+    <string name="error_certificate">Anslutningen är inte säker: serverns certifikat är inte betrott.</string>
     <string name="session_expired">Sessionen har gått ut. Försök logga in igen.</string>
     <string name="error_server">Servern svarade med ett fel. Försök igen om en stund.</string>
     <string name="retry">Försök igen</string>
