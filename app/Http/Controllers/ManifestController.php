@@ -22,10 +22,12 @@ class ManifestController
         }
 
         // The logo is what a phone puts on the home screen; without one, the icon.
+        // Only a square picture of at least 512 pixels can stand in for the set
+        // that ships: a smaller one would stop the application being installable.
         $path = (string) ($settings->get('interface.logo') ?: $settings->get('interface.icon'));
         $size = $path !== '' && Storage::disk('public')->exists($path) ? getimagesize(Storage::disk('public')->path($path)) : false;
 
-        if ($size !== false) {
+        if ($size !== false && $size[0] === $size[1] && $size[0] >= 512) {
             $manifest['icons'] = [['src' => SettingsCatalogue::url($path), 'sizes' => $size[0].'x'.$size[1], 'type' => $size['mime']]];
         }
 

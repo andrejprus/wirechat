@@ -147,6 +147,7 @@ class Record extends Component
             'facts' => [
                 $this->fact('email', $user->email),
                 $this->fact('state', __('account::users.statuses.'.match (true) {
+                    Removal::query()->scopes(['open'])->where('kind', 'user')->where('subject_id', $id)->exists() => 'binned',
                     $user->isBlocked() => 'blocked',
                     $user->cases()->isNotEmpty() => 'limited',
                     ! $user->hasVerifiedEmail() => 'unverified',
