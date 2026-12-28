@@ -44,6 +44,14 @@ function define() {
         private typed = { text: '', time: 0 };
 
         connectedCallback() {
+            // Met while the page is still being read, the element has no parts yet.
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', () => {
+                    if (this.isConnected) this.connectedCallback();
+                }, { once: true });
+                return;
+            }
+
             const select = this.querySelector(':scope > select');
             const trigger = this.querySelector<HTMLButtonElement>('[data-wc-picker-trigger]');
             const list = this.querySelector<HTMLElement>('[data-wc-picker-list]');

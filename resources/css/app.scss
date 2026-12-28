@@ -3231,6 +3231,13 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
     text-decoration: underline;
 }
 
+/* Month and year share a narrow row, and both keep their picture. */
+.wc-calendar-choice .wc-choice-trigger {
+    gap: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+}
+
 /* Whatever has a menu, a list or a picker open keeps an outline for as long as it is open, by
      whatever way that closes. The open state is the trigger's own "aria-expanded", which Alpine and
      the dropdown's script keep, also across Livewire updates. A section that unfolds in place is

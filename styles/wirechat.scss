@@ -3598,6 +3598,13 @@ $locale-text: ('.app-locale [data-wc-picker-label]', '.app-locale [data-wc-picke
     text-decoration: underline;
 }
 
+/* Month and year share a narrow row, and both keep their picture. */
+.wc-calendar-choice .wc-choice-trigger {
+    gap: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+}
+
 // ----- Open popups and long presses ------------------------------------------
 
 /* Whatever has a menu, a list or a picker open keeps an outline for as long as it is open, by
