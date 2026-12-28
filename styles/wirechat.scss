@@ -3183,7 +3183,8 @@ $locale-text: ('.app-locale', '.app-locale option', '.app-locale-value');
 
 .wc-offline {
     position: fixed;
-    inset-block-end: safe(bottom, 0.75rem);
+    /* Under the chat header: at the bottom it would cover the field being typed in. */
+    inset-block-start: safe(top, 4.75rem);
     inset-inline: 0.75rem;
     z-index: 96;
     @apply flex items-center justify-center;

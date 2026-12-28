@@ -2851,7 +2851,8 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
 
 .wc-offline {
     position: fixed;
-    inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
+    /* Under the chat header: at the bottom it would cover the field being typed in. */
+    inset-block-start: max(4.75rem, env(safe-area-inset-top));
     inset-inline: 0.75rem;
     z-index: 96;
     @apply flex items-center justify-center;
