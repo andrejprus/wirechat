@@ -18,4 +18,16 @@ return [
         'subject' => 'O início de sessão na sua conta está temporariamente bloqueado',
         'line' => 'Foram introduzidas muitas palavras-passe erradas na sua conta a partir de vários locais, por isso o início de sessão em novos dispositivos está suspenso por alguns minutos. Os dispositivos já utilizados não são afetados. Se não foi você, altere a palavra-passe.',
     ],
+    'password_changed' => [
+        'subject' => 'A sua palavra-passe foi alterada',
+        'line' => 'A palavra-passe da sua conta foi alterada. Se não foi você, defina já uma nova e contacte o apoio.',
+    ],
+    'two_factor_enabled' => [
+        'subject' => 'A autenticação de dois fatores foi ativada',
+        'line' => 'A autenticação de dois fatores está agora ativa na sua conta. Se não foi você, contacte o apoio.',
+    ],
+    'two_factor_disabled' => [
+        'subject' => 'A autenticação de dois fatores foi desativada',
+        'line' => 'A autenticação de dois fatores está agora desativada na sua conta. Se não foi você, altere a palavra-passe e contacte o apoio.',
+    ],
 ];

@@ -18,4 +18,16 @@ return [
         'subject' => 'Přihlášení k vašemu účtu je dočasně zablokováno',
         'line' => 'K vašemu účtu bylo z různých míst zadáno mnoho nesprávných hesel, proto je přihlášení z nových zařízení na několik minut pozastaveno. Dříve použitých zařízení se to netýká. Pokud jste to nebyli vy, změňte si heslo.',
     ],
+    'password_changed' => [
+        'subject' => 'Vaše heslo bylo změněno',
+        'line' => 'Heslo vašeho účtu bylo změněno. Pokud jste to nebyli vy, nastavte si hned nové a kontaktujte podporu.',
+    ],
+    'two_factor_enabled' => [
+        'subject' => 'Dvoufázové přihlášení bylo zapnuto',
+        'line' => 'Na vašem účtu je nyní zapnuté dvoufázové přihlášení. Pokud jste to nebyli vy, kontaktujte podporu.',
+    ],
+    'two_factor_disabled' => [
+        'subject' => 'Dvoufázové přihlášení bylo vypnuto',
+        'line' => 'Na vašem účtu je nyní dvoufázové přihlášení vypnuté. Pokud jste to nebyli vy, změňte si heslo a kontaktujte podporu.',
+    ],
 ];

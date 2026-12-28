@@ -18,4 +18,16 @@ return [
         'subject' => 'Kirjautuminen tilillesi on tilapäisesti lukittu',
         'line' => 'Tilillesi on annettu monta väärää salasanaa eri paikoista, joten kirjautuminen uusilta laitteilta on keskeytetty muutamaksi minuutiksi. Aiemmin käyttämiisi laitteisiin tämä ei vaikuta. Jos se et ollut sinä, vaihda salasanasi.',
     ],
+    'password_changed' => [
+        'subject' => 'Salasanasi vaihdettiin',
+        'line' => 'Tilisi salasana vaihdettiin. Jos se et ollut sinä, aseta heti uusi salasana ja ota yhteyttä tukeen.',
+    ],
+    'two_factor_enabled' => [
+        'subject' => 'Kaksivaiheinen kirjautuminen otettiin käyttöön',
+        'line' => 'Tilisi kaksivaiheinen kirjautuminen on nyt käytössä. Jos se et ollut sinä, ota yhteyttä tukeen.',
+    ],
+    'two_factor_disabled' => [
+        'subject' => 'Kaksivaiheinen kirjautuminen poistettiin käytöstä',
+        'line' => 'Tilisi kaksivaiheinen kirjautuminen on nyt pois käytöstä. Jos se et ollut sinä, vaihda salasanasi ja ota yhteyttä tukeen.',
+    ],
 ];

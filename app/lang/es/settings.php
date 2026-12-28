@@ -12,6 +12,7 @@ return [
     'test_mail_subject' => 'Mensaje de prueba',
     'test_mail_body' => 'El correo de esta aplicación funciona.',
     'two_factor' => [
+        'confirm_password' => 'Escribe tu contraseña para configurar la verificación en dos pasos.',
         'title' => 'Verificación en dos pasos', 'setup' => 'Añade esta clave a una aplicación de autenticación y luego escribe el código que muestre.', 'open_app' => 'Abrir en una aplicación de autenticación',
         'code' => 'Código de la aplicación o un código de recuperación', 'confirm' => 'Confirmar', 'on' => 'La verificación en dos pasos está activada.', 'disable' => 'Desactivar',
         'recovery' => 'Guarda estos códigos de recuperación en un lugar seguro. Cada uno sirve una vez y solo se muestran ahora.', 'wrong_code' => 'Este código no es correcto.',

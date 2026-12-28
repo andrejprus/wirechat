@@ -12,6 +12,7 @@ return [
     'test_mail_subject' => 'Wiadomość testowa',
     'test_mail_body' => 'Poczta z tej aplikacji działa.',
     'two_factor' => [
+        'confirm_password' => 'Podaj hasło, aby skonfigurować logowanie dwuskładnikowe.',
         'title' => 'Logowanie dwuskładnikowe', 'setup' => 'Dodaj ten klucz w aplikacji uwierzytelniającej, a potem wpisz pokazany przez nią kod.', 'open_app' => 'Otwórz w aplikacji uwierzytelniającej',
         'code' => 'Kod z aplikacji lub kod odzyskiwania', 'confirm' => 'Potwierdź', 'on' => 'Logowanie dwuskładnikowe jest włączone.', 'disable' => 'Wyłącz',
         'recovery' => 'Przechowuj te kody odzyskiwania w bezpiecznym miejscu. Każdy działa raz i są pokazywane tylko teraz.', 'wrong_code' => 'Ten kod jest błędny.',

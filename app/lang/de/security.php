@@ -18,4 +18,16 @@ return [
         'subject' => 'Die Anmeldung bei deinem Konto ist vorübergehend gesperrt',
         'line' => 'Für dein Konto wurden von verschiedenen Orten viele falsche Passwörter eingegeben. Deshalb ist die Anmeldung von neuen Geräten für einige Minuten ausgesetzt. Bereits verwendete Geräte sind nicht betroffen. Falls du das nicht warst, ändere dein Passwort.',
     ],
+    'password_changed' => [
+        'subject' => 'Dein Passwort wurde geändert',
+        'line' => 'Das Passwort deines Kontos wurde geändert. Falls du das nicht warst, lege sofort ein neues fest und wende dich an den Support.',
+    ],
+    'two_factor_enabled' => [
+        'subject' => 'Die Zwei-Faktor-Anmeldung wurde eingeschaltet',
+        'line' => 'Die Zwei-Faktor-Anmeldung ist jetzt für dein Konto aktiv. Falls du das nicht warst, wende dich an den Support.',
+    ],
+    'two_factor_disabled' => [
+        'subject' => 'Die Zwei-Faktor-Anmeldung wurde ausgeschaltet',
+        'line' => 'Die Zwei-Faktor-Anmeldung ist jetzt für dein Konto aus. Falls du das nicht warst, ändere dein Passwort und wende dich an den Support.',
+    ],
 ];

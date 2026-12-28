@@ -18,4 +18,16 @@ return [
         'subject' => 'Inloggningen till ditt konto är tillfälligt spärrad',
         'line' => 'Många felaktiga lösenord har angetts för ditt konto från olika platser, så inloggning från nya enheter är pausad i några minuter. Enheter du har använt tidigare påverkas inte. Om det inte var du, byt lösenord.',
     ],
+    'password_changed' => [
+        'subject' => 'Ditt lösenord har ändrats',
+        'line' => 'Lösenordet för ditt konto har ändrats. Om det inte var du, välj genast ett nytt och kontakta supporten.',
+    ],
+    'two_factor_enabled' => [
+        'subject' => 'Tvåfaktorsinloggning har aktiverats',
+        'line' => 'Tvåfaktorsinloggning är nu på för ditt konto. Om det inte var du, kontakta supporten.',
+    ],
+    'two_factor_disabled' => [
+        'subject' => 'Tvåfaktorsinloggning har stängts av',
+        'line' => 'Tvåfaktorsinloggning är nu av för ditt konto. Om det inte var du, byt lösenord och kontakta supporten.',
+    ],
 ];

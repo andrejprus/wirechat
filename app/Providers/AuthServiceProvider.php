@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Admin\SessionRegistry;
 use App\Auth\DeviceUserProvider;
+use App\Auth\PasswordChange;
 use App\Auth\SignInLocks;
 use App\Auth\TrustedDevices;
 use App\Http\Middleware\BlockPasswordlessSignIn;
@@ -194,9 +195,15 @@ class AuthServiceProvider extends ServiceProvider
         });
         // Whoever reset the password may not be who is signed in elsewhere.
         Event::listen(PasswordReset::class, function (PasswordReset $event): void {
-            if ($event->user instanceof User && $this->app->make(TrustedDevices::class)->available()) {
+            if (! $event->user instanceof User) {
+                return;
+            }
+
+            if ($this->app->make(TrustedDevices::class)->available()) {
                 $this->app->make(SessionRegistry::class)->end($event->user);
             }
+
+            PasswordChange::done($event->user);
         });
     }
 

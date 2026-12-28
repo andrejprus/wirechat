@@ -3,11 +3,14 @@
 namespace App\Admin;
 
 use App\Models\User;
+use Closure;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Wirechat\Wirechat\Support\WriteTransaction;
 
 /** Time-based one-time passwords (RFC 6238), with single-use recovery codes. */
 class TwoFactor
@@ -46,6 +49,14 @@ class TwoFactor
         return $secret;
     }
 
+    /** Drops a secret that never got its first code. */
+    public function discardPending(User $user): void
+    {
+        if (Schema::hasTable('two_factor')) {
+            DB::table('two_factor')->where('user_id', $user->getKey())->whereNull('confirmed_at')->delete();
+        }
+    }
+
     /** @return list<string>|null the recovery codes, shown once; null when the code is wrong */
     public function confirm(User $user, string $code): ?array
     {
@@ -54,12 +65,10 @@ class TwoFactor
         }
 
         $codes = array_map(static fn (): string => Str::lower(Str::random(5).'-'.Str::random(5)), range(1, 8));
-        DB::table('two_factor')->where('user_id', $user->getKey())->update([
-            'recovery_codes' => json_encode(array_map(static fn (string $plain): string => Hash::make($plain), $codes)),
-            'confirmed_at' => now(),
-        ]);
+        $hashes = json_encode(array_map(static fn (string $plain): string => Hash::make($plain), $codes));
 
-        return $codes;
+        return $this->claim($user, static fn (Builder $kept): int => $kept->whereNull('confirmed_at')
+            ->update(['recovery_codes' => $hashes, 'confirmed_at' => now()])) ? $codes : null;
     }
 
     /** A code of the app, or a recovery code, which is used up. */
@@ -78,11 +87,9 @@ class TwoFactor
             $now = intdiv(time(), 30);
 
             foreach ([$now - 1, $now, $now + 1] as $step) {
-                // A code is good once.
                 if ($step > (int) $row->last_step && hash_equals($this->code($secret, $step), $code)) {
-                    DB::table('two_factor')->where('user_id', $user->getKey())->update(['last_step' => $step]);
-
-                    return true;
+                    // A code is good once, also when two requests bring it at the same moment.
+                    return $this->claim($user, static fn (Builder $kept): int => $kept->where('last_step', '<', $step)->update(['last_step' => $step]));
                 }
             }
 
@@ -94,9 +101,9 @@ class TwoFactor
         foreach ($hashes as $index => $hash) {
             if (Hash::check(Str::lower($code), $hash)) {
                 unset($hashes[$index]);
-                DB::table('two_factor')->where('user_id', $user->getKey())->update(['recovery_codes' => json_encode(array_values($hashes))]);
 
-                return true;
+                return $this->claim($user, static fn (Builder $kept): int => $kept->where('recovery_codes', $row->recovery_codes)
+                    ->update(['recovery_codes' => json_encode(array_values($hashes))]));
             }
         }
 
@@ -106,6 +113,16 @@ class TwoFactor
     public function disable(User $user): void
     {
         DB::table('two_factor')->where('user_id', $user->getKey())->delete();
+    }
+
+    /**
+     * Whether this request is the one that changed the account's row.
+     *
+     * @param  Closure(Builder): int  $change
+     */
+    private function claim(User $user, Closure $change): bool
+    {
+        return WriteTransaction::run($user, static fn (): bool => $change(DB::table('two_factor')->where('user_id', $user->getKey())) === 1);
     }
 
     public function address(User $user, #[\SensitiveParameter] string $secret): string

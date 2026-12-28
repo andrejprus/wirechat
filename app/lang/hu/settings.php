@@ -12,6 +12,7 @@ return [
     'test_mail_subject' => 'Próbaüzenet',
     'test_mail_body' => 'Az alkalmazás levelezése működik.',
     'two_factor' => [
+        'confirm_password' => 'A kétlépcsős bejelentkezés beállításához add meg a jelszavad.',
         'title' => 'Kétlépcsős bejelentkezés', 'setup' => 'Add hozzá ezt a kulcsot egy hitelesítő alkalmazáshoz, majd írd be a megjelenő kódot.', 'open_app' => 'Megnyitás hitelesítő alkalmazásban',
         'code' => 'Kód az alkalmazásból vagy helyreállítási kód', 'confirm' => 'Megerősítés', 'on' => 'A kétlépcsős bejelentkezés be van kapcsolva.', 'disable' => 'Kikapcsolás',
         'recovery' => 'Őrizd biztonságos helyen ezeket a helyreállítási kódokat. Mindegyik egyszer használható, és csak most láthatók.', 'wrong_code' => 'Ez a kód nem megfelelő.',

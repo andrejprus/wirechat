@@ -18,4 +18,16 @@ return [
         'subject' => 'L’accesso al tuo account è temporaneamente bloccato',
         'line' => 'Per il tuo account sono state inserite molte password errate da luoghi diversi, quindi l’accesso da nuovi dispositivi è sospeso per alcuni minuti. I dispositivi già usati non sono interessati. Se non eri tu, cambia la password.',
     ],
+    'password_changed' => [
+        'subject' => 'La tua password è stata modificata',
+        'line' => 'La password del tuo account è stata modificata. Se non sei stato tu, impostane subito una nuova e contatta l’assistenza.',
+    ],
+    'two_factor_enabled' => [
+        'subject' => 'L’accesso a due fattori è stato attivato',
+        'line' => 'L’accesso a due fattori è ora attivo sul tuo account. Se non sei stato tu, contatta l’assistenza.',
+    ],
+    'two_factor_disabled' => [
+        'subject' => 'L’accesso a due fattori è stato disattivato',
+        'line' => 'L’accesso a due fattori è ora disattivato sul tuo account. Se non sei stato tu, cambia la password e contatta l’assistenza.',
+    ],
 ];

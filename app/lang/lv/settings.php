@@ -12,6 +12,7 @@ return [
     'test_mail_subject' => 'Testa ziņa',
     'test_mail_body' => 'Pasta sūtīšana no šīs lietotnes darbojas.',
     'two_factor' => [
+        'confirm_password' => 'Lai iestatītu divfaktoru pierakstīšanos, ievadiet savu paroli.',
         'title' => 'Divfaktoru pierakstīšanās', 'setup' => 'Pievienojiet šo atslēgu autentifikācijas lietotnei un pēc tam ievadiet tās rādīto kodu.', 'open_app' => 'Atvērt autentifikācijas lietotnē',
         'code' => 'Kods no lietotnes vai atkopšanas kods', 'confirm' => 'Apstiprināt', 'on' => 'Divfaktoru pierakstīšanās ir ieslēgta.', 'disable' => 'Izslēgt',
         'recovery' => 'Glabājiet šos atkopšanas kodus drošā vietā. Katrs darbojas vienreiz, un tie tiek parādīti tikai tagad.', 'wrong_code' => 'Šis kods nav pareizs.',

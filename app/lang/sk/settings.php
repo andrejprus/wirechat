@@ -12,6 +12,7 @@ return [
     'test_mail_subject' => 'Skúšobná správa',
     'test_mail_body' => 'Pošta z tejto aplikácie funguje.',
     'two_factor' => [
+        'confirm_password' => 'Ak chcete nastaviť dvojfaktorové prihlásenie, zadajte svoje heslo.',
         'title' => 'Dvojfaktorové prihlásenie', 'setup' => 'Pridajte tento kľúč do overovacej aplikácie a potom zadajte kód, ktorý zobrazí.', 'open_app' => 'Otvoriť v overovacej aplikácii',
         'code' => 'Kód z aplikácie alebo obnovovací kód', 'confirm' => 'Potvrdiť', 'on' => 'Dvojfaktorové prihlásenie je zapnuté.', 'disable' => 'Vypnúť',
         'recovery' => 'Tieto obnovovacie kódy si uložte na bezpečné miesto. Každý funguje raz a zobrazujú sa iba teraz.', 'wrong_code' => 'Tento kód nie je správny.',

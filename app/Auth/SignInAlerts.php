@@ -56,6 +56,14 @@ final class SignInAlerts
         return $ids->isNotEmpty() && DB::table('sign_in_baseline')->whereIn('id', $ids)->delete() > 0;
     }
 
+    /** After a new password no browser is taken for one the account had before. */
+    public function forgetBaseline(User $user): void
+    {
+        if ($this->available()) {
+            DB::table('sign_in_baseline')->where('user_id', $user->getKey())->delete();
+        }
+    }
+
     public function record(User $user, int $device, Request $request): void
     {
         if ($this->available()) {

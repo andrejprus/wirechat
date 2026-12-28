@@ -12,6 +12,7 @@ return [
     'test_mail_subject' => 'Testmeddelande',
     'test_mail_body' => 'E-post från den här applikationen fungerar.',
     'two_factor' => [
+        'confirm_password' => 'Ange ditt lösenord för att ställa in tvåfaktorsinloggning.',
         'title' => 'Tvåfaktorsinloggning', 'setup' => 'Lägg till den här nyckeln i en autentiseringsapp och ange sedan koden som visas.', 'open_app' => 'Öppna i en autentiseringsapp',
         'code' => 'Kod från appen eller en återställningskod', 'confirm' => 'Bekräfta', 'on' => 'Tvåfaktorsinloggning är på.', 'disable' => 'Stäng av',
         'recovery' => 'Spara de här återställningskoderna på en säker plats. Varje kod fungerar en gång och de visas bara nu.', 'wrong_code' => 'Koden stämmer inte.',

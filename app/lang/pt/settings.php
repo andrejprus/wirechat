@@ -12,6 +12,7 @@ return [
     'test_mail_subject' => 'Mensagem de teste',
     'test_mail_body' => 'O envio de email desta aplicação funciona.',
     'two_factor' => [
+        'confirm_password' => 'Introduza a sua palavra-passe para configurar a autenticação de dois fatores.',
         'title' => 'Autenticação de dois fatores', 'setup' => 'Adicione esta chave a uma aplicação de autenticação e introduza o código apresentado.', 'open_app' => 'Abrir numa aplicação de autenticação',
         'code' => 'Código da aplicação ou um código de recuperação', 'confirm' => 'Confirmar', 'on' => 'A autenticação de dois fatores está ativa.', 'disable' => 'Desativar',
         'recovery' => 'Guarde estes códigos de recuperação num local seguro. Cada um funciona uma vez e só são mostrados agora.', 'wrong_code' => 'Este código não está correto.',

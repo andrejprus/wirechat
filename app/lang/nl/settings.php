@@ -12,6 +12,7 @@ return [
     'test_mail_subject' => 'Testbericht',
     'test_mail_body' => 'E-mail vanuit deze applicatie werkt.',
     'two_factor' => [
+        'confirm_password' => 'Vul je wachtwoord in om tweestapsverificatie in te stellen.',
         'title' => 'Tweestapsverificatie', 'setup' => 'Voeg deze sleutel toe aan een authenticator-app en voer daarna de getoonde code in.', 'open_app' => 'Openen in een authenticator-app',
         'code' => 'Code uit de app, of een herstelcode', 'confirm' => 'Bevestigen', 'on' => 'Tweestapsverificatie staat aan.', 'disable' => 'Uitschakelen',
         'recovery' => 'Bewaar deze herstelcodes op een veilige plek. Elke code werkt één keer en ze worden alleen nu getoond.', 'wrong_code' => 'Deze code klopt niet.',

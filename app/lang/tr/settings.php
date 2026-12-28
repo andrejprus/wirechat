@@ -12,6 +12,7 @@ return [
     'test_mail_subject' => 'Deneme mesajı',
     'test_mail_body' => 'Bu uygulamadan posta gönderimi çalışıyor.',
     'two_factor' => [
+        'confirm_password' => 'İki adımlı girişi kurmak için parolanızı girin.',
         'title' => 'İki adımlı giriş', 'setup' => 'Bu anahtarı bir kimlik doğrulama uygulamasına ekleyin, ardından gösterdiği kodu girin.', 'open_app' => 'Kimlik doğrulama uygulamasında aç',
         'code' => 'Uygulamadaki kod veya bir kurtarma kodu', 'confirm' => 'Onayla', 'on' => 'İki adımlı giriş açık.', 'disable' => 'Kapat',
         'recovery' => 'Bu kurtarma kodlarını güvenli bir yerde saklayın. Her biri bir kez çalışır ve yalnızca şimdi gösterilir.', 'wrong_code' => 'Bu kod doğru değil.',

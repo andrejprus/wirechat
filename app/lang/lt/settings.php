@@ -12,6 +12,7 @@ return [
     'test_mail_subject' => 'Bandomasis laiškas',
     'test_mail_body' => 'Šios programos paštas veikia.',
     'two_factor' => [
+        'confirm_password' => 'Norėdami nustatyti dviejų veiksnių prisijungimą, įveskite slaptažodį.',
         'title' => 'Dviejų veiksnių prisijungimas', 'setup' => 'Įtraukite šį raktą į autentifikavimo programėlę, tada įveskite jos rodomą kodą.', 'open_app' => 'Atidaryti autentifikavimo programėlėje',
         'code' => 'Kodas iš programėlės arba atkūrimo kodas', 'confirm' => 'Patvirtinti', 'on' => 'Dviejų veiksnių prisijungimas įjungtas.', 'disable' => 'Išjungti',
         'recovery' => 'Laikykite šiuos atkūrimo kodus saugioje vietoje. Kiekvienas veikia vieną kartą, ir jie rodomi tik dabar.', 'wrong_code' => 'Šis kodas neteisingas.',

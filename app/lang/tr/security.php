@@ -18,4 +18,16 @@ return [
         'subject' => 'Hesabınıza giriş geçici olarak kilitlendi',
         'line' => 'Hesabınız için farklı yerlerden çok sayıda yanlış parola girildi, bu yüzden yeni cihazlardan giriş birkaç dakikalığına durduruldu. Daha önce kullandığınız cihazlar etkilenmez. Bu siz değilseniz parolanızı değiştirin.',
     ],
+    'password_changed' => [
+        'subject' => 'Parolanız değiştirildi',
+        'line' => 'Hesabınızın parolası değiştirildi. Bunu siz yapmadıysanız hemen yeni bir parola belirleyin ve destek ekibine başvurun.',
+    ],
+    'two_factor_enabled' => [
+        'subject' => 'İki adımlı giriş açıldı',
+        'line' => 'Hesabınızda artık iki adımlı giriş açık. Bunu siz yapmadıysanız destek ekibine başvurun.',
+    ],
+    'two_factor_disabled' => [
+        'subject' => 'İki adımlı giriş kapatıldı',
+        'line' => 'Hesabınızda artık iki adımlı giriş kapalı. Bunu siz yapmadıysanız parolanızı değiştirin ve destek ekibine başvurun.',
+    ],
 ];

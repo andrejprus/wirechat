@@ -18,4 +18,16 @@ return [
         'subject' => 'Việc đăng nhập vào tài khoản của bạn đang tạm khóa',
         'line' => 'Đã có nhiều lần nhập sai mật khẩu cho tài khoản của bạn từ nhiều nơi, nên việc đăng nhập từ thiết bị mới bị tạm dừng trong vài phút. Các thiết bị bạn đã dùng trước đây không bị ảnh hưởng. Nếu không phải bạn, hãy đổi mật khẩu.',
     ],
+    'password_changed' => [
+        'subject' => 'Mật khẩu của bạn đã được thay đổi',
+        'line' => 'Mật khẩu tài khoản của bạn đã được thay đổi. Nếu không phải bạn, hãy đặt mật khẩu mới ngay và liên hệ bộ phận hỗ trợ.',
+    ],
+    'two_factor_enabled' => [
+        'subject' => 'Đã bật đăng nhập hai lớp',
+        'line' => 'Tài khoản của bạn hiện đã bật đăng nhập hai lớp. Nếu không phải bạn, hãy liên hệ bộ phận hỗ trợ.',
+    ],
+    'two_factor_disabled' => [
+        'subject' => 'Đã tắt đăng nhập hai lớp',
+        'line' => 'Tài khoản của bạn hiện đã tắt đăng nhập hai lớp. Nếu không phải bạn, hãy đổi mật khẩu và liên hệ bộ phận hỗ trợ.',
+    ],
 ];

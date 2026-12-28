@@ -18,4 +18,16 @@ return [
         'subject' => 'Logowanie na Twoje konto jest chwilowo zablokowane',
         'line' => 'Z różnych miejsc wpisano wiele błędnych haseł do Twojego konta, dlatego logowanie z nowych urządzeń jest wstrzymane na kilka minut. Urządzeń używanych wcześniej to nie dotyczy. Jeśli to nie Ty, zmień hasło.',
     ],
+    'password_changed' => [
+        'subject' => 'Twoje hasło zostało zmienione',
+        'line' => 'Hasło do Twojego konta zostało zmienione. Jeśli to nie Ty, od razu ustaw nowe i skontaktuj się z pomocą techniczną.',
+    ],
+    'two_factor_enabled' => [
+        'subject' => 'Włączono logowanie dwuskładnikowe',
+        'line' => 'Logowanie dwuskładnikowe jest teraz włączone na Twoim koncie. Jeśli to nie Ty, skontaktuj się z pomocą techniczną.',
+    ],
+    'two_factor_disabled' => [
+        'subject' => 'Wyłączono logowanie dwuskładnikowe',
+        'line' => 'Logowanie dwuskładnikowe jest teraz wyłączone na Twoim koncie. Jeśli to nie Ty, zmień hasło i skontaktuj się z pomocą techniczną.',
+    ],
 ];

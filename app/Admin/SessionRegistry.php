@@ -70,6 +70,18 @@ class SessionRegistry
         });
     }
 
+    /** This browser goes on under a new session id: the row and the socket of the old one are dropped. */
+    public function moved(string $previousId): void
+    {
+        $token = hash('sha256', $previousId);
+
+        rescue(static function () use ($token): void {
+            if (Schema::hasTable('user_sessions') && DB::table('user_sessions')->where('token', $token)->delete() > 0) {
+                ReverbSession::revoke($token);
+            }
+        });
+    }
+
     /**
      * Closes the sockets of these accounts without ending their sessions: each
      * one connects again and is authorized for what it may still read.

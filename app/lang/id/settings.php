@@ -12,6 +12,7 @@ return [
     'test_mail_subject' => 'Pesan uji',
     'test_mail_body' => 'Email dari aplikasi ini berfungsi.',
     'two_factor' => [
+        'confirm_password' => 'Masukkan kata sandi Anda untuk menyiapkan verifikasi dua langkah.',
         'title' => 'Verifikasi dua langkah', 'setup' => 'Tambahkan kunci ini ke aplikasi autentikator, lalu masukkan kode yang ditampilkan.', 'open_app' => 'Buka di aplikasi autentikator',
         'code' => 'Kode dari aplikasi, atau kode pemulihan', 'confirm' => 'Konfirmasi', 'on' => 'Verifikasi dua langkah aktif.', 'disable' => 'Nonaktifkan',
         'recovery' => 'Simpan kode pemulihan ini di tempat yang aman. Masing-masing hanya bisa dipakai sekali, dan hanya ditampilkan sekarang.', 'wrong_code' => 'Kode ini salah.',

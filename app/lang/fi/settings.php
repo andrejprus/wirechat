@@ -12,6 +12,7 @@ return [
     'test_mail_subject' => 'Testiviesti',
     'test_mail_body' => 'Tämän sovelluksen sähköposti toimii.',
     'two_factor' => [
+        'confirm_password' => 'Anna salasanasi ottaaksesi kaksivaiheisen kirjautumisen käyttöön.',
         'title' => 'Kaksivaiheinen kirjautuminen', 'setup' => 'Lisää tämä avain todennussovellukseen ja kirjoita sitten sen näyttämä koodi.', 'open_app' => 'Avaa todennussovelluksessa',
         'code' => 'Koodi sovelluksesta tai palautuskoodi', 'confirm' => 'Vahvista', 'on' => 'Kaksivaiheinen kirjautuminen on käytössä.', 'disable' => 'Poista käytöstä',
         'recovery' => 'Säilytä nämä palautuskoodit turvallisessa paikassa. Kukin toimii kerran, ja ne näytetään vain nyt.', 'wrong_code' => 'Tämä koodi ei ole oikea.',

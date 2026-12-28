@@ -28,6 +28,17 @@
             @error('password') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
             <x-wirechat::button type="submit" size="sm" icon="shield-off">{{ __('account::settings.two_factor.disable') }}</x-wirechat::button>
         </form>
+    @elseif ($mode === 'password')
+        <p class="mt-3 text-sm">{{ __('account::settings.two_factor.confirm_password') }}</p>
+        <form method="POST" action="{{ route('two-factor.store') }}" class="mt-4 flex flex-col gap-3">
+            @csrf
+            <x-wirechat::label class="flex flex-col gap-1 text-sm">
+                {{ __('account::restrictions.password') }}
+                <x-wirechat::input type="password" name="password" required autocomplete="current-password" class="app-input" />
+            </x-wirechat::label>
+            @error('password') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
+            @include('app::auth.submit', ['label' => __('account::settings.two_factor.confirm'), 'icon' => 'check-circle'])
+        </form>
     @else
         <form method="POST" action="{{ route('two-factor.store') }}" class="mt-4 flex flex-col gap-3">
             @csrf

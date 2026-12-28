@@ -12,6 +12,7 @@ return [
     'test_mail_subject' => 'Message d’essai',
     'test_mail_body' => 'L’envoi d’e-mails de cette application fonctionne.',
     'two_factor' => [
+        'confirm_password' => 'Saisissez votre mot de passe pour configurer la connexion à deux facteurs.',
         'title' => 'Connexion à deux facteurs', 'setup' => 'Ajoutez cette clé à une application d’authentification, puis saisissez le code qu’elle affiche.', 'open_app' => 'Ouvrir dans une application d’authentification',
         'code' => 'Code de l’application ou code de secours', 'confirm' => 'Confirmer', 'on' => 'La connexion à deux facteurs est activée.', 'disable' => 'Désactiver',
         'recovery' => 'Conservez ces codes de secours en lieu sûr. Chacun ne sert qu’une fois et ils ne sont affichés que maintenant.', 'wrong_code' => 'Ce code n’est pas correct.',

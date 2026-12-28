@@ -18,4 +18,16 @@ return [
         'subject' => 'Pierakstīšanās jūsu kontā ir uz laiku bloķēta',
         'line' => 'Jūsu kontam no dažādām vietām ievadīts daudz nepareizu paroļu, tāpēc pierakstīšanās no jaunām ierīcēm uz dažām minūtēm ir apturēta. Iepriekš lietotās ierīces tas neskar. Ja tas nebijāt jūs, nomainiet paroli.',
     ],
+    'password_changed' => [
+        'subject' => 'Jūsu parole tika nomainīta',
+        'line' => 'Jūsu konta parole tika nomainīta. Ja tas nebijāt jūs, nekavējoties iestatiet jaunu un sazinieties ar atbalsta dienestu.',
+    ],
+    'two_factor_enabled' => [
+        'subject' => 'Divfaktoru pierakstīšanās ir ieslēgta',
+        'line' => 'Jūsu kontam tagad ir ieslēgta divfaktoru pierakstīšanās. Ja tas nebijāt jūs, sazinieties ar atbalsta dienestu.',
+    ],
+    'two_factor_disabled' => [
+        'subject' => 'Divfaktoru pierakstīšanās ir izslēgta',
+        'line' => 'Jūsu kontam tagad ir izslēgta divfaktoru pierakstīšanās. Ja tas nebijāt jūs, nomainiet paroli un sazinieties ar atbalsta dienestu.',
+    ],
 ];

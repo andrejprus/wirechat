@@ -101,11 +101,16 @@ final class TrustedDevices
                 $this->of($user)->where('id', $device->id)->update(['remember' => false, 'nonce' => Str::random(40)]);
             }
 
-            if ($new && ! $user->wasRecentlyCreated && $user->hasVerifiedEmail()
-                && ! rescue(static fn (): bool => app(SignInAlerts::class)->claim($user, $request->userAgent()), false)) {
-                $this->announce($request, $user);
-                // A busy database must not turn a sign-in into an error.
-                rescue(static fn () => app(SignInAlerts::class)->record($user, (int) $device->id, $request));
+            if ($new && ! $user->wasRecentlyCreated && $user->hasVerifiedEmail()) {
+                // Asked first: it also spends the remembered browser.
+                $expected = rescue(static fn (): bool => app(SignInAlerts::class)->claim($user, $request->userAgent()), false);
+
+                // Staff hear of every new device: a browser's name is easy to copy.
+                if (! $expected || $user->isStaff()) {
+                    $this->announce($request, $user);
+                    // A busy database must not turn a sign-in into an error.
+                    rescue(static fn () => app(SignInAlerts::class)->record($user, (int) $device->id, $request));
+                }
             }
         }
 

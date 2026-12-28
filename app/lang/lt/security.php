@@ -18,4 +18,16 @@ return [
         'subject' => 'Prisijungimas prie jūsų paskyros laikinai užblokuotas',
         'line' => 'Iš skirtingų vietų į jūsų paskyrą buvo įvesta daug neteisingų slaptažodžių, todėl prisijungimas iš naujų įrenginių kelioms minutėms sustabdytas. Anksčiau naudotų įrenginių tai neliečia. Jei tai buvote ne jūs, pakeiskite slaptažodį.',
     ],
+    'password_changed' => [
+        'subject' => 'Jūsų slaptažodis pakeistas',
+        'line' => 'Jūsų paskyros slaptažodis pakeistas. Jei tai buvote ne jūs, nedelsdami nustatykite naują ir susisiekite su pagalbos tarnyba.',
+    ],
+    'two_factor_enabled' => [
+        'subject' => 'Įjungtas dviejų veiksnių prisijungimas',
+        'line' => 'Jūsų paskyroje dabar įjungtas dviejų veiksnių prisijungimas. Jei tai buvote ne jūs, susisiekite su pagalbos tarnyba.',
+    ],
+    'two_factor_disabled' => [
+        'subject' => 'Išjungtas dviejų veiksnių prisijungimas',
+        'line' => 'Jūsų paskyroje dabar išjungtas dviejų veiksnių prisijungimas. Jei tai buvote ne jūs, pakeiskite slaptažodį ir susisiekite su pagalbos tarnyba.',
+    ],
 ];

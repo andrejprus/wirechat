@@ -18,4 +18,16 @@ return [
         'subject' => 'La connexion à votre compte est temporairement bloquée',
         'line' => 'De nombreux mots de passe erronés ont été saisis pour votre compte depuis différents endroits : la connexion depuis de nouveaux appareils est suspendue quelques minutes. Les appareils déjà utilisés ne sont pas concernés. Si ce n’était pas vous, changez votre mot de passe.',
     ],
+    'password_changed' => [
+        'subject' => 'Votre mot de passe a été modifié',
+        'line' => 'Le mot de passe de votre compte a été modifié. Si ce n’était pas vous, définissez-en un nouveau immédiatement et contactez l’assistance.',
+    ],
+    'two_factor_enabled' => [
+        'subject' => 'La connexion à deux facteurs a été activée',
+        'line' => 'La connexion à deux facteurs est maintenant activée sur votre compte. Si ce n’était pas vous, contactez l’assistance.',
+    ],
+    'two_factor_disabled' => [
+        'subject' => 'La connexion à deux facteurs a été désactivée',
+        'line' => 'La connexion à deux facteurs est maintenant désactivée sur votre compte. Si ce n’était pas vous, changez votre mot de passe et contactez l’assistance.',
+    ],
 ];

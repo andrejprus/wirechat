@@ -12,6 +12,7 @@ return [
     'test_mail_subject' => '测试邮件',
     'test_mail_body' => '本应用的邮件功能正常。',
     'two_factor' => [
+        'confirm_password' => '请输入密码以设置两步验证登录。',
         'title' => '两步验证登录', 'setup' => '将此密钥添加到身份验证器应用，然后输入应用显示的验证码。', 'open_app' => '在身份验证器应用中打开',
         'code' => '应用中的验证码或恢复码', 'confirm' => '确认', 'on' => '两步验证登录已开启。', 'disable' => '关闭',
         'recovery' => '请将这些恢复码保存在安全的地方。每个只能使用一次，且仅在此时显示。', 'wrong_code' => '验证码不正确。',

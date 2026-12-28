@@ -18,4 +18,16 @@ return [
         'subject' => 'Akses masuk ke akun Anda dikunci sementara',
         'line' => 'Banyak kata sandi salah dimasukkan untuk akun Anda dari berbagai tempat, sehingga masuk dari perangkat baru dijeda selama beberapa menit. Perangkat yang pernah Anda pakai tidak terpengaruh. Jika itu bukan Anda, ubah kata sandi Anda.',
     ],
+    'password_changed' => [
+        'subject' => 'Kata sandi Anda diubah',
+        'line' => 'Kata sandi akun Anda telah diubah. Jika bukan Anda, segera buat kata sandi baru dan hubungi dukungan.',
+    ],
+    'two_factor_enabled' => [
+        'subject' => 'Verifikasi dua langkah diaktifkan',
+        'line' => 'Verifikasi dua langkah kini aktif di akun Anda. Jika bukan Anda, hubungi dukungan.',
+    ],
+    'two_factor_disabled' => [
+        'subject' => 'Verifikasi dua langkah dinonaktifkan',
+        'line' => 'Verifikasi dua langkah kini nonaktif di akun Anda. Jika bukan Anda, ubah kata sandi Anda dan hubungi dukungan.',
+    ],
 ];

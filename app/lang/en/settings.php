@@ -12,6 +12,7 @@ return [
     'test_mail_subject' => 'Test message',
     'test_mail_body' => 'Mail from this application works.',
     'two_factor' => [
+        'confirm_password' => 'Enter your password to set up two-factor sign-in.',
         'title' => 'Two-factor sign-in', 'setup' => 'Add this key to an authenticator app, then enter the code it shows.', 'open_app' => 'Open in an authenticator app',
         'code' => 'Code from the app, or a recovery code', 'confirm' => 'Confirm', 'on' => 'Two-factor sign-in is on.', 'disable' => 'Turn off',
         'recovery' => 'Keep these recovery codes somewhere safe. Each works once, and they are shown only now.', 'wrong_code' => 'This code is not right.',

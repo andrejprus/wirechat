@@ -18,4 +18,16 @@ return [
         'subject' => 'Login på din konto er midlertidigt spærret',
         'line' => 'Der er indtastet mange forkerte adgangskoder til din konto fra forskellige steder, så login fra nye enheder er sat på pause i nogle minutter. Enheder, du har brugt før, er ikke berørt. Hvis det ikke var dig, så skift din adgangskode.',
     ],
+    'password_changed' => [
+        'subject' => 'Din adgangskode er blevet ændret',
+        'line' => 'Adgangskoden til din konto er blevet ændret. Hvis det ikke var dig, så vælg straks en ny, og kontakt support.',
+    ],
+    'two_factor_enabled' => [
+        'subject' => 'Totrinslogin er slået til',
+        'line' => 'Totrinslogin er nu slået til på din konto. Hvis det ikke var dig, så kontakt support.',
+    ],
+    'two_factor_disabled' => [
+        'subject' => 'Totrinslogin er slået fra',
+        'line' => 'Totrinslogin er nu slået fra på din konto. Hvis det ikke var dig, så skift din adgangskode og kontakt support.',
+    ],
 ];

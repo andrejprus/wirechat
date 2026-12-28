@@ -12,6 +12,7 @@ return [
     'test_mail_subject' => 'Mesaj de test',
     'test_mail_body' => 'Trimiterea de e-mailuri din această aplicație funcționează.',
     'two_factor' => [
+        'confirm_password' => 'Introdu parola pentru a configura autentificarea în doi pași.',
         'title' => 'Autentificare în doi pași', 'setup' => 'Adaugă această cheie într-o aplicație de autentificare, apoi introdu codul afișat de ea.', 'open_app' => 'Deschide într-o aplicație de autentificare',
         'code' => 'Codul din aplicație sau un cod de recuperare', 'confirm' => 'Confirmă', 'on' => 'Autentificarea în doi pași este activată.', 'disable' => 'Dezactivează',
         'recovery' => 'Păstrează aceste coduri de recuperare într-un loc sigur. Fiecare funcționează o singură dată și sunt afișate doar acum.', 'wrong_code' => 'Acest cod nu este corect.',

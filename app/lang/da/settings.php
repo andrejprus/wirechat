@@ -12,6 +12,7 @@ return [
     'test_mail_subject' => 'Testbesked',
     'test_mail_body' => 'E-mail fra denne applikation virker.',
     'two_factor' => [
+        'confirm_password' => 'Indtast din adgangskode for at sætte totrinslogin op.',
         'title' => 'Totrinslogin', 'setup' => 'Tilføj denne nøgle i en godkendelsesapp, og indtast derefter koden, den viser.', 'open_app' => 'Åbn i en godkendelsesapp',
         'code' => 'Kode fra appen eller en gendannelseskode', 'confirm' => 'Bekræft', 'on' => 'Totrinslogin er slået til.', 'disable' => 'Slå fra',
         'recovery' => 'Gem disse gendannelseskoder et sikkert sted. Hver kan bruges én gang, og de vises kun nu.', 'wrong_code' => 'Koden er ikke rigtig.',

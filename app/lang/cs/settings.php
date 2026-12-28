@@ -12,6 +12,7 @@ return [
     'test_mail_subject' => 'Zkušební zpráva',
     'test_mail_body' => 'Pošta z této aplikace funguje.',
     'two_factor' => [
+        'confirm_password' => 'Pro nastavení dvoufázového přihlášení zadejte své heslo.',
         'title' => 'Dvoufázové přihlášení', 'setup' => 'Přidejte tento klíč do ověřovací aplikace a zadejte kód, který zobrazí.', 'open_app' => 'Otevřít v ověřovací aplikaci',
         'code' => 'Kód z aplikace nebo záložní kód', 'confirm' => 'Potvrdit', 'on' => 'Dvoufázové přihlášení je zapnuté.', 'disable' => 'Vypnout',
         'recovery' => 'Tyto záložní kódy uschovejte na bezpečném místě. Každý funguje jednou a zobrazí se jen teď.', 'wrong_code' => 'Tento kód není správný.',

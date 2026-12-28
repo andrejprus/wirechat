@@ -12,6 +12,7 @@ return [
     'test_mail_subject' => 'Thư thử',
     'test_mail_body' => 'Chức năng gửi thư của ứng dụng này hoạt động.',
     'two_factor' => [
+        'confirm_password' => 'Nhập mật khẩu của bạn để thiết lập đăng nhập hai lớp.',
         'title' => 'Đăng nhập hai lớp', 'setup' => 'Thêm khóa này vào ứng dụng xác thực, sau đó nhập mã mà ứng dụng hiển thị.', 'open_app' => 'Mở trong ứng dụng xác thực',
         'code' => 'Mã từ ứng dụng hoặc mã khôi phục', 'confirm' => 'Xác nhận', 'on' => 'Đăng nhập hai lớp đang bật.', 'disable' => 'Tắt',
         'recovery' => 'Hãy cất các mã khôi phục này ở nơi an toàn. Mỗi mã dùng được một lần và chỉ hiển thị lúc này.', 'wrong_code' => 'Mã không đúng.',

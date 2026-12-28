@@ -12,6 +12,7 @@ return [
     'test_mail_subject' => 'Messaggio di prova',
     'test_mail_body' => 'La posta di questa applicazione funziona.',
     'two_factor' => [
+        'confirm_password' => 'Inserisci la tua password per configurare l’accesso a due fattori.',
         'title' => 'Accesso a due fattori', 'setup' => 'Aggiungi questa chiave a un’app di autenticazione, poi inserisci il codice mostrato.', 'open_app' => 'Apri in un’app di autenticazione',
         'code' => 'Codice dell’app o codice di recupero', 'confirm' => 'Conferma', 'on' => 'L’accesso a due fattori è attivo.', 'disable' => 'Disattiva',
         'recovery' => 'Conserva questi codici di recupero in un posto sicuro. Ognuno funziona una sola volta e vengono mostrati solo ora.', 'wrong_code' => 'Questo codice non è corretto.',

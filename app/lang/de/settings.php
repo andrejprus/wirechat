@@ -12,6 +12,7 @@ return [
     'test_mail_subject' => 'Testnachricht',
     'test_mail_body' => 'Der E-Mail-Versand dieser Anwendung funktioniert.',
     'two_factor' => [
+        'confirm_password' => 'Gib dein Passwort ein, um die Zwei-Faktor-Anmeldung einzurichten.',
         'title' => 'Zwei-Faktor-Anmeldung', 'setup' => 'Füge diesen Schlüssel einer Authenticator-App hinzu und gib dann den angezeigten Code ein.', 'open_app' => 'In einer Authenticator-App öffnen',
         'code' => 'Code aus der App oder ein Wiederherstellungscode', 'confirm' => 'Bestätigen', 'on' => 'Die Zwei-Faktor-Anmeldung ist aktiv.', 'disable' => 'Deaktivieren',
         'recovery' => 'Bewahre diese Wiederherstellungscodes sicher auf. Jeder funktioniert einmal, und sie werden nur jetzt angezeigt.', 'wrong_code' => 'Dieser Code ist nicht richtig.',
