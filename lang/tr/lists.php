@@ -72,4 +72,13 @@ return [
     'move_to' => 'Taşı',
     'add_people' => 'Kişi ekle',
     'add_selected' => 'Ekle (:count)',
+    'parent' => 'Şu listenin içinde',
+    'top_level' => 'En üst düzey',
+    'too_deep' => 'Listeler en fazla :max düzey iç içe olabilir.',
+    'add_to_list' => 'Listelere ekle',
+    'group_chats' => 'Grup sohbetleri',
+    'delete_keep' => 'Sil, alt listeleri tut',
+    'delete_keep_confirm' => 'Bu liste silinsin mi? Alt listeler bir düzey yukarı çıkar. Sohbetler silinmez.',
+    'delete_all' => 'Alt listelerle sil',
+    'delete_all_confirm' => 'Bu liste ve tüm alt listeleri silinsin mi? Sohbetler silinmez.',
 ];

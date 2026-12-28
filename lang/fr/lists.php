@@ -72,4 +72,13 @@ return [
     'move_to' => 'Déplacer',
     'add_people' => 'Ajouter des personnes',
     'add_selected' => 'Ajouter (:count)',
+    'parent' => 'Dans la liste',
+    'top_level' => 'Premier niveau',
+    'too_deep' => 'Les listes s’imbriquent sur :max niveaux au plus.',
+    'add_to_list' => 'Ajouter aux listes',
+    'group_chats' => 'Discussions de groupe',
+    'delete_keep' => 'Supprimer, garder les sous-listes',
+    'delete_keep_confirm' => 'Supprimer cette liste ? Ses sous-listes remontent d’un niveau. Aucune discussion n’est supprimée.',
+    'delete_all' => 'Supprimer avec les sous-listes',
+    'delete_all_confirm' => 'Supprimer cette liste et toutes ses sous-listes ? Aucune discussion n’est supprimée.',
 ];

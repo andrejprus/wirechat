@@ -72,4 +72,13 @@ return [
     'move_to' => 'Pindahkan',
     'add_people' => 'Tambah orang',
     'add_selected' => 'Tambah (:count)',
+    'parent' => 'Di dalam daftar',
+    'top_level' => 'Tingkat teratas',
+    'too_deep' => 'Daftar bisa bersarang paling dalam :max tingkat.',
+    'add_to_list' => 'Tambahkan ke daftar',
+    'group_chats' => 'Obrolan grup',
+    'delete_keep' => 'Hapus, simpan subdaftar',
+    'delete_keep_confirm' => 'Hapus daftar ini? Subdaftarnya naik satu tingkat. Obrolan tidak dihapus.',
+    'delete_all' => 'Hapus beserta subdaftar',
+    'delete_all_confirm' => 'Hapus daftar ini dan semua subdaftarnya? Obrolan tidak dihapus.',
 ];

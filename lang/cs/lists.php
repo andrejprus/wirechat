@@ -72,4 +72,13 @@ return [
     'move_to' => 'Přesunout',
     'add_people' => 'Přidat lidi',
     'add_selected' => 'Přidat (:count)',
+    'parent' => 'Uvnitř seznamu',
+    'top_level' => 'Nejvyšší úroveň',
+    'too_deep' => 'Seznamy lze vnořit nejvýše do :max úrovní.',
+    'add_to_list' => 'Přidat do seznamů',
+    'group_chats' => 'Skupinové chaty',
+    'delete_keep' => 'Smazat, vnořené ponechat',
+    'delete_keep_confirm' => 'Smazat tento seznam? Vnořené seznamy se posunou výš. Chaty se nemažou.',
+    'delete_all' => 'Smazat s vnořenými',
+    'delete_all_confirm' => 'Smazat tento seznam i všechny vnořené? Chaty se nemažou.',
 ];

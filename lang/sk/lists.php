@@ -72,4 +72,13 @@ return [
     'move_to' => 'Presunúť',
     'add_people' => 'Pridať ľudí',
     'add_selected' => 'Pridať (:count)',
+    'parent' => 'Vnútri zoznamu',
+    'top_level' => 'Najvyššia úroveň',
+    'too_deep' => 'Zoznamy možno vnoriť najviac do :max úrovní.',
+    'add_to_list' => 'Pridať do zoznamov',
+    'group_chats' => 'Skupinové čety',
+    'delete_keep' => 'Vymazať, vnorené ponechať',
+    'delete_keep_confirm' => 'Vymazať tento zoznam? Vnorené zoznamy sa posunú vyššie. Čety sa nemažú.',
+    'delete_all' => 'Vymazať s vnorenými',
+    'delete_all_confirm' => 'Vymazať tento zoznam aj všetky vnorené? Čety sa nemažú.',
 ];

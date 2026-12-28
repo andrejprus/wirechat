@@ -72,4 +72,13 @@ return [
     'move_to' => '移动',
     'add_people' => '添加成员',
     'add_selected' => '添加（:count）',
+    'parent' => '位于列表内',
+    'top_level' => '顶层',
+    'too_deep' => '列表最多嵌套 :max 层。',
+    'add_to_list' => '添加到列表',
+    'group_chats' => '群聊',
+    'delete_keep' => '删除，保留子列表',
+    'delete_keep_confirm' => '删除此列表？子列表将上移一层。不会删除聊天。',
+    'delete_all' => '连同子列表删除',
+    'delete_all_confirm' => '删除此列表及其所有子列表？不会删除聊天。',
 ];

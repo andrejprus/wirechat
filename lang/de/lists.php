@@ -72,4 +72,13 @@ return [
     'move_to' => 'Verschieben',
     'add_people' => 'Personen hinzufügen',
     'add_selected' => 'Hinzufügen (:count)',
+    'parent' => 'In der Liste',
+    'top_level' => 'Oberste Ebene',
+    'too_deep' => 'Listen können höchstens :max Ebenen tief sein.',
+    'add_to_list' => 'Zu Listen hinzufügen',
+    'group_chats' => 'Gruppenchats',
+    'delete_keep' => 'Löschen, Unterlisten behalten',
+    'delete_keep_confirm' => 'Diese Liste löschen? Die Unterlisten rücken nach oben. Chats bleiben erhalten.',
+    'delete_all' => 'Mit Unterlisten löschen',
+    'delete_all_confirm' => 'Diese Liste und alle Unterlisten löschen? Chats bleiben erhalten.',
 ];

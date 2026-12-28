@@ -72,4 +72,13 @@ return [
     'move_to' => 'Flytta',
     'add_people' => 'Lägg till personer',
     'add_selected' => 'Lägg till (:count)',
+    'parent' => 'Inuti lista',
+    'top_level' => 'Översta nivån',
+    'too_deep' => 'Listor kan nästlas i högst :max nivåer.',
+    'add_to_list' => 'Lägg till i listor',
+    'group_chats' => 'Gruppchattar',
+    'delete_keep' => 'Ta bort, behåll underlistor',
+    'delete_keep_confirm' => 'Ta bort listan? Underlistorna flyttas upp en nivå. Inga chattar tas bort.',
+    'delete_all' => 'Ta bort med underlistor',
+    'delete_all_confirm' => 'Ta bort listan och alla underlistor? Inga chattar tas bort.',
 ];

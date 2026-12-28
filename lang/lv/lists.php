@@ -72,4 +72,13 @@ return [
     'move_to' => 'Pārvietot',
     'add_people' => 'Pievienot cilvēkus',
     'add_selected' => 'Pievienot (:count)',
+    'parent' => 'Sarakstā',
+    'top_level' => 'Augšējais līmenis',
+    'too_deep' => 'Sarakstus var ligzdot ne dziļāk par :max līmeņiem.',
+    'add_to_list' => 'Pievienot sarakstiem',
+    'group_chats' => 'Grupu tērzēšanas',
+    'delete_keep' => 'Dzēst, iekšējos paturēt',
+    'delete_keep_confirm' => 'Dzēst šo sarakstu? Iekšējie saraksti pacelsies līmeni augstāk. Tērzēšanas netiek dzēstas.',
+    'delete_all' => 'Dzēst ar iekšējiem',
+    'delete_all_confirm' => 'Dzēst šo sarakstu un visus iekšējos? Tērzēšanas netiek dzēstas.',
 ];

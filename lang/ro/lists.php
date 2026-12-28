@@ -72,4 +72,13 @@ return [
     'move_to' => 'Mută',
     'add_people' => 'Adaugă persoane',
     'add_selected' => 'Adaugă (:count)',
+    'parent' => 'În lista',
+    'top_level' => 'Nivelul superior',
+    'too_deep' => 'Listele pot avea cel mult :max niveluri.',
+    'add_to_list' => 'Adaugă în liste',
+    'group_chats' => 'Conversații de grup',
+    'delete_keep' => 'Șterge, păstrează sublistele',
+    'delete_keep_confirm' => 'Ștergeți lista? Sublistele urcă un nivel. Nicio conversație nu se șterge.',
+    'delete_all' => 'Șterge cu subliste',
+    'delete_all_confirm' => 'Ștergeți lista și toate sublistele? Nicio conversație nu se șterge.',
 ];

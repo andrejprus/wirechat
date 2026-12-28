@@ -5,9 +5,12 @@ import { positionMessageMenu } from './message-menu';
 import { openPopup } from './popups';
 import { addLayer } from './layers';
 
+interface MenuList { id: number; name: string; depth: number; in: boolean }
+
 interface ChatMenuWire {
     selectedConversationId: Id | null;
-    chatMenu(id: string): Promise<{ actions: string[] } | null>;
+    chatMenu(id: string): Promise<{ actions: string[]; lists: MenuList[] } | null>;
+    toggleChatList(id: string, list: number): Promise<void>;
     markChatRead(id: string): Promise<void>;
     markChatUnread(id: string): Promise<void>;
     muteChat(id: string, duration: string): Promise<void>;
@@ -48,6 +51,7 @@ export function wirechatChatMenu() {
     return component<ChatMenuWire>()({
         chat: null as string | null,
         actions: [] as string[],
+        lists: [] as MenuList[],
         confirming: null as string | null,
         busy: false,
 
@@ -160,6 +164,7 @@ export function wirechatChatMenu() {
             opener = row;
             this.chat = id;
             this.actions = answer.actions;
+            this.lists = answer.lists;
             this.confirming = null;
             popup = openPopup(() => this.close(false));
             // The phone's Back closes the menu before it leaves the chat.
@@ -207,6 +212,19 @@ export function wirechatChatMenu() {
             } else if (event.key === 'Tab') {
                 event.preventDefault();
                 this.close();
+            }
+        },
+
+        /** The menu stays open, so that several lists can be ticked. */
+        async toggleList(list: MenuList) {
+            const id = this.chat;
+            if (id === null || this.busy) return;
+            this.busy = true;
+            try {
+                await this.$wire.toggleChatList(id, list.id);
+                list.in = !list.in;
+            } finally {
+                this.busy = false;
             }
         },
 

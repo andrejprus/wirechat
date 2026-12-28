@@ -15,6 +15,7 @@
                 @endforeach
                 <x-wirechat::chat-menu-item dusk="chat-menu-mute" x-show="has('mute')" x-on:click="ask('mute')" icon="bell-off">{{ __('wirechat::chat.mute.mute') }}</x-wirechat::chat-menu-item>
                 <x-wirechat::chat-menu-item dusk="chat-menu-unmute" x-show="has('unmute')" x-on:click="run('unmute')" icon="bell">{{ __('wirechat::chat.mute.unmute') }}</x-wirechat::chat-menu-item>
+                <x-wirechat::chat-menu-item dusk="chat-menu-lists" x-show="has('lists')" x-on:click="ask('lists')" icon="list">{{ __('wirechat::lists.add_to_list') }}</x-wirechat::chat-menu-item>
                 <x-wirechat::chat-menu-item dusk="chat-menu-archive" x-show="has('archive')" x-on:click="run('archive')" icon="archive">{{ __('wirechat::lists.archive_chat') }}</x-wirechat::chat-menu-item>
                 <x-wirechat::chat-menu-item dusk="chat-menu-unarchive" x-show="has('unarchive')" x-on:click="run('unarchive')" icon="unarchive">{{ __('wirechat::lists.unarchive_chat') }}</x-wirechat::chat-menu-item>
                 <x-wirechat::chat-menu-item dusk="chat-menu-lock" x-show="has('lock')" x-on:click="run('lock')" icon="lock">{{ __('wirechat::chat_lock.lock_now') }}</x-wirechat::chat-menu-item>
@@ -22,6 +23,17 @@
                 @foreach (['clear' => 'actions.clear_chat.label', 'delete' => 'actions.delete_chat.label', 'leave' => 'actions.exit_group.label'] as $action => $label)
                     <x-wirechat::chat-menu-item dusk="chat-menu-{{ $action }}" x-show="has('{{ $action }}')" x-on:click="ask('{{ $action }}')" :icon="$action" :danger="true">{{ __('wirechat::chat.'.$label) }}</x-wirechat::chat-menu-item>
                 @endforeach
+            </div>
+
+            <div x-show="confirming === 'lists'" class="flex max-h-[60vh] w-64 flex-col overflow-y-auto">
+                <template x-for="list in lists" x-bind:key="list.id">
+                    <x-wirechat::button variant="plain" role="menuitemcheckbox" x-bind:aria-checked="list.in" x-on:click="toggleList(list)"
+                        x-bind:class="{ 'ps-7': list.depth === 2, 'ps-12': list.depth === 3 }" class="wc-dropdown-item min-h-10 pointer-coarse:min-h-11">
+                        <span class="min-w-0 flex-1 truncate text-start" dir="auto" x-text="list.name"></span>
+                        <span x-show="list.in" class="text-emerald-600 dark:text-emerald-400"><x-wirechat::glyph name="check" bare class="size-4" /></span>
+                    </x-wirechat::button>
+                </template>
+                <x-wirechat::chat-menu-item x-on:click="close()" icon="x">{{ __('wirechat::chat.chat_menu.cancel') }}</x-wirechat::chat-menu-item>
             </div>
 
             <div x-show="confirming === 'mute'" class="flex w-64 flex-col">

@@ -2,10 +2,12 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
+use Illuminate\Database\Eloquent\Model;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Services\ChatArchive;
 use Wirechat\Wirechat\Services\ChatLocks;
+use Wirechat\Wirechat\Services\ContactLists;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Mute;
 
@@ -15,12 +17,49 @@ use Wirechat\Wirechat\Support\Mute;
  */
 trait ChatRowActions
 {
-    /** @return array{actions: list<string>}|null */
+    /** @return array{actions: list<string>, lists: list<array{id: int, name: string, depth: int, in: bool}>}|null */
     public function chatMenu(mixed $id): ?array
     {
         $chat = $this->menuChat($id);
 
-        return $chat ? ['actions' => $this->chatMenuActions($chat)] : null;
+        if (! $chat) {
+            return null;
+        }
+
+        $actions = $this->chatMenuActions($chat);
+
+        return ['actions' => $actions, 'lists' => in_array('lists', $actions, true) ? $this->chatMenuLists($chat) : []];
+    }
+
+    /** Puts the chat into one of the viewer's lists, or takes it out. */
+    public function toggleChatList(mixed $id, mixed $list): void
+    {
+        $chat = $this->chatFor($id, 'lists');
+        $lists = app(ContactLists::class);
+        $lists->toggleChat($this->viewer(), $lists->find($this->viewer(), $list), $chat);
+        $this->contactListsChanged();
+    }
+
+    private function viewer(): Model
+    {
+        $viewer = auth()->user();
+        abort_unless($viewer instanceof Model, 401);
+
+        return $viewer;
+    }
+
+    /** @return list<array{id: int, name: string, depth: int, in: bool}> */
+    private function chatMenuLists(Conversation $chat): array
+    {
+        $lists = app(ContactLists::class);
+        $holding = $lists->holding($this->viewer(), $this->contactLists, $chat);
+
+        return array_map(fn (array $row): array => [
+            'id' => $row['list']->getKey(),
+            'name' => $row['list']->icon.' '.$row['list']->name,
+            'depth' => $row['depth'],
+            'in' => in_array($row['list']->getKey(), $holding, true),
+        ], $lists->tree($this->contactLists));
     }
 
     public function markChatRead(mixed $id): void
@@ -159,6 +198,7 @@ trait ChatRowActions
             'unmute' => $muted,
             // Only a group has mentions to say something about.
             'mentions' => $chat->isGroup() && $member !== null && ! $muted,
+            'lists' => $participant !== null && $panel->hasContactLists() && $this->contactLists->isNotEmpty(),
             'archive' => $participant !== null && $panel->hasChatArchive() && $participant->archived_at === null,
             'unarchive' => $participant !== null && $panel->hasChatArchive() && $participant->archived_at !== null,
             'clear' => $open && $own && $panel->hasClearChatAction(),

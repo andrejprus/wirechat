@@ -72,4 +72,13 @@ return [
     'move_to' => 'Move',
     'add_people' => 'Add people',
     'add_selected' => 'Add (:count)',
+    'parent' => 'Inside list',
+    'top_level' => 'Top level',
+    'too_deep' => 'Lists can be nested at most :max levels deep.',
+    'add_to_list' => 'Add to lists',
+    'group_chats' => 'Group chats',
+    'delete_keep' => 'Delete, keep inner lists',
+    'delete_keep_confirm' => 'Delete this list? The lists inside it move up. No chats are deleted.',
+    'delete_all' => 'Delete with inner lists',
+    'delete_all_confirm' => 'Delete this list and every list inside it? No chats are deleted.',
 ];

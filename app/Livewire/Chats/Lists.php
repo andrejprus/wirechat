@@ -56,6 +56,10 @@ class Lists extends ModalComponent
     #[FlatInput]
     public mixed $description = '';
 
+    /** The list this one is inside; empty for none. */
+    #[FlatInput]
+    public mixed $parent = '';
+
     #[FlatInput]
     public mixed $showsChip = true;
 
@@ -138,11 +142,12 @@ class Lists extends ModalComponent
         $this->editing = $found->getKey();
         [$this->name, $this->icon, $this->colour] = [$found->name, $found->icon, $found->colour];
         [$this->description, $this->showsChip, $this->isDefault] = [(string) $found->description, $found->shows_chip, $found->is_default];
+        $this->parent = (string) $found->parent_id;
     }
 
     public function back(): void
     {
-        $this->reset('creating', 'editing', 'name', 'icon', 'colour', 'description', 'showsChip', 'isDefault',
+        $this->reset('creating', 'editing', 'name', 'icon', 'colour', 'description', 'parent', 'showsChip', 'isDefault',
             'search', 'memberSearch', 'memberFilter', 'picked', 'adding', 'target');
         $this->resetValidation();
     }
@@ -164,15 +169,18 @@ class Lists extends ModalComponent
         $list = $this->lists()->save($this->owner(), [
             'name' => $this->name, 'icon' => $this->icon, 'colour' => $this->colour, 'description' => $this->description,
             'shows_chip' => (bool) $this->showsChip, 'is_default' => (bool) $this->isDefault,
+            'parent_id' => is_string($this->parent) && ctype_digit($this->parent) ? (int) $this->parent : null,
         ], $this->editing === null ? null : $this->current());
 
         $this->changed();
         $this->edit($list->getKey());
     }
 
-    public function deleteList(): void
+    public function deleteList(mixed $withInner = false): void
     {
-        $this->lists()->delete($this->current());
+        abort_unless(is_bool($withInner), 422);
+
+        $this->lists()->delete($this->owner(), $withInner, $this->current());
         $this->back();
         $this->changed();
     }
@@ -191,9 +199,8 @@ class Lists extends ModalComponent
     {
         abort_unless($step === 1 || $step === -1, 422);
 
-        $found = $this->lists()->find($this->owner(), $list);
-        $place = array_search($found->getKey(), $this->lists()->of($this->owner())->modelKeys(), true);
-        $this->sortList($found->getKey(), $place + $step);
+        $this->lists()->step($this->owner(), $this->lists()->find($this->owner(), $list), $step);
+        $this->changed();
     }
 
     public function duplicate(): void
@@ -215,7 +222,7 @@ class Lists extends ModalComponent
         $lists = $this->chosenLists();
         abort_if($lists === [], 422);
 
-        $this->lists()->delete(...$lists);
+        $this->lists()->delete($this->owner(), false, ...$lists);
         $this->finishSelecting($lists);
     }
 
@@ -225,7 +232,7 @@ class Lists extends ModalComponent
         $lists = $this->chosenLists();
         abort_if(count($lists) < 2, 422);
 
-        $this->lists()->merge(...$lists);
+        $this->lists()->merge($this->owner(), ...$lists);
         $this->finishSelecting(array_slice($lists, 1));
         $this->edit($lists[0]->getKey());
     }
@@ -250,6 +257,18 @@ class Lists extends ModalComponent
         abort_unless(is_bool($archived), 422);
 
         app(ListChats::class)->archive($this->owner(), $this->panel(), $this->current(), $archived);
+        $this->changed();
+    }
+
+    /** Takes a group or one's own chat out of the open list, or puts it in. */
+    public function toggleGroup(mixed $conversation): void
+    {
+        abort_unless(is_int($conversation) || is_string($conversation), 422);
+
+        $entry = app(ListChats::class)->of($this->owner(), $this->panel())->get($conversation);
+        abort_unless($entry !== null && $entry['peer'] === null, 403);
+
+        $this->lists()->toggleChat($this->owner(), $this->current(), $entry['chat']);
         $this->changed();
     }
 
@@ -310,20 +329,34 @@ class Lists extends ModalComponent
     {
         $owner = $this->owner();
         $panel = $this->panel();
-        $lists = $this->lists()->of($owner)->load('members');
+        $lists = $this->lists()->of($owner)->load('members', 'chats');
         $current = $this->editing === null ? null : $this->current();
         $members = $current === null ? collect() : $this->lists()->members($current);
         $listed = $members->map(fn ($member): string => MorphClassResolver::encode($member->peer_type).'.'.$member->peer_id)->flip();
         $listChats = app(ListChats::class);
         $chats = $listChats->of($owner, $panel);
-        $totals = $lists->mapWithKeys(function (ContactList $list) use ($listChats, $chats): array {
-            $own = $listChats->in($list, $chats);
+        // What is in the inner lists counts for the outer ones too, each chat once.
+        $totals = $lists->mapWithKeys(function (ContactList $list) use ($lists, $listChats, $chats): array {
+            $own = $listChats->in($lists->whereIn('id', $this->lists()->subtree($lists, $list->getKey())), $chats);
 
             return [$list->getKey() => ['chats' => $own->count(), 'unread' => $own->sum('unread'), 'archived' => $own->where('archived', true)->count()]];
         });
 
+        $matching = $this->matching($lists)->modelKeys();
+        // Groups and one's own chat: what is put in by itself, not as a person.
+        $groups = $chats->filter(fn (array $chat): bool => $chat['peer'] === null)->map(fn (array $chat, int|string $id): array => [
+            'id' => $id,
+            'name' => (string) ($chat['chat']->isGroup() ? $chat['chat']->group?->name : $owner->getAttribute('wirechat_name')),
+        ]);
+        $held = $current === null ? collect() : $lists->firstWhere('id', $current->getKey())->chats->pluck('conversation_id');
+
         return view('wirechat::livewire.chats.lists', [
-            'lists' => $this->matching($lists),
+            'rows' => array_values(array_filter($this->lists()->tree($lists), fn (array $row): bool => in_array($row['list']->getKey(), $matching, true))),
+            'matches' => count($matching),
+            'parents' => $this->lists()->parentsFor($lists, $current),
+            'hasInner' => $current !== null && $lists->contains('parent_id', $current->getKey()),
+            'groups' => $groups->only($held->all()),
+            'otherGroups' => $groups->except($held->all()),
             'listCount' => $lists->count(),
             'listing' => ! $this->selecting && $this->text($this->listSearch) === '',
             'totals' => $totals,

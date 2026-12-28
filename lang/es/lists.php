@@ -72,4 +72,13 @@ return [
     'move_to' => 'Mover',
     'add_people' => 'Añadir personas',
     'add_selected' => 'Añadir (:count)',
+    'parent' => 'Dentro de la lista',
+    'top_level' => 'Nivel superior',
+    'too_deep' => 'Las listas se anidan como máximo en :max niveles.',
+    'add_to_list' => 'Añadir a listas',
+    'group_chats' => 'Chats de grupo',
+    'delete_keep' => 'Eliminar y conservar sublistas',
+    'delete_keep_confirm' => '¿Eliminar esta lista? Sus sublistas suben un nivel. No se elimina ningún chat.',
+    'delete_all' => 'Eliminar con sublistas',
+    'delete_all_confirm' => '¿Eliminar esta lista y todas sus sublistas? No se elimina ningún chat.',
 ];

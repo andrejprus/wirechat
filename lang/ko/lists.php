@@ -72,4 +72,13 @@ return [
     'move_to' => '이동',
     'add_people' => '사람 추가',
     'add_selected' => '추가 (:count)',
+    'parent' => '상위 목록',
+    'top_level' => '최상위',
+    'too_deep' => '목록은 최대 :max단계까지 중첩할 수 있습니다.',
+    'add_to_list' => '목록에 추가',
+    'group_chats' => '그룹 채팅',
+    'delete_keep' => '삭제, 하위 목록 유지',
+    'delete_keep_confirm' => '이 목록을 삭제할까요? 하위 목록은 한 단계 위로 올라갑니다. 채팅은 삭제되지 않습니다.',
+    'delete_all' => '하위 목록과 함께 삭제',
+    'delete_all_confirm' => '이 목록과 모든 하위 목록을 삭제할까요? 채팅은 삭제되지 않습니다.',
 ];

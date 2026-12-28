@@ -558,7 +558,8 @@ class Chats extends Component
         }
 
         if ($list = $this->activeContactList()) {
-            $baseQuery = app(ContactLists::class)->filter($baseQuery, $list);
+            $lists = app(ContactLists::class);
+            $baseQuery = $lists->filter($baseQuery, $lists->subtree($this->contactLists, $list->getKey()));
         }
 
         // A search finds archived chats too.

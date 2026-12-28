@@ -72,4 +72,13 @@ return [
     'move_to' => 'Perkelti',
     'add_people' => 'Pridėti žmonių',
     'add_selected' => 'Pridėti (:count)',
+    'parent' => 'Sąraše',
+    'top_level' => 'Viršutinis lygis',
+    'too_deep' => 'Sąrašus galima įdėti ne giliau kaip :max lygiais.',
+    'add_to_list' => 'Pridėti į sąrašus',
+    'group_chats' => 'Grupės pokalbiai',
+    'delete_keep' => 'Ištrinti, vidinius palikti',
+    'delete_keep_confirm' => 'Ištrinti šį sąrašą? Vidiniai sąrašai pakils lygiu aukščiau. Pokalbiai netrinami.',
+    'delete_all' => 'Ištrinti su vidiniais',
+    'delete_all_confirm' => 'Ištrinti šį sąrašą ir visus vidinius? Pokalbiai netrinami.',
 ];

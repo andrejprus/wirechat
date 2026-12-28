@@ -72,4 +72,13 @@ return [
     'move_to' => 'Chuyển',
     'add_people' => 'Thêm người',
     'add_selected' => 'Thêm (:count)',
+    'parent' => 'Nằm trong danh sách',
+    'top_level' => 'Cấp cao nhất',
+    'too_deep' => 'Danh sách lồng nhau tối đa :max cấp.',
+    'add_to_list' => 'Thêm vào danh sách',
+    'group_chats' => 'Trò chuyện nhóm',
+    'delete_keep' => 'Xóa, giữ danh sách con',
+    'delete_keep_confirm' => 'Xóa danh sách này? Các danh sách con chuyển lên một cấp. Không xóa trò chuyện.',
+    'delete_all' => 'Xóa cùng danh sách con',
+    'delete_all_confirm' => 'Xóa danh sách này và mọi danh sách con? Không xóa trò chuyện.',
 ];

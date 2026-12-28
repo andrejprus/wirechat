@@ -72,4 +72,13 @@ return [
     'move_to' => 'Flyt',
     'add_people' => 'Tilføj personer',
     'add_selected' => 'Tilføj (:count)',
+    'parent' => 'Inde i liste',
+    'top_level' => 'Øverste niveau',
+    'too_deep' => 'Lister kan højst indlejres i :max niveauer.',
+    'add_to_list' => 'Føj til lister',
+    'group_chats' => 'Gruppechats',
+    'delete_keep' => 'Slet, behold underlister',
+    'delete_keep_confirm' => 'Slet denne liste? Underlisterne rykker et niveau op. Ingen chats slettes.',
+    'delete_all' => 'Slet med underlister',
+    'delete_all_confirm' => 'Slet denne liste og alle underlister? Ingen chats slettes.',
 ];

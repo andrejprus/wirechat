@@ -44,6 +44,31 @@ trait FiltersByContactList
         return $this->contactLists->first(fn (ContactList $list): bool => $list->getKey() === $this->activeList);
     }
 
+    /**
+     * The outer lists; then, under the one filtered by, the way down to it and
+     * what lies inside it. A hidden chip still shows while it is on that way.
+     *
+     * @return list<array{list: ContactList, onPath: bool}>
+     */
+    public function contactListChips(): array
+    {
+        $lists = app(ContactLists::class);
+        $active = $this->activeContactList();
+        $path = $active === null ? [] : array_map(fn (ContactList $list): int => $list->getKey(), $lists->path($this->contactLists, $active));
+        $chips = [];
+
+        foreach ($lists->tree($this->contactLists) as ['list' => $list]) {
+            $onPath = in_array($list->getKey(), $path, true);
+            $offered = $list->parent_id === null || in_array($list->parent_id, $path, true);
+
+            if ($onPath || ($offered && $list->shows_chip)) {
+                $chips[] = ['list' => $list, 'onPath' => $onPath];
+            }
+        }
+
+        return $chips;
+    }
+
     public function showContactList(mixed $list): void
     {
         $this->activeList = is_int($list) && $this->contactLists->contains(fn (ContactList $own): bool => $own->getKey() === $list) ? $list : 0;

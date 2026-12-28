@@ -72,4 +72,13 @@ return [
     'move_to' => '移動',
     'add_people' => '人を追加',
     'add_selected' => '追加（:count）',
+    'parent' => '親リスト',
+    'top_level' => '最上位',
+    'too_deep' => 'リストの入れ子は :max 階層までです。',
+    'add_to_list' => 'リストに追加',
+    'group_chats' => 'グループチャット',
+    'delete_keep' => '削除（子リストは残す）',
+    'delete_keep_confirm' => 'このリストを削除しますか？子リストは一つ上に移ります。チャットは削除されません。',
+    'delete_all' => '子リストごと削除',
+    'delete_all_confirm' => 'このリストとすべての子リストを削除しますか？チャットは削除されません。',
 ];

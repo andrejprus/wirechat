@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Services;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -10,6 +11,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\MorphPairs;
 use Wirechat\Wirechat\Support\Mute;
 
 /**
@@ -29,7 +31,7 @@ class ListChats
     {
         $query = Wirechat::conversationModel()->newQuery()
             ->whereHasParticipant($owner->getKey(), $owner->getMorphClass())
-            ->privateChats()->listable()->withoutDeleted()->withoutBlanks();
+            ->listable()->withoutDeleted()->withoutBlanks();
 
         if ($panel->hasUnreadIndicator()) {
             $query->withUnreadCountFor($owner);
@@ -37,9 +39,12 @@ class ListChats
 
         $chats = $panel->applyConversationsQueryModifier($query, $owner)->get()->keyBy('id');
 
-        // Both sides of every chat, in one query.
+        // The owner's side of every chat and both sides of the private ones, in one query.
         $sides = Wirechat::participantModelClass()::query()->withoutGlobalScopes()
-            ->whereIn('conversation_id', $chats->keys())->get()->groupBy('conversation_id');
+            ->whereIn('conversation_id', $chats->keys())
+            ->where(fn (Builder $side) => $side->whereIn('conversation_id', $chats->filter(fn (Model $chat): bool => $chat instanceof Conversation && $chat->isPrivate())->keys())
+                ->orWhere(fn (Builder $mine) => MorphPairs::one($mine, $owner, 'participantable')))
+            ->get()->groupBy('conversation_id');
 
         $entries = collect();
 
@@ -56,7 +61,7 @@ class ListChats
             $entries->put($id, [
                 'chat' => $chat,
                 'mine' => $mine,
-                'peer' => $peer === null ? null : self::key($peer->participantable_type, $peer->participantable_id),
+                'peer' => $peer === null || ! ($chat instanceof Conversation && $chat->isPrivate()) ? null : self::key($peer->participantable_type, $peer->participantable_id),
                 // A chat marked unread counts as one.
                 'unread' => max((int) $chat->getAttribute('unread_messages_count'), $mine->marked_unread_at === null ? 0 : 1),
                 'muted' => Mute::active($mine->muted_until),
@@ -73,14 +78,18 @@ class ListChats
     }
 
     /**
+     * What these lists hold among the chats, each chat once.
+     *
+     * @param  Collection<int, ContactList>  $lists  with their members and chats loaded
      * @param  Collection<int|string, ListChat>  $chats  as of() gives them
      * @return Collection<int|string, ListChat>
      */
-    public function in(ContactList $list, Collection $chats): Collection
+    public function in(Collection $lists, Collection $chats): Collection
     {
-        $people = $list->members->mapWithKeys(fn ($member): array => [self::key($member->peer_type, $member->peer_id) => true]);
+        $people = $lists->flatMap->members->mapWithKeys(fn ($member): array => [self::key($member->peer_type, $member->peer_id) => true]);
+        $alone = $lists->flatMap->chats->pluck('conversation_id', 'conversation_id');
 
-        return $chats->filter(fn (array $chat): bool => $people->has((string) $chat['peer']));
+        return $chats->filter(fn (array $chat, int|string $id): bool => $alone->has($id) || $people->has((string) $chat['peer']));
     }
 
     /** Marks as read what is unread. Receipts follow, as when each chat is opened. */
@@ -111,7 +120,11 @@ class ListChats
 
     private function each(Model $owner, Panel $panel, ContactList $list, callable $act): void
     {
-        foreach ($this->in($list->load('members'), $this->of($owner, $panel)) as $chat) {
+        $lists = app(ContactLists::class);
+        $all = $lists->of($owner);
+        $inside = $all->whereIn('id', $lists->subtree($all, $list->getKey()))->load('members', 'chats');
+
+        foreach ($this->in($inside, $this->of($owner, $panel)) as $chat) {
             if (Access::conversation($owner, 'viewChat', $chat['chat'])) {
                 $act($chat);
             }

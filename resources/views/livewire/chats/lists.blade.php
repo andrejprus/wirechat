@@ -21,13 +21,14 @@
 
             @if ($listCount === 0)
                 <x-wirechat::empty-state>{{ __('wirechat::lists.no_lists') }}</x-wirechat::empty-state>
-            @elseif ($lists->isEmpty())
+            @elseif ($matches === 0)
                 <p class="px-1 text-sm text-zinc-500 dark:text-zinc-400" role="status">{{ __('wirechat::lists.none_found') }}</p>
             @endif
 
             <ul @if ($listing) wire:sort="sortList" @endif>
-                @foreach ($lists as $list)
-                    <li wire:key="list-{{ $list->id }}" @if ($listing) wire:sort:item="{{ $list->id }}" @endif>
+                @foreach ($rows as ['list' => $list, 'depth' => $depth])
+                    <li wire:key="list-{{ $list->id }}" @if ($listing) wire:sort:item="{{ $list->id }}" @endif
+                        @class(['ps-5' => $depth === 2, 'ps-10' => $depth === 3])>
                         @if ($selecting)
                             <div class="flex min-h-12 items-center gap-3 px-4 py-1">
                                 <x-wirechat::check wire:model.live="chosen" value="{{ $list->id }}">
@@ -98,6 +99,20 @@
                     <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error>
                 @enderror
                 @error('icon')
+                    <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error>
+                @enderror
+
+                @if ($parents !== [])
+                    <x-wirechat::label for="{{ $this->getId() }}-parent" class="text-sm">{{ __('wirechat::lists.parent') }}</x-wirechat::label>
+                    <x-wirechat::select wire:model="parent" id="{{ $this->getId() }}-parent" dusk="contact-list-parent"
+                        class="-mt-2 h-10 w-full rounded-lg border border-zinc-300 bg-white px-2 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600 dark:bg-zinc-900">
+                        <option value="">{{ __('wirechat::lists.top_level') }}</option>
+                        @foreach ($parents as $row)
+                            <option value="{{ $row['list']->id }}">{{ str_repeat('— ', $row['depth'] - 1) }}{{ $row['list']->icon }} {{ $row['list']->name }}</option>
+                        @endforeach
+                    </x-wirechat::select>
+                @endif
+                @error('parent')
                     <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error>
                 @enderror
 
@@ -284,6 +299,34 @@
                     @endif
                 </section>
 
+                <section class="wc-settings-group shrink-0 overflow-hidden" aria-label="{{ __('wirechat::lists.group_chats') }}">
+                    <h3 class="px-4 pt-3 pb-1 text-sm font-semibold">{{ __('wirechat::lists.group_chats') }}</h3>
+                    <ul>
+                        @foreach ($groups as $group)
+                            <li wire:key="held-{{ $group['id'] }}" class="flex min-h-12 items-center gap-3 px-4">
+                                <x-wirechat::glyph name="users" class="text-emerald-600 dark:text-emerald-400" />
+                                <span class="min-w-0 flex-1 truncate" dir="auto">{{ $group['name'] }}</span>
+                                <x-wirechat::header-button wire:click="toggleGroup('{{ $group['id'] }}')" wire:loading.attr="disabled" wire:target="toggleGroup"
+                                    aria-label="{{ __('wirechat::lists.remove_person', ['name' => $group['name']]) }}" title="{{ __('wirechat::lists.remove_person', ['name' => $group['name']]) }}">
+                                    <x-wirechat::glyph name="x" bare class="size-4" />
+                                </x-wirechat::header-button>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <ul class="max-h-48 overflow-y-auto border-t border-zinc-200 dark:border-zinc-700">
+                        @foreach ($otherGroups as $group)
+                            <li wire:key="group-{{ $group['id'] }}">
+                                <x-wirechat::info.row wire:click="toggleGroup('{{ $group['id'] }}')" wire:loading.attr="disabled" wire:target="toggleGroup"
+                                    aria-label="{{ __('wirechat::lists.add_person', ['name' => $group['name']]) }}">
+                                    <x-wirechat::glyph name="users" class="text-zinc-500" />
+                                    <span class="min-w-0 flex-1 truncate" dir="auto">{{ $group['name'] }}</span>
+                                    <x-wirechat::glyph name="plus" />
+                                </x-wirechat::info.row>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+
                 <div class="flex shrink-0 flex-col gap-2">
                     @if ($offersGroup)
                         <x-wirechat::actions.open-modal component="wirechat.new.group" :widget="$this->isWidget()" :panel="$this->panel"
@@ -293,10 +336,16 @@
                         </x-wirechat::actions.open-modal>
                     @endif
 
-                    <x-wirechat::button variant="danger" full-width icon="trash" wire:click="deleteList" wire:confirm="{{ __('wirechat::lists.delete_confirm') }}"
+                    <x-wirechat::button variant="danger" full-width icon="trash" wire:click="deleteList" wire:confirm="{{ __($hasInner ? 'wirechat::lists.delete_keep_confirm' : 'wirechat::lists.delete_confirm') }}"
                         data-wc-danger wire:loading.attr="disabled" wire:target="deleteList" dusk="contact-list-delete">
-                        {{ __('wirechat::lists.delete') }}
+                        {{ __($hasInner ? 'wirechat::lists.delete_keep' : 'wirechat::lists.delete') }}
                     </x-wirechat::button>
+                    @if ($hasInner)
+                        <x-wirechat::button variant="danger" full-width icon="trash" wire:click="deleteList(true)" wire:confirm="{{ __('wirechat::lists.delete_all_confirm') }}"
+                            data-wc-danger wire:loading.attr="disabled" wire:target="deleteList" dusk="contact-list-delete-all">
+                            {{ __('wirechat::lists.delete_all') }}
+                        </x-wirechat::button>
+                    @endif
                 </div>
             @endif
         </div>

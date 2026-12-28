@@ -72,4 +72,13 @@ return [
     'move_to' => 'Siirrä',
     'add_people' => 'Lisää henkilöitä',
     'add_selected' => 'Lisää (:count)',
+    'parent' => 'Listan sisällä',
+    'top_level' => 'Ylin taso',
+    'too_deep' => 'Listoja voi olla sisäkkäin enintään :max tasoa.',
+    'add_to_list' => 'Lisää listoihin',
+    'group_chats' => 'Ryhmäkeskustelut',
+    'delete_keep' => 'Poista, säilytä alalistat',
+    'delete_keep_confirm' => 'Poistetaanko lista? Sen alalistat siirtyvät tason ylemmäs. Keskusteluja ei poisteta.',
+    'delete_all' => 'Poista alalistoineen',
+    'delete_all_confirm' => 'Poistetaanko lista ja kaikki sen alalistat? Keskusteluja ei poisteta.',
 ];

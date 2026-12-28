@@ -72,4 +72,13 @@ return [
     'move_to' => 'Áthelyezés',
     'add_people' => 'Személyek hozzáadása',
     'add_selected' => 'Hozzáadás (:count)',
+    'parent' => 'Ezen a listán belül',
+    'top_level' => 'Legfelső szint',
+    'too_deep' => 'A listák legfeljebb :max szint mélyen ágyazhatók.',
+    'add_to_list' => 'Hozzáadás listákhoz',
+    'group_chats' => 'Csoportos csevegések',
+    'delete_keep' => 'Törlés, allisták megtartása',
+    'delete_keep_confirm' => 'Törlöd a listát? Az allistái egy szinttel feljebb kerülnek. Csevegés nem törlődik.',
+    'delete_all' => 'Törlés allistákkal',
+    'delete_all_confirm' => 'Törlöd a listát és minden allistáját? Csevegés nem törlődik.',
 ];

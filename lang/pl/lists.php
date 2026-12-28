@@ -72,4 +72,13 @@ return [
     'move_to' => 'Przenieś',
     'add_people' => 'Dodaj osoby',
     'add_selected' => 'Dodaj (:count)',
+    'parent' => 'Wewnątrz listy',
+    'top_level' => 'Najwyższy poziom',
+    'too_deep' => 'Listy można zagnieżdżać najwyżej na :max poziomach.',
+    'add_to_list' => 'Dodaj do list',
+    'group_chats' => 'Czaty grupowe',
+    'delete_keep' => 'Usuń, zachowaj listy wewnętrzne',
+    'delete_keep_confirm' => 'Usunąć tę listę? Listy wewnętrzne przejdą poziom wyżej. Czaty nie są usuwane.',
+    'delete_all' => 'Usuń z listami wewnętrznymi',
+    'delete_all_confirm' => 'Usunąć tę listę i wszystkie wewnętrzne? Czaty nie są usuwane.',
 ];

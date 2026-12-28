@@ -72,4 +72,13 @@ return [
     'move_to' => 'Verplaatsen',
     'add_people' => 'Personen toevoegen',
     'add_selected' => 'Toevoegen (:count)',
+    'parent' => 'In lijst',
+    'top_level' => 'Bovenste niveau',
+    'too_deep' => 'Lijsten kunnen hoogstens :max niveaus diep zijn.',
+    'add_to_list' => 'Aan lijsten toevoegen',
+    'group_chats' => 'Groepschats',
+    'delete_keep' => 'Verwijderen, sublijsten houden',
+    'delete_keep_confirm' => 'Deze lijst verwijderen? De sublijsten schuiven omhoog. Chats blijven bestaan.',
+    'delete_all' => 'Met sublijsten verwijderen',
+    'delete_all_confirm' => 'Deze lijst en alle sublijsten verwijderen? Chats blijven bestaan.',
 ];
