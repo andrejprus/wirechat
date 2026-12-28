@@ -34,8 +34,9 @@ export function wirechatStatusEmoji() {
             const text = event.clipboardData?.getData('text').trim();
             if (!text) return;
             this.emojiChosen = false;
-            // Far longer than any emoji, so what is cut off could never have been one.
-            void this.$wire.pasteEmoji(text.slice(0, 64));
+            // No emoji is this long. It is not cut to size: the rest could pass for one, and half
+            // a pair of surrogates would break the request. The server refuses the empty text.
+            void this.$wire.pasteEmoji(text.length > 64 ? '' : text);
         },
         clearEmoji() {
             this.$wire.emoji = '';
