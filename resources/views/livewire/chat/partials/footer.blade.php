@@ -16,7 +16,7 @@
                     <x-wirechat::button
                         variant="plain"
                         wire:click="dismissMessageRequest"
-                        class="inline-flex items-center justify-center rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                        class="wc-gradient-neutral inline-flex items-center justify-center rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-zinc-800"
                         icon="x"
                     >
                         {{ __('wirechat::chat.message_request.actions.dismiss.label') }}
@@ -25,7 +25,7 @@
                     <x-wirechat::button
                         variant="plain"
                         wire:click="acceptMessageRequest"
-                        class="inline-flex items-center justify-center rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                        class="wc-gradient inline-flex items-center justify-center rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
                         icon="check"
                     >
                         {{ __('wirechat::chat.message_request.actions.accept.label') }}
