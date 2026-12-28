@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Notification as Notifications;
 /** Tells an owner of something that happened to the way into the account. */
 class SecurityNotice extends Notification
 {
-    /** @param  'email_changed'|'two_factor_reset'|'two_factor_attempts'  $event */
+    /** @param  'email_changed'|'two_factor_reset'|'two_factor_attempts'|'sign_in_locked'  $event */
     public function __construct(private readonly string $event) {}
 
     /** To the given address in the owner's language. A mail server that is down changes nothing else. */

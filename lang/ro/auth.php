@@ -114,6 +114,8 @@ return [
         'password_confirmation' => 'Confirmă parola',
     ],
     'errors' => [
+        'locked' => 'Prea multe încercări eșuate. Încercați din nou peste :time.',
+        'unlocked' => 'Acum puteți încerca din nou.',
         'failed' => 'Adresa de e-mail sau parola este incorectă.',
         'throttle' => 'Prea multe încercări. Încearcă din nou peste :seconds s.',
         'reset' => 'Linkul de resetare a parolei nu este valid sau a expirat.',

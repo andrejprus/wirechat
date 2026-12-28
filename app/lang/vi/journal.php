@@ -4,6 +4,7 @@ return [
     'results' => ['success' => 'Đã xong', 'refused' => 'Đã từ chối'],
     'subjects' => ['user' => 'Tài khoản', 'group' => 'Nhóm', 'report' => 'Báo cáo', 'role' => 'Vai trò', 'setting' => 'Cài đặt', 'reason' => 'Lý do', 'announcement' => 'Thông báo'],
     'actions' => [
+        'sign_in_lock_lifted' => 'Đã gỡ khóa đăng nhập',
         'action_undone' => 'Đã hoàn tác thao tác',
         'sessions_ended' => 'Đã kết thúc các phiên',
         'announcement_saved' => 'Đã lưu thông báo', 'announcement_sent' => 'Đã gửi thông báo', 'announcement_withdrawn' => 'Đã thu hồi thông báo',

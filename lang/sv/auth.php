@@ -114,6 +114,8 @@ return [
         'password_confirmation' => 'Bekräfta lösenord',
     ],
     'errors' => [
+        'locked' => 'För många misslyckade försök. Försök igen om :time.',
+        'unlocked' => 'Du kan försöka igen nu.',
         'failed' => 'Fel e-postadress eller lösenord.',
         'throttle' => 'För många försök. Försök igen om :seconds s.',
         'reset' => 'Återställningslänken är ogiltig eller har gått ut.',

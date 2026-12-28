@@ -14,4 +14,8 @@ return [
         'subject' => 'Ismételten hibás ellenőrző kódok',
         'line' => 'Megadták a jelszavát, majd sok hibás ellenőrző kódot. Ha nem Ön volt, azonnal változtasson jelszót.',
     ],
+    'sign_in_locked' => [
+        'subject' => 'A fiókjába való bejelentkezés ideiglenesen zárolva van',
+        'line' => 'A fiókjához különböző helyekről sok hibás jelszót adtak meg, ezért az új eszközökről történő bejelentkezés néhány percre szünetel. A korábban használt eszközöket ez nem érinti. Ha nem Ön volt, változtassa meg a jelszavát.',
+    ],
 ];

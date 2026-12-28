@@ -4,6 +4,7 @@ return [
     'results' => ['success' => 'Done', 'refused' => 'Refused'],
     'subjects' => ['user' => 'Account', 'group' => 'Group', 'report' => 'Report', 'role' => 'Role', 'setting' => 'Setting', 'reason' => 'Reason', 'announcement' => 'Announcement'],
     'actions' => [
+        'sign_in_lock_lifted' => 'Sign-in lock lifted',
         'action_undone' => 'Action undone',
         'sessions_ended' => 'Sessions ended',
         'announcement_saved' => 'Announcement saved', 'announcement_sent' => 'Announcement sent', 'announcement_withdrawn' => 'Announcement withdrawn',

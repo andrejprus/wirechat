@@ -14,4 +14,8 @@ return [
         'subject' => 'Upprepade felaktiga tvåstegskoder',
         'line' => 'Ditt lösenord angavs, följt av många felaktiga tvåstegskoder. Om det inte var du, byt lösenord nu.',
     ],
+    'sign_in_locked' => [
+        'subject' => 'Inloggningen till ditt konto är tillfälligt spärrad',
+        'line' => 'Många felaktiga lösenord har angetts för ditt konto från olika platser, så inloggning från nya enheter är pausad i några minuter. Enheter du har använt tidigare påverkas inte. Om det inte var du, byt lösenord.',
+    ],
 ];

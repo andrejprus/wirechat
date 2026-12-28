@@ -4,6 +4,7 @@ return [
     'results' => ['success' => 'Izpildīts', 'refused' => 'Atteikts'],
     'subjects' => ['user' => 'Konts', 'group' => 'Grupa', 'report' => 'Sūdzība', 'role' => 'Loma', 'setting' => 'Iestatījums', 'reason' => 'Iemesls', 'announcement' => 'Paziņojums'],
     'actions' => [
+        'sign_in_lock_lifted' => 'Pierakstīšanās bloķējums noņemts',
         'action_undone' => 'Darbība atsaukta',
         'sessions_ended' => 'Sesijas pārtrauktas',
         'announcement_saved' => 'Paziņojums saglabāts', 'announcement_sent' => 'Paziņojums nosūtīts', 'announcement_withdrawn' => 'Paziņojums atsaukts',

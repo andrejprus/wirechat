@@ -114,6 +114,8 @@ return [
         'password_confirmation' => 'Apstiprini paroli',
     ],
     'errors' => [
+        'locked' => 'Pārāk daudz neveiksmīgu mēģinājumu. Mēģiniet vēlreiz pēc :time.',
+        'unlocked' => 'Tagad varat mēģināt vēlreiz.',
         'failed' => 'Nepareiza e-pasta adrese vai parole.',
         'throttle' => 'Pārāk daudz mēģinājumu. Mēģini vēlreiz pēc :seconds s.',
         'reset' => 'Šī paroles atiestatīšanas saite nav derīga vai tās derīguma termiņš ir beidzies.',

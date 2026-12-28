@@ -4,6 +4,7 @@ return [
     'results' => ['success' => 'Vykonané', 'refused' => 'Odmietnuté'],
     'subjects' => ['user' => 'Účet', 'group' => 'Skupina', 'report' => 'Hlásenie', 'role' => 'Rola', 'setting' => 'Nastavenie', 'reason' => 'Dôvod', 'announcement' => 'Oznámenie'],
     'actions' => [
+        'sign_in_lock_lifted' => 'Blokovanie prihlásenia zrušené',
         'action_undone' => 'Akcia vrátená späť',
         'sessions_ended' => 'Relácie ukončené',
         'announcement_saved' => 'Oznámenie uložené', 'announcement_sent' => 'Oznámenie odoslané', 'announcement_withdrawn' => 'Oznámenie stiahnuté',

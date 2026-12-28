@@ -14,4 +14,8 @@ return [
         'subject' => 'Coduri de verificare greșite în mod repetat',
         'line' => 'A fost introdusă parola dumneavoastră, urmată de multe coduri de verificare greșite. Dacă nu ați fost dumneavoastră, schimbați parola acum.',
     ],
+    'sign_in_locked' => [
+        'subject' => 'Autentificarea în contul dvs. este blocată temporar',
+        'line' => 'Pentru contul dvs. au fost introduse multe parole greșite din locuri diferite, așa că autentificarea de pe dispozitive noi este suspendată câteva minute. Dispozitivele folosite anterior nu sunt afectate. Dacă nu ați fost dvs., schimbați parola.',
+    ],
 ];

@@ -4,6 +4,7 @@ return [
     'results' => ['success' => '완료', 'refused' => '거절됨'],
     'subjects' => ['user' => '계정', 'group' => '그룹', 'report' => '신고', 'role' => '역할', 'setting' => '설정', 'reason' => '사유', 'announcement' => '공지'],
     'actions' => [
+        'sign_in_lock_lifted' => '로그인 잠금 해제됨',
         'action_undone' => '작업 실행 취소됨',
         'sessions_ended' => '세션 종료됨',
         'announcement_saved' => '공지 저장됨', 'announcement_sent' => '공지 보냄', 'announcement_withdrawn' => '공지 철회됨',

@@ -14,4 +14,8 @@ return [
         'subject' => 'Ripetuti codici a due fattori errati',
         'line' => 'È stata inserita la tua password, seguita da molti codici a due fattori errati. Se non sei stato tu, cambia subito la password.',
     ],
+    'sign_in_locked' => [
+        'subject' => 'L’accesso al tuo account è temporaneamente bloccato',
+        'line' => 'Per il tuo account sono state inserite molte password errate da luoghi diversi, quindi l’accesso da nuovi dispositivi è sospeso per alcuni minuti. I dispositivi già usati non sono interessati. Se non eri tu, cambia la password.',
+    ],
 ];

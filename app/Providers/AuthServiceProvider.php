@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Admin\SessionRegistry;
 use App\Auth\DeviceUserProvider;
+use App\Auth\SignInLocks;
 use App\Auth\TrustedDevices;
 use App\Http\Middleware\BlockPasswordlessSignIn;
 use App\Http\Middleware\DemoCapacity;
@@ -29,6 +30,7 @@ use App\View\Composers\AuthMail;
 use App\View\Composers\AuthProfileEntry;
 use App\View\Composers\Brand;
 use App\View\Composers\LocaleSelector;
+use App\View\Composers\LockNotice;
 use App\View\Composers\SignInOptions;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -65,6 +67,7 @@ class AuthServiceProvider extends ServiceProvider
         // Registered beside the views they fill, so those render wherever this provider is loaded.
         View::composer(['app::auth.layout', 'app::layouts.app-shell', 'app::banner'], Brand::class);
         View::composer(['app::auth.login', 'app::auth.register'], SignInOptions::class);
+        View::composer('app::auth.layout', LockNotice::class);
         View::composer('app::auth.field', AuthField::class);
         View::composer('app::auth.icon', AuthIcon::class);
         View::composer(['app::auth.locale', 'app::settings.language', 'app::settings.preferences'], LocaleSelector::class);
@@ -132,6 +135,12 @@ class AuthServiceProvider extends ServiceProvider
         Route::middleware('web')->group($root.'/routes/auth.php');
 
         $this->configureDevices();
+        // A reset, a change in the settings or by an administrator.
+        User::updated(function (User $user): void {
+            if ($user->wasChanged('password')) {
+                $this->app->make(SignInLocks::class)->forget($user);
+            }
+        });
 
         $this->configureResetMail();
         $this->configureVerificationMail();

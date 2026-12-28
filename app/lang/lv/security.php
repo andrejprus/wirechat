@@ -14,4 +14,8 @@ return [
         'subject' => 'Atkārtoti nepareizi apstiprinājuma kodi',
         'line' => 'Tika ievadīta jūsu parole un pēc tam daudzi nepareizi apstiprinājuma kodi. Ja tas nebijāt jūs, nekavējoties nomainiet paroli.',
     ],
+    'sign_in_locked' => [
+        'subject' => 'Pierakstīšanās jūsu kontā ir uz laiku bloķēta',
+        'line' => 'Jūsu kontam no dažādām vietām ievadīts daudz nepareizu paroļu, tāpēc pierakstīšanās no jaunām ierīcēm uz dažām minūtēm ir apturēta. Iepriekš lietotās ierīces tas neskar. Ja tas nebijāt jūs, nomainiet paroli.',
+    ],
 ];

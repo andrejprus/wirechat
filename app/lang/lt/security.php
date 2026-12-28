@@ -14,4 +14,8 @@ return [
         'subject' => 'Pakartotinai neteisingi patvirtinimo kodai',
         'line' => 'Buvo įvestas jūsų slaptažodis, o po to daug neteisingų patvirtinimo kodų. Jei tai buvote ne jūs, tuoj pat pakeiskite slaptažodį.',
     ],
+    'sign_in_locked' => [
+        'subject' => 'Prisijungimas prie jūsų paskyros laikinai užblokuotas',
+        'line' => 'Iš skirtingų vietų į jūsų paskyrą buvo įvesta daug neteisingų slaptažodžių, todėl prisijungimas iš naujų įrenginių kelioms minutėms sustabdytas. Anksčiau naudotų įrenginių tai neliečia. Jei tai buvote ne jūs, pakeiskite slaptažodį.',
+    ],
 ];

@@ -14,4 +14,8 @@ return [
         'subject' => 'Códigos de verificación erróneos repetidos',
         'line' => 'Se introdujo su contraseña y después muchos códigos de verificación erróneos. Si no fue usted, cambie su contraseña ahora.',
     ],
+    'sign_in_locked' => [
+        'subject' => 'El acceso a tu cuenta está bloqueado temporalmente',
+        'line' => 'Se han introducido muchas contraseñas incorrectas para tu cuenta desde distintos lugares, así que el acceso desde dispositivos nuevos se ha pausado unos minutos. Los dispositivos que ya usaste no se ven afectados. Si no fuiste tú, cambia tu contraseña.',
+    ],
 ];

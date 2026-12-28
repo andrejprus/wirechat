@@ -114,6 +114,8 @@ return [
         'password_confirmation' => '确认密码',
     ],
     'errors' => [
+        'locked' => '失败次数过多。请在 :time 后重试。',
+        'unlocked' => '现在可以重试了。',
         'failed' => '邮箱或密码错误。',
         'throttle' => '尝试次数过多。请在 :seconds 秒后重试。',
         'reset' => '此重置链接无效或已过期。',

@@ -114,6 +114,8 @@ return [
         'password_confirmation' => 'Konfirmasi kata sandi',
     ],
     'errors' => [
+        'locked' => 'Terlalu banyak percobaan gagal. Coba lagi dalam :time.',
+        'unlocked' => 'Anda sekarang bisa mencoba lagi.',
         'failed' => 'Email atau kata sandi salah.',
         'throttle' => 'Terlalu banyak percobaan. Coba lagi dalam :seconds detik.',
         'reset' => 'Tautan pengaturan ulang kata sandi ini tidak valid atau sudah kedaluwarsa.',

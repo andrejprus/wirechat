@@ -114,6 +114,8 @@ return [
         'password_confirmation' => 'Confirmar palavra-passe',
     ],
     'errors' => [
+        'locked' => 'Demasiadas tentativas falhadas. Tente novamente dentro de :time.',
+        'unlocked' => 'Já pode tentar novamente.',
         'failed' => 'O email ou a palavra-passe estão incorretos.',
         'throttle' => 'Demasiadas tentativas. Volta a tentar dentro de :seconds s.',
         'reset' => 'A ligação para repor a palavra-passe é inválida ou já expirou.',

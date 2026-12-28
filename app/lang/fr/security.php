@@ -14,4 +14,8 @@ return [
         'subject' => 'Codes à deux facteurs erronés à répétition',
         'line' => 'Votre mot de passe a été saisi, suivi de nombreux codes à deux facteurs erronés. Si ce n’était pas vous, changez votre mot de passe maintenant.',
     ],
+    'sign_in_locked' => [
+        'subject' => 'La connexion à votre compte est temporairement bloquée',
+        'line' => 'De nombreux mots de passe erronés ont été saisis pour votre compte depuis différents endroits : la connexion depuis de nouveaux appareils est suspendue quelques minutes. Les appareils déjà utilisés ne sont pas concernés. Si ce n’était pas vous, changez votre mot de passe.',
+    ],
 ];

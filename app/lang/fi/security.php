@@ -14,4 +14,8 @@ return [
         'subject' => 'Toistuvia vääriä vahvistuskoodeja',
         'line' => 'Salasanasi annettiin, minkä jälkeen syötettiin monta väärää vahvistuskoodia. Jos se et ollut sinä, vaihda salasanasi heti.',
     ],
+    'sign_in_locked' => [
+        'subject' => 'Kirjautuminen tilillesi on tilapäisesti lukittu',
+        'line' => 'Tilillesi on annettu monta väärää salasanaa eri paikoista, joten kirjautuminen uusilta laitteilta on keskeytetty muutamaksi minuutiksi. Aiemmin käyttämiisi laitteisiin tämä ei vaikuta. Jos se et ollut sinä, vaihda salasanasi.',
+    ],
 ];

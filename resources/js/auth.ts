@@ -30,3 +30,25 @@ for (const select of document.querySelectorAll<HTMLSelectElement>('[data-submit-
         select.form?.requestSubmit();
     });
 }
+
+// The time left of a locked form, counted from a deadline so that a sleeping tab stays right.
+for (const notice of document.querySelectorAll<HTMLElement>('[data-lock-seconds]')) {
+    const clock = notice.querySelector('[data-lock-clock]');
+    if (!clock) continue;
+
+    const until = Date.now() + Number(notice.dataset.lockSeconds) * 1000;
+    const two = (value: number) => String(value).padStart(2, '0');
+    const timer = window.setInterval(() => {
+        const left = Math.ceil((until - Date.now()) / 1000);
+        if (left <= 0) {
+            window.clearInterval(timer);
+            notice.textContent = notice.dataset.lockDone ?? '';
+            return;
+        }
+        const minutes = Math.floor(left / 60);
+        clock.textContent =
+            left >= 3600
+                ? `${Math.floor(left / 3600)}:${two(minutes % 60)}:${two(left % 60)}`
+                : `${minutes}:${two(left % 60)}`;
+    }, 1000);
+}

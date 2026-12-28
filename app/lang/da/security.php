@@ -14,4 +14,8 @@ return [
         'subject' => 'Gentagne forkerte totrinskoder',
         'line' => 'Din adgangskode blev indtastet, efterfulgt af mange forkerte totrinskoder. Hvis det ikke var dig, så skift adgangskode nu.',
     ],
+    'sign_in_locked' => [
+        'subject' => 'Login på din konto er midlertidigt spærret',
+        'line' => 'Der er indtastet mange forkerte adgangskoder til din konto fra forskellige steder, så login fra nye enheder er sat på pause i nogle minutter. Enheder, du har brugt før, er ikke berørt. Hvis det ikke var dig, så skift din adgangskode.',
+    ],
 ];

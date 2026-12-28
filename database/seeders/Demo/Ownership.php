@@ -41,6 +41,7 @@ final readonly class Ownership
         'sign_ins' => ['user_id' => 'user'],
         'sign_in_alerts' => ['user_id' => 'user'],
         'sign_in_baseline' => ['user_id' => 'user'],
+        'sign_in_locks' => ['user_id' => 'user'],
         'trusted_devices' => ['user_id' => 'user'],
         'user_sessions' => ['user_id' => 'user'],
         'announcement_reads' => ['user_id' => 'user'],

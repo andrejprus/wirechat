@@ -12,6 +12,7 @@ use App\Moderation\SignIn;
 use App\Moderation\ViewerZone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\View\View;
 use Livewire\Component;
 use Wirechat\Wirechat\Support\Like;
 
@@ -19,6 +20,13 @@ class SignIns extends Component
 {
     /** @use ListsRecords<SignIn> */
     use AuthorizesAdministrator, EndsAccountSessions, ListsRecords;
+
+    public function render(): View
+    {
+        $this->administrator();
+
+        return $this->listView(['before' => 'app::admin.sign-in-locks-slot']);
+    }
 
     protected function ability(): string
     {

@@ -14,4 +14,8 @@ return [
         'subject' => 'Wielokrotnie błędne kody weryfikacyjne',
         'line' => 'Podano Twoje hasło, a potem wiele błędnych kodów weryfikacyjnych. Jeśli to nie Ty, natychmiast zmień hasło.',
     ],
+    'sign_in_locked' => [
+        'subject' => 'Logowanie na Twoje konto jest chwilowo zablokowane',
+        'line' => 'Z różnych miejsc wpisano wiele błędnych haseł do Twojego konta, dlatego logowanie z nowych urządzeń jest wstrzymane na kilka minut. Urządzeń używanych wcześniej to nie dotyczy. Jeśli to nie Ty, zmień hasło.',
+    ],
 ];

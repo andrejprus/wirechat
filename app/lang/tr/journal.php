@@ -4,6 +4,7 @@ return [
     'results' => ['success' => 'Tamamlandı', 'refused' => 'Reddedildi'],
     'subjects' => ['user' => 'Hesap', 'group' => 'Grup', 'report' => 'Şikâyet', 'role' => 'Rol', 'setting' => 'Ayar', 'reason' => 'Neden', 'announcement' => 'Duyuru'],
     'actions' => [
+        'sign_in_lock_lifted' => 'Giriş kilidi kaldırıldı',
         'action_undone' => 'İşlem geri alındı',
         'sessions_ended' => 'Oturumlar sonlandırıldı',
         'announcement_saved' => 'Duyuru kaydedildi', 'announcement_sent' => 'Duyuru gönderildi', 'announcement_withdrawn' => 'Duyuru geri çekildi',

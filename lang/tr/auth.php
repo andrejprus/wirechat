@@ -114,6 +114,8 @@ return [
         'password_confirmation' => 'Parolayı onayla',
     ],
     'errors' => [
+        'locked' => 'Çok fazla başarısız deneme. :time sonra tekrar deneyin.',
+        'unlocked' => 'Şimdi tekrar deneyebilirsiniz.',
         'failed' => 'E-posta veya parola hatalı.',
         'throttle' => 'Çok fazla deneme. Lütfen :seconds saniye sonra tekrar deneyin.',
         'reset' => 'Bu bağlantı geçersiz veya süresi dolmuş.',

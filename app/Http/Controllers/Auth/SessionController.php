@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Auth\SignInLocks;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -20,20 +20,17 @@ class SessionController extends AuthController
         return view('app::auth.login');
     }
 
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(LoginRequest $request, SignInLocks $locks): RedirectResponse
     {
         $credentials = $request->validated();
 
-        $key = 'auth-login:'.$credentials['email'].'|'.$request->ip();
-
-        // Caps guesses at one account from many addresses. One address cannot
-        // reach it (5 a minute) and so cannot lock the owner out. The same for
-        // unknown addresses, so it does not tell which accounts exist.
-        $account = 'auth-login-account:'.$credentials['email'];
-
         $this->throttle('auth-login-ip:'.$request->ip(), 30);
-        $this->throttle($key, 5);
-        $this->throttle($account, 30, 300);
+        // Counted before the password is looked at, so parallel guesses cannot slip past.
+        $attempt = $locks->signIn($request, $credentials['email']);
+
+        if ($attempt->wait > 0) {
+            $this->refuseLocked($attempt->wait);
+        }
 
         $blocked = null;
         // Asked only once the password is right, so it tells a stranger nothing.
@@ -45,17 +42,21 @@ class SessionController extends AuthController
 
         if (! Auth::attemptWhen($credentials, $allowed, $request->boolean('remember'))) {
             if ($blocked) {
+                $locks->succeeded($attempt);
                 $request->session()->regenerate();
                 RestrictionController::remember($request, $blocked);
 
                 return redirect()->route('account.restriction');
             }
 
+            if (($wait = $locks->failed($attempt)) > 0) {
+                $this->refuseLocked($wait);
+            }
+
             throw ValidationException::withMessages(['email' => __('app::auth.errors.failed')]);
         }
 
-        RateLimiter::clear($key);
-        RateLimiter::clear($account);
+        $locks->succeeded($attempt);
         $request->session()->regenerate();
 
         // Keeps the rest of the session, such as a pending group invite.

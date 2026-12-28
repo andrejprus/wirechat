@@ -114,6 +114,8 @@ return [
         'password_confirmation' => 'Potvrzení hesla',
     ],
     'errors' => [
+        'locked' => 'Příliš mnoho neúspěšných pokusů. Zkuste to znovu za :time.',
+        'unlocked' => 'Teď to můžete zkusit znovu.',
         'failed' => 'Nesprávný e-mail nebo heslo.',
         'throttle' => 'Příliš mnoho pokusů. Zkuste to znovu za :seconds s.',
         'reset' => 'Odkaz pro obnovení hesla je neplatný nebo již vypršel.',

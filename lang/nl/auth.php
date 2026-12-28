@@ -114,6 +114,8 @@ return [
         'password_confirmation' => 'Wachtwoord bevestigen',
     ],
     'errors' => [
+        'locked' => 'Te veel mislukte pogingen. Probeer het over :time opnieuw.',
+        'unlocked' => 'Je kunt het nu opnieuw proberen.',
         'failed' => 'Het e-mailadres of wachtwoord is onjuist.',
         'throttle' => 'Te veel pogingen. Probeer het over :seconds s opnieuw.',
         'reset' => 'Deze herstellink is ongeldig of verlopen.',

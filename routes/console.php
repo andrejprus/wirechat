@@ -1,6 +1,7 @@
 <?php
 
 use App\Android\ServerIdentity;
+use App\Auth\SignInLocks;
 use App\Auth\TrustedDevices;
 use App\Models\User;
 use App\Moderation\Appeal;
@@ -147,6 +148,11 @@ Artisan::command('app:prune-stale', function (): void {
         DB::table('sign_in_alerts')->where('created_at', '<', now()->subDays(90))
             ->where(static fn ($query) => $query->whereNotNull('closed_at')->orWhereNull('answer')->orWhere('answer', '!=', 'not_me'))
             ->delete();
+    }
+
+    // Counters without a recent failure start again anyway.
+    if (Schema::hasTable('sign_in_locks')) {
+        DB::table('sign_in_locks')->where('last_failed_at', '<', now()->subHours(SignInLocks::FORGET_HOURS))->delete();
     }
 })->purpose('Delete expired sessions, devices, alerts and abandoned uploads');
 

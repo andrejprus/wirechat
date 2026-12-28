@@ -14,4 +14,8 @@ return [
         'subject' => 'Art arda yanlış doğrulama kodları',
         'line' => 'Parolanız girildi, ardından birçok yanlış doğrulama kodu denendi. Bu siz değilseniz parolanızı hemen değiştirin.',
     ],
+    'sign_in_locked' => [
+        'subject' => 'Hesabınıza giriş geçici olarak kilitlendi',
+        'line' => 'Hesabınız için farklı yerlerden çok sayıda yanlış parola girildi, bu yüzden yeni cihazlardan giriş birkaç dakikalığına durduruldu. Daha önce kullandığınız cihazlar etkilenmez. Bu siz değilseniz parolanızı değiştirin.',
+    ],
 ];

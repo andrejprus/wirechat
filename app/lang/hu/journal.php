@@ -4,6 +4,7 @@ return [
     'results' => ['success' => 'Kész', 'refused' => 'Elutasítva'],
     'subjects' => ['user' => 'Fiók', 'group' => 'Csoport', 'report' => 'Bejelentés', 'role' => 'Szerepkör', 'setting' => 'Beállítás', 'reason' => 'Ok', 'announcement' => 'Közlemény'],
     'actions' => [
+        'sign_in_lock_lifted' => 'Bejelentkezési zárolás feloldva',
         'action_undone' => 'Művelet visszavonva',
         'sessions_ended' => 'Munkamenetek lezárva',
         'announcement_saved' => 'Közlemény mentve', 'announcement_sent' => 'Közlemény elküldve', 'announcement_withdrawn' => 'Közlemény visszavonva',

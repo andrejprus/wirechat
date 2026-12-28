@@ -14,4 +14,8 @@ return [
         'subject' => 'Kode dua langkah salah berulang kali',
         'line' => 'Kata sandi Anda dimasukkan, lalu banyak kode dua langkah yang salah. Jika itu bukan Anda, segera ubah kata sandi.',
     ],
+    'sign_in_locked' => [
+        'subject' => 'Akses masuk ke akun Anda dikunci sementara',
+        'line' => 'Banyak kata sandi salah dimasukkan untuk akun Anda dari berbagai tempat, sehingga masuk dari perangkat baru dijeda selama beberapa menit. Perangkat yang pernah Anda pakai tidak terpengaruh. Jika itu bukan Anda, ubah kata sandi Anda.',
+    ],
 ];

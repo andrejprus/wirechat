@@ -114,6 +114,8 @@ return [
         'password_confirmation' => 'Confirmar contraseña',
     ],
     'errors' => [
+        'locked' => 'Demasiados intentos fallidos. Vuelve a intentarlo en :time.',
+        'unlocked' => 'Ya puedes volver a intentarlo.',
         'failed' => 'El correo electrónico o la contraseña son incorrectos.',
         'throttle' => 'Demasiados intentos. Vuelve a intentarlo en :seconds s.',
         'reset' => 'El enlace para restablecer la contraseña no es válido o ha caducado.',

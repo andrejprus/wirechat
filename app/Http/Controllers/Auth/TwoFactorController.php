@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Admin\TwoFactor;
+use App\Auth\SignInLocks;
 use App\Moderation\SecurityNotice;
 use App\Services\Admin\Settings;
 use Illuminate\Http\RedirectResponse;
@@ -73,17 +74,26 @@ class TwoFactorController extends AuthController
     }
 
     /** Turning it off asks for the password, and needs a session that passed the code. */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request, SignInLocks $locks): RedirectResponse
     {
         $user = $request->user();
         abort_unless($request->session()->get('two_factor_passed') === $user->getKey(), 403);
         $password = (string) $request->validate(['password' => ['required', 'string']])['password'];
-        $this->throttle('two-factor:'.$user->getKey(), 6);
+        $attempt = $locks->confirmation($user, $request);
+
+        if ($attempt->wait > 0) {
+            $this->refuseLocked($attempt->wait);
+        }
 
         if (! Hash::check($password, $user->password)) {
+            if (($wait = $locks->failed($attempt)) > 0) {
+                $this->refuseLocked($wait);
+            }
+
             throw ValidationException::withMessages(['password' => __('account::settings.two_factor.wrong_password')]);
         }
 
+        $locks->succeeded($attempt);
         $this->twoFactor->disable($user);
 
         return redirect()->route('two-factor');

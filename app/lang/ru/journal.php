@@ -4,6 +4,7 @@ return [
     'results' => ['success' => 'Выполнено', 'refused' => 'Отказано'],
     'subjects' => ['user' => 'Аккаунт', 'group' => 'Группа', 'report' => 'Жалоба', 'role' => 'Роль', 'setting' => 'Настройка', 'reason' => 'Причина', 'announcement' => 'Объявление'],
     'actions' => [
+        'sign_in_lock_lifted' => 'Блокировка входа снята',
         'action_undone' => 'Действие отменено',
         'sessions_ended' => 'Сеансы завершены',
         'announcement_saved' => 'Объявление сохранено', 'announcement_sent' => 'Объявление отправлено', 'announcement_withdrawn' => 'Объявление отозвано',

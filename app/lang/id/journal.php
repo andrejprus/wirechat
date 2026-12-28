@@ -4,6 +4,7 @@ return [
     'results' => ['success' => 'Selesai', 'refused' => 'Ditolak'],
     'subjects' => ['user' => 'Akun', 'group' => 'Grup', 'report' => 'Laporan', 'role' => 'Peran', 'setting' => 'Pengaturan', 'reason' => 'Alasan', 'announcement' => 'Pengumuman'],
     'actions' => [
+        'sign_in_lock_lifted' => 'Penguncian masuk dibuka',
         'action_undone' => 'Tindakan diurungkan',
         'sessions_ended' => 'Sesi diakhiri',
         'announcement_saved' => 'Pengumuman disimpan', 'announcement_sent' => 'Pengumuman dikirim', 'announcement_withdrawn' => 'Pengumuman ditarik',

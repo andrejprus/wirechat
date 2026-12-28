@@ -14,4 +14,8 @@ return [
         'subject' => 'Repeated wrong two-factor codes',
         'line' => 'Your password was entered, followed by many wrong two-factor codes. If this was not you, change your password now.',
     ],
+    'sign_in_locked' => [
+        'subject' => 'Sign-in to your account is locked for a while',
+        'line' => 'There were many wrong passwords for your account from different places, so sign-in from new devices is paused for a few minutes. Devices you have used before are not affected. If this was not you, change your password.',
+    ],
 ];

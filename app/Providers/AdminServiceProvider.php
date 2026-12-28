@@ -21,6 +21,7 @@ use App\Livewire\Admin\Requests;
 use App\Livewire\Admin\Roles;
 use App\Livewire\Admin\Search;
 use App\Livewire\Admin\Settings as SettingsPage;
+use App\Livewire\Admin\SignInLockList;
 use App\Livewire\Admin\SignIns;
 use App\Livewire\Admin\Statistics;
 use App\Livewire\Admin\System;
@@ -77,6 +78,7 @@ class AdminServiceProvider extends ServiceProvider
         Livewire::component('app.admin.approvals', ApprovalsPage::class);
         Livewire::component('app.admin.settings', SettingsPage::class);
         Livewire::component('app.admin.sign-ins', SignIns::class);
+        Livewire::component('app.admin.sign-in-locks', SignInLockList::class);
         Event::listen(Login::class, [SignInRecorder::class, 'succeeded']);
         Event::listen(Failed::class, [SignInRecorder::class, 'failed']);
         Event::listen(PasswordReset::class, static function (PasswordReset $event): void {

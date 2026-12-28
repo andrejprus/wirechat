@@ -4,6 +4,7 @@ return [
     'results' => ['success' => '完了', 'refused' => '拒否'],
     'subjects' => ['user' => 'アカウント', 'group' => 'グループ', 'report' => '通報', 'role' => '役割', 'setting' => '設定', 'reason' => '理由', 'announcement' => 'お知らせ'],
     'actions' => [
+        'sign_in_lock_lifted' => 'ログインロックを解除',
         'action_undone' => '操作を元に戻しました',
         'sessions_ended' => 'セッションを終了',
         'announcement_saved' => 'お知らせを保存', 'announcement_sent' => 'お知らせを送信', 'announcement_withdrawn' => 'お知らせを取り下げ',

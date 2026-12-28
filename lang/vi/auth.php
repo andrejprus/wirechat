@@ -114,6 +114,8 @@ return [
         'password_confirmation' => 'Xác nhận mật khẩu',
     ],
     'errors' => [
+        'locked' => 'Quá nhiều lần thử không thành công. Hãy thử lại sau :time.',
+        'unlocked' => 'Bây giờ bạn có thể thử lại.',
         'failed' => 'Email hoặc mật khẩu không đúng.',
         'throttle' => 'Bạn đã thử quá nhiều lần. Vui lòng thử lại sau :seconds giây.',
         'reset' => 'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.',

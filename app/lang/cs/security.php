@@ -14,4 +14,8 @@ return [
         'subject' => 'Opakované chybné ověřovací kódy',
         'line' => 'Bylo zadáno vaše heslo a poté mnoho chybných ověřovacích kódů. Pokud jste to nebyli vy, ihned si změňte heslo.',
     ],
+    'sign_in_locked' => [
+        'subject' => 'Přihlášení k vašemu účtu je dočasně zablokováno',
+        'line' => 'K vašemu účtu bylo z různých míst zadáno mnoho nesprávných hesel, proto je přihlášení z nových zařízení na několik minut pozastaveno. Dříve použitých zařízení se to netýká. Pokud jste to nebyli vy, změňte si heslo.',
+    ],
 ];

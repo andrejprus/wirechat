@@ -54,6 +54,12 @@ final class TrustedDevices
         return $this->of($user)->where('id', $id)->exists();
     }
 
+    /** Whether this browser has signed in to the account before. */
+    public function knows(Request $request, User $user): bool
+    {
+        return $this->available() && $this->recognised($request, $user) !== null;
+    }
+
     public static function isDeviceCredential(string $token): bool
     {
         return str_starts_with($token, self::CREDENTIAL);

@@ -114,6 +114,8 @@ return [
         'password_confirmation' => 'Conferma password',
     ],
     'errors' => [
+        'locked' => 'Troppi tentativi falliti. Riprova tra :time.',
+        'unlocked' => 'Ora puoi riprovare.',
         'failed' => 'L’indirizzo email o la password non sono corretti.',
         'throttle' => 'Troppi tentativi. Riprova tra :seconds s.',
         'reset' => 'Questo link per reimpostare la password non è valido o è scaduto.',

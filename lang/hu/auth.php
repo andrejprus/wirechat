@@ -114,6 +114,8 @@ return [
         'password_confirmation' => 'Jelszó megerősítése',
     ],
     'errors' => [
+        'locked' => 'Túl sok sikertelen próbálkozás. Próbálja újra :time múlva.',
+        'unlocked' => 'Most újra próbálkozhat.',
         'failed' => 'Hibás e-mail-cím vagy jelszó.',
         'throttle' => 'Túl sok próbálkozás. Próbáld újra :seconds másodperc múlva.',
         'reset' => 'A jelszó-visszaállítási hivatkozás érvénytelen vagy lejárt.',

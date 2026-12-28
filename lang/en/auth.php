@@ -114,6 +114,8 @@ return [
         'password_confirmation' => 'Confirm password',
     ],
     'errors' => [
+        'locked' => 'Too many failed attempts. Try again in :time.',
+        'unlocked' => 'You can try again now.',
         'failed' => 'The email or password is incorrect.',
         'throttle' => 'Too many attempts. Please try again in :seconds seconds.',
         'reset' => 'This reset link is invalid or has expired.',

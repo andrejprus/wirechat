@@ -7,4 +7,13 @@ return [
     'ended' => 'Dispozitivul a fost deconectat. Schimbă-ți parola acum.',
     'recent' => 'Autentificări recente',
     'none' => 'Nu există încă autentificări.',
+    'locks' => [
+        'title' => 'Blocări de autentificare active',
+        'none' => 'Nimic nu este blocat.',
+        'failures' => 'Încercări eșuate: :count',
+        'until' => 'până la :time',
+        'lift' => 'Ridică blocarea',
+        'confirm' => 'Ridicați această blocare?',
+        'scope' => ['source' => 'O adresă', 'account' => 'Întregul cont', 'device' => 'Dispozitiv cunoscut', 'confirm' => 'Confirmarea parolei'],
+    ],
 ];

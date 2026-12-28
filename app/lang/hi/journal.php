@@ -4,6 +4,7 @@ return [
     'results' => ['success' => 'हो गया', 'refused' => 'अस्वीकृत'],
     'subjects' => ['user' => 'खाता', 'group' => 'समूह', 'report' => 'रिपोर्ट', 'role' => 'भूमिका', 'setting' => 'सेटिंग', 'reason' => 'कारण', 'announcement' => 'घोषणा'],
     'actions' => [
+        'sign_in_lock_lifted' => 'साइन-इन लॉक हटाया गया',
         'action_undone' => 'कार्रवाई पूर्ववत की गई',
         'sessions_ended' => 'सत्र समाप्त किए गए',
         'announcement_saved' => 'घोषणा सहेजी गई', 'announcement_sent' => 'घोषणा भेजी गई', 'announcement_withdrawn' => 'घोषणा वापस ली गई',

@@ -114,6 +114,8 @@ return [
         'password_confirmation' => 'Bekræft adgangskode',
     ],
     'errors' => [
+        'locked' => 'For mange mislykkede forsøg. Prøv igen om :time.',
+        'unlocked' => 'Du kan prøve igen nu.',
         'failed' => 'Mailadressen eller adgangskoden er forkert.',
         'throttle' => 'For mange forsøg. Prøv igen om :seconds sek.',
         'reset' => 'Linket til nulstilling er ugyldigt eller udløbet.',

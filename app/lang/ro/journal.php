@@ -4,6 +4,7 @@ return [
     'results' => ['success' => 'Efectuat', 'refused' => 'Refuzat'],
     'subjects' => ['user' => 'Cont', 'group' => 'Grup', 'report' => 'Raportare', 'role' => 'Rol', 'setting' => 'Setare', 'reason' => 'Motiv', 'announcement' => 'Anunț'],
     'actions' => [
+        'sign_in_lock_lifted' => 'Blocarea autentificării a fost ridicată',
         'action_undone' => 'Acțiune anulată',
         'sessions_ended' => 'Sesiuni încheiate',
         'announcement_saved' => 'Anunț salvat', 'announcement_sent' => 'Anunț trimis', 'announcement_withdrawn' => 'Anunț retras',

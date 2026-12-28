@@ -114,6 +114,8 @@ return [
         'password_confirmation' => 'Potwierdź hasło',
     ],
     'errors' => [
+        'locked' => 'Zbyt wiele nieudanych prób. Spróbuj ponownie za :time.',
+        'unlocked' => 'Możesz teraz spróbować ponownie.',
         'failed' => 'Nieprawidłowy adres e-mail lub hasło.',
         'throttle' => 'Zbyt wiele prób. Spróbuj ponownie za :seconds s.',
         'reset' => 'Link do zmiany hasła jest nieprawidłowy lub wygasł.',

@@ -14,4 +14,8 @@ return [
         'subject' => 'Códigos de dois fatores errados repetidos',
         'line' => 'A sua palavra-passe foi introduzida, seguida de muitos códigos de dois fatores errados. Se não foi você, altere já a palavra-passe.',
     ],
+    'sign_in_locked' => [
+        'subject' => 'O início de sessão na sua conta está temporariamente bloqueado',
+        'line' => 'Foram introduzidas muitas palavras-passe erradas na sua conta a partir de vários locais, por isso o início de sessão em novos dispositivos está suspenso por alguns minutos. Os dispositivos já utilizados não são afetados. Se não foi você, altere a palavra-passe.',
+    ],
 ];

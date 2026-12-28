@@ -4,6 +4,7 @@ return [
     'results' => ['success' => 'Klart', 'refused' => 'Avslaget'],
     'subjects' => ['user' => 'Konto', 'group' => 'Grupp', 'report' => 'Anmälan', 'role' => 'Roll', 'setting' => 'Inställning', 'reason' => 'Orsak', 'announcement' => 'Kungörelse'],
     'actions' => [
+        'sign_in_lock_lifted' => 'Inloggningsspärr hävd',
         'action_undone' => 'Åtgärd ångrad',
         'sessions_ended' => 'Sessioner avslutade',
         'announcement_saved' => 'Kungörelse sparad', 'announcement_sent' => 'Kungörelse skickad', 'announcement_withdrawn' => 'Kungörelse återkallad',

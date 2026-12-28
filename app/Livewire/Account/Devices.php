@@ -5,11 +5,13 @@ namespace App\Livewire\Account;
 use App\Admin\PasswordRules;
 use App\Admin\SessionRegistry;
 use App\Admin\TwoFactor;
+use App\Auth\SignInLocks;
 use App\Auth\TrustedDevices;
 use App\Models\User;
 use App\Moderation\SignIn;
 use App\Moderation\ViewerZone;
 use App\Support\GeoIp;
+use App\View\Composers\LockNotice;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
@@ -120,15 +122,22 @@ class Devices extends SettingsPage
         $this->reset('currentPassword', 'password', 'password_confirmation');
         $this->resetValidation();
 
-        $key = 'password-change:'.$user->getKey();
+        $locks = app(SignInLocks::class);
+        $attempt = $locks->confirmation($user, request());
 
-        if (! RateLimiter::attempt($key, 6, static fn (): bool => true)) {
-            throw ValidationException::withMessages(['currentPassword' => __('app::auth.errors.throttle', ['seconds' => RateLimiter::availableIn($key)])]);
+        if ($attempt->wait > 0) {
+            $this->refuseLocked($attempt->wait);
         }
 
         if (! is_string($current) || ! Hash::check($current, $user->getAuthPassword())) {
+            if (($wait = $locks->failed($attempt)) > 0) {
+                $this->refuseLocked($wait);
+            }
+
             throw ValidationException::withMessages(['currentPassword' => __('account::devices.wrong_password')]);
         }
+
+        $locks->succeeded($attempt);
 
         $data = Validator::make($data, ['password' => PasswordRules::rules()], __('app::auth.validation'), __('app::auth.attributes'))->validate();
 
@@ -138,10 +147,14 @@ class Devices extends SettingsPage
         $this->devices()->refresh(request(), $user);
         session()->put('password_hash_web', Auth::guard('web')->hashPasswordForCookie($user->getAuthPassword()));
         Password::deleteToken($user);
-        RateLimiter::clear($key);
         RateLimiter::clear(TwoFactor::failuresKey($user));
 
         $this->toast('changed');
+    }
+
+    private function refuseLocked(int $seconds): never
+    {
+        throw ValidationException::withMessages(['currentPassword' => __('app::auth.errors.locked', ['time' => LockNotice::clock($seconds)])]);
     }
 
     private function toast(string $key): void

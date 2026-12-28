@@ -36,9 +36,15 @@
                     </p>
                 @endif
 
-                @error('throttle')
-                    <x-wirechat::field-error class="mt-4">{{ $message }}</x-wirechat::field-error>
-                @enderror
+                @if ($lock)
+                    <x-wirechat::field-error class="mt-4" data-lock-seconds="{{ $lock['seconds'] }}" data-lock-done="{{ __('app::auth.errors.unlocked') }}">
+                        {{ $lock['before'] }}<span class="tabular-nums" data-lock-clock aria-hidden="true">{{ $lock['clock'] }}</span><span class="sr-only">{{ $lock['clock'] }}</span>{{ $lock['after'] }}
+                    </x-wirechat::field-error>
+                @else
+                    @error('throttle')
+                        <x-wirechat::field-error class="mt-4">{{ $message }}</x-wirechat::field-error>
+                    @enderror
+                @endif
 
                 @yield('form')
             </div>

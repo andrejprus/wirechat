@@ -4,6 +4,7 @@ return [
     'results' => ['success' => 'Atlikta', 'refused' => 'Atmesta'],
     'subjects' => ['user' => 'Paskyra', 'group' => 'Grupė', 'report' => 'Skundas', 'role' => 'Vaidmuo', 'setting' => 'Nustatymas', 'reason' => 'Priežastis', 'announcement' => 'Skelbimas'],
     'actions' => [
+        'sign_in_lock_lifted' => 'Prisijungimo blokavimas panaikintas',
         'action_undone' => 'Veiksmas atšauktas',
         'sessions_ended' => 'Seansai užbaigti',
         'announcement_saved' => 'Skelbimas išsaugotas', 'announcement_sent' => 'Skelbimas išsiųstas', 'announcement_withdrawn' => 'Skelbimas atšauktas',

@@ -14,4 +14,8 @@ return [
         'subject' => 'Wiederholt falsche Zwei-Faktor-Codes',
         'line' => 'Ihr Passwort wurde eingegeben, danach viele falsche Zwei-Faktor-Codes. Falls Sie das nicht waren, ändern Sie jetzt Ihr Passwort.',
     ],
+    'sign_in_locked' => [
+        'subject' => 'Die Anmeldung bei Ihrem Konto ist vorübergehend gesperrt',
+        'line' => 'Für Ihr Konto wurden von verschiedenen Orten viele falsche Passwörter eingegeben. Deshalb ist die Anmeldung von neuen Geräten für einige Minuten ausgesetzt. Bereits verwendete Geräte sind nicht betroffen. Falls Sie das nicht waren, ändern Sie Ihr Passwort.',
+    ],
 ];

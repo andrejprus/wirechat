@@ -114,6 +114,8 @@ return [
         'password_confirmation' => 'Patvirtinkite slaptažodį',
     ],
     'errors' => [
+        'locked' => 'Per daug nesėkmingų bandymų. Bandykite dar kartą po :time.',
+        'unlocked' => 'Dabar galite bandyti dar kartą.',
         'failed' => 'Neteisingas el. paštas arba slaptažodis.',
         'throttle' => 'Per daug bandymų. Bandykite dar kartą po :seconds sek.',
         'reset' => 'Ši atkūrimo nuoroda netinkama arba nebegalioja.',

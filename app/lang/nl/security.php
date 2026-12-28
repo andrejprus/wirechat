@@ -14,4 +14,8 @@ return [
         'subject' => 'Herhaaldelijk verkeerde verificatiecodes',
         'line' => 'Uw wachtwoord is ingevoerd, gevolgd door veel verkeerde verificatiecodes. Was u dit niet, wijzig dan nu uw wachtwoord.',
     ],
+    'sign_in_locked' => [
+        'subject' => 'Inloggen op je account is tijdelijk geblokkeerd',
+        'line' => 'Er zijn vanaf verschillende plaatsen veel verkeerde wachtwoorden voor je account ingevoerd, daarom is inloggen vanaf nieuwe apparaten een paar minuten gepauzeerd. Apparaten die je eerder gebruikte hebben hier geen last van. Was jij dit niet, wijzig dan je wachtwoord.',
+    ],
 ];

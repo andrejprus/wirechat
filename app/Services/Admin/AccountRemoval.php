@@ -273,7 +273,7 @@ class AccountRemoval
 
         app(SecretChats::class)->forget($user);
 
-        foreach (['sign_ins', 'admin_notes', 'sessions', 'user_sessions', 'two_factor', 'role_user', 'trusted_devices', 'sign_in_alerts', 'sign_in_baseline'] as $table) {
+        foreach (['sign_ins', 'admin_notes', 'sessions', 'user_sessions', 'two_factor', 'role_user', 'trusted_devices', 'sign_in_alerts', 'sign_in_baseline', 'sign_in_locks'] as $table) {
             $delete($table, 'user_id');
         }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\View\Composers\LockNotice;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
@@ -14,11 +15,19 @@ trait ThrottlesForms
     protected function throttle(string $key, int $maxAttempts, int $decaySeconds = 60): void
     {
         if (RateLimiter::tooManyAttempts($key, $maxAttempts)) {
-            throw ValidationException::withMessages([
-                'throttle' => __('app::auth.errors.throttle', ['seconds' => RateLimiter::availableIn($key)]),
-            ]);
+            $this->refuseLocked(RateLimiter::availableIn($key));
         }
 
         RateLimiter::hit($key, $decaySeconds);
+    }
+
+    /** Refuses with the time left, which the sign-in pages count down (see LockNotice). */
+    protected function refuseLocked(int $seconds): never
+    {
+        session()->flash('locked_until', now()->getTimestamp() + $seconds);
+
+        throw ValidationException::withMessages([
+            'throttle' => __('app::auth.errors.locked', ['time' => LockNotice::clock($seconds)]),
+        ]);
     }
 }

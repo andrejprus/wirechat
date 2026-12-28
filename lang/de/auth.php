@@ -114,6 +114,8 @@ return [
         'password_confirmation' => 'Passwort bestätigen',
     ],
     'errors' => [
+        'locked' => 'Zu viele fehlgeschlagene Versuche. Versuchen Sie es in :time erneut.',
+        'unlocked' => 'Sie können es jetzt erneut versuchen.',
         'failed' => 'E-Mail oder Passwort ist falsch.',
         'throttle' => 'Zu viele Versuche. Bitte in :seconds Sekunden erneut versuchen.',
         'reset' => 'Dieser Link ist ungültig oder abgelaufen.',

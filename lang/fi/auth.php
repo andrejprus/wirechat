@@ -114,6 +114,8 @@ return [
         'password_confirmation' => 'Vahvista salasana',
     ],
     'errors' => [
+        'locked' => 'Liian monta epäonnistunutta yritystä. Yritä uudelleen :time kuluttua.',
+        'unlocked' => 'Voit nyt yrittää uudelleen.',
         'failed' => 'Sähköpostiosoite tai salasana on väärä.',
         'throttle' => 'Liian monta yritystä. Yritä uudelleen :seconds sekunnin kuluttua.',
         'reset' => 'Palautuslinkki on virheellinen tai vanhentunut.',

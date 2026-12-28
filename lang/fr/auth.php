@@ -114,6 +114,8 @@ return [
         'password_confirmation' => 'Confirmer le mot de passe',
     ],
     'errors' => [
+        'locked' => 'Trop de tentatives échouées. Réessayez dans :time.',
+        'unlocked' => 'Vous pouvez réessayer maintenant.',
         'failed' => 'E-mail ou mot de passe incorrect.',
         'throttle' => 'Trop de tentatives. Réessayez dans :seconds secondes.',
         'reset' => 'Ce lien n’est pas valide ou a expiré.',
