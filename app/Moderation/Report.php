@@ -43,7 +43,10 @@ class Report extends Model
     protected $guarded = [];
 
     #[\Override]
-    protected $casts = ['due_at' => 'datetime', 'handled_at' => 'datetime', 'unfounded' => 'boolean'];
+    protected $casts = [
+        'due_at' => 'datetime', 'handled_at' => 'datetime', 'unfounded' => 'boolean',
+        'comment' => 'encrypted', 'excerpt' => 'encrypted', 'note' => 'encrypted', 'decision' => 'encrypted', 'answer_reporter' => 'encrypted', 'answer_reported' => 'encrypted',
+    ];
 
     public static function available(): bool
     {

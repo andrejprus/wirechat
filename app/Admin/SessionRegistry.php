@@ -36,7 +36,8 @@ class SessionRegistry
             $now = now();
             DB::table('user_sessions')->upsert([[
                 'user_id' => $user->getKey(), 'token' => $token, 'session_id' => Crypt::encryptString($request->session()->getId()),
-                'ip' => $request->ip(), 'device' => Str::limit((string) $request->userAgent(), 250, ''),
+                'ip' => $request->ip() === null ? null : Crypt::encryptString($request->ip()),
+                'device' => Crypt::encryptString(Str::limit((string) $request->userAgent(), 250, '')),
                 'created_at' => $now, 'last_seen_at' => $now,
             ]], ['token'], ['user_id', 'ip', 'device', 'last_seen_at']);
             // What can no longer be alive is forgotten.
@@ -49,7 +50,20 @@ class SessionRegistry
     public function of(User $user): array
     {
         return DB::table('user_sessions')->where('user_id', $user->getKey())->orderByDesc('last_seen_at')
-            ->get(['id', 'ip', 'device', 'created_at', 'last_seen_at'])->all();
+            ->get(['id', 'ip', 'device', 'created_at', 'last_seen_at'])
+            ->map(self::readable(...))->all();
+    }
+
+    /** A row of the list with its address and device in the clear. */
+    public static function readable(object $session): object
+    {
+        foreach (['ip', 'device'] as $column) {
+            if ($session->{$column} !== null) {
+                $session->{$column} = Crypt::decryptString($session->{$column});
+            }
+        }
+
+        return $session;
     }
 
     /** Ends one session, or all of them. "Remember me" cookies end too, or a device would sign straight back in. */

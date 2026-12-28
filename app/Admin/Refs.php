@@ -146,7 +146,7 @@ class Refs
             'appeal' => $by(Appeal::query()->whereKey($ids)->get(), static fn (Appeal $appeal): array => [$number('appeal', $appeal->id)]),
             'entry' => $by(JournalEntry::query()->whereKey($ids)->get(), static fn (JournalEntry $entry): array => [JournalEntry::label($entry->action).' #'.$entry->id]),
             'signin' => $by(SignIn::query()->whereKey($ids)->get(), static fn (SignIn $attempt): array => [$number('signin', $attempt->id)]),
-            'session' => $by(DB::table('user_sessions')->whereIn('id', $ids)->get(), static fn (object $session): array => [Device::describe($session->device) ?: $number('session', $session->id)]),
+            'session' => $by(DB::table('user_sessions')->whereIn('id', $ids)->get(), static fn (object $session): array => [Device::describe(SessionRegistry::readable($session)->device) ?: $number('session', $session->id)]),
             'conversation' => $by(Wirechat::conversationModelClass()::query()->withoutGlobalScopes()->whereKey($ids)->get(), static fn (Model $chat): array => [$number('conversation', $chat->getKey())]),
             'file' => $by(Wirechat::attachmentModelClass()::query()->whereKey($ids)->get(), static fn (Model $file): array => [$number('file', $file->getKey())]),
             'invite' => $by(Wirechat::inviteModelClass()::query()->withoutGlobalScopes()->whereKey($ids)->get(), static fn (Model $invite): array => [$invite->getAttribute('name') ?: $number('invite', $invite->getKey())]),

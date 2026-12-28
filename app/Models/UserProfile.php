@@ -19,7 +19,7 @@ final class UserProfile extends Model
     protected $fillable = self::FIELDS;
 
     #[\Override]
-    protected $casts = ['interests' => 'array'];
+    protected $casts = ['bio' => 'encrypted', 'occupation' => 'encrypted', 'city' => 'encrypted', 'interests' => 'encrypted:array'];
 
     /** @param Builder<covariant Model> $query */
     public function scopeUsernameContains(Builder $query, string $needle): void

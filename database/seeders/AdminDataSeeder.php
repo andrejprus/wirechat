@@ -20,6 +20,7 @@ use App\Services\Admin\AppealDecisions;
 use App\Services\Banners;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -554,8 +555,8 @@ class AdminDataSeeder extends Seeder
             $created = $this->at($days);
             $id = DB::table('admin_approvals')->insertGetId([
                 'kind' => 'restrict', 'ability' => 'users.restrict', 'label' => $subject->name.': permanent',
-                'payload' => json_encode(['type' => 'user', 'subject' => $subject->getKey(), 'notify' => false, 'bans' => [], 'banDays' => null,
-                    'endSessions' => false, 'case' => ['type' => 'permanent', 'reason_code' => $this->reason($number), 'comment' => 'Invented case.']], JSON_THROW_ON_ERROR),
+                'payload' => Crypt::encryptString(json_encode(['type' => 'user', 'subject' => $subject->getKey(), 'notify' => false, 'bans' => [], 'banDays' => null,
+                    'endSessions' => false, 'case' => ['type' => 'permanent', 'reason_code' => $this->reason($number), 'comment' => 'Invented case.']], JSON_THROW_ON_ERROR)),
                 'requested_by' => $this->moderator($number)->getKey(), 'created_at' => $created,
             ]);
 

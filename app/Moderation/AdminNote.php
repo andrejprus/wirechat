@@ -18,4 +18,7 @@ class AdminNote extends Model
 
     #[\Override]
     protected $guarded = [];
+
+    #[\Override]
+    protected $casts = ['notes' => 'encrypted', 'tags' => 'encrypted'];
 }

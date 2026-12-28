@@ -33,7 +33,7 @@ class Removal extends Model
     protected $guarded = [];
 
     #[\Override]
-    protected $casts = ['options' => 'array', 'purge_at' => 'datetime', 'restored_at' => 'datetime', 'purged_at' => 'datetime'];
+    protected $casts = ['options' => 'array', 'purge_at' => 'datetime', 'restored_at' => 'datetime', 'purged_at' => 'datetime', 'comment' => 'encrypted'];
 
     public static function available(): bool
     {

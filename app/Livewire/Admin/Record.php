@@ -9,6 +9,7 @@ use App\Admin\Device;
 use App\Admin\Refs;
 use App\Admin\Role;
 use App\Admin\RoleAssignment;
+use App\Admin\SessionRegistry;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
 use App\Moderation\AccountRequest;
@@ -319,7 +320,7 @@ class Record extends Component
     /** @return array<string, mixed> */
     private function session(): array
     {
-        $session = DB::table('user_sessions')->where('id', $this->record)->first() ?? abort(404);
+        $session = SessionRegistry::readable(DB::table('user_sessions')->where('id', $this->record)->first() ?? abort(404));
         $utc = static fn (mixed $at): mixed => is_numeric($at) ? Carbon::createFromTimestamp((int) $at) : $at;
 
         return [

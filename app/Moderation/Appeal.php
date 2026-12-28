@@ -28,7 +28,7 @@ class Appeal extends Model
     protected $guarded = [];
 
     #[\Override]
-    protected $casts = ['reviewed_at' => 'datetime'];
+    protected $casts = ['reviewed_at' => 'datetime', 'answer' => 'encrypted', 'file_name' => 'encrypted'];
 
     /** @return BelongsTo<Restriction, $this> */
     public function restriction(): BelongsTo

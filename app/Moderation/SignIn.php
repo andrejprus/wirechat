@@ -24,5 +24,5 @@ class SignIn extends Model
     protected $guarded = [];
 
     #[\Override]
-    protected $casts = ['succeeded' => 'boolean'];
+    protected $casts = ['succeeded' => 'boolean', 'device' => 'encrypted'];
 }

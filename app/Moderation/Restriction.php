@@ -63,6 +63,7 @@ class Restriction extends Model
     protected $casts = [
         'starts_at' => 'datetime', 'ends_at' => 'datetime', 'lifted_at' => 'datetime', 'acknowledged_at' => 'datetime',
         'appeal_until' => 'datetime', 'previous_verified_at' => 'datetime', 'appealable' => 'boolean', 'actions' => 'array', 'replaced' => 'array',
+        'custom_reason' => 'encrypted', 'comment' => 'encrypted', 'note' => 'encrypted', 'lift_reason' => 'encrypted', 'evidence_name' => 'encrypted',
     ];
 
     #[\Override]

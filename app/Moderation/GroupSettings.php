@@ -45,6 +45,7 @@ class GroupSettings extends Model
     protected $casts = [
         'member_limit' => 'integer', 'slow_mode' => 'integer', 'allow_links' => 'boolean', 'allow_files' => 'boolean',
         'allow_voice' => 'boolean', 'archived' => 'boolean', 'hidden' => 'boolean', 'verified' => 'boolean',
+        'tags' => 'encrypted', 'notes' => 'encrypted',
     ];
 
     public static function available(): bool

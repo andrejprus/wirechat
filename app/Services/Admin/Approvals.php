@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Moderation\Journal;
 use App\Moderation\Restrictions;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -49,7 +50,7 @@ class Approvals
 
         DB::table('admin_approvals')->insert([
             'kind' => $kind, 'ability' => $ability, 'label' => Str::limit($label, 500, ''),
-            'payload' => json_encode($payload, JSON_THROW_ON_ERROR), 'requested_by' => $administrator->getKey(), 'created_at' => now(),
+            'payload' => Crypt::encryptString(json_encode($payload, JSON_THROW_ON_ERROR)), 'requested_by' => $administrator->getKey(), 'created_at' => now(),
         ]);
         $message = __('account::approvals.queued');
 
@@ -73,7 +74,7 @@ class Approvals
                 $this->granted = true;
 
                 try {
-                    $this->carryOut($approver, $request->kind, json_decode($request->payload, true, flags: JSON_THROW_ON_ERROR));
+                    $this->carryOut($approver, $request->kind, json_decode(Crypt::decryptString($request->payload), true, flags: JSON_THROW_ON_ERROR));
                 } finally {
                     $this->granted = false;
                 }

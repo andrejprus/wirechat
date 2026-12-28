@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\Admin\Approvals;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Wirechat\Wirechat\Models\Group;
@@ -198,7 +199,8 @@ class Restrictions
         $ids = $cases->pluck('id')->all();
 
         if ($ids !== []) {
-            Restriction::query()->whereKey($ids)->update(['lifted_at' => now(), 'lifted_by' => $by, 'lift_reason' => $why]);
+            // A mass update skips the model's casts.
+            Restriction::query()->whereKey($ids)->update(['lifted_at' => now(), 'lifted_by' => $by, 'lift_reason' => $why === null ? null : Crypt::encryptString($why)]);
 
             if ($superseded) {
                 Restriction::query()->whereKey($ids)->where('starts_at', '<=', now())->update(['superseded' => true]);

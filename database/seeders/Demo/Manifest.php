@@ -10,6 +10,7 @@ use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use LogicException;
@@ -175,6 +176,13 @@ final class Manifest
             unset($fields['conversation_read_at'], $fields['last_active_at']);
         } elseif ($kind === 'presence') {
             unset($fields['last_seen_at'], $fields['online_until'], $fields['leases'], $fields['delivered_at']);
+        } elseif ($kind === 'profile') {
+            // Ciphertext differs at every write, so the value itself is compared.
+            foreach (['bio', 'occupation', 'city', 'interests'] as $column) {
+                if (is_string($fields[$column] ?? null)) {
+                    $fields[$column] = rescue(static fn (): string => Crypt::decryptString($fields[$column]), $fields[$column], false);
+                }
+            }
         }
         ksort($fields);
 
