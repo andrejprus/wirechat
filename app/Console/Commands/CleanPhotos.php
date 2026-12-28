@@ -3,67 +3,68 @@
 namespace Wirechat\Wirechat\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Throwable;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Attachment;
-use Wirechat\Wirechat\Support\AttachmentMeta;
 use Wirechat\Wirechat\Support\MediaOptimizer;
 use Wirechat\Wirechat\Support\MessageSignatures;
 use Wirechat\Wirechat\Support\Thumbnails;
+use Wirechat\Wirechat\Support\VideoMetadata;
 
 /**
- * Takes the metadata out of pictures stored before photoMetadataStripping():
- * each becomes a clean WebP (an animation keeps its kind) and the original is
- * deleted. Only counts unless --force is given; a second run finds nothing left.
+ * Takes the metadata out of attachments stored before it was removed on the way
+ * in: pictures keep their kind and pixels, videos and audio containers are not
+ * encoded again. Only files that carry metadata are written anew, and the old
+ * file goes once no row names it. Only counts unless --force is given; a second
+ * run finds nothing left.
  */
 class CleanPhotos extends Command
 {
     #[\Override]
     protected $signature = 'wirechat:clean-photos
-        {--force : Rewrite the files and delete the originals, which cannot be undone}
-        {--only= : TEMPORARY}';
+        {--force : Rewrite the files and delete the originals, which cannot be undone}';
 
     #[\Override]
-    protected $description = 'Re-encodes stored pictures that still carry metadata (dry run unless --force)';
+    protected $description = 'Removes metadata from stored pictures, videos and audio that still carry it (dry run unless --force)';
 
     public function handle(MessageSignatures $signatures): int
     {
-        $quality = MediaOptimizer::cleaningQuality();
-
-        if ($quality === null) {
-            $this->error('No panel has photoMetadataStripping() on.');
-
-            return self::FAILURE;
-        }
-
         $force = (bool) $this->option('force');
-        $counts = array_fill_keys([$force ? 'rewritten' : 'to rewrite', 'already clean', 'missing', 'unreadable', 'failed signature', 'failed'], 0);
+        $counts = array_fill_keys([$force ? 'rewritten' : 'to rewrite', 'clean', 'missing', 'cannot be cleaned', 'failed signature', 'failed'], 0);
 
-        Wirechat::attachmentModelClass()::query()->withoutGlobalScopes()->where('mime_type', 'like', 'image/%')
-            ->when($this->option('only'), fn ($query, $only) => $query->whereKey(explode(',', $only)))->lazyById(100)
-            ->each(function (Attachment $attachment) use ($signatures, $quality, $force, &$counts): void {
+        Wirechat::attachmentModelClass()::query()->withoutGlobalScopes()
+            ->where(static fn ($query) => $query->where('mime_type', 'like', 'image/%')
+                ->orWhere('mime_type', 'like', 'video/%')->orWhere('mime_type', 'like', 'audio/%'))
+            ->lazyById(100)
+            ->each(function (Attachment $attachment) use ($signatures, $force, &$counts): void {
+                $workspace = VideoMetadata::workspace();
+
                 try {
-                    $outcome = $this->cleanOne($attachment, $signatures, $quality, $force);
+                    File::ensureDirectoryExists($workspace);
+                    $outcome = $this->cleanOne($attachment, $signatures, $workspace, $force);
                 } catch (Throwable $failure) {
                     report($failure);
                     $outcome = 'failed';
+                } finally {
+                    File::deleteDirectory($workspace);
                 }
 
                 $counts[$outcome]++;
 
-                if (in_array($outcome, ['missing', 'unreadable', 'failed signature', 'failed'], true)) {
-                    $this->warn("Attachment {$attachment->getKey()}: {$outcome}");
+                if ($outcome !== 'clean' && $outcome !== 'rewritten') {
+                    $this->line("Attachment {$attachment->getKey()}: {$outcome}");
                 }
             });
 
-        $this->table(['Pictures', 'Count'], array_map(null, array_keys($counts), array_values($counts)));
+        $this->table(['Files', 'Count'], array_map(null, array_keys($counts), array_values($counts)));
 
-        return $counts['failed'] === 0 ? self::SUCCESS : self::FAILURE;
+        return $counts['failed'] === 0 && $counts['cannot be cleaned'] === 0 ? self::SUCCESS : self::FAILURE;
     }
 
-    private function cleanOne(Attachment $attachment, MessageSignatures $signatures, int $quality, bool $force): string
+    private function cleanOne(Attachment $attachment, MessageSignatures $signatures, string $workspace, bool $force): string
     {
         $old = (string) $attachment->file_path;
         $disk = Storage::disk(Wirechat::storage()->diskOf($old));
@@ -72,10 +73,18 @@ class CleanPhotos extends Command
             return 'missing';
         }
 
-        $bytes = (string) $disk->get($old);
+        $source = $workspace.'/source';
+        $target = $workspace.'/clean';
+        $stream = $disk->readStream($old);
 
-        if (MediaOptimizer::isClean($bytes)) {
-            return 'already clean';
+        if (! is_resource($stream) || file_put_contents($source, $stream) === false) {
+            return 'failed';
+        }
+
+        $done = MediaOptimizer::withoutMetadata($source, $target);
+
+        if ($done === null) {
+            return 'clean';
         }
 
         // A replaced file must not get a signature of this application's.
@@ -83,37 +92,50 @@ class CleanPhotos extends Command
             return 'failed signature';
         }
 
-        $image = MediaOptimizer::clean($bytes, null, $quality);
-
-        if ($image === null) {
-            return 'unreadable';
+        if ($done === false) {
+            return 'cannot be cleaned';
         }
 
         if (! $force) {
             return 'to rewrite';
         }
 
-        $name = Str::random(40).'.'.$image['extension'];
+        $extension = pathinfo($old, PATHINFO_EXTENSION);
+        $name = Str::random(40).($extension === '' ? '' : '.'.$extension);
         $path = trim(dirname($old).'/'.$name, './');
+        $copy = fopen($target, 'rb');
 
-        if (! $disk->put($path, $image['bytes'])) {
+        if ($copy === false || ! $disk->put($path, $copy) || ! hash_equals((string) hash_file('sha256', $target), (string) $signatures->hashFile($path))) {
             $disk->delete($path);
 
             return 'failed';
         }
 
-        $signatures->hashFile($path);
-        $original = pathinfo((string) $attachment->getRawOriginal('original_name'), PATHINFO_FILENAME);
+        $size = (int) filesize($target);
 
-        require_once '/Users/a/.claude/tmp/photorun/Swap.php';
-        swapPicture('attachment', $attachment->getTable(), (int) $attachment->getKey(), $old, $path, $image, $disk, fn (): bool => $attachment->newQueryWithoutScopes()->findOrFail($attachment->getKey())->update([
-            'file_path' => $path,
-            'file_name' => $name,
-            'original_name' => ($original === '' ? 'photo' : $original).'.'.$image['extension'],
-            'mime_type' => $image['mime'],
-            'url' => $disk->url($path),
-            'meta' => AttachmentMeta::fromBytes($image['bytes'], $image['mime'])->toArray() + (array) $attachment->meta,
-        ]));
+        // Saving signs the row again, with the hash of the new file.
+        $replaced = $attachment->getConnection()->transaction(function () use ($attachment, $old, $path, $name, $size, $disk): bool {
+            $current = $attachment->newQueryWithoutScopes()->lockForUpdate()->find($attachment->getKey());
+
+            return $current !== null && (string) $current->file_path === $old && $current->update([
+                'file_path' => $path,
+                'file_name' => $name,
+                'url' => $disk->url($path),
+                'meta' => ['size' => $size] + (array) $current->meta,
+            ]);
+        });
+
+        if (! $replaced) {
+            $disk->delete($path);
+
+            return 'failed';
+        }
+
+        // Another row may name the same file.
+        if (! $attachment->newQueryWithoutScopes()->where('file_path', $old)->exists()) {
+            $disk->delete($old);
+            Thumbnails::delete($old);
+        }
 
         return 'rewritten';
     }

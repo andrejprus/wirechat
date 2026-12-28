@@ -11,7 +11,7 @@ export { wirechatEditor } from './composer-editor';
 export { wirechatAttachments } from './composer-uploads';
 
 export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptions) {
-    const transfer: Transfer = { field: null, progress: 0, transmitting: false, disposed: false };
+    const transfer: Transfer = { field: null, progress: 0, transmitting: false, disposed: false, attempt: 0 };
     const originals = new Map<string, Original>();
     let layer: ReturnType<typeof followLayer> | undefined;
 
@@ -135,10 +135,11 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
         cancelTransfer() {
             const { field, transmitting } = this.transfer;
             if (!field) return;
-            this.transfer.attempt = (this.transfer.attempt ?? 0) + 1;
-            if (transmitting) return this.$wire.cancelUpload(field);
+            this.transfer.attempt++;
             this.transfer.field = null;
+            this.transfer.transmitting = false;
             this.transfer.progress = 0;
+            if (transmitting) this.$wire.cancelUpload(field);
         },
         cancelReply() {
             focusInPlace(this.footer.querySelector<HTMLTextAreaElement>('textarea[name=message]'));

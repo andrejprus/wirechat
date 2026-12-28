@@ -33,7 +33,7 @@ export interface Transfer {
     transmitting: boolean;
     disposed: boolean;
     /** Raised by cancelling, so that work still under way gives up. */
-    attempt?: number;
+    attempt: number;
 }
 
 /** A picked photo, kept so that the editor works on the picture as it was chosen. */

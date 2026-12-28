@@ -1,5 +1,5 @@
 import { localScript } from './local-script';
-import type { SecretScript } from './secret-entry';
+import type { SecretPage, SecretScript } from './secret-entry';
 
 declare const __WIRECHAT_SECRET_VERSION__: string;
 
@@ -7,7 +7,7 @@ const load = localScript(() => 'secret/chat.min.js?v=' + __WIRECHAT_SECRET_VERSI
 
 /** Only the dedicated page needs the secret chat controller. */
 export function wirechatSecretChat() {
-    let active: ReturnType<Awaited<ReturnType<typeof load>>> | undefined;
+    let active: SecretPage | undefined;
     let disposed = false;
     return {
         async init(this: { $el: HTMLElement }) {

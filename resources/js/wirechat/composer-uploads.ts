@@ -51,7 +51,7 @@ interface PhotoEdit {
     tooLarge: string;
 }
 
-export function uploadFiles(composer: Uploading, type: Field, files: File[], after?: (names: string[]) => void, edit?: PhotoEdit) {
+export function uploadFiles(composer: Uploading, type: Field, files: File[], after?: (name?: string) => void, edit?: PhotoEdit) {
     const { transfer, uploadOptions: options } = composer;
     const rules = options.compression;
     transfer.field = type;
@@ -59,6 +59,7 @@ export function uploadFiles(composer: Uploading, type: Field, files: File[], aft
     const attempt = transfer.attempt;
     const stopped = () => transfer.disposed || transfer.attempt !== attempt;
     const reset = () => {
+        if (stopped()) return;
         transfer.field = null;
         transfer.transmitting = false;
         transfer.progress = 0;
@@ -85,40 +86,40 @@ export function uploadFiles(composer: Uploading, type: Field, files: File[], aft
         }
         if (ready.length) transmit(ready, picked);
         else reset();
-    })().catch(() => { if (!stopped()) failed(); });
+    })().catch(failed);
 
     function failed() {
+        if (stopped()) return;
         reset();
-        if (!transfer.disposed) composer.$dispatch('wirechat-toast', { type: 'error', message: edit?.failed ?? options.failed });
+        composer.$dispatch('wirechat-toast', { type: 'error', message: edit?.failed ?? options.failed });
     }
 
     function transmit(ready: File[], picked: File[] = files) {
-        const names: string[] = [];
+        let replacement: string | undefined;
         const keep = (index: number, result: unknown) => {
             const name = Array.isArray(result) ? result[index] : result;
             if (typeof name !== 'string' || stopped()) return;
-            if (after) names.push(name);
+            if (edit) replacement = name;
             const file = picked[index];
             if (type === 'media' && file && isPhoto(file)) composer.originals?.().set(name, { file, layers: edit?.layers });
         };
         const finished = () => {
             reset();
             // Start after Livewire has drained its current upload callback.
-            if (after) queueMicrotask(() => { if (!stopped()) after(names); });
+            if (after) queueMicrotask(() => { if (!stopped()) after(replacement); });
         };
         // Allow for multipart headers. S3 and large payloads need individual requests.
         const bytes = ready.reduce((total, file) => total + file.size + 1024, 1024);
         const batch = ready.length > 1 && ready.length <= options.batchSize
             && (options.maxPostBytes <= 0 || bytes <= options.maxPostBytes);
         const progress = (index: number, count: number): Progress => event => {
+            if (stopped()) return;
             transfer.transmitting = event.detail.progress < 100;
             transfer.progress = Math.round((index * 100 + event.detail.progress) / count);
         };
         if (batch) {
             const all = (result?: unknown) => {
                 ready.forEach((_, index) => keep(index, result));
-                // Cancelled or closed at the last moment: nothing further may start.
-                if (stopped()) return reset();
                 finished();
             };
             composer.$wire.uploadMultiple(type, ready, all as Stop, failed, progress(0, 1), reset);
@@ -127,7 +128,7 @@ export function uploadFiles(composer: Uploading, type: Field, files: File[], aft
 
         const next = (index: number) => {
             const file = ready[index];
-            if (stopped()) return reset();
+            if (stopped()) return;
             if (!file) return finished();
             // Start after Livewire has drained its current upload callback.
             const done = (result?: unknown) => {

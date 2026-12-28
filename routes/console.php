@@ -17,12 +17,14 @@ use Database\Seeders\Demo\Commands;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Features\SupportFileUploads\FileUploadConfiguration;
 use Wirechat\Wirechat\Support\MediaOptimizer;
+use Wirechat\Wirechat\Support\VideoMetadata;
 
 /*
 |--------------------------------------------------------------------------
@@ -168,57 +170,62 @@ if (class_exists(Commands::class)) {
     Commands::register();
 }
 
-// Profile photos and moderation files kept before metadata was stripped; `wirechat:clean-photos` does the chat's.
-Artisan::command('app:clean-photos {--force : Rewrite the files and delete the originals} {--only=}', function (): int {
+// Profile photos and moderation files kept before metadata was removed; `wirechat:clean-photos` does the chat's.
+Artisan::command('app:clean-photos {--force : Rewrite the files and delete the originals}', function (): int {
     $disk = Storage::disk('local');
     $force = (bool) $this->option('force');
-    $counts = ['to rewrite' => 0, 'rewritten' => 0, 'already clean' => 0, 'unreadable' => 0, 'missing' => 0];
+    $counts = ['to rewrite' => 0, 'rewritten' => 0, 'clean' => 0, 'cannot be cleaned' => 0, 'missing' => 0];
     $columns = [['users', 'avatar_url'], ['reports', 'screenshot_path'], ['appeals', 'file_path'], ['restrictions', 'evidence_path']];
+    $workspace = VideoMetadata::workspace();
+    File::ensureDirectoryExists($workspace);
 
-    foreach ($columns as [$table, $column]) {
-        foreach (DB::table($table)->whereNotNull($column)->when($this->option('only'), fn ($query, $only) => $query->whereIn('id', explode(',', $only)))->orderBy('id')->get(['id', $column]) as $row) {
-            $old = (string) $row->{$column};
+    try {
+        foreach ($columns as [$table, $column]) {
+            foreach (DB::table($table)->whereNotNull($column)->orderBy('id')->get(['id', $column]) as $row) {
+                $old = (string) $row->{$column};
 
-            if (! preg_match('~\A(profile-photos|moderation)/.+\.(jpe?g|png|webp|gif)\z~i', $old)) {
-                continue;
+                if (! preg_match('~\A(profile-photos|moderation)/.+\.\w+\z~', $old)) {
+                    continue;
+                }
+
+                $bytes = $disk->get($old);
+
+                if ($bytes === null) {
+                    $counts['missing']++;
+
+                    continue;
+                }
+
+                File::put($workspace.'/source', $bytes);
+                $done = MediaOptimizer::withoutMetadata($workspace.'/source', $workspace.'/clean');
+                $outcome = match (true) {
+                    $done === null => 'clean',
+                    $done === false => 'cannot be cleaned',
+                    ! $force => 'to rewrite',
+                    default => 'rewritten',
+                };
+                $counts[$outcome]++;
+
+                if ($outcome !== 'rewritten') {
+                    continue;
+                }
+
+                $clean = File::get($workspace.'/clean');
+                $name = $table === 'users' ? sha1($clean) : Str::random(40);
+                $path = dirname($old).'/'.$name.'.'.pathinfo($old, PATHINFO_EXTENSION);
+
+                if (! $disk->put($path, $clean) || DB::table($table)->where('id', $row->id)->where($column, $old)->update([$column => $path]) !== 1) {
+                    throw new RuntimeException("Unable to replace {$old}.");
+                }
+
+                $disk->delete($old);
             }
-
-            $bytes = $disk->get($old);
-
-            if ($bytes === null || MediaOptimizer::isClean($bytes)) {
-                $counts[$bytes === null ? 'missing' : 'already clean']++;
-
-                continue;
-            }
-
-            $image = MediaOptimizer::clean($bytes);
-
-            if ($image === null) {
-                $counts['unreadable']++;
-
-                continue;
-            }
-
-            if (! $force) {
-                $counts['to rewrite']++;
-
-                continue;
-            }
-
-            $name = $table === 'users' ? sha1($image['bytes']) : Str::random(40);
-            $path = dirname($old).'/'.$name.'.'.$image['extension'];
-
-            if ($table !== 'users' || ! $disk->put($path, $image['bytes'])) {
-                throw new RuntimeException("Unable to replace {$old}.");
-            }
-
-            require_once '/Users/a/.claude/tmp/photorun/Swap.php';
-            swapPicture('user', 'users', (int) $row->id, $old, $path, $image, $disk, fn (): bool => DB::table('users')->where('id', $row->id)->where('avatar_url', $old)->update([$column => $path]) === 1);
-            $counts['rewritten']++;
         }
+    } finally {
+        File::deleteDirectory($workspace);
     }
 
-    $this->table(['Pictures', 'Count'], array_map(null, array_keys($counts), array_values($counts)));
+    $this->table(['Files', 'Count'], array_map(null, array_keys($counts), array_values($counts)));
 
-    return 0;
-})->purpose('Re-encode stored profile photos and moderation pictures without metadata (dry run unless --force)');
+    return $counts['cannot be cleaned'] === 0 ? 0 : 1;
+})->purpose('Remove metadata from stored profile photos and moderation files (dry run unless --force)');
