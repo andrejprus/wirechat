@@ -112,7 +112,9 @@ export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire, m
             clearTimeout(timer);
             timer = undefined;
             pending = input.value;
-            store({ ...draft(pending), sent: Date.now() });
+            // Not reported: a text on its way is no draft, and the call would share the send's
+            // request, whose render a renderless call skips.
+            if (!purgedSince(key, opened)) writeDraft(key, { ...draft(pending), sent: Date.now() });
         },
         /** After the response: an accepted text is forgotten, anything typed since stays. */
         settle(accepted: boolean) {

@@ -7,6 +7,7 @@
         'bg-rose-500' => ($tone ?? $icon) === 'bell',
         'bg-teal-600' => ($tone ?? $icon) === 'lock',
         'bg-blue-500' => ($tone ?? $icon) === 'edit',
+        'bg-emerald-600' => ($tone ?? $icon) === 'messages',
         'bg-orange-600' => ($tone ?? $icon) === 'calendar',
     ])>
         <x-wirechat::settings-icon :name="$icon" />

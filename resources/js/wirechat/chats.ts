@@ -99,8 +99,11 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
             waitingTimer = window.setTimeout(() => {
                 // A hidden page asks when it is shown again.
                 if (document.hidden) return;
+                // A long wait is slept through in hours, without asking the server.
+                if (Date.now() < due * 1000) return this.awaitReplies();
                 waitingAsked = Date.now();
-                void this.$wire.refreshLoadedChats();
+                // Asked again while the server still names the same moment.
+                void this.$wire.refreshLoadedChats().finally(() => this.awaitReplies());
             }, Math.min(wait, 3_600_000));
         },
 

@@ -229,8 +229,13 @@ export function wirechatRequestTabs() {
 export function wirechatAutoArchive() {
     return component<{ setAutoArchive(period: string, drafts: string[]): Promise<void> }>()({
         moveChoice,
+        scope: '',
+        init() {
+            // A choice is clicked inside the dropdown, whose root is not this one.
+            this.scope = this.$el.dataset.wcDraftScope ?? '';
+        },
         choose(period: string) {
-            const scope = (this.$root as HTMLElement).dataset.wcDraftScope;
+            const scope = this.scope;
             let drafts: string[] = [];
             try {
                 const own = draftKey(scope ?? '', '');
