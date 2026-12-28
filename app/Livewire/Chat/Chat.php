@@ -72,6 +72,7 @@ use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\MessageWindow;
 use Wirechat\Wirechat\Support\Mute;
+use Wirechat\Wirechat\View\Composers\ChatFooter;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 /**
@@ -399,9 +400,18 @@ class Chat extends Component
         // A jump can be inside the last page. An available tail alone says
         // nothing about the reader's position within that page.
         if ($this->readingHistory || $this->anchorId !== null) {
+            $edges = [$this->canLoadOlder, $this->canLoadNewer, $this->pendingReadId];
             $this->syncCanLoadFlags();
             $this->countUnreadBelow();
             $this->refreshConversationList();
+
+            // No row is added here, and the browser reads the flags and the count
+            // without one. The first message past the loaded end still renders:
+            // the recovery of a clipped end waits for that morph.
+            if ($this->canLoadNewer && $edges === [$this->canLoadOlder, $this->canLoadNewer, $this->pendingReadId]
+                && static::class === self::class && ChatFooter::canKeepHistory()) {
+                $this->skipRenderForIgnoredEvent();
+            }
 
             return;
         }

@@ -34,6 +34,14 @@ class ChatFooter extends Composer
         );
     }
 
+    /** The views that may show how far the history reaches must be the shipped ones too. */
+    public static function canKeepHistory(): bool
+    {
+        return self::canKeepWindow() && self::shippedViews(
+            'livewire.chat.partials.scroll-latest', 'livewire.chat.partials.first-unread', 'livewire.chat.partials.next-unread',
+        );
+    }
+
     #[\Override]
     protected function data(array $data, ?Component $component): array
     {
