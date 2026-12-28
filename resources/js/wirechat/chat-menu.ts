@@ -1,6 +1,8 @@
 import { focusInPlace, containingWidget } from './dom';
 import { component, type Id } from './alpine';
 import { positionMessageMenu } from './message-menu';
+import { openPopup } from './popups';
+import { addLayer } from './layers';
 
 interface ChatMenuWire {
     selectedConversationId: Id | null;
@@ -31,6 +33,8 @@ let waiting = 0;
 /** The chats list owns one menu for its rows and for the header and background of the open chat. */
 export function wirechatChatMenu() {
     let stopPosition: (() => void) | undefined;
+    let popup: (() => void) | undefined;
+    let layer: (() => void) | undefined;
     let opener: HTMLElement | null = null;
     let wanted = 0;
     let listening: AbortController | undefined;
@@ -82,7 +86,11 @@ export function wirechatChatMenu() {
         requested(event: MouseEvent) {
             const target = event.target;
             if (!(target instanceof Element)) return;
-            if (this.menu()?.contains(target)) return event.preventDefault();
+            // A long press on an open menu, this one or another, offers nothing: a tall
+            // message menu covers the finger before the browser reports the press.
+            if (this.menu()?.contains(target) || target.closest('[data-wc-context-open], .wc-dropdown-panel, .wc-viewer-menu')) {
+                return event.preventDefault();
+            }
             if (!target.closest('[data-wc-presence-scope], [data-wc-chat-header]') || !this.owns(target)) return;
             // Messages and media have opened their own menu already.
             if (event.defaultPrevented || keepsNativeMenu(target, window.getSelection())) return;
@@ -147,6 +155,9 @@ export function wirechatChatMenu() {
             this.chat = id;
             this.actions = answer.actions;
             this.confirming = null;
+            popup = openPopup(() => this.close(false));
+            // The phone's Back closes the menu before it leaves the chat.
+            layer = addLayer(this.$root, () => this.close(false));
             this.$nextTick(() => {
                 const menu = this.menu();
                 if (!menu || this.chat !== id) return;
@@ -163,7 +174,9 @@ export function wirechatChatMenu() {
         close(restore = true) {
             const menu = this.menu();
             stopPosition?.();
-            stopPosition = undefined;
+            popup?.();
+            layer?.();
+            stopPosition = popup = layer = undefined;
             if (menu) menu.style.display = 'none';
             if (restore && this.chat !== null) focusInPlace(opener);
             this.chat = null;

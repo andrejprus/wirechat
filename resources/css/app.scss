@@ -71,6 +71,20 @@
         -webkit-touch-callout: none;
         @apply select-none;
     }
+    /* Held on our menus, a finger must not bring up the browser's selection or callout on top. */
+    :is(.wc-dropdown-panel, .wc-viewer-menu, [data-wc-message-menu], [data-wc-chat-menu]) {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        @apply select-none;
+    }
+    /* A long press on the header or the background of a chat opens the chat's menu. */
+    @media (pointer: coarse) {
+        :is([data-wc-chat-header], [data-wc-chat-body]) {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            @apply select-none;
+        }
+    }
     :is([data-wc-message-menu], [data-wc-chat-menu])[data-wc-context-open] {
         @apply fixed! m-0! overflow-y-auto overscroll-contain;
         inset: var(--wc-menu-y, 0) auto auto var(--wc-menu-x, 0) !important;
@@ -1187,6 +1201,11 @@
      They stay in the page for screen readers and come back with keyboard focus. */
 @media (hover: none) and (pointer: coarse) {
     .wc-message-actions:not(:has(:focus-visible), :has([data-wc-context-open])) {
+        @apply absolute size-px overflow-hidden;
+        clip-path: inset(50%);
+    }
+    /* An open menu lies in the top layer, so its buttons take no room behind it either. */
+    .wc-message-actions:has(:popover-open) {
         @apply absolute size-px overflow-hidden;
         clip-path: inset(50%);
     }

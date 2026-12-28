@@ -1,4 +1,5 @@
 import type { Stop } from './alpine';
+import { openPopup } from './popups';
 
 /*
  * The phone's Back closes what lies over the chat, topmost first. Each open
@@ -174,18 +175,21 @@ export function addLayer(element: Element | null | undefined, close: Close): Sto
     };
 }
 
-/** A layer that follows an open flag, which Blade may set directly. */
+/** A popup that follows an open flag, which Blade may set directly. It is a layer too. */
 export function followLayer(element: Element, close: Close) {
     let release: Stop | undefined;
+    let popup: Stop | undefined;
     const stop = () => {
+        popup?.();
         release?.();
-        release = undefined;
+        popup = release = undefined;
     };
 
     return {
         set(shown: unknown) {
-            if (shown) release ??= addLayer(element, close);
-            else stop();
+            if (!shown) return stop();
+            popup ??= openPopup(close);
+            release ??= addLayer(element, close);
         },
         stop,
     };

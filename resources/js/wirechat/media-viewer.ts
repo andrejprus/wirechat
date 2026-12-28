@@ -3,6 +3,7 @@ import { component, type Stop } from './alpine';
 import { disposer } from './disposer';
 import { pauseOthers } from './media';
 import { addLayer } from './layers';
+import { openPopup } from './popups';
 import { ask } from './request';
 import { showMessage } from './search';
 
@@ -275,6 +276,7 @@ export function wirechatMediaViewer(config: ViewerConfig) {
             event.preventDefault();
             // Without a download the menu would only close, which the viewer's button does.
             if (!this.$root.querySelector('.wc-viewer-menu')) return;
+            openPopup(() => this.hideMenu());
             this.menu = { x: Math.min(event.clientX, window.innerWidth - 200), y: Math.min(event.clientY, window.innerHeight - 110) };
         },
 
