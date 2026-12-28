@@ -1,7 +1,6 @@
 <?php
 
 use App\Providers\AppServiceProvider;
-use App\Providers\LegacyPathServiceProvider;
 use App\Providers\Wirechat\ChatPanelProvider;
 use Wirechat\Wirechat\WirechatServiceProvider;
 
@@ -10,5 +9,4 @@ return [
     WirechatServiceProvider::class,
     AppServiceProvider::class,
     ChatPanelProvider::class,
-    LegacyPathServiceProvider::class,
 ];

@@ -32,7 +32,7 @@ final class Attachments
 
     public function hasVideoNote(): bool
     {
-        $panel = Wirechat::getPanel('test');
+        $panel = Wirechat::getPanel('chats');
 
         return $this->m->spec->usesBundledScenes() && $panel->hasVideoMessages() && $panel->getVideoMessageMaxDuration() >= 5
             && $this->library->source('Scenes/2/motion.mp4')['bytes'] <= $panel->getVideoMessageMaxUploadSize() * 1024;

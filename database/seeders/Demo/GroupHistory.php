@@ -89,7 +89,7 @@ final readonly class GroupHistory
             'revoked' => ['Первая рассылка', null, null],
         ] as $name => [$label, $limit, $expires]) {
             $link = $group->inviteLinks()->create([
-                'panel_id' => 'test', 'created_by_type' => $host->getMorphClass(), 'created_by_id' => $host->getKey(),
+                'panel_id' => 'chats', 'created_by_type' => $host->getMorphClass(), 'created_by_id' => $host->getKey(),
                 'name' => $label, 'token' => Wirechat::inviteModelClass()::generateToken(), 'is_primary' => $name === 'primary',
                 'limit' => $limit, 'expires_at' => $expires,
             ]);

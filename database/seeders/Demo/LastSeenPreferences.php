@@ -33,7 +33,7 @@ final class LastSeenPreferences
     /** @param array<int, User> $users */
     public static function seed(Manifest $m, array $users): void
     {
-        if (! Wirechat::getPanel('test')->hasPresence()) {
+        if (! Wirechat::getPanel('chats')->hasPresence()) {
             return;
         }
 

@@ -23,7 +23,7 @@ final class DemoCapacity
             return $next($request);
         }
 
-        $panel = Wirechat::getPanel('test');
+        $panel = Wirechat::getPanel('chats');
         $limit = $panel->getMaxGroupMembers();
         try {
             $panel->maxGroupMembers(max(100, $limit));

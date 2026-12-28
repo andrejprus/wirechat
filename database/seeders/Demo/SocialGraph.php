@@ -176,7 +176,7 @@ final readonly class SocialGraph
         $s = $this->directory->spec;
         // Accepted requests include the recipient's reply after gaining access.
         $total = 2 * count(array_filter($this->pairs, fn ($pair) => $pair['accepted']));
-        $limit = Wirechat::conversationModel()->pendingMessageLimit(Wirechat::getPanel('test'));
+        $limit = Wirechat::conversationModel()->pendingMessageLimit(Wirechat::getPanel('chats'));
         Dataset::ensure($limit > 0 || (! $total && ! $this->requests), 'Enable first contact requests on the test panel.');
         foreach ($this->requests as $i => $request) {
             if (! $request['dismissed']) {

@@ -102,7 +102,7 @@ final readonly class Verify
                 $key = "person/{$number} (#{$user->id})";
                 Dataset::ensure($user->name === $person['name'] && $address === $person['email']
                     && ! isset($addresses[$address]) && $user->hasVerifiedEmail() && $user->email_verified_at >= $user->created_at
-                    && ! $user->isAdministrator() && $user->canAccessWirechatPanel(Wirechat::getPanel('test'))
+                    && ! $user->isAdministrator() && $user->canAccessWirechatPanel(Wirechat::getPanel('chats'))
                     && password_get_info($user->getAuthPassword())['algo'] !== null, "Invalid identity or access at {$key}.");
                 Dataset::ensure($profile && $profile->username === $person['username'] && ! isset($slugs[$profile->username])
                     && $profile->city === $person['city'] && $profile->occupation === $person['occupation']
@@ -255,7 +255,7 @@ final readonly class Verify
                 "Unexpected usage or status at {$fixture} (#{$link->id}).");
             Dataset::ensure($plan && $link->inviteable_type === $m->models['group']->getMorphClass()
                 && $link->created_by_type === $type && $link->created_by_id === $users[$plan['owner']]->id
-                && $link->panel_id === 'test' && filled($link->token) && filled($link->url('test'))
+                && $link->panel_id === 'chats' && filled($link->token) && filled($link->url('chats'))
                 && ($link->expires_at === null || $link->expires_at > $link->created_at)
                 && ($link->revoked_at === null || $link->revoked_at >= $link->created_at)
                 && ($link->limit === null || $link->limit >= $link->usages)
@@ -295,7 +295,7 @@ final readonly class Verify
             Dataset::ensure($links[$id]->usages === $count, "Usage mismatch for invitation #{$id}.");
         }
 
-        $panel = Wirechat::getPanel('test');
+        $panel = Wirechat::getPanel('chats');
         $requests = $m->records('message_request')->pluck('fixture', 'record_id');
         foreach ($m->models['message_request']->newQuery()->whereIn('id', $m->ids('message_request'))->with('conversation')->get() as $request) {
             $key = $requests[$request->getKey()];

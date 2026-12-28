@@ -118,7 +118,7 @@ final readonly class Conversations
         $this->requireNew($chat, $key);
         $request = $chat->pendingMessageRequestFor($recipient);
         $dismissed = $pair['dismissed'] ?? false;
-        $limit = $chat->pendingMessageLimit(Wirechat::getPanel('test'));
+        $limit = $chat->pendingMessageLimit(Wirechat::getPanel('chats'));
         $count = $dismissed || $accepted ? 1 : min($limit, 1 + $requestIndex % 3);
         Dataset::ensure($count > 0 && $request?->reservePendingMessages($count, $limit), "Request limit exceeded in {$key}.");
         $participant = $chat->participant($sender);

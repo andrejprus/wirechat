@@ -21,7 +21,7 @@ final class DemoScope
     {
         $registry = app(PanelRegistry::class);
         $before = $registry->getCurrent();
-        $panel = Wirechat::getPanel('test');
+        $panel = Wirechat::getPanel('chats');
         $live = app(LiveUpdates::class);
         $clock = Carbon::getTestNow();
         $limit = $panel->getMaxGroupMembers();
@@ -35,7 +35,7 @@ final class DemoScope
                 $guard->forgetUser();
                 Dataset::ensure($guard->guest(), 'Run the demo outside an active web session.');
             }
-            $registry->setCurrent('test');
+            $registry->setCurrent('chats');
             $panel->maxGroupMembers(max(100, $limit));
             app()->instance(LiveUpdates::class, new class extends LiveUpdates
             {

@@ -116,7 +116,7 @@ final readonly class MediaChecks
             && count($avatars) === ($m->spec->media ? $m->spec->users : 0), 'File count differs from the owned attachment and account rows.');
 
         $sample = $pending = null;
-        $panel = Wirechat::getPanel('test');
+        $panel = Wirechat::getPanel('chats');
         $rows = $m->joined('attachment')
             ->leftJoin('demo_files as files', function ($join): void {
                 $join->on('files.dataset', '=', 'ownership.dataset')->on('files.fixture', '=', 'ownership.fixture');

@@ -11,18 +11,24 @@ use App\Services\Account\ProfileDetails;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\PanelProvider;
 use Wirechat\Wirechat\Support\Like;
 
-/**
- * The application's chat panel. The tests use TestPanelProvider, its base.
- * Its id stays "test": stored invites and channel names carry it. No address does.
- */
-class ChatPanelProvider extends TestPanelProvider
+/** The application's chat panel. */
+class ChatPanelProvider extends PanelProvider
 {
     #[\Override]
     public function panel(Panel $panel): Panel
     {
-        return parent::panel($panel)
+        return $panel
+            ->id('chats')
+            ->path('chats')
+            ->default()
+            ->settings()
+            // A first contact waits in the recipient's Requests drawer until accepted.
+            ->messageRequests()
+            ->chatsSearch(true)
+            ->middleware(['web', 'auth'])
             // Unverified users are sent to the verification page.
             ->middleware(['verified'])
             ->middleware(app()->environment(['local', 'testing']) ? [WelcomeChatMember::class] : [])

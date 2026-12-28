@@ -62,7 +62,7 @@ final readonly class HistoryChecks
                 $bad->whereNull('msg.id')->orWhereNull('actor.id')->orWhereColumn('actor.conversation_id', '<>', 'msg.conversation_id')
                     ->orWhereColumn('item.created_at', '<=', 'msg.created_at')->orWhereColumn('item.created_at', '<', 'actor.created_at')
                     ->orWhereColumn('item.created_at', '>=', 'actor.exited_at')->orWhereColumn('item.created_at', '>', 'msg.deleted_at')
-                    ->orWhere('item.updated_at', '>', $reference)->orWhereNotIn('item.emoji', Wirechat::getPanel('test')->getReactionEmojis());
+                    ->orWhere('item.updated_at', '>', $reference)->orWhereNotIn('item.emoji', Wirechat::getPanel('chats')->getReactionEmojis());
             })->first(['ownership.fixture', 'item.id']);
         $this->absent($invalid, 'Invalid reaction');
 
@@ -77,7 +77,7 @@ final readonly class HistoryChecks
 
         $encrypted = $decoded = 0;
         $enabled = WirechatEncryption::isEnabled();
-        $max = Wirechat::getPanel('test')->getMaxMessageLength();
+        $max = Wirechat::getPanel('chats')->getMaxMessageLength();
         $source = $m->joined('message')->select('item.*', 'ownership.fixture as wc_fixture');
         foreach ($source->cursor() as $row) {
             $key = $row->wc_fixture.' (#'.$row->id.')';

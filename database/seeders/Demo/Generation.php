@@ -119,7 +119,7 @@ final class Generation
         $directory->validate($existing);
         Accounts::configuredPassword();
         Dataset::ensure(config('filesystems.disks.local.driver') === 'local', 'The reports require a private local disk.');
-        Dataset::ensure(Wirechat::getPanel('test')->hasGroupInvitations(), 'Enable group invitations in the host panel.');
+        Dataset::ensure(Wirechat::getPanel('chats')->hasGroupInvitations(), 'Enable group invitations in the host panel.');
         $graph = new SocialGraph($directory);
         if ($s->media && ($s->locales['ru'] ?? 0) > 0) {
             foreach (range(1, 10) as $topic) {

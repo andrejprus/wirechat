@@ -34,7 +34,7 @@ final class Messages
     {
         $this->s = $m->spec;
         $this->media = new Attachments($m, $library);
-        $panel = Wirechat::getPanel('test');
+        $panel = Wirechat::getPanel('chats');
         $this->emojis = $panel->getReactionEmojis();
         $this->maxLength = $panel->getMaxMessageLength();
         $this->reference = $this->s->reference->getTimestamp();
@@ -44,10 +44,10 @@ final class Messages
     {
         $urls = [];
         foreach ($chats['group/2']['links'] ?? [] as $type => $id) {
-            $urls[$type] = $this->m->models['invite']->newQuery()->findOrFail($id)->url('test');
+            $urls[$type] = $this->m->models['invite']->newQuery()->findOrFail($id)->url('chats');
         }
 
-        $panel = Wirechat::getPanel('test');
+        $panel = Wirechat::getPanel('chats');
 
         return new Episodes($this->graph, $urls, $panel->hasVoiceMessages(), $this->media->hasVideoNote());
     }

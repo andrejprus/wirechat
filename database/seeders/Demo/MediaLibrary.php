@@ -69,7 +69,7 @@ final class MediaLibrary
         }
 
         Dataset::ensure(ProfilePhoto::supported() && function_exists('exif_read_data'), 'Install PHP GD (JPEG) and EXIF, or select --without-media.');
-        $panel = Wirechat::getPanel('test');
+        $panel = Wirechat::getPanel('chats');
         Dataset::ensure($panel->hasMediaAttachments() && $panel->hasFileAttachments()
             && ! array_diff(['jpg', 'mp4'], $panel->getMediaMimes())
             && ! array_diff(['pdf', 'txt'], $panel->getFileMimes()), 'The test panel must allow JPEG, MP4, PDF and TXT attachments.');

@@ -57,7 +57,7 @@ final readonly class DemoHistory
 
         // Reserve the SQLite write lock before reading either accounts or groups.
         WriteTransaction::run(Wirechat::conversationModel(), function () use ($arrival): void {
-            $panel = Wirechat::getPanel('test');
+            $panel = Wirechat::getPanel('chats');
             $users = $this->accounts()->when($arrival, fn ($query) => $query->whereKey($arrival->getKey()))
                 ->get()->filter(fn (User $user) => $user->canAccessWirechatPanel($panel))->values()->all();
             if ($arrival && ! $users) {
@@ -209,7 +209,7 @@ final readonly class DemoHistory
      */
     private function personal(User $user, int $position, array $topics, CarbonImmutable $now): void
     {
-        $panel = Wirechat::getPanel('test');
+        $panel = Wirechat::getPanel('chats');
         $topic = $topics[$position % count($topics)];
         $round = intdiv($position, count($topics));
         $lines = $topic['private'][$round % count($topic['private'])];
