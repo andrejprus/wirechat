@@ -4,7 +4,9 @@
  * The application's administration pages (see AdminServiceProvider).
  */
 
+use App\Http\Controllers\Admin\PhotoController;
 use App\Http\Middleware\EnsureAdministrator;
+use App\Moderation\AppealFileDownload;
 use App\Moderation\EvidenceDownload;
 use Illuminate\Support\Facades\Route;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -19,6 +21,8 @@ Route::middleware(['web', "wirechat.setPanel:{$panel}", 'auth', 'verified', Ensu
     ->prefix('admin')
     ->name('admin.')
     ->group(function () use ($panel): void {
+        Route::get('/photos/{kind}/{id}', PhotoController::class)->whereIn('kind', ['user', 'group'])->whereNumber('id')->name('photo');
+        Route::get('/appeal-files/{appeal}', AppealFileDownload::class)->whereNumber('appeal')->name('appeal-file');
         Route::get('/evidence/{case}', EvidenceDownload::class)->whereNumber('case')->name('evidence');
 
         foreach (['statistics' => '/', 'users' => '/users', 'groups' => '/groups', 'journal' => '/journal', 'sign-ins' => '/sign-ins', 'appeals' => '/appeals', 'bin' => '/bin'] as $page => $uri) {

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Concerns;
 
+use App\Admin\Avatars;
 use App\Models\User;
 use App\Moderation\Ladder;
 use App\Moderation\Reasons;
@@ -280,6 +281,7 @@ trait ManagesCases
 
         return view('app::admin.restrict', [
             'name' => $subject->name,
+            'avatar' => $isUser ? Avatars::user($subject) : Avatars::group($subject),
             'email' => $isUser ? $subject->email : null,
             'isUser' => $isUser,
             'zone' => $zone,

@@ -78,8 +78,17 @@ class RestrictionController
         $restriction = $user ? $this->cases($user)->firstWhere('id', $case) : null;
         abort_unless($restriction?->mayBeAppealed() === true, 403);
 
-        $data = $request->validate(['body' => ['required', 'string', 'max:3000']]);
-        Appeal::query()->create(['restriction_id' => $restriction->id, 'body' => trim($data['body'])]);
+        $data = $request->validate([
+            'body' => ['required', 'string', 'max:3000'],
+            'file' => ['nullable', 'file', 'max:5120', 'mimes:jpg,jpeg,png,webp,gif,pdf,txt'],
+        ]);
+        $file = $request->file('file');
+        Appeal::query()->create([
+            'restriction_id' => $restriction->id,
+            'body' => trim($data['body']),
+            'file_path' => $file?->store('moderation/appeals', 'local') ?: null,
+            'file_name' => $file ? mb_substr($file->getClientOriginalName(), -120) : null,
+        ]);
 
         return redirect()->route('account.restriction');
     }

@@ -2,9 +2,10 @@
 
 namespace App\Livewire\Admin;
 
+use App\Admin\Avatars;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsAction;
-use App\Livewire\Admin\Concerns\PagesResults;
+use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Models\User;
 use App\Moderation\AccountRequest;
 use App\Moderation\Journal;
@@ -13,15 +14,20 @@ use App\Moderation\Removal;
 use App\Moderation\ViewerZone;
 use App\Services\Admin\AccountRemoval;
 use App\Services\Admin\GroupRemoval;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Support\Like;
 
 /** What waits in the bin, and what people asked for about their data. */
 class Bin extends Component
 {
-    use AuthorizesAdministrator, ConfirmsAction, PagesResults;
+    /** @use ListsRecords<Removal> */
+    use AuthorizesAdministrator, ConfirmsAction, ListsRecords;
 
     /** The entry about to be purged, waiting for its confirmation. */
     #[Locked]
@@ -83,39 +89,110 @@ class Bin extends Component
         return 'users.view';
     }
 
-    public function render(): View
+    protected function listKey(): string
+    {
+        return 'bin';
+    }
+
+    protected function filterFields(): array
+    {
+        return [
+            'kind' => ['label' => __('account::lists.kind'), 'type' => 'select', 'options' => ['user' => __('account::admin.nav.users'), 'group' => __('account::admin.nav.groups')]],
+            'variant' => ['label' => __('account::removal.variant'), 'type' => 'select', 'options' => collect(AccountRemoval::VARIANTS)->mapWithKeys(fn (string $variant): array => [$variant => __('account::removal.variants.'.$variant)])->all()],
+            ...$this->dateFilters(),
+        ];
+    }
+
+    protected function columns(): array
+    {
+        return ['variant' => __('account::removal.variant'), 'reason' => __('account::restrictions.reason'), 'comment' => __('account::restrictions.comment'),
+            'by' => __('account::moderation.columns.actor'), 'at' => __('account::moderation.columns.time'), 'purge' => __('account::lists.purge_on')];
+    }
+
+    protected function bulkActions(): array
+    {
+        return ['restore' => ['label' => __('account::removal.restore'), 'icon' => 'reset']];
+    }
+
+    protected function bulkRestore(array $ids): void
+    {
+        foreach (Removal::query()->scopes(['open'])->whereKey($ids)->pluck('id') as $id) {
+            $this->restore($id, app(AccountRemoval::class), app(GroupRemoval::class));
+        }
+    }
+
+    /** @return Builder<Removal> */
+    protected function listQuery(): Builder
+    {
+        $needle = $this->needle();
+        $query = Removal::query();
+        $query->scopes(['open']);
+        $this->betweenFilterDates($query)
+            ->when($this->filterValue('kind') !== '', fn (Builder $removals) => $removals->where('kind', $this->filterValue('kind')))
+            ->when($this->filterValue('variant') !== '', fn (Builder $removals) => $removals->where('variant', $this->filterValue('variant')))
+            ->when($needle !== '', static fn (Builder $removals) => $removals->where(static fn (Builder $match) => Like::orWhereContains($match, 'label', $needle)));
+
+        return $this->sorting() === 'oldest' ? $query->oldest('id') : $query->latest('id');
+    }
+
+    /** @param Collection<int, Removal> $records */
+    protected function listRows(Collection $records): array
     {
         $zone = ViewerZone::of($this->administrator());
         $date = static fn (?Carbon $at): ?string => $at?->copy()->setTimezone($zone)->isoFormat('LL');
+        $users = Avatars::accounts($records->pluck('created_by')->merge($records->where('kind', 'user')->pluck('subject_id')));
+        $groups = Wirechat::groupModelClass()::query()->with('cover')->whereKey($records->where('kind', 'group')->pluck('subject_id')->all())->get()->keyBy('id');
 
-        $open = Removal::query()->latest('id');
-        $open->scopes(['open']);
-        ['rows' => $removals, 'pager' => $pager] = $this->pageOf($open);
-        $requests = AccountRequest::query()->orderByRaw("status = 'new' desc")->latest('id')->limit(50)->get();
-        $users = User::query()->whereKey($requests->pluck('user_id')->merge($removals->pluck('created_by')))->get()->keyBy('id');
+        return $records->map(function (Removal $removal) use ($date, $users, $groups): array {
+            $group = $removal->kind === 'group';
+            $variant = $group ? __('account::admin.nav.groups') : __('account::removal.variants.'.$removal->variant);
+            $actions = [['label' => __('account::removal.restore'), 'icon' => 'reset', 'click' => "restore({$removal->id})"]];
 
-        return view('app::admin.bin', [
-            'pager' => $pager,
-            'reasons' => $this->purgingId === null ? [] : Reasons::grouped(''),
-            'removals' => $removals->map(fn (Removal $removal): array => [
+            if ($removal->variant !== 'deactivate') {
+                $actions[] = ['label' => __('account::removal.purge_now'), 'icon' => 'trash', 'click' => "askPurge({$removal->id})", 'danger' => true];
+            }
+
+            return [
                 'id' => $removal->id,
-                'label' => $removal->label,
+                'title' => $removal->label,
+                'subtitle' => $variant,
+                'avatar' => $group ? Avatars::group($groups->get($removal->subject_id)) : Avatars::user($users->get($removal->subject_id)),
+                'badges' => [],
+                'cells' => [
+                    'variant' => $variant,
+                    'reason' => Reasons::has($removal->reason_code) ? Reasons::label($removal->reason_code) : $removal->reason_code,
+                    'comment' => $removal->comment,
+                    'by' => $users->get($removal->created_by)?->name,
+                    'at' => $date($removal->created_at),
+                    'purge' => $date($removal->purge_at),
+                ],
+                'actions' => $actions,
+                'detail' => $this->purgingId === $removal->id ? 'app::admin.purge' : null,
                 'kind' => $removal->kind,
                 'variant' => $removal->variant,
-                'reason' => Reasons::has($removal->reason_code) ? Reasons::label($removal->reason_code) : $removal->reason_code,
-                'comment' => $removal->comment,
-                'by' => $users->get($removal->created_by)?->name,
-                'at' => $date($removal->created_at),
-                'purgeAt' => $date($removal->purge_at),
-            ])->all(),
+            ];
+        })->all();
+    }
+
+    public function render(): View
+    {
+        $zone = ViewerZone::of($this->administrator());
+        $requests = AccountRequest::query()->orderByRaw("status = 'new' desc")->latest('id')->limit(50)->get();
+        $users = Avatars::accounts($requests->pluck('user_id'));
+
+        return $this->listView([
+            'before' => 'app::admin.bin-help',
+            'after' => 'app::admin.requests',
+            'reasons' => $this->purgingId === null ? [] : Reasons::grouped(''),
             'requests' => $requests->map(fn (AccountRequest $entry): array => [
                 'id' => $entry->id,
                 'user' => $users->get($entry->user_id)?->name,
+                'avatar' => Avatars::user($users->get($entry->user_id)),
                 'link' => $users->has($entry->user_id) ? route('admin.users', ['open' => $entry->user_id]) : null,
                 'type' => $entry->type,
                 'status' => $entry->status,
-                'sent' => $date($entry->created_at),
-                'due' => $entry->status === 'new' ? $date($entry->due_at) : null,
+                'sent' => $entry->created_at->copy()->setTimezone($zone)->isoFormat('LL'),
+                'due' => $entry->status === 'new' ? $entry->due_at->copy()->setTimezone($zone)->isoFormat('LL') : null,
                 'late' => $entry->status === 'new' && $entry->due_at->isPast(),
             ])->all(),
         ]);

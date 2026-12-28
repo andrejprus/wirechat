@@ -1,6 +1,7 @@
 <div class="flex flex-col gap-4">
     <div class="flex flex-wrap items-center gap-3">
-        <x-wirechat::button size="sm" wire:click="cancelRemoval">{{ __('account::restrictions.back') }}</x-wirechat::button>
+        <x-wirechat::button size="sm" icon="previous" wire:click="cancelRemoval">{{ __('account::restrictions.back') }}</x-wirechat::button>
+        <x-wirechat::avatar :src="$avatar['src']" class="size-12" />
         <div class="min-w-0">
             <h2 class="font-semibold wrap-anywhere" dir="auto">{{ $name }}</h2>
             <p class="text-sm text-zinc-500 wrap-anywhere dark:text-zinc-400">{{ $email }}</p>
@@ -53,7 +54,7 @@
         @include('app::admin.confirm')
         @include('app::admin.field', ['name' => 'confirmEmail', 'label' => __('account::removal.confirm_email'), 'long' => false])
 
-        <x-wirechat::button type="submit" size="sm" class="self-start !text-red-700 dark:!text-red-400" wire:loading.attr="disabled"
+        <x-wirechat::button type="submit" size="sm" icon="trash" class="self-start !text-red-700 dark:!text-red-400" wire:loading.attr="disabled"
             wire:confirm="{{ __('account::removal.confirm') }}">{{ __('account::removal.title') }}</x-wirechat::button>
     </form>
 </div>

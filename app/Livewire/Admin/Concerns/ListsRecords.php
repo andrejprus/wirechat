@@ -1,0 +1,309 @@
+<?php
+
+namespace App\Livewire\Admin\Concerns;
+
+use App\Admin\SavedView;
+use App\Moderation\Csv;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+
+/**
+ * What every list of the administration has: search, filters, sorting, columns,
+ * page size, saved views, selection, bulk actions and CSV. Drawn by app::admin.list.
+ *
+ * A row is: id, title, avatar (see Avatars) or icon, subtitle, badges
+ * [label, icon, tone], cells [column => text] and actions [label, icon, click,
+ * href, danger].
+ *
+ * @template TRecord of Model
+ */
+trait ListsRecords
+{
+    use PagesResults;
+
+    public const array PAGE_SIZES = [20, 50, 100];
+
+    private const int BULK_LIMIT = 500;
+
+    #[FlatInput]
+    public string $sort = '';
+
+    #[FlatInput]
+    public int $perPage = 20;
+
+    /** @var array<mixed> filter name => chosen value */
+    #[FlatInput]
+    public array $filters = [];
+
+    /** @var array<mixed> the columns not to show */
+    #[FlatInput]
+    public array $hidden = [];
+
+    /** @var array<mixed> */
+    #[FlatInput]
+    public array $selected = [];
+
+    #[FlatInput]
+    public string $viewName = '';
+
+    abstract protected function listKey(): string;
+
+    /**
+     * The records the search and the filters show, in the chosen order.
+     *
+     * @return Builder<TRecord>
+     */
+    abstract protected function listQuery(): Builder;
+
+    /**
+     * @param  Collection<int, TRecord>  $records
+     * @return list<array<string, mixed>>
+     */
+    abstract protected function listRows(Collection $records): array;
+
+    /** @return array<string, string> value => label; the first is the default */
+    protected function sorts(): array
+    {
+        return ['newest' => __('account::lists.sorts.newest'), 'oldest' => __('account::lists.sorts.oldest')];
+    }
+
+    /** @return array<string, array{label: string, type: string, options?: array<int|string, string>}> */
+    protected function filterFields(): array
+    {
+        return [];
+    }
+
+    /** @return array<string, string> column => label */
+    protected function columns(): array
+    {
+        return [];
+    }
+
+    /** @return array<string, array{label: string, icon: string, danger?: bool}> action => button; runs "bulk{Action}" */
+    protected function bulkActions(): array
+    {
+        return [];
+    }
+
+    public function updatedSort(): void
+    {
+        $this->page = 1;
+    }
+
+    public function updatedPerPage(): void
+    {
+        $this->page = 1;
+    }
+
+    public function updatedFilters(): void
+    {
+        $this->page = 1;
+        $this->selected = [];
+    }
+
+    public function updatedSearch(): void
+    {
+        $this->page = 1;
+        $this->selected = [];
+    }
+
+    public function clearFilters(): void
+    {
+        $this->administrator();
+        $this->reset('search', 'filters', 'selected');
+        $this->page = 1;
+    }
+
+    public function selectPage(): void
+    {
+        $this->administrator();
+        $ids = $this->listQuery()->forPage($this->page, $this->size())->pluck('id')->all();
+        $this->selected = array_values(array_unique(array_merge($this->selectedIds(), $ids)));
+    }
+
+    public function clearSelection(): void
+    {
+        $this->administrator();
+        $this->selected = [];
+    }
+
+    public function saveView(): void
+    {
+        $administrator = $this->administrator();
+        $this->validate(['viewName' => ['required', 'string', 'max:60']]);
+        SavedView::query()->updateOrCreate(
+            ['user_id' => $administrator->getKey(), 'list' => $this->listKey(), 'name' => trim($this->viewName)],
+            ['state' => ['search' => $this->needle(), 'sort' => $this->sorting(), 'perPage' => $this->size(), 'filters' => $this->filters, 'hidden' => $this->hidden]],
+        );
+        $this->viewName = '';
+    }
+
+    public function applyView(mixed $id): void
+    {
+        $view = $this->views()->findOrFail($this->recordId($id));
+        $state = $view->state;
+        $this->search = (string) ($state['search'] ?? '');
+        $this->sort = (string) ($state['sort'] ?? '');
+        $this->perPage = (int) ($state['perPage'] ?? 20);
+        $this->filters = (array) ($state['filters'] ?? []);
+        $this->hidden = (array) ($state['hidden'] ?? []);
+        $this->selected = [];
+        $this->page = 1;
+    }
+
+    public function deleteView(mixed $id): void
+    {
+        $this->views()->whereKey($this->recordId($id))->delete();
+    }
+
+    public function bulk(mixed $action): void
+    {
+        $this->administrator();
+        abort_unless(is_string($action) && isset($this->bulkActions()[$action]), 422);
+        $ids = $this->selectedIds();
+
+        if ($ids !== []) {
+            $this->{'bulk'.Str::studly($action)}($ids);
+            $this->selected = [];
+        }
+    }
+
+    /** Everything the search and the filters show, or the chosen rows, not only this page. */
+    public function export(): StreamedResponse
+    {
+        $this->administrator();
+        $query = $this->listQuery();
+
+        if (($ids = $this->selectedIds()) !== []) {
+            $query->whereKey($ids);
+        }
+
+        $columns = $this->shownColumns();
+        $rows = (function () use ($query, $columns) {
+            foreach ($query->get()->chunk(200) as $chunk) {
+                foreach ($this->listRows($chunk->values()) as $row) {
+                    yield array_merge(
+                        [$row['id'], $row['title'], $row['subtitle'] ?? null],
+                        [implode(', ', array_column($row['badges'] ?? [], 'label'))],
+                        array_map(static fn (string $column) => $row['cells'][$column] ?? null, array_keys($columns)),
+                    );
+                }
+            }
+        })();
+
+        return Csv::download(
+            $this->listKey().'-'.now()->format('Y-m-d').'.csv',
+            array_merge(['ID', __('account::lists.record'), __('account::lists.details'), __('account::lists.marks')], array_values($columns)),
+            $rows,
+        );
+    }
+
+    /** A chosen filter value, or "" when none or not offered. */
+    protected function filterValue(string $name): string
+    {
+        $field = $this->filterFields()[$name] ?? null;
+        $value = $this->filters[$name] ?? '';
+
+        if ($field === null || ! is_scalar($value)) {
+            return '';
+        }
+
+        $value = trim((string) $value);
+
+        return match ($field['type']) {
+            'select' => array_key_exists($value, $field['options'] ?? []) ? $value : '',
+            'date' => preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $part) && checkdate((int) $part[2], (int) $part[3], (int) $part[1]) ? $value : '',
+            'number' => ctype_digit($value) && strlen($value) <= 9 ? $value : '',
+            default => mb_substr($value, 0, 100),
+        };
+    }
+
+    /**
+     * The "from" and "to" date filters on one column.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    protected function betweenFilterDates(Builder $query, string $column = 'created_at'): Builder
+    {
+        if (($from = $this->filterValue('from')) !== '') {
+            $query->where($column, '>=', Carbon::parse($from)->startOfDay());
+        }
+
+        if (($to = $this->filterValue('to')) !== '') {
+            $query->where($column, '<=', Carbon::parse($to)->endOfDay());
+        }
+
+        return $query;
+    }
+
+    /** @return array<string, array{label: string, type: string}> */
+    protected function dateFilters(): array
+    {
+        return [
+            'from' => ['label' => __('account::moderation.filters.from'), 'type' => 'date'],
+            'to' => ['label' => __('account::moderation.filters.to'), 'type' => 'date'],
+        ];
+    }
+
+    protected function sorting(): string
+    {
+        $sorts = $this->sorts();
+
+        return array_key_exists($this->sort, $sorts) ? $this->sort : (string) array_key_first($sorts);
+    }
+
+    /** @return list<int> */
+    protected function selectedIds(): array
+    {
+        return array_slice(array_values(array_unique(array_filter(array_map(
+            static fn (mixed $id): int => is_scalar($id) ? (int) $id : 0, $this->selected,
+        ), static fn (int $id): bool => $id > 0))), 0, self::BULK_LIMIT);
+    }
+
+    /** @param array<string, mixed> $extra */
+    protected function listView(array $extra = []): View
+    {
+        ['rows' => $records, 'pager' => $pager] = $this->pageOf($this->listQuery(), $this->size());
+        $narrowed = $this->needle() !== '' || array_any(array_keys($this->filterFields()), fn (string $name): bool => $this->filterValue($name) !== '');
+
+        return view('app::admin.list', $extra + [
+            'pager' => $pager,
+            'rows' => $this->listRows($records),
+            'sorts' => $this->sorts(),
+            'sizes' => self::PAGE_SIZES,
+            'fields' => $this->filterFields(),
+            'columns' => $this->columns(),
+            'shown' => $this->shownColumns(),
+            'bulkActions' => $this->bulkActions(),
+            'views' => $this->views()->orderBy('name')->pluck('name', 'id')->all(),
+            'narrowed' => $narrowed,
+            'searchLabel' => __('account::lists.search'),
+        ]);
+    }
+
+    private function size(): int
+    {
+        return in_array($this->perPage, self::PAGE_SIZES, true) ? $this->perPage : 20;
+    }
+
+    /** @return array<string, string> */
+    private function shownColumns(): array
+    {
+        return array_diff_key($this->columns(), array_flip(array_filter($this->hidden, is_string(...))));
+    }
+
+    /** @return Builder<SavedView> */
+    private function views(): Builder
+    {
+        return SavedView::query()->where('user_id', $this->administrator()->getKey())->where('list', $this->listKey());
+    }
+}

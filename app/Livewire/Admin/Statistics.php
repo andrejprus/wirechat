@@ -21,7 +21,8 @@ class Statistics extends Component
         $tiles = [];
 
         foreach ($statistics->totals() as $name => $total) {
-            $tiles[$name] = ['label' => __('account::admin.statistics.'.$name), 'value' => number_format($total, 0, '.', ' ')];
+            $icon = ['users' => 'users', 'blocked' => 'ban', 'conversations' => 'chat', 'groups' => 'users', 'messages' => 'send', 'attachments' => 'file'][$name];
+            $tiles[$name] = ['label' => __('account::admin.statistics.'.$name), 'value' => number_format($total, 0, '.', ' '), 'icon' => $icon];
         }
 
         return view('app::admin.statistics', ['tiles' => $tiles]);

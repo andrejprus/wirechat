@@ -2,109 +2,143 @@
 
 namespace App\Livewire\Admin;
 
+use App\Admin\Avatars;
+use App\Admin\Device;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
-use App\Livewire\Admin\Concerns\FiltersByDate;
-use App\Livewire\Admin\Concerns\PagesResults;
-use App\Moderation\Csv;
+use App\Livewire\Admin\Concerns\ListsRecords;
+use App\Models\User;
 use App\Moderation\JournalEntry;
 use App\Moderation\Reasons;
+use App\Moderation\ViewerZone;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
 use Livewire\Component;
-use Symfony\Component\HttpFoundation\StreamedResponse;
-use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Support\Like;
 
 class Journal extends Component
 {
-    use AuthorizesAdministrator, FiltersByDate, PagesResults;
+    /** @use ListsRecords<JournalEntry> */
+    use AuthorizesAdministrator, ListsRecords;
 
-    public const array ACTIONS = ['user_blocked', 'user_unblocked', 'user_restricted', 'user_unrestricted', 'group_deleted', 'group_removed', 'group_restored', 'group_blocked', 'group_unblocked', 'appeal_decided', 'user_edited', 'user_verified', 'reset_sent', 'verification_sent', 'account_deactivate', 'account_anonymise', 'account_delete', 'account_restored', 'account_purged', 'request_answered'];
-
-    #[FlatInput]
-    public string $action = '';
-
-    public function updatedAction(): void
-    {
-        $this->page = 1;
-    }
-
-    public function export(): StreamedResponse
-    {
-        $this->administrator();
-
-        $columns = ['number', 'time', 'actor', 'action', 'subject', 'number_of_subject', 'reason', 'before', 'after', 'ip', 'device', 'result'];
-
-        return Csv::download(
-            'journal-'.now()->format('Y-m-d').'.csv',
-            array_map(fn (string $column): string => __('account::moderation.columns.'.$column), $columns),
-            $this->entries()->lazy()->map(fn (JournalEntry $entry): array => [
-                $entry->id, $entry->created_at->toIso8601String(), $entry->actor_label, $this->actionLabel($entry->action),
-                $entry->subject_label, $entry->subject_id, $this->reasonLabel($entry->reason_code),
-                $this->values($entry->before), $this->values($entry->after), $entry->ip, $entry->device, $this->resultLabel($entry->result),
-            ]),
-        );
-    }
+    public const array SUBJECTS = ['user', 'group', 'report', 'role', 'setting', 'reason', 'announcement'];
 
     protected function ability(): string
     {
         return 'journal.view';
     }
 
+    protected function listKey(): string
+    {
+        return 'journal';
+    }
+
+    protected function filterFields(): array
+    {
+        $select = static fn (string $label, array $options): array => ['label' => $label, 'type' => 'select', 'options' => $options];
+        $text = static fn (string $label): array => ['label' => $label, 'type' => 'text'];
+        $column = static fn (string $name): array => JournalEntry::query()->toBase()->whereNotNull($name)->distinct()->orderBy($name)->pluck($name)->all();
+        $actions = collect($column('action'))->mapWithKeys(fn (string $action): array => [$action => JournalEntry::label($action)])->sort()->all();
+        $reasons = collect($column('reason_code'))->mapWithKeys(fn (string $code): array => [$code => $this->reasonLabel($code)])->sort()->all();
+        $roles = collect($column('role'))->mapWithKeys(static fn (string $role): array => [$role => $role])->all();
+
+        return [
+            'action' => $select(__('account::moderation.columns.action'), $actions),
+            'actor' => $text(__('account::moderation.columns.actor')),
+            'role' => $select(__('account::users.role'), $roles),
+            'subject' => $select(__('account::moderation.columns.subject'), collect(self::SUBJECTS)->mapWithKeys(fn (string $type): array => [$type => __('account::journal.subjects.'.$type)])->all()),
+            'subject_id' => ['label' => __('account::moderation.columns.number_of_subject'), 'type' => 'number'],
+            'reason' => $select(__('account::moderation.columns.reason'), $reasons),
+            'result' => $select(__('account::moderation.columns.result'), ['success' => __('account::journal.results.success'), 'refused' => __('account::journal.results.refused')]),
+            'ip' => $text(__('account::moderation.columns.ip')),
+            'device' => $text(__('account::moderation.columns.device')),
+            'before' => $text(__('account::moderation.columns.before')),
+            'after' => $text(__('account::moderation.columns.after')),
+            'number' => ['label' => __('account::moderation.columns.number'), 'type' => 'number'],
+            ...$this->dateFilters(),
+        ];
+    }
+
+    protected function columns(): array
+    {
+        return collect(['number', 'time', 'actor', 'role', 'subject', 'number_of_subject', 'reason', 'before', 'after', 'ip', 'device', 'result'])
+            ->mapWithKeys(fn (string $column): array => [$column => $column === 'role' ? __('account::users.role') : __('account::moderation.columns.'.$column)])->all();
+    }
+
+    /** @return Builder<JournalEntry> */
+    protected function listQuery(): Builder
+    {
+        $needle = $this->needle();
+        $like = fn (Builder $query, string $column, string $value) => $query->when($value !== '', fn (Builder $entries) => $entries->where(static fn (Builder $match) => Like::orWhereContains($match, $column, $value)));
+        $same = fn (Builder $query, string $column, string $value) => $query->when($value !== '', static fn (Builder $entries) => $entries->where($column, $value));
+
+        $query = $this->betweenFilterDates(JournalEntry::query())
+            ->when($needle !== '', fn (Builder $entries) => $entries->where(function (Builder $match) use ($needle): void {
+                Like::orWhereContains($match, 'actor_label', $needle);
+                Like::orWhereContains($match, 'subject_label', $needle);
+                Like::orWhereContains($match, 'ip', $needle);
+            }));
+        $like($query, 'actor_label', $this->filterValue('actor'));
+        $like($query, 'ip', $this->filterValue('ip'));
+        $like($query, 'device', $this->filterValue('device'));
+        $like($query, 'before', $this->filterValue('before'));
+        $like($query, 'after', $this->filterValue('after'));
+        $same($query, 'action', $this->filterValue('action'));
+        $same($query, 'role', $this->filterValue('role'));
+        $same($query, 'subject_type', $this->filterValue('subject'));
+        $same($query, 'subject_id', $this->filterValue('subject_id'));
+        $same($query, 'reason_code', $this->filterValue('reason'));
+        $same($query, 'result', $this->filterValue('result'));
+        $same($query, 'id', $this->filterValue('number'));
+
+        return $this->sorting() === 'oldest' ? $query->oldest('id') : $query->latest('id');
+    }
+
+    /** @param Collection<int, JournalEntry> $records */
+    protected function listRows(Collection $records): array
+    {
+        $zone = ViewerZone::of($this->administrator());
+        $actors = Avatars::accounts($records->pluck('actor_id'));
+
+        return $records->map(function (JournalEntry $entry) use ($zone, $actors): array {
+            $actor = $actors->get((int) $entry->actor_id);
+            $refused = $entry->result !== 'success';
+            $result = __('account::journal.results.'.($refused ? 'refused' : 'success'));
+
+            return [
+                'id' => $entry->id,
+                'title' => JournalEntry::label($entry->action),
+                'subtitle' => $entry->actor_label,
+                'avatar' => Avatars::user($actor instanceof User ? $actor : null),
+                'badges' => [['label' => $result, 'icon' => $refused ? 'ban' : 'check', 'tone' => $refused ? 'danger' : 'muted']],
+                'cells' => [
+                    'number' => $entry->id,
+                    'time' => $entry->created_at->copy()->setTimezone($zone)->isoFormat('LL LTS'),
+                    'actor' => $entry->actor_label,
+                    'role' => $entry->role,
+                    'subject' => $entry->subject_label,
+                    'number_of_subject' => $entry->subject_id,
+                    'reason' => $entry->reason_code === null ? null : $this->reasonLabel($entry->reason_code),
+                    'before' => $this->values($entry->before),
+                    'after' => $this->values($entry->after),
+                    'ip' => $entry->ip,
+                    'device' => Device::describe($entry->device),
+                    'result' => $result,
+                ],
+            ];
+        })->all();
+    }
+
     public function render(): View
     {
         $this->administrator();
 
-        ['rows' => $entries, 'pager' => $pager] = $this->pageOf($this->entries());
-
-        return view('app::admin.journal', [
-            'pager' => $pager,
-            'actions' => collect(self::ACTIONS)->mapWithKeys(fn (string $action): array => [$action => $this->actionLabel($action)])->all(),
-            'entries' => $entries->map(fn (JournalEntry $entry): array => [
-                'id' => $entry->id,
-                'time' => $entry->created_at->isoFormat('LL LTS'),
-                'actor' => $entry->actor_label,
-                'action' => $this->actionLabel($entry->action),
-                'subject' => $entry->subject_label,
-                'subjectId' => $entry->subject_id,
-                'reason' => $this->reasonLabel($entry->reason_code),
-                'before' => $this->values($entry->before),
-                'after' => $this->values($entry->after),
-                'origin' => trim($entry->ip.' · '.$entry->device, ' ·'),
-                'result' => $this->resultLabel($entry->result),
-                'refused' => $entry->result !== 'success',
-            ])->all(),
-        ]);
+        return $this->listView();
     }
 
-    /** @return Builder<JournalEntry> */
-    private function entries(): Builder
+    private function reasonLabel(string $code): string
     {
-        $needle = $this->needle();
-
-        return $this->betweenDates(JournalEntry::query())
-            ->when(in_array($this->action, self::ACTIONS, true), fn (Builder $query) => $query->where('action', $this->action))
-            ->when($needle !== '', fn (Builder $query) => $query->where(function (Builder $match) use ($needle): void {
-                Like::orWhereContains($match, 'actor_label', $needle);
-                Like::orWhereContains($match, 'subject_label', $needle);
-                Like::orWhereContains($match, 'ip', $needle);
-            }))
-            ->latest('id');
-    }
-
-    private function resultLabel(string $result): string
-    {
-        return __('account::journal.results.'.($result === 'success' ? 'success' : 'refused'));
-    }
-
-    private function actionLabel(string $action): string
-    {
-        return JournalEntry::label($action);
-    }
-
-    private function reasonLabel(?string $code): ?string
-    {
-        return $code !== null && Reasons::has($code) ? Reasons::label($code) : $code;
+        return Reasons::has($code) ? Reasons::label($code) : $code;
     }
 
     /** @param array<string, mixed>|null $values */

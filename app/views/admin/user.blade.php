@@ -1,18 +1,20 @@
 <div class="flex flex-col gap-4 text-sm wrap-anywhere">
     <div class="flex flex-wrap items-center gap-3">
-        <x-wirechat::button size="sm" wire:click="closeCard">{{ __('account::restrictions.back') }}</x-wirechat::button>
+        <x-wirechat::button size="sm" icon="previous" wire:click="closeCard">{{ __('account::restrictions.back') }}</x-wirechat::button>
+        <x-wirechat::avatar :src="$avatar['src']" class="size-16" />
         <div class="min-w-0 flex-1">
             <h2 class="text-base font-semibold" dir="auto">{{ $name }}</h2>
             <p class="text-zinc-500 dark:text-zinc-400">ID {{ $id }} · {{ $email }}</p>
+            <p class="flex items-center gap-1 font-medium"><x-wirechat::glyph name="info" />{{ $status }}</p>
         </div>
-        <x-wirechat::button size="sm" wire:click="manage({{ $id }})">{{ __('account::restrictions.manage') }}</x-wirechat::button>
+        <x-wirechat::button size="sm" icon="shield" wire:click="manage({{ $id }})">{{ __('account::restrictions.manage') }}</x-wirechat::button>
         @if ($removable)
-            <x-wirechat::button size="sm" class="!text-red-700 dark:!text-red-400" wire:click="startRemoval({{ $id }})">{{ __('account::removal.title') }}</x-wirechat::button>
+            <x-wirechat::button size="sm" icon="trash" class="!text-red-700 dark:!text-red-400" wire:click="startRemoval({{ $id }})">{{ __('account::removal.title') }}</x-wirechat::button>
         @endif
     </div>
 
     @if ($this->done)
-        <p role="status" class="rounded-lg bg-zinc-100 p-3 dark:bg-zinc-800">{{ __('account::usercard.done') }}</p>
+        <p role="status" class="flex items-center gap-2 rounded-lg bg-zinc-100 p-3 dark:bg-zinc-800"><x-wirechat::glyph name="check" />{{ __('account::usercard.done') }}</p>
     @endif
 
     @if ($this->failed)
@@ -29,47 +31,101 @@
     </dl>
 
     <section class="flex flex-col gap-2">
-        <h3 class="font-semibold">{{ __('account::usercard.security') }}</h3>
-        @unless ($verified)
-            <p>{{ __('account::admin.users.unverified') }}</p>
-        @endunless
-        <div class="flex flex-wrap gap-2">
-            @unless ($verified)
-                <x-wirechat::button size="sm" wire:click="verifyNow" wire:loading.attr="disabled" wire:confirm="{{ __('account::usercard.verify_now') }}?">{{ __('account::usercard.verify_now') }}</x-wirechat::button>
-                <x-wirechat::button size="sm" wire:click="resendVerification" wire:loading.attr="disabled">{{ __('account::usercard.resend_verification') }}</x-wirechat::button>
-            @endunless
-            <x-wirechat::button size="sm" wire:click="sendReset" wire:loading.attr="disabled" wire:confirm="{{ __('account::usercard.send_reset') }}?">{{ __('account::usercard.send_reset') }}</x-wirechat::button>
-        </div>
+        <h3 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="lock" />{{ __('account::usercard.security') }}</h3>
+        <p class="flex items-center gap-1">
+            <x-wirechat::glyph :name="$verified ? 'check' : 'clock'" />
+            {{ $verified ? __('account::users.email_confirmed').': '.$verifiedAt : __('account::admin.users.unverified') }}
+        </p>
+        <p>{{ __('account::users.two_factor') }}: {{ __($twoFactor ? 'account::users.yes' : 'account::users.no') }}</p>
+        @if ($canEdit)
+            <div class="flex flex-wrap gap-2">
+                @unless ($verified)
+                    <x-wirechat::button size="sm" icon="check" wire:click="verifyNow" wire:loading.attr="disabled" wire:confirm="{{ __('account::usercard.verify_now') }}?">{{ __('account::usercard.verify_now') }}</x-wirechat::button>
+                    <x-wirechat::button size="sm" icon="send" wire:click="resendVerification" wire:loading.attr="disabled">{{ __('account::usercard.resend_verification') }}</x-wirechat::button>
+                @endunless
+                <x-wirechat::button size="sm" icon="reset" wire:click="sendReset" wire:loading.attr="disabled" wire:confirm="{{ __('account::usercard.send_reset') }}?">{{ __('account::usercard.send_reset') }}</x-wirechat::button>
+                @if ($twoFactor)
+                    <x-wirechat::button size="sm" icon="shield-off" wire:click="resetTwoFactor" wire:loading.attr="disabled" wire:confirm="{{ __('account::users.reset_two_factor') }}?">{{ __('account::users.reset_two_factor') }}</x-wirechat::button>
+                @endif
+            </div>
+        @endif
+
+        <h4 class="font-medium">{{ __('account::users.sessions') }}</h4>
+        <ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
+            @forelse ($sessions as $session)
+                <li wire:key="session-{{ $session['id'] }}" class="flex flex-wrap items-center gap-2 py-2">
+                    <p class="min-w-0 flex-1">{{ $session['device'] }} · {{ $session['ip'] }}
+                        <span class="block text-xs text-zinc-500 dark:text-zinc-400">{{ __('account::users.session_started') }}: {{ $session['started'] }} · {{ __('account::users.last_activity') }}: {{ $session['seen'] }}</span>
+                    </p>
+                    @if ($canEdit)
+                        <x-wirechat::button size="sm" icon="logout" wire:click="endSession({{ $session['id'] }})" wire:loading.attr="disabled">{{ __('account::users.end_session') }}</x-wirechat::button>
+                    @endif
+                </li>
+            @empty
+                <li class="py-2 text-zinc-500 dark:text-zinc-400">{{ __('account::admin.empty') }}</li>
+            @endforelse
+        </ul>
+        @if ($canEdit && $sessions)
+            <x-wirechat::button size="sm" icon="logout" class="self-start" wire:click="endAllSessions" wire:loading.attr="disabled" wire:confirm="{{ __('account::users.end_all') }}?">{{ __('account::users.end_all') }}</x-wirechat::button>
+        @endif
+
+        @if ($failures)
+            <h4 class="font-medium">{{ __('account::users.failed_attempts') }}</h4>
+            <ul>
+                @foreach ($failures as $entry)
+                    <li class="flex items-center gap-1"><x-wirechat::glyph name="warning" />{{ $entry['time'] }} · {{ $entry['ip'] }}</li>
+                @endforeach
+            </ul>
+        @endif
     </section>
 
-    <form wire:submit="saveCard" class="flex flex-col gap-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-700">
-        <h3 class="font-semibold">{{ __('account::profile.heading') }}</h3>
-        @include('app::admin.field', ['name' => 'editName', 'label' => __('app::auth.fields.name'), 'long' => false])
-        @include('app::admin.field', ['name' => 'editCity', 'label' => __('account::profile.city'), 'long' => false])
-        @include('app::admin.field', ['name' => 'editBio', 'label' => __('account::profile.bio'), 'long' => true])
-        @include('app::admin.field', ['name' => 'tags', 'label' => __('account::usercard.tags'), 'long' => false])
-        @include('app::admin.field', ['name' => 'notes', 'label' => __('account::restrictions.note'), 'long' => true])
-        <x-wirechat::button type="submit" size="sm" class="self-start" wire:loading.attr="disabled">{{ __('account::usercard.save') }}</x-wirechat::button>
-    </form>
+    @if ($canEdit)
+        @include('app::admin.user-form')
+    @endif
 
     @if ($groups)
-        <section>
-            <h3 class="font-semibold">{{ __('account::admin.nav.groups') }}</h3>
-            <ul>
+        <section class="flex flex-col gap-2">
+            <h3 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="users" />{{ __('account::admin.nav.groups') }}</h3>
+            <ul class="flex flex-col gap-2">
                 @foreach ($groups as $group)
-                    <li dir="auto">{{ $group['name'] }} · {{ $group['role'] }}</li>
+                    <li class="flex items-center gap-2">
+                        <x-wirechat::avatar :src="$group['avatar']['src']" group class="size-8" />
+                        <span dir="auto">{{ $group['name'] }} · {{ $group['role'] }}</span>
+                    </li>
                 @endforeach
             </ul>
         </section>
     @endif
 
     <section>
-        <h3 class="font-semibold">{{ __('account::moderation.nav.signins') }}</h3>
+        <h3 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="ban" />{{ __('account::restrictions.history') }}</h3>
+        <ul>
+            @forelse ($cases as $case)
+                <li>{{ $case['line'] }} · {{ $case['state'] }} @if ($case['appeal'])· {{ __('account::restrictions.appeal') }}: {{ $case['appeal'] }}@endif</li>
+            @empty
+                <li class="py-2 text-zinc-500 dark:text-zinc-400">{{ __('account::admin.empty') }}</li>
+            @endforelse
+        </ul>
+    </section>
+
+    <section>
+        <h3 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="flag" />{{ __('account::users.complaints') }}</h3>
+        <ul>
+            @forelse ($reports as $report)
+                <li>{{ $report['line'] }} · {{ $report['status'] }}</li>
+            @empty
+                <li class="py-2 text-zinc-500 dark:text-zinc-400">{{ __('account::admin.empty') }}</li>
+            @endforelse
+        </ul>
+    </section>
+
+    <section>
+        <h3 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="login" />{{ __('account::moderation.nav.signins') }}</h3>
         <ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
             @forelse ($signIns as $entry)
-                <li class="py-1">
-                    {{ $entry['time'] }} · {{ __($entry['ok'] ? 'account::moderation.signins.success' : 'account::moderation.signins.failed') }} · {{ $entry['ip'] }}
-                    <span class="block text-xs text-zinc-500 dark:text-zinc-400">{{ $entry['device'] }}</span>
+                <li class="flex items-center gap-2 py-1">
+                    <x-wirechat::glyph :name="$entry['ok'] ? 'check' : 'warning'" />
+                    <span>{{ $entry['time'] }} · {{ __($entry['ok'] ? 'account::moderation.signins.success' : 'account::moderation.signins.failed') }} · {{ $entry['ip'] }} · {{ $entry['device'] }}</span>
                 </li>
             @empty
                 <li class="py-2 text-zinc-500 dark:text-zinc-400">{{ __('account::admin.empty') }}</li>
@@ -79,7 +135,7 @@
 
     @if ($actions)
         <section>
-            <h3 class="font-semibold">{{ __('account::moderation.nav.journal') }}</h3>
+            <h3 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="list" />{{ __('account::moderation.nav.journal') }}</h3>
             <ul>
                 @foreach ($actions as $entry)
                     <li>{{ $entry['time'] }} · {{ $entry['action'] }} · {{ $entry['actor'] }} @if ($entry['reason'])· {{ $entry['reason'] }}@endif</li>

@@ -2,6 +2,10 @@
 
 namespace App\Livewire\Admin\Concerns;
 
+use App\Admin\Avatars;
+use App\Admin\Device;
+use App\Admin\SessionRegistry;
+use App\Http\Middleware\SetLocale;
 use App\Models\User;
 use App\Models\UserProfile;
 use App\Moderation\AdminNote;
@@ -10,17 +14,25 @@ use App\Moderation\JournalEntry;
 use App\Moderation\Reasons;
 use App\Moderation\RecipientLocale;
 use App\Moderation\Removal;
+use App\Moderation\Report;
 use App\Moderation\Restriction;
 use App\Moderation\Restrictions;
 use App\Moderation\SignIn;
 use App\Moderation\ViewerZone;
 use App\Services\Account\ProfileDetails;
+use App\Services\Account\ProfileOptions;
+use App\Services\Account\ProfilePhoto;
 use App\Services\Admin\UserDirectory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Number;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -38,20 +50,18 @@ trait ShowsUserCard
     #[Locked]
     public bool $failed = false;
 
+    /** @var array<mixed> name, email and the profile fields of the open card */
     #[FlatInput]
-    public string $editName = '';
-
-    #[FlatInput]
-    public string $editCity = '';
-
-    #[FlatInput]
-    public string $editBio = '';
+    public array $card = [];
 
     #[FlatInput]
     public string $notes = '';
 
     #[FlatInput]
     public string $tags = '';
+
+    /** @var mixed an uploaded file */
+    public $photo = null;
 
     public function open(mixed $id): void
     {
@@ -62,6 +72,7 @@ trait ShowsUserCard
         $this->done = false;
         $this->failed = false;
         $this->fill($this->cardFields($user));
+        $this->photo = null;
         $this->resetValidation();
     }
 
@@ -76,23 +87,41 @@ trait ShowsUserCard
     {
         $administrator = $this->administrator('users.edit');
         $user = $this->carded();
+        $this->guardAccount($administrator, $user);
+        $text = fn (string $field): string => is_string($this->card[$field] ?? null) ? trim($this->card[$field]) : '';
+        $name = $text('name');
+        $email = mb_strtolower($text('email'));
+
         $this->validate([
-            'editName' => ['required', 'string', 'max:255'],
-            'editCity' => ['string', 'max:100'],
-            'editBio' => ['string', 'max:500'],
+            'card.name' => ['required', 'string', 'max:255'],
+            'card.email' => ['required', 'email', 'max:255'],
             'notes' => ['string', 'max:5000'],
             'tags' => ['string', 'max:300'],
         ]);
 
+        if ($email !== mb_strtolower($user->email)) {
+            // An address listed in ADMIN_EMAILS can neither be given nor taken away here.
+            $listed = (array) config('admin.emails', []);
+
+            if ($user->isAdministrator() || in_array($email, $listed, true)
+                || User::query()->whereRaw('lower(email) = ?', [$email])->whereKeyNot($user->getKey())->exists()) {
+                throw ValidationException::withMessages(['card.email' => __('account::users.email_refused')]);
+            }
+        }
+
+        $details = ProfileDetails::available()
+            ? ProfileDetails::validate($user, array_map(static fn (mixed $value): ?string => is_string($value) ? $value : null, Arr::only($this->card, UserProfile::FIELDS)))
+            : [];
         $before = $this->cardFields($user);
-        $user->getConnection()->transaction(function () use ($user, $administrator, $journal, $before): void {
-            $user->forceFill(['name' => trim($this->editName)])->save();
 
-            if (ProfileDetails::available()) {
+        $user->getConnection()->transaction(function () use ($user, $administrator, $journal, $before, $name, $email, $details): void {
+            $user->forceFill(['name' => $name, 'email' => mb_strtolower($user->email) === $email ? $user->email : $email])->save();
+
+            if ($details !== []) {
                 $profile = $user->profile()->first() ?? $user->profile()->make();
-                $profile->fill(['city' => trim($this->editCity) ?: null, 'bio' => trim($this->editBio) ?: null]);
+                $profile->fill($details);
 
-                if ($profile->exists || array_filter($profile->only(['city', 'bio']))) {
+                if ($profile->exists || array_filter($details)) {
                     $profile->save();
                 }
             }
@@ -100,13 +129,113 @@ trait ShowsUserCard
             AdminNote::query()->updateOrCreate(['user_id' => $user->getKey()], ['notes' => trim($this->notes) ?: null, 'tags' => trim($this->tags) ?: null]);
 
             $after = $this->cardFields($user->unsetRelation('profile'));
-            $changed = array_keys(array_diff_assoc($after, $before));
+            $changed = array_keys(array_diff_assoc($after['card'], $before['card']));
+
+            foreach (['notes', 'tags'] as $field) {
+                if ($after[$field] !== $before[$field]) {
+                    $changed[] = $field;
+                }
+            }
 
             // Only which fields: the journal cannot be corrected or erased later.
             if ($changed !== []) {
                 $journal->record($administrator, 'user_edited', $user, null, ['fields' => $changed]);
             }
         });
+        $this->done = true;
+    }
+
+    /** A new photo is cropped to the middle square, as the owner's own editor does. */
+    public function updatedPhoto(Journal $journal): void
+    {
+        $administrator = $this->administrator('users.edit');
+        $user = $this->carded();
+        $this->guardAccount($administrator, $user);
+        $this->validate(['photo' => ['required', 'file', 'max:5120', 'mimes:jpg,jpeg,png,webp', 'dimensions:max_width=6000,max_height=6000']]);
+
+        if (! ProfilePhoto::supported() || ! ProfilePhoto::canEdit($user)) {
+            ProfilePhoto::invalid();
+        }
+
+        $source = @imagecreatefromstring((string) $this->photo->get());
+
+        if ($source === false) {
+            ProfilePhoto::invalid();
+        }
+
+        $side = min(imagesx($source), imagesy($source));
+        $square = imagecreatetruecolor(ProfilePhoto::SIZE, ProfilePhoto::SIZE);
+        imagefill($square, 0, 0, (int) imagecolorallocate($square, 255, 255, 255));
+        imagecopyresampled($square, $source, 0, 0, intdiv(imagesx($source) - $side, 2), intdiv(imagesy($source) - $side, 2), ProfilePhoto::SIZE, ProfilePhoto::SIZE, $side, $side);
+        ob_start();
+        imagejpeg($square, null, 90);
+        $jpeg = (string) ob_get_clean();
+
+        $path = 'profile-photos/'.$user->getKey().'/'.sha1($jpeg).'.jpg';
+        abort_unless(Storage::disk('local')->put($path, $jpeg), 500);
+        $this->replacePhoto($journal, $administrator, $user, $path);
+        $this->photo = null;
+    }
+
+    public function removePhoto(Journal $journal): void
+    {
+        $administrator = $this->administrator('users.edit');
+        $user = $this->carded();
+        $this->guardAccount($administrator, $user);
+        abort_unless(ProfilePhoto::path($user) !== null, 404);
+        $this->replacePhoto($journal, $administrator, $user, null);
+    }
+
+    public function endSession(mixed $id, SessionRegistry $sessions, Journal $journal): void
+    {
+        $this->endSessionsOf($this->recordId($id), $sessions, $journal);
+    }
+
+    public function endAllSessions(SessionRegistry $sessions, Journal $journal): void
+    {
+        $this->endSessionsOf(null, $sessions, $journal);
+    }
+
+    /** For an owner who lost the second step. */
+    public function resetTwoFactor(Journal $journal): void
+    {
+        $administrator = $this->administrator('users.edit');
+        $user = $this->carded();
+        $this->guardAccount($administrator, $user);
+
+        if (DB::table('two_factor')->where('user_id', $user->getKey())->delete() > 0) {
+            $journal->record($administrator, 'two_factor_reset', $user);
+        }
+
+        $this->done = true;
+    }
+
+    private function endSessionsOf(?int $id, SessionRegistry $sessions, Journal $journal): void
+    {
+        $administrator = $this->administrator('users.edit');
+        $user = $this->carded();
+        $this->guardAccount($administrator, $user);
+        $sessions->end($user, $id);
+        $journal->record($administrator, 'sessions_ended', $user, null, ['all' => $id === null]);
+        $this->done = true;
+    }
+
+    /** Only an ADMIN_EMAILS administrator changes the account of another staff member. */
+    private function guardAccount(User $administrator, User $user): void
+    {
+        abort_if(! $user->is($administrator) && $user->isStaff() && ! $administrator->isAdministrator(), 403);
+    }
+
+    private function replacePhoto(Journal $journal, User $administrator, User $user, ?string $path): void
+    {
+        $old = ProfilePhoto::path($user);
+        $user->forceFill(['avatar_url' => $path])->save();
+
+        if ($old !== null && $old !== $path) {
+            ProfilePhoto::delete($old);
+        }
+
+        $journal->record($administrator, 'user_edited', $user, null, ['fields' => ['photo']]);
         $this->done = true;
     }
 
@@ -178,16 +307,15 @@ trait ShowsUserCard
         return User::query()->findOrFail($this->cardId);
     }
 
-    /** @return array{editName: string, editCity: string, editBio: string, notes: string, tags: string} */
+    /** @return array{card: array<string, string>, notes: string, tags: string} */
     private function cardFields(User $user): array
     {
         $profile = ProfileDetails::available() ? $user->profile()->first() : null;
         $note = AdminNote::query()->find($user->getKey());
 
         return [
-            'editName' => (string) $user->name,
-            'editCity' => (string) $profile?->getAttribute('city'),
-            'editBio' => (string) $profile?->getAttribute('bio'),
+            'card' => ['name' => (string) $user->name, 'email' => (string) $user->email]
+                + array_map(static fn (mixed $value): string => (string) $value, ProfileDetails::form($profile)),
             'notes' => (string) $note?->notes,
             'tags' => (string) $note?->tags,
         ];
@@ -195,47 +323,83 @@ trait ShowsUserCard
 
     private function cardView(User $user, UserDirectory $directory): View
     {
-        $zone = ViewerZone::of($this->administrator());
+        $administrator = $this->administrator();
+        $zone = ViewerZone::of($administrator);
         $date = static fn (mixed $at): ?string => $at === null ? null : Carbon::parse($at, 'UTC')->setTimezone($zone)->isoFormat('LLL');
-        $numbers = $directory->numbers([(int) $user->getKey()]);
-        $profile = ProfileDetails::available() ? $user->profile()->first() : null;
+        $id = (int) $user->getKey();
+        $numbers = $directory->numbers([$id]);
+        $held = in_array($id, Removal::held('user'), true);
 
         $memberships = Wirechat::participantModelClass()::query()
-            ->where('participantable_id', $user->getKey())->where('participantable_type', $user->getMorphClass())->get();
-        $groups = Wirechat::groupModelClass()::query()->whereIn('conversation_id', $memberships->pluck('conversation_id'))->get();
+            ->where('participantable_id', $id)->where('participantable_type', $user->getMorphClass())->get();
+        $groups = Wirechat::groupModelClass()::query()->with('cover')->whereIn('conversation_id', $memberships->pluck('conversation_id'))->get();
         $roles = $memberships->keyBy('conversation_id');
+        $reports = Report::query()->where(static fn (Builder $query) => $query->where('reporter_id', $id)->orWhere('reported_user_id', $id))->latest('id')->limit(20)->get();
+        $cases = Restriction::query()->where('subject_type', 'user')->where('subject_id', $id)->with('appeals')->latest('id')->limit(20)->get();
+        $verified = $user->hasVerifiedEmail();
+
+        $files = [];
+
+        foreach ($directory->filesByKind($user) as $kind => [$count, $bytes]) {
+            $files[__('account::users.file_kinds.'.$kind)] = $count.' · '.Number::fileSize($bytes, 1);
+        }
 
         return view('app::admin.user', [
-            'id' => $user->getKey(),
-            'removable' => ! $user->isStaff() && $this->administrator()->canAdminister('users.remove')
-                && ! in_array((int) $user->getKey(), Removal::held('user'), true),
+            'id' => $id,
+            'avatar' => Avatars::user($user),
+            'canEdit' => $administrator->canAdminister('users.edit') && ($user->is($administrator) || ! $user->isStaff() || $administrator->isAdministrator()),
+            'canPhoto' => ProfilePhoto::supported() && ProfilePhoto::canEdit($user),
+            'hasPhoto' => ProfilePhoto::path($user) !== null,
+            'removable' => ! $user->isStaff() && $administrator->canAdminister('users.remove') && ! $held,
             'email' => $user->email,
             'name' => $user->name,
-            'verified' => $user->hasVerifiedEmail(),
+            'status' => match (true) {
+                $held => __('account::users.statuses.binned'),
+                $user->isBlocked() => __('account::users.statuses.blocked'),
+                $user->cases()->isNotEmpty() => __('account::users.statuses.limited'),
+                ! $verified => __('account::users.statuses.unverified'),
+                default => __('account::users.statuses.active'),
+            },
+            'verified' => $verified,
+            'verifiedAt' => $date($user->email_verified_at),
+            'countries' => ProfileOptions::list('countries'),
+            'occupations' => ProfileOptions::list('occupations'),
+            'zones' => ProfileOptions::list('timezones'),
+            'locales' => SetLocale::LOCALES,
             'facts' => array_filter([
-                __('account::profile.username') => $numbers['profiles']->get($user->getKey())?->username,
-                __('account::profile.country_code') => $profile?->getAttribute('country_code'),
-                __('account::profile.locale') => $profile?->getAttribute('locale') ?? $user->getAttribute('last_locale'),
-                __('account::profile.timezone') => $profile?->getAttribute('timezone'),
-                __('account::profile.occupation') => $profile instanceof UserProfile ? $profile->occupation : null,
-                __('account::profile.interests') => $profile instanceof UserProfile ? implode(', ', $profile->interests ?? []) : null,
                 __('account::usercard.registered') => $date($user->created_at),
-                __('account::usercard.last_sign_in') => $date($numbers['seen']->get($user->getKey())),
-                __('account::admin.statistics.conversations') => (int) $numbers['chats']->get($user->getKey(), 0),
-                __('account::admin.statistics.messages') => (int) $numbers['messages']->get($user->getKey(), 0),
-                __('account::admin.statistics.attachments') => Number::fileSize($directory->fileBytes($user), 1),
-            ], static fn (mixed $value): bool => filled($value)),
+                __('account::usercard.last_sign_in') => $date($numbers['seen']->get($id)),
+                __('account::users.last_activity') => $date($directory->lastActive($user)),
+                __('account::admin.statistics.conversations') => (int) $numbers['chats']->get($id, 0),
+                __('account::admin.statistics.messages') => (int) $numbers['messages']->get($id, 0),
+            ] + $files, static fn (mixed $value): bool => filled($value)),
+            'twoFactor' => DB::table('two_factor')->where('user_id', $id)->whereNotNull('confirmed_at')->exists(),
+            'sessions' => array_map(fn (object $session): array => [
+                'id' => $session->id, 'ip' => $session->ip, 'device' => Device::describe($session->device),
+                'started' => $date($session->created_at), 'seen' => $date($session->last_seen_at),
+            ], app(SessionRegistry::class)->of($user)),
             'groups' => $groups->map(fn ($group): array => [
                 'name' => filled($group->name) ? $group->name : __('account::admin.groups.unnamed'),
+                'avatar' => Avatars::group($group),
                 'role' => __('account::admin.roles.'.$roles[$group->conversation_id]->role->value),
             ])->all(),
-            'signIns' => SignIn::query()->where('user_id', $user->getKey())->latest('id')->limit(10)->get()->map(fn (SignIn $entry): array => [
-                'time' => $date($entry->created_at),
-                'ok' => $entry->succeeded,
-                'ip' => $entry->ip,
-                'device' => $entry->device,
+            'signIns' => SignIn::query()->where('user_id', $id)->latest('id')->limit(10)->get()->map(fn (SignIn $entry): array => [
+                'time' => $date($entry->created_at), 'ok' => $entry->succeeded, 'ip' => $entry->ip, 'device' => Device::describe($entry->device),
             ])->all(),
-            'actions' => JournalEntry::query()->where('subject_type', 'user')->where('subject_id', $user->getKey())->latest('id')->limit(20)->get()
+            'failures' => SignIn::query()->where('user_id', $id)->where('succeeded', false)->latest('id')->limit(10)->get()->map(fn (SignIn $entry): array => [
+                'time' => $date($entry->created_at), 'ip' => $entry->ip,
+            ])->all(),
+            'cases' => $cases->map(fn (Restriction $case): array => [
+                'line' => __('account::restrictions.case', ['number' => $case->id]).' · '.__('account::restrictions.types.'.$case->type).' · '.$case->reason(),
+                'state' => __('account::restrictions.states.'.$case->state()),
+                'appeal' => ($status = $case->appeals->first()?->status) ? __('account::restrictions.appeal_states.'.$status) : null,
+            ])->all(),
+            'reports' => $reports->map(fn (Report $report): array => [
+                'line' => '#'.$report->id.' · '.__($report->reporter_id === $id ? 'account::users.report_sent' : 'account::users.report_received')
+                    .' · '.(Reasons::has($report->reason_code) ? Reasons::label($report->reason_code) : $report->reason_code),
+                'status' => __('account::users.report_states.'.$report->status),
+            ])->all(),
+            'actions' => JournalEntry::query()->where('subject_type', 'user')->where('subject_id', $id)->latest('id')->limit(20)->get()
                 ->map(fn (JournalEntry $entry): array => [
                     'time' => $date($entry->created_at),
                     'action' => JournalEntry::label($entry->action),

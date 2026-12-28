@@ -2,57 +2,94 @@
 
 namespace App\Livewire\Admin;
 
+use App\Admin\Avatars;
+use App\Admin\Device;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
-use App\Livewire\Admin\Concerns\FiltersByDate;
-use App\Livewire\Admin\Concerns\PagesResults;
+use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Moderation\SignIn;
+use App\Moderation\ViewerZone;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
 use Livewire\Component;
-use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Support\Like;
 
 class SignIns extends Component
 {
-    use AuthorizesAdministrator, FiltersByDate, PagesResults;
-
-    #[FlatInput]
-    public string $outcome = '';
-
-    public function updatedOutcome(): void
-    {
-        $this->page = 1;
-    }
+    /** @use ListsRecords<SignIn> */
+    use AuthorizesAdministrator, ListsRecords;
 
     protected function ability(): string
     {
         return 'users.view';
     }
 
+    protected function listKey(): string
+    {
+        return 'sign-ins';
+    }
+
+    protected function filterFields(): array
+    {
+        return [
+            'outcome' => ['label' => __('account::moderation.columns.result'), 'type' => 'select', 'options' => [
+                'success' => __('account::moderation.signins.success'), 'failed' => __('account::moderation.signins.failed'),
+            ]],
+            ...$this->dateFilters(),
+        ];
+    }
+
+    protected function columns(): array
+    {
+        return ['time' => __('account::moderation.columns.time'), 'ip' => __('account::moderation.columns.ip'), 'device' => __('account::moderation.columns.device')];
+    }
+
+    /** @return Builder<SignIn> */
+    protected function listQuery(): Builder
+    {
+        $needle = $this->needle();
+        $outcome = $this->filterValue('outcome');
+        $query = $this->betweenFilterDates(SignIn::query())
+            ->when($outcome !== '', static fn (Builder $attempts) => $attempts->where('succeeded', $outcome === 'success'))
+            ->when($needle !== '', static fn (Builder $attempts) => $attempts->where(static function (Builder $match) use ($needle): void {
+                Like::orWhereContains($match, 'email', $needle);
+                Like::orWhereContains($match, 'ip', $needle);
+            }));
+
+        return $this->sorting() === 'oldest' ? $query->oldest('id') : $query->latest('id');
+    }
+
+    /** @param Collection<int, SignIn> $records */
+    protected function listRows(Collection $records): array
+    {
+        $zone = ViewerZone::of($this->administrator());
+        $accounts = Avatars::accounts($records->pluck('user_id'));
+
+        return $records->map(static function (SignIn $attempt) use ($zone, $accounts): array {
+            $account = $accounts->get((int) $attempt->user_id);
+
+            return [
+                'id' => $attempt->id,
+                'title' => $account === null ? $attempt->email : $account->name,
+                'subtitle' => $attempt->email,
+                'avatar' => Avatars::user($account),
+                'badges' => [$attempt->succeeded
+                    ? ['label' => __('account::moderation.signins.success'), 'icon' => 'login', 'tone' => 'muted']
+                    : ['label' => __('account::moderation.signins.failed'), 'icon' => 'warning', 'tone' => 'danger']],
+                'cells' => [
+                    'time' => $attempt->created_at->copy()->setTimezone($zone)->isoFormat('LL LTS'),
+                    'ip' => $attempt->ip,
+                    'device' => Device::describe($attempt->device),
+                ],
+                'actions' => $account === null ? [] : [['label' => __('account::usercard.open'), 'icon' => 'user', 'href' => route('admin.users', ['open' => $account->getKey()])]],
+            ];
+        })->all();
+    }
+
     public function render(): View
     {
         $this->administrator();
-        $needle = $this->needle();
 
-        $query = $this->betweenDates(SignIn::query())
-            ->when(in_array($this->outcome, ['success', 'failed'], true), fn (Builder $attempts) => $attempts->where('succeeded', $this->outcome === 'success'))
-            ->when($needle !== '', fn (Builder $attempts) => $attempts->where(function (Builder $match) use ($needle): void {
-                Like::orWhereContains($match, 'email', $needle);
-                Like::orWhereContains($match, 'ip', $needle);
-            }))
-            ->latest('id');
-
-        ['rows' => $attempts, 'pager' => $pager] = $this->pageOf($query);
-
-        return view('app::admin.sign-ins', [
-            'pager' => $pager,
-            'attempts' => $attempts->map(fn (SignIn $attempt): array => [
-                'id' => $attempt->id,
-                'time' => $attempt->created_at->isoFormat('LL LTS'),
-                'email' => $attempt->email,
-                'succeeded' => $attempt->succeeded,
-                'origin' => trim($attempt->ip.' · '.$attempt->device, ' ·'),
-            ])->all(),
-        ]);
+        return $this->listView();
     }
 }

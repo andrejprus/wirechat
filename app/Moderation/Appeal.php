@@ -12,6 +12,8 @@ use Illuminate\Support\Carbon;
  * @property string $body
  * @property string $status
  * @property string|null $answer
+ * @property string|null $file_path
+ * @property string|null $file_name
  * @property int|null $reviewed_by
  * @property Carbon|null $reviewed_at
  * @property Carbon $created_at
@@ -19,7 +21,7 @@ use Illuminate\Support\Carbon;
  */
 class Appeal extends Model
 {
-    public const array STATUSES = ['new', 'upheld', 'shortened', 'revoked'];
+    public const array STATUSES = ['new', 'upheld', 'shortened', 'replaced', 'revoked'];
 
     #[\Override]
     protected $guarded = [];

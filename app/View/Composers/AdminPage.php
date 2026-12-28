@@ -4,33 +4,40 @@ declare(strict_types=1);
 
 namespace App\View\Composers;
 
+use App\Models\User;
 use Illuminate\View\View;
 
 /** app::admin.page: the heading and the links between the administration pages. */
 class AdminPage
 {
-    /** Every page and the translation key of its name. */
+    /** Every page: the translation key of its name, its icon and the right it needs. */
     private const array PAGES = [
-        'statistics' => 'account::admin.nav.statistics',
-        'users' => 'account::admin.nav.users',
-        'groups' => 'account::admin.nav.groups',
-        'journal' => 'account::moderation.nav.journal',
-        'sign-ins' => 'account::moderation.nav.signins',
-        'appeals' => 'account::moderation.nav.appeals',
-        'bin' => 'account::removal.nav',
+        'statistics' => ['account::admin.nav.statistics', 'chart', 'statistics.view'],
+        'users' => ['account::admin.nav.users', 'users', 'users.view'],
+        'groups' => ['account::admin.nav.groups', 'chat', 'groups.view'],
+        'appeals' => ['account::moderation.nav.appeals', 'reply', 'appeals.handle'],
+        'journal' => ['account::moderation.nav.journal', 'list', 'journal.view'],
+        'sign-ins' => ['account::moderation.nav.signins', 'login', 'users.view'],
+        'bin' => ['account::removal.nav', 'trash', 'users.view'],
     ];
 
     public function compose(View $view): void
     {
         $current = $view->getData()['page'];
+        $user = auth()->user();
+        $links = [];
+
+        foreach (self::PAGES as $page => [$label, $icon, $ability]) {
+            if ($page === $current || ($user instanceof User && $user->canAdminister($ability))) {
+                $links[] = ['url' => route('admin.'.$page), 'label' => __($label), 'icon' => $icon, 'current' => $page === $current];
+            }
+        }
 
         $view->with([
             'component' => 'app.admin.'.$current,
-            'links' => array_map(fn (string $page): array => [
-                'url' => route('admin.'.$page),
-                'label' => __(self::PAGES[$page]),
-                'current' => $page === $current,
-            ], array_keys(self::PAGES)),
+            'heading' => __(self::PAGES[$current][0]),
+            'headingIcon' => self::PAGES[$current][1],
+            'links' => $links,
         ]);
     }
 }

@@ -2,37 +2,36 @@
 
 namespace App\Livewire\Admin;
 
+use App\Admin\Avatars;
+use App\Admin\Role;
+use App\Admin\RoleAssignment;
+use App\Http\Middleware\SetLocale;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
+use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Livewire\Admin\Concerns\ManagesCases;
-use App\Livewire\Admin\Concerns\PagesResults;
 use App\Livewire\Admin\Concerns\RemovesAccount;
 use App\Livewire\Admin\Concerns\ShowsUserCard;
 use App\Models\User;
-use App\Moderation\Csv;
+use App\Moderation\Removal;
 use App\Moderation\Restriction;
+use App\Services\Account\ProfileDetails;
+use App\Services\Account\ProfileOptions;
 use App\Services\Admin\AccountRemoval;
 use App\Services\Admin\UserDirectory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Number;
 use Illuminate\View\View;
 use Livewire\Component;
-use Symfony\Component\HttpFoundation\StreamedResponse;
-use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Models\Group;
 
 class Users extends Component
 {
-    use AuthorizesAdministrator, ManagesCases, PagesResults, RemovesAccount, ShowsUserCard {
+    /** @use ListsRecords<User> */
+    use AuthorizesAdministrator, ListsRecords, ManagesCases, RemovesAccount, ShowsUserCard {
         RemovesAccount::confirmPassword insteadof ManagesCases;
     }
-
-    #[FlatInput]
-    public string $sort = 'newest';
-
-    #[FlatInput]
-    public string $filter = 'all';
-
-    #[FlatInput]
-    public int $perPage = 20;
 
     /** A link from another administration page opens a card at once. */
     public function mount(): void
@@ -42,38 +41,6 @@ class Users extends Component
         if ($id !== false && User::query()->whereKey($id)->exists()) {
             $this->open($id);
         }
-    }
-
-    public function updated(string $property): void
-    {
-        if (in_array($property, ['sort', 'filter', 'perPage'], true)) {
-            $this->page = 1;
-        }
-    }
-
-    /** Everything the search and the filter show, not only this page. */
-    public function export(UserDirectory $directory): StreamedResponse
-    {
-        $this->administrator();
-        $query = $directory->query($this->needle(), $this->filter, $this->sort);
-
-        $rows = (static function () use ($query, $directory) {
-            foreach ($query->get()->chunk(200) as $chunk) {
-                $numbers = $directory->numbers($chunk->modelKeys());
-
-                foreach ($chunk as $user) {
-                    $profile = $numbers['profiles']->get($user->getKey());
-
-                    yield [$user->getKey(), $user->name, $profile?->username, $user->email, $profile?->country_code, $profile?->locale,
-                        (int) $numbers['groups']->get($user->getKey(), 0), (int) $numbers['chats']->get($user->getKey(), 0), (int) $numbers['messages']->get($user->getKey(), 0),
-                        $user->created_at?->toIso8601String(), $numbers['seen']->get($user->getKey())];
-                }
-            }
-        })();
-
-        return Csv::download('users.csv', ['ID', __('app::auth.fields.name'), __('account::profile.username'), __('app::auth.fields.email'),
-            __('account::profile.country_code'), __('account::profile.locale'), __('account::admin.nav.groups'), __('account::admin.statistics.conversations'),
-            __('account::admin.statistics.messages'), __('account::usercard.registered'), __('account::usercard.last_sign_in')], $rows);
     }
 
     protected function caseSubject(int $id): User|Group|null
@@ -89,6 +56,108 @@ class Users extends Component
     protected function ability(): string
     {
         return 'users.view';
+    }
+
+    protected function listKey(): string
+    {
+        return 'users';
+    }
+
+    protected function sorts(): array
+    {
+        return collect(UserDirectory::SORTS)->mapWithKeys(fn (string $sort): array => [$sort => __('account::users.sorts.'.$sort)])->all();
+    }
+
+    protected function filterFields(): array
+    {
+        $yes = ['yes' => __('account::users.yes')];
+        $select = static fn (string $label, array $options): array => ['label' => $label, 'type' => 'select', 'options' => $options];
+        $profiles = ProfileDetails::available()
+            ? (new User)->profile()->getRelated()->newQuery()->toBase()->distinct()->get(['country_code', 'locale'])
+            : collect();
+
+        return [
+            'status' => $select(__('account::users.status'), collect(UserDirectory::STATUSES)->mapWithKeys(fn (string $status): array => [$status => __('account::users.statuses.'.$status)])->all()),
+            'role' => $select(__('account::users.role'), ['owner' => __('account::users.owner')] + Role::query()->oldest('id')->get()->mapWithKeys(fn (Role $role): array => [$role->id => $role->label()])->all()),
+            'verified' => $select(__('account::users.email_confirmed'), $yes + ['no' => __('account::users.no')]),
+            'country' => $select(__('account::profile.country_code'), $profiles->pluck('country_code')->filter()->unique()->mapWithKeys(fn (string $code): array => [$code => ProfileOptions::country($code)])->sort()->all()),
+            'language' => $select(__('account::profile.locale'), $profiles->pluck('locale')->filter()->unique()->mapWithKeys(fn (string $code): array => [$code => SetLocale::LOCALES[$code] ?? $code])->all()),
+            ...$this->dateFilters(),
+            'complaints' => $select(__('account::users.complaints'), ['yes' => __('account::users.has_some')]),
+            'restrictions' => $select(__('account::users.restrictions'), ['yes' => __('account::users.has_some')]),
+            'inactive' => ['label' => __('account::users.inactive_days'), 'type' => 'number'],
+        ];
+    }
+
+    protected function columns(): array
+    {
+        return collect(['id', 'email', 'username', 'role', 'country', 'language', 'groups', 'chats', 'messages', 'files', 'complaints', 'violations', 'registered', 'seen'])
+            ->mapWithKeys(fn (string $column): array => [$column => __('account::users.columns.'.$column)])->all();
+    }
+
+    /** @return Builder<User> */
+    protected function listQuery(): Builder
+    {
+        $filters = [];
+
+        foreach (array_keys($this->filterFields()) as $name) {
+            $filters[$name] = $this->filterValue($name);
+        }
+
+        return app(UserDirectory::class)->query($this->needle(), $filters, $this->sorting())
+            ->when(Restriction::available(), fn (Builder $users) => $users->with('liveRestrictions'));
+    }
+
+    /** @param Collection<int, User> $records */
+    protected function listRows(Collection $records): array
+    {
+        $numbers = app(UserDirectory::class)->numbers($records->modelKeys());
+        $held = Removal::held('user');
+        $roles = RoleAssignment::query()->scopes(['current'])->with('role')->whereIn('user_id', $records->modelKeys())->get()->groupBy('user_id');
+
+        return $records->map(function (User $user) use ($numbers, $held, $roles): array {
+            $id = (int) $user->getKey();
+            $profile = $numbers['profiles']->get($id);
+            $seen = $numbers['seen']->get($id);
+            $count = static fn (string $name): int => (int) $numbers[$name]->get($id, 0);
+            $role = $user->isAdministrator() ? __('account::users.owner')
+                : ($roles->get($id)?->map(fn (RoleAssignment $held): ?string => $held->role?->label())->implode(', '));
+            $badges = array_values(array_filter([
+                $user->isBlocked() ? ['label' => __('account::admin.users.blocked'), 'icon' => 'ban', 'tone' => 'danger'] : null,
+                ! $user->isBlocked() && $user->cases()->isNotEmpty() ? ['label' => __('account::users.statuses.limited'), 'icon' => 'warning', 'tone' => 'warning'] : null,
+                in_array($id, $held, true) ? ['label' => __('account::users.statuses.binned'), 'icon' => 'trash', 'tone' => 'danger'] : null,
+                $user->hasVerifiedEmail() ? null : ['label' => __('account::admin.users.unverified'), 'icon' => 'clock', 'tone' => 'muted'],
+                filled($role) ? ['label' => $role, 'icon' => 'shield', 'tone' => 'accent'] : null,
+            ]));
+
+            return [
+                'id' => $id,
+                'title' => $user->name,
+                'subtitle' => $user->email,
+                'avatar' => Avatars::user($user),
+                'badges' => $badges,
+                'cells' => [
+                    'id' => $id,
+                    'email' => $user->email,
+                    'username' => $profile?->username ? '@'.$profile->username : null,
+                    'role' => $role,
+                    'country' => $profile?->country_code ? ProfileOptions::country($profile->country_code) : null,
+                    'language' => $profile?->locale ? (SetLocale::LOCALES[$profile->locale] ?? $profile->locale) : null,
+                    'groups' => $count('groups'),
+                    'chats' => $count('chats'),
+                    'messages' => $count('messages'),
+                    'files' => Number::fileSize($count('bytes'), 1),
+                    'complaints' => $count('complaints'),
+                    'violations' => $count('violations'),
+                    'registered' => $user->created_at?->isoFormat('LL'),
+                    'seen' => $seen === null ? null : Carbon::parse($seen, 'UTC')->isoFormat('LL'),
+                ],
+                'actions' => [
+                    ['label' => __('account::usercard.open'), 'icon' => 'user', 'click' => "open({$id})"],
+                    ['label' => __('account::restrictions.manage'), 'icon' => 'shield', 'click' => "manage({$id})"],
+                ],
+            ];
+        })->all();
     }
 
     public function render(UserDirectory $directory): View
@@ -119,39 +188,6 @@ class Users extends Component
             $this->cardId = null;
         }
 
-        $sort = in_array($this->sort, UserDirectory::SORTS, true) ? $this->sort : 'newest';
-        $filter = in_array($this->filter, UserDirectory::FILTERS, true) ? $this->filter : 'all';
-        $query = $directory->query($this->needle(), $filter, $sort)
-            ->when(Restriction::available(), fn ($users) => $users->with('liveRestrictions'));
-
-        ['rows' => $users, 'pager' => $pager] = $this->pageOf($query, in_array($this->perPage, UserDirectory::PAGE_SIZES, true) ? $this->perPage : 20);
-        $numbers = $directory->numbers($users->modelKeys());
-
-        return view('app::admin.users', [
-            'pager' => $pager,
-            'sorts' => UserDirectory::SORTS,
-            'filters' => UserDirectory::FILTERS,
-            'sizes' => UserDirectory::PAGE_SIZES,
-            'users' => $users->map(function (User $user) use ($numbers): array {
-                $profile = $numbers['profiles']->get($user->getKey());
-                $seen = $numbers['seen']->get($user->getKey());
-
-                return [
-                    'id' => $user->getKey(),
-                    'name' => $user->name,
-                    'email' => $user->email,
-                    'username' => $profile?->username,
-                    'place' => implode(' · ', array_filter([$profile?->country_code, $profile?->locale])),
-                    'groups' => (int) $numbers['groups']->get($user->getKey(), 0),
-                    'chats' => (int) $numbers['chats']->get($user->getKey(), 0),
-                    'messages' => (int) $numbers['messages']->get($user->getKey(), 0),
-                    'registered' => $user->created_at?->isoFormat('LL'),
-                    'seen' => $seen === null ? null : Carbon::parse($seen, 'UTC')->isoFormat('LL'),
-                    'administrator' => $user->isAdministrator(),
-                    'blocked' => $user->isBlocked(),
-                    'unverified' => ! $user->hasVerifiedEmail(),
-                ];
-            })->all(),
-        ]);
+        return $this->listView();
     }
 }

@@ -1,6 +1,7 @@
 <div class="flex flex-col gap-4">
     <div class="flex flex-wrap items-center gap-3">
-        <x-wirechat::button size="sm" wire:click="closeCase">{{ __('account::restrictions.back') }}</x-wirechat::button>
+        <x-wirechat::button size="sm" icon="previous" wire:click="closeCase">{{ __('account::restrictions.back') }}</x-wirechat::button>
+        <x-wirechat::avatar :src="$avatar['src']" :group="$avatar['group']" class="size-12" />
         <div class="min-w-0">
             <h2 class="font-semibold wrap-anywhere" dir="auto">{{ $name }}</h2>
             @if ($email)
@@ -11,12 +12,12 @@
 
     @if ($restrictable)
         <form wire:submit="restrict" class="flex flex-col gap-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-700">
-            <h3 class="font-semibold">{{ __('account::restrictions.restrict') }}</h3>
+            <h3 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="shield" />{{ __('account::restrictions.restrict') }}</h3>
 
             @if ($step)
                 <div class="flex flex-wrap items-center gap-2 text-sm">
                     <span>{{ __('account::restrictions.next_step') }}: {{ __('account::restrictions.types.'.$step[0]) }} {{ $step[1] ? __('account::restrictions.durations.'.$step[1]) : '' }}</span>
-                    <x-wirechat::button size="sm" wire:click="applyStep">{{ __('account::restrictions.apply') }}</x-wirechat::button>
+                    <x-wirechat::button size="sm" icon="check" wire:click="applyStep">{{ __('account::restrictions.apply') }}</x-wirechat::button>
                 </div>
             @endif
 
@@ -131,12 +132,12 @@
 
             @include('app::admin.field', ['name' => 'password', 'label' => __('account::restrictions.password'), 'long' => false, 'inputType' => 'password'])
 
-            <x-wirechat::button type="submit" size="sm" class="self-start !text-red-700 dark:!text-red-400" wire:loading.attr="disabled"
+            <x-wirechat::button type="submit" size="sm" icon="ban" class="self-start !text-red-700 dark:!text-red-400" wire:loading.attr="disabled"
                 wire:confirm="{{ __('account::restrictions.confirm_case') }}">{{ __('account::restrictions.restrict') }}</x-wirechat::button>
         </form>
     @endif
 
-    <h3 class="font-semibold">{{ __('account::restrictions.history') }}</h3>
+    <h3 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="clock" />{{ __('account::restrictions.history') }}</h3>
     @if ($restrictable && array_filter($cases, fn (array $case): bool => $case['open']))
         @include('app::admin.field', ['name' => 'liftReason', 'label' => __('account::restrictions.lift_reason'), 'long' => false])
     @endif
@@ -145,7 +146,7 @@
             <li wire:key="case-{{ $case['id'] }}" class="flex flex-col gap-1 py-3 text-sm wrap-anywhere">
                 <p class="flex flex-wrap justify-between gap-2 font-medium">
                     <span>{{ __('account::restrictions.case', ['number' => $case['id']]) }} · {{ __('account::restrictions.types.'.$case['type']) }}</span>
-                    <span @class(['text-red-600 dark:text-red-400' => $case['state'] === 'active'])>{{ __('account::restrictions.states.'.$case['state']) }}</span>
+                    <span @class(['flex items-center gap-1', 'text-red-600 dark:text-red-400' => $case['state'] === 'active'])><x-wirechat::glyph :name="$case['state'] === 'active' ? 'ban' : 'clock'" />{{ __('account::restrictions.states.'.$case['state']) }}</span>
                 </p>
                 <p dir="auto">{{ $case['reason'] }}</p>
                 @if ($case['actions'])
@@ -171,7 +172,7 @@
                     <p class="text-zinc-500 dark:text-zinc-400" dir="auto">{{ __('account::restrictions.states.lifted') }}: {{ $case['lifted'] }} {{ $case['liftReason'] }}</p>
                 @endif
                 @if ($restrictable && $case['open'])
-                    <x-wirechat::button size="sm" class="self-start" wire:click="lift({{ $case['id'] }})" wire:loading.attr="disabled">{{ __('account::restrictions.lift') }}</x-wirechat::button>
+                    <x-wirechat::button size="sm" class="self-start" icon="unlock" wire:click="lift({{ $case['id'] }})" wire:loading.attr="disabled">{{ __('account::restrictions.lift') }}</x-wirechat::button>
                 @endif
             </li>
         @empty
