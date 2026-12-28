@@ -140,21 +140,47 @@
         --outline-color: none;
         --outline-size: 1px;
         --num-columns: 8;
-        --emoji-padding: 0.7rem;
+        --emoji-padding: 0.4rem;
         --emoji-size: 1.5rem;
+        --category-emoji-size: 1.25rem;
         --border-color: none;
         --indicator-color: #9ca3af;
     }
-    @media screen and (min-width: 600px) {
+    /* The columns follow the width of the picker's own box, not of the screen. */
+    .wc-emoji-panel {
+        container-type: inline-size;
+    }
+    @container (min-width: 22rem) {
         .wc-emoji-picker {
-            --num-columns: 10;
-            --emoji-size: 1.8rem;
+            --num-columns: 8;
+            --emoji-size: 1.5rem;
+            --emoji-padding: 0.55rem;
         }
     }
-    @media screen and (min-width: 900px) {
+    @container (min-width: 24.5rem) {
+        .wc-emoji-picker {
+            --num-columns: 8;
+            --emoji-size: 1.5rem;
+            --emoji-padding: 0.7rem;
+        }
+    }
+    @container (min-width: 29.5rem) {
+        .wc-emoji-picker {
+            --num-columns: 10;
+            --emoji-size: 1.5rem;
+            --emoji-padding: 0.65rem;
+        }
+    }
+    @container (min-width: 54rem) {
         .wc-emoji-picker {
             --num-columns: 16;
             --emoji-size: 1.9rem;
+            --emoji-padding: 0.7rem;
+        }
+    }
+    @container (min-width: 29.5rem) {
+        .wc-emoji-picker {
+            --category-emoji-size: var(--emoji-size);
         }
     }
     @media (prefers-color-scheme: dark) {
