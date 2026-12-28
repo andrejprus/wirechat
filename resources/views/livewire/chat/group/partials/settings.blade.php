@@ -40,6 +40,27 @@
         </x-wirechat::actions.open-chat-drawer>
     @endif
 
+    @if ($canManageCountries)
+        <x-wirechat::actions.open-chat-drawer component="wirechat.chat.group.countries"
+            conversation="{{ $conversation?->id }}" :panel="$this->panel" :widget="$this->isWidget()">
+            <x-wirechat::info.row dusk="info-countries">
+                <x-wirechat::glyph name="globe" bare class="size-5 shrink-0" />
+                <span class="min-w-0 flex-1">
+                    <span class="block truncate">{{ __('wirechat::countries.title') }}</span>
+                    <span class="block text-sm wrap-anywhere text-zinc-500 dark:text-zinc-400">{{ $countryNames !== '' ? $countryNames : __('wirechat::countries.everyone') }}</span>
+                </span>
+            </x-wirechat::info.row>
+        </x-wirechat::actions.open-chat-drawer>
+    @elseif ($countryNames !== '')
+        <div dusk="info-countries" class="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-zinc-900 dark:text-white">
+            <x-wirechat::glyph name="globe" bare class="size-5 shrink-0" />
+            <span class="min-w-0 flex-1">
+                <span class="block truncate">{{ __('wirechat::countries.title') }}</span>
+                <span class="block text-sm wrap-anywhere text-zinc-500 dark:text-zinc-400">{{ $countryNames }}</span>
+            </span>
+        </div>
+    @endif
+
     @if ($canManagePermissions)
         <x-wirechat::actions.open-chat-drawer component="wirechat.chat.group.permissions"
             conversation="{{ $conversation?->id }}" :panel="$this->panel" :widget="$this->isWidget()">

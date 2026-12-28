@@ -21,6 +21,8 @@ use Wirechat\Wirechat\Database\Factories\GroupFactory;
 use Wirechat\Wirechat\Enums\GroupType;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Services\CountryRestrictions;
+use Wirechat\Wirechat\Support\Countries;
 use Wirechat\Wirechat\Support\JoinRequestData;
 use Wirechat\Wirechat\Support\Like;
 use Wirechat\Wirechat\Support\LiveUpdates;
@@ -39,6 +41,7 @@ use Wirechat\Wirechat\Support\WriteTransaction;
  * @property bool $allow_members_to_invite_others_via_link
  * @property int $admins_must_approve_new_members when turned on, admins must approve anyone who wants to join group
  * @property array<string, mixed>|null $meta
+ * @property list<string>|null $allowed_countries
  * @property string|null $deleted_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -89,6 +92,7 @@ class Group extends Model
         'allow_members_to_invite_others_via_link' => 'boolean',
         'admins_must_approve_new_members' => 'boolean',
         'meta' => 'array',
+        'allowed_countries' => 'array',
     ];
 
     public function __construct(array $attributes = [])
@@ -117,6 +121,7 @@ class Group extends Model
                 'allow_members_to_edit_group_info',
                 'allow_members_to_invite_others_via_link',
                 'admins_must_approve_new_members',
+                'allowed_countries',
             ])) {
                 app(LiveUpdates::class)->conversation($group, $group->conversation_id, 'permissions');
             }
@@ -341,9 +346,32 @@ class Group extends Model
             ->exists();
     }
 
+    /**
+     * The countries an account must be from to enter; none means everyone.
+     * Members already in the group stay when the list changes.
+     *
+     * @return list<string>
+     */
+    public function allowedCountries(): array
+    {
+        return array_values(array_filter((array) $this->allowed_countries, is_string(...)));
+    }
+
+    /** Unknown codes are left out. An empty list lifts the restriction. */
+    public function restrictToCountries(array $countries): void
+    {
+        $countries = Countries::normalize($countries);
+        $this->forceFill(['allowed_countries' => $countries === [] ? null : $countries])->save();
+    }
+
     public function requestToJoin(Model|Authenticatable $user, ?Invite $invite = null): JoinRequest
     {
         return WriteTransaction::run($this->conversation ?? $this, function () use ($user, $invite): JoinRequest {
+            // Read again: the list may have changed since this model was loaded.
+            if (app(CountryRestrictions::class)->enabled()) {
+                app(CountryRestrictions::class)->ensureAdmits($this->newQuery()->useWritePdo()->find($this->getKey()), $user);
+            }
+
             /** @var JoinRequest|null $request */
             $request = $this->pendingJoinRequests()
                 ->whereRequester($user)

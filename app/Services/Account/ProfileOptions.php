@@ -10,8 +10,8 @@ use DateTimeZone;
 use IntlDateFormatter;
 use IntlException;
 use Locale;
-use ResourceBundle;
 use Transliterator;
+use Wirechat\Wirechat\Support\Countries;
 
 /**
  * The choices offered by the profile form, in the language of the reader. All of
@@ -141,27 +141,13 @@ final class ProfileOptions
 
     public static function country(string $code): string
     {
-        if (! preg_match('/\A[A-Z]{2}\z/', $code)) {
-            return $code;
-        }
-
-        // ICU gives the code back where a language has no name for a country.
-        foreach ([app()->getLocale(), 'en'] as $locale) {
-            $name = (string) Locale::getDisplayRegion('-'.$code, $locale);
-            if ($name !== '' && $name !== $code) {
-                return $name;
-            }
-        }
-
-        return $code;
+        return Countries::name($code);
     }
 
     /** The two regional indicator letters of a country code, drawn as its flag. */
     public static function flag(string $code): string
     {
-        return preg_match('/\A[A-Z]{2}\z/', $code)
-            ? mb_chr(0x1F1E6 + ord($code[0]) - ord('A')).mb_chr(0x1F1E6 + ord($code[1]) - ord('A'))
-            : '';
+        return Countries::flag($code);
     }
 
     /**
@@ -260,27 +246,10 @@ final class ProfileOptions
         return $zones;
     }
 
-    /** @return list<array{value: string, label: string, note: string, flag: string}> */
+    /** The same list a group can be limited to, so that every stored country can be chosen there. */
     private static function countries(): array
     {
-        $codes = [];
-        foreach (ResourceBundle::create('en', 'ICUDATA-region')?->get('Countries') ?? [] as $code => $name) {
-            if (preg_match('/\A[A-Z]{2}\z/', (string) $code) && ! in_array($code, ['XA', 'XB', 'ZZ', 'EZ', 'UN', 'QO', 'EU'], true)) {
-                $codes[] = (string) $code;
-            }
-        }
-
-        $countries = array_map(fn (string $code): array => [
-            'value' => $code,
-            'label' => self::country($code),
-            // Searched, not shown: the English name finds the country in every language.
-            'note' => (string) Locale::getDisplayRegion('-'.$code, 'en'),
-            'flag' => self::flag($code),
-        ], $codes);
-        $collator = new \Collator(app()->getLocale());
-        usort($countries, fn (array $a, array $b): int => (int) $collator->compare($a['label'], $b['label']));
-
-        return $countries;
+        return Countries::options();
     }
 
     /** Largest first. Data of GeoNames, see app/data/cities. @return list<string> */

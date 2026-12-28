@@ -18,7 +18,9 @@ use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Services\CountryRestrictions;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\Countries;
 use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
@@ -385,7 +387,12 @@ class Info extends ModalComponent
 
         $canDeleteGroup = $this->panel()->hasDeleteChatAction() && Access::group(auth()->user(), 'deleteGroup', $group, $participant);
 
+        $countriesEnabled = app(CountryRestrictions::class)->enabled();
+        $countries = $countriesEnabled ? ($group?->allowedCountries() ?? []) : [];
+
         return [
+            'countryNames' => Countries::names($countries),
+            'canManageCountries' => $countriesEnabled && Access::group(auth()->user(), 'manageCountries', $group, $participant),
             'canSearch' => $this->panel()->hasMessageSearch(),
             'dangerActions' => $this->dangerActions(! $participant?->isOwner(), $canDeleteGroup),
             'authIsAdminInGroup' => $participant?->isAdmin(),

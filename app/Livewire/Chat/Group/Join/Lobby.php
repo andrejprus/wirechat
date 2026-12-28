@@ -19,6 +19,8 @@ use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\GroupMembership;
+use Wirechat\Wirechat\Services\CountryRestrictions;
+use Wirechat\Wirechat\Support\Countries;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\WriteTransaction;
 
@@ -55,6 +57,10 @@ class Lobby extends ModalComponent
 
     #[Locked]
     public bool $joinBlocked = false;
+
+    /** Why the viewer's country keeps them out, if it does. */
+    #[Locked]
+    public ?string $countryNotice = null;
 
     #[\Override]
     public static function modalAttributes(): array
@@ -154,6 +160,11 @@ class Lobby extends ModalComponent
         $this->joinBlocked = ! $this->isMember && $this->group->inviteJoinBlockedFor($auth);
         $this->requiresApproval = ! $this->isMember && $this->group->requiresInviteApproval();
         $this->hasPendingJoinRequest = $this->requiresApproval && $this->group->hasPendingJoinRequest($auth);
+
+        $restrictions = app(CountryRestrictions::class);
+        $this->countryNotice = $this->isMember || $restrictions->admits($this->group, $auth)
+            ? null
+            : $restrictions->refusal($auth).' '.__('wirechat::countries.only', ['countries' => Countries::names($this->group->allowedCountries())]);
     }
 
     public function proceed()
@@ -175,6 +186,12 @@ class Lobby extends ModalComponent
 
         if ($this->joinBlocked) {
             $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: __('wirechat::chat.group.join.lobby.messages.join_blocked'));
+
+            return null;
+        }
+
+        if ($this->countryNotice !== null) {
+            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: app(CountryRestrictions::class)->refusal($auth));
 
             return null;
         }

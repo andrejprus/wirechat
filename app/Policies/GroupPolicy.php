@@ -77,6 +77,14 @@ class GroupPolicy
         return $this->isOwner($user, $group, $actorParticipant);
     }
 
+    /**
+     * Choose the countries the group is open to.
+     */
+    public function manageCountries($user, Group $group, ?Participant $actorParticipant = null): bool
+    {
+        return $this->isAdmin($user, $group, $actorParticipant);
+    }
+
     public function deleteGroup($user, Group $group, ?Participant $actorParticipant = null): bool
     {
         return $this->isOwner($user, $group, $actorParticipant);

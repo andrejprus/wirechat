@@ -9,6 +9,7 @@ use App\Moderation\Removal;
 use App\Providers\AppServiceProvider;
 use App\Services\Account\ProfileDetails;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelProvider;
@@ -49,7 +50,9 @@ class ChatPanelProvider extends PanelProvider
                     }
                 });
 
-                return $users->whereNotIn('id', Removal::held('user'))->get();
+                return $users->whereNotIn('id', Removal::held('user'))
+                    ->when(ProfileDetails::available(), static fn ($query) => $query->with('profile'))
+                    ->get();
             })
             // A group an administrator closed is not listed: no name, preview or unread count.
             ->modifyConversationsQuery(static fn (Builder $query): Builder => $query
@@ -58,6 +61,9 @@ class ChatPanelProvider extends PanelProvider
             // Nobody writes to themselves: there is no chat with oneself at all.
             ->selfMessaging(false)
             ->createGroupAction()
+            // A group can be limited to countries; an account's is the one in its profile.
+            ->countryRestrictions(static fn (Model $participant): ?string => $participant instanceof User && ProfileDetails::available()
+                ? $participant->profile?->country_code : null)
             ->attachments()
             // 50 MB. config/livewire.php raises the temporary upload rule to match.
             ->mediaMimes(['png', 'jpg', 'jpeg', 'gif', 'mov', 'mp4', 'webm'])

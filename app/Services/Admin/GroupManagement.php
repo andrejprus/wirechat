@@ -16,6 +16,7 @@ use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Services\CountryRestrictions;
 use Wirechat\Wirechat\Support\LiveUpdates;
 
 /** Everything an administrator does to a group short of closing or removing it. */
@@ -168,6 +169,20 @@ class GroupManagement
                 });
             }
         }
+    }
+
+    /** How many members of the source the countries of the target keep out. */
+    public function refusedByCountry(Group $source, Group $target): int
+    {
+        $restrictions = app(CountryRestrictions::class);
+        $present = Wirechat::participantModelClass()::query()->withoutGlobalScopes()->where('conversation_id', $target->conversation_id)
+            ->where('participantable_type', (new User)->getMorphClass())->pluck('participantable_id')->flip();
+
+        return $source->conversation->participants()->with('participantable')->get()
+            ->map(static fn (Participant $member): mixed => $member->getRelationValue('participantable'))
+            ->filter(static fn (mixed $account): bool => $account instanceof User && ! $present->has($account->getKey())
+                && ! $restrictions->admits($target, $account))
+            ->count();
     }
 
     /** The members of the source join the target. The source then goes to the bin (GroupRemoval). */

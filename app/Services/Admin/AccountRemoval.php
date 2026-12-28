@@ -20,6 +20,7 @@ use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Services\CountryRestrictions;
 
 /**
  * Deactivation, anonymisation and deletion of an account. The last two wait in
@@ -188,7 +189,13 @@ class AccountRemoval
                     ->where('participantable_type', $successor->getMorphClass())->where('participantable_id', $successor->getKey())
                     ->first();
 
-                if ($heir === null) {
+                // Whoever is not a member now enters only where their country is open.
+                $enters = ($heir !== null && $heir->exited_at === null && ! $heir->isRemovedByAdmin())
+                    || app(CountryRestrictions::class)->admits($membership->conversation->group, $successor);
+
+                if (! $enters) {
+                    $heir = null;
+                } elseif ($heir === null) {
                     $heir = $membership->conversation->participants()->create([
                         'participantable_id' => $successor->getKey(),
                         'participantable_type' => $successor->getMorphClass(),

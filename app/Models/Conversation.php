@@ -24,6 +24,7 @@ use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Queries\UnreadMessages;
+use Wirechat\Wirechat\Services\CountryRestrictions;
 use Wirechat\Wirechat\Services\MessageReceipts;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\LiveUpdates;
@@ -223,6 +224,22 @@ class Conversation extends Model
         );
     }
 
+    /** Refuse an account from a country the group is not open to. */
+    protected function ensureGroupAdmits(Model|Authenticatable $user): void
+    {
+        $restrictions = app(CountryRestrictions::class);
+
+        if (! $this->isGroup() || ! $restrictions->enabled()) {
+            return;
+        }
+
+        // Read again inside the write transaction: a loaded relation may be old.
+        $restrictions->ensureAdmits(
+            Wirechat::groupModelClass()::query()->where('conversation_id', $this->getKey())->useWritePdo()->first(),
+            $user,
+        );
+    }
+
     private function insertParticipant(Model $user, ParticipantRole $role, bool $undoAdminRemovalAction, Model|Authenticatable|null $reviewedBy): Participant
     {
         /** @var Participant|null $participant */
@@ -256,6 +273,7 @@ class Conversation extends Model
                 );
 
                 // If undoAdminRemovalAction is true, remove admin removal actions and return the participant
+                $this->ensureGroupAdmits($user);
                 $this->ensureGroupHasRoom();
 
                 $participant->actions()
@@ -288,6 +306,7 @@ class Conversation extends Model
             );
         }
 
+        $this->ensureGroupAdmits($user);
         $this->ensureGroupHasRoom();
 
         /** @var Participant|null $participant */
@@ -334,6 +353,7 @@ class Conversation extends Model
         );
 
         if ($participant->isRemovedByAdmin() && ! $participant->hasExited()) {
+            $this->ensureGroupAdmits($user);
             $this->ensureGroupHasRoom();
 
             $participant->forceFill([
@@ -352,6 +372,7 @@ class Conversation extends Model
         }
 
         if ($participant->hasExited()) {
+            $this->ensureGroupAdmits($user);
             $this->ensureGroupHasRoom();
 
             $participant->forceFill([

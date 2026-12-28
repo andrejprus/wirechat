@@ -57,6 +57,9 @@
                                     <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
                                         {{ $request->created_at?->diffForHumans() }}
                                     </p>
+                                    @if (in_array($request->getKey(), $refusedRequestIds))
+                                        <p class="mt-1 text-sm text-red-700 dark:text-red-400">{{ __('wirechat::countries.member_label') }}</p>
+                                    @endif
                                 </div>
 
                             </div>

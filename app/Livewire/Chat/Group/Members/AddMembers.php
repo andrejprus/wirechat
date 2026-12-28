@@ -22,7 +22,9 @@ use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\GroupMembership;
 use Wirechat\Wirechat\Queries\PresenceAudience;
+use Wirechat\Wirechat\Services\CountryRestrictions;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\Countries;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\WriteTransaction;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
@@ -147,6 +149,7 @@ class AddMembers extends ModalComponent
             'belongsToConversation' => $model->belongsToConversation($membership),
             'isBanned' => (bool) $participant?->isBannedByAdmin(),
             'needsContact' => $this->needsContactBeforeGroupAdd($model),
+            'outsideCountries' => ! app(CountryRestrictions::class)->admits($this->conversation->group, $model),
         ];
     }
 
@@ -185,6 +188,12 @@ class AddMembers extends ModalComponent
                 return;
             }
             abort_if($participant?->hasExited(), 403, __('wirechat::errors.add_left', ['member' => $model->wirechat_name]));
+
+            if (! app(CountryRestrictions::class)->admits($this->conversation->group, $model)) {
+                $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: app(CountryRestrictions::class)->refusal($model));
+
+                return;
+            }
 
             if ($participant?->isRemovedByAdmin()) {
                 abort_unless($this->authParticipant?->isAdmin(), 403, __('wirechat::errors.add_removed_by_admin', ['member' => $model->wirechat_name]));
@@ -348,7 +357,7 @@ class AddMembers extends ModalComponent
         } else {
             $matches = $this->loadSearchResults();
             $unavailable = collect($this->users)
-                ->filter(fn (array $row) => $row['belongsToConversation'] || $row['isBanned'] || $row['needsContact'])
+                ->filter(fn (array $row) => $row['belongsToConversation'] || $row['isBanned'] || $row['needsContact'] || ($row['outsideCountries'] ?? false))
                 ->keyBy(fn (array $row) => $this->participantKey($row['type'], $row['id']));
 
             if ($recount) {
@@ -370,7 +379,10 @@ class AddMembers extends ModalComponent
     {
         $selected = array_fill_keys($this->selectedMemberKeys, true);
 
+        $countries = app(CountryRestrictions::class)->enabled() ? ($this->conversation->group?->allowedCountries() ?? []) : [];
+
         return [
+            'countryNames' => Countries::names($countries),
             'userRows' => collect($this->users)->map(fn (array $user, int|string $key): array => [
                 'key' => $key,
                 'user' => $user,
@@ -378,6 +390,7 @@ class AddMembers extends ModalComponent
                 'isSelected' => isset($selected[$this->participantKey($user['type'], $user['id'])]),
                 'isBanned' => (bool) ($user['isBanned'] ?? false),
                 'needsContact' => ! $user['belongsToConversation'] && (bool) ($user['needsContact'] ?? false),
+                'outsideCountries' => ! $user['belongsToConversation'] && (bool) ($user['outsideCountries'] ?? false),
             ])->values()->all(),
         ];
     }
@@ -440,6 +453,12 @@ class AddMembers extends ModalComponent
 
         if ($participant?->isRemovedByAdmin() && ! $this->authParticipant?->isAdmin()) {
             $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: __('wirechat::errors.add_removed_this', ['member' => $member->wirechat_name]));
+
+            return false;
+        }
+
+        if (! app(CountryRestrictions::class)->admits($this->conversation->group, $member)) {
+            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: app(CountryRestrictions::class)->refusal($member));
 
             return false;
         }

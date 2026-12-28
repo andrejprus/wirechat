@@ -19,6 +19,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\JoinRequest;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Services\CountryRestrictions;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\LiveUpdates;
@@ -87,6 +88,15 @@ class Requests extends ModalComponent
     {
         $reviewedBy = $this->authorizeAdmin();
         $request = $this->pendingRequestsQuery()->findOrFail($requestId);
+        $restrictions = app(CountryRestrictions::class);
+
+        // The request stays, so that it can be approved if the list or the country changes.
+        if ($request->requester instanceof Model && ! $request->requester->belongsToConversation($this->conversation)
+            && ! $restrictions->admits($this->conversation->group, $request->requester)) {
+            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: $restrictions->refusal($request->requester));
+
+            return;
+        }
 
         $this->reviewRequest($request, $reviewedBy);
 
@@ -226,7 +236,13 @@ class Requests extends ModalComponent
 
         $pendingRequestsCount = $this->group->pendingJoinRequests()->count();
 
+        $restrictions = app(CountryRestrictions::class);
+
         return view('wirechat::livewire.chat.group.join.requests', [
+            'refusedRequestIds' => $requests
+                ->filter(fn ($request) => $request->requester instanceof Model && ! $restrictions->admits($this->group, $request->requester))
+                ->map->getKey()
+                ->all(),
             'requests' => $requests,
             'hasMoreRequests' => $this->hasMoreRequests,
             'pendingRequestsCount' => $pendingRequestsCount,

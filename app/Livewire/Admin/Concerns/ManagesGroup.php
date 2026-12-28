@@ -38,6 +38,8 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Services\CountryRestrictions;
+use Wirechat\Wirechat\Support\Countries;
 use Wirechat\Wirechat\Support\Like;
 
 /** The card of one group: its fields, members, invitations, requests, statistics and actions. */
@@ -193,7 +195,10 @@ trait ManagesGroup
     public function addMember(GroupManagement $groups): void
     {
         $administrator = $this->administrator('groups.manage');
-        $groups->add($administrator, $this->openGroup(), $this->account($this->memberEmail, 'memberEmail'));
+        $group = $this->openGroup();
+        $account = $this->account($this->memberEmail, 'memberEmail');
+        $this->ensureCountryAllows($group, $account, 'memberEmail');
+        $groups->add($administrator, $group, $account);
         $this->memberEmail = '';
     }
 
@@ -248,6 +253,12 @@ trait ManagesGroup
             throw ValidationException::withMessages(['mergeInto' => __('account::groups.manage.no_target')]);
         }
 
+        // The source goes to the bin, so nobody may be left behind for their country.
+        $refused = $groups->refusedByCountry($source, $target);
+        if ($refused > 0) {
+            throw ValidationException::withMessages(['mergeInto' => __('wirechat::countries.merge_refused', ['count' => $refused])]);
+        }
+
         // The source is removed like any other group, so its name is asked for too.
         $this->checkName($source);
         app(Approvals::class)->hold($administrator, 'group_merge', 'groups.remove', $this->title($source).' -> '.$this->title($target),
@@ -297,6 +308,7 @@ trait ManagesGroup
             if ($decision === 'approve') {
                 $requester = $request->requester;
                 abort_unless($requester instanceof User, 404);
+                $this->ensureCountryAllows($group, $requester, 'rejectReason');
                 $request->approve($administrator);
                 $group->conversation->addParticipant($requester, undoAdminRemovalAction: true);
             } else {
@@ -414,6 +426,16 @@ trait ManagesGroup
     {
         $this->reset('search', 'filters', 'selected', 'sort', 'hidden');
         $this->page = 1;
+    }
+
+    /** An administrator does not get around the countries a group is limited to. */
+    private function ensureCountryAllows(Group $group, User $account, string $field): void
+    {
+        $restrictions = app(CountryRestrictions::class);
+
+        if (! $restrictions->admits($group, $account)) {
+            throw ValidationException::withMessages([$field => $restrictions->refusal($account)]);
+        }
     }
 
     private function openGroup(): Group
@@ -636,6 +658,8 @@ trait ManagesGroup
             __('account::groups.columns.activity') => $date(Wirechat::messageModelClass()::query()->withoutGlobalScopes()->where('conversation_id', $group->conversation_id)->max('created_at')),
             __('account::groups.fields.link') => ($link = $group->inviteLinks()->scopes(['unrevoked'])->latest('is_primary')->first()) === null
                 ? __('account::users.no') : route(Wirechat::getDefaultPanel()->generateRouteName('invite.show'), ['token' => $link->token]),
+            __('wirechat::countries.title') => app(CountryRestrictions::class)->enabled()
+                ? (Countries::names($group->allowedCountries()) ?: __('wirechat::countries.everyone')) : null,
         ] + ($data['canManage'] ? [] : $this->readOnlyFacts($group)), filled(...));
         $refs = Refs::for($administrator);
         $owner = $group->conversation->participants()->where('role', ParticipantRole::OWNER)->first()?->getRelationValue('participantable');

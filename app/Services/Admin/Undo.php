@@ -18,6 +18,7 @@ use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Services\CountryRestrictions;
 
 /**
  * Takes back a journal entry, for the actions where the entry says enough to do
@@ -203,7 +204,7 @@ class Undo
         if ($entry->action === 'member_remove') {
             $account = $member->getRelationValue('participantable');
 
-            if (! $account instanceof User || ! $member->isRemovedByAdmin() || $member->isBannedByAdmin() || $member->exited_at !== null) {
+            if (! $account instanceof User || ! $member->isRemovedByAdmin() || $member->isBannedByAdmin() || $member->exited_at !== null || ! app(CountryRestrictions::class)->admits($group, $account)) {
                 return false;
             }
 

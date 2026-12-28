@@ -15,6 +15,7 @@ use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\ChecksUploadedPhoto;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\PicksCountries;
 use Wirechat\Wirechat\Livewire\Concerns\ProtectsGroupAddPrivacy;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
@@ -24,7 +25,9 @@ use Wirechat\Wirechat\Livewire\Concerns\ShowsPresence;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\PresenceAudience;
+use Wirechat\Wirechat\Services\CountryRestrictions;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\Countries;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
@@ -32,6 +35,7 @@ class Group extends ModalComponent
 {
     use ChecksUploadedPhoto;
     use HasPanel;
+    use PicksCountries;
     use ProtectsGroupAddPrivacy;
     use RateLimitsActions;
     use ReauthorizesDialog;
@@ -62,6 +66,9 @@ class Group extends ModalComponent
     public $photo = null;
 
     public bool $showAddMembers = false;
+
+    #[Locked]
+    public bool $showCountries = false;
 
     #[\Override]
     protected function toastsWhenBusy(string $methodName): bool
@@ -118,6 +125,7 @@ class Group extends ModalComponent
                     (new WirechatUserResource($model))->resolve(),
                     [
                         'needs_contact' => $this->needsContactBeforeGroupAdd($model),
+                        'outside_countries' => ! $this->admitsChosen($model),
                         'presence' => $statuses[PresenceAudience::key($model)] ?? null,
                     ]
                 ))
@@ -156,6 +164,12 @@ class Group extends ModalComponent
     {
         $model = $this->resolveGroupAddableSearchResult($id, $class);
 
+        if ($model && ! $this->admitsChosen($model)) {
+            $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: app(CountryRestrictions::class)->refusal($model));
+
+            return;
+        }
+
         if ($model) {
             if (! $model->is(auth()->user()) && $this->memberCountWithOwner() >= $this->panel()->getMaxGroupMembers()) {
                 return $this->dispatch('show-member-limit-error');
@@ -163,6 +177,50 @@ class Group extends ModalComponent
 
             $this->selectedMembers->push($model);
         }
+    }
+
+    public function openCountries(): void
+    {
+        abort_unless(app(CountryRestrictions::class)->enabled(), 403);
+        $this->showCountries = true;
+    }
+
+    /** Back to the details, once the creator can enter the group themselves. */
+    public function closeCountries(): void
+    {
+        if (! $this->countriesSuitCreator()) {
+            return;
+        }
+
+        $this->showCountries = false;
+        $this->reset('countrySearch');
+
+        $this->restoreSelectedMembers();
+        $kept = $this->selectedMembers->filter(fn ($member) => $this->admitsChosen($member))->values();
+
+        if ($kept->count() < $this->selectedMembers->count()) {
+            $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: __('wirechat::countries.removed_selection'));
+        }
+
+        $this->selectedMembers = $kept;
+        $this->updatedSearch();
+    }
+
+    private function admitsChosen($member): bool
+    {
+        return app(CountryRestrictions::class)->allowedIn($this->allowedCountries, $member);
+    }
+
+    private function countriesSuitCreator(): bool
+    {
+        $problem = app(CountryRestrictions::class)->problemForAuthor($this->allowedCountries, auth()->user());
+        $this->resetValidation('allowedCountries');
+
+        if ($problem !== null) {
+            $this->addError('allowedCountries', $problem);
+        }
+
+        return $problem === null;
     }
 
     /** The members the new group would have: the owner and everyone selected. */
@@ -206,6 +264,12 @@ class Group extends ModalComponent
 
         $this->validateGroupDetails();
 
+        if (! $this->countriesSuitCreator()) {
+            $this->showCountries = true;
+
+            return;
+        }
+
         $this->loadSelectionPrivacy();
         foreach ($this->selectedMembers as $participant) {
             if ($this->needsContactBeforeGroupAdd($participant)) {
@@ -215,6 +279,12 @@ class Group extends ModalComponent
             }
 
             $this->authorizeCanBeAddedToGroups($participant);
+
+            if (! $this->admitsChosen($participant)) {
+                $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: app(CountryRestrictions::class)->refusal($participant));
+
+                return;
+            }
         }
 
         if ($this->memberCountWithOwner() > $this->panel()->getMaxGroupMembers()) {
@@ -230,6 +300,10 @@ class Group extends ModalComponent
         // create group
         $conversation = DB::connection(Wirechat::conversationModel()->getConnectionName())->transaction(function () {
             $conversation = auth()->user()->createGroup($this->name, $this->description, $this->photo);
+
+            if ($this->allowedCountries !== []) {
+                $conversation->group->restrictToCountries($this->allowedCountries);
+            }
 
             // Add participants
             foreach ($this->selectedMembers as $participant) {
@@ -267,6 +341,7 @@ class Group extends ModalComponent
         $this->authorizeDialog();
 
         $this->selectedMembers = collect();
+        $this->allowedCountries = [];
     }
 
     /** The panel may hide the action, but a browser can open any component. */
@@ -289,7 +364,7 @@ class Group extends ModalComponent
     public function render()
     {
         // A failed final upload must show its error on the details step.
-        if ($this->getErrorBag()->hasAny(['name', 'description', 'photo'])) {
+        if ($this->getErrorBag()->hasAny(['name', 'description', 'photo', 'allowedCountries'])) {
             $this->showAddMembers = false;
         }
 
@@ -303,13 +378,21 @@ class Group extends ModalComponent
     {
         $selected = $this->selectedMembers->mapWithKeys(fn ($member): array => [$member->getMorphClass().'|'.$member->getKey() => true]);
 
+        $countriesEnabled = app(CountryRestrictions::class)->enabled();
+
         return [
+            ...($this->showCountries ? $this->countryPickerData() : ['countryRows' => [], 'chosenCountries' => []]),
+            'countriesEnabled' => $countriesEnabled,
+            'countrySummary' => $this->allowedCountries === []
+                ? __('wirechat::countries.everyone')
+                : Countries::names($this->allowedCountries),
             'photoIsUpload' => $this->photo instanceof TemporaryUploadedFile,
             'selectedMemberCount' => $this->memberCountWithOwner(),
             'userRows' => collect($this->users)->map(fn (array $user): array => [
                 'user' => $user,
                 'isSelected' => $selected->has($user['type'].'|'.$user['id']),
                 'needsContact' => (bool) ($user['needs_contact'] ?? false),
+                'outsideCountries' => (bool) ($user['outside_countries'] ?? false),
             ])->values()->all(),
         ];
     }

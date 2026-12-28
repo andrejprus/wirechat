@@ -36,13 +36,15 @@
         <div
             @class([
                 'rounded-xl px-4 py-3 text-sm leading-6',
-                'bg-[var(--wc-light-secondary)] text-gray-700 dark:bg-[var(--wc-dark-secondary)] dark:text-gray-200' => ! $joinBlocked,
-                'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-800/50' => $joinBlocked,
+                'bg-[var(--wc-light-secondary)] text-gray-700 dark:bg-[var(--wc-dark-secondary)] dark:text-gray-200' => ! $joinBlocked && $countryNotice === null,
+                'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-800/50' => $joinBlocked || $countryNotice !== null,
             ])>
             @if ($isMember)
                 {{ __('wirechat::chat.group.join.lobby.labels.already_member') }}
             @elseif ($joinBlocked)
                 {{ __('wirechat::chat.group.join.lobby.labels.join_blocked') }}
+            @elseif ($countryNotice !== null)
+                {{ $countryNotice }}
             @elseif ($hasPendingJoinRequest)
                 {{ __('wirechat::chat.group.join.lobby.labels.pending_review') }}
             @elseif ($requiresApproval)
@@ -60,7 +62,7 @@
             >
                {{ __('wirechat::chat.group.join.lobby.actions.cancel.label') }}
             </x-wirechat::button>
-            @if (! $joinBlocked)
+            @if (! $joinBlocked && $countryNotice === null)
                 <x-wirechat::button
                     wire:click="proceed"
                     wire:loading.attr="disabled"
