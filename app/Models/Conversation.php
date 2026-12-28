@@ -111,6 +111,17 @@ class Conversation extends Model
                 ->where('attachable_type', $message->getMorphClass())
                 ->whereIn('attachable_id', $conversation->messages()->withoutGlobalScopes()->select($message->getQualifiedKeyName()))
                 ->eachById(fn ($attachment) => $attachment->delete());
+
+            // Actions have no foreign key, and no model event fires for the rows removed below.
+            foreach ([
+                [$message, $conversation->messages()],
+                [new (Wirechat::participantModelClass()), $conversation->participants()],
+            ] as [$model, $records]) {
+                Wirechat::actionModelClass()::query()
+                    ->where('actionable_type', $model->getMorphClass())
+                    ->whereIn('actionable_id', $records->withoutGlobalScopes()->select($model->getQualifiedKeyName()))
+                    ->delete();
+            }
         });
 
         static::created(fn (self $conversation) => app(LiveUpdates::class)->conversationCreated($conversation->getKey(), $conversation->isGroup()));

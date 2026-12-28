@@ -141,6 +141,23 @@ class Participant extends Model
             }
         });
 
+        // The database removes the messages with their author, without model events:
+        // what hangs on them by a morph column has to go first.
+        static::deleting(function ($participant) {
+            $message = Wirechat::messageModel();
+            $ids = $message->newQueryWithoutScopes()->where('participant_id', $participant->getKey())->select($message->getQualifiedKeyName());
+
+            Wirechat::attachmentModelClass()::query()
+                ->where('attachable_type', $message->getMorphClass())
+                ->whereIn('attachable_id', $ids)
+                ->eachById(fn ($attachment) => $attachment->delete());
+
+            Wirechat::actionModelClass()::query()
+                ->where('actionable_type', $message->getMorphClass())
+                ->whereIn('actionable_id', $ids)
+                ->delete();
+        });
+
         // listen to deleted
         static::deleted(function ($participant) {
             app(LiveUpdates::class)->membership($participant);
