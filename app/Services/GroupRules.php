@@ -13,8 +13,9 @@ class GroupRules
     public const int MAX_LENGTH = 4000;
 
     /**
-     * Members read them, and anyone signed in when the group is public. Somebody
-     * holding an invite link reads them through the link, which is checked there.
+     * Members read them, and anyone signed in when the group is public and has no
+     * password. Somebody holding an invite link reads them through the link,
+     * which is checked there.
      */
     public function canRead(Model|Authenticatable|null $reader, Group $group): bool
     {
@@ -22,7 +23,7 @@ class GroupRules
             return false;
         }
 
-        return $group->isPublic() || $reader->belongsToConversation($group->conversation);
+        return ($group->isPublic() && ! $group->hasPassword()) || $reader->belongsToConversation($group->conversation);
     }
 
     /** The text as stored: one kind of line break, null when there is nothing. */

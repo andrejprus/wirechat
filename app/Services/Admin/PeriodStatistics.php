@@ -101,7 +101,9 @@ class PeriodStatistics
         $participant = new (Wirechat::participantModelClass());
         $message = new (Wirechat::messageModelClass());
         $writers = DB::table($message->getTable().' as message')->join($participant->getTable().' as member', 'member.id', '=', 'message.participant_id')
-            ->where('member.participantable_type', (new User)->getMorphClass())->whereBetween('message.created_at', [$from, $to])->select('member.participantable_id');
+            ->where('member.participantable_type', (new User)->getMorphClass())->whereBetween('message.created_at', [$from, $to])
+            ->whereRaw("case when json_valid(message.meta) then json_extract(message.meta, '$.service.event') end is null")
+            ->select('member.participantable_id');
 
         return $this->users($language, $country)->where(static function (Builder $users) use ($writers, $from, $to): void {
             $users->whereIn('id', $writers)

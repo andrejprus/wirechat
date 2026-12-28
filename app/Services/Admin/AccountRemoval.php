@@ -48,7 +48,7 @@ class AccountRemoval
             'chats' => $members->count() - $groups->count(),
             'groups' => $groups->count(),
             'owned' => $groups->filter(static fn (Participant $member): bool => $member->role === ParticipantRole::OWNER)->count(),
-            'messages' => (clone $messages)->count(),
+            'messages' => (clone $messages)->notMembership()->count(),
             'files' => (clone $files)->count(),
             'bytes' => (int) $files->sum(DB::raw("json_extract(meta, '$.size')")),
         ];

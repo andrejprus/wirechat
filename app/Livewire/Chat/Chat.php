@@ -381,7 +381,8 @@ class Chat extends Component
 
         $newMessage = $this->conversation->messages()->find($messageId);
 
-        if (! $newMessage instanceof Message || $newMessage->ownedBy($this->auth)
+        // A line about the viewer is theirs by name, but no screen of theirs wrote it.
+        if (! $newMessage instanceof Message || ($newMessage->ownedBy($this->auth) && ! $newMessage->isMembershipMessage())
             || ($this->olderId !== null && $this->historyCursor($newMessage) < [$this->olderCreatedAt, $this->olderId])) {
             $this->skipRenderForIgnoredEvent();
 

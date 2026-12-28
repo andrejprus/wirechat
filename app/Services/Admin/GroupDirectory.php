@@ -156,7 +156,8 @@ class GroupDirectory
         $message = new (Wirechat::messageModelClass());
         $participant = new (Wirechat::participantModelClass());
         $top = DB::table($message->getTable().' as message')->join($participant->getTable().' as member', 'member.id', '=', 'message.participant_id')
-            ->where('message.conversation_id', $conversation)->whereNull('message.deleted_at')->where('member.participantable_type', (new User)->getMorphClass())
+            ->where('message.conversation_id', $conversation)->whereNull('message.deleted_at')
+            ->whereRaw("case when json_valid(message.meta) then json_extract(message.meta, '$.service.event') end is null")->where('member.participantable_type', (new User)->getMorphClass())
             ->groupBy('member.participantable_id')->orderByRaw('count(*) desc')->limit(10)->selectRaw('member.participantable_id as id, count(*) as total')->pluck('total', 'id');
         $accounts = User::query()->whereKey($top->keys()->all())->get()->keyBy('id');
         $memberIds = Wirechat::participantModelClass()::query()->where('conversation_id', $conversation)->where('participantable_type', (new User)->getMorphClass())->pluck('participantable_id');
