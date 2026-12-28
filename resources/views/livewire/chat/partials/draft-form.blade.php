@@ -12,15 +12,7 @@
     @endif
 
     @if ($hasEmojiPicker)
-    <div class="w-10 hidden sm:flex max-w-fit  items-center">
-        <x-wirechat::button variant="plain" wire:loading.attr="disabled" dusk="emoji-trigger-button" aria-label="{{ __('wirechat::chat.accessibility.emoji') }}" aria-expanded="false" x-bind:aria-expanded="openEmojiPicker.toString()"
-                x-on:keydown.escape.stop=" openEmojiPicker=false"
-            @click="toggleEmojiPicker()" data-emoji-button
-            class="cursor-pointer hover:scale-105 transition-transform disabled:cursor-progress rounded-full p-px dark:border-gray-700">
-            <x-wirechat::icons.emoji-face x-bind:style="openEmojiPicker && { color: 'var(--wc-brand-primary)' }"
-                class="w-7 h-7 text-gray-600 dark:text-gray-300 stroke-[1.3] dark:stroke-[1.2]" />
-        </x-wirechat::button>
-    </div>
+        @include('wirechat::livewire.chat.partials.emoji-button', ['dusk' => 'emoji-trigger-button'])
     @endif
 
     @if ($this->panel()->hasFileAttachments() || $this->panel()->hasMediaUploads())

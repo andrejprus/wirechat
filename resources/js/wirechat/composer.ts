@@ -39,7 +39,7 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
                 // Published views may open it without toggleEmojiPicker().
                 if (this.openEmojiPicker && !emojiPickerReady()) void loadEmojiPicker().catch(() => {});
             });
-            // The picker writes into the field of a new message only.
+            // The other field is another destination, so choosing starts anew.
             this.$watch('$wire.editingMessageId', () => { this.openEmojiPicker = false; this.emojiPickerAwaited = 0; });
             // Escape also takes back a picker that is still on its way.
             this.$el.addEventListener?.('keydown', (event: KeyboardEvent) => {
@@ -92,7 +92,8 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
             event.stopPropagation();
             if (event.isComposing || event.keyCode === 229) return;
             event.preventDefault();
-            void this.cancelEdit();
+            if (this.openEmojiPicker) this.openEmojiPicker = false;
+            else void this.cancelEdit();
         },
         onReplyChosen(event: Event) {
             if (event.target === this.$wire.$el) void this.cancelEdit();
@@ -223,8 +224,9 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
             picker.i18n = labels;
         },
         insertEmoji(emoji?: string) {
-            const input = this.footer.querySelector<HTMLTextAreaElement>('textarea[name=message]');
-            if (!input || !emoji) return;
+            const field = this.$wire.editingMessageId == null ? 'textarea[name=message]' : 'textarea[data-wc-edit-field]';
+            const input = this.footer.querySelector<HTMLTextAreaElement>(field);
+            if (!input || input.readOnly || !emoji) return;
             input.setRangeText(emoji, input.selectionStart, input.selectionEnd, 'end');
             input.dispatchEvent(new Event('input', { bubbles: true }));
         },
