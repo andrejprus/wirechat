@@ -3620,29 +3620,29 @@ body:has(#admin-menu:popover-open) [popovertarget='admin-menu']:not([popovertarg
     outline: none;
 }
 
-/* A finger held on the chat is a gesture of the app: no text selection, handles, callout,
-   tap flash or dragged picture. Fields keep all of it, and a message is copied from its menu. */
+/* A finger held anywhere, in the phone app or a phone's browser, selects nothing: no text, handles,
+   callout, tap flash or dragged picture. Only what can be typed into keeps its selection. */
 @include on('coarse') {
-    :is([data-wc-page]:not(:has(#admin-menu)), [data-wc-widget], [data-wc-dialog], [data-wc-chat-menu], .wc-popup, .wc-viewer-menu, .wc-picker-list) {
+    html {
         -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    html * {
         -webkit-user-select: none;
         user-select: none;
-        -webkit-tap-highlight-color: transparent;
+    }
 
-        :is(img, a, video, canvas, svg) {
-            -webkit-touch-callout: none;
-            -webkit-user-drag: none;
-        }
+    html :is(img, a, video, canvas, svg) {
+        -webkit-touch-callout: none;
+        -webkit-user-drag: none;
+    }
 
-        :is(input, textarea, [contenteditable]:not([contenteditable='false']), .select-all, .select-text) {
-            -webkit-touch-callout: default;
-            -webkit-user-select: text;
-            user-select: text;
-        }
-
-        .select-all {
-            -webkit-user-select: all;
-            user-select: all;
-        }
+    html :is(input, textarea, [contenteditable]:not([contenteditable='false'])),
+    html [contenteditable]:not([contenteditable='false']) * {
+        -webkit-touch-callout: default;
+        -webkit-user-select: text;
+        user-select: text;
     }
 }

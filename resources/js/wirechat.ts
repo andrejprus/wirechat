@@ -1,4 +1,5 @@
 import { installAppearance } from './appearance';
+import './wirechat/long-press';
 import './wirechat/select';
 import { register } from './wirechat/alpine';
 import { fadeLoadedMedia, settleNavigatedPages } from './wirechat/fade';

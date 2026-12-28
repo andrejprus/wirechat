@@ -195,7 +195,7 @@ function define() {
 
         private opened(event: ToggleEvent) {
             if (event.newState !== 'open') return;
-            const stop = followViewport(() => this.place());
+            const stop = followViewport(() => this.place(), this.trigger, this.wanted());
             const release = (closing: Event) => {
                 if ((closing as ToggleEvent).newState !== 'closed') return;
                 stop();

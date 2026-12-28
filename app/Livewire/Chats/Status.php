@@ -168,7 +168,7 @@ class Status extends ModalComponent
         app(Statuses::class)->set(auth()->user(), $text, $emoji, $end);
 
         // A ready status is on the list already.
-        if (! $this->isPreset($text, $emoji)) {
+        if (! $this->isListedPreset($text, $emoji)) {
             app(StatusChoices::class)->remember(auth()->user(), $text, $emoji);
         }
 
@@ -256,9 +256,12 @@ class Status extends ModalComponent
         return [$text, $emoji === '' ? null : $emoji];
     }
 
-    private function isPreset(string $text, ?string $emoji): bool
+    /** Whether it is one of the ready statuses that the person still has on the list. */
+    private function isListedPreset(string $text, ?string $emoji): bool
     {
-        foreach (self::PRESETS as $key => $preset) {
+        $hidden = app(StatusChoices::class)->of(auth()->user())->get('hidden')?->pluck('fingerprint')->all() ?? [];
+
+        foreach (array_diff_key(self::PRESETS, array_flip($hidden)) as $key => $preset) {
             if ($preset['emoji'] === $emoji && __('wirechat::status.presets.'.$key) === $text) {
                 return true;
             }

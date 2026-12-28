@@ -18,11 +18,13 @@ export function roomBeside(anchor: Element, gap = 4) {
     };
 }
 
-/** Before opening on a short screen: brings the trigger to the top, so that what opens has room. */
+/** Brings the trigger into view, and to the top of a short screen, so that what opens has room. */
 export function makeRoom(anchor: Element, wanted: number) {
-    anchor.scrollIntoView({ block: 'nearest' });
-    const { above, below } = roomBeside(anchor);
-    if (Math.max(above, below) < Math.min(wanted, ENOUGH)) anchor.scrollIntoView({ block: 'start' });
+    const { at, above, below } = roomBeside(anchor);
+    const view = window.visualViewport;
+    const top = view?.offsetTop ?? 0;
+    const hidden = at.top < top || at.bottom > top + (view?.height ?? window.innerHeight);
+    if (hidden || Math.max(above, below) < Math.min(wanted, ENOUGH)) anchor.scrollIntoView({ block: 'start' });
 }
 
 /** Hangs a popover of the top layer on the side of its trigger with room, no higher than that room. */
@@ -31,29 +33,41 @@ export function placePanel(panel: HTMLElement, anchor: Element, width: number, w
     const side = below < wanted && above > below ? 'top' : 'bottom';
     const start = document.dir === 'rtl' ? at.right - width : at.left;
 
+    // Never under the keyboard, should the trigger itself be there.
+    const view = window.visualViewport;
+    const height = view?.height ?? window.innerHeight;
+    const hiddenBelow = window.innerHeight - (view?.offsetTop ?? 0) - height;
+
     Object.assign(panel.style, {
         width: width + 'px',
-        maxHeight: Math.max(0, Math.min(side === 'top' ? above : below, wanted)) + 'px',
+        maxHeight: Math.max(0, Math.min(side === 'top' ? above : below, wanted, height - EDGE * 2)) + 'px',
         left: Math.max(EDGE, Math.min(start, window.innerWidth - width - EDGE)) + 'px',
         top: side === 'top' ? 'auto' : at.bottom + gap + 'px',
-        bottom: side === 'top' ? window.innerHeight - at.top + gap + 'px' : 'auto',
+        bottom: side === 'top' ? Math.max(window.innerHeight - at.top + gap, hiddenBelow + EDGE) + 'px' : 'auto',
     });
 
     return side;
 }
 
-/** Calls back while the visible viewport or anything scrolled around changes. Returns how to stop. */
-export function followViewport(changed: (event: Event) => void): Stop {
+/**
+ * Places again while the visible viewport or anything around changes. A new size, such as a turned
+ * phone or its keyboard, also brings the trigger back into view. Returns how to stop.
+ */
+export function followViewport(place: (event: Event) => void, anchor?: Element, wanted = 0): Stop {
     const view = window.visualViewport;
-    window.addEventListener('resize', changed);
-    document.addEventListener('scroll', changed, true);
-    view?.addEventListener('resize', changed);
-    view?.addEventListener('scroll', changed);
+    const resized = (event: Event) => {
+        if (anchor) makeRoom(anchor, wanted);
+        place(event);
+    };
+    window.addEventListener('resize', resized);
+    view?.addEventListener('resize', resized);
+    view?.addEventListener('scroll', place);
+    document.addEventListener('scroll', place, true);
 
     return () => {
-        window.removeEventListener('resize', changed);
-        document.removeEventListener('scroll', changed, true);
-        view?.removeEventListener('resize', changed);
-        view?.removeEventListener('scroll', changed);
+        window.removeEventListener('resize', resized);
+        view?.removeEventListener('resize', resized);
+        view?.removeEventListener('scroll', place);
+        document.removeEventListener('scroll', place, true);
     };
 }

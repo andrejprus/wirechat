@@ -37,7 +37,7 @@ export function emojiPopover() {
             // The picker's own list scrolls without moving anything.
             release = followViewport(event => {
                 if (!(event.target instanceof Node && panel.contains(event.target))) place();
-            });
+            }, trigger, HEIGHT);
         },
         disposeEmojiPicker() {
             release?.();
