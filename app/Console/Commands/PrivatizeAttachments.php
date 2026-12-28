@@ -146,7 +146,9 @@ class PrivatizeAttachments extends Command
         $leftovers = 0;
 
         foreach ($from->allFiles(Wirechat::storage()->attachmentsDirectory()) as $path) {
-            if (! isset($paths[$path]) && ! isset($kept[$path]) && ! str_starts_with(basename($path), '.')) {
+            // A newer file may belong to an upload whose record is not stored yet.
+            if (! isset($paths[$path]) && ! isset($kept[$path]) && ! str_starts_with(basename($path), '.')
+                && $from->lastModified($path) < now()->subHour()->timestamp) {
                 $paths[$path] = false;
                 $leftovers++;
             }
