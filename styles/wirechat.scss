@@ -1129,6 +1129,12 @@ $profile-on-show: '> div:not([inert]) [data-wc-settings-form]';
         }
     }
 
+    /* One close button, at the window's corner: beside a section the list's steps aside. A published
+       list without a default section keeps its own, as no section may be there yet. */
+    #{$sections}:has([data-wc-settings-default]) > div:first-child [dusk='settings-close'] {
+        @apply hidden;
+    }
+
     /* The row of the section shown beside the list. */
     #{$stack} [data-wc-settings-index] {
         .wc-settings-row:is(button)[aria-current="true"] {

@@ -326,7 +326,8 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
 
                 const previous = this.returnFocus[id];
                 const target = previous?.getClientRects().length ? previous : (root.querySelector<HTMLElement>('[autofocus]') ?? root.querySelector<HTMLElement>(this.focusable));
-                (target ?? this.$el).focus({ preventScroll: true });
+                // A control that is not rendered, such as the list's close button, cannot take the focus.
+                (target && target.getClientRects?.().length !== 0 ? target : this.$el).focus({ preventScroll: true });
                 if (settings) this.openDefaultSection(id);
             };
             this.$nextTick(focus);

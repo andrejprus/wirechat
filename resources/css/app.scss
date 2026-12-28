@@ -577,6 +577,11 @@
         width: auto !important;
         translate: none !important;
     }
+    /* One close button, at the window's corner: beside a section the list's steps aside. A published
+         list without a default section keeps its own, as no section may be there yet. */
+    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]):not(:has(> div:not([inert]) [data-wc-settings-form])):has([data-wc-settings-default]) > div:first-child [dusk="settings-close"] {
+        @apply hidden;
+    }
     /* The row of the section shown beside the list. */
     [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]) [data-wc-settings-index] .wc-settings-row:is(button)[aria-current="true"] {
         @apply bg-primary-100 dark:bg-primary-950;
