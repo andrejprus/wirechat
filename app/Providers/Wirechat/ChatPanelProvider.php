@@ -4,8 +4,10 @@ namespace App\Providers\Wirechat;
 
 use App\Http\Middleware\WelcomeChatMember;
 use App\Models\User;
+use App\Moderation\Enforcement;
 use App\Providers\AppServiceProvider;
 use App\Services\Account\ProfileDetails;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\Like;
@@ -42,6 +44,9 @@ class ChatPanelProvider extends TestPanelProvider
 
                 return $users->get();
             })
+            // A group an administrator closed is not listed: no name, preview or unread count.
+            ->modifyConversationsQuery(static fn (Builder $query): Builder => $query
+                ->whereNotIn($query->qualifyColumn('id'), app(Enforcement::class)->closedConversations()))
             ->createChatAction()
             // Nobody writes to themselves: there is no chat with oneself at all.
             ->selfMessaging(false)

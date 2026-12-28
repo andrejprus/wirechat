@@ -63,9 +63,14 @@ class UserDirectory
             ->where("{$members}.participantable_type", (new User)->getMorphClass())
             ->whereIn("{$members}.participantable_id", $ids)
             ->groupBy("{$members}.participantable_id");
-        $chats = fn (bool $groups) => $memberships()
+        // The model's own scopes leave out those who left or were removed by an administrator.
+        $current = fn () => Wirechat::participantModelClass()::query()
+            ->where("{$members}.participantable_type", (new User)->getMorphClass())
+            ->whereIn("{$members}.participantable_id", $ids)
+            ->toBase()->groupBy("{$members}.participantable_id");
+        $chats = fn (bool $groups) => $current()
             ->join($conversation->getTable().' as chat', 'chat.id', '=', "{$members}.conversation_id")
-            ->where('chat.type', $groups ? '=' : '!=', 'group')->whereNull("{$members}.exited_at")
+            ->where('chat.type', $groups ? '=' : '!=', 'group')
             ->selectRaw("{$members}.participantable_id as id, count(*) as total")->pluck('total', 'id');
 
         return [

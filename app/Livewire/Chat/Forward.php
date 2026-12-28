@@ -104,7 +104,7 @@ class Forward extends ModalComponent
             ->latest('updated_at')->limit($needle === '' ? self::OFFERED : self::SEARCHED)->get();
 
         foreach ($chats as $chat) {
-            if ($chat->isSelf() || count($targets) >= self::OFFERED) {
+            if ($chat->isSelf() || count($targets) >= self::OFFERED || ! Access::viewChat($user, $chat)) {
                 continue;
             }
 

@@ -77,7 +77,19 @@ class Enforcement
         return $this->groupState((int) $conversation->getKey()) === 'closed';
     }
 
+    /** @return list<int> The conversations of the groups that open to nobody. */
+    public function closedConversations(): array
+    {
+        return array_keys($this->groupStates(), 'closed', true);
+    }
+
     private function groupState(int $conversationId): ?string
+    {
+        return $this->groupStates()[$conversationId] ?? null;
+    }
+
+    /** @return array<int, string> */
+    private function groupStates(): array
     {
         if ($this->groups === null) {
             $this->groups = [];
@@ -91,6 +103,6 @@ class Enforcement
             }
         }
 
-        return $this->groups[$conversationId] ?? null;
+        return $this->groups;
     }
 }
