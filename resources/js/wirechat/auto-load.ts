@@ -40,8 +40,11 @@ export function wirechatAutoLoad() {
             });
             observer.observe(end);
 
-            const progress = new MutationObserver(() => this.look());
-            progress.observe(end, { attributes: true, attributeFilter: ['data-wc-progress'] });
+            // A changed list, also one that started over, may be asked again.
+            const progress = new MutationObserver((records) => {
+                if (records.some((record) => record.oldValue !== end.dataset.wcProgress)) this.retry();
+            });
+            progress.observe(end, { attributeFilter: ['data-wc-progress'], attributeOldValue: true });
             stops.add(() => progress.disconnect());
             // Another request may have held the list's lock. Look again once it is done.
             stops.add((this.$wire as unknown as { interceptMessage(callback: (hooks: { onFinish(handler: () => void): void }) => void): () => void })
@@ -98,8 +101,10 @@ export function wirechatAutoLoad() {
             try {
                 const own = wcPage ? (this as unknown as Scope)[wcPage] : undefined;
                 const answer = typeof own === 'function' ? await own.call(this) : await this.$wire[wcAction!]!();
-                if (answer === false) asked = null;
                 failures = 0;
+                // A list that did not ask is looked at again after its next request.
+                if (answer === false) asked = null;
+                else this.look();
             } catch (error) {
                 if (gone) return;
                 const delay = mayRecover(error) ? DELAYS[failures] : undefined;

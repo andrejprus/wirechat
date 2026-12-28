@@ -7,6 +7,7 @@ import { fadeNewRows } from './fade';
 interface Chats extends AccessWire {
     selectedConversationId: Id | null;
     canLoadMore: boolean;
+    conversationIds: Id[];
     windowStart: unknown[] | null;
     search: string | null;
     loadMore(): Promise<void>;
@@ -212,7 +213,9 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
         // For the ends of the list. Past its window a list that does not overflow
         // shows both ends at once, and they would undo each other for ever.
         autoLoadNext() {
-            if (this.$wire.windowStart != null && !this.overflows()) return false;
+            // 60 is the server's window: a page past it drops the newest rows.
+            const full = this.$wire.windowStart != null || (this.$wire.conversationIds?.length ?? 0) + 10 > 60;
+            if (full && !this.overflows()) return false;
             return this.loadNextPage();
         },
 
