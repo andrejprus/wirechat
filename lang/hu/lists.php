@@ -81,4 +81,6 @@ return [
     'delete_keep_confirm' => 'Törlöd a listát? Az allistái egy szinttel feljebb kerülnek. Csevegés nem törlődik.',
     'delete_all' => 'Törlés allistákkal',
     'delete_all_confirm' => 'Törlöd a listát és minden allistáját? Csevegés nem törlődik.',
+    'inner_too' => 'Az allistákra is vonatkozik.',
+    'inner_up' => 'Az allisták feljebb kerülnek.',
 ];

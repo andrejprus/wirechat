@@ -3,7 +3,7 @@
     @include('wirechat::livewire.scripts')
 
     <div class="flex min-h-0 flex-1 border-t border-zinc-200 dark:border-zinc-800">
-        <aside @class(['w-full shrink-0 flex-col gap-3 overflow-y-auto p-3 md:flex md:w-72 md:border-e md:border-zinc-200 dark:md:border-zinc-800', 'flex' => ! $creating && $editing === null, 'hidden' => $creating || $editing !== null])>
+        <aside @class(['relative w-full shrink-0 flex-col gap-3 overflow-y-auto p-3 md:flex md:w-72 md:border-e md:border-zinc-200 dark:md:border-zinc-800', 'flex' => ! $creating && $editing === null, 'hidden' => $creating || $editing !== null])>
             <div class="flex gap-2">
                 <x-wirechat::button variant="secondary" full-width icon="plus" wire:click="create" dusk="contact-list-new">{{ __('wirechat::lists.new') }}</x-wirechat::button>
                 @if ($listCount > 0)
@@ -66,12 +66,12 @@
                 @enderror
                 <x-wirechat::button variant="secondary" full-width icon="link" wire:click="mergeChosen" wire:confirm="{{ __('wirechat::lists.merge_confirm') }}"
                     wire:loading.attr="disabled" wire:target="mergeChosen" :disabled="count((array) $this->chosen) < 2" dusk="contact-list-merge">{{ __('wirechat::lists.merge') }}</x-wirechat::button>
-                <x-wirechat::button variant="danger" full-width icon="trash" wire:click="deleteChosen" wire:confirm="{{ __('wirechat::lists.delete_selected_confirm') }}" data-wc-danger
+                <x-wirechat::button variant="danger" full-width icon="trash" wire:click="deleteChosen" wire:confirm="{{ __('wirechat::lists.delete_selected_confirm') }} {{ __('wirechat::lists.inner_up') }}" data-wc-danger
                     wire:loading.attr="disabled" wire:target="deleteChosen" :disabled="count((array) $this->chosen) < 1" dusk="contact-list-delete-selected">{{ __('wirechat::lists.delete_selected') }}</x-wirechat::button>
             @endif
         </aside>
 
-        <div @class(['min-w-0 grow flex-col gap-4 overflow-y-auto p-4 md:flex', 'flex' => $creating || $editing !== null, 'hidden' => ! $creating && $editing === null])>
+        <div @class(['relative min-w-0 grow flex-col gap-4 overflow-y-auto p-4 md:flex', 'flex' => $creating || $editing !== null, 'hidden' => ! $creating && $editing === null])>
             <x-wirechat::button variant="link" wire:click="back" icon="previous" class="self-start md:hidden" dusk="contact-list-back">{{ __('wirechat::lists.back') }}</x-wirechat::button>
 
             <form wire:submit="save" class="wc-settings-group flex shrink-0 flex-col gap-4 overflow-visible! p-4">
@@ -162,24 +162,24 @@
                             · {{ __('wirechat::lists.archived_count', ['count' => $totals[$editing]['archived']]) }}
                         @endif
                     </p>
-                    <x-wirechat::info.row wire:click="markAllRead" wire:confirm="{{ __('wirechat::lists.mark_read_confirm') }}" wire:loading.attr="disabled" dusk="contact-list-read-all">
+                    <x-wirechat::info.row wire:click="markAllRead" wire:confirm="{{ __('wirechat::lists.mark_read_confirm') }}{{ $hasInner ? ' '.__('wirechat::lists.inner_too') : '' }}" wire:loading.attr="disabled" dusk="contact-list-read-all">
                         <x-wirechat::glyph name="select" class="text-emerald-600 dark:text-emerald-400" />
                         <span>{{ __('wirechat::lists.mark_read') }}</span>
                     </x-wirechat::info.row>
-                    <x-wirechat::info.row wire:click="muteAll(true)" wire:confirm="{{ __('wirechat::lists.confirm_all') }}" wire:loading.attr="disabled" dusk="contact-list-mute-all">
+                    <x-wirechat::info.row wire:click="muteAll(true)" wire:confirm="{{ __('wirechat::lists.confirm_all') }}{{ $hasInner ? ' '.__('wirechat::lists.inner_too') : '' }}" wire:loading.attr="disabled" dusk="contact-list-mute-all">
                         <x-wirechat::glyph name="bell-off" class="text-amber-600 dark:text-amber-400" />
                         <span>{{ __('wirechat::lists.mute_all') }}</span>
                     </x-wirechat::info.row>
-                    <x-wirechat::info.row wire:click="muteAll(false)" wire:confirm="{{ __('wirechat::lists.confirm_all') }}" wire:loading.attr="disabled" dusk="contact-list-unmute-all">
+                    <x-wirechat::info.row wire:click="muteAll(false)" wire:confirm="{{ __('wirechat::lists.confirm_all') }}{{ $hasInner ? ' '.__('wirechat::lists.inner_too') : '' }}" wire:loading.attr="disabled" dusk="contact-list-unmute-all">
                         <x-wirechat::glyph name="bell" class="text-sky-600 dark:text-sky-400" />
                         <span>{{ __('wirechat::lists.unmute_all') }}</span>
                     </x-wirechat::info.row>
                     @if ($archive)
-                    <x-wirechat::info.row wire:click="archiveAll(true)" wire:confirm="{{ __('wirechat::lists.confirm_all') }}" wire:loading.attr="disabled" dusk="contact-list-archive-all">
+                    <x-wirechat::info.row wire:click="archiveAll(true)" wire:confirm="{{ __('wirechat::lists.confirm_all') }}{{ $hasInner ? ' '.__('wirechat::lists.inner_too') : '' }}" wire:loading.attr="disabled" dusk="contact-list-archive-all">
                         <x-wirechat::glyph name="archive" class="text-violet-600 dark:text-violet-400" />
                         <span>{{ __('wirechat::lists.archive_all') }}</span>
                     </x-wirechat::info.row>
-                    <x-wirechat::info.row wire:click="archiveAll(false)" wire:confirm="{{ __('wirechat::lists.confirm_all') }}" wire:loading.attr="disabled" dusk="contact-list-unarchive-all">
+                    <x-wirechat::info.row wire:click="archiveAll(false)" wire:confirm="{{ __('wirechat::lists.confirm_all') }}{{ $hasInner ? ' '.__('wirechat::lists.inner_too') : '' }}" wire:loading.attr="disabled" dusk="contact-list-unarchive-all">
                         <x-wirechat::glyph name="inbox" class="text-pink-600 dark:text-pink-400" />
                         <span>{{ __('wirechat::lists.unarchive_all') }}</span>
                     </x-wirechat::info.row>

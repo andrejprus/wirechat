@@ -81,4 +81,6 @@ return [
     'delete_keep_confirm' => 'Delete this list? The lists inside it move up. No chats are deleted.',
     'delete_all' => 'Delete with inner lists',
     'delete_all_confirm' => 'Delete this list and every list inside it? No chats are deleted.',
+    'inner_too' => 'The lists inside it are included.',
+    'inner_up' => 'Lists inside them move up.',
 ];

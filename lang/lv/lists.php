@@ -81,4 +81,6 @@ return [
     'delete_keep_confirm' => 'Dzēst šo sarakstu? Iekšējie saraksti pacelsies līmeni augstāk. Tērzēšanas netiek dzēstas.',
     'delete_all' => 'Dzēst ar iekšējiem',
     'delete_all_confirm' => 'Dzēst šo sarakstu un visus iekšējos? Tērzēšanas netiek dzēstas.',
+    'inner_too' => 'Ieskaitot iekšējos sarakstus.',
+    'inner_up' => 'Iekšējie saraksti pacelsies augstāk.',
 ];

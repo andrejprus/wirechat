@@ -81,4 +81,6 @@ return [
     'delete_keep_confirm' => 'Supprimer cette liste ? Ses sous-listes remontent d’un niveau. Aucune discussion n’est supprimée.',
     'delete_all' => 'Supprimer avec les sous-listes',
     'delete_all_confirm' => 'Supprimer cette liste et toutes ses sous-listes ? Aucune discussion n’est supprimée.',
+    'inner_too' => 'Les sous-listes sont comprises.',
+    'inner_up' => 'Leurs sous-listes remontent.',
 ];

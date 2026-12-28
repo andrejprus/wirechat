@@ -81,4 +81,6 @@ return [
     'delete_keep_confirm' => '删除此列表？子列表将上移一层。不会删除聊天。',
     'delete_all' => '连同子列表删除',
     'delete_all_confirm' => '删除此列表及其所有子列表？不会删除聊天。',
+    'inner_too' => '包括子列表。',
+    'inner_up' => '子列表将上移。',
 ];

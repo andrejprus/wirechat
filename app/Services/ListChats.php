@@ -31,7 +31,7 @@ class ListChats
     {
         $query = Wirechat::conversationModel()->newQuery()
             ->whereHasParticipant($owner->getKey(), $owner->getMorphClass())
-            ->listable()->withoutDeleted()->withoutBlanks();
+            ->listable()->withoutDeleted()->withoutBlanks()->with('group');
 
         if ($panel->hasUnreadIndicator()) {
             $query->withUnreadCountFor($owner);
@@ -106,7 +106,7 @@ class ListChats
     public function mute(Model $owner, Panel $panel, ContactList $list, ?string $duration): void
     {
         $this->each($owner, $panel, $list, function (array $chat) use ($duration): void {
-            if (($duration !== null || $chat['muted']) && ! $chat['chat']->hasActiveMessageRequest()) {
+            if (($duration !== null || $chat['muted']) && ! $chat['chat']->isSelf() && ! $chat['chat']->hasActiveMessageRequest()) {
                 Mute::set($chat['mine'], $duration);
             }
         });

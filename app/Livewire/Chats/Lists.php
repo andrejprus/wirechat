@@ -355,7 +355,7 @@ class Lists extends ModalComponent
             'matches' => count($matching),
             'parents' => $this->lists()->parentsFor($lists, $current),
             'hasInner' => $current !== null && $lists->contains('parent_id', $current->getKey()),
-            'groups' => $groups->only($held->all()),
+            'groups' => $groups->only($held->all())->filter(fn (array $group): bool => Str::contains($group['name'], $this->text($this->memberSearch), ignoreCase: true) || $this->text($this->memberSearch) === ''),
             'otherGroups' => $groups->except($held->all()),
             'listCount' => $lists->count(),
             'listing' => ! $this->selecting && $this->text($this->listSearch) === '',

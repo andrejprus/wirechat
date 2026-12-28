@@ -81,4 +81,6 @@ return [
     'delete_keep_confirm' => 'Smazat tento seznam? Vnořené seznamy se posunou výš. Chaty se nemažou.',
     'delete_all' => 'Smazat s vnořenými',
     'delete_all_confirm' => 'Smazat tento seznam i všechny vnořené? Chaty se nemažou.',
+    'inner_too' => 'Včetně vnořených seznamů.',
+    'inner_up' => 'Vnořené seznamy se posunou výš.',
 ];

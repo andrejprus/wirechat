@@ -81,4 +81,6 @@ return [
     'delete_keep_confirm' => 'Hapus daftar ini? Subdaftarnya naik satu tingkat. Obrolan tidak dihapus.',
     'delete_all' => 'Hapus beserta subdaftar',
     'delete_all_confirm' => 'Hapus daftar ini dan semua subdaftarnya? Obrolan tidak dihapus.',
+    'inner_too' => 'Termasuk subdaftar.',
+    'inner_up' => 'Subdaftar naik tingkat.',
 ];

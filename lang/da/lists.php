@@ -81,4 +81,6 @@ return [
     'delete_keep_confirm' => 'Slet denne liste? Underlisterne rykker et niveau op. Ingen chats slettes.',
     'delete_all' => 'Slet med underlister',
     'delete_all_confirm' => 'Slet denne liste og alle underlister? Ingen chats slettes.',
+    'inner_too' => 'Underlister er med.',
+    'inner_up' => 'Underlisterne rykker op.',
 ];

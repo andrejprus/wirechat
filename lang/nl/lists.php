@@ -81,4 +81,6 @@ return [
     'delete_keep_confirm' => 'Deze lijst verwijderen? De sublijsten schuiven omhoog. Chats blijven bestaan.',
     'delete_all' => 'Met sublijsten verwijderen',
     'delete_all_confirm' => 'Deze lijst en alle sublijsten verwijderen? Chats blijven bestaan.',
+    'inner_too' => 'Sublijsten tellen mee.',
+    'inner_up' => 'Sublijsten schuiven omhoog.',
 ];

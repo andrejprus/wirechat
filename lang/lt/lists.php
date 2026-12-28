@@ -81,4 +81,6 @@ return [
     'delete_keep_confirm' => 'Ištrinti šį sąrašą? Vidiniai sąrašai pakils lygiu aukščiau. Pokalbiai netrinami.',
     'delete_all' => 'Ištrinti su vidiniais',
     'delete_all_confirm' => 'Ištrinti šį sąrašą ir visus vidinius? Pokalbiai netrinami.',
+    'inner_too' => 'Įskaitant vidinius sąrašus.',
+    'inner_up' => 'Vidiniai sąrašai pakils aukščiau.',
 ];

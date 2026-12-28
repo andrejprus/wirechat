@@ -81,4 +81,6 @@ return [
     'delete_keep_confirm' => 'Vymazať tento zoznam? Vnorené zoznamy sa posunú vyššie. Čety sa nemažú.',
     'delete_all' => 'Vymazať s vnorenými',
     'delete_all_confirm' => 'Vymazať tento zoznam aj všetky vnorené? Čety sa nemažú.',
+    'inner_too' => 'Vrátane vnorených zoznamov.',
+    'inner_up' => 'Vnorené zoznamy sa posunú vyššie.',
 ];

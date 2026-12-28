@@ -81,4 +81,6 @@ return [
     'delete_keep_confirm' => 'Ta bort listan? Underlistorna flyttas upp en nivå. Inga chattar tas bort.',
     'delete_all' => 'Ta bort med underlistor',
     'delete_all_confirm' => 'Ta bort listan och alla underlistor? Inga chattar tas bort.',
+    'inner_too' => 'Underlistor ingår.',
+    'inner_up' => 'Underlistorna flyttas upp.',
 ];

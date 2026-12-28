@@ -81,4 +81,6 @@ return [
     'delete_keep_confirm' => 'Usunąć tę listę? Listy wewnętrzne przejdą poziom wyżej. Czaty nie są usuwane.',
     'delete_all' => 'Usuń z listami wewnętrznymi',
     'delete_all_confirm' => 'Usunąć tę listę i wszystkie wewnętrzne? Czaty nie są usuwane.',
+    'inner_too' => 'Dotyczy też list wewnętrznych.',
+    'inner_up' => 'Listy wewnętrzne przejdą wyżej.',
 ];

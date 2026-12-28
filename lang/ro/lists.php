@@ -81,4 +81,6 @@ return [
     'delete_keep_confirm' => 'Ștergeți lista? Sublistele urcă un nivel. Nicio conversație nu se șterge.',
     'delete_all' => 'Șterge cu subliste',
     'delete_all_confirm' => 'Ștergeți lista și toate sublistele? Nicio conversație nu se șterge.',
+    'inner_too' => 'Inclusiv sublistele.',
+    'inner_up' => 'Sublistele urcă un nivel.',
 ];

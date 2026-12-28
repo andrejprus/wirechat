@@ -81,4 +81,6 @@ return [
     'delete_keep_confirm' => 'Poistetaanko lista? Sen alalistat siirtyvät tason ylemmäs. Keskusteluja ei poisteta.',
     'delete_all' => 'Poista alalistoineen',
     'delete_all_confirm' => 'Poistetaanko lista ja kaikki sen alalistat? Keskusteluja ei poisteta.',
+    'inner_too' => 'Koskee myös alalistoja.',
+    'inner_up' => 'Alalistat siirtyvät ylemmäs.',
 ];

@@ -81,4 +81,6 @@ return [
     'delete_keep_confirm' => 'Bu liste silinsin mi? Alt listeler bir düzey yukarı çıkar. Sohbetler silinmez.',
     'delete_all' => 'Alt listelerle sil',
     'delete_all_confirm' => 'Bu liste ve tüm alt listeleri silinsin mi? Sohbetler silinmez.',
+    'inner_too' => 'Alt listeler de dahildir.',
+    'inner_up' => 'Alt listeler yukarı çıkar.',
 ];

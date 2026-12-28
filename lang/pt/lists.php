@@ -81,4 +81,6 @@ return [
     'delete_keep_confirm' => 'Eliminar esta lista? As sublistas sobem um nível. Nenhuma conversa é eliminada.',
     'delete_all' => 'Eliminar com sublistas',
     'delete_all_confirm' => 'Eliminar esta lista e todas as sublistas? Nenhuma conversa é eliminada.',
+    'inner_too' => 'Inclui as sublistas.',
+    'inner_up' => 'As sublistas sobem de nível.',
 ];
