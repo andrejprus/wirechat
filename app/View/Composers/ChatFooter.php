@@ -42,6 +42,12 @@ class ChatFooter extends Composer
         );
     }
 
+    /** A published search bar may show what changes; the shipped one never updates itself. */
+    public static function canKeepSearchBar(): bool
+    {
+        return self::shippedViews('livewire.chat.partials.search-bar');
+    }
+
     #[\Override]
     protected function data(array $data, ?Component $component): array
     {

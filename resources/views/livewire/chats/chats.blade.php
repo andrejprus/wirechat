@@ -15,12 +15,8 @@
     @include('wirechat::livewire.recheck-access')
     @include('wirechat::livewire.presence')
 
-    @if ($this->panel()->hasMessageSearch())
-        @include('wirechat::livewire.chats.partials.message-search', [
-            'searchUrl' => route('wirechat.search.'.$this->panel()->getId(), [], false),
-            'chatUrl' => $this->panel()->chatUrl('__chat__', false),
-            'isWidget' => $this->isWidget(),
-        ])
+    @if ($this->panel()->hasMessageSearch() && ! $this->keepsMessageSearch())
+        @include('wirechat::livewire.chats.partials.message-search', $this->messageSearchData())
     @endif
     @includeWhen($this->showsListHeader, 'wirechat::livewire.chats.partials.header')
     @includeWhen($this->contactLists->isNotEmpty() || $this->hasArchivedChats || $this->showingArchive(), 'wirechat::livewire.chats.partials.list-chips')
@@ -43,6 +39,12 @@
     @includeIf('wirechat::livewire.chats.partials.footer')
 
     @include('wirechat::livewire.chats.partials.chat-menu')
+
+    @if ($this->panel()->hasMessageSearch() && $this->keepsMessageSearch())
+        @island(name: 'message-search', always: $this->sendsIsland('message-search'))
+            @include('wirechat::livewire.chats.partials.message-search', $this->messageSearchData())
+        @endisland
+    @endif
 
     <livewire:wirechat.chats.drawer :panel="$this->panel" :embedded="$this->isWidget()" wire:key="chats-drawer" />
 

@@ -15,6 +15,12 @@ trait InteractsWithUI
     #[Locked]
     public array|string|null $styles = null;
 
+    /** A block the browser keeps is sent once; a page that does not hold it yet still gets it. */
+    protected function sendsIsland(string $name): bool
+    {
+        return ! in_array($name, array_column($this->getIslands(), 'name'), true);
+    }
+
     public function getUiClass(): string
     {
         return trim($this->class);

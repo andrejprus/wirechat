@@ -2282,6 +2282,17 @@ class Chat extends Component
         ];
     }
 
+    protected function keepsSearchBar(): bool
+    {
+        return ChatFooter::canKeepSearchBar();
+    }
+
+    /** @return array{searchUrl: string} */
+    protected function searchBarData(): array
+    {
+        return ['searchUrl' => route('wirechat.search.'.$this->panel()->getId().'.chat', ['conversation' => $this->conversation->getKey()], false)];
+    }
+
     protected function liveScopes(): array
     {
         if (! $this->conversation->isGroup()) {

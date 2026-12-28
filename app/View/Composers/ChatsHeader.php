@@ -21,6 +21,12 @@ class ChatsHeader extends Composer
         );
     }
 
+    /** A published message search may show what changes; the shipped one never updates itself. */
+    public static function canKeepMessageSearch(): bool
+    {
+        return self::shippedViews('livewire.chats.partials.message-search');
+    }
+
     #[\Override]
     protected function data(array $data, ?Component $component): array
     {
