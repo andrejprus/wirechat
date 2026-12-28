@@ -2,7 +2,7 @@
     <div class="grid min-w-0 items-start gap-4 @4xl:grid-cols-[14rem_minmax(0,1fr)]">
         <nav aria-label="{{ __('account::settings.nav') }}" class="flex min-w-0 gap-1 overflow-x-auto pb-1 @4xl:flex-col @4xl:overflow-visible">
             @foreach ($groups as $name)
-                <x-wirechat::button wire:key="group-{{ $name }}" variant="plain" wire:click="open('{{ $name }}')" :aria-pressed="$this->group === $name ? 'true' : 'false'"
+                <x-wirechat::button wire:key="group-{{ $name }}" variant="plain" :icon="$icons[$name] ?? 'sliders'" wire:click="open('{{ $name }}')" :aria-pressed="$this->group === $name ? 'true' : 'false'"
                     @class(['min-h-9 shrink-0 cursor-pointer rounded-lg px-3 py-2 text-start font-medium whitespace-nowrap outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 @4xl:whitespace-normal',
                         'bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-200' => $this->group === $name,
                         'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800' => $this->group !== $name])>{{ __('account::settings.groups.'.$name) }}</x-wirechat::button>

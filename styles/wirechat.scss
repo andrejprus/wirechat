@@ -2763,7 +2763,7 @@ header[dusk="header"] {
     }
 }
 
-[data-wc-button]:not([data-wc-button='plain'], [data-wc-button='link'])[data-loading]:not(:has([data-wc-spinner])) {
+[data-wc-button]:not([data-wc-button='plain'], [data-wc-button='link']):is([data-loading], [aria-busy='true']):not(:has([data-wc-spinner])) {
     cursor: progress;
     animation: wc-busy-content 0s linear 200ms forwards;
 
@@ -2783,13 +2783,23 @@ header[dusk="header"] {
         border-radius: 50%;
         -webkit-text-fill-color: currentColor;
         pointer-events: none;
-        animation: wc-delay-in 0s linear 200ms both, wc-spin 0.8s linear infinite;
+        animation: wc-delay-in 0s linear 200ms both;
+
+        @include on('motion') {
+            animation: wc-delay-in 0s linear 200ms both, wc-spin 0.8s linear infinite;
+        }
     }
 }
 
-:is([data-wc-button='plain'], [data-wc-button='link'], .wc-switch, input[type='checkbox'], input[type='radio'])[data-loading]:not(:has([data-wc-spinner])) {
+/* Whatever else sends: rows, links, bare buttons, checkboxes and the dropdown over a select. */
+:is(button, a, input[type='checkbox'], input[type='radio']):is([data-loading], [aria-busy='true']):not([data-wc-button]:not([data-wc-button='plain'], [data-wc-button='link'])):not(:has([data-wc-spinner])),
+.wc-picker:has(> select[data-loading]) .wc-choice-trigger {
     cursor: progress;
-    animation: wc-busy-pulse 0.8s ease-in-out 200ms infinite alternate;
+    animation: wc-busy-pulse 0s linear 200ms forwards;
+
+    @include on('motion') {
+        animation: wc-busy-pulse 0.8s ease-in-out 200ms infinite alternate;
+    }
 }
 
 @keyframes wc-busy-content {
@@ -2813,7 +2823,7 @@ header[dusk="header"] {
  * colours, numbers and sliders. The base layer lets a view's own classes have their say.
  */
 @layer base {
-    $scope: ':where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog])';
+    $scope: ':where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth])';
 
     #{$scope} input {
         &:where([type='range'], [type='checkbox'], [type='radio']) {
@@ -2915,6 +2925,11 @@ header[dusk="header"] {
         overscroll-behavior: contain;
         scrollbar-width: thin;
     }
+}
+
+/* The lists inside a window stop at their end instead of scrolling what is behind. */
+:is([data-wc-dialog], .wc-window, .wc-sheet) .overflow-y-auto {
+    overscroll-behavior: contain;
 }
 
 /* A window that fills a phone's screen keeps to its safe area. */

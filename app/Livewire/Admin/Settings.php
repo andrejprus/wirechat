@@ -33,6 +33,13 @@ class Settings extends Component
 {
     use AuthorizesAdministrator, ConfirmsPassword, HoldsPassword, WithFileUploads;
 
+    /** The picture of each group in the menu of the page. */
+    private const array GROUP_ICONS = [
+        'registration' => 'user-plus', 'attachments' => 'files', 'chats' => 'chat', 'limits' => 'clock', 'interface' => 'sliders',
+        'mail' => 'send', 'moderation' => 'shield', 'security' => 'lock', 'notifications' => 'bell', 'storage' => 'database',
+        'groups' => 'users', 'journal' => 'list', 'admins' => 'user',
+    ];
+
     #[FlatInput]
     public string $group = 'registration';
 
@@ -191,7 +198,7 @@ class Settings extends Component
             ];
         }
 
-        return view('app::admin.settings', ['groups' => $this->groups(), 'fields' => $fields]);
+        return view('app::admin.settings', ['groups' => $this->groups(), 'icons' => self::GROUP_ICONS, 'fields' => $fields]);
     }
 
     /** @return list<string> */

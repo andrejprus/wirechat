@@ -102,7 +102,7 @@
 
             <div class="flex justify-end gap-2">
                 <x-wirechat::button variant="secondary" icon="x" x-on:click="close()" dusk="photo-cancel">{{ __('wirechat::media.editor.cancel') }}</x-wirechat::button>
-                <x-wirechat::button icon="check" variant="primary" x-on:click="save()" x-bind:disabled="saving" dusk="photo-done">{{ __('wirechat::media.editor.done') }}</x-wirechat::button>
+                <x-wirechat::button icon="check" variant="primary" x-on:click="save()" x-bind:disabled="saving" x-bind:aria-busy="saving" dusk="photo-done">{{ __('wirechat::media.editor.done') }}</x-wirechat::button>
             </div>
         </div>
     </x-wirechat::native-dialog>

@@ -79,7 +79,7 @@
                 class="min-h-11 shrink-0 rounded-xl bg-white px-4 py-2 text-[15px] font-semibold text-zinc-700 hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none disabled:opacity-60 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">
                 {{ __('account::announcements.discard') }}
             </x-wirechat::button>
-            <x-wirechat::button variant="plain" type="submit" x-bind:disabled="busy || saving || invalid" dusk="settings-profile-save"
+            <x-wirechat::button variant="plain" type="submit" x-bind:disabled="busy || saving || invalid" x-bind:aria-busy="saving" dusk="settings-profile-save"
                 class="wc-gradient min-h-11 w-full rounded-xl bg-primary-600 px-4 py-2 text-[15px] font-semibold text-white hover:bg-primary-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-60 dark:focus-visible:ring-offset-zinc-950" icon="check">
                 {{ __('wirechat::chat.actions.edit_message.save') }}
             </x-wirechat::button>

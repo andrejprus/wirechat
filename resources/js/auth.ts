@@ -26,6 +26,17 @@ for (const select of document.querySelectorAll<HTMLSelectElement>('[data-submit-
     select.addEventListener('change', () => select.form?.requestSubmit());
 }
 
+// A form that is on its way takes no second press. Back brings the page from the cache as it was.
+document.addEventListener('submit', event => {
+    if (!event.defaultPrevented) (event as SubmitEvent).submitter?.setAttribute('aria-busy', 'true');
+});
+document.addEventListener('click', event => {
+    if ((event.target as Element).closest('button[aria-busy="true"]')) event.preventDefault();
+});
+window.addEventListener('pageshow', () => {
+    document.querySelectorAll('[aria-busy="true"]').forEach(element => element.removeAttribute('aria-busy'));
+});
+
 // The time left of a locked form, counted from a deadline so that a sleeping tab stays right.
 for (const notice of document.querySelectorAll<HTMLElement>('[data-lock-seconds]')) {
     const clock = notice.querySelector('[data-lock-clock]');

@@ -35,7 +35,7 @@
                 x-on:keydown.enter="saveOnEnter($event)"
                 class="wc-textarea bg-inherit dark:bg-inherit w-full resize-none max-h-40 sm:max-h-72 border-0 outline-0 focus:border-0 focus:ring-0 focus:shadow-none rounded-[1.5rem] px-3 py-2.5 text-[15px] leading-5 dark:text-white focus:outline-hidden"></x-wirechat::textarea>
         </div>
-        <x-wirechat::button variant="plain" type="submit" ::disabled="saving" dusk="save_edit_button"
+        <x-wirechat::button variant="plain" type="submit" ::disabled="saving" ::aria-busy="saving" dusk="save_edit_button"
             aria-label="{{ __('wirechat::chat.actions.edit_message.save') }}" title="{{ __('wirechat::chat.actions.edit_message.save') }}"
             class="wc-compose-action grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-(--primary-600) text-white transition hover:brightness-110 disabled:cursor-progress outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2">
             <x-wirechat::glyph name="check" bare class="size-5" stroke="2" />

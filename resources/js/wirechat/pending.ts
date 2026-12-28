@@ -89,7 +89,7 @@ function watchNavigation() {
 /** A button whose request is still running takes no second press, from the keyboard either. */
 function ignoreRepeats() {
     document.addEventListener('click', event => {
-        if (!(event.target as Element | null)?.closest?.('button[data-loading]')) return;
+        if (!(event.target as Element | null)?.closest?.('button[data-loading], button[aria-busy="true"]')) return;
         event.preventDefault();
         event.stopImmediatePropagation();
     }, true);

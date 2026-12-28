@@ -2089,14 +2089,14 @@ header[dusk="header"] {
         position: relative;
     }
 }
-[data-wc-button]:not([data-wc-button="plain"], [data-wc-button="link"])[data-loading]:not(:has([data-wc-spinner])) {
+[data-wc-button]:not([data-wc-button="plain"], [data-wc-button="link"]):is([data-loading], [aria-busy="true"]):not(:has([data-wc-spinner])) {
     cursor: progress;
     animation: wc-busy-content 0s linear 200ms forwards;
 }
-[data-wc-button]:not([data-wc-button="plain"], [data-wc-button="link"])[data-loading]:not(:has([data-wc-spinner])) > * {
+[data-wc-button]:not([data-wc-button="plain"], [data-wc-button="link"]):is([data-loading], [aria-busy="true"]):not(:has([data-wc-spinner])) > * {
     animation: wc-busy-hide 0s linear 200ms forwards;
 }
-[data-wc-button]:not([data-wc-button="plain"], [data-wc-button="link"])[data-loading]:not(:has([data-wc-spinner]))::after {
+[data-wc-button]:not([data-wc-button="plain"], [data-wc-button="link"]):is([data-loading], [aria-busy="true"]):not(:has([data-wc-spinner]))::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -2108,12 +2108,25 @@ header[dusk="header"] {
     border-radius: 50%;
     -webkit-text-fill-color: currentColor;
     pointer-events: none;
-    animation: wc-delay-in 0s linear 200ms both, wc-spin 0.8s linear infinite;
+    animation: wc-delay-in 0s linear 200ms both;
+}
+@media (prefers-reduced-motion: no-preference) {
+    [data-wc-button]:not([data-wc-button="plain"], [data-wc-button="link"]):is([data-loading], [aria-busy="true"]):not(:has([data-wc-spinner]))::after {
+        animation: wc-delay-in 0s linear 200ms both, wc-spin 0.8s linear infinite;
+    }
 }
 
-:is([data-wc-button="plain"], [data-wc-button="link"], .wc-switch, input[type="checkbox"], input[type="radio"])[data-loading]:not(:has([data-wc-spinner])) {
+/* Whatever else sends: rows, links, bare buttons, checkboxes and the dropdown over a select. */
+:is(button, a, input[type="checkbox"], input[type="radio"]):is([data-loading], [aria-busy="true"]):not([data-wc-button]:not([data-wc-button="plain"], [data-wc-button="link"])):not(:has([data-wc-spinner])),
+.wc-picker:has(> select[data-loading]) .wc-choice-trigger {
     cursor: progress;
-    animation: wc-busy-pulse 0.8s ease-in-out 200ms infinite alternate;
+    animation: wc-busy-pulse 0s linear 200ms forwards;
+}
+@media (prefers-reduced-motion: no-preference) {
+    :is(button, a, input[type="checkbox"], input[type="radio"]):is([data-loading], [aria-busy="true"]):not([data-wc-button]:not([data-wc-button="plain"], [data-wc-button="link"])):not(:has([data-wc-spinner])),
+    .wc-picker:has(> select[data-loading]) .wc-choice-trigger {
+        animation: wc-busy-pulse 0.8s ease-in-out 200ms infinite alternate;
+    }
 }
 
 @keyframes wc-busy-content {
@@ -2141,29 +2154,29 @@ header[dusk="header"] {
  * colours, numbers and sliders. The base layer lets a view's own classes have their say.
  */
 @layer base {
-    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="range"], [type="checkbox"], [type="radio"]) {
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth]) input:where([type="range"], [type="checkbox"], [type="radio"]) {
         accent-color: var(--wc-brand-primary, var(--color-zinc-600));
     }
-    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="number"]) {
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth]) input:where([type="number"]) {
         appearance: textfield;
     }
-    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="number"])::-webkit-inner-spin-button, :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="number"])::-webkit-outer-spin-button {
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth]) input:where([type="number"])::-webkit-inner-spin-button, :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth]) input:where([type="number"])::-webkit-outer-spin-button {
         appearance: none;
         margin: 0;
     }
-    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"]) {
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth]) input:where([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"]) {
         min-height: 2.75rem;
     }
-    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"])::-webkit-calendar-picker-indicator {
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth]) input:where([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"])::-webkit-calendar-picker-indicator {
         cursor: pointer;
         border-radius: var(--radius-md);
         padding: 0.25rem;
         opacity: 0.6;
     }
-    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"])::-webkit-calendar-picker-indicator:hover {
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth]) input:where([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"])::-webkit-calendar-picker-indicator:hover {
         opacity: 1;
     }
-    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="color"]) {
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth]) input:where([type="color"]) {
         appearance: none;
         width: 2.75rem;
         height: 2.75rem;
@@ -2173,18 +2186,18 @@ header[dusk="header"] {
         border-radius: var(--radius-lg);
         background: transparent;
     }
-    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="color"])::-webkit-color-swatch-wrapper {
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth]) input:where([type="color"])::-webkit-color-swatch-wrapper {
         padding: 0;
     }
-    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="color"])::-webkit-color-swatch, :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="color"])::-moz-color-swatch {
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth]) input:where([type="color"])::-webkit-color-swatch, :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth]) input:where([type="color"])::-moz-color-swatch {
         border: 0;
         border-radius: var(--radius-md);
     }
-    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="file"]) {
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth]) input:where([type="file"]) {
         max-width: 100%;
         font-size: var(--text-sm);
     }
-    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="file"])::file-selector-button {
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth]) input:where([type="file"])::file-selector-button {
         min-height: 2.5rem;
         margin-inline-end: 0.75rem;
         cursor: pointer;
@@ -2196,19 +2209,19 @@ header[dusk="header"] {
         font-weight: 500;
         color: var(--color-zinc-900);
     }
-    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="file"])::file-selector-button:hover {
+    :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth]) input:where([type="file"])::file-selector-button:hover {
         background-color: var(--color-zinc-100);
     }
-    :where(.dark) :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"]),
-    :where(.dark):where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"]) {
+    :where(.dark) :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth]) input:where([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"]),
+    :where(.dark):where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth]) input:where([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"]) {
         color-scheme: dark;
     }
-    :where(.dark) :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="color"]),
-    :where(.dark):where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="color"]) {
+    :where(.dark) :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth]) input:where([type="color"]),
+    :where(.dark):where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth]) input:where([type="color"]) {
         border-color: var(--color-zinc-600);
     }
-    :where(.dark) :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="file"])::file-selector-button,
-    :where(.dark):where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog]) input:where([type="file"])::file-selector-button {
+    :where(.dark) :where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth]) input:where([type="file"])::file-selector-button,
+    :where(.dark):where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth]) input:where([type="file"])::file-selector-button {
         border-color: var(--color-zinc-700);
         background-color: var(--color-zinc-800);
         color: var(--color-white);
@@ -2223,6 +2236,11 @@ header[dusk="header"] {
         scrollbar-width: thin;
     }
 }
+/* The lists inside a window stop at their end instead of scrolling what is behind. */
+:is([data-wc-dialog], .wc-window, .wc-sheet) .overflow-y-auto {
+    overscroll-behavior: contain;
+}
+
 /* A window that fills a phone's screen keeps to its safe area. */
 @media (width < 48rem) {
     .wc-window-screen {
