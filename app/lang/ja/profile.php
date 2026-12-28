@@ -26,6 +26,7 @@ return [
     'own_value' => '自由に入力することもできます',
     'section_account' => 'アカウント',
     'section_about' => '自己紹介',
+    'about_heading' => '基本情報',
     'section_location' => '所在地',
     'section_preferences' => '環境設定',
     'username_hint' => '3～64文字。半角英数字、ピリオド、ハイフン、アンダースコアが使えます。この名前で検索されることがあり、個別チャットやグループの相手に表示されます。',

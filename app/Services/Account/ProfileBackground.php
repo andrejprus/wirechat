@@ -124,6 +124,38 @@ final class ProfileBackground
         }, $rows);
     }
 
+    /**
+     * The entries of one list as the info panel shows them: under the heading of
+     * the list, what was studied or done first and the rest on one line under it.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<array{section: string, label: string, value: string, icon: array{path: string, hue: int, chroma: float}, url?: string}>
+     */
+    public static function cards(string $list, array $rows): array
+    {
+        $section = __('account::background.'.$list);
+
+        if ($list === 'social_links') {
+            return array_map(static fn (array $link): array => ['section' => $section] + $link, self::details($list, $rows));
+        }
+
+        return array_map(static function (array $row) use ($list, $section): array {
+            [$title, $place, $rest, $icon] = $list === 'education'
+                ? [$row['institution'] ?? null, __('account::background.levels.'.($row['level'] ?? '')), [$row['study'] ?? null, $row['year'] ?? null], (string) ($row['level'] ?? '')]
+                : [$row['position'] ?? null, (string) ($row['company'] ?? ''), [$row['city'] ?? null, self::period($row)], 'work'];
+            // An education leads with the institution, a job with the position. Without
+            // one, the level or the company leads and is not repeated below.
+            $below = array_filter([$title === null ? null : $place, ...$rest]);
+
+            return [
+                'section' => $section,
+                'label' => implode(' · ', $below),
+                'value' => (string) ($title ?? $place),
+                'icon' => ProfileIcons::of($icon),
+            ];
+        }, $rows);
+    }
+
     /** One line of text for the administration. */
     public static function summary(string $list, mixed $text): string
     {

@@ -26,6 +26,7 @@ return [
     'own_value' => 'Your own value can be typed',
     'section_account' => 'Account',
     'section_about' => 'About you',
+    'about_heading' => 'About',
     'section_location' => 'Location',
     'section_preferences' => 'Preferences',
     'username_hint' => '3 to 64 characters: Latin letters, digits, dots, hyphens and underscores. Others can find you by it, and people in your private chats and groups can see it.',

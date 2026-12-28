@@ -26,6 +26,7 @@ return [
     'own_value' => 'Kendi değerinizi yazabilirsiniz',
     'section_account' => 'Hesap',
     'section_about' => 'Hakkınızda',
+    'about_heading' => 'Hakkında',
     'section_location' => 'Konum',
     'section_preferences' => 'Tercihler',
     'username_hint' => '3 ila 64 karakter: Latin harfleri, rakamlar, nokta, kısa çizgi ve alt çizgi. Başkaları sizi bununla bulabilir; özel sohbetlerinizdeki ve gruplarınızdaki kişiler de görebilir.',

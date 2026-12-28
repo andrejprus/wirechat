@@ -26,6 +26,7 @@ return [
     'own_value' => '직접 입력할 수도 있습니다',
     'section_account' => '계정',
     'section_about' => '소개',
+    'about_heading' => '소개',
     'section_location' => '위치',
     'section_preferences' => '환경설정',
     'username_hint' => '3~64자: 영문자, 숫자, 마침표, 하이픈, 밑줄. 다른 사람이 이 이름으로 나를 찾을 수 있으며, 개인 채팅과 그룹의 상대방에게 표시됩니다.',

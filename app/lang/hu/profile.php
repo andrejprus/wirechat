@@ -26,6 +26,7 @@ return [
     'own_value' => 'Saját értéket is megadhat',
     'section_account' => 'Fiók',
     'section_about' => 'Rólad',
+    'about_heading' => 'Névjegy',
     'section_location' => 'Hely',
     'section_preferences' => 'Beállítások',
     'username_hint' => '3–64 karakter: ékezet nélküli betűk, számjegyek, pontok, kötőjelek és aláhúzásjelek. Ez alapján megtalálhatnak, és a privát beszélgetéseid és csoportjaid résztvevői látják.',

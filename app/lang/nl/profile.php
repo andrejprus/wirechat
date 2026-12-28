@@ -26,6 +26,7 @@ return [
     'own_value' => 'Je kunt ook zelf iets invullen',
     'section_account' => 'Account',
     'section_about' => 'Over jou',
+    'about_heading' => 'Over',
     'section_location' => 'Locatie',
     'section_preferences' => 'Voorkeuren',
     'username_hint' => '3 tot 64 tekens: Latijnse letters, cijfers, punten, koppeltekens en underscores. Anderen kunnen je ermee vinden, en mensen in je privéchats en groepen kunnen het zien.',

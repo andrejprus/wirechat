@@ -26,6 +26,7 @@ return [
     'own_value' => 'Du kan skrive din egen værdi',
     'section_account' => 'Konto',
     'section_about' => 'Om dig',
+    'about_heading' => 'Om',
     'section_location' => 'Placering',
     'section_preferences' => 'Indstillinger',
     'username_hint' => '3 til 64 tegn: bogstaver fra a til z, tal, punktummer, bindestreger og understreger. Andre kan finde dig med det, og det vises for personer i dine private chats og grupper.',

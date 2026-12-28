@@ -101,6 +101,7 @@ class AuthServiceProvider extends ServiceProvider
                     $marital = $shown && app(Privacy::class)->allows($receiver, auth()->user(), PrivacySetting::MARITAL_STATUS);
                     $view->with('receiver', (clone $receiver)->setAttribute('wirechat_subtitle', $shown ? $profile->introduction() : null)
                         ->setAttribute('wirechat_tags', $shown ? $profile->interests ?? [] : [])
+                        ->setAttribute('wirechat_tags_heading', __('account::profile.interests'))
                         ->setAttribute('wirechat_details', $shown ? $profile->details($marital) : $profile->identity()));
                 }
             }

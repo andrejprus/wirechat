@@ -26,6 +26,7 @@ return [
     'own_value' => 'Môžete napísať vlastnú hodnotu',
     'section_account' => 'Účet',
     'section_about' => 'O vás',
+    'about_heading' => 'Informácie',
     'section_location' => 'Poloha',
     'section_preferences' => 'Predvoľby',
     'username_hint' => '3 až 64 znakov: písmená bez diakritiky, číslice, bodky, spojovníky a podčiarkovníky. Dá sa vás podľa neho vyhľadať a vidia ho ľudia v súkromných čatoch a skupinách s vami.',

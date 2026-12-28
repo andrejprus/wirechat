@@ -6,12 +6,16 @@ namespace App\Services\Account;
 
 /**
  * One coloured line drawing (24 by 24) for each level of education, marital
- * status, network, and the place of work.
+ * status, network, the place of work and the other facts of a profile.
  */
 final class ProfileIcons
 {
     /** Name => [hue, chroma, path]. */
     private const array ICONS = [
+        'bio' => [255, .14, 'M4 6h16M4 10h16M4 14h16M4 18h10'],
+        'username' => [215, .15, 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM16 8v5.500a2.500 2.500 0 0 0 5 0V12a9 9 0 1 0-4 7.500'],
+        'occupation' => [45, .14, 'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 21c0-4 3.500-7 8-7s8 3 8 7M10.500 14.500 12 21l1.500-6.500'],
+        'location' => [25, .19, 'M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21ZM12 7a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5Z'],
         'school' => [70, .15, 'M12 6C10 4 6.500 4 3 5v14c3.500-1 7-1 9 1 2-2 5.500-2 9-1V5c-3.500-1-7-1-9 1ZM12 6v14'],
         'vocational' => [45, .17, 'M15 3a5.500 5.500 0 0 0-5 7.500L3.500 17a2.100 2.100 0 0 0 3 3.500l7-6.500A5.500 5.500 0 0 0 21 7.500l-3.500 3-3.500-1-1-3.500 3.500-2.700A6 6 0 0 0 15 3Z'],
         'incomplete_higher' => [215, .13, 'M3 10l9-6 9 6M5 10v8M9 10v8M3 21h9M15 14h6l-3 3.500 3 3.500h-6l3-3.500Z'],

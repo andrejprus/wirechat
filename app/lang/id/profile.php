@@ -26,6 +26,7 @@ return [
     'own_value' => 'Anda dapat mengetik nilai sendiri',
     'section_account' => 'Akun',
     'section_about' => 'Tentang Anda',
+    'about_heading' => 'Tentang',
     'section_location' => 'Lokasi',
     'section_preferences' => 'Preferensi',
     'username_hint' => '3 sampai 64 karakter: huruf Latin, angka, titik, tanda hubung, dan garis bawah. Orang lain dapat menemukan Anda dengannya, dan orang di chat pribadi serta grup Anda dapat melihatnya.',

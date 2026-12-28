@@ -48,37 +48,40 @@ final class UserProfile extends Model
     }
 
     /**
-     * The same fields one by one, for the info panel. The marital status has an
-     * audience of its own, so it is there only when the caller says so.
+     * The same fields one by one, for the info panel, each under the heading of
+     * its group. The marital status has an audience of its own, so it is there
+     * only when the caller says so.
      *
-     * @return list<array{label: string, value: string, icon?: string|array{path: string, hue: int, chroma: float}, url?: string}>
+     * @return list<array{section: string, label: string, value: string, icon: array{path: string, hue: int, chroma: float}, url?: string}>
      */
     public function details(bool $withMaritalStatus = false): array
     {
-        $row = static fn (string $label, ?string $value): array => $value === null || $value === '' ? [] : [['label' => $label, 'value' => $value]];
+        $about = static fn (string $icon, string $label, ?string $value): array => $value === null || $value === '' ? []
+            : [['section' => __('account::profile.about_heading'), 'label' => $label, 'value' => $value, 'icon' => ProfileIcons::of($icon)]];
         $city = implode(', ', array_filter([$this->city, $this->country_code ? ProfileOptions::country($this->country_code) : null]));
+        $location = $city === '' ? '' : trim(ProfileOptions::flag((string) $this->country_code).' '.$city);
         $status = $withMaritalStatus ? $this->marital_status : null;
 
         return [
-            ...$row(__('account::profile.bio'), $this->bio),
-            ...$row(__('account::profile.username'), $this->username ? '@'.$this->username : null),
-            ...$row(__('account::profile.occupation'), $this->occupation),
-            ...ProfileBackground::details('education', $this->education ?? []),
-            ...ProfileBackground::details('workplaces', $this->workplaces ?? []),
-            ...$status ? [['label' => __('account::background.marital_status'), 'value' => __('account::background.statuses.'.$status), 'icon' => ProfileIcons::of($status)]] : [],
-            ...array_map(static fn (array $found): array => $found + ['icon' => 'map-pin'], $row(__('account::profile.city'), $city)),
-            ...ProfileBackground::details('social_links', $this->social_links ?? []),
+            ...$about('bio', __('account::profile.bio'), $this->bio),
+            ...$about('username', __('account::profile.username'), $this->username ? '@'.$this->username : null),
+            ...$about('occupation', __('account::profile.occupation'), $this->occupation),
+            ...$about((string) $status, __('account::background.marital_status'), $status ? __('account::background.statuses.'.$status) : null),
+            ...$about('location', __('account::profile.section_location'), $location),
+            ...ProfileBackground::cards('education', $this->education ?? []),
+            ...ProfileBackground::cards('workplaces', $this->workplaces ?? []),
+            ...ProfileBackground::cards('social_links', $this->social_links ?? []),
         ];
     }
 
     /**
      * The row of details() that everybody sees.
      *
-     * @return list<array{label: string, value: string}>
+     * @return list<array{label: string, value: string, icon: array{path: string, hue: int, chroma: float}}>
      */
     public function identity(): array
     {
-        return $this->username ? [['label' => __('account::profile.username'), 'value' => '@'.$this->username]] : [];
+        return $this->username ? [['label' => __('account::profile.username'), 'value' => '@'.$this->username, 'icon' => ProfileIcons::of('username')]] : [];
     }
 
     /** Only the contact fields shown inside an authorized private chat. */

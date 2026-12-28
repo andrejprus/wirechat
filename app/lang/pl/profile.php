@@ -26,6 +26,7 @@ return [
     'own_value' => 'Możesz wpisać własną wartość',
     'section_account' => 'Konto',
     'section_about' => 'O tobie',
+    'about_heading' => 'Informacje',
     'section_location' => 'Lokalizacja',
     'section_preferences' => 'Preferencje',
     'username_hint' => 'Od 3 do 64 znaków: litery łacińskie, cyfry, kropki, łączniki i podkreślenia. Można Cię po niej znaleźć, a widzą ją osoby z Twoich czatów prywatnych i grup.',

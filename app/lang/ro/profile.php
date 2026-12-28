@@ -26,6 +26,7 @@ return [
     'own_value' => 'Puteți scrie propria valoare',
     'section_account' => 'Cont',
     'section_about' => 'Despre tine',
+    'about_heading' => 'Despre',
     'section_location' => 'Locație',
     'section_preferences' => 'Preferințe',
     'username_hint' => 'Între 3 și 64 de caractere: litere latine, cifre, puncte, cratime și liniuțe de subliniere. Alții te pot găsi după el, iar persoanele din discuțiile private și din grupurile tale îl pot vedea.',
