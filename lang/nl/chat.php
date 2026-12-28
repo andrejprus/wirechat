@@ -223,6 +223,8 @@ return [
     ],
 
     'group' => [
+        'verified' => 'Geverifieerde groep',
+        'announcement' => 'Aankondiging',
         'invite_message' => [
             'labels' => [
                 'type' => 'Uitnodiging voor groepschat',

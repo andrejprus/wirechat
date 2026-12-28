@@ -243,6 +243,8 @@ return [
      *------------------------*/
 
     'group' => [
+        'verified' => 'Patvirtinta grupė',
+        'announcement' => 'Skelbimas',
 
         'invite_message' => [
             'labels' => [

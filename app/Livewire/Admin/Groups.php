@@ -68,6 +68,18 @@ class Groups extends Component
         return collect(GroupDirectory::SORTS)->mapWithKeys(fn (string $sort): array => [$sort => __('account::groups.sorts.'.$sort)])->all();
     }
 
+    protected function bulkActions(): array
+    {
+        if ($this->listingMembers() || ! $this->administrator()->canAdminister('groups.manage')) {
+            return [];
+        }
+
+        return [
+            'archive' => ['label' => __('account::groups.manage.archive'), 'icon' => 'inbox'],
+            'unarchive' => ['label' => __('account::groups.manage.unarchive'), 'icon' => 'open'],
+        ];
+    }
+
     protected function filterFields(): array
     {
         $select = static fn (string $label, string $group, array $values): array => ['label' => $label, 'type' => 'select',

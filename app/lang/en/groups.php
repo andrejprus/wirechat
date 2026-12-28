@@ -13,7 +13,7 @@ return [
         'owner_first' => 'Hand the group to somebody else first.', 'cannot_own' => 'This account cannot own a group.', 'no_account' => 'No account has this email.',
         'no_target' => 'No other group has this number.', 'create' => 'Create group', 'owner_email' => 'Email of the owner', 'member_email' => 'Email of the new member',
         'add' => 'Add member', 'read_only_until' => 'Read-only until (empty: for good)', 'message' => 'Write to the members', 'text' => 'Text', 'warn' => 'Warn the owner and admins',
-        'announce' => 'Email all members', 'merge' => 'Merge duplicates', 'merge_into' => 'Number of the group to merge into', 'clear' => 'Clear messages of a period',
+        'announce' => 'Email all members', 'merge' => 'Merge duplicates', 'archive' => 'Archive', 'unarchive' => 'Bring back from archive', 'merge_into' => 'Number of the group to merge into', 'clear' => 'Clear messages of a period',
         'dangerous_help' => 'Merging moves the members and puts this group in the bin. Clearing deletes messages and files for good.',
     ],
     'sorts' => ['newest' => 'Newest first', 'oldest' => 'Oldest first', 'name' => 'Name', 'members' => 'Most members', 'messages' => 'Most messages', 'activity' => 'Latest activity'],

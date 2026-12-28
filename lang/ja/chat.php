@@ -223,6 +223,8 @@ return [
     ],
 
     'group' => [
+        'verified' => '認証済みグループ',
+        'announcement' => 'お知らせ',
         'invite_message' => [
             'labels' => [
                 'type' => 'グループチャットへの招待',

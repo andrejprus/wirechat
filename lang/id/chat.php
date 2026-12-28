@@ -223,6 +223,8 @@ return [
     ],
 
     'group' => [
+        'verified' => 'Grup terverifikasi',
+        'announcement' => 'Pengumuman',
         'invite_message' => [
             'labels' => [
                 'type' => 'Undangan obrolan grup',

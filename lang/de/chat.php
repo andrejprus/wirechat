@@ -243,6 +243,8 @@ return [
      *------------------------*/
 
     'group' => [
+        'verified' => 'Verifizierte Gruppe',
+        'announcement' => 'Ankündigung',
 
         'invite_message' => [
             'labels' => [

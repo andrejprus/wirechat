@@ -76,6 +76,7 @@
         <div class="mt-3 flex flex-col gap-3">
             <p>{{ __('account::groups.manage.dangerous_help') }}</p>
             @include('app::admin.confirm')
+            @include('app::admin.field', ['name' => 'confirmName', 'label' => __('account::groups.removal.type_name'), 'long' => false])
             @include('app::admin.field', ['name' => 'mergeInto', 'label' => __('account::groups.manage.merge_into'), 'long' => false, 'inputType' => 'number'])
             <x-wirechat::button size="sm" icon="forward" class="self-start !text-red-700 dark:!text-red-400" wire:click="merge" wire:loading.attr="disabled" wire:confirm="{{ __('account::groups.manage.merge') }}?">{{ __('account::groups.manage.merge') }}</x-wirechat::button>
             @include('app::admin.field', ['name' => 'clearFrom', 'label' => __('account::moderation.filters.from'), 'long' => false, 'inputType' => 'date'])

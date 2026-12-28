@@ -198,6 +198,7 @@ trait ManagesGroup
         if (in_array($change, ['read_only', 'write'], true)) {
             $account = $member->getRelationValue('participantable');
             abort_unless($account instanceof User && ! $account->isStaff(), 422);
+            abort_unless($change === 'write' || $groups->isCurrent($member), 409);
 
             if ($change === 'write') {
                 $groups->writeAgain($administrator, $group, $account);
@@ -236,8 +237,13 @@ trait ManagesGroup
             throw ValidationException::withMessages(['mergeInto' => __('account::groups.manage.no_target')]);
         }
 
-        $groups->moveMembers($administrator, $source, $target);
-        $removal->start($administrator, $source, $reason, $comment, false);
+        // The source is removed like any other group, so its name is asked for too.
+        $this->checkName($source);
+        DB::transaction(function () use ($groups, $removal, $administrator, $source, $target, $reason, $comment): void {
+            $groups->moveMembers($administrator, $source, $target);
+            $removal->start($administrator, $source, $reason, $comment, false);
+        });
+        $this->confirmName = '';
         $this->resetConfirmation();
         $this->mergeInto = '';
         $this->show($target->getKey());
@@ -339,10 +345,7 @@ trait ManagesGroup
         $administrator = $this->administrator('groups.remove');
         $group = $this->group((int) $this->removingId);
 
-        if (trim($this->confirmName) !== $this->title($group)) {
-            throw ValidationException::withMessages(['confirmName' => __('account::groups.removal.wrong_name')]);
-        }
-
+        $this->checkName($group);
         ['reason' => $reason, 'comment' => $comment] = $this->confirmed($administrator, 'group_removed');
         $removal->start($administrator, $group, $reason, $comment, $this->notifyMembers);
 
@@ -350,6 +353,38 @@ trait ManagesGroup
         $this->groupId = null;
         $this->deleted = true;
         $this->resetConfirmation();
+    }
+
+    /** @param array<int, string> $ids */
+    public function bulkArchive(array $ids): void
+    {
+        $this->setArchived($ids, true);
+    }
+
+    /** @param array<int, string> $ids */
+    public function bulkUnarchive(array $ids): void
+    {
+        $this->setArchived($ids, false);
+    }
+
+    /** @param array<int, string> $ids */
+    private function setArchived(array $ids, bool $archived): void
+    {
+        $administrator = $this->administrator('groups.manage');
+
+        foreach ($this->groups()->whereKey($ids)->get() as $group) {
+            $settings = GroupSettings::of($group);
+            $settings->archived = $archived;
+            $settings->save();
+            app(Journal::class)->record($administrator, 'group_edited', $group, null, ['fields' => ['archived']]);
+        }
+    }
+
+    private function checkName(Group $group): void
+    {
+        if (trim($this->confirmName) !== $this->title($group)) {
+            throw ValidationException::withMessages(['confirmName' => __('account::groups.removal.wrong_name')]);
+        }
     }
 
     private function listingMembers(): bool
@@ -424,7 +459,8 @@ trait ManagesGroup
             'left' => $query->whereNotNull('exited_at'),
             'removed' => $query->whereHas('actions', static fn (Builder $actions) => $actions->scopes(['removedByAdmin'])),
             'banned' => $query->whereHas('actions', static fn (Builder $actions) => $actions->scopes(['bans'])),
-            'limited' => $query->where('participantable_type', (new User)->getMorphClass())->whereIn('participantable_id', DB::table('group_member_limits')->where('conversation_id', $group->conversation_id)->select('user_id')),
+            'limited' => $query->where('participantable_type', (new User)->getMorphClass())->whereIn('participantable_id', DB::table('group_member_limits')->where('conversation_id', $group->conversation_id)
+                ->where(static fn ($ends) => $ends->whereNull('ends_at')->orWhere('ends_at', '>', now()))->select('user_id')),
             default => null,
         };
         $this->betweenFilterDates($query);
@@ -448,7 +484,7 @@ trait ManagesGroup
         $canManage = $this->administrator()->canAdminister('groups.manage');
 
         return $records->map(function (Model $record) use ($date, $limits, $adds, $adders, $canManage): array {
-            /** @var Participant $member */
+            abort_unless($record instanceof Participant, 404);
             $member = $record;
             $id = (int) $member->getKey();
             $account = $member->getRelationValue('participantable');
@@ -576,7 +612,6 @@ trait ManagesGroup
             return view('app::admin.group', $data);
         }
 
-        $settings = GroupSettings::of($group);
         $data['facts'] = array_filter([
             'ID' => $group->getKey(),
             __('account::groups.columns.created') => $date($group->created_at),
@@ -587,7 +622,6 @@ trait ManagesGroup
         $data['slowModes'] = GroupSettings::SLOW_MODES;
         $data['lifetimes'] = GroupManagement::LIFETIMES;
         $data['maxMembers'] = Wirechat::getDefaultPanel()->getMaxGroupMembers();
-        $data['announcement'] = $settings->announcement;
         $data['history'] = JournalEntry::query()->where('subject_type', 'group')->where('subject_id', $group->getKey())->latest('id')->limit(15)->get()
             ->map(static fn (JournalEntry $entry): array => ['time' => $date($entry->created_at), 'action' => JournalEntry::label($entry->action), 'actor' => $entry->actor_label])->all();
 

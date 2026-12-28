@@ -82,7 +82,7 @@ class Enforcement
      * The rules an administrator set on one group, asked when something is written
      * to it. Staff are not held to them.
      *
-     * @param  string  $kind  "message", "file" or "voice"
+     * @param  string  $kind  "message", "edit", "attachment" (before its file is known), "file" or "voice"
      */
     public function refuseByGroupRules(int $conversationId, string $kind, ?string $body = null): void
     {
@@ -107,13 +107,17 @@ class Enforcement
         abort_if($kind === 'voice' && ! $settings->allow_voice, 403, __('account::groups.rules.voice'));
         abort_if(! $settings->allow_links && $body !== null && preg_match('~(https?://|www\.|\b[a-z0-9-]+\.(com|net|org|ru|lt|io|me)\b)~i', $body) === 1, 403, __('account::groups.rules.links'));
 
-        if ($settings->slow_mode > 0 && $kind === 'message') {
+        // An album or a text with files is one send, so it is asked once per request.
+        $passed = 'wirechat.slow_mode.'.$conversationId;
+
+        if ($settings->slow_mode > 0 && in_array($kind, ['message', 'attachment'], true) && ! request()->attributes->has($passed)) {
             $recent = Wirechat::messageModelClass()::query()->withoutGlobalScopes()->where('conversation_id', $conversationId)
                 ->where('created_at', '>', now()->subSeconds($settings->slow_mode))
                 ->whereHas('participant', static fn ($member) => $member->withoutGlobalScopes()
                     ->where('participantable_type', $user->getMorphClass())->where('participantable_id', $user->getKey()))
                 ->exists();
             abort_if($recent, 429, __('account::groups.rules.slow', ['seconds' => $settings->slow_mode]));
+            request()->attributes->set($passed, true);
         }
     }
 

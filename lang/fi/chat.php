@@ -223,6 +223,8 @@ return [
     ],
 
     'group' => [
+        'verified' => 'Vahvistettu ryhmä',
+        'announcement' => 'Tiedote',
         'invite_message' => [
             'labels' => [
                 'type' => 'Kutsu ryhmäkeskusteluun',

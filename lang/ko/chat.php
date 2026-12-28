@@ -223,6 +223,8 @@ return [
     ],
 
     'group' => [
+        'verified' => '인증된 그룹',
+        'announcement' => '공지',
         'invite_message' => [
             'labels' => [
                 'type' => '그룹 채팅 초대',

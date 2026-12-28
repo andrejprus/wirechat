@@ -46,6 +46,10 @@
                             <span class="block min-w-0 flex-1 text-start">
                                 <span class="block w-full truncate text-[15px] leading-5 font-semibold text-zinc-900 dark:text-white">
                                     {{ $group?->name }}
+                                    @if ($group?->meta['verified'] ?? false)
+                                        <x-wirechat::glyph name="shield" bare class="inline size-4 text-primary-600 dark:text-primary-400" />
+                                        <span class="sr-only">{{ __('wirechat::chat.group.verified') }}</span>
+                                    @endif
                                 </span>
                                 @include('wirechat::livewire.chat.partials.status')
                             </span>
@@ -268,4 +272,11 @@
         </div>
     @endif
 
+    @if ($conversation->isGroup() && filled($group?->meta['announcement'] ?? null))
+        <p class="flex items-start gap-2 border-b border-zinc-200/80 px-4 py-2 text-sm dark:border-zinc-700/60 dark:text-white">
+            <x-wirechat::glyph name="megaphone" bare class="mt-0.5 size-4 shrink-0" />
+            <span class="sr-only">{{ __('wirechat::chat.group.announcement') }}</span>
+            <span class="min-w-0 wrap-anywhere" dir="auto">{{ $group->meta['announcement'] }}</span>
+        </p>
+    @endif
 </header>

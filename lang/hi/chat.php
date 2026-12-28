@@ -223,6 +223,8 @@ return [
     ],
 
     'group' => [
+        'verified' => 'सत्यापित समूह',
+        'announcement' => 'घोषणा',
         'invite_message' => [
             'labels' => [
                 'type' => 'ग्रुप चैट का निमंत्रण',

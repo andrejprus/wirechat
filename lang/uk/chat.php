@@ -214,6 +214,8 @@ return [
         ],
     ],
     'group' => [
+        'verified' => 'Перевірена група',
+        'announcement' => 'Оголошення',
         'invite_message' => [
             'labels' => [
                 'type' => 'Запрошення до групового чату',

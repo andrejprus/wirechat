@@ -214,6 +214,8 @@ return [
         ],
     ],
     'group' => [
+        'verified' => 'Ellenőrzött csoport',
+        'announcement' => 'Közlemény',
         'invite_message' => [
             'labels' => [
                 'type' => 'Meghívó csoportos beszélgetésre',

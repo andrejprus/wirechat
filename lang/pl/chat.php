@@ -214,6 +214,8 @@ return [
         ],
     ],
     'group' => [
+        'verified' => 'Zweryfikowana grupa',
+        'announcement' => 'Ogłoszenie',
         'invite_message' => [
             'labels' => [
                 'type' => 'Zaproszenie do czatu grupowego',

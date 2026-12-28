@@ -237,6 +237,8 @@ return [
      * Group Folder
      *------------------------*/
     'group' => [
+        'verified' => 'Doğrulanmış grup',
+        'announcement' => 'Duyuru',
 
         'invite_message' => [
             'labels' => [

@@ -56,6 +56,11 @@ class GroupManagement
             $changed = array_merge($changed, array_values(array_diff(array_keys($stored->getDirty()), ['group_id', 'conversation_id', 'updated_at'])));
             $stored->save();
 
+            // What members see travels with the group itself, so the chat needs no query for it.
+            $meta = array_diff_key($group->meta ?? [], ['announcement' => 1, 'verified' => 1])
+                + array_filter(['announcement' => $stored->announcement, 'verified' => $stored->verified]);
+            $group->forceFill(['meta' => $meta === [] ? null : $meta])->save();
+
             $conversation = $group->conversation;
 
             if ($lifetime !== (int) $conversation->disappearing_duration) {
@@ -89,6 +94,7 @@ class GroupManagement
     {
         abort_if($member->conversation_id !== $group->conversation_id, 404);
         abort_if(in_array($change, ['remove', 'ban', 'promote', 'demote'], true) && $member->role === ParticipantRole::OWNER, 422, __('account::groups.manage.owner_first'));
+        abort_unless($change === 'unban' ? $member->isBannedByAdmin() : $this->isCurrent($member), 409);
 
         DB::transaction(function () use ($administrator, $group, $member, $change): void {
             match ($change) {
@@ -102,6 +108,11 @@ class GroupManagement
             };
             $this->journal->record($administrator, 'member_'.$change, $group, null, ['member' => $member->getKey(), 'account' => $member->participantable_id]);
         });
+    }
+
+    public function isCurrent(Participant $member): bool
+    {
+        return $member->exited_at === null && ! $member->isRemovedByAdmin() && ! $member->isBannedByAdmin();
     }
 
     public function readOnly(User $administrator, Group $group, User $user, ?Carbon $until): void
@@ -164,11 +175,12 @@ class GroupManagement
     public function clear(User $administrator, Group $group, Carbon $from, Carbon $to, string $reason): int
     {
         $count = 0;
-        $messages = Wirechat::messageModelClass()::query()->withoutGlobalScopes()->whereNull('deleted_at')
+        $messages = Wirechat::messageModelClass()::query()->withoutGlobalScopes()
             ->where('conversation_id', $group->conversation_id)->whereBetween('created_at', [$from, $to]);
 
         foreach ($messages->lazyById(200) as $message) {
-            $message->delete();
+            // Also takes the attached file off the disk.
+            $message->forceDelete();
             $count++;
         }
 

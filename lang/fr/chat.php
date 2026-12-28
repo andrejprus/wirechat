@@ -234,6 +234,8 @@ return [
      * Group Folder
      *------------------------*/
     'group' => [
+        'verified' => 'Groupe vérifié',
+        'announcement' => 'Annonce',
         'invite_message' => [
             'labels' => [
                 'type' => 'Invitation au groupe',

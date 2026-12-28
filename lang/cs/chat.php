@@ -214,6 +214,8 @@ return [
         ],
     ],
     'group' => [
+        'verified' => 'Ověřená skupina',
+        'announcement' => 'Oznámení',
         'invite_message' => [
             'labels' => [
                 'type' => 'Pozvánka do skupinového chatu',

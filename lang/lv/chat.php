@@ -214,6 +214,8 @@ return [
         ],
     ],
     'group' => [
+        'verified' => 'Verificēta grupa',
+        'announcement' => 'Paziņojums',
         'invite_message' => [
             'labels' => [
                 'type' => 'Uzaicinājums uz grupas sarunu',

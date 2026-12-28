@@ -223,6 +223,8 @@ return [
     ],
 
     'group' => [
+        'verified' => 'Nhóm đã xác minh',
+        'announcement' => 'Thông báo',
         'invite_message' => [
             'labels' => [
                 'type' => 'Lời mời vào nhóm trò chuyện',

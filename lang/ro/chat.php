@@ -214,6 +214,8 @@ return [
         ],
     ],
     'group' => [
+        'verified' => 'Grup verificat',
+        'announcement' => 'Anunț',
         'invite_message' => [
             'labels' => [
                 'type' => 'Invitație la o conversație de grup',

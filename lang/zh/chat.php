@@ -223,6 +223,8 @@ return [
     ],
 
     'group' => [
+        'verified' => '已认证群组',
+        'announcement' => '公告',
         'invite_message' => [
             'labels' => [
                 'type' => '群聊邀请',

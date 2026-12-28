@@ -214,6 +214,8 @@ return [
         ],
     ],
     'group' => [
+        'verified' => 'Overená skupina',
+        'announcement' => 'Oznámenie',
         'invite_message' => [
             'labels' => [
                 'type' => 'Pozvánka do skupinového četu',

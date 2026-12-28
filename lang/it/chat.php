@@ -223,6 +223,8 @@ return [
     ],
 
     'group' => [
+        'verified' => 'Gruppo verificato',
+        'announcement' => 'Annuncio',
         'invite_message' => [
             'labels' => [
                 'type' => 'Invito alla chat di gruppo',

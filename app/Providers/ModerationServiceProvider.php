@@ -50,11 +50,12 @@ class ModerationServiceProvider extends ServiceProvider
             $attachment = $message->type === MessageType::ATTACHMENT;
             $refuse($attachment ? 'attachments' : 'messages', (int) $message->conversation_id);
 
-            $rules((int) $message->conversation_id, $attachment ? 'file' : 'message', $message->body);
+            $rules((int) $message->conversation_id, $attachment ? 'attachment' : 'message', $message->body);
         });
-        $this->on('updating', Wirechat::messageModelClass(), static function (Message $message) use ($refuse): void {
+        $this->on('updating', Wirechat::messageModelClass(), static function (Message $message) use ($refuse, $rules): void {
             if ($message->isDirty('body')) {
                 $refuse('messages', (int) $message->conversation_id);
+                $rules((int) $message->conversation_id, 'edit', $message->body);
             }
         });
         $this->on('saving', Wirechat::messageReactionModelClass(), static fn (MessageReaction $reaction) => $refuse(
@@ -64,14 +65,16 @@ class ModerationServiceProvider extends ServiceProvider
 
             if ($file->attachable_type === (new (Wirechat::groupModelClass()))->getMorphClass()) {
                 $refuse('groups');
-            } elseif ($recording === 'voice') {
-                $refuse('voice');
+            } else {
+                if ($recording === 'voice') {
+                    $refuse('voice');
+                } elseif ($recording === 'video_message' || str_starts_with((string) $file->mime_type, 'video/')) {
+                    $refuse('video');
+                }
 
                 if ($file->attachable instanceof Message) {
-                    $rules((int) $file->attachable->conversation_id, 'voice');
+                    $rules((int) $file->attachable->conversation_id, $recording === 'voice' ? 'voice' : 'file');
                 }
-            } elseif ($recording === 'video_message' || str_starts_with((string) $file->mime_type, 'video/')) {
-                $refuse('video');
             }
         });
         $this->on('creating', Wirechat::conversationModelClass(), static function (Conversation $conversation) use ($refuse): void {
