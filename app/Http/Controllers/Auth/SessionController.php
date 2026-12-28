@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\User;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -27,8 +29,16 @@ class SessionController extends AuthController
         $this->throttle('auth-login-ip:'.$request->ip(), 30);
         $this->throttle($key, 5);
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-            throw ValidationException::withMessages(['email' => __('app::auth.errors.failed')]);
+        $blocked = false;
+        // Asked only once the password is right, so it tells a stranger nothing.
+        $allowed = function (Authenticatable $user) use (&$blocked): bool {
+            $blocked = $user instanceof User && $user->isBlocked();
+
+            return ! $blocked;
+        };
+
+        if (! Auth::attemptWhen($credentials, $allowed, $request->boolean('remember'))) {
+            throw ValidationException::withMessages(['email' => __($blocked ? 'account::admin.blocked' : 'app::auth.errors.failed')]);
         }
 
         RateLimiter::clear($key);

@@ -6,7 +6,6 @@ namespace Database\Seeders\Demo\Tests;
 
 use App\Models\User;
 use App\Providers\AppServiceProvider;
-use App\Providers\Wirechat\AdminPanelProvider;
 use App\Providers\Wirechat\ChatPanelProvider;
 use Database\Seeders\Demo\Commands;
 use Database\Seeders\Demo\Dataset;
@@ -31,7 +30,7 @@ abstract class DemoTestCase extends TestCase
     {
         return [
             LivewireServiceProvider::class, WirechatServiceProvider::class, AppServiceProvider::class,
-            AdminPanelProvider::class, ChatPanelProvider::class,
+            ChatPanelProvider::class,
         ];
     }
 

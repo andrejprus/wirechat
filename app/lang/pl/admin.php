@@ -1,0 +1,51 @@
+<?php
+
+return [
+    'link' => 'Admin',
+    'title' => 'Administracja',
+    'blocked' => 'Twoje konto zostało zablokowane.',
+    'previous' => 'Poprzednia',
+    'next' => 'Następna',
+    'page' => 'Strona :page z :pages',
+    'empty' => 'Nic nie znaleziono',
+    'nav' => [
+        'statistics' => 'Statystyki',
+        'users' => 'Użytkownicy',
+        'groups' => 'Grupy',
+        'chats' => 'Wróć do czatów',
+    ],
+    'statistics' => [
+        'users' => 'Użytkownicy',
+        'blocked' => 'Zablokowani użytkownicy',
+        'conversations' => 'Konwersacje',
+        'groups' => 'Grupy',
+        'messages' => 'Wiadomości',
+        'attachments' => 'Załączniki',
+    ],
+    'users' => [
+        'search' => 'Szukaj użytkowników',
+        'administrator' => 'Administrator',
+        'blocked' => 'Zablokowany',
+        'unverified' => 'E-mail niezweryfikowany',
+        'block' => 'Zablokuj',
+        'unblock' => 'Odblokuj',
+        'confirm_block' => 'Zablokować :name? Ta osoba zostanie wylogowana i nie będzie mogła się zalogować.',
+        'confirm_unblock' => 'Odblokować :name?',
+    ],
+    'groups' => [
+        'search' => 'Szukaj grup',
+        'unnamed' => 'Grupa bez nazwy',
+        'members' => 'Członkowie',
+        'members_count' => 'Członkowie: :count',
+        'back' => 'Wszystkie grupy',
+        'delete' => 'Usuń',
+        'confirm_delete' => 'Usunąć grupę „:name”? Jej wiadomości i pliki zostaną trwale usunięte.',
+        'deleted' => 'Grupa została usunięta.',
+        'deleted_account' => 'Usunięte konto',
+    ],
+    'roles' => [
+        'owner' => 'Właściciel',
+        'admin' => 'Administrator',
+        'participant' => 'Członek',
+    ],
+];

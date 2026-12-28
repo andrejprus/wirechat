@@ -1,0 +1,51 @@
+<?php
+
+return [
+    'link' => 'Správa',
+    'title' => 'Správa',
+    'blocked' => 'Váš účet bol zablokovaný.',
+    'previous' => 'Predchádzajúca',
+    'next' => 'Ďalšia',
+    'page' => 'Strana :page z :pages',
+    'empty' => 'Nič sa nenašlo',
+    'nav' => [
+        'statistics' => 'Štatistiky',
+        'users' => 'Používatelia',
+        'groups' => 'Skupiny',
+        'chats' => 'Späť na chaty',
+    ],
+    'statistics' => [
+        'users' => 'Používatelia',
+        'blocked' => 'Zablokovaní používatelia',
+        'conversations' => 'Konverzácie',
+        'groups' => 'Skupiny',
+        'messages' => 'Správy',
+        'attachments' => 'Prílohy',
+    ],
+    'users' => [
+        'search' => 'Hľadať používateľov',
+        'administrator' => 'Správca',
+        'blocked' => 'Zablokovaný',
+        'unverified' => 'E-mail nie je overený',
+        'block' => 'Zablokovať',
+        'unblock' => 'Odblokovať',
+        'confirm_block' => 'Zablokovať používateľa :name? Bude odhlásený a nebude sa môcť prihlásiť.',
+        'confirm_unblock' => 'Odblokovať používateľa :name?',
+    ],
+    'groups' => [
+        'search' => 'Hľadať skupiny',
+        'unnamed' => 'Skupina bez názvu',
+        'members' => 'Členovia',
+        'members_count' => 'Členov: :count',
+        'back' => 'Všetky skupiny',
+        'delete' => 'Odstrániť',
+        'confirm_delete' => 'Odstrániť skupinu „:name“? Jej správy a súbory sa natrvalo odstránia.',
+        'deleted' => 'Skupina bola odstránená.',
+        'deleted_account' => 'Odstránený účet',
+    ],
+    'roles' => [
+        'owner' => 'Vlastník',
+        'admin' => 'Správca',
+        'participant' => 'Člen',
+    ],
+];

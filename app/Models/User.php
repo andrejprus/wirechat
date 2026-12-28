@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Wirechat\Wirechat\Contracts\WirechatUser;
 use Wirechat\Wirechat\Panel;
@@ -23,6 +24,7 @@ use Wirechat\Wirechat\Traits\InteractsWithWirechat;
 /**
  * @property string $name
  * @property string $email
+ * @property Carbon|null $blocked_at
  */
 class User extends Authenticatable implements MustVerifyEmail, WirechatUser
 {
@@ -57,6 +59,7 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
         'email',
         'password',
         'remember_token',
+        'blocked_at',
     ];
 
     /**
@@ -67,6 +70,7 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
     #[\Override]
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'blocked_at' => 'datetime',
         'password' => 'hashed',
     ];
 
@@ -174,8 +178,21 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
     #[\Override]
     public function canAccessWirechatPanel(Panel $panel): bool
     {
-        return $this->hasVerifiedEmail()
+        // A chat panel named "admin" is for administrators only.
+        return $this->hasVerifiedEmail() && ! $this->isBlocked()
             && ($panel->getId() !== 'admin' || $this->isAdministrator());
+    }
+
+    /** Set by an administrator: the account cannot sign in. */
+    public function isBlocked(): bool
+    {
+        return $this->getAttribute('blocked_at') !== null;
+    }
+
+    /** Who may use the pages under /admin. */
+    public function mayAdminister(): bool
+    {
+        return $this->hasVerifiedEmail() && ! $this->isBlocked() && $this->isAdministrator();
     }
 
     /** Listed in ADMIN_EMAILS (config/admin.php). */

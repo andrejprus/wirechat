@@ -161,6 +161,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Login, registration and password reset pages.
         $this->app->register(AuthServiceProvider::class);
+        // The pages under /admin.
+        $this->app->register(AdminServiceProvider::class);
 
         if ($this->app->environment(['local', 'testing'])) {
             User::saved(static function (User $user): void {

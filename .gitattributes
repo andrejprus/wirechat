@@ -15,11 +15,14 @@
 /app/Http/Middleware export-ignore
 /app/Http/Requests/Auth export-ignore
 /app/Livewire/Account export-ignore
+/app/Livewire/Admin export-ignore
 /app/Models/Admin.php export-ignore
 /app/Models/User.php export-ignore
 /app/Models/UserProfile.php export-ignore
 /app/Providers export-ignore
 /app/Services/Account export-ignore
+/app/Services/Admin export-ignore
+/app/View/Composers/AdminPage.php export-ignore
 /app/View/Composers/AppearanceLabels.php export-ignore
 /app/View/Composers/Auth*.php export-ignore
 /app/View/Composers/LocaleSelector.php export-ignore
@@ -50,6 +53,7 @@
 /routes/app.php export-ignore
 /routes/console.php export-ignore
 /routes/auth.php export-ignore
+/routes/admin.php export-ignore
 /scripts export-ignore
 /styles export-ignore
 /storage export-ignore

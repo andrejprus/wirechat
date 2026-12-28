@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Http\Middleware\BlockPasswordlessSignIn;
 use App\Http\Middleware\DemoCapacity;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\SignOutBlockedUsers;
 use App\Livewire\Account\ChatAppearance;
 use App\Livewire\Account\Profile;
 use App\Models\User;
@@ -77,6 +78,7 @@ class AuthServiceProvider extends ServiceProvider
         $kernel->prependMiddleware(BlockPasswordlessSignIn::class);
         // Ends other sessions of a user after a password reset.
         $kernel->appendMiddlewareToGroup('web', AuthenticateSession::class);
+        $kernel->appendMiddlewareToGroup('web', SignOutBlockedUsers::class);
         // Livewire's update requests use this group too.
         $kernel->appendMiddlewareToGroup('web', SetLocale::class);
         // Ahead of the CSRF check, so that the page of an expired form speaks the visitor's language.

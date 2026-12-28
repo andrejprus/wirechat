@@ -14,5 +14,11 @@
                 @include('app::settings.viewer-identity')
             </div>
         @endif
+        @if ($viewerIdentity['admin'])
+            <x-wirechat::link :href="$viewerIdentity['admin']" dusk="admin-link"
+                class="mt-1 flex items-center justify-center rounded-xl px-2 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
+                {{ __('account::admin.link') }}
+            </x-wirechat::link>
+        @endif
     </footer>
 @endif

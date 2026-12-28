@@ -1,0 +1,51 @@
+<?php
+
+return [
+    'link' => 'Admin',
+    'title' => 'Amministrazione',
+    'blocked' => 'Il tuo account è stato bloccato.',
+    'previous' => 'Precedente',
+    'next' => 'Successiva',
+    'page' => 'Pagina :page di :pages',
+    'empty' => 'Nessun risultato',
+    'nav' => [
+        'statistics' => 'Statistiche',
+        'users' => 'Utenti',
+        'groups' => 'Gruppi',
+        'chats' => 'Torna alle chat',
+    ],
+    'statistics' => [
+        'users' => 'Utenti',
+        'blocked' => 'Utenti bloccati',
+        'conversations' => 'Conversazioni',
+        'groups' => 'Gruppi',
+        'messages' => 'Messaggi',
+        'attachments' => 'Allegati',
+    ],
+    'users' => [
+        'search' => 'Cerca utenti',
+        'administrator' => 'Amministratore',
+        'blocked' => 'Bloccato',
+        'unverified' => 'Email non verificata',
+        'block' => 'Blocca',
+        'unblock' => 'Sblocca',
+        'confirm_block' => 'Bloccare :name? Verrà disconnesso e non potrà accedere.',
+        'confirm_unblock' => 'Sbloccare :name?',
+    ],
+    'groups' => [
+        'search' => 'Cerca gruppi',
+        'unnamed' => 'Gruppo senza nome',
+        'members' => 'Membri',
+        'members_count' => 'Membri: :count',
+        'back' => 'Tutti i gruppi',
+        'delete' => 'Elimina',
+        'confirm_delete' => 'Eliminare il gruppo «:name»? Messaggi e file verranno eliminati definitivamente.',
+        'deleted' => 'Il gruppo è stato eliminato.',
+        'deleted_account' => 'Account eliminato',
+    ],
+    'roles' => [
+        'owner' => 'Proprietario',
+        'admin' => 'Amministratore',
+        'participant' => 'Membro',
+    ],
+];

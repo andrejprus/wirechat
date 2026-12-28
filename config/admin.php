@@ -1,6 +1,6 @@
 <?php
 
-// Application only: who may open the /admin chat panel.
+// Application only: who may open the administration pages under /admin.
 return [
     // Comma separated in ADMIN_EMAILS. Empty means nobody.
     'emails' => array_values(array_filter(array_map(

@@ -1,0 +1,51 @@
+<?php
+
+return [
+    'link' => 'Ylläpito',
+    'title' => 'Ylläpito',
+    'blocked' => 'Tilisi on estetty.',
+    'previous' => 'Edellinen',
+    'next' => 'Seuraava',
+    'page' => 'Sivu :page/:pages',
+    'empty' => 'Mitään ei löytynyt',
+    'nav' => [
+        'statistics' => 'Tilastot',
+        'users' => 'Käyttäjät',
+        'groups' => 'Ryhmät',
+        'chats' => 'Takaisin keskusteluihin',
+    ],
+    'statistics' => [
+        'users' => 'Käyttäjät',
+        'blocked' => 'Estetyt käyttäjät',
+        'conversations' => 'Keskustelut',
+        'groups' => 'Ryhmät',
+        'messages' => 'Viestit',
+        'attachments' => 'Liitteet',
+    ],
+    'users' => [
+        'search' => 'Hae käyttäjiä',
+        'administrator' => 'Ylläpitäjä',
+        'blocked' => 'Estetty',
+        'unverified' => 'Sähköpostia ei ole vahvistettu',
+        'block' => 'Estä',
+        'unblock' => 'Poista esto',
+        'confirm_block' => 'Estetäänkö :name? Hänet kirjataan ulos eikä hän voi kirjautua sisään.',
+        'confirm_unblock' => 'Poistetaanko käyttäjän :name esto?',
+    ],
+    'groups' => [
+        'search' => 'Hae ryhmiä',
+        'unnamed' => 'Nimetön ryhmä',
+        'members' => 'Jäsenet',
+        'members_count' => 'Jäseniä: :count',
+        'back' => 'Kaikki ryhmät',
+        'delete' => 'Poista',
+        'confirm_delete' => 'Poistetaanko ryhmä ”:name”? Sen viestit ja tiedostot poistetaan pysyvästi.',
+        'deleted' => 'Ryhmä poistettiin.',
+        'deleted_account' => 'Poistettu tili',
+    ],
+    'roles' => [
+        'owner' => 'Omistaja',
+        'admin' => 'Ylläpitäjä',
+        'participant' => 'Jäsen',
+    ],
+];

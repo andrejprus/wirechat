@@ -21,7 +21,7 @@ class AuthIdentity
         $view->with('viewerIdentity', $this->identity(auth()->user()));
     }
 
-    /** @return array{name: string, username: ?string, email: ?string, avatar: mixed, editor: ?string}|null */
+    /** @return array{name: string, username: ?string, email: ?string, avatar: mixed, editor: ?string, admin: ?string}|null */
     private function identity(?Authenticatable $viewer): ?array
     {
         if (! $viewer instanceof Model) {
@@ -41,6 +41,7 @@ class AuthIdentity
             'avatar' => $viewer->getAttribute('wirechat_avatar_url'),
             // The profile editor serves verified users of the application only.
             'editor' => $account?->hasVerifiedEmail() ? 'app.settings.profile' : null,
+            'admin' => $account?->mayAdminister() ? route('admin.statistics') : null,
         ];
     }
 }
