@@ -42,6 +42,7 @@ export function wirechatMediaViewer(config: ViewerConfig) {
     let player: HTMLVideoElement | undefined;
     let loading = false;
     let layer: Stop | undefined;
+    let menuLayer: Stop | undefined;
     const withdrawn = new Set<number>();
     const unavailable = (item: Item) => (item.messageId != null && withdrawn.has(item.messageId))
         || (item.captionMessageId != null && withdrawn.has(item.captionMessageId));
@@ -278,9 +279,13 @@ export function wirechatMediaViewer(config: ViewerConfig) {
             if (!this.$root.querySelector('.wc-viewer-menu')) return;
             openPopup(() => this.hideMenu());
             this.menu = { x: Math.min(event.clientX, window.innerWidth - 200), y: Math.min(event.clientY, window.innerHeight - 110) };
+            // The phone's Back closes the menu before the viewer.
+            menuLayer ??= addLayer(this.$el, () => this.hideMenu());
         },
 
         hideMenu() {
+            menuLayer?.();
+            menuLayer = undefined;
             this.menu = null;
         },
 
@@ -299,7 +304,7 @@ export function wirechatMediaViewer(config: ViewerConfig) {
             release();
             layer?.();
             layer = undefined;
-            this.menu = null;
+            this.hideMenu();
             this.items = [];
             this.index = 0;
         },
