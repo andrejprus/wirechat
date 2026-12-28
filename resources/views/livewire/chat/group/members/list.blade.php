@@ -62,6 +62,7 @@
                         'canRemoveOrBanMember' => $canRemoveOrBanMember,
                         'hasMemberActions' => $hasMemberActions,
                         'hasSingleMemberAction' => $hasSingleMemberAction,
+                        'extraActions' => $extraActions,
                     ])
                         <li x-data="wirechatMemberRow(@js($participantActionId))" x-ref="button" wire:key="member-{{ $participantActionId }}"
                             @if ($hasMemberActions && ! $hasSingleMemberAction)
@@ -120,6 +121,16 @@
                                             @endif
                                         </x-wirechat::dropdown-button>
                                     @endif
+
+                                    @foreach ($extraActions as $extra)
+                                        <x-wirechat::actions.open-modal wire:key="extra-{{ $participantActionId }}-{{ $loop->index }}" :component="$extra['component']"
+                                            :conversation="$conversation->getKey()" :widget="$this->isWidget()" :panel="$this->panel" :arguments="$extra['arguments']">
+                                            <x-wirechat::dropdown-button class="truncate" dusk="member_extra_action">
+                                                <x-wirechat::glyph :name="$extra['icon']" />
+                                                {{ $extra['label'] }}
+                                            </x-wirechat::dropdown-button>
+                                        </x-wirechat::actions.open-modal>
+                                    @endforeach
 
                                     @if ($canManageMember)
                                         {{-- Only show admin actions to owner of group and if is not the current loop --}}

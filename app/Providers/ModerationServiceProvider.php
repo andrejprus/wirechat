@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Livewire\GroupMembers;
 use App\Livewire\ReportDialog;
 use App\Models\User;
 use App\Moderation\Appeal;
@@ -51,6 +52,9 @@ class ModerationServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Livewire::component('app.report', ReportDialog::class);
+        // The member list with "Report" in a member's menu.
+        Livewire::component('wirechat.chat.group.members', GroupMembers::class);
+        Livewire::component('wirechat.chat.group.members.list', GroupMembers::class);
 
         Gate::before(static fn ($user, string $ability, array $arguments = []) => app(Enforcement::class)->gate($user, $ability, $arguments));
 

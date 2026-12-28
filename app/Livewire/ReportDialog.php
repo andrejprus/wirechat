@@ -36,6 +36,10 @@ class ReportDialog extends ModalComponent
     #[Locked]
     public mixed $token = null;
 
+    /** The participant reported from a group's member list. */
+    #[Locked]
+    public mixed $member = null;
+
     #[Locked]
     public bool $widget = false;
 
@@ -96,6 +100,15 @@ class ReportDialog extends ModalComponent
             abort_unless($conversation->isGroup(), 404);
 
             return $conversation->group()->firstOrFail();
+        }
+
+        if ($this->kind === 'user' && $this->member !== null) {
+            // Both must be in the group now: the viewer was checked above.
+            abort_unless($conversation->isGroup() && is_numeric($this->member), 404);
+            $other = $conversation->participants()->with('participantable')->whereKey((int) $this->member)->first()?->getRelationValue('participantable');
+            abort_unless($other instanceof User && ! $other->is($viewer), 404);
+
+            return $other;
         }
 
         if ($this->kind === 'user') {

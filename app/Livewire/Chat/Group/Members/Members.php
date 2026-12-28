@@ -396,6 +396,18 @@ class Members extends ModalComponent
     }
 
     /**
+     * Entries a host adds to a member's menu, each opening its own dialog. A
+     * subclass registered under this component's names returns them; its
+     * dialog authorizes on its own.
+     *
+     * @return list<array{component: string, arguments: array<string, mixed>, label: string, icon: string}>
+     */
+    protected function extraMemberActions(Participant $participant, bool $isAuth): array
+    {
+        return [];
+    }
+
+    /**
      * The loaded members with what the signed-in user may do with each of them.
      */
     protected function memberRows(bool $authIsAdmin, bool $authIsOwner): array
@@ -410,6 +422,9 @@ class Members extends ModalComponent
             $canToggleAdmin = $canManageAdmins && ! $participant->isOwner() && ! $isAuth;
             $canRemoveOrBan = $canManageMembers && ! $participant->isOwner() && ! $isAuth && ! $participant->isAdmin();
 
+            $extra = $this->extraMemberActions($participant, $isAuth);
+            $actions = (int) $canMessage + (int) $canToggleAdmin + 2 * (int) $canRemoveOrBan + count($extra);
+
             return [
                 'key' => $key,
                 'participant' => $participant,
@@ -420,9 +435,10 @@ class Members extends ModalComponent
                 'canManageMember' => $canManageMembers || $canManageAdmins,
                 'canToggleMemberAdmin' => $canToggleAdmin,
                 'canRemoveOrBanMember' => $canRemoveOrBan,
-                'hasMemberActions' => $canMessage || $canToggleAdmin || $canRemoveOrBan,
+                'extraActions' => $extra,
+                'hasMemberActions' => $actions > 0,
                 // Removing and banning come together, so they are never alone.
-                'hasSingleMemberAction' => ! $canRemoveOrBan && ($canMessage xor $canToggleAdmin),
+                'hasSingleMemberAction' => $actions === 1,
             ];
         })->values()->all();
     }
