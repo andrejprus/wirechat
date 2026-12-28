@@ -44,6 +44,11 @@ return [
     'logout' => 'ログアウト',
     'signed_in_as' => 'ログイン中のアカウント',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => '端末の設定に合わせます',
+            'light' => '日中向けの明るい背景',
+            'dark' => '目にやさしい暗い背景',
+        ],
         'text_size' => '文字サイズ',
         'background' => 'チャットの背景',
         'preview' => 'メッセージのプレビュー',

@@ -44,6 +44,11 @@ return [
     'logout' => 'Odhlásit se',
     'signed_in_as' => 'Přihlášen jako',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => 'Podle nastavení zařízení',
+            'light' => 'Světlé pozadí na den',
+            'dark' => 'Tmavé pozadí, šetrnější k očím',
+        ],
         'text_size' => 'Velikost textu',
         'background' => 'Pozadí chatu',
         'preview' => 'Náhled zpráv',

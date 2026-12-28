@@ -44,6 +44,11 @@ return [
     'logout' => 'Abmelden',
     'signed_in_as' => 'Angemeldet als',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => 'Richtet sich nach deinem Gerät',
+            'light' => 'Heller Hintergrund für den Tag',
+            'dark' => 'Dunkler Hintergrund, angenehmer für die Augen',
+        ],
         'text_size' => 'Textgröße',
         'background' => 'Chat-Hintergrund',
         'preview' => 'Nachrichtenvorschau',

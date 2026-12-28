@@ -44,6 +44,11 @@ return [
     'logout' => 'Kirjaudu ulos',
     'signed_in_as' => 'Kirjautunut käyttäjänä',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => 'Seuraa laitteen asetusta',
+            'light' => 'Vaalea tausta päiväkäyttöön',
+            'dark' => 'Tumma tausta, silmille miellyttävämpi',
+        ],
         'text_size' => 'Tekstin koko',
         'background' => 'Keskustelun tausta',
         'preview' => 'Viestien esikatselu',

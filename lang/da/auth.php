@@ -44,6 +44,11 @@ return [
     'logout' => 'Log ud',
     'signed_in_as' => 'Logget ind som',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => 'Følger din enhed',
+            'light' => 'Lys baggrund til dagen',
+            'dark' => 'Mørk baggrund, mere skånsom for øjnene',
+        ],
         'text_size' => 'Tekststørrelse',
         'background' => 'Chatbaggrund',
         'preview' => 'Forhåndsvisning af beskeder',

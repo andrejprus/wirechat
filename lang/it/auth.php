@@ -44,6 +44,11 @@ return [
     'logout' => 'Esci',
     'signed_in_as' => 'Accesso effettuato come',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => 'Come il tuo dispositivo',
+            'light' => 'Sfondo chiaro per il giorno',
+            'dark' => 'Sfondo scuro, più riposante per gli occhi',
+        ],
         'text_size' => 'Dimensione del testo',
         'background' => 'Sfondo della chat',
         'preview' => 'Anteprima messaggi',

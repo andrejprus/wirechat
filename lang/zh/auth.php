@@ -44,6 +44,11 @@ return [
     'logout' => '退出登录',
     'signed_in_as' => '当前登录账号',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => '跟随设备设置',
+            'light' => '适合白天的浅色背景',
+            'dark' => '深色背景，更护眼',
+        ],
         'text_size' => '文字大小',
         'background' => '聊天背景',
         'preview' => '消息预览',

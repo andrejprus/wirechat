@@ -44,6 +44,11 @@ return [
     'logout' => 'Log out',
     'signed_in_as' => 'Signed in as',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => 'Matches your device',
+            'light' => 'Light background for the day',
+            'dark' => 'Dark background, easier on the eyes',
+        ],
         'text_size' => 'Text size',
         'background' => 'Chat background',
         'preview' => 'Message preview',

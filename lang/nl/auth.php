@@ -44,6 +44,11 @@ return [
     'logout' => 'Uitloggen',
     'signed_in_as' => 'Ingelogd als',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => 'Volgt je apparaat',
+            'light' => 'Lichte achtergrond voor overdag',
+            'dark' => 'Donkere achtergrond, rustiger voor de ogen',
+        ],
         'text_size' => 'Tekstgrootte',
         'background' => 'Chatachtergrond',
         'preview' => 'Voorbeeld van berichten',

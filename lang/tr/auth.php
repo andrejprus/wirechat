@@ -44,6 +44,11 @@ return [
     'logout' => 'Çıkış yap',
     'signed_in_as' => 'Oturum açılan hesap',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => 'Cihazınızla aynı',
+            'light' => 'Gündüz için açık arka plan',
+            'dark' => 'Gözleri daha az yoran koyu arka plan',
+        ],
         'text_size' => 'Metin boyutu',
         'background' => 'Sohbet arka planı',
         'preview' => 'Mesaj önizlemesi',

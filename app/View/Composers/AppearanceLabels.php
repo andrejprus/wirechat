@@ -23,6 +23,7 @@ class AppearanceLabels
         $view->with([
             'themeHeading' => $themes['heading'] ?? __('wirechat::chats.settings.appearance.heading'),
             'themeModes' => $themeModes,
+            'themeHints' => $this->labels('app::auth.chat_appearance.theme_hints', ['system', 'light', 'dark']),
             'appearanceSettings' => $appearanceSettings,
             'appearanceKeywords' => ['background' => implode(' ', $backgrounds)],
             'chatBackgroundLabels' => $backgrounds,

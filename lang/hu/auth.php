@@ -44,6 +44,11 @@ return [
     'logout' => 'Kijelentkezés',
     'signed_in_as' => 'Bejelentkezve mint',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => 'Az eszköz beállítását követi',
+            'light' => 'Világos háttér nappalra',
+            'dark' => 'Sötét háttér, kíméli a szemet',
+        ],
         'text_size' => 'Szövegméret',
         'background' => 'Csevegés háttere',
         'preview' => 'Üzenetek előnézete',

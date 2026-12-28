@@ -44,6 +44,11 @@ return [
     'logout' => 'Atsijungti',
     'signed_in_as' => 'Prisijungta kaip',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => 'Pagal įrenginio nustatymą',
+            'light' => 'Šviesus fonas dienai',
+            'dark' => 'Tamsus fonas, mažiau vargina akis',
+        ],
         'text_size' => 'Teksto dydis',
         'background' => 'Pokalbio fonas',
         'preview' => 'Žinučių peržiūra',

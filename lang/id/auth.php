@@ -44,6 +44,11 @@ return [
     'logout' => 'Keluar',
     'signed_in_as' => 'Masuk sebagai',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => 'Mengikuti perangkat Anda',
+            'light' => 'Latar terang untuk siang hari',
+            'dark' => 'Latar gelap, lebih nyaman di mata',
+        ],
         'text_size' => 'Ukuran teks',
         'background' => 'Latar chat',
         'preview' => 'Pratinjau pesan',

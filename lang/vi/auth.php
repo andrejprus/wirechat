@@ -44,6 +44,11 @@ return [
     'logout' => 'Đăng xuất',
     'signed_in_as' => 'Đăng nhập với tư cách',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => 'Theo thiết bị của bạn',
+            'light' => 'Nền sáng cho ban ngày',
+            'dark' => 'Nền tối, dịu mắt hơn',
+        ],
         'text_size' => 'Cỡ chữ',
         'background' => 'Hình nền trò chuyện',
         'preview' => 'Xem trước tin nhắn',

@@ -44,6 +44,11 @@ return [
     'logout' => 'Terminar sessão',
     'signed_in_as' => 'Sessão iniciada como',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => 'Segue o seu dispositivo',
+            'light' => 'Fundo claro para o dia',
+            'dark' => 'Fundo escuro, mais confortável para os olhos',
+        ],
         'text_size' => 'Tamanho do texto',
         'background' => 'Fundo da conversa',
         'preview' => 'Prévia das mensagens',

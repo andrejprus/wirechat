@@ -44,6 +44,11 @@ return [
     'logout' => '로그아웃',
     'signed_in_as' => '로그인한 계정',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => '기기 설정을 따릅니다',
+            'light' => '낮에 알맞은 밝은 배경',
+            'dark' => '눈이 편안한 어두운 배경',
+        ],
         'text_size' => '글자 크기',
         'background' => '채팅 배경',
         'preview' => '메시지 미리보기',

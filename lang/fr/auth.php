@@ -44,6 +44,11 @@ return [
     'logout' => 'Se déconnecter',
     'signed_in_as' => 'Connecté en tant que',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => 'Suit votre appareil',
+            'light' => 'Fond clair pour la journée',
+            'dark' => 'Fond sombre, plus doux pour les yeux',
+        ],
         'text_size' => 'Taille du texte',
         'background' => 'Fond de discussion',
         'preview' => 'Aperçu des messages',

@@ -44,6 +44,11 @@ return [
     'logout' => 'Logga ut',
     'signed_in_as' => 'Inloggad som',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => 'Följer din enhet',
+            'light' => 'Ljus bakgrund för dagen',
+            'dark' => 'Mörk bakgrund, skonsammare för ögonen',
+        ],
         'text_size' => 'Textstorlek',
         'background' => 'Chattbakgrund',
         'preview' => 'Förhandsvisning av meddelanden',

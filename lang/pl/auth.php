@@ -44,6 +44,11 @@ return [
     'logout' => 'Wyloguj się',
     'signed_in_as' => 'Zalogowano jako',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => 'Zgodnie z urządzeniem',
+            'light' => 'Jasne tło na dzień',
+            'dark' => 'Ciemne tło, łagodniejsze dla oczu',
+        ],
         'text_size' => 'Rozmiar tekstu',
         'background' => 'Tło czatu',
         'preview' => 'Podgląd wiadomości',

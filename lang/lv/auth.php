@@ -44,6 +44,11 @@ return [
     'logout' => 'Atteikties',
     'signed_in_as' => 'Pierakstījies kā',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => 'Atbilst jūsu ierīcei',
+            'light' => 'Gaišs fons dienai',
+            'dark' => 'Tumšs fons, saudzīgāks acīm',
+        ],
         'text_size' => 'Teksta lielums',
         'background' => 'Tērzēšanas fons',
         'preview' => 'Ziņu priekšskatījums',

@@ -44,6 +44,11 @@ return [
     'logout' => 'Odhlásiť sa',
     'signed_in_as' => 'Prihlásený ako',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => 'Podľa nastavenia zariadenia',
+            'light' => 'Svetlé pozadie na deň',
+            'dark' => 'Tmavé pozadie, šetrnejšie k očiam',
+        ],
         'text_size' => 'Veľkosť textu',
         'background' => 'Pozadie četu',
         'preview' => 'Náhľad správ',

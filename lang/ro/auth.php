@@ -44,6 +44,11 @@ return [
     'logout' => 'Deconectează-te',
     'signed_in_as' => 'Conectat ca',
     'chat_appearance' => [
+        'theme_hints' => [
+            'system' => 'Urmează dispozitivul tău',
+            'light' => 'Fundal luminos pentru zi',
+            'dark' => 'Fundal întunecat, mai blând cu ochii',
+        ],
         'text_size' => 'Dimensiunea textului',
         'background' => 'Fundalul chatului',
         'preview' => 'Previzualizarea mesajelor',
