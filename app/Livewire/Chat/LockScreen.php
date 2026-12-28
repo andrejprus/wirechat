@@ -3,11 +3,10 @@
 namespace Wirechat\Wirechat\Livewire\Chat;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Wirechat\Wirechat\Contracts\ConfirmsAccountPassword;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Concerns\ChecksChatPin;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
@@ -23,10 +22,6 @@ class LockScreen extends Component
     use ChecksChatPin;
     use HasPanel;
     use Widget;
-
-    private const int PASSWORD_ATTEMPTS = 5;
-
-    private const int PASSWORD_DECAY = 900;
 
     /** @var Conversation the pages pass its key, so it cannot be typed */
     #[Locked]
@@ -80,25 +75,14 @@ class LockScreen extends Component
     public function forgot(mixed $password): void
     {
         $user = $this->viewer();
-        $key = 'wirechat:chat-lock-password:'.$user->getMorphClass().':'.$user->getKey();
+        $refusal = app(ConfirmsAccountPassword::class)->refusal($user, is_string($password) ? $password : '');
 
-        if (RateLimiter::tooManyAttempts($key, self::PASSWORD_ATTEMPTS)) {
-            $this->addError('password', __('wirechat::chat_lock.wait', ['seconds' => RateLimiter::availableIn($key)]));
-
-            return;
-        }
-
-        RateLimiter::hit($key, self::PASSWORD_DECAY);
-        $guard = Auth::guard();
-
-        if (! is_string($password) || $password === ''
-            || ! $guard->getProvider()->validateCredentials($guard->user(), ['password' => $password])) {
-            $this->addError('password', __('wirechat::chat_lock.wrong_password'));
+        if ($refusal !== null) {
+            $this->addError('password', $refusal);
 
             return;
         }
 
-        RateLimiter::clear($key);
         $locks = app(ChatLocks::class);
         $lock = $locks->find($this->conversation->getKey(), $user);
 

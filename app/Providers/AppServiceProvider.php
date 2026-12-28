@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Admin\SessionRegistry;
+use App\Auth\LockedPasswordConfirmation;
 use App\Broadcasting\AuthorizeChannel;
 use App\Broadcasting\ReverbBroadcaster;
 use App\Broadcasting\ReverbEvents;
@@ -37,6 +38,7 @@ use Livewire\Drawer\Utils;
 use Livewire\Livewire;
 use Livewire\Mechanisms\HandleRequests\EndpointResolver;
 use Pusher\Pusher;
+use Wirechat\Wirechat\Contracts\ConfirmsAccountPassword;
 use Wirechat\Wirechat\Events\ConversationAccessRevoked;
 
 class AppServiceProvider extends ServiceProvider
@@ -64,6 +66,7 @@ class AppServiceProvider extends ServiceProvider
         $this->leaveRoomOnTheDisk();
         $this->fallBackWithoutRedis();
         $this->protectSecrets();
+        $this->app->bind(ConfirmsAccountPassword::class, LockedPasswordConfirmation::class);
 
         $this->registerRealtime();
         // Who may open the Pulse dashboard, and what it records.

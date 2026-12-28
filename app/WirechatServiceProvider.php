@@ -285,6 +285,8 @@ class WirechatServiceProvider extends ServiceProvider
         $this->app->scoped(SecretChats::class);
         $this->app->scoped(ChatLocks::class);
         $this->app->scoped(AgeRestrictions::class);
+        // An application with its own limits on wrong passwords binds its own.
+        $this->app->bindIf(Contracts\ConfirmsAccountPassword::class, Services\PasswordConfirmation::class);
 
         $this->app->singleton('db.factory', SQLiteConnectionFactory::class);
         $this->app->alias('db.factory', ConnectionFactory::class);
