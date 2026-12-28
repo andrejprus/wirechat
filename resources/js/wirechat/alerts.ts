@@ -141,7 +141,7 @@ export function openChat({ url, conversation, panel }: ChatTarget) {
 
 async function show(title: string, options: Alert['options']) {
     // Phones show notifications only through a service worker.
-    const registration = await navigator.serviceWorker?.getRegistration().catch(() => undefined);
+    const registration = await navigator.serviceWorker?.getRegistration?.().catch(() => undefined);
 
     if (registration?.active) {
         // A restarted worker has forgotten its tabs.
