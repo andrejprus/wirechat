@@ -258,6 +258,9 @@ trait ManagesCases
             banDays: $bans === [] || $this->banDays === '' ? null : (int) $this->banDays,
             endSessions: $this->endSessions && $subject instanceof User);
 
+        // The upload as it arrived is not kept.
+        rescue(static fn () => $file?->delete(), report: false);
+
         $this->resetForm();
     }
 

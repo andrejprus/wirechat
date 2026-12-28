@@ -36,11 +36,6 @@ class Reports
 
         $stored = $screenshot ? MediaOptimizer::store($screenshot, 'moderation/reports', 'local', field: 'screenshot') : null;
 
-        // The upload as it arrived is not kept.
-        if ($stored && $screenshot instanceof TemporaryUploadedFile) {
-            rescue(static fn () => $screenshot->delete(), report: false);
-        }
-
         $report = Report::query()->create([
             'reporter_id' => $reporter->getKey(),
             'target_type' => $type,
@@ -56,6 +51,11 @@ class Reports
             'status' => 'new',
             'due_at' => now()->addDays((int) $this->settings->get('reports.due_days', 3)),
         ]);
+
+        // The upload as it arrived is not kept.
+        if ($stored && $screenshot instanceof TemporaryUploadedFile) {
+            rescue(static fn () => $screenshot->delete(), report: false);
+        }
 
         if ($group !== null) {
             $this->freezeWhenOften($group);

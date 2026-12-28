@@ -21,6 +21,7 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -116,6 +117,13 @@ class Settings extends Component
                 $journal->record($administrator, 'setting_changed', null, [$key => $before], [$key => $value]);
             }
         });
+
+        // The uploads as they arrived are not kept.
+        foreach ($this->uploads as $upload) {
+            if ($upload instanceof TemporaryUploadedFile) {
+                rescue(static fn () => $upload->delete(), report: false);
+            }
+        }
 
         $this->uploads = [];
         $this->notice = 'saved';

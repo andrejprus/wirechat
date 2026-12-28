@@ -16,6 +16,7 @@ use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\AttachmentMeta;
+use Wirechat\Wirechat\Support\MediaOptimizer;
 
 /** Persist a local fixture inside the caller's transaction, without live delivery. */
 final class DemoHistoryWriter
@@ -111,7 +112,15 @@ final class DemoHistoryWriter
             if ($bytes === false || $bytes === '') {
                 throw new RuntimeException('Missing sample photograph.');
             }
-            $meta = AttachmentMeta::fromLocalPath($source, $mime, strlen($bytes))->toArray();
+            $quality = MediaOptimizer::cleaningQuality();
+
+            if ($quality !== null) {
+                $image = MediaOptimizer::clean($bytes, null, $quality) ?? throw new RuntimeException('Unreadable sample photograph.');
+                [$bytes, $mime] = [$image['bytes'], $image['mime']];
+                $name = pathinfo($name, PATHINFO_FILENAME).'.'.$image['extension'];
+            }
+
+            $meta = AttachmentMeta::fromBytes($bytes, $mime)->toArray();
         } else {
             [$name, $bytes] = $file;
             $mime = 'text/plain';
