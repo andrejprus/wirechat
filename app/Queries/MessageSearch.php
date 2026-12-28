@@ -13,7 +13,7 @@ use Wirechat\Wirechat\Support\Like;
  */
 final class MessageSearch
 {
-    public const TYPES = ['media', 'gif', 'files', 'links', 'music', 'voice'];
+    public const TYPES = ['media', 'files', 'links', 'music', 'voice'];
 
     /** @param  Builder<Message>  $messages */
     public function __construct(private readonly Builder $messages)
@@ -83,8 +83,7 @@ final class MessageSearch
 
         match ($type) {
             'links' => $query->linkMessages(),
-            'media' => $this->files(fn (Builder $file) => $file->scopes(['notRecorded', 'visual', 'exceptGifAndSvg'])),
-            'gif' => $this->files(fn (Builder $file) => $file->scopes(['notRecorded', 'gifs'])),
+            'media' => $this->files(fn (Builder $file) => $file->scopes(['notRecorded', 'visual', 'exceptSvg'])),
             'music' => $this->files(fn (Builder $file) => $file->scopes(['notRecorded', 'audio'])),
             'voice' => $this->files(fn (Builder $file) => $file->scopes(['recorded'])),
             'files' => $this->files(fn (Builder $file) => $file->scopes(['notRecorded', 'documents'])),
