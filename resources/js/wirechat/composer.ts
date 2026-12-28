@@ -41,10 +41,13 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
             });
             // The other field is another destination, so choosing starts anew.
             this.$watch('$wire.editingMessageId', () => { this.openEmojiPicker = false; this.emojiPickerAwaited = 0; });
-            // Escape also takes back a picker that is still on its way.
+            // Escape also takes back a picker that is still on its way. Captured, because
+            // the button stops the event.
             this.$el.addEventListener?.('keydown', (event: KeyboardEvent) => {
                 if (event.key === 'Escape') this.emojiPickerAwaited = 0;
-            });
+            }, true);
+            // Nothing is left to send again once the last photo is gone or sent.
+            this.$watch('$wire.media', () => { if (!this.$wire.media?.length) originals.clear(); });
         },
         destroy() {
             this.layer?.stop();
@@ -204,6 +207,9 @@ export function wirechatComposer(footer: HTMLElement, uploadOptions: UploadOptio
             // Connecting the custom element starts its data request. Defer
             // that work until first use, then keep the selected tab and search.
             const open = () => {
+                // On a touch screen the keyboard would cover part of the picker.
+                const field = document.activeElement;
+                if (window.matchMedia?.('(pointer: coarse)').matches && field instanceof HTMLTextAreaElement) field.blur();
                 this.emojiPickerMounted = true;
                 this.openEmojiPicker = true;
             };
