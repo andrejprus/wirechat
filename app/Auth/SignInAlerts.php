@@ -24,6 +24,9 @@ final class SignInAlerts
 
     private const int BASELINE_DAYS = 90;
 
+    /** Session key: alerts put aside by a device that could not answer them. */
+    public const string HIDDEN = 'sign_in_alerts.hidden';
+
     private bool $available = false;
 
     public function __construct(private readonly TrustedDevices $devices) {}

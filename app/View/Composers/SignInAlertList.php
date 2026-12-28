@@ -24,7 +24,9 @@ class SignInAlertList
 
         if ($user instanceof User && $user->hasVerifiedEmail() && $this->alerts->available()) {
             $current = $this->devices->current(request(), $user);
-            $pending = $this->alerts->pending($user, $current);
+            $hidden = (array) session(SignInAlerts::HIDDEN, []);
+            $pending = array_values(array_filter($this->alerts->pending($user, $current),
+                static fn (array $alert): bool => ! in_array($alert['id'], $hidden, true)));
             $zone = $pending === [] ? null : ViewerZone::of($user);
 
             $data = [

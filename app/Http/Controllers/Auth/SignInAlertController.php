@@ -29,6 +29,18 @@ class SignInAlertController
         return back();
     }
 
+    /**
+     * Puts one alert aside in this session only. It stays unanswered, so the other
+     * devices of the account still see it.
+     */
+    public function hide(Request $request, int $alert): RedirectResponse
+    {
+        $this->user($request);
+        $request->session()->push(SignInAlerts::HIDDEN, $alert);
+
+        return back();
+    }
+
     /** Closes the reminder to change the password. */
     public function close(Request $request): RedirectResponse
     {

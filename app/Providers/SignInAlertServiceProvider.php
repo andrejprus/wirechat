@@ -26,6 +26,7 @@ class SignInAlertServiceProvider extends ServiceProvider
         Route::middleware(['web', 'auth', 'verified', 'throttle:30,1'])->controller(SignInAlertController::class)->group(function (): void {
             Route::post('/account/sign-ins/{alert}/confirm', 'confirm')->whereNumber('alert')->name('account.sign-ins.confirm');
             Route::post('/account/sign-ins/{alert}/reject', 'reject')->whereNumber('alert')->name('account.sign-ins.reject');
+            Route::post('/account/sign-ins/{alert}/hide', 'hide')->whereNumber('alert')->name('account.sign-ins.hide');
             Route::post('/account/sign-ins/close', 'close')->name('account.sign-ins.close');
         });
 

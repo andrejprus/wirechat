@@ -5,6 +5,12 @@
                 <h2 class="flex items-center gap-2 font-semibold"><x-wirechat::glyph name="shield" />{{ __('account::signins.heading') }}</h2>
                 <p class="mt-1">{{ $alert['label'] }}@if ($alert['ip']) · <span dir="ltr">{{ $alert['ip'] }}</span>@endif · {{ $alert['time'] }}</p>
                 <div class="mt-2 flex flex-wrap justify-end gap-2">
+                    @if (! $mayConfirm)
+                        <form method="POST" action="{{ route('account.sign-ins.hide', $alert['id']) }}">
+                            @csrf
+                            <x-wirechat::button variant="secondary" size="sm" type="submit" dusk="sign-in-hide-{{ $alert['id'] }}" icon="x">{{ __('account::announcements.close') }}</x-wirechat::button>
+                        </form>
+                    @endif
                     @if ($mayConfirm)
                         <form method="POST" action="{{ route('account.sign-ins.confirm', $alert['id']) }}">
                             @csrf
@@ -25,7 +31,7 @@
                 <div class="mt-2 flex flex-wrap justify-end gap-2">
                     <form method="POST" action="{{ route('account.sign-ins.close') }}">
                         @csrf
-                        <x-wirechat::button variant="secondary" size="sm" type="submit" dusk="sign-in-password-close" icon="close">{{ __('account::announcements.close') }}</x-wirechat::button>
+                        <x-wirechat::button variant="secondary" size="sm" type="submit" dusk="sign-in-password-close" icon="x">{{ __('account::announcements.close') }}</x-wirechat::button>
                     </form>
                     <div x-on:click="$root.hidden = true">
                         <x-wirechat::actions.open-chats-drawer component="app.settings.devices" :panel="$alertPanel" :with-list="true">

@@ -94,9 +94,10 @@ final class TrustedDevices
             }
 
             if ($new && ! $user->wasRecentlyCreated && $user->hasVerifiedEmail()
-                && ! app(SignInAlerts::class)->claim($user, $request->userAgent())) {
+                && ! rescue(static fn (): bool => app(SignInAlerts::class)->claim($user, $request->userAgent()), false)) {
                 $this->announce($request, $user);
-                app(SignInAlerts::class)->record($user, (int) $device->id, $request);
+                // A busy database must not turn a sign-in into an error.
+                rescue(static fn () => app(SignInAlerts::class)->record($user, (int) $device->id, $request));
             }
         }
 
@@ -125,7 +126,7 @@ final class TrustedDevices
         $this->identify($user, $device);
         $this->rewriteSessionRow($request);
         // Noted now, so it is no longer expected.
-        app(SignInAlerts::class)->claim($user, $request->userAgent());
+        rescue(static fn () => app(SignInAlerts::class)->claim($user, $request->userAgent()));
     }
 
     /**
