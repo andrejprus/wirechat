@@ -37,6 +37,7 @@ import { wirechatMediaViewer } from './wirechat/media-viewer';
 import { wirechatMemberCount } from './wirechat/member-count';
 import { wirechatStatusEmoji } from './wirechat/status-emoji';
 import { wirechatStatusExpiry } from './wirechat/status-expiry';
+import { wirechatStatusWindow } from './wirechat/status-window';
 import { wirechatActivity, wirechatPresence } from './wirechat/presence';
 import { wirechatPlayer } from './wirechat/player';
 import { wirechatRecorder } from './wirechat/recorder';
@@ -103,6 +104,7 @@ register({
     wirechatMediaViewer,
     wirechatMemberCount,
     wirechatStatusExpiry,
+    wirechatStatusWindow,
     wirechatActivity,
     wirechatRecorder,
     wirechatScrollLatest, wirechatSheet,

@@ -2,7 +2,7 @@
 <x-wirechat::settings-page :title="__('wirechat::status.title')" :title-id="'wc-title-'.$this->getId()" heading-dusk="status-heading" :home="true">
     @include('wirechat::livewire.scripts')
 
-    <div class="wc-settings-body space-y-4">
+    <div class="wc-settings-body space-y-4" x-data="wirechatStatusWindow" x-on:wc-status-kept.window="toTop()">
         <p class="px-3 text-sm text-zinc-600 dark:text-zinc-400">{{ __('wirechat::status.hint') }}</p>
 
         @if ($current)

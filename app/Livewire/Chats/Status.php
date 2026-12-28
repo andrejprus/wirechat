@@ -13,6 +13,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\OffersEmojiCatalog;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\StatusChoice;
 use Wirechat\Wirechat\Panel;
@@ -27,6 +28,7 @@ class Status extends ModalComponent
     use OffersEmojiCatalog;
     use RateLimitsActions;
     use ReauthorizesDialog;
+    use SendsToasts;
     use Widget;
 
     /** Ready statuses: each fills the form, which may still be changed. */
@@ -124,28 +126,34 @@ class Status extends ModalComponent
         if ($this->withinRateLimit('status')) {
             app(StatusChoices::class)->keep($owner, $text, $emoji);
             $this->resetValidation();
+            $this->notifyDone(__('wirechat::toasts.quick_kept'), emoji: $emoji);
+            $this->dispatch('wc-status-kept');
         }
     }
 
     public function removeChoice(mixed $id): void
     {
         app(StatusChoices::class)->forget($this->choiceOwner(), $this->choiceId($id));
+        $this->notifyDone(__('wirechat::toasts.quick_removed'));
     }
 
     public function clearRecent(): void
     {
         app(StatusChoices::class)->forgetRecent($this->choiceOwner());
+        $this->notifyDone(__('wirechat::toasts.recent_cleared'));
     }
 
     public function removePreset(mixed $key): void
     {
         abort_unless(is_string($key) && isset(self::PRESETS[$key]), 422);
         app(StatusChoices::class)->hide($this->choiceOwner(), $key);
+        $this->notifyDone(__('wirechat::toasts.quick_removed'));
     }
 
     public function restorePresets(): void
     {
         app(StatusChoices::class)->restore($this->choiceOwner());
+        $this->notifyDone(__('wirechat::toasts.presets_restored'));
     }
 
     public function save(): void
@@ -175,6 +183,13 @@ class Status extends ModalComponent
         $this->text = $text;
         $this->resetValidation();
         $this->dispatch('wc-profile-updated');
+        $this->notifyDone($this->lasting($end), __('wirechat::toasts.status_set'), $emoji);
+
+        // Back to the list of chats. Not forced: a window left behind keeps what was typed in it.
+        $this->skipPreviousModals(100);
+        $this->closeWirechatModal();
+        $this->closeChatListDrawer();
+        $this->skipRender();
     }
 
     public function clear(): void
@@ -191,6 +206,7 @@ class Status extends ModalComponent
         $this->reset('text', 'emoji', 'duration', 'until');
         $this->resetValidation();
         $this->dispatch('wc-profile-updated');
+        $this->notifyDone(__('wirechat::toasts.status_cleared'));
     }
 
     public function render(): View
@@ -232,6 +248,21 @@ class Status extends ModalComponent
     public static function authorizeDialogAccess(Panel $panel, array $arguments): void
     {
         abort_unless($panel->hasStatuses() && auth()->check(), 403, __('wirechat::errors.resource_forbidden'));
+    }
+
+    /** How long a status that ends at this time is shown, in the viewer's zone and formats. */
+    private function lasting(?CarbonImmutable $end): string
+    {
+        if ($end === null) {
+            return __('wirechat::toasts.status_no_end');
+        }
+
+        $local = $end->setTimezone($this->zone());
+        $formats = app(DateFormats::class)->current();
+
+        return __('wirechat::status.until', [
+            'time' => $local->isSameDay(CarbonImmutable::now($this->zone())) ? $formats->time($local) : $formats->dateTime($local),
+        ]);
     }
 
     /**
