@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Wirechat\Wirechat\Support\WriteTransaction;
 
@@ -38,6 +39,9 @@ final class SignInLocks
 
     /** Shorter: this one also stops the owner on a new device. */
     private const array ACCOUNT_SECONDS = [60, 300, 900];
+
+    /** Sign-ins to one account in any five minutes, from all addresses that are not a known device. */
+    private const int ACCOUNT_CEILING = 30;
 
     /** A counter without a failure for this long starts again. */
     public const int FORGET_HOURS = 24;
@@ -67,10 +71,26 @@ final class SignInLocks
             return $this->count(['device' => $this->key('device', $email, $device)], $user, $email, $ip);
         }
 
-        return $this->count([
+        // An address past its first round no longer adds to the account's counter,
+        // so many of them together are capped here as well.
+        $ceiling = 'auth-login-account:'.$email;
+
+        if (RateLimiter::tooManyAttempts($ceiling, self::ACCOUNT_CEILING)) {
+            return new LockAttempt(wait: max(1, RateLimiter::availableIn($ceiling)));
+        }
+
+        $attempt = $this->count([
             'source' => $this->key('source', $email, $this->network($ip)),
             'account' => $this->key('account', $email),
         ], $user, $email, $ip);
+
+        if ($attempt->wait > 0) {
+            return $attempt;
+        }
+
+        return RateLimiter::hit($ceiling, 300) > self::ACCOUNT_CEILING
+            ? new LockAttempt(wait: max(1, RateLimiter::availableIn($ceiling)))
+            : new LockAttempt(keys: $attempt->keys, locked: $attempt->locked, user: $user, ceiling: $ceiling);
     }
 
     /** Counts a password asked again of somebody signed in. */
@@ -81,11 +101,17 @@ final class SignInLocks
             : new LockAttempt;
     }
 
-    /** The password was right. */
+    /** The password was right. The account's row stays, as it says when the owner was last told. */
     public function succeeded(LockAttempt $attempt): void
     {
         if ($attempt->keys !== []) {
-            DB::table('sign_in_locks')->whereIn('key', $attempt->keys)->delete();
+            $counted = static fn (): Builder => DB::table('sign_in_locks')->whereIn('key', $attempt->keys);
+            $counted()->where('scope', 'account')->update(['failures' => 0, 'locked_until' => null]);
+            $counted()->where('scope', '!=', 'account')->delete();
+        }
+
+        if ($attempt->ceiling !== null) {
+            RateLimiter::clear($attempt->ceiling);
         }
     }
 

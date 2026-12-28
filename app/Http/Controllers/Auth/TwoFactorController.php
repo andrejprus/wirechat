@@ -54,9 +54,7 @@ class TwoFactorController extends AuthController
         $failures = TwoFactor::failuresKey($user);
 
         if (RateLimiter::tooManyAttempts($failures, self::FAILURES_A_DAY)) {
-            throw ValidationException::withMessages([
-                'throttle' => __('app::auth.errors.throttle', ['seconds' => RateLimiter::availableIn($failures)]),
-            ]);
+            $this->refuseLocked(RateLimiter::availableIn($failures));
         }
 
         if (! $this->twoFactor->accepts($user, $code)) {
