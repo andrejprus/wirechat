@@ -3,7 +3,7 @@ import type { AccessWire } from './access';
 import { followLayer } from './layers';
 
 interface GroupActions {
-    interceptMessage(name: 'updateGroupName' | 'loadMore', callback: (hooks: {
+    interceptMessage(name: 'updateGroupName', callback: (hooks: {
         onSuccess(handler: (hooks: { onMorphed(handler: Stop): void }) => void): void;
     }) => void): Stop;
 }
@@ -126,32 +126,14 @@ export function wirechatMemberLimit() {
 }
 
 export function wirechatMembers() {
-    let stop: Stop | undefined;
     let layer: ReturnType<typeof followLayer> | undefined;
-    return component<GroupActions>()({
+    return component()({
         openMemberMenu: null as Id | null,
         init() {
             layer = followLayer(this.$el, () => { this.openMemberMenu = null; });
             this.$watch('openMemberMenu', () => layer?.set(this.openMemberMenu !== null));
-            stop = this.$wire.interceptMessage('loadMore', ({ onSuccess }) => {
-                const last = this.$refs.members?.lastElementChild;
-                const dialog = this.$root.closest('[role=dialog]');
-                const button = this.$refs.loadMembers;
-                if (!last || !button) return;
-
-                // Disabling or removing the pager can drop keyboard focus on the document.
-                onSuccess(({ onMorphed }) => onMorphed(() => {
-                    if (!last.isConnected || last.closest('[inert]')) return;
-                    if (![button, document.body, dialog].includes(document.activeElement)) return;
-                    const next = last.nextElementSibling;
-                    if (next instanceof HTMLElement) {
-                        (next.querySelector<HTMLElement>('button[aria-expanded]') ?? next).focus();
-                    }
-                }));
-            });
         },
         destroy() {
-            stop?.();
             layer?.stop();
         },
         toggleMemberMenu(id: Id) {

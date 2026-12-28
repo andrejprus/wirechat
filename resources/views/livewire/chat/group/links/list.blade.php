@@ -61,13 +61,6 @@
     </div>
 
     @if ($canLoadMore)
-        <x-wirechat::button
-            variant="secondary"
-            full-width
-            wire:click="loadMore"
-            wire:loading.attr="disabled" icon="down"
-        >
-            {{ __('wirechat::chat.group.invite_link.actions.load_more.label') }}
-        </x-wirechat::button>
+        <x-wirechat::load-more dusk="loadMoreButton" :progress="$additionalInvites->count()" />
     @endif
 </x-wirechat::section>

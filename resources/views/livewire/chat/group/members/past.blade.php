@@ -26,9 +26,7 @@
                 </ul>
 
                 @if ($canLoadMore)
-                    <x-wirechat::load-more wire:click="loadMore" wire:loading.attr="disabled" wire:target="loadMore">
-                        {{ __('wirechat::chat.group.members.actions.load_more.label') }}
-                    </x-wirechat::load-more>
+                    <x-wirechat::load-more :progress="$this->page" />
                 @endif
             @endif
         </section>

@@ -28,6 +28,10 @@ const marked = ['ring-2', 'ring-offset-2', 'ring-primary-500'];
 export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
     let requestedEdge: Id | null = null;
     let filledFrom: Id | null = null;
+    let filledNewer: Id | null = null;
+    let fillFailures = 0;
+    let fillRetry: number | undefined;
+    let touchedAt: number | undefined;
     let renderedTail = $wire.newerId;
     // Both controllers use the same test. A hidden widget can still have
     // dimensions and a virtual spacer can reach the bottom without the row.
@@ -283,16 +287,56 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             if (!viewport || this.initializing || this.disposed || viewport.pagingBlocked || !el.clientHeight) return;
             const fits = el.scrollHeight - el.clientHeight <= 1;
             this.canPageWithoutScroll = fits;
-            // Only fill a visible, live end. Do not evict the tail, chase a
-            // jump, retry a failed cursor in a loop or turn a read into a write.
-            if (!fits || this.loadingOlder || this.loadingNewer || this.centering || !$wire.canLoadOlder ||
-                $wire.canLoadNewer || $wire.anchorId != null || filledFrom === $wire.olderId ||
-                document.visibilityState !== 'visible' || !tailVisible(el)) return;
-            const count = Object.values($wire.loadedMessages).flat().length;
+            // Fill only what is on screen and only up to the window's limit, so
+            // nothing in view is evicted. Ask once for each cursor.
+            if (!fits || this.loadingOlder || this.loadingNewer || this.centering ||
+                document.visibilityState !== 'visible') return;
+            const count = Object.values($wire.loadedMessages ?? {}).flat().length;
             const limit = Number(el.dataset.wcHistoryLimit);
             if (!Number.isInteger(limit) || count + $wire.chunk > limit) return;
+            if ($wire.canLoadNewer) {
+                if (filledNewer === $wire.newerId) return;
+                filledNewer = $wire.newerId;
+                void this.loadNewerIfNeeded();
+                return;
+            }
+            if (!$wire.canLoadOlder || $wire.anchorId != null || filledFrom === $wire.olderId || !tailVisible(el)) return;
             filledFrom = $wire.olderId;
             this.loadOlderWithStableScroll();
+        },
+
+        // A history that fits sends no scroll events. The reader's gesture pages
+        // it, also past the limit and after a request that failed.
+        pageWithoutScroll(direction: number) {
+            if (!direction || !el.clientHeight || el.scrollHeight - el.clientHeight > 1) return;
+            if (direction < 0) this.loadOlderWithStableScroll();
+            else this.loadNewerIfNeeded();
+        },
+
+        onTouchStart(event: TouchEvent) {
+            touchedAt = event.touches[0]?.clientY;
+        },
+
+        onTouchEnd(event: TouchEvent) {
+            const end = event.changedTouches[0]?.clientY;
+            if (touchedAt != null && end != null && Math.abs(end - touchedAt) > 30) this.pageWithoutScroll(touchedAt - end);
+            touchedAt = undefined;
+        },
+
+        onPageKey(event: KeyboardEvent) {
+            if (event.target !== el) return;
+            if (['ArrowUp', 'PageUp', 'Home'].includes(event.key)) this.pageWithoutScroll(-1);
+            else if (['ArrowDown', 'PageDown', 'End'].includes(event.key)) this.pageWithoutScroll(1);
+        },
+
+        // A fill that failed is tried again a few times; then the next gesture asks.
+        retryFill() {
+            if (fillRetry !== undefined || fillFailures >= 3 || this.disposed) return;
+            fillRetry = setTimeout(() => {
+                fillRetry = undefined;
+                filledFrom = filledNewer = null;
+                this.fillViewport();
+            }, 1000 * 3 ** fillFailures++);
         },
 
         // First visible row, shared by both paging directions.
@@ -499,10 +543,12 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
 
                 // Hydration may have removed the older cursor before the call.
                 this.restoreAfterOlderLoaded();
+                fillFailures = 0;
             } catch (error) {
                 this.pendingPrependRestore = false;
                 this.loadingOlder = false;
                 this.captureAnchor();
+                this.retryFill();
             }
         },
 
@@ -525,12 +571,14 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
                 this.fillViewport();
             };
             return $wire.loadNewer().then(() => this.queueFrame(() => {
+                fillFailures = 0;
                 // A composer or a host can still resize in the first frame.
                 // Keep the old anchor until the new end has its final geometry.
                 if (!$wire.canLoadNewer && requestedEdge !== $wire.newerId) this.queueFrame(finish);
                 else finish();
             }), () => {
                 this.loadingNewer = false;
+                this.retryFill();
             });
         },
 
@@ -640,6 +688,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             afterIntersection = undefined;
             observedTail = null;
             stopTailObserver = undefined;
+            clearTimeout(fillRetry);
             this.stopPrependResizeObserver();
         },
 
@@ -651,6 +700,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         onWheel(event: WheelEvent) {
             const seq = ++wheelSeq;
             if (!event.deltaY || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            this.pageWithoutScroll(event.deltaY);
             if (this.prependRestoreQueued) wheelPending = true;
 
             // WebKit can deliver a wheel after a clamp has already canceled

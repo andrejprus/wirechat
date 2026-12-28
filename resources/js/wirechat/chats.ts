@@ -204,6 +204,22 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
             return this.loadNextPage();
         },
 
+        overflows(): boolean {
+            const list = this.$refs.chatList;
+            return !!list && list.scrollHeight > list.clientHeight + 1;
+        },
+
+        // For the ends of the list. Past its window a list that does not overflow
+        // shows both ends at once, and they would undo each other for ever.
+        autoLoadNext() {
+            if (this.$wire.windowStart != null && !this.overflows()) return false;
+            return this.loadNextPage();
+        },
+
+        autoLoadPrevious() {
+            return this.overflows() ? this.loadPreviousPage() : false;
+        },
+
         loadNextPage() {
             return this.loadPage(this.$wire.canLoadMore, () => this.$wire.loadMore());
         },
@@ -213,12 +229,13 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
         },
 
         async loadPage(available: boolean, load: () => Promise<void>) {
-            if (this.loadingMore || this.pendingSearches || !available) return;
+            if (this.loadingMore || this.pendingSearches || !available) return false;
 
             this.loadingMore = true;
             try {
                 this.captureAnchor();
                 await load();
+                return true;
             } finally {
                 this.loadingMore = false;
             }

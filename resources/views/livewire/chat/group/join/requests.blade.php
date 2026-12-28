@@ -95,15 +95,7 @@
             </div>
 
             @if ($hasMoreRequests)
-                <div class="flex justify-center pt-2">
-                    <x-wirechat::button
-                        variant="plain"
-                        wire:loading.attr="disabled"
-                        wire:click="loadMore"
-                        class="inline-flex disabled:cursor-not-allowed disabled:opacity-80 items-center justify-center rounded-md px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-[var(--wc-light-secondary)] dark:text-gray-200 dark:hover:bg-[var(--wc-dark-secondary)]" icon="down">
-                        {{ __('wirechat::chat.group.join.requests.actions.load_more.label') }}
-                    </x-wirechat::button>
-                </div>
+                <x-wirechat::load-more dusk="loadMoreButton" :progress="$requests->count()" />
             @endif
         </div>
     </section>

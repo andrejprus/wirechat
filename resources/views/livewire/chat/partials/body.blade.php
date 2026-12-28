@@ -15,6 +15,9 @@
     @contextmenu="messageMenu($event)"
     @click.capture="afterMessagePress($event)"
     @wheel.passive="onWheel($event)"
+    @touchstart.passive="onTouchStart($event)"
+    @touchend.passive="onTouchEnd($event)"
+    @keydown="onPageKey($event)"
     @scroll="onScroll()"
     @visibilitychange.document="readPosition(el)"
     @scroll-bottom.window="onScrollBottom($event)"
@@ -33,22 +36,6 @@
     <div x-cloak wire:loading.delay.class.remove="invisible" wire:target="loadOlder" class="invisible transition-all duration-300 ">
         <x-wirechat::loading-spin class="wc-chip box-content rounded-full p-1" />
     </div>
-
-    @if ($usesHistoryViewport)
-        {{-- When even the server window fits, there is no scroll event to request a page. --}}
-        <div wire:key="history-navigation" x-cloak x-show="$data.canPageWithoutScroll" class="absolute inset-x-0 top-2 flex justify-center gap-2">
-            <x-wirechat::button variant="plain" data-wc-history-older x-show="$wire.canLoadOlder" @click="loadOlderWithStableScroll()"
-                x-bind:disabled="loadingOlder || loadingNewer"
-                class="wc-chip rounded-full px-3 py-1 text-xs" icon="up">
-                {{ __('wirechat::chats.labels.load_more') }}
-            </x-wirechat::button>
-            <x-wirechat::button variant="plain" data-wc-history-newer x-show="$wire.canLoadNewer" @click="loadNewerIfNeeded()"
-                x-bind:disabled="loadingOlder || loadingNewer"
-                class="wc-chip rounded-full px-3 py-1 text-xs" icon="down">
-                {{ __('wirechat::chats.labels.load_more') }}
-            </x-wirechat::button>
-        </div>
-    @endif
 
     {{-- Each spacer cancels its own flex gap. Keep both outside the conditional message loop. --}}
     <div wire:key="history-before" data-wc-history-spacer="before" aria-hidden="true" class="pointer-events-none -mt-1 shrink-0"></div>

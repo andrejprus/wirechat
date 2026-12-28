@@ -183,11 +183,8 @@
             <span class="m-auto">{{__('wirechat::chat.group.members.labels.no_members_found')}}</span>
             @endif
 
-            {{-- Load more button --}}
             @if ($canLoadMore)
-                <x-wirechat::load-more dusk="loadMoreButton" x-ref="loadMembers" wire:click="loadMore" wire:loading.attr="disabled" wire:target="loadMore">
-                    {{__('wirechat::chat.group.members.actions.load_more.label')}}
-                </x-wirechat::load-more>
+                <x-wirechat::load-more dusk="loadMoreButton" :progress="$participants->count()" />
             @endif
 
         </section>

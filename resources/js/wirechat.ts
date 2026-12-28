@@ -7,6 +7,7 @@ import { wirechatActions } from './wirechat/actions';
 import { wirechatAvatar } from './wirechat/avatar';
 import { wirechatCalendar } from './wirechat/calendar';
 import { wirechatChat } from './wirechat/chat';
+import { wirechatAutoLoad } from './wirechat/auto-load';
 import { wirechatChats } from './wirechat/chats';
 import { wirechatChatMenu } from './wirechat/chat-menu';
 import { wirechatAttachments, wirechatComposer, wirechatDraft, wirechatEditor } from './wirechat/composer';
@@ -73,6 +74,7 @@ register({
     wirechatActivity,
     wirechatRecorder,
     wirechatScrollLatest,
+    wirechatAutoLoad,
     wirechatGroupField,
     wirechatInfoActions,
     wirechatJoinRequests,
