@@ -20,6 +20,8 @@
 
     @include('wirechat::livewire.chat.partials.profile-card')
 
+    @include('wirechat::livewire.chat.partials.lock-row')
+
     @if (($contactLists ?? null) !== null)
         @include('wirechat::livewire.chat.partials.contact-lists')
     @endif

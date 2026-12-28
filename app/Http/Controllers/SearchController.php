@@ -21,6 +21,7 @@ use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Policies\ConversationPolicy;
 use Wirechat\Wirechat\Queries\MessageSearch;
 use Wirechat\Wirechat\Services\AgeRestrictions;
+use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Like;
 use Wirechat\Wirechat\Support\MediaDuration;
@@ -44,6 +45,7 @@ class SearchController
         $chat = Wirechat::conversationModelClass()::find($conversation);
         // The same answer for a chat that is not there and one that is not theirs.
         abort_unless($chat !== null && Access::conversation($user, 'viewChat', $chat), 404);
+        abort_if(app(ChatLocks::class)->isClosed($chat->getKey(), $user), 423);
 
         $input = $this->input($request);
         $zone = $this->timezone($input['timezone'] ?? null);
@@ -80,7 +82,9 @@ class SearchController
             ->whereNotIn($conversations->getModel()->getQualifiedKeyName(), app(AgeRestrictions::class)->lockedConversations($user));
         $listed = $panel->applyConversationsQueryModifier($conversations, $user)
             ->select($conversations->getModel()->getQualifiedKeyName())->reorder();
-        $messages = Wirechat::messageModelClass()::query()->whereIn('conversation_id', $listed);
+        $messages = Wirechat::messageModelClass()::query()->whereIn('conversation_id', $listed)
+            // A chat with a PIN is searched from inside only, once it is open.
+            ->whereNotIn('conversation_id', app(ChatLocks::class)->lockedConversations($user));
 
         // Files of a request that was not accepted stay unseen.
         if ($panel->hasMessageRequests()) {

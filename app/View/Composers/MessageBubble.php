@@ -42,7 +42,14 @@ class MessageBubble extends Composer
 
         $segments = Mentions::mark($segments, $message?->meta['mentions'] ?? null, $component->auth);
 
+        // Deleting a part leaves the others their numbers, which is what they were sent as.
+        $split = data_get($message?->meta, 'split');
+        // Decided here, not measured in the browser, so that the history does not move.
+        $folds = $panel->hasMessageSplitting() && (mb_strlen($body) > 1200 || substr_count($body, "\n") >= 20);
+
         return [
+            'split' => is_array($split) ? $split : null,
+            'folds' => $folds,
             'isSameAsNext' => $isSameAsNext,
             'isNotSameAsNext' => ! $isSameAsNext,
             'isSameAsPrevious' => $isSameAsPrevious,

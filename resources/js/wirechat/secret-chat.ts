@@ -60,6 +60,7 @@ function controller(root: HTMLElement) {
     let drawn = '';
     let read_up_to = 0;
     let seen = 0;
+    let used = false;
     let pending: { text: string; uuid: string } | undefined;
     let replying: Shown | undefined;
     let editing: Shown | undefined;
@@ -177,7 +178,15 @@ function controller(root: HTMLElement) {
         device ??= await read<LocalDevice>(at('device'));
         if (!device) return;
         const visible = read_up_to > seen && document.visibilityState === 'visible';
-        const next = await call<State>('GET', `${config.urls.state}?device=${device.uuid}${visible ? '&visible=1' : ''}`);
+        let next: State;
+        try {
+            next = await call<State>('GET', `${config.urls.state}?device=${device.uuid}${visible ? '&visible=1' : ''}${used ? '&active=1' : ''}`);
+        used = false;
+        } catch (error) {
+            if (error instanceof Refused && (error.status === 403 || error.status === 404)) removed();
+
+            throw error;
+        }
         if (visible) seen = read_up_to;
 
         const mine = next.identities[config.me];
@@ -330,10 +339,21 @@ function controller(root: HTMLElement) {
             const target = { conversation: config.conversation, version, recipient };
             wraps.push(await wrapChatKey(raw, target, await publicFor(recipient, state), device));
         }
-        if (![config.me, config.peer].every(owner => state!.recipients.includes(`recovery:${owner}`))) throw new Refused(409);
+        const needed = config.group ? [config.me] : [config.me, config.peer];
+        if (!needed.every(owner => state!.recipients.includes(`recovery:${owner}`))) throw new Refused(409);
         const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+        const check = await keyCheck(config.conversation, version, raw);
         raw.fill(0);
-        await call('POST', config.urls.keys, { version, device: device.uuid, wraps });
+        let epoch = {};
+        if (config.group) {
+            const made = {
+                version, members: state.members, recipients: state.recipients, commitment: check,
+                signer: config.me, signerDevice: device.uuid,
+            };
+            epoch = { members: state.members, commitment: check, signature: await signEpoch(config.conversation, made, device.sign) };
+        }
+        await call('POST', config.urls.keys, { version, device: device.uuid, wraps, ...epoch });
+        await write(at('check', config.conversation, version), check);
         await write(at('key', config.conversation, version), key);
         await write(at('top', config.conversation), version);
 
@@ -403,10 +423,19 @@ function controller(root: HTMLElement) {
         }, { signal: listeners.signal });
     }
 
+    for (const name of ['pointerdown', 'keydown', 'wheel', 'touchstart']) {
+        root.addEventListener(name, () => { used = true; }, { signal: listeners.signal, passive: true });
+    }
+
     function schedule() {
         if (gone) return;
         timer = window.setTimeout(async () => {
-            if (document.visibilityState === 'visible') await serially(refresh).catch(() => {});
+            if (document.visibilityState === 'visible') {
+                // A chat behind a PIN that closed leaves the screen: the page asks for the PIN.
+                await serially(refresh).catch(error => {
+                    if (error instanceof Refused && error.status === 423) window.location.reload();
+                });
+            }
             schedule();
         }, INTERVAL);
     }

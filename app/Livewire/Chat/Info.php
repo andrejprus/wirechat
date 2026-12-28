@@ -12,6 +12,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\ContactList;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\ContactLists;
 use Wirechat\Wirechat\Support\Access;
 
@@ -158,6 +159,7 @@ class Info extends ModalComponent
     protected function authorizeDialog(): void
     {
         abort_unless(Access::conversation(auth()->user(), 'viewChat', $this->conversation), 403, __('wirechat::errors.resource_forbidden'));
+        abort_if(app(ChatLocks::class)->isClosed($this->conversation->getKey(), auth()->user()), 403, __('wirechat::chat_lock.is_locked'));
         abort_if($this->conversation->isGroup(), 403, __('wirechat::chat.info.messages.invalid_conversation_type_error'));
     }
 }

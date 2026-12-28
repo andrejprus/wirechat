@@ -9,6 +9,7 @@ use Wirechat\Wirechat\Panel\Concerns\HasAttachments;
 use Wirechat\Wirechat\Panel\Concerns\HasAuth;
 use Wirechat\Wirechat\Panel\Concerns\HasBroadcasting;
 use Wirechat\Wirechat\Panel\Concerns\HasChatActions;
+use Wirechat\Wirechat\Panel\Concerns\HasChatLocks;
 use Wirechat\Wirechat\Panel\Concerns\HasChatMiddleware;
 use Wirechat\Wirechat\Panel\Concerns\HasChatsSearch;
 use Wirechat\Wirechat\Panel\Concerns\HasColors;
@@ -59,6 +60,7 @@ class Panel
     use HasAuth;
     use HasBroadcasting;
     use HasChatActions;
+    use HasChatLocks;
     use HasChatMiddleware;
     use HasChatsSearch;
     use HasColors;

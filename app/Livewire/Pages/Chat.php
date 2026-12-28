@@ -6,6 +6,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
+use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\Access;
 
@@ -35,7 +36,9 @@ class Chat extends Component
 
     public function render()
     {
-        return view('wirechat::livewire.pages.chat')
+        return view('wirechat::livewire.pages.chat', [
+            'chatLocked' => app(ChatLocks::class)->isClosed($this->conversation->getKey(), auth()->user()),
+        ])
             ->title(__('wirechat::chats.labels.heading'))
             ->layout($this->panel()->getLayout());
     }

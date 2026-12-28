@@ -69,7 +69,7 @@ export function wirechatAccess() {
 // After a denial the next history hit must go through the route again.
 let requireFreshHistory = false;
 
-function invalidateHistory() {
+export function invalidateHistory() {
     requireFreshHistory = true;
     document.addEventListener('livewire:navigate', checkCachedVisit);
 }

@@ -76,6 +76,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Services\AgeRestrictions;
+use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\ColorService;
 use Wirechat\Wirechat\Services\MembershipMessages;
 use Wirechat\Wirechat\Services\Privacy;
@@ -270,6 +271,7 @@ class WirechatServiceProvider extends ServiceProvider
         $this->app->scoped(Privacy::class);
         $this->app->scoped(MessageSignatures::class);
         $this->app->scoped(SecretChats::class);
+        $this->app->scoped(ChatLocks::class);
         $this->app->scoped(AgeRestrictions::class);
 
         $this->app->singleton('db.factory', SQLiteConnectionFactory::class);
@@ -335,6 +337,8 @@ class WirechatServiceProvider extends ServiceProvider
         // Chat/Group related components
         Livewire::component('wirechat.chat', Chat::class);
         Livewire::component('wirechat.chat.info', Info::class);
+        Livewire::component('wirechat.chat.lock', LockScreen::class);
+        Livewire::component('wirechat.chat.lock-settings', LockSettings::class);
         Livewire::component('wirechat.chat.group.info', GroupInfo::class);
         Livewire::component('wirechat.chat.drawer', Drawer::class);
         Livewire::component('wirechat.chat.shared', SharedMedia::class);

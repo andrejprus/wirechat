@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Http\Requests\ShowAttachmentRequest;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithAttachmentDownloads;
+use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Support\MessageSignatures;
 use Wirechat\Wirechat\Support\Thumbnails;
 
@@ -30,6 +31,22 @@ class AttachmentController extends Controller
         abort_unless($disk->exists($file->file_path), 404);
 
         return $this->serve((string) $file->file_path, (string) $file->mime_type, $this->downloadName($file));
+    }
+
+    /** A file of a chat with a PIN must not stay readable in the browser's cache once it closes. */
+    private function cacheControl(): string
+    {
+        $user = auth()->user();
+        $file = request()->route('attachment');
+
+        if ($user === null || ! is_numeric($file) || app(ChatLocks::class)->lockedConversations($user) === []) {
+            return 'private, max-age=300';
+        }
+
+        $attachment = Wirechat::attachmentModelClass()::query()->find($file);
+        $conversation = $attachment === null ? null : $this->resolveAttachmentConversation($attachment);
+
+        return app(ChatLocks::class)->has($conversation?->getKey(), $user) ? 'no-store, private' : 'private, max-age=300';
     }
 
     /**
@@ -56,7 +73,7 @@ class AttachmentController extends Controller
         $inline = $mime === 'application/pdf'
             || (Str::startsWith($mime, ['image/', 'video/', 'audio/']) && ! str_contains($mime, 'svg'));
         $disposition = $inline ? 'inline' : 'attachment';
-        $headers = ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, max-age=300'];
+        $headers = ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => $this->cacheControl()];
 
         // The type that decided the disposition is the one the browser gets. A guess from
         // the content could differ, and calls an audio-only WebM or MP4 (a voice message) a video.

@@ -45,7 +45,14 @@ class ChatFooter extends Composer
         // The key itself comes back where neither the locale nor the fallback is shipped.
         $emojiPickerI18n = __('wirechat::chat.emoji_picker');
 
+        // The counter's sentences, with the plural forms of the language.
+        $splitLabels = [];
+        for ($count = 2; $panel->hasMessageSplitting() && $count <= $panel->getMaxMessageParts(); $count++) {
+            $splitLabels[$count] = trans_choice('wirechat::splitting.will_send', $count, ['count' => $count]);
+        }
+
         return [
+            'splitLabels' => json_encode($splitLabels, JSON_FORCE_OBJECT),
             'hasEmojiPicker' => $panel->hasEmojiPicker(),
             'hasMediaUploads' => $hasMediaUploads,
             // With one kind of attachment there is nothing to choose between.

@@ -12,6 +12,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\UnreadMessages;
+use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Settings\UserSettings;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Mute;
@@ -168,6 +169,10 @@ class DeviceFeedController
             return null;
         }
 
+        if (app(ChatLocks::class)->has($conversation->getKey(), $user)) {
+            return $this->locked($panel, $conversation, $settings, $muted ? $latest->count() : $unread, $latest->first());
+        }
+
         $group = $conversation->isGroup();
         $title = $group
             ? ($conversation->group?->name ?: __('wirechat::chat.group.invite_link.page.labels.group_fallback'))
@@ -193,6 +198,34 @@ class DeviceFeedController
                 ),
                 'at' => (int) ($message->created_at?->getTimestampMs() ?? 0),
             ])->all(),
+        ];
+    }
+
+    /**
+     * A chat with a PIN: that something new is in it, naming no person, chat or text.
+     *
+     * @return array<string, mixed>
+     */
+    private function locked(Panel $panel, Conversation $conversation, UserSettings $settings, int $unread, Message $latest): array
+    {
+        $app = (string) config('app.name');
+
+        return [
+            'id' => (string) $conversation->getKey(),
+            'path' => parse_url($panel->chatUrl($conversation->getKey()), PHP_URL_PATH),
+            'title' => $app,
+            'group' => false,
+            'unread' => $unread,
+            'mode' => NotificationContent::GENERIC->value,
+            'sound' => $settings->sound_enabled,
+            'avatar' => null,
+            'messages' => [[
+                'id' => (string) $latest->getKey(),
+                'sender' => $app,
+                'avatar' => null,
+                'text' => __('wirechat::chat_lock.new_message'),
+                'at' => (int) ($latest->created_at?->getTimestampMs() ?? 0),
+            ]],
         ];
     }
 

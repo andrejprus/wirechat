@@ -253,7 +253,11 @@ class SecretChats
 
     public function version(mixed $conversationId): int
     {
-        return (int) $this->query('keys')->where('conversation_id', $conversationId)->max('version');
+        // Wraps go with revoked browsers: the epochs keep a number from being used twice.
+        return max(
+            (int) $this->query('keys')->where('conversation_id', $conversationId)->max('version'),
+            (int) $this->query('epochs')->where('conversation_id', $conversationId)->max('version'),
+        );
     }
 
     /**

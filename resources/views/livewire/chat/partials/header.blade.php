@@ -109,6 +109,12 @@
                         <x-wirechat::icons.bell-slash />
                     </x-wirechat::header-button>
                 @endif
+                @if ($hasChatLock ?? false)
+                    <x-wirechat::header-button dusk="chat-lock-now" wire:click="lockChatNow"
+                        aria-label="{{ __('wirechat::chat_lock.lock_now') }}" title="{{ __('wirechat::chat_lock.lock_now') }}">
+                        <x-wirechat::glyph name="lock" bare class="size-5" stroke="1.9" />
+                    </x-wirechat::header-button>
+                @endif
                 @if (! $hasChatMenu)
                     <div class="wc-single-action">
                         @if ($this->isWidget() || $chatsRoute === null)

@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Queries\ConversationMedia;
+use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Support\Access;
 
 /** The photos and videos the viewer of a chat moves between. */
@@ -30,6 +31,7 @@ class MediaController
         // The same answer for a chat that is not there and one that is not theirs.
         abort_unless($chat !== null && Access::conversation($user, 'viewChat', $chat)
             && ! $chat->hidesAttachmentsFrom($user, $panel), 404);
+        abort_if(app(ChatLocks::class)->isClosed($chat->getKey(), $user), 423);
 
         $media = new ConversationMedia($chat);
         $page = $media->page((int) $input['from'], $input['direction'] ?? null) ?? abort(404);

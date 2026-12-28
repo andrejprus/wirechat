@@ -8,6 +8,7 @@ use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Queries\RecordingPreviews;
+use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\MembershipMessages;
 use Wirechat\Wirechat\Services\MessageReceipts;
 use Wirechat\Wirechat\Services\SecretChats;
@@ -61,6 +62,7 @@ class ConversationList extends Composer
                 Mute::active($chat->getAttribute('viewer_muted_until')),
                 $chat->getAttribute('viewer_marked_unread_at') !== null,
                 isset($chat->getAttributes()['viewer_owes_reply']),
+                app(ChatLocks::class)->has($chat->getKey(), $component->auth),
                 $message?->getKey(), $message?->body, $message?->isAttachment(), $message?->belongsToAuth(),
                 $labels[$chat->getKey()] ?? null,
                 $group ? $message?->sendable?->wirechat_name : null, $message ? self::previewTime($message->created_at) : null,
@@ -120,6 +122,8 @@ class ConversationList extends Composer
             $marked = $enabled && $conversation->getAttribute('viewer_marked_unread_at') !== null;
             $hasUnread = $marked || ($count !== null ? $count > 0 : $enabled && (bool) $conversation->getAttribute('has_unread_messages'));
             $chatRoute = $panel->chatRouteIfRegistered($conversation->id);
+            // The row of a chat with a PIN says nothing of what is in it, open or not.
+            $locked = app(ChatLocks::class)->has($conversation->getKey(), $component->auth);
 
             $rows[] = [
                 'key' => $key,
@@ -137,8 +141,9 @@ class ConversationList extends Composer
                 // Selected only where the panel has reply marks.
                 'owesReply' => isset($conversation->getAttributes()['viewer_owes_reply']),
                 'showOnline' => $presence && $conversation->isPrivate(),
-                'showTyping' => $typing && ! $conversation->isSelfConversation(),
-                'attachmentLabel' => $labels[$conversation->getKey()] ?? null,
+                'showTyping' => $typing && ! $locked && ! $conversation->isSelfConversation(),
+                'locked' => $locked,
+                'attachmentLabel' => $locked ? null : $labels[$conversation->getKey()] ?? null,
                 'belongsToAuth' => $lastMessage?->belongsToAuth(),
                 'receipt' => in_array($conversation->getKey(), $own, true)
                     ? MessageReceipts::state($marks[(string) $conversation->getKey()] ?? null, $lastMessage->created_at)

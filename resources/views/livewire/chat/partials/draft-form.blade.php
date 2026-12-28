@@ -1,3 +1,10 @@
+@if ($this->panel()->hasMessageSplitting())
+    <p x-data="wirechatSplitCounter" x-show="visible" x-cloak x-text="text" x-bind:data-over="over ? 'true' : 'false'" role="status" dusk="split_counter"
+        data-limit="{{ $this->panel()->getMaxMessageLength() }}" data-parts="{{ $this->panel()->getMaxMessageParts() }}"
+        data-labels="{{ $splitLabels }}" data-too-long="{{ __('wirechat::splitting.too_long', ['max' => $this->panel()->getMaxMessageParts()]) }}"
+        @class(['wc-split-counter col-span-12', 'hidden' => $editingMessageId !== null])></p>
+@endif
+
 {{-- The composer of a new message or a reply. Hidden, not removed, while a message is edited. --}}
 <form x-data="wirechatDraft()" data-wc-compose-row
     data-wc-draft-scope="{{ $this->panel()->getId() }}:{{ $this->wirechatViewer }}" data-wc-draft-chat="{{ $conversation->getKey() }}"
@@ -43,7 +50,7 @@
         <x-wirechat::textarea @focus-input-field.window="focusDraft($event)" autocomplete="off" wire:model="body" x-ref="body"
             :aria-invalid="$errors->has('body') ? 'true' : null" :aria-describedby="$errors->has('body') ? 'wc-body-error-'.$this->getId() : null"
             id="{{ $this->wirechatElementId('chat-input-field') }}" autofocus aria-label="{{ __('wirechat::chat.accessibility.message') }}"
-            type="text" name="message" placeholder="{{ __('wirechat::chat.inputs.message.placeholder') }}" maxlength="{{ $this->panel()->getMaxMessageLength() }}" rows="1"
+            type="text" name="message" placeholder="{{ __('wirechat::chat.inputs.message.placeholder') }}" :maxlength="$this->panel()->hasMessageSplitting() ? false : $this->panel()->getMaxMessageLength()" rows="1"
             @input="resizeDraft()"
             @keydown.enter="sendOnEnter($event)"
             @keydown.up="editOnArrowUp($event)" :data-wc-edit-last="$this->panel()->hasEditMessageAction() ? 'true' : false"

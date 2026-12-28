@@ -809,6 +809,7 @@ class Chats extends Component
 
     /** Reload from the top, keeping as many chats as are loaded now. */
     #[On('refresh')]
+    #[On('wc-chat-lock-changed')]
     public function refreshLoadedChats(): void
     {
         // The list may already be empty when two events arrive in one request.

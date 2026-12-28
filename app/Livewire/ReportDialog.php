@@ -18,6 +18,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Support\Access;
 
 /** Reports a message, the other person of a private chat or a group. */
@@ -96,6 +97,7 @@ class ReportDialog extends ModalComponent
 
         $conversation = Wirechat::conversationModelClass()::query()->findOrFail((int) $this->conversation);
         abort_unless($viewer->canAccessWirechatPanel($this->panel()) && Access::conversation($viewer, 'viewChat', $conversation), 403);
+        abort_if(app(ChatLocks::class)->isClosed($conversation->getKey(), $viewer), 403, __('wirechat::chat_lock.is_locked'));
 
         if ($this->kind === 'group') {
             abort_unless($conversation->isGroup(), 404);

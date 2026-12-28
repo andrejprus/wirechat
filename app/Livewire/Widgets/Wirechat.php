@@ -12,6 +12,7 @@ use Wirechat\Wirechat\Livewire\Concerns\InspectsRequest;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesComponentArguments;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Support\Access;
 
 class Wirechat extends Component
@@ -183,6 +184,10 @@ class Wirechat extends Component
         return true;
     }
 
+    /** The pane asks for its chat again, which is open now. */
+    #[On('wc-chat-unlocked')]
+    public function showUnlockedChat(): void {}
+
     public function mount(): void
     {
         abort_unless(auth()->check(), 401);
@@ -205,6 +210,12 @@ class Wirechat extends Component
             return '<div></div>';
         }
 
-        return view('wirechat::livewire.widgets.wire-chat');
+        $locks = app(ChatLocks::class);
+
+        return view('wirechat::livewire.widgets.wire-chat', [
+            'widgetPanes' => array_map(static fn (array $pane): array => $locks->isClosed($pane['conversation'], auth()->user())
+                ? ['name' => 'wirechat.chat.lock'] + $pane
+                : $pane, $this->widgetComponents),
+        ]);
     }
 }

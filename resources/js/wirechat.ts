@@ -7,11 +7,13 @@ import { wirechatAccess } from './wirechat/access';
 import { wirechatActions } from './wirechat/actions';
 import { wirechatAvatar } from './wirechat/avatar';
 import { wirechatCalendar } from './wirechat/calendar';
+import { wirechatChatLock, wirechatPinForm } from './wirechat/chat-lock';
 import { wirechatChat } from './wirechat/chat';
 import { wirechatAutoLoad } from './wirechat/auto-load';
 import { wirechatChats } from './wirechat/chats';
 import { wirechatChatMenu } from './wirechat/chat-menu';
 import { wirechatAttachments, wirechatComposer, wirechatDraft, wirechatEditor } from './wirechat/composer';
+import { wirechatClamp, wirechatSplitCounter } from './wirechat/message-split';
 import { styleConfirms, wirechatConfirm } from './wirechat/confirm';
 import { wirechatCopy } from './wirechat/copy';
 import { wirechatDeleteMessage } from './wirechat/delete-message';
@@ -70,6 +72,8 @@ register({
     wirechatAvatar,
     wirechatCalendar,
     wirechatChat,
+    wirechatChatLock,
+    wirechatPinForm,
     wirechatChats,
     wirechatChatMenu,
     wirechatHistory,
@@ -78,6 +82,8 @@ register({
     wirechatCopy,
     wirechatDeleteMessage,
     wirechatDraft,
+    wirechatSplitCounter,
+    wirechatClamp,
     wirechatEditor,
     wirechatFailure,
     wirechatAttachments,

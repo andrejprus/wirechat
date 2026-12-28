@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Mute;
 
@@ -85,6 +86,16 @@ trait ChatRowActions
         return $this->leaveOpenChat($chat);
     }
 
+    public function lockChat(mixed $id): mixed
+    {
+        $chat = $this->chatFor($id, 'lock');
+        $locks = app(ChatLocks::class);
+        $lock = $locks->find($chat->getKey(), $this->auth) ?? abort(404);
+        $locks->lock($lock);
+
+        return $this->leaveOpenChat($chat);
+    }
+
     protected function menuChat(mixed $id): ?Conversation
     {
         abort_unless(auth()->check(), 401);
@@ -111,13 +122,19 @@ trait ChatRowActions
         $muted = $member !== null && Mute::active($member->muted_until);
         $unread = $panel->hasUnreadIndicator()
             && ($participant?->marked_unread_at !== null || $this->auth->getUnreadCount($chat) > 0);
+        $locks = app(ChatLocks::class);
+        $locked = $locks->has($chat->getKey(), $this->auth);
+        // Nothing reads or destroys a chat behind a PIN that was not entered.
+        $open = ! $locks->isClosed($chat->getKey(), $this->auth);
 
         return array_keys(array_filter([
             'open' => true,
             'read' => $unread,
             'unread' => $panel->hasUnreadIndicator() && $participant !== null && ! $unread,
-            'search' => $panel->hasMessageSearch(),
-            'info' => $chat->isGroup() || ! $chat->hasActiveMessageRequest(),
+            'search' => $open && $panel->hasMessageSearch(),
+            'info' => $open && ($chat->isGroup() || ! $chat->hasActiveMessageRequest()),
+            'pin' => $participant !== null && ($locked || ($panel->hasChatLocks() && $locks->ready())),
+            'lock' => $locked && $open,
             'mute' => $member !== null && ! $muted,
             'unmute' => $muted,
             // Only a group has mentions to say something about.

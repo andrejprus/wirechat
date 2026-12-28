@@ -62,6 +62,7 @@ use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Queries\MessageHistory;
+use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\MessageForwarder;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
@@ -1666,6 +1667,8 @@ class Chat extends Component
         }
 
         abort_unless(Access::viewChat($this->auth, $this->conversation), 403);
+        // Pages and the widget show the PIN screen instead of a chat that is closed.
+        abort_if(app(ChatLocks::class)->isClosed($this->conversation->getKey(), $this->auth), 423, __('wirechat::chat_lock.is_locked'));
         $this->conversationId = $this->conversation->getKey();
     }
 
@@ -1946,7 +1949,8 @@ class Chat extends Component
         }
 
         $conversation = Wirechat::conversationModelClass()::query()->useWritePdo()->find($this->conversationId);
-        if (! $conversation || ! Access::viewChat($this->auth, $conversation)) {
+        if (! $conversation || ! Access::viewChat($this->auth, $conversation)
+            || app(ChatLocks::class)->isClosed($conversation->getKey(), $this->auth)) {
             $this->closeUnavailableConversation();
 
             return false;
@@ -1965,11 +1969,46 @@ class Chat extends Component
         $this->setLoadedMessagesFromFlat([]);
         $this->syncCanLoadFlags();
         $this->skipRender();
+        // A chat that closed behind its PIN reloads into the PIN screen, not into the list.
+        $locked = app(ChatLocks::class)->isClosed($this->conversationId, $this->auth);
         $this->handleComponentTermination(
-            redirectRoute: $this->panel()?->chatsUrl(),
-            events: ['close-chat', Chats::class => 'refresh'],
+            redirectRoute: ($locked ? $this->panel()?->chatRouteIfRegistered($this->conversationId) : null) ?? $this->panel()?->chatsUrl(),
+            events: $locked
+                ? ['close-chat', 'closeChatDrawer', 'closeWirechatModal', Chats::class => 'refresh']
+                : ['close-chat', Chats::class => 'refresh'],
         );
     }
+
+    public function lockChatNow(): void
+    {
+        $locks = app(ChatLocks::class);
+        $lock = $locks->find($this->conversationId, $this->auth);
+
+        if ($lock !== null) {
+            $locks->lock($lock);
+            $this->closeUnavailableConversation();
+        }
+    }
+
+    /** Says that the member is still using an open chat that has a PIN. */
+    public function keepChatUnlocked(): void
+    {
+        if (! $this->conversationUnavailable) {
+            app(ChatLocks::class)->touch($this->conversationId, $this->auth);
+        }
+
+        $this->skipRender();
+    }
+
+    /** Asked while nobody uses the page: the recheck of this request closes an expired chat. */
+    public function checkChatLock(): void
+    {
+        $this->skipRender();
+    }
+
+    /** A PIN was set or removed: the lock button and the watcher follow. */
+    #[On('wc-chat-lock-changed')]
+    public function refreshChatLock(): void {}
 
     public function acceptMessageRequest(): void
     {
@@ -2122,6 +2161,7 @@ class Chat extends Component
                 '$refresh', '__dispatch', 'syncLiveState', 'resyncConversation',
                 'handleMessageRequestUpdated', 'appendNewMessage', 'removeDeletedMessage',
                 'refreshChangedMessage', 'showLatest', 'loadLatestWindow', 'loadMore', 'loadMessages', 'loadOlder', 'loadNewer', 'acknowledgeVisibleTail',
+                'lockChatNow', 'keepChatUnlocked', 'checkChatLock',
             ];
             abort_unless($entry !== null
                 && array_diff(array_column($entry['calls'] ?? [], 'method'), $passive) === []
@@ -2200,6 +2240,7 @@ class Chat extends Component
 
         return [
             'hasEmojiPicker' => $this->panel()->hasEmojiPicker(),
+            'hasChatLock' => app(ChatLocks::class)->has($this->conversationId, $this->auth),
             'historyWindowLimit' => $this->windowLimit(),
             'historyRowVersions' => $this->historyRowVersions,
             // Only a current member is told how many there are.

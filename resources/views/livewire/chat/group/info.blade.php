@@ -20,6 +20,8 @@
 
     @include('wirechat::livewire.chat.group.partials.settings')
 
+    @include('wirechat::livewire.chat.partials.lock-row')
+
     @include('wirechat::livewire.chat.partials.important-row')
 
     @include('wirechat::livewire.chat.partials.shared-media')

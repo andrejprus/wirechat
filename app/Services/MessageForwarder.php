@@ -67,6 +67,7 @@ class MessageForwarder
 
         // Nothing leaves a secret chat through the server.
         abort_if(app(SecretChats::class)->isSecret($conversation->getKey()), 403);
+        abort_if(app(ChatLocks::class)->isClosed($conversation->getKey(), $user), 403, __('wirechat::chat_lock.is_locked'));
 
         /** @var EloquentCollection<int, Message> $messages */
         $messages = $conversation->messages()->with(['attachment', 'participant.participantable'])->whereKey($ids)->get();

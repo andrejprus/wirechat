@@ -3138,3 +3138,40 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
 .dark .wc-error-widget {
     background-color: var(--wc-dark-primary);
 }
+
+/* A long text: the counter above the composer, and a long message shown folded. */
+.wc-split-counter {
+    text-align: end;
+    font-size: 0.75rem;
+    padding-inline: 0.5rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-zinc-500);
+}
+
+.dark .wc-split-counter {
+    color: var(--color-zinc-400);
+}
+
+.wc-split-counter[data-over="true"] {
+    color: var(--color-red-600);
+}
+
+.dark .wc-split-counter[data-over="true"] {
+    color: var(--color-red-400);
+}
+
+/* A keyboard reader who reaches a link in the folded part sees all of it. */
+.wc-clamp[data-open="false"]:not(:has(.wc-message-text :focus-visible)) > .wc-message-text {
+    max-height: 21rem;
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, black 80%, transparent);
+}
+
+.wc-clamp-toggle {
+    display: block;
+    cursor: pointer;
+    padding-block: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: underline;
+}

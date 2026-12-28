@@ -35,6 +35,8 @@ use Wirechat\Wirechat\Support\VideoMetadata;
 /** Sending what is in the composer: text, attachments and the heart. */
 trait SendsMessages
 {
+    use SplitsMessages;
+
     /**
      * Whether a text left behind while it was being sent did arrive, so that the
      * browser does not offer it again as a draft. Looks only at the viewer's own
@@ -52,7 +54,7 @@ trait SendsMessages
             ->where('participant_id', $this->authParticipant->getKey())
             ->where('created_at', '>=', now()->subSeconds(min($seconds, 31_536_000) + 60))
             ->latest('id')->limit(20)->get()
-            ->contains(fn (Message $message): bool => trim((string) $message->body) === trim($text));
+            ->contains(fn (Message $message): bool => trim((string) $message->body) === trim($text) || $this->isFirstPartOf($message, $text));
     }
 
     /**
@@ -170,10 +172,10 @@ trait SendsMessages
     {
         $this->rateLimit();
 
-        $maxLength = $this->panel()->getMaxMessageLength();
+        $maxLength = $this->composedMaxLength();
 
         if ($attachments === []) {
-            $this->validateOnly('body', ['body' => "required|string|max:$maxLength"]);
+            $this->validateOnly('body', ['body' => "required|string|max:$maxLength"], $this->splittingValidationMessages());
         } else {
             $panel = $this->panel();
             $maxUploads = $panel->getMaxUploads();
@@ -209,8 +211,21 @@ trait SendsMessages
             }
         }
 
+        $texts = filled($this->body) ? $this->textsToSend() : [];
+
+        if ($texts === null) {
+            $this->addError('body', $this->tooLongMessage());
+
+            return $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: $this->tooLongMessage());
+        }
+
+        // Each further message of a long text counts against the rate limit too.
+        for ($part = 1; $part < count($texts); $part++) {
+            $this->rateLimit();
+        }
+
         // Claimed before any file is stored. A multi-file send creates several messages.
-        $count = count($attachments) + (filled($this->body) ? 1 : 0);
+        $count = count($attachments) + count($texts);
         $request = $this->conversation->pendingRequestLimiting($this->auth, $this->panel());
 
         if ($request && ! $this->reservePendingSlots($request, $count)) {
@@ -218,7 +233,7 @@ trait SendsMessages
         }
 
         try {
-            $this->persistSend($attachments, $rememberSend);
+            $this->persistSend($attachments, $rememberSend, texts: $texts);
         } catch (\Throwable $failure) {
             $this->handleSendFailure($failure, $request, $count);
 
@@ -248,6 +263,7 @@ trait SendsMessages
     {
         $messages = [
             'body.max' => __('wirechat::validation.max.string', ['attribute' => __('wirechat::chat.accessibility.message'), 'max' => $maxLength]),
+            ...$this->splittingValidationMessages(),
         ];
 
         foreach (['files' => 'upload_file', 'media' => 'upload_media'] as $field => $label) {
@@ -331,8 +347,9 @@ trait SendsMessages
     /**
      * @param  array<TemporaryUploadedFile>  $uploads
      * @param  array{kind: string, duration: ?int, mime: string, extension: string, name: string}|null  $recorded  for a recording, which is sent without the draft
+     * @param  list<string>  $texts  the messages the draft makes, none for a recording
      */
-    private function persistSend(array $uploads, ?\Closure $rememberSend, ?array $recorded = null): void
+    private function persistSend(array $uploads, ?\Closure $rememberSend, ?array $recorded = null, array $texts = []): void
     {
         $messageModel = Wirechat::messageModelClass();
         $connection = (new $messageModel)->getConnection();
@@ -443,7 +460,7 @@ trait SendsMessages
             // Photos and videos sent together are shown as one album.
             $album = count($tiles) > 1 ? ['album' => Str::random(16)] : [];
 
-            $messages = $connection->transaction(function () use ($messageModel, $uploads, $attachments, $album, $tiles, $connection, $disk, $rememberSend, $recorded, &$paths) {
+            $messages = $connection->transaction(function () use ($messageModel, $uploads, $attachments, $album, $tiles, $connection, $disk, $rememberSend, $recorded, $texts, &$paths) {
                 $connection->afterCommit(static function () use ($rememberSend, &$paths): void {
                     $paths = [];
                     $rememberSend?->__invoke();
@@ -453,7 +470,7 @@ trait SendsMessages
                 // The text keeps the reply and its quote, else the first file does. In an
                 // album every photo keeps them too, so that deleting one loses neither.
                 $quote = $this->quoteForSend();
-                $hasText = $recorded === null && filled($this->body);
+                $hasText = $texts !== [];
                 $attributes = [
                     'conversation_id' => $this->conversation->id,
                     'participant_id' => $this->authParticipant->getKey(),
@@ -476,12 +493,19 @@ trait SendsMessages
                     $messages[] = $message;
                 }
 
-                if ($hasText) {
-                    $meta = $quote + $this->mentionsForSend()
-                        + ($messages === [] ? [] : ['caption_of' => array_map(fn ($file) => $file->getKey(), $messages)]);
+                // In order, each with the mentions it shows. The first one carries the
+                // reply and the files' caption.
+                $mentions = $hasText ? $this->mentionsForSend() : [];
+                $files = array_map(fn ($file) => $file->getKey(), $messages);
+
+                foreach ($texts as $index => $text) {
+                    $first = $index === 0;
+                    $meta = ($first ? $quote : [])
+                        + $this->textMeta($texts, $index, $mentions)
+                        + ($first && $files !== [] ? ['caption_of' => $files] : []);
                     $message = $messageModel::create($attributes + [
-                        'reply_id' => $this->replyMessage?->id,
-                        'body' => $this->body,
+                        'reply_id' => $first ? $this->replyMessage?->id : null,
+                        'body' => $text,
                         'type' => MessageType::TEXT,
                         // The media viewer shows this text under these files.
                     ] + ($meta === [] ? [] : ['meta' => $meta]));
@@ -534,7 +558,7 @@ trait SendsMessages
         });
 
         $attachmentCount = count($attachments);
-        $textMessage = $messages[$attachmentCount] ?? null;
+        $textMessages = array_slice($messages, $attachmentCount);
 
         // Attachment hooks run before anything from this send is added to the chat.
         foreach (array_slice($messages, 0, $attachmentCount) as $message) {
@@ -543,8 +567,11 @@ trait SendsMessages
 
         $this->pushMessages($messages);
 
-        if ($textMessage !== null) {
-            MessageDelivery::afterCommit($textMessage, fn () => $this->dispatchMessageCreatedEvent($textMessage));
+        // One notification for the whole text: the further parts only reach the open chats.
+        foreach ($textMessages as $index => $message) {
+            MessageDelivery::afterCommit($message, fn () => $index === 0
+                ? $this->dispatchMessageCreatedEvent($message)
+                : $this->broadcastFurtherPart($message));
         }
     }
 

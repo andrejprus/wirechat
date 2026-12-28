@@ -13,7 +13,11 @@
 
 
         <div data-wc-main class="  grid  w-full  grow  h-full min-h-min relative overflow-y-auto"  style="contain:content">
-            <livewire:wirechat.chat :panel="$panel" conversation="{{request()->conversation}}"/>
+            @if ($chatLocked)
+                <livewire:wirechat.chat.lock :panel="$panel" :conversation="request()->conversation" />
+            @else
+                <livewire:wirechat.chat :panel="$panel" conversation="{{request()->conversation}}"/>
+            @endif
         </div>
 
     </div>

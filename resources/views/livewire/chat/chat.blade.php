@@ -8,6 +8,9 @@
 
     {{-- Inside the root element: anything before it confuses Livewire when the chat is a child. --}}
     @include('wirechat::livewire.recheck-access')
+    @if ($hasChatLock ?? false)
+        <template x-data="wirechatChatLock"></template>
+    @endif
     @include('wirechat::livewire.presence')
     @include('wirechat::livewire.chat.partials.media-viewer')
     @if ($this->panel()->hasDeleteMessageActions())

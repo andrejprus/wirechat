@@ -12,6 +12,7 @@ use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\MessageSignatures;
 
@@ -69,6 +70,7 @@ trait InteractsWithAttachmentDownloads
         $panel = method_exists($this, 'panel') ? $this->panel() : Wirechat::currentPanel();
 
         abort_if($conversation->hidesAttachmentsFrom($auth, $panel), 404);
+        abort_if(app(ChatLocks::class)->isClosed($conversation->getKey(), $auth), 404);
     }
 
     protected function resolveAttachmentConversation(Attachment $attachment): ?Conversation

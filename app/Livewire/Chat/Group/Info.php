@@ -19,7 +19,9 @@ use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Services\AgeRestrictions;
+use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\CountryRestrictions;
+use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Countries;
 use Wirechat\Wirechat\Support\LiveUpdates;
@@ -348,6 +350,7 @@ class Info extends ModalComponent
         abort_unless(auth()->check(), 401);
         abort_unless($this->conversation->isGroup(), 403, __('wirechat::chat.group.info.messages.invalid_conversation_type_error'));
         abort_unless(Access::conversation(auth()->user(), 'viewChat', $this->conversation), 403);
+        abort_if(app(ChatLocks::class)->isClosed($this->conversation->getKey(), auth()->user()), 403, __('wirechat::chat_lock.is_locked'));
 
         $this->conversation = $this->conversation->load('group.conversation', 'group.cover')->loadCount('participants');
 
@@ -444,5 +447,6 @@ class Info extends ModalComponent
     {
         abort_unless($this->conversation->isGroup(), 403, __('wirechat::errors.groups_only'));
         abort_unless(Access::conversation(auth()->user(), 'viewChat', $this->conversation), 403, __('wirechat::errors.resource_forbidden'));
+        abort_if(app(ChatLocks::class)->isClosed($this->conversation->getKey(), auth()->user()), 403, __('wirechat::chat_lock.is_locked'));
     }
 }

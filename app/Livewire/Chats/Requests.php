@@ -16,6 +16,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\MessageRequestTab;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
@@ -243,9 +244,12 @@ class Requests extends ModalComponent
             return [
                 'request' => $request,
                 'peer' => $isIncomingTab ? $request->sender : $request->recipient,
-                'preview' => filled($lastMessage?->body)
-                    ? $lastMessage->body
-                    : ($lastMessage?->isAttachment() ? '📎 '.__('wirechat::chats.labels.attachment') : __('wirechat::chats.requests.labels.no_message')),
+                'preview' => match (true) {
+                    app(ChatLocks::class)->has($request->conversation_id, $this->auth) => __('wirechat::chat_lock.locked'),
+                    filled($lastMessage?->body) => $lastMessage->body,
+                    (bool) $lastMessage?->isAttachment() => '📎 '.__('wirechat::chats.labels.attachment'),
+                    default => __('wirechat::chats.requests.labels.no_message'),
+                },
             ];
         })->values()->all();
     }

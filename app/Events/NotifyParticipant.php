@@ -18,6 +18,7 @@ use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Queries\UnreadMessages;
+use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Mute;
 use Wirechat\Wirechat\Traits\InteractsWithPanel;
@@ -150,7 +151,7 @@ class NotifyParticipant implements ShouldBroadcastNow
         }
 
         // What the recipient does not want on the screen does not leave the server.
-        $content = Wirechat::settings($recipient)->notificationContent();
+        $content = $this->contentFor($recipient);
         if (! $content->showsText()) {
             $message = (clone $message)->unsetRelation('attachment');
         }
@@ -179,6 +180,17 @@ class NotifyParticipant implements ShouldBroadcastNow
         ];
     }
 
+    /** A chat with a PIN is announced as a new message and no more. */
+    private function contentFor(Model $recipient): NotificationContent
+    {
+        $content = Wirechat::settings($recipient)->notificationContent();
+        $conversation = $this->message->conversation ?? $this->message->participant?->conversation;
+
+        return $content !== NotificationContent::HIDDEN && app(ChatLocks::class)->has($conversation?->getKey(), $recipient)
+            ? NotificationContent::GENERIC
+            : $content;
+    }
+
     /**
      * @return array{enabled: bool, show_preview: bool, sound: bool, conversation_name: string|null, conversation_avatar_url: string|null, content: string, count: int|null}
      */
@@ -191,7 +203,7 @@ class NotifyParticipant implements ShouldBroadcastNow
             : $this->participant;
 
         $settings = Wirechat::settings($recipient);
-        $content = $settings->notificationContent();
+        $content = $this->contentFor($recipient);
         $named = $conversation?->isGroup() && ! $content->isAnonymous();
         $conversationNotificationsEnabled = $conversation?->isGroup()
             ? $settings->group_message_notifications_enabled

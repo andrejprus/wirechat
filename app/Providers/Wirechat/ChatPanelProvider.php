@@ -75,6 +75,10 @@ class ChatPanelProvider extends PanelProvider
             ->contactLists()
             // End-to-end encrypted chats, separate from the ordinary ones.
             ->secretChats()
+            // Each member may set a PIN on any of their chats.
+            ->chatLocks()
+            // New groups can be made end-to-end encrypted too.
+            ->secretGroups()
             // Nobody writes to themselves: there is no chat with oneself at all.
             ->selfMessaging(false)
             ->createGroupAction()
@@ -116,6 +120,8 @@ class ChatPanelProvider extends PanelProvider
             ->copyMessageAction()
             // A reply may quote a selected part of a message.
             ->messageQuoteAction()
+            // A long text goes as several messages, in order, and long ones are shown folded.
+            ->messageSplitting()
             ->messageForwarding()
             ->messagePinning()
             // A private mark on a message, listed in the info panel.

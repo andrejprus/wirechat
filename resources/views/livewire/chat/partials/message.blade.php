@@ -35,6 +35,9 @@
     ])
 @endif
 
+@if ($folds)
+<div x-data="wirechatClamp" class="wc-clamp" x-bind:data-open="open ? 'true' : 'false'" data-open="false">
+@endif
 <pre
     dusk="message-text"
     data-wc-text
@@ -65,6 +68,13 @@
                     'text-[var(--primary-700)] dark:text-[var(--primary-300)]' => ! ($belongsToAuth && $hasSolidColorTone),
                     'rounded bg-amber-200/70 px-0.5 dark:bg-amber-400/25' => $segment['is_own'],
                 ])>{{ $segment['text'] }}</span>@else{{ $segment['text'] }}@endif@endforeach</pre>
+@if ($folds)
+    <x-wirechat::button variant="plain" dusk="message-fold" x-on:click="toggle()" x-bind:aria-expanded="open" aria-expanded="false" class="wc-clamp-toggle">
+        <span x-show="!open">{{ __('wirechat::splitting.show_more') }}</span>
+        <span x-show="open" x-cloak>{{ __('wirechat::splitting.show_less') }}</span>
+    </x-wirechat::button>
+</div>
+@endif
 
 {{-- Display the created time based on different conditions --}}
 <span
@@ -75,6 +85,9 @@
     'text-zinc-700 dark:text-white/90' => $belongsToAuth && ! $hasSolidColorTone,
     'flex items-center justify-end gap-1',
 ])>
+    @if ($split)
+        <span dusk="message_part" title="{{ __('wirechat::splitting.part_title', ['part' => $split['part'], 'total' => $split['of']]) }}">{{ __('wirechat::splitting.part', ['part' => $split['part'], 'total' => $split['of']]) }}</span>
+    @endif
     @if ($message?->isEdited())
         <span dusk="message_edited">{{ __('wirechat::chat.labels.edited') }}</span>
     @endif

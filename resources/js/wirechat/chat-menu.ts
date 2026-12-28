@@ -14,6 +14,7 @@ interface ChatMenuWire {
     clearChat(id: string): Promise<void>;
     deleteChat(id: string): Promise<void>;
     leaveChat(id: string): Promise<void>;
+    lockChat(id: string): Promise<void>;
 }
 
 /** Keeps the browser's own menu: typing, links and selected text. */
@@ -222,6 +223,7 @@ export function wirechatChatMenu() {
             this.close(action === 'read' || action === 'unread' || action === 'mute' || action === 'unmute');
             if (action === 'open') return this.openChat(id);
             if (action === 'search' || action === 'info') return this.inChat(id, action);
+            if (action === 'pin') return this.openPin(id);
             this.busy = true;
             try {
                 if (action === 'read') await this.$wire.markChatRead(id);
@@ -231,9 +233,19 @@ export function wirechatChatMenu() {
                 if (action === 'clear') await this.$wire.clearChat(id);
                 if (action === 'delete') await this.$wire.deleteChat(id);
                 if (action === 'leave') await this.$wire.leaveChat(id);
+                if (action === 'lock') await this.$wire.lockChat(id);
             } finally {
                 this.busy = false;
             }
+        },
+
+        openPin(id: string) {
+            const { panel, widget } = this.$root.dataset;
+            window.Livewire.dispatch('openWirechatModal', {
+                component: 'wirechat.chat.lock-settings',
+                arguments: { conversation: id, widget: widget === '1', panel },
+                modalAttributes: { widgetId: widgetOwner(this.$root) },
+            });
         },
 
         openChat(id: string) {
