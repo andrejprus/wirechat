@@ -355,7 +355,7 @@ class Participant extends Model
 
         /** @var ?Action $action */
         $action = $this->actions()
-            ->whereIn('type', Actions::bannedValues())
+            ->bans()
             ->latest('id')
             ->first();
 
@@ -392,7 +392,7 @@ class Participant extends Model
 
         /** @var ?Action $action */
         $action = $this->actions()
-            ->where('type', $type->value)
+            ->ofType($type)
             ->latest('id')
             ->first();
 
@@ -427,11 +427,9 @@ class Participant extends Model
             }
 
             // Check if a remove action already exists for this participant
-            $exists = Wirechat::actionModelClass()::where('actionable_id', $this->getKey())
-                ->where('actionable_type', $this->getMorphClass())  // 🔁 match create()
-                ->where('type', Actions::REMOVED_BY_ADMIN)
-                ->where('actor_id', $adminParticipant->getKey())
-                ->where('actor_type', $adminParticipant->getMorphClass())
+            $exists = Wirechat::actionModelClass()::forActionable($this) // 🔁 match create()
+                ->removedByAdmin()
+                ->whereActor($adminParticipant)
                 ->exists();
 
             if (! $exists) {
@@ -467,11 +465,9 @@ class Participant extends Model
                 return;
             }
 
-            $exists = Wirechat::actionModelClass()::where('actionable_id', $this->getKey())
-                ->where('actionable_type', $this->getMorphClass())
-                ->whereIn('type', Actions::bannedValues())
-                ->where('actor_id', $adminParticipant->getKey())
-                ->where('actor_type', $adminParticipant->getMorphClass())
+            $exists = Wirechat::actionModelClass()::forActionable($this)
+                ->bans()
+                ->whereActor($adminParticipant)
                 ->exists();
 
             if (! $exists) {
@@ -512,7 +508,7 @@ class Participant extends Model
             }
 
             $this->actions()
-                ->whereIn('type', Actions::bannedValues())
+                ->bans()
                 ->delete();
 
             app(LiveUpdates::class)->membership($this, joinedOrLeft: false);

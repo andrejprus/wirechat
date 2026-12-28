@@ -5,7 +5,6 @@ namespace Wirechat\Wirechat\Models\Scopes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
-use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
 
@@ -58,21 +57,17 @@ class WithoutRemovedMessages implements Scope
 
         // A deletion can identify the account directly or its participant in
         // this conversation. The latter must match both morph and account ID.
-        $participant = Wirechat::participantModelClass();
-        $alias = app($participant)->getMorphClass();
-        $legacy = fn ($q) => $q->where('actor_type', $legacyActorType)->where('actor_id', $legacyActorId);
-        $actor = fn ($q) => $q->where($q->qualifyColumn('actor_type'), $participant)
-            ->orWhere($q->qualifyColumn('actor_type'), $alias);
+        $legacy = fn ($q) => $q->whereActor($user);
         // A host may also record actor_id on participants. Always correlate
         // with the action that removed this message.
-        $matching = fn ($member) => $member->where($actor)->whereExists(
+        $matching = fn ($member) => $member->byParticipants()->whereExists(
             fn ($q) => $q->selectRaw('1')->from($participantsTable)
                 ->whereColumn("$participantsTable.id", $member->qualifyColumn('actor_id'))
                 ->whereColumn("$participantsTable.conversation_id", "$messagesTable.conversation_id")
                 ->where("$participantsTable.participantable_id", $legacyActorId)
                 ->where("$participantsTable.participantable_type", $legacyActorType)
         );
-        $builder->whereDoesntHave('actions', fn ($q) => $q->where('type', Actions::DELETE)
+        $builder->whereDoesntHave('actions', fn ($q) => $q->scopes(['deletions'])
             ->where(fn ($sub) => $sub->where($legacy)->orWhere($matching)));
 
         $viewer = fn ($q) => $q->where('participantable_id', $legacyActorId)

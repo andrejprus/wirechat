@@ -481,8 +481,7 @@ class Message extends Model
     public function scopeWhereIsNotOwnedBy($query, Model|Authenticatable $user)
     {
         return $query->whereDoesntHave('participant', function ($q) use ($user) {
-            $q->where('participantable_type', $user->getMorphClass())
-                ->where('participantable_id', $user->getKey());
+            $q->whereParticipantable($user);
         });
     }
 
@@ -529,9 +528,8 @@ class Message extends Model
             foreach ($conversation->participants as $participant) {
                 $deletedByBothParticipants = $deletedByBothParticipants &&
                     $this->actions()
-                        ->where('actor_id', $participant->getKey())
-                        ->where('actor_type', $participant->getMorphClass())
-                        ->where('type', Actions::DELETE)
+                        ->whereActor($participant)
+                        ->deletions()
                         ->exists();
             }
 

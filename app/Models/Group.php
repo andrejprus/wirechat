@@ -19,7 +19,6 @@ use League\Flysystem\FilesystemException;
 use RuntimeException;
 use Wirechat\Wirechat\Database\Factories\GroupFactory;
 use Wirechat\Wirechat\Enums\GroupType;
-use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\JoinRequestData;
@@ -175,9 +174,8 @@ class Group extends Model
         }
 
         return $conversation->participants()
-            ->where('participantable_id', $user->getKey())
-            ->where('participantable_type', $user->getMorphClass())
-            ->where('role', ParticipantRole::OWNER)
+            ->whereParticipantable($user)
+            ->owners()
             ->exists();
     }
 

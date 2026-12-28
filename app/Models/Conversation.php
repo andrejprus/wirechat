@@ -179,9 +179,7 @@ class Conversation extends Model
         /**
          * @var Participant|null $participant
          * */
-        $participant = $query->where('participantable_id', $user->getKey())
-            ->where('participantable_type', $user->getMorphClass())
-            ->first();
+        $participant = $query->whereParticipantable($user)->first();
 
         return $participant;
     }
@@ -230,8 +228,7 @@ class Conversation extends Model
         /** @var Participant|null $participant */
         $participant = $this->participants()
             ->withoutGlobalScopes()
-            ->where('participantable_id', $user->getKey())
-            ->where('participantable_type', $user->getMorphClass())
+            ->whereParticipantable($user)
             ->first();
 
         // Check if the participant already exists (with or without global scopes)
@@ -262,7 +259,7 @@ class Conversation extends Model
                 $this->ensureGroupHasRoom();
 
                 $participant->actions()
-                    ->where('type', Actions::REMOVED_BY_ADMIN)
+                    ->removedByAdmin()
                     ->delete();
 
                 app(LiveUpdates::class)->membership($participant);
@@ -323,8 +320,7 @@ class Conversation extends Model
         /** @var Participant|null $participant */
         $participant = $this->participants()
             ->withoutGlobalScopes()
-            ->where('participantable_id', $user->getKey())
-            ->where('participantable_type', $user->getMorphClass())
+            ->whereParticipantable($user)
             ->first();
 
         if (! $participant) {
@@ -345,7 +341,7 @@ class Conversation extends Model
             ])->save();
 
             $participant->actions()
-                ->where('type', Actions::REMOVED_BY_ADMIN->value)
+                ->removedByAdmin()
                 ->delete();
 
             app(LiveUpdates::class)->membership($participant);
@@ -364,7 +360,7 @@ class Conversation extends Model
             ])->save();
 
             $participant->actions()
-                ->where('type', Actions::REMOVED_BY_ADMIN->value)
+                ->removedByAdmin()
                 ->delete();
 
             app(LiveUpdates::class)->membership($participant);
@@ -919,14 +915,7 @@ class Conversation extends Model
 
                 // We only want messages that are NOT deleted by the current user's participant in this conversation
                 ->whereDoesntHave('actions', function ($aq) use ($user, $messagesTable, $participantsTable) {
-                    $participantClass = Wirechat::participantModelClass();
-                    $participantMorphAlias = app($participantClass)->getMorphClass();
-
-                    $aq->where('type', Actions::DELETE)
-                        ->where(function ($actorTypeQuery) use ($participantClass, $participantMorphAlias) {
-                            $actorTypeQuery->where('actor_type', $participantClass)
-                                ->orWhere('actor_type', $participantMorphAlias);
-                        })
+                    $aq->scopes(['deletions', 'byParticipants'])
 
                         // actor_id (actions) must reference a participant row that belongs to the same conversation
                         // AND that participant row must belong to the current authenticated user.
@@ -969,8 +958,7 @@ class Conversation extends Model
 
         $updated = $builder->qualifyColumn('updated_at');
         $builder->whereHas('participants', function ($participants) use ($user, $marker, $updated) {
-            $participants->whereParticipantable($user)
-                ->where(fn ($query) => $query->whereNull($marker)->orWhereColumn($marker, '<', $updated));
+            $participants->whereParticipantable($user)->unmarkedSince($marker, $updated);
         });
     }
 
@@ -1062,7 +1050,7 @@ class Conversation extends Model
 
         return $this->hasOne(Wirechat::participantModelClass(), 'conversation_id')
             ->withoutParticipantable($user)
-            ->where('role', ParticipantRole::OWNER)
+            ->owners()
             ->withWhereHas('conversation', function ($query) {
                 $query->whereIn('type', [ConversationType::PRIVATE]);
             });
@@ -1082,7 +1070,7 @@ class Conversation extends Model
 
         return $this->hasOne(Wirechat::participantModelClass(), 'conversation_id')
             ->whereParticipantable($user)
-            ->where('role', ParticipantRole::OWNER);
+            ->owners();
     }
 
     /**

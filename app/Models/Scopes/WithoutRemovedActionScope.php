@@ -5,7 +5,6 @@ namespace Wirechat\Wirechat\Models\Scopes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
-use Wirechat\Wirechat\Enums\Actions;
 
 class WithoutRemovedActionScope implements Scope
 {
@@ -19,8 +18,6 @@ class WithoutRemovedActionScope implements Scope
     #[\Override]
     public function apply(Builder $builder, Model $model): void
     {
-        $builder->whereDoesntHave('actions', function (Builder $query) {
-            $query->where('type', Actions::REMOVED_BY_ADMIN);  // Filter actions that are of type 'remove'
-        });
+        $builder->whereDoesntHave('actions', fn (Builder $query) => $query->scopes(['removedByAdmin']));
     }
 }
