@@ -16,9 +16,19 @@ class MessageResource extends JsonResource
 
     private ?Model $recipient = null;
 
+    private bool $hideBody = false;
+
     public function for(?Model $recipient): self
     {
         $this->recipient = $recipient;
+
+        return $this;
+    }
+
+    /** For a recipient who turned message previews off. */
+    public function withoutBody(): self
+    {
+        $this->hideBody = true;
 
         return $this;
     }
@@ -34,7 +44,7 @@ class MessageResource extends JsonResource
 
     private function serializedBody(): ?string
     {
-        $body = $this->body;
+        $body = $this->hideBody ? null : $this->body;
         // Even a control byte expands to at most seven bytes after both encodings.
         if ($body === null || $this->previewBudget === null || strlen($body) * 7 + 6 <= $this->previewBudget) {
             return $body;

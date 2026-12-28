@@ -148,6 +148,10 @@ class NotifyParticipant implements ShouldBroadcastNow
         }
 
         $resource = (new MessageResource($message))->for($recipient);
+        // No preview wanted: the text does not leave the server.
+        if (! Wirechat::settings($recipient)->notification_previews_enabled) {
+            $resource->withoutBody();
+        }
         $connection = config('broadcasting.default');
         if (config("broadcasting.connections.{$connection}.driver") === 'reverb') {
             $server = config('reverb.default', 'reverb');
