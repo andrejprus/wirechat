@@ -61,6 +61,8 @@ function WirechatProfileEditor() {
         /** Back to the values the form was opened with. */
         discard() {
             const [name, details] = JSON.parse(loaded) as [string, Record<string, string | null>];
+            // A time zone still on its way belongs to the discarded place.
+            lookups++;
             this.$wire.name = name;
             this.$wire.details = details;
             this.resetPhoto();

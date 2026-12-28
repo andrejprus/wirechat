@@ -60,6 +60,8 @@ export function appPicker() {
     let found: { key: string; options: Option[] } | null = null;
     // The country or city the form last knew of.
     let settled = '';
+    // The stored value and the label that the server printed for it.
+    let printed: Option | null = null;
 
     return component<Wire, { $refs: Refs }>()({
         value: '',
@@ -167,12 +169,14 @@ export function appPicker() {
             if (next === this.value) return;
             const first = this.value === '' && this.$refs.input.value !== '';
             this.value = settled = next;
+            if (first) printed = { value: next, label: this.$refs.input.value };
             // The label printed by the server stands until the reader changes it.
             if (!this.multi && !first) this.$refs.input.value = this.labelOf(next);
         },
 
         labelOf(value: string): string {
-            return options?.find(option => option.value === value)?.label ?? value;
+            const known = options?.find(option => option.value === value) ?? (printed?.value === value ? printed : null);
+            return known?.label ?? value;
         },
 
         write(value: string) {
