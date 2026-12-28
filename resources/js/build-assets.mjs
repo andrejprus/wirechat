@@ -1,7 +1,7 @@
 // Include the generated dist/ directory in the release. Applications install
 // these prebuilt files with `vendor:publish --tag=wirechat-assets`.
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
@@ -131,6 +131,8 @@ assets.set('versions.json', JSON.stringify(versions, null, 4) + '\n');
 for (const folder of [dist, published]) {
     for (const [file, contents] of assets) {
         const path = folder + file;
+        // An unchanged file keeps its date, and browsers keep their copy.
+        if (existsSync(path) && readFileSync(path).equals(Buffer.from(contents))) continue;
         mkdirSync(dirname(path), { recursive: true });
         const pending = `${path}.${process.pid}.tmp`;
         try {
