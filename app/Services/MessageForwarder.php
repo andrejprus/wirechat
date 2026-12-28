@@ -227,7 +227,9 @@ class MessageForwarder
                 }
             }
 
-            $messages = $conversation->getConnection()->transaction(function () use ($user, $conversation, $sources, $captions, $hideName, $comment, $files): array {
+            $albums = $this->albums($sources);
+
+            $messages = $conversation->getConnection()->transaction(function () use ($user, $conversation, $sources, $captions, $hideName, $comment, $files, $albums): array {
                 $participant = $conversation->participant($user);
                 $attributes = ['conversation_id' => $conversation->getKey(), 'participant_id' => $participant->getKey()];
                 $class = Wirechat::messageModelClass();
@@ -240,6 +242,9 @@ class MessageForwarder
 
                 foreach ($sources as $source) {
                     $meta = $hideName ? [] : ['forwarded' => $this->origin($user, $source)];
+                    if (isset($albums[$source->getKey()])) {
+                        $meta['album'] = $albums[$source->getKey()];
+                    }
 
                     $covered = array_values(array_intersect_key($copies, array_flip($captions[$source->getKey()] ?? [])));
                     // Among files, a text that is no caption says so, or the gallery would guess it is one.
@@ -282,6 +287,32 @@ class MessageForwarder
         }
 
         return $messages;
+    }
+
+    /**
+     * Photos and videos of one album that are sent on together arrive as an album
+     * of their own. One on its own stays a single photo.
+     *
+     * @param  EloquentCollection<int, Message>  $sources
+     * @return array<int|string, string> the new album of each source that is in one
+     */
+    private function albums(EloquentCollection $sources): array
+    {
+        $albums = [];
+
+        foreach ($sources->filter(fn (Message $source): bool => is_string($source->meta['album'] ?? null))
+            ->groupBy(fn (Message $source): string => $source->meta['album']) as $together) {
+            if ($together->count() < 2) {
+                continue;
+            }
+
+            $album = Str::random(16);
+            foreach ($together as $source) {
+                $albums[$source->getKey()] = $album;
+            }
+        }
+
+        return $albums;
     }
 
     /**

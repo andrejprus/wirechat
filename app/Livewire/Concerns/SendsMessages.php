@@ -377,7 +377,8 @@ trait SendsMessages
                 });
 
                 $messages = [];
-                // Stored once: with the text if there is one, else with the first file.
+                // The text keeps the reply and its quote, else the first file does. In an
+                // album every photo keeps them too, so that deleting one loses neither.
                 $quote = $this->quoteForSend();
                 $hasText = $recorded === null && filled($this->body);
                 $attributes = [
@@ -386,9 +387,11 @@ trait SendsMessages
                 ];
 
                 foreach ($attachments as $index => $attachment) {
-                    $meta = ($index === 0 && ! $hasText ? $quote : []) + (in_array($index, $tiles, true) ? $album : []);
+                    $tiled = $album !== [] && in_array($index, $tiles, true);
+                    $replies = $album !== [] ? $tiled : $index === 0;
+                    $meta = ($tiled || ($replies && ! $hasText) ? $quote : []) + ($tiled ? $album : []);
                     $message = $messageModel::create($attributes + [
-                        'reply_id' => $index === 0 ? $this->replyMessage?->id : null,
+                        'reply_id' => $replies ? $this->replyMessage?->id : null,
                         'type' => MessageType::ATTACHMENT,
                     ] + ($meta === [] ? [] : ['meta' => $meta]));
 

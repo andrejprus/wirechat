@@ -120,7 +120,7 @@ class MessageList extends Composer
         }
 
         foreach ($rows as $date => $dayRows) {
-            $rows[$date] = $this->arrangeAlbums($dayRows, (bool) $list['hidesAttachments']);
+            $rows[$date] = $this->arrangeAlbums($this->headAlbumsOnce($dayRows), (bool) $list['hidesAttachments']);
         }
 
         if (count($links) > 1) {
@@ -148,6 +148,49 @@ class MessageList extends Composer
     }
 
     /**
+     * What an album replies to and whom it was forwarded from is said once: above
+     * its first photo, not again above the others or above its caption.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<array<string, mixed>>
+     */
+    private function headAlbumsOnce(array $rows): array
+    {
+        $header = static fn (array $row): array => [$row['parent']?->getKey(), $row['message']->meta['forwarded'] ?? null];
+        // The first row of the album each photo belongs to, by the photo's id.
+        $heads = [];
+        $last = null;
+
+        foreach ($rows as $index => $row) {
+            $message = $row['message'];
+            $album = $message->meta['album'] ?? null;
+            $key = is_string($album) ? $album.'|'.$this->senderKey($message) : null;
+
+            if ($key !== null) {
+                $head = $key === $last ? $heads[$rows[$index - 1]['message']->getKey()] : $index;
+                $heads[$message->getKey()] = $head;
+            } else {
+                $named = array_intersect_key($heads, array_flip((array) ($message->meta['caption_of'] ?? [])));
+                $head = $named === [] ? $index : reset($named);
+            }
+            $last = $key;
+
+            if ($head === $index || $header($row) !== $header($rows[$head])) {
+                continue;
+            }
+
+            // A caption sent before every photo kept the quote may be the only one with it.
+            if ($row['quote'] !== null && $rows[$head]['quote'] === null) {
+                $rows[$head]['quote'] = $row['quote'];
+                $rows[$head]['quotesDeleted'] = $row['quotesDeleted'];
+            }
+            $rows[$index]['parent'] = $rows[$index]['forwardedFrom'] = null;
+        }
+
+        return $rows;
+    }
+
+    /**
      * Places the photos and videos sent together: two beside each other, paired
      * from the newest so that older pages move as few as possible. Every message
      * keeps its own row; the second of a pair is pulled up beside the first.
@@ -167,11 +210,15 @@ class MessageList extends Composer
             $attachment = $row['attachment'];
             $album = $message->meta['album'] ?? null;
 
-            // Anything that adds height of its own keeps a message out of the grid.
-            $tile = is_string($album) && ! $hidden && $attachment && ! $row['parent'] && ! $row['forwardedFrom'] && blank($message->body)
+            // Anything that adds height of its own keeps a message out of the grid, but
+            // for the reply or forward header above the first photo.
+            $tile = is_string($album) && ! $hidden && $attachment && blank($message->body)
                 && ! $attachment->isVideoMessage() && ! $attachment->isVoiceMessage()
                 && ($attachment->isImage() || $attachment->isVideo());
             $key = $tile ? $album.'|'.$this->senderKey($message) : null;
+            if ($key === $last && ($row['parent'] || $row['forwardedFrom'])) {
+                $key = null;
+            }
 
             if ($key !== null) {
                 $runs[$key === $last ? $run : ++$run][] = $index;
