@@ -20,6 +20,7 @@ use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Policies\ConversationPolicy;
 use Wirechat\Wirechat\Queries\MessageSearch;
+use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Like;
 use Wirechat\Wirechat\Support\MediaDuration;
@@ -74,7 +75,9 @@ class SearchController
         // ones the panel's own list query leaves out.
         $mine = Wirechat::participantModelClass()::query()->whereParticipantable($user)->select('conversation_id');
         $conversations = Wirechat::conversationModel()->newQuery();
-        $conversations->whereIn($conversations->getModel()->getQualifiedKeyName(), $mine)->withoutClosedSelfChats();
+        $conversations->whereIn($conversations->getModel()->getQualifiedKeyName(), $mine)->withoutClosedSelfChats()
+            // A chat a minimum age closes would still be counted.
+            ->whereNotIn($conversations->getModel()->getQualifiedKeyName(), app(AgeRestrictions::class)->lockedConversations($user));
         $listed = $panel->applyConversationsQueryModifier($conversations, $user)
             ->select($conversations->getModel()->getQualifiedKeyName())->reorder();
         $messages = Wirechat::messageModelClass()::query()->whereIn('conversation_id', $listed);
