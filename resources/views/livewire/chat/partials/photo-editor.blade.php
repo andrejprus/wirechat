@@ -14,7 +14,7 @@
                     <template x-for="layer in layers" :key="layer.id">
                         <x-wirechat::button variant="plain" x-text="layer.text" x-bind:style="layerStyle(layer)" x-bind:aria-pressed="(layer.id === selectedId).toString()"
                             x-bind:class="layer.id === selectedId && 'outline-2 outline-dashed outline-primary-500'"
-                            x-on:pointerdown="grab($event, layer.id)" x-on:pointermove="drag($event)" x-on:pointerup="drop()" x-on:pointercancel="drop()"
+                            x-on:pointerdown="grab($event, layer.id)" x-on:pointermove="drag($event)" x-on:pointerup="drop()" x-on:pointercancel="drop()" x-on:lostpointercapture="drop()"
                             x-on:focus="select(layer.id)" x-on:keydown="nudge($event, layer.id)"
                             class="absolute -translate-x-1/2 -translate-y-1/2 cursor-move touch-none! whitespace-pre rounded-sm leading-tight"></x-wirechat::button>
                     </template>

@@ -245,12 +245,14 @@ export function wirechatPhotoEditor(config: Config = { canTag: false, stickers: 
             if (!changed) return wire.applyPhotoEdit(replaced, null, ids);
             // The upload pipeline draws the layers while scaling the original.
             // Removing every layer goes through the normal unedited photo path.
-            uploadFiles(this, 'media', [source], ([uploaded]) => {
+            uploadFiles(this, 'media', [source], uploaded => {
                 if (!uploaded) return;
-                originals.delete(replaced);
                 // Nothing is sent while both pictures are in the list.
+                const attempt = transfer.attempt;
                 transfer.field = 'media';
-                void wire.applyPhotoEdit(replaced, uploaded, ids).finally(() => { transfer.field = null; });
+                void wire.applyPhotoEdit(replaced, uploaded, ids)
+                    .then(() => originals.delete(replaced))
+                    .finally(() => { if (transfer.attempt === attempt) transfer.field = null; });
             }, { layers, failed: config.failed, tooLarge: config.tooLarge });
         },
         forget() {
