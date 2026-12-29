@@ -29,15 +29,37 @@ const slowest = 60_000;
 const patience = 15_000;
 /** The age of a message is told in the server's seconds. */
 const slack = 1_500;
+/** A focused tab says so every two seconds; older than this, nobody is there. */
+const present = 5_000;
 
 const focused = () => document.visibilityState === 'visible' && document.hasFocus();
+/** Whether `since` is less than `pause` ago; a clock that was set back counts as long ago. */
+const within = (since: number, pause: number) => Date.now() >= since && Date.now() - since < pause;
+
+// What the tabs of a browser tell each other. Without storage each knows only itself.
+function stored(key: string): number {
+    try {
+        return Number(localStorage.getItem(key)) || 0;
+    } catch {
+        return 0;
+    }
+}
+
+function keep(key: string, time: number) {
+    try {
+        localStorage.setItem(key, String(time));
+    } catch {
+        // As above.
+    }
+}
 
 function watch({ url, channel, clock, live }: Settings): Stop | undefined {
     // The Android app's web view: the app itself notifies.
     if (/; wv\)/.test(navigator.userAgent)) return;
 
     const stops = disposer();
-    const present = 'wirechat-focused:' + channel;
+    /** When somebody last looked at any tab of this account. */
+    const seenKey = 'wirechat-alerts-seen:' + channel;
     const askedKey = 'wirechat-alerts-asked:' + channel;
     const others = typeof BroadcastChannel === 'function' ? new BroadcastChannel('wirechat-alerts:' + channel) : undefined;
     /** Since when nobody looks at this tab; never, while somebody does. */
@@ -49,21 +71,16 @@ function watch({ url, channel, clock, live }: Settings): Stop | undefined {
     /** When this tab last asked. */
     let asked = 0;
     let asking: AbortController | undefined;
-    let release: (() => void) | undefined;
     let stopped = false;
 
-    // The focused tab holds a lock that the others see: none of them rings while the person is here.
+    // The focused tab notes that somebody is here, and once more as they leave.
     const look = () => {
-        const here = focused();
-        if (here) awaySince = Infinity;
-        else if (awaySince === Infinity) awaySince = lively = Date.now();
-
-        if (here && !release && navigator.locks) {
-            const held = new Promise<void>((resolve) => { release = resolve; });
-            void navigator.locks.request(present, { mode: 'shared' }, () => held).catch(() => {});
-        } else if (!here && release) {
-            release();
-            release = undefined;
+        if (focused()) {
+            awaySince = Infinity;
+            keep(seenKey, Date.now());
+        } else if (awaySince === Infinity) {
+            awaySince = lively = Date.now();
+            keep(seenKey, awaySince);
         }
     };
 
@@ -71,21 +88,21 @@ function watch({ url, channel, clock, live }: Settings): Stop | undefined {
         if (stopped) return;
         stopped = true;
         asking?.abort();
-        release?.();
         others?.close();
         stops.dispose();
     };
 
     const hear = async ({ channel: of, message }: Answer) => {
         if (stopped || of !== channel || !message || message.id <= highest) return;
+        const seen = stored(seenKey);
+        // Somebody is at a tab right now: what to make of it is decided once nobody is.
+        if (focused() || within(seen, present)) return;
         highest = message.id;
         lively = Date.now();
-        // It came while somebody was looking.
-        if (Date.now() - message.age < awaySince - slack) return;
+        // It came while somebody was looking, here or in another tab.
+        if (Date.now() - message.age < Math.max(awaySince, seen) - slack) return;
         // A phone shows and sounds nothing of a hidden notification, as with a live event.
         if (message.hidden && window.matchMedia?.('(pointer: coarse)').matches) return;
-        const locks = await navigator.locks?.query().catch(() => undefined);
-        if (stopped || locks?.held?.some(lock => lock.name === present)) return;
 
         await ring(channel + ':' + message.id);
     };
@@ -121,25 +138,14 @@ function watch({ url, channel, clock, live }: Settings): Stop | undefined {
     // One question serves every tab: the first tab that is due asks and passes the answer on.
     const tick = () => {
         look();
-        if (stopped || asking || joined || focused()) return;
+        // Nothing is asked while somebody is at any tab.
+        if (stopped || asking || joined || focused() || within(stored(seenKey), present)) return;
 
         const usual = Date.now() - lively < 600_000 ? often : calm;
-        const pause = Math.min(usual * 2 ** failures, slowest);
-        let last = asked;
-        try {
-            last = Math.max(last, Number(localStorage.getItem(askedKey)));
-        } catch {
-            // No storage: each tab keeps its own time.
-        }
-        // A clock that was set back does not stop the questions.
-        if (Date.now() >= last && Date.now() - last < pause) return;
+        if (within(Math.max(asked, stored(askedKey)), Math.min(usual * 2 ** failures, slowest))) return;
 
         asked = Date.now();
-        try {
-            localStorage.setItem(askedKey, String(asked));
-        } catch {
-            // As above.
-        }
+        keep(askedKey, asked);
         void ask();
     };
 
