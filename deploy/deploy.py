@@ -1686,24 +1686,28 @@ def check_cron(remote: Remote, settings: Settings, app: str) -> None:
 
 
 def check_panel_cron(remote: Remote, settings: Settings, app: str) -> None:
-    """Whether the panel's cron job asks for the tasks by itself: nothing is requested from here, and
-    the run of a later minute leaves a later stamp."""
+    """Whether the panel's cron job asks for the tasks by itself. Nothing is requested from here: a run
+    that ends for a minute later than the last one taken so far was asked for by somebody else."""
     address = f'{settings.site}/cron/run'
-    stamp = posixpath.join(app, '.deploy/cron.done')
 
-    def read():
+    def minute(name: str):
         # Read while it is being written, the file comes short.
         with contextlib.suppress(Stop):
-            return remote.get(stamp)
+            value = remote.get(posixpath.join(app, '.deploy', name)) or b''
+            if value.isdigit():
+                return int(value)
         return None
 
     say('Жду до 3 минут, что задание cron из панели хостинга само запустит задачи…',
         'Waiting up to 3 minutes for the cron job of the hosting panel to run the tasks by itself…')
-    before = read()
+    taken = None
     for _ in range(19):
+        # Every request of this deploy was made before this is read: none has a later minute.
+        if taken is None:
+            taken = minute('cron.minute')
         time.sleep(10)
-        latest = read()
-        if latest and latest.isdigit() and latest != before:
+        done = minute('cron.done')
+        if taken is not None and done is not None and done > taken:
             say('Задачи по расписанию идут: их запускает cron из панели хостинга.',
                 'Scheduled tasks run: the cron job of the hosting panel starts them.')
             return
