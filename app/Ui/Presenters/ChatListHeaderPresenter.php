@@ -7,6 +7,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\HtmlString;
+use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\Access;
 
@@ -35,6 +36,16 @@ class ChatListHeaderPresenter
     public function shows(Panel $panel, bool $newChat, bool $search, bool $home, ?string $heading): bool
     {
         return $newChat || $search || $home || ! empty($heading) || $panel->hasSettings();
+    }
+
+    /** Requests that wait for this viewer's answer, in chats that still exist. */
+    public function incomingRequests(Model|Authenticatable $viewer): int
+    {
+        return Wirechat::messageRequestModelClass()::query()
+            ->whereHas('conversation')
+            ->pending()
+            ->whereRecipient($viewer)
+            ->count();
     }
 
     /**

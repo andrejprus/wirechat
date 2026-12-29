@@ -270,13 +270,7 @@ class Chats extends Component
         $guard = $this->wirechatGuard();
         $user = $guard === null ? null : auth($guard)->user();
 
-        return hash('sha256', serialize([
-            Wirechat::getPanel($this->resolvePanelId())?->getId(),
-            $guard,
-            $user?->getMorphClass(),
-            (string) $user?->getKey(),
-            $this->widget,
-        ]));
+        return ChatList::sessionScope(Wirechat::getPanel($this->resolvePanelId())?->getId(), $guard, $user, $this->widget);
     }
 
     protected function resolvePanelId(): ?string
@@ -378,11 +372,7 @@ class Chats extends Component
             return 0;
         }
 
-        return Wirechat::messageRequestModelClass()::query()
-            ->whereHas('conversation')
-            ->pending()
-            ->whereRecipient($user)
-            ->count();
+        return app(ChatListHeaderPresenter::class)->incomingRequests($user);
     }
 
     /**
@@ -698,7 +688,7 @@ class Chats extends Component
     private function normalizeSearch(): void
     {
         // Apply the field's limit to restored values and browser updates alike.
-        $this->search = $this->chatsSearch && is_string($this->search) ? mb_substr($this->search, 0, 100) : null;
+        $this->search = ChatList::search($this->search, (bool) $this->chatsSearch);
     }
 
     /** Reload from the top, keeping as many chats as are loaded now. */

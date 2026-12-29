@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\Queries;
 
 use Closure;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
@@ -34,6 +35,24 @@ final readonly class ChatList
     public const int WINDOW = 60;
 
     public function __construct(private Panel $panel, private Model $viewer) {}
+
+    /** What the session keeps of a list is kept apart by panel, account and page or widget. */
+    public static function sessionScope(?string $panelId, ?string $guard, ?Authenticatable $user, bool $widget): string
+    {
+        return hash('sha256', serialize([
+            $panelId,
+            $guard,
+            $user instanceof Model ? $user->getMorphClass() : null,
+            (string) ($user instanceof Model ? $user->getKey() : null),
+            $widget,
+        ]));
+    }
+
+    /** The text to search for, held to the field's limit. Null where the list has no search. */
+    public static function search(mixed $value, bool $searches): ?string
+    {
+        return $searches && is_string($value) ? mb_substr($value, 0, 100) : null;
+    }
 
     /**
      * The chats that wait for the viewer's reply long enough to lead the list,
