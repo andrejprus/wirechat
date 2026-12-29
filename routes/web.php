@@ -13,6 +13,7 @@ use Wirechat\Wirechat\Http\Controllers\MediaController;
 use Wirechat\Wirechat\Http\Controllers\PresenceController;
 use Wirechat\Wirechat\Http\Controllers\SearchController;
 use Wirechat\Wirechat\Middleware\PersistPanelMiddleware;
+use Wirechat\Wirechat\Middleware\RedirectSecretChat;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Support\Thumbnails;
 
@@ -164,7 +165,7 @@ Route::name('wirechat.')
                     }
 
                     Route::view('/{conversation}', 'wirechat::pages.chat', ['panel' => $panel->getId()])
-                        ->middleware($panel->getChatMiddleware())
+                        ->middleware([...$panel->getChatMiddleware(), RedirectSecretChat::class.":{$panel->getId()}"])
                         ->name('chat');
                 });
         }
