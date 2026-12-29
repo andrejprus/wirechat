@@ -6,21 +6,12 @@
                 <p class="mt-1">{{ $alert['label'] }}@if ($alert['ip']) · <span dir="ltr">{{ $alert['ip'] }}</span>@endif · {{ $alert['time'] }}</p>
                 <div class="mt-2 flex flex-wrap justify-end gap-2">
                     @if (! $mayConfirm)
-                        <form method="POST" action="{{ route('account.sign-ins.hide', $alert['id']) }}">
-                            @csrf
-                            <x-wirechat::button variant="secondary" size="sm" type="submit" dusk="sign-in-hide-{{ $alert['id'] }}" icon="x">{{ __('account::announcements.close') }}</x-wirechat::button>
-                        </form>
+                        <x-wirechat::button variant="secondary" size="sm" wire:click="hide({{ $alert['id'] }})" wire:loading.attr="disabled" wire:target="confirm,reject,hide,close" dusk="sign-in-hide-{{ $alert['id'] }}" icon="x">{{ __('account::announcements.close') }}</x-wirechat::button>
                     @endif
                     @if ($mayConfirm)
-                        <form method="POST" action="{{ route('account.sign-ins.confirm', $alert['id']) }}">
-                            @csrf
-                            <x-wirechat::button variant="secondary" size="sm" type="submit" dusk="sign-in-mine-{{ $alert['id'] }}" icon="check">{{ __('account::signins.mine') }}</x-wirechat::button>
-                        </form>
+                        <x-wirechat::button variant="secondary" size="sm" wire:click="confirm({{ $alert['id'] }})" wire:loading.attr="disabled" wire:target="confirm,reject,hide,close" dusk="sign-in-mine-{{ $alert['id'] }}" icon="check">{{ __('account::signins.mine') }}</x-wirechat::button>
                     @endif
-                    <form method="POST" action="{{ route('account.sign-ins.reject', $alert['id']) }}">
-                        @csrf
-                        <x-wirechat::button variant="danger" size="sm" type="submit" dusk="sign-in-not-mine-{{ $alert['id'] }}" icon="logout">{{ __('account::signins.not_me') }}</x-wirechat::button>
-                    </form>
+                    <x-wirechat::button variant="danger" size="sm" wire:click="reject({{ $alert['id'] }})" wire:loading.attr="disabled" wire:target="confirm,reject,hide,close" dusk="sign-in-not-mine-{{ $alert['id'] }}" icon="logout">{{ __('account::signins.not_me') }}</x-wirechat::button>
                 </div>
             </section>
         @endforeach
@@ -29,10 +20,7 @@
             <section x-data role="alert" wire:key="sign-in-password" dusk="sign-in-password" class="pointer-events-auto rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-900 shadow-lg wrap-anywhere dark:border-red-800 dark:bg-red-950 dark:text-red-100">
                 <p class="font-semibold">{{ __('account::signins.ended') }}</p>
                 <div class="mt-2 flex flex-wrap justify-end gap-2">
-                    <form method="POST" action="{{ route('account.sign-ins.close') }}">
-                        @csrf
-                        <x-wirechat::button variant="secondary" size="sm" type="submit" dusk="sign-in-password-close" icon="x">{{ __('account::announcements.close') }}</x-wirechat::button>
-                    </form>
+                    <x-wirechat::button variant="secondary" size="sm" wire:click="close" wire:loading.attr="disabled" wire:target="confirm,reject,hide,close" dusk="sign-in-password-close" icon="x">{{ __('account::announcements.close') }}</x-wirechat::button>
                     <div x-on:click="$root.hidden = true">
                         <x-wirechat::actions.open-chats-drawer component="app.settings.devices" :panel="$alertPanel" :with-list="true">
                             <x-wirechat::button variant="primary" size="sm" dusk="sign-in-change-password" data-wc-opens="app.settings.devices" icon="lock">{{ __('account::devices.password') }}</x-wirechat::button>
