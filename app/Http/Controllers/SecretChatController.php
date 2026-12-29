@@ -16,10 +16,13 @@ use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Facades\WirechatEncryption;
+use Wirechat\Wirechat\Http\Requests\SecretChat\StoreDeviceRequest;
+use Wirechat\Wirechat\Http\Requests\SecretChat\StoreIdentityRequest;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Rules\Base64Url;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\Access;
@@ -195,18 +198,9 @@ class SecretChatController extends Controller
         ]]);
     }
 
-    public function storeIdentity(Request $request): JsonResponse
+    public function storeIdentity(StoreIdentityRequest $request): JsonResponse
     {
-        abort_unless($this->secrets->ready(), 404);
-        $input = $request->validate([
-            'signPublic' => ['required', 'string', 'regex:/\A[A-Za-z0-9_-]{87}\z/'],
-            'recoveryPublic' => ['required', 'string', 'regex:/\A[A-Za-z0-9_-]{87}\z/'],
-            'recoverySignature' => ['required', 'string', 'regex:/\A[A-Za-z0-9_-]{86}\z/'],
-            'backup' => ['required', 'string', 'max:4000', 'regex:/\A[A-Za-z0-9_-]+\z/'],
-            'salt' => ['required', 'string', 'regex:/\A[A-Za-z0-9_-]{22}\z/'],
-            'iv' => ['required', 'string', 'regex:/\A[A-Za-z0-9_-]{16}\z/'],
-            'reset' => ['sometimes', 'boolean'],
-        ]);
+        $input = $request->validated();
         $user = $this->user();
         $owner = $this->secrets->ref($user);
 
@@ -236,15 +230,9 @@ class SecretChatController extends Controller
         return $this->json(['stored' => true]);
     }
 
-    public function storeDevice(Request $request): JsonResponse
+    public function storeDevice(StoreDeviceRequest $request): JsonResponse
     {
-        abort_unless($this->secrets->ready(), 404);
-        $input = $request->validate([
-            'uuid' => ['required', 'string', 'uuid'],
-            'ecdhPublic' => ['required', 'string', 'regex:/\A[A-Za-z0-9_-]{87}\z/'],
-            'signPublic' => ['required', 'string', 'regex:/\A[A-Za-z0-9_-]{87}\z/'],
-            'certificate' => ['required', 'string', 'regex:/\A[A-Za-z0-9_-]{86}\z/'],
-        ]);
+        $input = $request->validated();
         abort_unless(SecretChats::isUuid($input['uuid']), 422);
         $user = $this->user();
         $owner = $this->secrets->ref($user);
@@ -290,14 +278,14 @@ class SecretChatController extends Controller
             'device' => ['required', 'string', 'uuid'],
             'wraps' => ['required', 'array', 'min:'.($group ? 2 : 3), 'max:'.(($group ? SecretChats::MAX_MEMBERS : 2) * (self::DEVICES + 1))],
             'wraps.*.recipient' => ['required', 'string', 'max:160', 'distinct'],
-            'wraps.*.ephemeral' => ['required', 'string', 'regex:/\A[A-Za-z0-9_-]{87}\z/'],
-            'wraps.*.iv' => ['required', 'string', 'regex:/\A[A-Za-z0-9_-]{16}\z/'],
-            'wraps.*.wrapped' => ['required', 'string', 'regex:/\A[A-Za-z0-9_-]{64}\z/'],
-            'wraps.*.signature' => ['required', 'string', 'regex:/\A[A-Za-z0-9_-]{86}\z/'],
+            'wraps.*.ephemeral' => ['required', 'string', Base64Url::rule(87)],
+            'wraps.*.iv' => ['required', 'string', Base64Url::rule(16)],
+            'wraps.*.wrapped' => ['required', 'string', Base64Url::rule(64)],
+            'wraps.*.signature' => ['required', 'string', Base64Url::rule(86)],
             'members' => [$group ? 'required' : 'prohibited', 'array', 'max:'.SecretChats::MAX_MEMBERS],
             'members.*' => ['required', 'string', 'max:150', 'distinct'],
-            'commitment' => [$group ? 'required' : 'prohibited', 'string', 'regex:/\A[A-Za-z0-9_-]{43}\z/'],
-            'signature' => [$group ? 'required' : 'prohibited', 'string', 'regex:/\A[A-Za-z0-9_-]{86}\z/'],
+            'commitment' => [$group ? 'required' : 'prohibited', 'string', Base64Url::rule(43)],
+            'signature' => [$group ? 'required' : 'prohibited', 'string', Base64Url::rule(86)],
         ]);
 
         try {
