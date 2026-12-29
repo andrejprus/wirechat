@@ -94,13 +94,14 @@ $root = __DIR__;
 // task at hand.
 foreach ($job['apps'] as $name) {
     $app = $root.'/'.$name;
-    $lock = is_file($app.'/.deploy/cron.lock') ? @fopen($app.'/.deploy/cron.lock', 'r') : false;
+    $lock = is_file($app.'/.deploy/cron.lock') ? @fopen($app.'/.deploy/cron.lock', 'r+') : false;
 
     if ($lock === false) {
         continue;
     }
 
-    if (! flock($lock, LOCK_EX | LOCK_NB)) {
+    // Busy only where another process holds it, not where the host cannot lock at all.
+    if (! flock($lock, LOCK_EX | LOCK_NB, $blocked) && $blocked) {
         $closed = $app.'/storage/framework/maintenance.php';
 
         if (is_dir(dirname($closed)) && ! is_file($closed)) {

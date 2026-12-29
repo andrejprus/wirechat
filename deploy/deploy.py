@@ -783,6 +783,7 @@ def rehearse_guard(settings: Settings, folder: Path) -> None:
         (True, {'index.php': closed, 'index.php.wc-up': b''}),
         (True, web_rules),
         (True, {**web_rules, 'wirechat-app/.htaccess': APPLICATION_MARKER, 'wirechat-app/database/': None}),
+        (True, {**web_rules, 'wirechat-app/.htaccess': APPLICATION_MARKER, 'stray.txt': b''}),
         (False, {**web_rules, 'shop/index.php': b'<?php'}),
         (False, {'index.php': b'<?php'}),
         (False, {'.htaccess': b'RewriteRule ^ other.php\n'}),
@@ -2268,8 +2269,9 @@ def left_by_deploy(remote: Remote, home: str, name: str) -> bool:
 
 
 def guard_account(remote: Remote, settings: Settings) -> None:
-    """Only reads. The account may be emptied when its home folder carries the marks of a deploy or holds
-    nothing but what deploys and a hosting put there; never when it looks like a whole hosting account."""
+    """Only reads. The account may be emptied when its home folder or the application folder in it carries the
+    marks of a deploy, or when it holds nothing but what deploys and a hosting put there; never when it looks
+    like a whole hosting account."""
     home = remote.home
     entries = remote.everything(home)
     if entries is None:
@@ -2280,7 +2282,8 @@ def guard_account(remote: Remote, settings: Settings) -> None:
         raise Stop(f'This is not the account of the site alone: its FTP home holds {names}. Nothing was touched; '
                    f'check DEPLOY_FTP_USER.')
     rules = (remote.get(posixpath.join(home, '.htaccess')) or b'').decode('utf-8', 'replace')
-    if 'wc-deploy' in rules or remote.is_folder(posixpath.join(home, 'wirechat-app', '.deploy')):
+    # The application folder's own refusal stays through a wipe, also one that was cut off half way.
+    if 'wc-deploy' in rules or set_up_by_deploy(remote, posixpath.join(home, 'wirechat-app')):
         return
     content = [name for name in sorted(entries) if name not in HOSTS_FOLDER and not LEFT_SCRIPT.fullmatch(name)]
     if 'wirechat-app' in content and remote.everything(posixpath.join(home, 'wirechat-app')) == {}:
