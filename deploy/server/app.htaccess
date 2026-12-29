@@ -1,0 +1,8 @@
+# wc-deploy: nothing in the application folder is served. public/ has rules of its own.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

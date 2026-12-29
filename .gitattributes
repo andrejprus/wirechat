@@ -9,6 +9,7 @@
 /.env.example export-ignore
 /keys export-ignore
 /android export-ignore
+/deploy export-ignore
 /app/.DS_Store export-ignore
 /app/Android export-ignore
 /app/Application.php export-ignore

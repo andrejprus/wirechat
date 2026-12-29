@@ -1,0 +1,1547 @@
+#!/usr/bin/python3
+"""Puts the committed application of this Mac onto its web hosting and publishes the Android app there.
+
+Started by deploy.command, which holds the login and is not part of the repository:
+
+    deploy/deploy.py            deploy
+    deploy/deploy.py --check    everything that needs no login
+
+Standard library only, for /usr/bin/python3 -I. Asks nothing. Writes deploy.log and .deploy/.
+Reads DEPLOY_SITE_URL, DEPLOY_FTP_HOST, DEPLOY_FTP_USER, DEPLOY_FTP_PASSWORD and
+DEPLOY_ALLOW_KNOWN_PASSWORD from the environment.
+
+What is on the server afterwards: the web folder of the site holds public/ with a front
+controller of its own, the application lives above or beside it behind rules that refuse
+every request. Data (.env, keys/, storage/app, the database) is sent once, when the server
+has no database, and never again.
+"""
+from __future__ import annotations
+
+import base64
+import contextlib
+import fcntl
+import ftplib
+import gzip
+import hashlib
+import http.client
+import io
+import json
+import os
+import posixpath
+import re
+import secrets
+import shutil
+import signal
+import sqlite3
+import ssl
+import struct
+import subprocess
+import sys
+import time
+import traceback
+import zipfile
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+from urllib.parse import quote, urlencode, urljoin, urlsplit
+
+ROOT = Path(__file__).resolve().parent.parent
+WORK = ROOT / '.deploy'
+STAGE = WORK / 'stage'
+LOG = ROOT / 'deploy.log'
+TEMPLATES = ROOT / 'deploy' / 'server'
+DATABASE = ROOT / 'database' / 'database.sqlite'
+IDENTITY = ROOT / 'storage' / 'app' / 'private' / 'android' / 'identity.key'
+ENVKIT = Path.home() / 'Library' / 'Application Support' / 'envkit'
+MIB = 1 << 20
+
+# The files a deploy writes itself. They do not make the tree "unfinished".
+BUILT_BY_DEPLOY = {'android/version', 'android/release.json', 'android/apk/Wirechat.apk'}
+
+# What of the committed tree the server gets. vendor/ and the built assets are added to it.
+SHIPPED = (
+    'app/', 'bootstrap/app.php', 'bootstrap/autoload.php', 'bootstrap/providers.php', 'config/',
+    'database/migrations/', 'database/app-migrations/', 'lang/', 'routes/', 'resources/views/',
+    'resources/emoji/', 'public/brand/', 'public/js/', 'public/sw.js', 'public/manifest.json',
+    'public/favicon.ico', 'artisan', 'composer.json', 'composer.lock',
+)
+# Pulse is a development package: its dashboard view does not compile without it.
+UNSHIPPED = ('android/', 'app/views/vendor/pulse/')
+NEVER = re.compile(
+    r'\A(?:deploy(?:\.command|\.log)?(?:\Z|/)|\.deploy/|\.git/|android/|storage/|keys/|docs/|node_modules/'
+    r'|bootstrap/cache/|database/(?!migrations/|app-migrations/))'
+    r'|(?:\A|/)(?:\.git|\.signing|node_modules)/|(?:\A|/)\.env\Z'
+    r'|\.(?:sqlite|sqlite-wal|sqlite-shm|p12|jks|keystore)\Z|\A(?!vendor/).*\.log\Z'
+)
+
+COPIED_SETTINGS = (
+    'APP_NAME', 'APP_KEY', 'ADMIN_EMAILS', 'BCRYPT_ROUNDS', 'SESSION_LIFETIME', 'SESSION_IDLE_DAYS',
+    'SESSION_MAX_DAYS', 'FILESYSTEM_DISK', 'MAIL_FROM_NAME', 'WIRECHAT_APP_KEY_FILE',
+    'WIRECHAT_ENCRYPTION_ENABLED', 'WIRECHAT_PRIVATE_DISK', 'WIRECHAT_PROTECT_ATTACHMENTS',
+    'WIRECHAT_PROTECT_GROUP_PHOTOS', 'WIRECHAT_LINK_MINUTES', 'WIRECHAT_STRICT_SIGNATURES',
+)
+EXTENSIONS = (
+    'ctype', 'dom', 'fileinfo', 'filter', 'gd', 'hash', 'iconv', 'intl', 'json', 'libxml', 'mbstring',
+    'openssl', 'pcre', 'pdo', 'pdo_sqlite', 'session', 'tokenizer', 'zlib',
+)
+WEB_FOLDERS = ('public_html', 'public', 'www', 'htdocs', 'httpdocs', 'web', 'wwwroot')
+
+
+class Stop(Exception):
+    """A failure the owner can do something about: one sentence, in Russian and in English."""
+
+    def __init__(self, ru: str, en: str):
+        super().__init__(en)
+        self.ru, self.en = ru, en
+
+
+class Unreachable(Exception):
+    pass
+
+
+class Interrupted(BaseException):
+    pass
+
+
+# --- what is told and logged ---------------------------------------------------------------
+
+SECRETS: set = set()  # never shown, never logged
+KEY_MATERIAL: set = set()  # must not be part of any file that is sent as code
+
+
+def secret(value: str, key: bool = False) -> None:
+    if len(value) >= 4:
+        SECRETS.add(value)
+    if key and len(value) >= 12:
+        KEY_MATERIAL.add(value)
+
+
+def redact(text: str) -> str:
+    for value in sorted(SECRETS, key=len, reverse=True):
+        text = text.replace(value, '***')
+    return text
+
+
+def note(text: str) -> None:
+    with contextlib.suppress(OSError):
+        descriptor = os.open(LOG, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+        with os.fdopen(descriptor, 'a', encoding='utf-8', errors='replace') as log:
+            for line in redact(text).splitlines() or ['']:
+                log.write(time.strftime('%Y-%m-%d %H:%M:%S ') + line + '\n')
+
+
+def show(text: str) -> None:
+    note(text)
+    # The terminal window may have been closed.
+    with contextlib.suppress(OSError, ValueError):
+        print(redact(text), flush=True)
+
+
+def say(ru: str, en: str) -> None:
+    show(f'{ru}\n    {en}')
+
+
+def report(problem: Stop) -> None:
+    show(f'ОШИБКА: {problem.ru}\nERROR:  {problem.en}')
+
+
+SIGNALS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
+
+
+def interrupt(signum, frame):
+    raise Interrupted()
+
+
+@contextlib.contextmanager
+def undisturbed():
+    previous = [(number, signal.signal(number, signal.SIG_IGN)) for number in SIGNALS]
+    try:
+        yield
+    finally:
+        for number, handler in previous:
+            signal.signal(number, handler)
+
+
+# --- programs on this Mac ------------------------------------------------------------------
+
+TOOLS: dict = {}
+
+
+def child_env(**extra: str) -> dict:
+    """What another program is started with: no login, and no setting that leaked into the shell."""
+    private = ('DEPLOY_', 'APP_', 'DB_', 'VITE_', 'WIRECHAT_', 'REVERB_', 'MAIL_', 'CACHE_', 'SESSION_',
+               'QUEUE_', 'LOG_', 'BROADCAST_', 'REDIS_', 'FILESYSTEM_')
+    env = {name: value for name, value in os.environ.items() if not name.startswith(private)}
+    folders = [str(Path(TOOLS[tool]).parent) for tool in ('node', 'php') if tool in TOOLS]
+    env['PATH'] = os.pathsep.join(folders + [env.get('PATH', ''), '/usr/bin:/bin:/usr/sbin:/sbin'])
+    env['TMPDIR'] = f'{WORK}/tmp/'
+    env['COMPOSER_NO_INTERACTION'] = '1'
+    env['GIT_TERMINAL_PROMPT'] = '0'
+    env.update(extra)
+    return env
+
+
+def run(command, what, cwd: Path = ROOT, env=None, stdin=None, quiet: bool = False, timeout: int = 1800) -> bytes:
+    command = [str(part) for part in command]
+    note('$ ' + ' '.join(command))
+    ru, en = what
+    try:
+        done = subprocess.run(
+            command, cwd=str(cwd), env=env or child_env(), input=stdin, timeout=timeout,
+            stdin=subprocess.DEVNULL if stdin is None else None,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        note(f'{type(error).__name__}: {command[0]}')
+        raise Stop(f'Не удалось выполнить «{ru}»: смотрите deploy.log и запустите deploy.command снова.',
+                   f'Could not run "{en}": see deploy.log and run deploy.command again.')
+    output = done.stderr if quiet else done.stdout + done.stderr
+    if output and (not quiet or done.returncode):
+        note('\n'.join(output.decode('utf-8', 'replace').splitlines()[-80:]))
+    if done.returncode:
+        raise Stop(f'Не удалось выполнить «{ru}»: исправьте то, что написано в deploy.log, и запустите снова.',
+                   f'"{en}" failed: fix what deploy.log says and run it again.')
+    return done.stdout
+
+
+def probe_tool(command, pattern: str) -> int:
+    try:
+        done = subprocess.run(command, capture_output=True, timeout=30, env=child_env())
+    except (OSError, subprocess.TimeoutExpired):
+        return 0
+    match = re.search(pattern, done.stdout.decode('utf-8', 'replace'))
+    return int(match[1]) if match else 0
+
+
+def find_tools() -> None:
+    def first(candidates, accept):
+        for candidate in candidates:
+            if candidate and os.path.isfile(candidate) and accept(str(candidate)):
+                return str(candidate)
+        return None
+
+    brew = ('/opt/homebrew/bin', '/usr/local/bin')
+    nodes = sorted(ENVKIT.glob('services/nodejs/*/bin/node'),
+                   key=lambda path: [int(n) for n in re.findall(r'\d+', path.parent.parent.name)], reverse=True)
+    wanted = {
+        'php': ([shutil.which('php'), ENVKIT / 'bin' / 'php', *(f'{b}/php' for b in brew)],
+                lambda p: probe_tool([p, '-r', 'echo PHP_VERSION_ID;'], r'(\d+)') >= 80600),
+        'node': ([shutil.which('node'), *nodes, *(f'{b}/node' for b in brew)],
+                 lambda p: probe_tool([p, '-v'], r'v(\d+)') >= 22),
+        'composer': ([shutil.which('composer'), ENVKIT / 'tools' / 'composer' / 'composer',
+                      *(f'{b}/composer' for b in brew)], lambda p: True),
+        'git': ([shutil.which('git'), '/usr/bin/git'], lambda p: True),
+    }
+    missing = []
+    for name, (candidates, accept) in wanted.items():
+        found = first(candidates, accept)
+        if found:
+            TOOLS[name] = found
+        else:
+            missing.append(name)
+    if missing:
+        names = ', '.join(missing)
+        raise Stop(f'Установите на этом Mac: {names} (PHP 8.6, Node 22 или новее).',
+                   f'Install on this Mac: {names} (PHP 8.6, Node 22 or newer).')
+
+
+def composer_command() -> list:
+    with open(TOOLS['composer'], 'rb') as file:
+        first = file.readline()
+    # A shell wrapper runs by itself, a PHP one by the PHP found above.
+    if first.startswith(b'#!') and re.search(rb'[/ ](?:ba|z)?sh\b', first):
+        return [TOOLS['composer']]
+    return [TOOLS['php'], TOOLS['composer']]
+
+
+def git(*arguments, stdin=None) -> bytes:
+    return run([TOOLS['git'], '--no-optional-locks', '-c', 'core.quotepath=off', *arguments],
+               ('чтение Git', 'reading Git'), stdin=stdin, quiet=True)
+
+
+def lint(code: bytes) -> None:
+    run([TOOLS['php'], '-l'], ('проверка PHP-скрипта', 'checking a PHP script'), stdin=code, quiet=True)
+
+
+# --- local gates ---------------------------------------------------------------------------
+
+class Settings:
+    def __init__(self):
+        self.site = os.environ.get('DEPLOY_SITE_URL', '').rstrip('/')
+        self.host = os.environ.get('DEPLOY_FTP_HOST', '')
+        # Taken out of the environment at once: no program started from here may inherit them.
+        self.user = os.environ.pop('DEPLOY_FTP_USER', '')
+        self.password = os.environ.pop('DEPLOY_FTP_PASSWORD', '')
+        self.allow_known = os.environ.pop('DEPLOY_ALLOW_KNOWN_PASSWORD', 'no') == 'yes'
+        secret(self.password, key=True)
+        secret(self.user)
+
+
+def check_settings(settings: Settings) -> None:
+    missing = [name for name, value in (
+        ('DEPLOY_SITE_URL', settings.site), ('DEPLOY_FTP_HOST', settings.host),
+        ('DEPLOY_FTP_USER', settings.user), ('DEPLOY_FTP_PASSWORD', settings.password)) if not value]
+    if missing:
+        names = ', '.join(missing)
+        raise Stop(f'Запускайте deploy.command: не заданы {names}.', f'Start deploy.command: {names} not set.')
+    if not re.fullmatch(r'https://[a-z0-9.-]+', settings.site):
+        raise Stop('Исправьте DEPLOY_SITE_URL в deploy.command: нужен адрес вида https://имя без пути.',
+                   'Fix DEPLOY_SITE_URL in deploy.command: it must be https://name without a path.')
+
+
+def check_tree() -> None:
+    entries = git('status', '--porcelain=v1', '-z', '--untracked-files=no').split(b'\0')
+    changed = []
+    while entries:
+        entry = entries.pop(0)
+        if not entry:
+            continue
+        if entry[:1] in (b'R', b'C'):
+            entries.pop(0)
+        changed.append(entry[3:].decode('utf-8', 'replace'))
+    changed = [path for path in changed if path not in BUILT_BY_DEPLOY]
+    # The APK is built from the folder as it is, new files included.
+    changed += [path for path in git('ls-files', '-z', '--others', '--exclude-standard', '--', 'android')
+                .decode('utf-8', 'replace').split('\0') if path]
+    if changed:
+        names = ', '.join(changed[:5]) + (f' (+{len(changed) - 5})' if len(changed) > 5 else '')
+        raise Stop(f'Сначала закоммитьте незаконченные изменения ({names}), затем запустите снова.',
+                   f'Commit the unfinished changes first ({names}), then run it again.')
+
+
+def read_env() -> dict:
+    """The settings of this Mac, each value exactly as it is written."""
+    path = ROOT / '.env'
+    if not path.is_file():
+        raise Stop('Верните файл .env в папку проекта.', 'Put the .env file back into the project folder.')
+    values = {}
+    for line in path.read_text(encoding='utf-8').splitlines():
+        match = re.match(r'\s*(?:export\s+)?([A-Z][A-Z0-9_]*)\s*=(.*)\Z', line)
+        if match:
+            values[match[1]] = match[2].strip()
+    return values
+
+
+def plain(raw: str) -> str:
+    if raw[:1] in ('"', "'"):
+        return raw[1:].split(raw[0])[0]
+    return raw.split(' #')[0].strip()
+
+
+def check_local_data() -> tuple:
+    env = read_env()
+    for name, raw in env.items():
+        if re.search(r'(KEY|SECRET|PASSWORD|TOKEN)\Z', name) and not name.endswith('_FILE'):
+            secret(plain(raw), key=True)
+    key_file = plain(env.get('WIRECHAT_APP_KEY_FILE', ''))
+    if key_file:
+        if not re.fullmatch(r'keys/[\w.-]+', key_file) or not (ROOT / key_file).is_file():
+            raise Stop('Укажите в .env WIRECHAT_APP_KEY_FILE как существующий файл в папке keys/.',
+                       'Point WIRECHAT_APP_KEY_FILE in .env at an existing file in keys/.')
+        for line in (ROOT / key_file).read_text(encoding='utf-8').split():
+            secret(line, key=True)
+    elif not plain(env.get('APP_KEY', '')):
+        raise Stop('Верните ключ приложения: в .env нет ни APP_KEY, ни WIRECHAT_APP_KEY_FILE.',
+                   'Restore the application key: .env has neither APP_KEY nor WIRECHAT_APP_KEY_FILE.')
+    if not DATABASE.is_file():
+        raise Stop('Верните базу database/database.sqlite.', 'Restore database/database.sqlite.')
+    if not IDENTITY.is_file():
+        raise Stop('Выполните php artisan android:identity-key: у сервера нет ключа для приложения.',
+                   'Run php artisan android:identity-key: there is no server identity key for the app.')
+    return env, key_file
+
+
+def published_passwords() -> list:
+    """Read from Git's objects at run time, so that no password is written into a file."""
+    history = git('log', '--all', '--no-color', '--format=', '-p', '-U0', '-Gpassword', '--',
+                  'README.md', 'database/seeders/DatabaseSeeder.php').decode('utf-8', 'replace')
+    found = set()
+    for line in history.splitlines():
+        if line.startswith(('+', '-')):
+            found.update(re.findall(r'(?i)password "([^"]+)"', line))
+            found.update(re.findall(r"'password'\s*=>\s*(?:Hash::make\(|bcrypt\()?\s*'([^']+)'", line))
+    return sorted(found)
+
+
+def check_known_password(settings: Settings) -> None:
+    candidates = published_passwords()
+    if not candidates:
+        raise Stop('Запускайте из полной копии репозитория: в истории Git не найден опубликованный пароль.',
+                   'Run it from the full clone: the published password was not found in the Git history.')
+    administrators = [address.strip().lower() for address in plain(read_env().get('ADMIN_EMAILS', '')).split(',')
+                      if address.strip()]
+    answer = run([TOOLS['php'], ROOT / 'deploy' / 'known-passwords.php'],
+                 ('проверка паролей аккаунтов', 'checking the account passwords'), quiet=True,
+                 stdin=json.dumps({'passwords': candidates, 'administrators': administrators}).encode())
+    found = json.loads(answer)
+    if not found:
+        return
+    handles = ', '.join(entry['handle'] + (' (admin)' if entry['administrator'] else '') for entry in found[:20])
+    handles += f' (+{len(found) - 20})' if len(found) > 20 else ''
+    if settings.allow_known:
+        say(f'ВНИМАНИЕ: пароль из истории Git открывает аккаунты ({len(found)}): {handles}.',
+            f'WARNING: the password from the Git history opens {len(found)} accounts: {handles}.')
+        return
+    raise Stop(f'Смените пароли на https://wirechat.test: пароль из истории Git открывает аккаунты '
+               f'({len(found)}): {handles}.',
+               f'Change the passwords at https://wirechat.test: the password published in the Git history opens '
+               f'{len(found)} accounts: {handles}.')
+
+
+def check_android() -> None:
+    missing = [path for path in ('android/.signing/wirechat.p12', 'android/.signing/password',
+                                 'android/apk/Wirechat.apk', 'android/release.json', 'android/version',
+                                 'android/build.sh', 'android/verify.sh', 'android/gradlew')
+               if not (ROOT / path).is_file()]
+    if missing:
+        names = ', '.join(missing)
+        raise Stop(f'Верните файлы Android-сборки: {names}.', f'Restore the files of the Android build: {names}.')
+    script = ('. ./environment.sh; for tool in apksigner zipalign aapt2 keytool java node python3 curl openssl; do '
+              'command -v "$tool" >/dev/null || { echo "missing $tool"; exit 0; }; done; java -version 2>&1')
+    output = run(['/bin/bash', '-c', script], ('проверка Android SDK', 'checking the Android SDK'),
+                 cwd=ROOT / 'android').decode('utf-8', 'replace')
+    if 'missing ' in output or not re.search(r'version "21[."]', output):
+        raise Stop('Установите JDK 21 и Android SDK с build-tools 36.0.0 (см. android/README.md).',
+                   'Install JDK 21 and the Android SDK with build-tools 36.0.0 (see android/README.md).')
+
+
+def check_ftp_certificate(settings: Settings) -> None:
+    """A verified handshake and nothing else: neither a name nor a password is sent."""
+    ftp = SessionFTP(context=ssl.create_default_context(), timeout=30)
+    try:
+        ftp.connect(settings.host, 21)
+        ftp.auth()
+        ftp.quit()
+    except ssl.SSLCertVerificationError:
+        raise Stop(f'Исправьте DEPLOY_FTP_HOST: сертификат FTP-сервера {settings.host} не проходит проверку.',
+                   f'Fix DEPLOY_FTP_HOST: the certificate of the FTP server {settings.host} does not verify.')
+    except ftplib.all_errors:
+        raise Stop(f'Проверьте интернет и DEPLOY_FTP_HOST: нет защищенной связи с {settings.host}:21.',
+                   f'Check the network and DEPLOY_FTP_HOST: no encrypted connection to {settings.host}:21.')
+    finally:
+        ftp.close()
+
+
+def check_site_certificate(settings: Settings) -> None:
+    name = urlsplit(settings.site).netloc
+    try:
+        fetch(settings.site + '/', timeout=30)
+    except ssl.SSLCertVerificationError:
+        raise Stop(f'Выпустите в панели хостинга SSL-сертификат для {name}: нынешний не проходит проверку.',
+                   f'Issue an SSL certificate for {name} in the hosting panel: the present one does not verify.')
+    except Unreachable:
+        raise Stop(f'Проверьте в панели хостинга поддомен {name}: сайт не отвечает по HTTPS.',
+                   f'Check the subdomain {name} in the hosting panel: the site does not answer over HTTPS.')
+
+
+# --- the package ---------------------------------------------------------------------------
+
+def shipped(path: str) -> bool:
+    return any(path == entry or (entry.endswith('/') and path.startswith(entry)) for entry in SHIPPED)
+
+
+def clear_stage() -> None:
+    link = STAGE / 'node_modules'
+    if link.is_symlink():
+        link.unlink()
+    if STAGE.exists():
+        shutil.rmtree(STAGE)
+
+
+def export(commit: str) -> list:
+    """The committed tree, read object by object: `git archive` would leave the application out."""
+    wanted = []
+    for entry in git('ls-tree', '-r', '-z', '--full-tree', commit).split(b'\0'):
+        if not entry:
+            continue
+        meta, raw_path = entry.split(b'\t', 1)
+        mode, kind, name = meta.split()
+        path = raw_path.decode('utf-8')
+        if kind == b'blob' and mode != b'120000' and not path.startswith(UNSHIPPED):
+            wanted.append((path, name, 0o755 if mode == b'100755' else 0o644))
+    blobs = git('cat-file', '--batch', stdin=b''.join(name + b'\n' for _, name, _ in wanted))
+    at = 0
+    for path, _, mode in wanted:
+        end = blobs.index(b'\n', at)
+        size = int(blobs[at:end].split()[2])
+        target = STAGE / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(blobs[end + 1:end + 1 + size])
+        target.chmod(mode)
+        at = end + size + 2
+    return wanted
+
+
+def build_package(settings: Settings, commit: str) -> dict:
+    """Server path to (file on this Mac, mode). Built under .deploy/, the live folders stay as they are."""
+    if not (ROOT / 'node_modules').is_dir():
+        raise Stop('Выполните npm ci в папке проекта.', 'Run npm ci in the project folder.')
+    clear_stage()
+    STAGE.mkdir(parents=True)
+    wanted = export(commit)
+    run(composer_command() + ['install', '--no-dev', '--no-scripts', '--no-plugins', '--prefer-dist',
+                              '--optimize-autoloader', '--no-interaction', '--no-progress'],
+        ('установка PHP-библиотек', 'installing the PHP libraries'), cwd=STAGE)
+    link = STAGE / 'node_modules'
+    link.symlink_to(ROOT / 'node_modules')
+    try:
+        build = ('сборка фронтенда', 'building the frontend')
+        environment = child_env(VITE_REVERB_APP_KEY='')
+        run([TOOLS['node'], 'resources/js/build-assets.mjs'], build, cwd=STAGE, env=environment)
+        run([TOOLS['node'], 'node_modules/vite/bin/vite.js', 'build'], build, cwd=STAGE, env=environment)
+    finally:
+        link.unlink()
+    # The production package starts without the development one and compiles everything.
+    environment = child_env(
+        APP_ENV='production', APP_KEY='base64:' + base64.b64encode(os.urandom(32)).decode(), APP_URL=settings.site,
+        CACHE_STORE='array', SESSION_DRIVER='array', QUEUE_CONNECTION='sync', BROADCAST_CONNECTION='null')
+    for command in ('route:cache', 'view:cache', 'config:cache'):
+        run([TOOLS['php'], 'artisan', command], ('проверка серверного пакета', 'checking the server package'),
+            cwd=STAGE, env=environment)
+    if (STAGE / 'database' / 'database.sqlite').exists():
+        raise Stop('Удалите .deploy/ и сообщите разработчику: при сборке появилась вторая база.',
+                   'Delete .deploy/ and tell the developer: a second database appeared while building.')
+
+    files = {path: (STAGE / path, mode) for path, _, mode in wanted if shipped(path)}
+    for folder in ('vendor', 'public/vendor'):
+        for base, _, names in os.walk(STAGE / folder):
+            for name in names:
+                source = Path(base) / name
+                if source.is_file() and not source.is_symlink():
+                    mode = 0o755 if os.access(source, os.X_OK) else 0o644
+                    files[source.relative_to(STAGE).as_posix()] = (source, mode)
+    manifest = json.loads((STAGE / 'public' / 'build' / 'manifest.json').read_text(encoding='utf-8'))
+    named = {'manifest.json'}
+    for entry in manifest.values():
+        named.update([entry['file'], *entry.get('css', []), *entry.get('assets', [])])
+    for name in named:
+        files[f'public/build/{name}'] = (STAGE / 'public' / 'build' / name, 0o644)
+    verify_package(files)
+    return files
+
+
+def verify_package(files: dict) -> None:
+    forbidden = sorted(path for path in files if NEVER.search(path))
+    needles = [value.encode() for value in KEY_MATERIAL]
+    for path, (source, _) in files.items():
+        data = source.read_bytes()
+        if any(needle in data for needle in needles):
+            forbidden.append(path)
+    for required in ('vendor/autoload.php', 'bootstrap/autoload.php', 'app/Application.php',
+                     'public/vendor/wirechat/wirechat.min.js', 'public/build/manifest.json'):
+        if required not in files:
+            raise Stop(f'Почините сборку: в пакете нет {required}.', f'Fix the build: {required} is not in the package.')
+    if forbidden:
+        names = ', '.join(forbidden[:5])
+        raise Stop(f'Уберите из Git то, что нельзя отправлять (запрещенный файл или секрет): {names}.',
+                   f'Take out of Git what must not be sent (a forbidden file or a secret): {names}.')
+
+
+def package_size(files: dict) -> int:
+    return sum(source.stat().st_size for source, _ in files.values())
+
+
+# --- the network ---------------------------------------------------------------------------
+
+class Reply:
+    def __init__(self, status: int, headers: dict, body: bytes):
+        self.status, self.headers, self.body = status, headers, body
+
+    def json(self):
+        try:
+            return json.loads(self.body)
+        except ValueError:
+            return None
+
+
+def fetch(url: str, form=None, method: str = '', timeout: int = 60, follow: int = 0) -> Reply:
+    """One request with a verified certificate. A redirect is only followed where asked."""
+    while True:
+        parts = urlsplit(url)
+        if parts.scheme == 'https':
+            connection = http.client.HTTPSConnection(parts.netloc, timeout=timeout,
+                                                     context=ssl.create_default_context())
+        else:
+            connection = http.client.HTTPConnection(parts.netloc, timeout=timeout)
+        headers = {'User-Agent': 'wirechat-deploy', 'Accept': '*/*'}
+        body = None
+        if form is not None:
+            body = urlencode(form).encode()
+            headers['Content-Type'] = 'application/x-www-form-urlencoded'
+        target = (parts.path or '/') + (f'?{parts.query}' if parts.query else '')
+        try:
+            connection.request(method or ('POST' if form is not None else 'GET'), target, body, headers)
+            response = connection.getresponse()
+            reply = Reply(response.status, {k.lower(): v for k, v in response.getheaders()}, response.read(32 * MIB))
+        except ssl.SSLCertVerificationError:
+            raise
+        except (OSError, http.client.HTTPException) as error:
+            raise Unreachable(type(error).__name__)
+        finally:
+            connection.close()
+        if follow and reply.status in (301, 302, 303, 307, 308) and 'location' in reply.headers:
+            url, follow = urljoin(url, reply.headers['location']), follow - 1
+            continue
+        return reply
+
+
+class SessionFTP(ftplib.FTP_TLS):
+    """The data channel resumes the TLS session of the control channel, as Pure-FTPd may require."""
+
+    def ntransfercmd(self, cmd, rest=None):
+        connection, size = ftplib.FTP.ntransfercmd(self, cmd, rest)
+        if self._prot_p:
+            connection = self.context.wrap_socket(connection, server_hostname=self.host, session=self.sock.session)
+        return connection, size
+
+
+class Remote:
+    """The FTP account, over TLS on both channels. Paths are absolute within the account."""
+
+    def __init__(self, settings: Settings):
+        self.settings = settings
+        self.ftp = None
+        self.home = '/'
+
+    def connect(self) -> None:
+        self.close()
+        ftp = SessionFTP(context=ssl.create_default_context(), timeout=120)
+        ftp.connect(self.settings.host, 21)
+        ftp.auth()
+        try:
+            ftp.login(self.settings.user, self.settings.password)
+        except ftplib.error_perm:
+            ftp.close()
+            raise Stop('Проверьте в панели хостинга FTP-аккаунт: логин и пароль из deploy.command не приняты.',
+                       'Check the FTP account in the hosting panel: the login in deploy.command was refused.')
+        ftp.prot_p()
+        ftp.voidcmd('TYPE I')
+        self.ftp = ftp
+        self.home = ftp.pwd()
+
+    def close(self) -> None:
+        if self.ftp is not None:
+            self.ftp.close()
+            self.ftp = None
+
+    def live(self) -> SessionFTP:
+        if self.ftp is not None:
+            try:
+                self.ftp.voidcmd('TYPE I')
+                return self.ftp
+            except ftplib.all_errors:
+                pass
+        self.connect()
+        return self.ftp
+
+    def size(self, path: str):
+        try:
+            return self.live().size(path)
+        except ftplib.error_perm:
+            return None
+
+    def is_folder(self, path: str) -> bool:
+        ftp = self.live()
+        try:
+            ftp.cwd(path)
+        except ftplib.error_perm:
+            return False
+        ftp.cwd(self.home)
+        return True
+
+    def make_folders(self, path: str) -> None:
+        if self.is_folder(path):
+            return
+        if posixpath.dirname(path) != path:
+            self.make_folders(posixpath.dirname(path))
+        with contextlib.suppress(ftplib.error_perm):
+            self.live().mkd(path)
+        if not self.is_folder(path):
+            raise Stop(f'Разрешите FTP-аккаунту запись: не удалось создать папку {path}.',
+                       f'Allow the FTP account to write: the folder {path} could not be created.')
+
+    def entries(self, path: str) -> dict:
+        try:
+            return {name: facts.get('type', '') for name, facts in self.live().mlsd(path)
+                    if name not in ('.', '..')}
+        except ftplib.error_perm:
+            return {}
+
+    def folders(self, path: str) -> list:
+        return sorted(name for name, kind in self.entries(path).items() if kind == 'dir')
+
+    def send(self, path: str, reader) -> int:
+        ftp = self.live()
+        sent = 0
+        with ftp.transfercmd('STOR ' + path) as connection:
+            while True:
+                chunk = reader.read(65536)
+                if not chunk:
+                    break
+                connection.sendall(chunk)
+                sent += len(chunk)
+            if isinstance(connection, ssl.SSLSocket):
+                # The server may close without saying goodbye; the reply and the size decide.
+                with contextlib.suppress(OSError, ValueError):
+                    connection.unwrap()
+        ftp.voidresp()
+        if self.size(path) != sent:
+            raise Stop('Проверьте место на хостинге: файл дошел не полностью, запустите deploy.command снова.',
+                       'Check the space on the hosting: a file arrived incomplete, run deploy.command again.')
+        return sent
+
+    def put(self, path: str, data: bytes, mode: int = 0o644) -> None:
+        """Under another name first, so that nobody reads half a file."""
+        self.send(path + '.wc-up', io.BytesIO(data))
+        try:
+            self.live().rename(path + '.wc-up', path)
+        except (ftplib.error_perm, ftplib.error_temp):
+            # A server set to keep existing files refuses to rename over one.
+            self.delete(path)
+            self.live().rename(path + '.wc-up', path)
+        self.chmod(path, mode)
+
+    def get(self, path: str):
+        size = self.size(path)
+        if size is None:
+            return None
+        buffer = io.BytesIO()
+        ftp = self.live()
+        with ftp.transfercmd('RETR ' + path) as connection:
+            while True:
+                chunk = connection.recv(65536)
+                if not chunk:
+                    break
+                buffer.write(chunk)
+            if isinstance(connection, ssl.SSLSocket):
+                with contextlib.suppress(OSError, ValueError):
+                    connection.unwrap()
+        ftp.voidresp()
+        if buffer.tell() != size:
+            raise Stop('Запустите deploy.command снова: файл с хостинга пришел не полностью.',
+                       'Run deploy.command again: a file from the hosting arrived incomplete.')
+        return buffer.getvalue()
+
+    def delete(self, path: str) -> None:
+        with contextlib.suppress(ftplib.error_perm):
+            self.live().delete(path)
+
+    def chmod(self, path: str, mode: int) -> None:
+        with contextlib.suppress(ftplib.error_perm, ftplib.error_temp):
+            self.live().sendcmd(f'SITE CHMOD {mode:o} {path}')
+
+
+# --- the server ----------------------------------------------------------------------------
+
+def find_web_folder(remote: Remote, settings: Settings) -> tuple:
+    """The folder the site serves, found with harmless files; and how far the server's clock is off."""
+    home = remote.home
+    candidates = [home] + [posixpath.join(home, name) for name in remote.folders(home)
+                           if not name.startswith('.') and name != 'wirechat-app']
+
+    def likely(name: str) -> bool:
+        return name.lower() in WEB_FOLDERS + ('domains', 'subdomains', 'sites') \
+            or 'wirechat' in name.lower() or 'prus' in name.lower()
+
+    for folder in candidates:
+        depth = len([part for part in posixpath.relpath(folder, home).split('/') if part != '.'])
+        if 0 < depth < 3 and likely(posixpath.basename(folder)) and len(candidates) < 60:
+            candidates += [posixpath.join(folder, name) for name in remote.folders(folder)
+                           if not name.startswith('.') and name != 'wirechat-app']
+
+    name = f'wc-canary-{secrets.token_hex(12)}.txt'
+    placed = {}
+    try:
+        for folder in candidates[:80]:
+            mark = secrets.token_hex(16)
+            with contextlib.suppress(ftplib.error_perm, Stop):
+                remote.send(posixpath.join(folder, name), io.BytesIO(mark.encode()))
+                placed[mark] = folder
+        reply = fetch(f'{settings.site}/{name}')
+        web = placed.get(reply.body.decode('ascii', 'replace').strip()) if reply.status == 200 else None
+    finally:
+        for folder in placed.values():
+            remote.delete(posixpath.join(folder, name))
+    if web is None:
+        host = urlsplit(settings.site).netloc
+        raise Stop(f'Направьте корень {host} в панели хостинга в папку, доступную этому FTP-аккаунту.',
+                   f'Point the document root of {host} in the hosting panel at a folder of this FTP account.')
+    date = reply.headers.get('date')
+    return web, parsedate_to_datetime(date).timestamp() - time.time() if date else 0.0
+
+
+def choose_application_folder(remote: Remote, web: str) -> str:
+    home = remote.home
+    parent = posixpath.dirname(web)
+    public = posixpath.basename(web) == 'public' and web != home
+    others = {'public_html', 'www', 'htdocs', 'httpdocs', 'domains'}
+    if public and not (parent == home and others & set(remote.folders(home))):
+        chosen = parent
+    else:
+        chosen = posixpath.join(home if web != home else web, 'wirechat-app')
+    # An installation that already holds data stays where it is.
+    places = {chosen, posixpath.join(home, 'wirechat-app'), posixpath.join(web, 'wirechat-app')}
+    if public:
+        places.add(parent)
+    installed = [place for place in sorted(places)
+                 if remote.size(posixpath.join(place, 'database/database.sqlite')) is not None]
+    if len(installed) > 1:
+        names = ', '.join(installed)
+        raise Stop(f'Оставьте на сервере одну установку: базы найдены в нескольких папках ({names}).',
+                   f'Keep one installation on the server: databases were found in several folders ({names}).')
+    return installed[0] if installed else chosen
+
+
+def panel_lines(htaccess: str) -> tuple:
+    """The lines a hosting panel wrote (the choice of PHP), and whatever else somebody wrote."""
+    kept, other, inside = [], [], False
+    for line in htaccess.splitlines():
+        text = line.strip()
+        if re.match(r'#.*BEGIN.*cPanel', text, re.I):
+            inside = True
+        if inside or re.match(r'(AddHandler|AddType|SetHandler)\b', text, re.I):
+            kept.append(line)
+        elif text and not text.startswith('#'):
+            other.append(text)
+        if re.match(r'#.*END.*cPanel', text, re.I):
+            inside = False
+    return kept, other
+
+
+def guard_web_folder(remote: Remote, web: str) -> None:
+    index = remote.get(posixpath.join(web, 'index.php'))
+    rules = (remote.get(posixpath.join(web, '.htaccess')) or b'').decode('utf-8', 'replace')
+    foreign = index is not None and b'wc-deploy' not in index and b'Front controller of the application' not in index
+    foreign = foreign or ('wc-deploy' not in rules and bool(panel_lines(rules)[1]))
+    if foreign or remote.size(posixpath.join(web, 'wp-config.php')) is not None:
+        raise Stop(f'Освободите папку сайта {web}: в ней файлы другого сайта (index.php или .htaccess).',
+                   f'Empty the web folder {web}: it holds another site\'s files (index.php or .htaccess).')
+
+
+def php_bytes(value: str) -> int:
+    match = re.match(r'\s*(-?\d+)\s*([KMG]?)', value or '', re.I)
+    if not match:
+        return 0
+    return int(match[1]) * {'': 1, 'K': 1 << 10, 'M': MIB, 'G': 1 << 30}[match[2].upper()]
+
+
+def php_limits(host: dict) -> dict:
+    limits = {}
+    for name, wanted in (('upload_max_filesize', '55M'), ('post_max_size', '55M'), ('memory_limit', '256M')):
+        current = str(host.get(name) or '')
+        unlimited = current.strip() == '-1'
+        limits[name] = current if unlimited or php_bytes(current) > php_bytes(wanted) else wanted
+    seconds = int(host.get('max_execution_time') or 0)
+    limits['max_execution_time'] = str(0 if seconds == 0 else max(seconds, 120))
+    return limits
+
+
+def write_web_rules(remote: Remote, web: str, app: str, host=None) -> None:
+    path = posixpath.join(web, '.htaccess')
+    kept = panel_lines((remote.get(path) or b'').decode('utf-8', 'replace'))[0]
+    rule = ''
+    if app.startswith(web.rstrip('/') + '/'):
+        inside = re.escape(app[len(web.rstrip('/')) + 1:])
+        rule = f'    RewriteRule ^{inside}(/|$) - [F,L,NC]'
+    values = []
+    if host is not None:
+        limits = php_limits(host)
+        values = ['<IfModule mod_php.c>', *(f'    php_value {k} {v}' for k, v in limits.items()), '</IfModule>']
+        ini_path = posixpath.join(web, '.user.ini')
+        ini = (remote.get(ini_path) or b'').decode('utf-8', 'replace')
+        ini = re.sub(r'; wc-deploy begin\n.*?; wc-deploy end\n', '', ini, flags=re.S)
+        block = ''.join(f'{k}={v}\n' for k, v in limits.items())
+        remote.put(ini_path, f'{ini}; wc-deploy begin\n{block}; wc-deploy end\n'.encode())
+    text = (TEMPLATES / 'web.htaccess').read_text(encoding='utf-8')
+    text = text.replace('__APPLICATION_RULE__', rule).replace('__PHP_VALUES__', '\n'.join(values + kept))
+    remote.put(path, text.encode())
+
+
+def addresses(settings: Settings, web: str, app: str, home: str, files: list, elsewhere: bool) -> list:
+    """Every address that could reach a file of the application: (url, whether it must say 403 or 404)."""
+    paths = ['/' + name for name in files]
+    prefix = web.rstrip('/') + '/'
+    if app.startswith(prefix):
+        paths += [f'/{app[len(prefix):]}/{name}' for name in files]
+    urls = [(settings.site + quote(path), True) for path in paths]
+    if not elsewhere:
+        return urls
+    urls += [('http://' + urlsplit(settings.site).netloc + quote(path), False) for path in paths]
+    # The account's folders may also be served by the main domain.
+    parts = [part for part in posixpath.relpath(app, home).split('/') if part not in ('.', '..')]
+    for start in range(len(parts) + 1):
+        folder = ''.join(f'/{part}' for part in parts[start:])
+        urls += [(f'https://{settings.host}{quote(folder)}/{quote(name)}', False) for name in files]
+    return urls
+
+
+def exposed(url: str) -> Stop:
+    path = urlsplit(url)
+    address = f'{path.scheme}://{path.netloc}{posixpath.dirname(path.path)}'
+    return Stop(f'Включите на хостинге .htaccess (AllowOverride) или направьте корень сайта на public/: '
+                f'файлы приложения открываются по {address}.',
+                f'Enable .htaccess (AllowOverride) on the hosting or point the document root at public/: '
+                f'files of the application answer at {address}.')
+
+
+def prove_closed(remote: Remote, settings: Settings, web: str, app: str) -> None:
+    """Canary files stand where the secrets will, and must be out of reach before any secret is sent."""
+    token = secrets.token_hex(12)
+    private = [
+        f'wc-canary-{token}.txt', f'.env.wc-canary-{token}', f'keys/wc-canary-{token}.key',
+        f'database/wc-canary-{token}.sqlite', f'database/wc-canary-{token}.gz',
+        f'storage/app/private/wc-canary-{token}.jpg', f'.deploy/wc-canary-{token}.zip',
+    ]
+    marker = f'wc-private-{token}'.encode()
+    control = f'wc-canary-control-{token}.txt'
+    placed = []
+    try:
+        for name in private:
+            path = posixpath.join(app, name)
+            remote.make_folders(posixpath.dirname(path))
+            remote.send(path, io.BytesIO(marker))
+            placed.append(path)
+            remote.chmod(path, 0o644)
+        remote.send(posixpath.join(web, control), io.BytesIO(token.encode()))
+        placed.append(posixpath.join(web, control))
+        remote.chmod(posixpath.join(web, control), 0o644)
+        # The positive control: without it a wrong address would "prove" everything closed.
+        reply = fetch(f'{settings.site}/{control}')
+        if reply.status != 200 or reply.body.strip() != token.encode():
+            raise Stop(f'Разрешите в .htaccess директивы Require: сайт отвечает {reply.status} на обычный файл.',
+                       f'Allow Require in .htaccess: the site answers {reply.status} for an ordinary file.')
+        for url, strict in addresses(settings, web, app, remote.home, private, True):
+            try:
+                reply = fetch(url, follow=0 if strict else 5, timeout=30)
+            except (Unreachable, ssl.SSLCertVerificationError):
+                if strict:
+                    raise
+                continue
+            # 503 with our own words: the site still shows the notice of an update that did not end.
+            closed = reply.status in (403, 404) or (reply.status == 503 and reply.body.startswith(b'Updating'))
+            if marker in reply.body or (strict and not closed):
+                raise exposed(url)
+    finally:
+        for path in placed:
+            remote.delete(path)
+
+
+def check_real_files_closed(settings: Settings, web: str, app: str, home: str) -> None:
+    files = ['.env', 'keys/app.key', 'database/database.sqlite', 'storage/app/private/android/identity.key',
+             'composer.json', 'vendor/composer/installed.json']
+    for url, _ in addresses(settings, web, app, home, files, False):
+        # HEAD: an exposed file must not be downloaded on top of it.
+        # 503: maintenance mode answered, so the web server found no file to hand out.
+        if fetch(url, method='HEAD', timeout=30).status not in (403, 404, 503):
+            raise exposed(url)
+
+
+def ask_host(remote: Remote, settings: Settings, web: str, base: str, skew: float) -> dict:
+    token = secrets.token_urlsafe(32)
+    name = f'wc-run-{secrets.token_hex(16)}.php'
+    code = render('probe.php', {'token': digest(token.encode()), 'expires': int(time.time() + skew) + 900, 'base': base})
+    lint(code)
+    remote.put(posixpath.join(web, name), code)
+    try:
+        reply = fetch(f'{settings.site}/{name}', form={'token': token})
+    finally:
+        remote.delete(posixpath.join(web, name))
+    if reply.body.lstrip().startswith(b'<?php'):
+        raise Stop('Включите в панели хостинга PHP для поддомена: сервер отдает PHP-файлы как текст.',
+                   'Enable PHP for the subdomain in the hosting panel: the server sends PHP files as text.')
+    answer = reply.json()
+    if reply.status != 200 or not isinstance(answer, dict):
+        raise Stop(f'Выберите в панели хостинга PHP 8.6 для поддомена: проверочный скрипт ответил {reply.status}.',
+                   f'Select PHP 8.6 for the subdomain in the hosting panel: the probe answered {reply.status}.')
+    note('host: ' + json.dumps({k: v for k, v in answer.items() if k != 'extensions'}))
+    return answer
+
+
+def needed_extensions() -> set:
+    needed = set(EXTENSIONS)
+    composer = json.loads((STAGE / 'composer.json').read_text(encoding='utf-8'))
+    lock = json.loads((STAGE / 'composer.lock').read_text(encoding='utf-8'))
+    for package in [composer, *lock['packages']]:
+        needed.update(name[4:].lower() for name in package.get('require', {}) if name.startswith('ext-'))
+    return needed
+
+
+def judge_host(host: dict, needed: set, space: int) -> None:
+    ru, en = [], []
+
+    def problem(in_russian: str, in_english: str) -> None:
+        ru.append(in_russian)
+        en.append(in_english)
+
+    if host['id'] < 80600:
+        problem(f'выберите PHP 8.6 (сейчас {host["php"]})', f'select PHP 8.6 (it is {host["php"]} now)')
+    missing = sorted(needed - {name.lower() for name in host['extensions']})
+    if missing:
+        names = ', '.join(missing)
+        problem(f'включите расширения PHP {names}', f'enable the PHP extensions {names}')
+    if not host['webp']:
+        problem('включите в gd поддержку WebP', 'enable WebP in gd')
+    if not host['same_user']:
+        problem('настройте PHP на запуск от имени вашего аккаунта', 'make PHP run as your account')
+    elif not host['application_writable']:
+        problem('разрешите PHP писать в папку приложения', 'let PHP write into the application folder')
+    if host['free'] is not None and host['free'] < space:
+        problem(f'освободите место: нужно {space // MIB} МБ', f'free some space: {space // MIB} MB are needed')
+    if ru:
+        raise Stop('На хостинге ' + '; '.join(ru) + '.', 'On the hosting ' + '; '.join(en) + '.')
+
+
+def server_env(settings: Settings, local: dict, host: dict) -> bytes:
+    """The settings of the server, written on the first deploy only. Kept in memory until sent."""
+    name = urlsplit(settings.site).netloc
+    lines = ['# Written by deploy/deploy.py on the first deploy. Later deploys never change it.']
+    lines += [f'{key}={local[key]}' for key in COPIED_SETTINGS if key in local]
+    mail = host['sendmail'] if host['proc_open'] else None
+    generated = {
+        'APP_ENV': 'production', 'APP_DEBUG': 'false', 'APP_URL': settings.site,
+        'SESSION_DRIVER': 'database', 'SESSION_SECURE_COOKIE': 'true', 'CACHE_STORE': 'file',
+        # Shared hosting runs no daemon: queued work runs after the response, and there is no Reverb.
+        'QUEUE_CONNECTION': 'deferred', 'BROADCAST_CONNECTION': 'null',
+        'REVERB_APP_ID': str(secrets.randbelow(900000) + 100000), 'REVERB_APP_KEY': secrets.token_hex(16),
+        'REVERB_APP_SECRET': secrets.token_hex(32), 'VITE_REVERB_APP_KEY': '',
+        'LOG_CHANNEL': 'daily', 'LOG_LEVEL': 'warning',
+        'MAIL_MAILER': 'sendmail' if mail else 'log', 'MAIL_FROM_ADDRESS': f'noreply@{name}',
+    }
+    if mail:
+        generated['MAIL_SENDMAIL_PATH'] = f'"{mail} -t -i"'
+    if host['free'] is not None and host['free'] < 4096 * MIB:
+        generated['WIRECHAT_MIN_FREE_MB'] = '0'
+    secret(generated['REVERB_APP_SECRET'])
+    lines += [f'{key}={value}' for key, value in generated.items()]
+    return ('\n'.join(lines) + '\n').encode()
+
+
+# --- what is sent --------------------------------------------------------------------------
+
+def digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def render(template: str, job: dict) -> bytes:
+    return (TEMPLATES / template).read_bytes().replace(b'__JOB__', base64.b64encode(json.dumps(job).encode()))
+
+
+def front_controller(base: str) -> bytes:
+    return (TEMPLATES / 'index.php').read_bytes().replace(b'__BASE__', base.encode())
+
+
+class Pack:
+    """An archive made while it is sent: gzip parts of about 8 MB, each unpacked by one request.
+
+    A record is: path length, offset in the file, size of the file, mode, length; path; bytes.
+    """
+
+    PART = 8 * MIB
+
+    def __init__(self, entries):
+        self.members: list = []
+        self.length = 0
+        self._parts = self._build(entries)
+        self._part = b''
+        self._at = 0
+
+    def _build(self, entries):
+        raw = bytearray()
+        for path, mode, size, chunks in entries:
+            name = path.encode()
+            offset = 0
+            for chunk in chunks:
+                raw += struct.pack('>HQQII', len(name), offset, size, mode, len(chunk)) + name + chunk
+                offset += len(chunk)
+                if len(raw) >= self.PART:
+                    yield self._member(raw)
+                    raw = bytearray()
+            if offset != size:
+                raise Stop(f'Запустите deploy.command снова: файл {path} изменился во время отправки.',
+                           f'Run deploy.command again: {path} changed while it was being sent.')
+            if size == 0:
+                raw += struct.pack('>HQQII', len(name), 0, 0, mode, 0) + name
+        if raw:
+            yield self._member(raw)
+
+    def _member(self, raw: bytearray) -> bytes:
+        packed = gzip.compress(bytes(raw), 6)
+        self.members.append([self.length, len(packed), digest(packed)])
+        self.length += len(packed)
+        return packed
+
+    def read(self, size: int) -> bytes:
+        if self._at >= len(self._part):
+            self._part, self._at = next(self._parts, b''), 0
+        chunk = self._part[self._at:self._at + size]
+        self._at += len(chunk)
+        return chunk
+
+
+def file_chunks(path: Path):
+    with open(path, 'rb') as file:
+        while True:
+            chunk = file.read(4 * MIB)
+            if not chunk:
+                return
+            yield chunk
+
+
+def code_entries(files: dict, index: bytes):
+    for path, (source, mode) in sorted(files.items()):
+        yield path, mode, source.stat().st_size, file_chunks(source)
+    yield 'public/index.php', 0o644, len(index), [index]
+
+
+def storage_files():
+    storage = ROOT / 'storage' / 'app'
+    for base, folders, names in os.walk(storage):
+        relative = Path(base).relative_to(storage).as_posix()
+        folders[:] = sorted(folder for folder in folders if not (
+            relative == 'private' and (folder == 'livewire-tmp' or folder.startswith('wirechat-demo'))))
+        for name in sorted(names):
+            path = Path(base) / name
+            if name not in ('.gitignore', '.DS_Store') and path.is_file() and not path.is_symlink():
+                yield path
+
+
+def data_entries(env: bytes, key_file: str):
+    yield '.env', 0o600, len(env), [env]
+    if key_file:
+        # The application key only: backups are off, so their key stays here.
+        key = (ROOT / key_file).read_bytes()
+        yield key_file, 0o600, len(key), [key]
+    for source in storage_files():
+        path = source.relative_to(ROOT).as_posix()
+        mode = 0o644 if path.startswith('storage/app/public/') else 0o600
+        yield path, mode, source.stat().st_size, file_chunks(source)
+
+
+def lift_maintenance() -> None:
+    """Ends the maintenance mode of this Mac if a deploy switched it on, also one that was killed."""
+    marker = WORK / 'local-down'
+    if not marker.exists():
+        return
+    subprocess.run([TOOLS['php'], 'artisan', 'up'], cwd=str(ROOT), env=child_env(), stdin=subprocess.DEVNULL,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, timeout=120)
+    if (ROOT / 'storage' / 'framework' / 'down').exists():
+        report(Stop('Выполните php artisan up: сайт на этом Mac остался в режиме обслуживания.',
+                    'Run php artisan up: the site on this Mac is still in maintenance mode.'))
+    else:
+        marker.unlink()
+
+
+@contextlib.contextmanager
+def frozen_database():
+    """The working database, held still while its file is read. No copy is made."""
+    connection = None
+    descriptor = None
+    try:
+        if not (ROOT / 'storage' / 'framework' / 'down').exists():
+            (WORK / 'local-down').write_text('switched on by deploy.py\n', encoding='utf-8')
+            run([TOOLS['php'], 'artisan', 'down', '--retry=60'], ('режим обслуживания', 'maintenance mode'))
+        connection = sqlite3.connect(DATABASE.as_uri() + '?mode=rw', uri=True, timeout=30, isolation_level=None)
+        logged = connection.execute('PRAGMA journal_mode').fetchone()[0].lower() == 'wal'
+        journal = Path(f'{DATABASE}-wal')
+        for _ in range(60):
+            if logged and connection.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone()[0]:
+                time.sleep(1)
+                continue
+            connection.execute('BEGIN IMMEDIATE')
+            # With the write lock held and an empty log, the file is the whole database and stays so.
+            if not logged or not journal.exists() or journal.stat().st_size == 0:
+                break
+            connection.execute('ROLLBACK')
+            time.sleep(1)
+        else:
+            raise Stop('Остановите на этом Mac то, что пишет в базу (очереди, Reverb), и запустите снова.',
+                       'Stop what writes to the database on this Mac (queues, Reverb) and run it again.')
+        descriptor = os.open(DATABASE, os.O_RDONLY)
+        yield descriptor, os.fstat(descriptor).st_size
+    finally:
+        with undisturbed():
+            # The order matters: SQLite's locks belong to the process, and closing the plain
+            # descriptor first would drop them while the connection still counts on them.
+            if connection is not None:
+                if connection.in_transaction:
+                    connection.execute('ROLLBACK')
+                connection.close()
+            if descriptor is not None:
+                os.close(descriptor)
+            lift_maintenance()
+
+
+def database_chunks(descriptor: int, size: int, checksum):
+    left = size
+    while left:
+        chunk = os.read(descriptor, min(Pack.PART, left))
+        if not chunk:
+            raise Stop('Запустите deploy.command снова: база не дочиталась.',
+                       'Run deploy.command again: the database could not be read to its end.')
+        checksum.update(chunk)
+        left -= len(chunk)
+        yield chunk
+
+
+def send_database(remote: Remote, path: str) -> dict:
+    with frozen_database() as (descriptor, size):
+        checksum = hashlib.sha256()
+        pack = Pack([('database/database.sqlite', 0o600, size, database_chunks(descriptor, size, checksum))])
+        remote.send(path, pack)
+    return {'members': pack.members, 'size': size, 'sha256': checksum.hexdigest()}
+
+
+class Runner:
+    """The server side of this deploy, called step by step."""
+
+    def __init__(self, remote: Remote, settings: Settings, web: str, job: dict):
+        token = secrets.token_urlsafe(32)
+        secret(token)
+        self.token = token
+        self.name = f'wc-run-{secrets.token_hex(16)}.php'
+        self.url = f'{settings.site}/{self.name}'
+        self.path = posixpath.join(web, self.name)
+        code = render('runner.php', {**job, 'token': digest(token.encode())})
+        lint(code)
+        remote.put(self.path, code)
+
+    def step(self, step: str, index: int = 0, retries: int = 2) -> dict:
+        status = 0
+        for attempt in range(retries + 1):
+            try:
+                reply = fetch(self.url, form={'token': self.token, 'step': step, 'index': index}, timeout=900)
+                status, answer = reply.status, reply.json()
+            except Unreachable:
+                status, answer = 0, None
+            if isinstance(answer, dict):
+                if answer.get('ok'):
+                    return answer
+                error = str(answer.get('error'))
+                raise Stop(f'Устраните ошибку на сервере и запустите снова: шаг «{step}», {error}',
+                           f'Fix the error on the server and run it again: step "{step}", {error}')
+            if status and status < 500:
+                break
+            if attempt < retries:
+                time.sleep(5)
+        raise Stop(f'Запустите deploy.command еще раз: сервер не завершил шаг «{step}» (ответ {status}).',
+                   f'Run deploy.command again: the server did not finish step "{step}" (status {status}).')
+
+
+def clear_leftovers(remote: Remote, web: str, app: str) -> None:
+    """What an interrupted run may have left behind."""
+    for name in remote.entries(web):
+        if name.startswith(('wc-run-', 'wc-canary-')) or name.endswith('.wc-up'):
+            remote.delete(posixpath.join(web, name))
+    for name in remote.entries(posixpath.join(app, '.deploy')):
+        if name.endswith(('.pack', '.wc-up')) or name.startswith('wc-canary-'):
+            remote.delete(posixpath.join(app, '.deploy', name))
+
+
+def upload_application(settings: Settings, files: dict, local: dict, key_file: str) -> None:
+    say('Подключаюсь к хостингу по FTPS…', 'Connecting to the hosting over FTPS…')
+    remote = Remote(settings)
+    sent = []
+    try:
+        remote.connect()
+        say('Ищу папку сайта и проверяю хостинг…', 'Finding the web folder and checking the host…')
+        web, skew = find_web_folder(remote, settings)
+        app = choose_application_folder(remote, web)
+        base = posixpath.relpath(app, web)
+        if app == web or not re.fullmatch(r'[A-Za-z0-9._/-]+', base):
+            raise Stop('Переименуйте папки на хостинге: в пути есть пробелы или особые знаки.',
+                       'Rename the folders on the hosting: the path has spaces or unusual characters.')
+        note(f'web folder {web}, application folder {app}')
+        guard_web_folder(remote, web)
+        remote.make_folders(posixpath.join(app, '.deploy'))
+        clear_leftovers(remote, web, app)
+        seeded = remote.size(posixpath.join(app, 'database/database.sqlite')) is not None
+        if not seeded and remote.size(posixpath.join(app, '.deploy/data-seeded')) is not None:
+            raise Stop(f'Верните базу на сервере ({app}/database): она была отправлена раньше и пропала.',
+                       f'Restore the database on the server ({app}/database): it was sent before and is gone.')
+
+        # The access rules first: the web folder's, then the application's own refusal.
+        write_web_rules(remote, web, app)
+        remote.put(posixpath.join(app, '.htaccess'), (TEMPLATES / 'app.htaccess').read_bytes())
+        host = ask_host(remote, settings, web, base, skew)
+        space = 200 * MIB
+        if not seeded:
+            # The transport archives and what is unpacked from them lie side by side for a while.
+            space += DATABASE.stat().st_size * 3 // 2 + 2 * sum(path.stat().st_size for path in storage_files())
+        judge_host(host, needed_extensions(), space)
+        write_web_rules(remote, web, app, host)
+        say('Проверяю, что секреты будут закрыты от интернета…', 'Proving that secrets will be out of reach…')
+        prove_closed(remote, settings, web, app)
+
+        if not seeded and key_file:
+            existing = remote.get(posixpath.join(app, key_file))
+            if existing is not None and existing != (ROOT / key_file).read_bytes():
+                raise Stop(f'Уберите с сервера чужой ключ {app}/{key_file}: он не подходит к этой базе.',
+                           f'Remove the other key {app}/{key_file} from the server: it does not fit this database.')
+
+        run_id = secrets.token_hex(8)
+        job = {'id': run_id, 'base': base, 'code': None, 'files': None, 'database': None}
+
+        def upload(kind: str, entries) -> None:
+            path = f'.deploy/{run_id}-{kind}.pack'
+            sent.append(posixpath.join(app, path))
+            pack = Pack(entries)
+            remote.send(posixpath.join(app, path), pack)
+            remote.chmod(posixpath.join(app, path), 0o600)
+            job[kind] = {'file': path, 'members': pack.members}
+
+        say('Отправляю код…', 'Sending the code…')
+        upload('code', code_entries(files, front_controller(base)))
+        if not seeded:
+            say('Первый раз: отправляю настройки, ключ, файлы и базу. Это несколько минут.',
+                'First time: sending settings, key, files and database. This takes some minutes.')
+            upload('files', data_entries(server_env(settings, local, host), key_file))
+            path = f'.deploy/{run_id}-database.pack'
+            sent.append(posixpath.join(app, path))
+            job['database'] = {'file': path, **send_database(remote, posixpath.join(app, path))}
+            remote.chmod(posixpath.join(app, path), 0o600)
+
+        say('Устанавливаю на сервере…', 'Installing on the server…')
+        job['expires'] = int(time.time() + skew) + 3600
+        runner = Runner(remote, settings, web, job)
+        sent.append(runner.path)
+        for index in range(len(job['code']['members'])):
+            runner.step('code', index)
+        runner.step('maintenance')
+        runner.step('swap')
+        if job['files']:
+            for index in range(len(job['files']['members'])):
+                runner.step('files', index)
+        if job['database']:
+            for index in range(len(job['database']['members'])):
+                runner.step('database', index)
+            runner.step('database-finish')
+        answer = runner.step('finish', retries=0)
+        sent.clear()
+        if 'storage-link' in answer.get('notes', []):
+            say('ВНИМАНИЕ: хостинг не дает создать ссылку storage, картинки оформления не откроются.',
+                'WARNING: the host refuses the storage link, branding pictures will not open.')
+        if job['files'] and host['sendmail'] is None:
+            say('ВНИМАНИЕ: почты на хостинге нет; впишите SMTP в .env на сервере и запустите deploy еще раз.',
+                'WARNING: no mail on the host; put SMTP into the server .env and deploy again.')
+
+        say('Проверяю сайт…', 'Checking the site…')
+        check_health(settings)
+        check_real_files_closed(settings, web, app, remote.home)
+        publish_app(remote, settings, app)
+    finally:
+        # Whatever failed or interrupted, no transport file and no runner stays behind.
+        if sent:
+            with undisturbed(), contextlib.suppress(Exception):
+                remote.connect()
+                for path in sent:
+                    remote.delete(path)
+        remote.close()
+
+
+def check_health(settings: Settings) -> str:
+    """The server's public identity key, when the sign-in page and the key both answer."""
+    for path in ('/login', '/android/identity/key'):
+        reply = fetch(settings.site + path)
+        if reply.status != 200:
+            raise Stop(f'Посмотрите storage/logs на сервере: {path} отвечает {reply.status} вместо 200.',
+                       f'Look into storage/logs on the server: {path} answers {reply.status} instead of 200.')
+    key = (reply.json() or {}).get('key')
+    if not key:
+        raise Stop('Проверьте на сервере storage/app/private/android/identity.key: ключ не отдается.',
+                   'Check storage/app/private/android/identity.key on the server: no key is given out.')
+    return key
+
+
+# --- the Android app -----------------------------------------------------------------------
+
+def android_sources() -> str:
+    listed = git('ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'android').decode('utf-8')
+    checksum = hashlib.sha256()
+    for path in sorted(set(listed.split('\0'))):
+        if path and path not in BUILT_BY_DEPLOY and (ROOT / path).is_file():
+            checksum.update(path.encode() + b'\0' + digest((ROOT / path).read_bytes()).encode())
+    return checksum.hexdigest()
+
+
+def built_apk() -> tuple:
+    apk = (ROOT / 'android' / 'apk' / 'Wirechat.apk').read_bytes()
+    release = json.loads((ROOT / 'android' / 'release.json').read_text(encoding='utf-8'))
+    version = (ROOT / 'android' / 'version').read_text(encoding='utf-8').strip()
+    if release.get('sha256') != digest(apk) or release.get('size') != len(apk) or release.get('version') != version:
+        raise Stop('Соберите APK заново (android/build.sh): release.json не описывает этот файл.',
+                   'Build the APK again (android/build.sh): release.json does not describe this file.')
+    return release, apk
+
+
+def build_apk(settings: Settings, identity: str) -> tuple:
+    """An APK for this site and this server key; a LAN build never leaves this Mac."""
+    local = ROOT / 'android' / '.local'
+    record = WORK / 'apk.json'
+    state = {'site': settings.site, 'identity': identity, 'sources': android_sources()}
+
+    def current() -> bool:
+        try:
+            return (json.loads(record.read_text(encoding='utf-8')) == {**state, 'apk': built_apk()[0]['sha256']}
+                    and (local / 'server').read_text(encoding='utf-8').strip() == settings.site)
+        except (OSError, ValueError, Stop):
+            return False
+
+    if not current():
+        say('Собираю Android-приложение для сайта (несколько минут)…', 'Building the Android app for the site…')
+        run(['./android/build.sh', '--server', settings.site], ('сборка APK', 'building the APK'))
+    run(['./android/verify.sh'], ('проверка APK', 'verifying the APK'))
+    release, apk = built_apk()
+    built_for = (local / 'server').read_text(encoding='utf-8').strip()
+    pinned = (local / 'identity').read_text(encoding='utf-8').split() if (local / 'identity').is_file() else []
+    with zipfile.ZipFile(io.BytesIO(apk)) as archive:
+        lan = any(name.endswith('.pem') for name in archive.namelist())
+    if lan or built_for != settings.site or pinned != [settings.site, identity]:
+        raise Stop('Соберите APK заново: этот собран не для сайта, и на хостинг он не отправлен.',
+                   'Build the APK again: this one is not built for the site and was not sent to the hosting.')
+    record.write_text(json.dumps({**state, 'apk': release['sha256']}), encoding='utf-8')
+    return release, apk
+
+
+def publish_app(remote: Remote, settings: Settings, app: str) -> None:
+    identity = check_health(settings)
+    release, apk = build_apk(settings, identity)
+    say(f'Публикую приложение версии {release["version"]}…', f'Publishing version {release["version"]} of the app…')
+    folder = posixpath.join(app, 'android', 'apk')
+    remote.make_folders(folder)
+    remote.put(posixpath.join(folder, 'Wirechat.apk'), apk)
+    # Last: it names the APK, and the server offers nothing while the two differ.
+    remote.put(posixpath.join(app, 'android', 'release.json'), (ROOT / 'android' / 'release.json').read_bytes())
+    offered = fetch(settings.site + '/android/release')
+    download = fetch(settings.site + '/android/Wirechat.apk')
+    if offered.status != 200 or offered.json() != release or digest(download.body) != release['sha256']:
+        raise Stop('Запустите deploy.command еще раз: сайт не предлагает новую версию приложения.',
+                   'Run deploy.command again: the site does not offer the new version of the app.')
+
+
+# --- the run -------------------------------------------------------------------------------
+
+def gates(settings: Settings) -> tuple:
+    """Every local check, all of them, so that the owner sees the whole list at once."""
+    problems: list = []
+    results: dict = {}
+
+    def gate(name: str, ru: str, en: str, action, *arguments) -> bool:
+        say(f'Проверяю: {ru}…', f'Checking: {en}…')
+        try:
+            results[name] = action(*arguments)
+            return True
+        except Stop as problem:
+            found = problem
+        except Exception as error:
+            note(traceback.format_exc())
+            found = Stop(f'Откройте deploy.log: проверка «{ru}» не выполнилась ({type(error).__name__}).',
+                         f'Open deploy.log: the check "{en}" could not run ({type(error).__name__}).')
+        problems.append(found)
+        report(found)
+        return False
+
+    configured = gate('settings', 'настройки запуска', 'the settings of this run', check_settings, settings)
+    if gate('tools', 'программы на этом Mac', 'the programs on this Mac', find_tools):
+        for template in ('probe.php', 'runner.php'):
+            gate(template, f'PHP-скрипт {template}', f'the PHP script {template}', lint, render(template, {}))
+        gate('index', 'PHP-скрипт index.php', 'the PHP script index.php', lint, front_controller('..'))
+        gate('tree', 'незакоммиченные изменения', 'uncommitted changes', check_tree)
+        gate('data', 'данные этого Mac', 'the data of this Mac', check_local_data)
+        gate('password', 'пароли аккаунтов (около минуты)', 'account passwords', check_known_password, settings)
+        gate('android', 'инструменты Android', 'the Android tools', check_android)
+    if settings.host:
+        gate('ftp', 'сертификат FTP-сервера', 'the certificate of the FTP server', check_ftp_certificate, settings)
+    if configured:
+        gate('site', 'сертификат сайта', 'the certificate of the site', check_site_certificate, settings)
+    return problems, results
+
+
+def check(settings: Settings) -> int:
+    problems, _ = gates(settings)
+    if {'git', 'php', 'node', 'composer'} <= set(TOOLS):
+        say('Собираю серверный пакет в .deploy/…', 'Building the server package in .deploy/…')
+        try:
+            commit = git('rev-parse', 'HEAD').decode().strip()
+            files = build_package(settings, commit)
+            say(f'Пакет готов: {len(files)} файлов, {package_size(files) // MIB} МБ, коммит {commit[:8]}.',
+                f'Package ready: {len(files)} files, {package_size(files) // MIB} MB, commit {commit[:8]}.')
+        except Stop as problem:
+            problems.append(problem)
+            report(problem)
+    if not problems:
+        say('Все проверки пройдены.', 'All checks passed.')
+        return 0
+    show(f'\nНе пройдено / Failed: {len(problems)}')
+    for problem in problems:
+        report(problem)
+    return 1
+
+
+def deploy(settings: Settings) -> int:
+    problems, results = gates(settings)
+    if problems:
+        show(f'\nНичего не отправлено. Нужно исправить / Nothing was sent. To fix: {len(problems)}')
+        for problem in problems:
+            report(problem)
+        return 1
+    lift_maintenance()
+    local, key_file = results['data']
+    commit = git('rev-parse', 'HEAD').decode().strip()
+    say('Собираю серверный пакет…', 'Building the server package…')
+    files = build_package(settings, commit)
+    # Somebody else may have committed or begun an edit in the meantime.
+    check_tree()
+    if git('rev-parse', 'HEAD').decode().strip() != commit:
+        raise Stop('Запустите deploy.command снова: пока шла сборка, появился новый коммит.',
+                   'Run deploy.command again: a new commit appeared while building.')
+    upload_application(settings, files, local, key_file)
+    say(f'ГОТОВО: {settings.site} обновлен, коммит {commit[:8]}. Телефон получит новую версию сам.',
+        f'DONE: {settings.site} is updated, commit {commit[:8]}. The phone receives the new version itself.')
+    return 0
+
+
+def main(arguments: list) -> int:
+    settings = Settings()
+    if arguments not in ([], ['--check']):
+        report(Stop('Запускайте без параметров или с --check.', 'Run it without arguments or with --check.'))
+        return 2
+    for number in SIGNALS:
+        signal.signal(number, interrupt)
+    WORK.mkdir(mode=0o700, exist_ok=True)
+    (WORK / 'tmp').mkdir(exist_ok=True)
+    with open(WORK / 'lock', 'w') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            report(Stop('Дождитесь конца: deploy уже запущен.', 'Wait for it to end: a deploy is already running.'))
+            return 1
+        if LOG.is_file() and LOG.stat().st_size > 5 * MIB:
+            LOG.write_bytes(LOG.read_bytes()[-MIB:])
+        note(f'=== deploy.py {" ".join(arguments)} ===')
+        return check(settings) if arguments else deploy(settings)
+
+
+def entry() -> int:
+    try:
+        return main(sys.argv[1:])
+    except Stop as problem:
+        report(problem)
+    except Interrupted:
+        say('Прервано: запустите deploy.command еще раз.', 'Interrupted: run deploy.command again.')
+        return 130
+    except ssl.SSLCertVerificationError:
+        report(Stop('Проверьте сертификат в панели хостинга: защищенная связь не прошла проверку.',
+                    'Check the certificate in the hosting panel: the secure connection did not verify.'))
+    except (Unreachable, *ftplib.all_errors) as error:
+        note(traceback.format_exc())
+        kind = type(error).__name__
+        report(Stop(f'Проверьте интернет и запустите deploy.command еще раз: связь прервалась ({kind}).',
+                    f'Check the network and run deploy.command again: the connection broke ({kind}).'))
+    except Exception:
+        note(traceback.format_exc())
+        report(Stop('Передайте разработчику deploy.log: произошла неожиданная ошибка.',
+                    'Give deploy.log to the developer: something unexpected went wrong.'))
+    return 1
+
+
+if __name__ == '__main__':
+    sys.exit(entry())

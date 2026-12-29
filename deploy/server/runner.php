@@ -1,0 +1,380 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\Artisan;
+
+/*
+ * The server side of one deploy. deploy/deploy.py uploads it under a random name,
+ * calls it one bounded step at a time and it deletes itself at the end. The job is
+ * written into the file: a request only names a step, so nothing else can be asked
+ * of it. Every step can be repeated.
+ */
+$job = json_decode((string) base64_decode('__JOB__'), true);
+$token = $_POST['token'] ?? null;
+
+if (! is_array($job) || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ! is_string($token)
+    || ! hash_equals($job['token'], hash('sha256', $token))) {
+    http_response_code(404);
+    exit;
+}
+
+if (time() > $job['expires']) {
+    @unlink(__FILE__);
+    http_response_code(404);
+    exit;
+}
+
+ignore_user_abort(true);
+@set_time_limit(0);
+ini_set('display_errors', '0');
+header('Content-Type: application/json');
+header('Cache-Control: no-store');
+
+register_shutdown_function(static function (): void {
+    $error = error_get_last();
+
+    if ($error !== null && in_array($error['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
+        echo json_encode(['ok' => false, 'error' => 'PHP stopped: '.substr((string) strtok($error['message'], "\n"), 0, 200)]);
+    }
+});
+
+function wc_must(bool $done, string $what): void
+{
+    if (! $done) {
+        throw new RuntimeException($what);
+    }
+}
+
+function wc_folder(string $path, int $mode = 0755): void
+{
+    wc_must(is_dir($path) || @mkdir($path, $mode, true) || is_dir($path), 'A folder could not be created.');
+}
+
+/** Deletes a file, a link or a folder with what is in it. Links are never followed. */
+function wc_remove(string $path): void
+{
+    if (is_link($path) || is_file($path)) {
+        @unlink($path);
+    } elseif (is_dir($path)) {
+        foreach (array_diff((array) scandir($path), ['.', '..']) as $name) {
+            wc_remove($path.'/'.$name);
+        }
+
+        @rmdir($path);
+    }
+}
+
+/** @return list<string> the files below a folder, relative to it */
+function wc_files(string $folder, string $prefix = ''): array
+{
+    $found = [];
+
+    foreach (array_diff(@scandir($folder.'/'.$prefix) ?: [], ['.', '..']) as $name) {
+        $path = ltrim($prefix.'/'.$name, '/');
+
+        if (is_dir($folder.'/'.$path)) {
+            array_push($found, ...wc_files($folder, $path));
+        } else {
+            $found[] = $path;
+        }
+    }
+
+    return $found;
+}
+
+/** @return Generator<array{string, int, int, int, string}> path, offset, size of the whole file, mode, bytes */
+function wc_records(string $archive, array $member): Generator
+{
+    [$offset, $length, $hash] = $member;
+    $packed = file_get_contents($archive, false, null, $offset, $length);
+    wc_must($packed !== false && strlen($packed) === $length && hash('sha256', $packed) === $hash, 'The uploaded archive is damaged.');
+    $raw = gzdecode($packed);
+    wc_must($raw !== false, 'The uploaded archive cannot be unpacked.');
+
+    for ($at = 0, $end = strlen($raw); $at < $end;) {
+        $head = unpack('npath/Joffset/Jtotal/Nmode/Nsize', $raw, $at);
+        $at += 26;
+        $path = substr($raw, $at, $head['path']);
+        $at += $head['path'];
+        wc_must(! str_contains($path, "\0") && preg_match('~\A(?!/)(?!(.*/)?\.\.(/|\z)).+\z~', $path) === 1, 'The archive holds a path that is not allowed.');
+
+        yield [$path, $head['offset'], $head['total'], $head['mode'], substr($raw, $at, $head['size'])];
+        $at += $head['size'];
+    }
+}
+
+function wc_write(string $target, int $offset, string $bytes): void
+{
+    $handle = @fopen($target, $offset === 0 ? 'wb' : 'r+b');
+    wc_must($handle !== false, 'A file could not be opened for writing.');
+    wc_must(fseek($handle, $offset) === 0 && fwrite($handle, $bytes) === strlen($bytes), 'A file could not be written. Is the disk full?');
+    wc_must(fclose($handle), 'A file could not be saved.');
+}
+
+/** Puts a folder in the place of the live one; what was there waits for the end. */
+function wc_swap(string $from, string $to, string $aside): void
+{
+    if (! is_dir($from)) {
+        return;
+    }
+
+    if (is_dir($to)) {
+        wc_remove($aside);
+        wc_folder(dirname($aside));
+        wc_must(rename($to, $aside), 'A live folder could not be moved aside.');
+    }
+
+    wc_folder(dirname($to));
+    wc_must(rename($from, $to), 'A new folder could not be moved into place.');
+}
+
+/** Copies through a new name, so that no request reads half a file. */
+function wc_publish(string $from, string $to): void
+{
+    wc_folder(dirname($to));
+    wc_must(copy($from, $to.'.wc-new') && rename($to.'.wc-new', $to), 'A public file could not be published.');
+}
+
+/** @return list<string> the files a Vite manifest names */
+function wc_named(string $manifest): array
+{
+    $names = [];
+
+    foreach ((array) json_decode((string) @file_get_contents($manifest), true) as $entry) {
+        array_push($names, $entry['file'], ...($entry['css'] ?? []), ...($entry['assets'] ?? []));
+    }
+
+    return $names;
+}
+
+/** Adds the new build. Open pages and the phone app still ask for older files: they stay two weeks. */
+function wc_build(string $from, string $to, bool $move): void
+{
+    if (! is_file($from.'/manifest.json')) {
+        return;
+    }
+
+    foreach (wc_named($to.'/manifest.json') as $name) {
+        @touch($to.'/'.$name);
+    }
+
+    // The manifest last: it names the other files.
+    $files = [...array_diff(wc_files($from), ['manifest.json']), 'manifest.json'];
+
+    foreach ($files as $file) {
+        if ($move) {
+            wc_folder(dirname($to.'/'.$file));
+            wc_must(rename($from.'/'.$file, $to.'/'.$file), 'A built file could not be moved into place.');
+        } else {
+            wc_publish($from.'/'.$file, $to.'/'.$file);
+        }
+    }
+
+    $keep = array_flip(wc_named($to.'/manifest.json'));
+
+    foreach (wc_files($to.'/assets') as $file) {
+        if (! isset($keep['assets/'.$file]) && filemtime($to.'/assets/'.$file) < time() - 14 * 86400) {
+            @unlink($to.'/assets/'.$file);
+        }
+    }
+}
+
+function wc_reset_cache(): void
+{
+    clearstatcache(true);
+
+    if (function_exists('opcache_reset')) {
+        @opcache_reset();
+    }
+}
+
+$web = __DIR__;
+$base = realpath($web.'/'.$job['base']);
+$step = $_POST['step'] ?? '';
+$index = (int) ($_POST['index'] ?? 0);
+$notes = [];
+
+try {
+    wc_must($base !== false, 'The application folder is not there.');
+    $next = $base.'/.deploy/next-'.$job['id'];
+    $old = $base.'/.deploy/old-'.$job['id'];
+    $maintenance = $base.'/storage/framework/maintenance.php';
+    $database = $base.'/database/database.sqlite';
+
+    if ($step === 'code') {
+        foreach (wc_records($base.'/'.$job['code']['file'], $job['code']['members'][$index]) as [$path, $offset, $total, $mode, $bytes]) {
+            wc_folder(dirname($next.'/'.$path));
+            wc_write($next.'/'.$path, $offset, $bytes);
+
+            if ($offset + strlen($bytes) === $total) {
+                chmod($next.'/'.$path, $mode);
+            }
+        }
+    } elseif ($step === 'maintenance') {
+        wc_folder(dirname($maintenance));
+
+        // A maintenance mode somebody else switched on stays as it is.
+        if (! is_file($maintenance)) {
+            wc_must(file_put_contents($maintenance, "<?php\n// wc-deploy\nhttp_response_code(503);\nheader('Retry-After: 60');\nheader('Content-Type: text/plain; charset=utf-8');\nexit('Updating. Идет обновление.');\n") !== false, 'The maintenance file could not be written.');
+        }
+
+        wc_reset_cache();
+    } elseif ($step === 'swap') {
+        foreach (['app', 'config', 'lang', 'routes', 'resources', 'vendor', 'database/migrations', 'database/app-migrations', 'public/brand', 'public/js', 'public/vendor'] as $folder) {
+            wc_swap($next.'/'.$folder, $base.'/'.$folder, $old.'/'.$folder);
+        }
+
+        foreach (['bootstrap/app.php', 'bootstrap/autoload.php', 'bootstrap/providers.php', 'artisan', 'composer.json', 'composer.lock', 'public/index.php', 'public/sw.js', 'public/manifest.json', 'public/favicon.ico'] as $file) {
+            if (is_file($next.'/'.$file)) {
+                wc_folder(dirname($base.'/'.$file));
+                wc_must(rename($next.'/'.$file, $base.'/'.$file), 'A new file could not be moved into place.');
+            }
+        }
+
+        wc_build($next.'/public/build', $base.'/public/build', true);
+
+        foreach (['bootstrap/cache', 'database', 'storage/app/private', 'storage/app/public', 'storage/framework/cache/data', 'storage/framework/sessions', 'storage/framework/views', 'storage/logs'] as $folder) {
+            wc_folder($base.'/'.$folder);
+        }
+
+        foreach ((array) glob($base.'/bootstrap/cache/*.php') as $cached) {
+            @unlink($cached);
+        }
+
+        // The web folder is not public/ of the application: it gets copies.
+        if (realpath($base.'/public') !== realpath($web)) {
+            foreach (['brand', 'js', 'vendor'] as $folder) {
+                wc_remove($web.'/'.$folder.'.wc-new');
+
+                foreach (wc_files($base.'/public/'.$folder) as $file) {
+                    wc_publish($base.'/public/'.$folder.'/'.$file, $web.'/'.$folder.'.wc-new/'.$file);
+                }
+
+                wc_swap($web.'/'.$folder.'.wc-new', $web.'/'.$folder, $old.'/web-'.$folder);
+            }
+
+            foreach (['index.php', 'sw.js', 'manifest.json', 'favicon.ico'] as $file) {
+                wc_publish($base.'/public/'.$file, $web.'/'.$file);
+            }
+
+            wc_build($base.'/public/build', $web.'/build', false);
+        }
+
+        wc_reset_cache();
+    } elseif ($step === 'files') {
+        // Sent once. What the server already has is never written over.
+        foreach (wc_records($base.'/'.$job['files']['file'], $job['files']['members'][$index]) as [$path, $offset, $total, $mode, $bytes]) {
+            wc_must(preg_match('~\A(\.env\z|keys/|storage/app/)~', $path) === 1, 'The archive holds a file that is not data.');
+            $target = $base.'/'.$path;
+            $part = $target.'.wc-part';
+
+            if ($offset === 0) {
+                if (file_exists($target)) {
+                    continue;
+                }
+
+                wc_folder(dirname($target), str_starts_with($path, 'keys/') ? 0700 : 0755);
+                wc_write($part, 0, $bytes);
+                chmod($part, $mode);
+
+                if (str_starts_with($path, 'keys/')) {
+                    chmod(dirname($target), 0700);
+                }
+            } elseif (is_file($part)) {
+                wc_write($part, $offset, $bytes);
+            } else {
+                continue;
+            }
+
+            if ($offset + strlen($bytes) === $total) {
+                wc_must(rename($part, $target), 'A data file could not be saved.');
+            }
+        }
+    } elseif ($step === 'database') {
+        if (! file_exists($database)) {
+            $part = $database.'.wc-part';
+            wc_folder(dirname($database));
+
+            foreach (wc_records($base.'/'.$job['database']['file'], $job['database']['members'][$index]) as [, $offset, , , $bytes]) {
+                clearstatcache(true);
+                wc_must($offset === 0 || (is_file($part) && filesize($part) >= $offset), 'An earlier part of the database is missing.');
+                wc_write($part, $offset, $bytes);
+                chmod($part, 0600);
+            }
+        }
+    } elseif ($step === 'database-finish') {
+        if (! file_exists($database)) {
+            $part = $database.'.wc-part';
+            clearstatcache(true);
+            wc_must(is_file($part) && filesize($part) === $job['database']['size'] && hash_file('sha256', $part) === $job['database']['sha256'], 'The database did not arrive unchanged.');
+            $connection = new PDO('sqlite:'.$part);
+            $verdict = $connection->query('PRAGMA quick_check')->fetchColumn();
+            $connection = null;
+            wc_must($verdict === 'ok', 'The database failed its integrity check.');
+
+            // Nothing left over from another database may sit beside this one.
+            foreach (['-wal', '-shm', '-journal'] as $suffix) {
+                @unlink($part.$suffix);
+                @unlink($database.$suffix);
+            }
+
+            // The last act: from here on the server has data, and none is ever sent again.
+            wc_must(rename($part, $database), 'The database could not be moved into place.');
+        }
+
+        wc_must(file_put_contents($base.'/.deploy/data-seeded', gmdate('c')."\n") !== false, 'The data marker could not be written.');
+    } elseif ($step === 'finish') {
+        // Migrating a missing database would create an empty one, which would then pass for the data.
+        wc_must(is_file($database), 'The database is not there.');
+        $tables = (new PDO('sqlite:'.$database))->query("select count(*) from sqlite_master where type = 'table' and name = 'users'")->fetchColumn();
+        wc_must((int) $tables === 1, 'The database has no accounts table.');
+
+        $_ENV['APP_RUNNING_IN_CONSOLE'] = $_SERVER['APP_RUNNING_IN_CONSOLE'] = 'true';
+        defined('STDIN') || define('STDIN', fopen('php://memory', 'r'));
+        defined('STDOUT') || define('STDOUT', fopen('php://memory', 'w'));
+        defined('STDERR') || define('STDERR', fopen('php://memory', 'w'));
+        require $base.'/vendor/autoload.php';
+
+        /** @var Application $laravel */
+        $laravel = require $base.'/bootstrap/app.php';
+        $laravel->usePublicPath($web);
+        $laravel->make(Kernel::class)->bootstrap();
+
+        foreach (['migrate' => ['--force' => true], 'optimize:clear' => [], 'config:cache' => [], 'route:cache' => [], 'view:cache' => []] as $command => $options) {
+            wc_must(Artisan::call($command, $options + ['--no-interaction' => true]) === 0, 'artisan '.$command.' failed.');
+        }
+
+        $link = $web.'/storage';
+
+        if (! is_link($link) && ! file_exists($link) && (! function_exists('symlink') || ! @symlink($base.'/storage/app/public', $link))) {
+            $notes[] = 'storage-link';
+        }
+
+        if (is_file($maintenance) && str_contains((string) file_get_contents($maintenance), 'wc-deploy')) {
+            @unlink($maintenance);
+        }
+
+        foreach ([...(array) glob($base.'/.deploy/next-*'), ...(array) glob($base.'/.deploy/old-*')] as $leftover) {
+            wc_remove($leftover);
+        }
+
+        foreach ((array) glob($base.'/.deploy/*.pack') as $archive) {
+            @unlink($archive);
+        }
+
+        wc_reset_cache();
+        @unlink(__FILE__);
+    } else {
+        throw new RuntimeException('Unknown step.');
+    }
+
+    echo json_encode(['ok' => true, 'notes' => $notes]);
+} catch (Throwable $error) {
+    // A query error quotes the values it was given, so only its kind is told.
+    echo json_encode(['ok' => false, 'error' => $error instanceof PDOException
+        ? $error::class.' '.$error->getCode()
+        : substr($error::class.': '.$error->getMessage(), 0, 300)]);
+}

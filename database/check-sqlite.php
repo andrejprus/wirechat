@@ -10,7 +10,7 @@
 $root = dirname(__DIR__);
 $paths = [
     'app', 'bootstrap', 'config', 'database', 'lang', 'resources', 'routes', 'scripts', 'stubs',
-    '.github', '.githooks', '.gitlab', 'bin', 'ci', 'docker', 'tools',
+    '.github', '.githooks', '.gitlab', 'bin', 'ci', 'deploy', 'docker', 'tools',
 ];
 $source = '/(?:\.(?:php|stub|sql|sh|bash|zsh|ps1|py|js|mjs|cjs|ts|yml|yaml|xml|json|neon|toml)|^(?:artisan|Makefile|Procfile|Dockerfile(?:\..*)?|\.env\.example))$/i';
 $files = [];
