@@ -12,11 +12,11 @@ use Pdo\Sqlite;
 
 /*
  * The server side of one deploy, onto an account that was emptied before it.
- * deploy/deploy.py uploads it under a random name,
- * calls it one bounded step at a time and it deletes itself at the end. The job is
- * written into the file: a request only names a step, so nothing else can be asked
- * of it. Every step can be repeated, also while an earlier request for it is still
- * at work: a request that got no answer is sent again.
+ * deploy/deploy.py uploads it under a random name, calls it one bounded step at a
+ * time and it deletes itself at the end. The job is written into the file: a request
+ * only names a step, so nothing else can be asked of it. Every step can be repeated,
+ * also while an earlier request for it is still at work: a request that got no answer
+ * is sent again.
  */
 $job = json_decode((string) base64_decode('__JOB__'), true);
 $token = $_POST['token'] ?? null;
@@ -313,15 +313,11 @@ function wc_named(string $manifest): array
     return $names;
 }
 
-/** Adds the new build. Open pages and the phone app still ask for older files: they stay two weeks. */
+/** Puts the new build in place, then deletes for good every asset that is not a file of it. */
 function wc_build(string $from, string $to, bool $move): void
 {
     if (! is_file($from.'/manifest.json')) {
         return;
-    }
-
-    foreach (wc_named($to.'/manifest.json') as $name) {
-        @touch($to.'/'.$name);
     }
 
     // The manifest last: it names the other files.
@@ -336,10 +332,11 @@ function wc_build(string $from, string $to, bool $move): void
         }
     }
 
-    $keep = array_flip(wc_named($to.'/manifest.json'));
+    // Reached only when every file is in place: a failure above deletes nothing old.
+    $keep = array_flip($files);
 
     foreach (wc_files($to.'/assets') as $file) {
-        if (! isset($keep['assets/'.$file]) && filemtime($to.'/assets/'.$file) < time() - 14 * 86400) {
+        if (! isset($keep['assets/'.$file])) {
             @unlink($to.'/assets/'.$file);
         }
     }
