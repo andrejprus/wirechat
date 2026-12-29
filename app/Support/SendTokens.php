@@ -44,10 +44,11 @@ final class SendTokens
      *
      * @param  ?string  $text  the composer's text, null for a send that is known by its token alone
      * @param  list<string>  $uploads  temporary names of the files sent with it
+     * @param  ?string  $quote  names the quoted part of the message replied to, null without one
      *
      * @throws AlreadySent when it is stored: for a send of the composer only if the stored one holds all of it
      */
-    public static function claim(Model $participant, string $token, ?string $text = null, array $uploads = [], mixed $reply = null): void
+    public static function claim(Model $participant, string $token, ?string $text = null, array $uploads = [], mixed $reply = null, ?string $quote = null): void
     {
         try {
             self::table($participant)->insert([
@@ -56,6 +57,7 @@ final class SendTokens
                 'text_hash' => $text === null ? null : self::hash(trim($text)),
                 'upload_hashes' => $uploads === [] ? null : json_encode(array_map(self::hash(...), $uploads)),
                 'reply_id' => $reply,
+                'quote_hash' => $quote === null ? null : self::hash($quote),
                 'created_at' => now(),
             ]);
         } catch (UniqueConstraintViolationException $taken) {
@@ -66,14 +68,14 @@ final class SendTokens
             // Another send may have committed since the token was looked up,
             // holding something else. The refused insert has the write lock,
             // so what is read now stays so.
-            [$next, $stored] = self::resolve($participant, $token, $text, $uploads, $reply);
+            [$next, $stored] = self::resolve($participant, $token, $text, $uploads, $reply, $quote);
 
             if ($stored) {
                 throw new AlreadySent;
             }
 
             throw_if($next === $token, $taken);
-            self::claim($participant, $next, $text, $uploads, $reply);
+            self::claim($participant, $next, $text, $uploads, $reply, $quote);
         }
     }
 
@@ -85,12 +87,12 @@ final class SendTokens
      * @param  list<string>  $uploads
      * @return array{0: string, 1: bool}
      */
-    public static function resolve(Model $participant, string $token, string $text, array $uploads = [], mixed $reply = null): array
+    public static function resolve(Model $participant, string $token, string $text, array $uploads = [], mixed $reply = null, ?string $quote = null): array
     {
         $hash = self::hash(trim($text));
 
         while (($row = self::find($participant, $token)) !== null) {
-            if (self::covers($row, $text, $uploads, $reply)) {
+            if (self::covers($row, $text, $uploads, $reply, $quote)) {
                 return [$token, true];
             }
 
@@ -145,14 +147,15 @@ final class SendTokens
 
     /**
      * Whether a stored send holds everything the composer holds now: the same
-     * text, no other file, and no other reply.
+     * text, no other file, no other reply and no other quoted part of it.
      *
      * @param  list<string>  $uploads
      */
-    public static function covers(object $send, string $text, array $uploads = [], mixed $reply = null): bool
+    public static function covers(object $send, string $text, array $uploads = [], mixed $reply = null, ?string $quote = null): bool
     {
         return $send->text_hash === self::hash(trim($text))
             && ($reply === null || (string) $send->reply_id === (string) $reply)
+            && ($quote === null || $send->quote_hash === self::hash($quote))
             && array_diff(array_map(self::hash(...), $uploads), (array) json_decode((string) $send->upload_hashes, true)) === [];
     }
 

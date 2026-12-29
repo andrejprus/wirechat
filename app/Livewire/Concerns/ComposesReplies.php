@@ -88,6 +88,14 @@ trait ComposesReplies
             : null;
     }
 
+    /** Names the quoted part the composer holds: another part of the same message is another send. */
+    private function quoteKey(): ?string
+    {
+        $quote = $this->activeQuote();
+
+        return $quote === null ? null : $quote['offset'].':'.$quote['text'];
+    }
+
     /**
      * The `meta` entry for the reply being sent. A quote that left the original
      * since it was chosen is dropped, and the reply goes without it.

@@ -107,6 +107,7 @@ trait SendsMessages
             $this->composerText(),
             $this->temporaryNames($uploads),
             $this->replyMessage?->getKey(),
+            $this->quoteKey(),
         );
     }
 
@@ -131,7 +132,7 @@ trait SendsMessages
     private function leftWithSend(): bool
     {
         foreach ($this->deliveredSends as $send) {
-            if (SendTokens::covers($send, $this->composerText(), $this->temporaryNames(array_merge($this->media, $this->files)), $this->replyMessage?->getKey())) {
+            if (SendTokens::covers($send, $this->composerText(), $this->temporaryNames(array_merge($this->media, $this->files)), $this->replyMessage?->getKey(), $this->quoteKey())) {
                 return true;
             }
         }
@@ -361,6 +362,7 @@ trait SendsMessages
                 'text' => $this->composerText(),
                 'uploads' => $this->temporaryNames($attachments),
                 'reply' => $this->replyMessage?->getKey(),
+                'quote' => $this->quoteKey(),
             ]);
         } catch (AlreadySent) {
             // Stored meanwhile by the request that this one repeats.
@@ -472,7 +474,7 @@ trait SendsMessages
             $this->conversation->getKey(),
             $this->authParticipant->getKey(),
             $this->replyMessage?->getKey(),
-            $this->activeQuote()['text'] ?? null,
+            $this->quoteKey(),
             $this->body,
             $uploadNames,
         ];
@@ -492,7 +494,7 @@ trait SendsMessages
      * @param  array<TemporaryUploadedFile>  $uploads
      * @param  array{kind: string, duration: ?int, mime: string, extension: string, name: string}|null  $recorded  for a recording, which is sent without the draft
      * @param  list<string>  $texts  the messages the draft makes, none for a recording
-     * @param  array{token: string, text?: string, uploads?: list<string>, reply?: mixed}|null  $claim  stored with them; throws AlreadySent
+     * @param  array{token: string, text?: string, uploads?: list<string>, reply?: mixed, quote?: ?string}|null  $claim  stored with them; throws AlreadySent
      */
     private function persistSend(array $uploads, ?\Closure $rememberSend, ?array $recorded = null, array $texts = [], ?array $claim = null): void
     {
