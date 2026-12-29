@@ -3,7 +3,7 @@
     <div class="flex min-w-0 items-center gap-2">
         <span x-show="item.attachment && tab === 'files'" aria-hidden="true" x-bind:data-category="item.category"
             class="flex size-12 shrink-0 flex-col items-center justify-center overflow-hidden rounded-lg bg-primary-600 text-white data-[category=archive]:bg-amber-700 data-[category=document]:bg-sky-700 data-[category=pdf]:bg-red-600 data-[category=sheet]:bg-emerald-700 data-[category=slides]:bg-orange-700">
-            <x-wirechat::glyph name="file" class="me-0!" />
+            <x-wirechat::glyph name="file" flush />
             <span class="max-w-full truncate px-0.5 text-[10px] font-semibold uppercase leading-tight" x-text="item.extension"></span>
         </span>
         <div class="min-w-0 flex-1">
@@ -11,7 +11,7 @@
             <template x-for="link in (tab === 'links' ? item.links : [])" :key="link.url">
                 <a x-bind:href="link.url" x-bind:title="link.url" target="_blank" rel="noopener noreferrer nofollow" dusk="shared-link"
                     class="flex min-w-0 items-center gap-1 rounded text-sm text-primary-700 underline outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-primary-300">
-                    <x-wirechat::glyph name="open" class="me-0!" :mirror="true" />
+                    <x-wirechat::glyph name="open" flush :mirror="true" />
                     <span class="truncate" dir="ltr" x-text="link.label"></span>
                 </a>
             </template>

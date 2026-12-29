@@ -9,7 +9,7 @@
     @if (empty($src))
         <label wire:target="photo" wire:loading.class="cursor-not-allowed" wire:loading.class.remove="cursor-pointer" for="{{ $inputId }}" aria-hidden="true"
             class="wc-gradient absolute -bottom-1 -end-1 grid size-9 cursor-pointer place-items-center rounded-full border-2 border-[var(--wc-light-secondary)] bg-primary-600 text-white dark:border-[var(--wc-dark-primary)]">
-            <x-wirechat::glyph name="edit" class="me-0!" />
+            <x-wirechat::glyph name="edit" flush />
         </label>
     @else
         <button type="button" aria-label="{{ __('wirechat::chat.accessibility.delete_photo') }}" wire:target="photo,deletePhoto" wire:loading.attr="disabled"

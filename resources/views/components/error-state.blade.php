@@ -7,7 +7,7 @@
 ])
 <div data-wc-error="{{ $size }}" {{ $attributes->class(['wc-error', 'wc-error-'.$size]) }}>
     <span class="wc-error-art wc-gradient" aria-hidden="true">
-        <x-wirechat::glyph :name="$icon" class="wc-error-icon" />
+        <x-wirechat::glyph :name="$icon" bare class="wc-error-icon" />
     </span>
     <div class="wc-error-copy">
         @if ($code !== null)

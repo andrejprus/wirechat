@@ -3,7 +3,7 @@
     <button type="button" aria-label="{{ __($back ? 'wirechat::chat.accessibility.back' : 'wirechat::chat.accessibility.close') }}" wire:click="$dispatch('closeChatDrawer')"
         class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full outline-hidden transition-colors hover:bg-zinc-200/70 focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-white dark:hover:bg-zinc-800">
         @if ($back)
-            <x-wirechat::glyph name="previous" :mirror="true" class="me-0! size-5!" />
+            <x-wirechat::glyph name="previous" :mirror="true" flush class="size-5" />
         @else
             <x-wirechat::icons.x class="size-5" />
         @endif

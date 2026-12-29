@@ -7,6 +7,6 @@
     @if ($action === 'save')
         <x-wirechat::icons.check class="size-5" />
     @else
-        <x-wirechat::glyph name="edit" class="me-0!" />
+        <x-wirechat::glyph name="edit" flush />
     @endif
 </button>

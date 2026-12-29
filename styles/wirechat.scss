@@ -629,7 +629,7 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
     }
 
     .wc-reaction-picker > :where(button) {
-        @apply rounded-md p-1 text-lg leading-none hover:bg-zinc-100 dark:hover:bg-zinc-800;
+        @apply grid place-items-center rounded-md p-1 text-lg leading-none hover:bg-zinc-100 dark:hover:bg-zinc-800;
     }
 
     /* A draft takes the place of the last message in the chat list. */
@@ -3493,6 +3493,17 @@ $locale-text: ('.app-locale [data-wc-picker-label]', '.app-locale [data-wc-picke
     .wc-glyph {
         @apply me-1.5 inline-block size-[1.15em] min-h-4 min-w-4 shrink-0 align-[-0.2em];
     }
+
+    /* A box with nothing but a picture in it: the picture stands in its very middle. */
+    .wc-icon-box {
+        @apply grid shrink-0 place-items-center;
+    }
+
+    /* No text of its own beside it, or a gap that the row around it already gives. */
+    .wc-glyph-flush,
+    .wc-icon-box .wc-glyph {
+        @apply m-0 block;
+    }
 }
 
 /* The date chip is a button when it opens the calendar. Its text is rewritten in
@@ -3815,7 +3826,6 @@ $locale-text: ('.app-locale [data-wc-picker-label]', '.app-locale [data-wc-picke
 
     .wc-error-icon {
         @include square(2.25rem);
-        margin: 0;
     }
 }
 

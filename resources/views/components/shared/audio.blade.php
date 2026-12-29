@@ -5,8 +5,8 @@
     <button type="button" x-on:click="togglePlayback()" dusk="shared-play" class="wc-gradient grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-primary-600 text-white outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
         aria-label="{{ __('wirechat::chat.accessibility.play') }}"
         x-bind:aria-label="playing ? @js(__('wirechat::chat.accessibility.pause')) : @js(__('wirechat::chat.accessibility.play'))">
-        <span x-show="!playing"><x-wirechat::glyph name="play" class="me-0! fill-current" /></span>
-        <span x-show="playing" x-cloak><x-wirechat::glyph name="pause" class="me-0!" /></span>
+        <span x-show="!playing"><x-wirechat::glyph name="play" flush class="fill-current" /></span>
+        <span x-show="playing" x-cloak><x-wirechat::glyph name="pause" flush /></span>
     </button>
     <input type="range" class="min-w-0 flex-1 accent-primary-600" min="0" step="0.1" x-bind:max="length || 1" x-bind:value="time" x-on:input="seek($event)"
         aria-label="{{ __('wirechat::chat.recording.seek') }}" x-bind:aria-valuetext="timeLabel()">

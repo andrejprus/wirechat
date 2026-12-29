@@ -7,7 +7,7 @@
                 aria-label="{{ $reactionLabel }}">{{ $emoji }}</x-wirechat::button>
         @endforeach
         @if ($hasMoreReactions)
-            <x-wirechat::button variant="plain" dusk="more_reactions" x-on:click="moreReactions($event)" icon="plus" icon-class="me-0!"
+            <x-wirechat::button variant="plain" dusk="more_reactions" x-on:click="moreReactions($event)" icon="plus" icon-flush
                 aria-label="{{ __('wirechat::chat.reactions.more') }}" title="{{ __('wirechat::chat.reactions.more') }}" class="text-zinc-500 dark:text-zinc-400"></x-wirechat::button>
         @endif
     </fieldset>

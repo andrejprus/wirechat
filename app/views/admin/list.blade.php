@@ -121,9 +121,7 @@
                                         @isset($row['avatar'])
                                             <x-wirechat::avatar :src="$row['avatar']['src']" :group="$row['avatar']['group']" class="size-9" />
                                         @else
-                                            <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                                                <x-wirechat::glyph :name="$row['icon'] ?? 'file'" />
-                                            </span>
+                                            <x-wirechat::icon-box :icon="$row['icon'] ?? 'file'" class="size-9" />
                                         @endisset
                                         <div class="flex min-w-0 flex-1 flex-col items-start gap-1 wrap-anywhere">
                                             <p class="font-semibold" dir="auto">

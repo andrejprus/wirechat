@@ -16,7 +16,7 @@
     @if (count($danger) === 1)
         @foreach ($danger as $item)
             <x-wirechat::info.action dusk="info-more-{{ $item['action'] }}" wire:click="{{ $item['action'] }}" wire:confirm="{{ $item['confirm'] }}" data-wc-danger class="!text-red-700 dark:!text-red-400" :label="$item['label']">
-                <x-wirechat::glyph :name="$item['action']" class="me-0! size-5!" />
+                <x-wirechat::glyph :name="$item['action']" flush class="size-5" />
             </x-wirechat::info.action>
         @endforeach
     @elseif ($danger !== [])
@@ -29,7 +29,7 @@
             <x-slot name="content">
                 @foreach ($danger as $item)
                     <x-wirechat::dropdown-item dusk="info-more-{{ $item['action'] }}" wire:click="{{ $item['action'] }}" wire:confirm="{{ $item['confirm'] }}" data-wc-danger class="!text-red-700 dark:!text-red-400">
-                        <x-wirechat::glyph :name="$item['action']" class="me-0!" />
+                        <x-wirechat::glyph :name="$item['action']" flush />
                         {{ $item['label'] }}
                     </x-wirechat::dropdown-item>
                 @endforeach

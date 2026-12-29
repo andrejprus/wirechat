@@ -42,7 +42,7 @@
             @if ($pendingMessageRequestsCount > 0)
             <x-wirechat::actions.open-chats-drawer component="wirechat.chats.requests" widget="{{$this->isWidget()}}" panel="{{$this->panel}}">
                 <x-wirechat::button variant="plain" aria-label="{{ __('wirechat::chats.requests.heading') }}: {{ $pendingMessageRequestsCount }}" title="{{ __('wirechat::chats.requests.heading') }}" id="{{ $this->wirechatElementId('header-requests-button') }}" dusk="header-requests-button" class="relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-zinc-700 outline-hidden transition-colors hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-zinc-200 dark:hover:bg-zinc-800">
-                    <x-wirechat::glyph name="inbox" class="me-0! size-6!" />
+                    <x-wirechat::glyph name="inbox" flush class="size-6" />
                     <span aria-hidden="true" class="wc-gradient absolute end-0 top-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-(--wc-primary-600) px-1.5 text-[11px] font-semibold leading-none tabular-nums text-white">{{ $pendingMessageRequestsCount }}</span>
                 </x-wirechat::button>
             </x-wirechat::actions.open-chats-drawer>

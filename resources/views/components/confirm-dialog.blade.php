@@ -7,7 +7,7 @@
     <x-wirechat::native-dialog x-ref="dialog" role="alertdialog" aria-labelledby="wc-confirm-message" dusk="confirm-dialog" stop-escape data-wc-question
         class="w-[min(22rem,calc(100vw-2rem))] p-0 text-center dark:bg-zinc-800 dark:text-zinc-100">
         <div class="p-5">
-            <span aria-hidden="true" class="mx-auto grid size-12 place-items-center rounded-full [&_svg]:!m-0 [&_svg]:!size-6"
+            <span aria-hidden="true" class="wc-icon-box mx-auto size-12 rounded-full [&_svg]:size-6"
                 x-bind:class="danger ? 'bg-red-500/10 text-red-600 dark:text-red-400' : 'bg-primary-500/10 text-primary-600 dark:text-primary-400'">
                 <span x-ref="icon" class="contents"></span>
                 <span x-show="plain && ! link" class="contents"><x-wirechat::glyph name="warning" /></span>

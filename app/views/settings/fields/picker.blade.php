@@ -11,7 +11,7 @@
                 <span class="inline-flex max-w-full items-center gap-1 rounded-full bg-zinc-100 py-1 ps-3 pe-1 text-sm dark:bg-zinc-800">
                     <span class="app-emoji shrink-0" aria-hidden="true" translate="no" dusk="picker-chip-emoji" x-text="emoji(tag)"></span>
                     <span class="truncate" dir="auto" x-text="tag"></span>
-                    <x-wirechat::button variant="plain" x-on:click="remove(tag)" x-bind:aria-label="removeLabel(tag)" dusk="picker-remove" icon="x" icon-class="me-0!"
+                    <x-wirechat::button variant="plain" x-on:click="remove(tag)" x-bind:aria-label="removeLabel(tag)" dusk="picker-remove" icon="x" icon-flush
                         class="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full text-zinc-500 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none pointer-coarse:size-9 dark:hover:bg-zinc-700"></x-wirechat::button>
                 </span>
             </template>
@@ -44,7 +44,7 @@
             aria-describedby="{{ $field['errorId'] }} {{ $field['hintId'] }}"
             :aria-invalid="$errors->has($field['errorKey']) ? 'true' : null" />
         @unless ($field['picker']['multi'])
-            <x-wirechat::button variant="plain" x-show="value" x-cloak x-on:click="clear()" aria-label="{{ __('account::profile.clear') }}" dusk="picker-clear-{{ $field['name'] }}" icon="x" icon-class="me-0!"
+            <x-wirechat::button variant="plain" x-show="value" x-cloak x-on:click="clear()" aria-label="{{ __('account::profile.clear') }}" dusk="picker-clear-{{ $field['name'] }}" icon="x" icon-flush
                 class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-lg text-zinc-500 hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none pointer-coarse:-my-1 pointer-coarse:size-11 dark:hover:bg-zinc-800"></x-wirechat::button>
         @endunless
     </div>

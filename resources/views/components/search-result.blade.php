@@ -11,12 +11,12 @@
             </span>
             <span x-show="item.chat && item.sender !== item.chat" class="block truncate text-xs font-medium text-primary-700 dark:text-primary-300" dir="auto" x-text="item.sender"></span>
             <span class="flex min-w-0 items-center gap-1 text-sm text-zinc-600 dark:text-zinc-300">
-                <span x-show="item.kind === 'photo'" class="contents"><x-wirechat::glyph name="photo" class="me-0!" /><span class="sr-only">{{ __('wirechat::chat.search.media') }}</span></span>
-                <span x-show="item.kind === 'video' || item.kind === 'video-message'" class="contents"><x-wirechat::glyph name="play" class="me-0!" /><span class="sr-only">{{ __('wirechat::chat.search.media') }}</span></span>
-                <span x-show="item.kind === 'voice'" class="contents"><x-wirechat::glyph name="voice" class="me-0!" /><span class="sr-only">{{ __('wirechat::chat.search.voice') }}</span></span>
-                <span x-show="item.kind === 'music'" class="contents"><x-wirechat::glyph name="music" class="me-0!" /><span class="sr-only">{{ __('wirechat::chat.search.music') }}</span></span>
-                <span x-show="item.kind === 'file'" class="contents"><x-wirechat::glyph name="file" class="me-0!" /><span class="sr-only">{{ __('wirechat::chat.search.files') }}</span></span>
-                <span x-show="item.links && item.links.length" class="contents"><x-wirechat::glyph name="link" class="me-0!" /><span class="sr-only">{{ __('wirechat::chat.search.links') }}</span></span>
+                <span x-show="item.kind === 'photo'" class="contents"><x-wirechat::glyph name="photo" flush /><span class="sr-only">{{ __('wirechat::chat.search.media') }}</span></span>
+                <span x-show="item.kind === 'video' || item.kind === 'video-message'" class="contents"><x-wirechat::glyph name="play" flush /><span class="sr-only">{{ __('wirechat::chat.search.media') }}</span></span>
+                <span x-show="item.kind === 'voice'" class="contents"><x-wirechat::glyph name="voice" flush /><span class="sr-only">{{ __('wirechat::chat.search.voice') }}</span></span>
+                <span x-show="item.kind === 'music'" class="contents"><x-wirechat::glyph name="music" flush /><span class="sr-only">{{ __('wirechat::chat.search.music') }}</span></span>
+                <span x-show="item.kind === 'file'" class="contents"><x-wirechat::glyph name="file" flush /><span class="sr-only">{{ __('wirechat::chat.search.files') }}</span></span>
+                <span x-show="item.links && item.links.length" class="contents"><x-wirechat::glyph name="link" flush /><span class="sr-only">{{ __('wirechat::chat.search.links') }}</span></span>
                 <span class="min-w-0 truncate" dir="auto">
                     <template x-for="(part, at) in (item.parts && item.parts.length ? item.parts : item.nameParts || [])" :key="at"><span x-text="part.t" x-bind:data-hit="part.hit.toString()" class="data-[hit=true]:rounded-xs data-[hit=true]:bg-yellow-200 data-[hit=true]:font-semibold data-[hit=true]:text-zinc-900"></span></template>
                 </span>

@@ -16,7 +16,7 @@
         'border-zinc-900 text-zinc-900 dark:border-zinc-100 dark:text-zinc-100' => $active,
         'border-transparent text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100' => ! $active,
     ])
-    aria-selected="{{ $active ? 'true' : 'false' }}" :icon="$icon" :icon-mirror="$iconMirror" icon-class="me-0!"
+    aria-selected="{{ $active ? 'true' : 'false' }}" :icon="$icon" :icon-mirror="$iconMirror" icon-flush
 >
     <span>{{ __('wirechat::chats.requests.labels.'.$tab) }}</span>
     <span @class([

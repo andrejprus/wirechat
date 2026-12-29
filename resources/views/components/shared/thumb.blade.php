@@ -6,7 +6,7 @@
         <span>
             <video x-intersect.once="$el.src = item.url + '#t=0.1'" muted playsinline preload="metadata" tabindex="-1" aria-hidden="true" class="pointer-events-none absolute inset-0 size-full object-cover"></video>
             <span class="absolute bottom-1 start-1 flex items-center gap-1 rounded bg-black/70 px-1 text-xs tabular-nums text-white" dir="ltr">
-                <x-wirechat::glyph name="play" class="me-0! size-3! min-h-3! min-w-3! fill-current" />
+                <x-wirechat::glyph name="play" bare class="size-3 shrink-0 fill-current" />
                 <span x-text="item.length || ''" data-duration></span>
             </span>
         </span>

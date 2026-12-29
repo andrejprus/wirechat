@@ -11,7 +11,7 @@
                             @if ($row['avatar'])
                                 <x-wirechat::avatar :src="$row['avatar']['src']" class="size-9" />
                             @else
-                                <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-zinc-100 dark:bg-zinc-800"><x-wirechat::glyph name="file" /></span>
+                                <x-wirechat::icon-box icon="file" class="size-9" />
                             @endif
                             <span class="min-w-0">
                                 <span class="block font-medium" dir="auto">{{ $row['label'] }}</span>

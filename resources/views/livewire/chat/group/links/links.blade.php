@@ -93,7 +93,7 @@
                         :conversation="$conversation->id"
                         :panel="$this->panel"
                     >
-                        <x-wirechat::button variant="plain" class="flex w-full items-center justify-between gap-3 text-left" icon="users" icon-class="me-0!">
+                        <x-wirechat::button variant="plain" class="flex w-full items-center justify-between gap-3 text-left" icon="users" icon-flush>
                             <div>
                                 <p class="font-medium">{{ __('wirechat::chat.group.invite_link.labels.join_requests') }}</p>
                                 <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('wirechat::chat.group.invite_link.labels.join_requests_helper') }}</p>

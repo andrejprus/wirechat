@@ -4,9 +4,7 @@
             @if ($avatar)
                 <x-wirechat::avatar :src="$avatar['src']" :group="$avatar['group']" class="size-12" />
             @else
-                <span class="grid size-12 shrink-0 place-items-center rounded-lg bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                    <x-wirechat::glyph :name="$icon" bare class="size-6" />
-                </span>
+                <x-wirechat::icon-box :icon="$icon" class="size-12 text-xl" />
             @endif
         </x-slot:picture>
     </x-wirechat::subject-header>
