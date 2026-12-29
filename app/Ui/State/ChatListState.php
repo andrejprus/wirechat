@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Wirechat\Wirechat\Http\Resources\Ui\ChatRowResource;
 use Wirechat\Wirechat\Models\ContactList;
 use Wirechat\Wirechat\Panel;
@@ -20,6 +21,7 @@ use Wirechat\Wirechat\Ui\Presenters\ChatListChipsPresenter;
 use Wirechat\Wirechat\Ui\Presenters\ChatListHeaderPresenter;
 use Wirechat\Wirechat\Ui\Presenters\ChatListPresenter;
 use Wirechat\Wirechat\Ui\Presenters\ChatListRowsPresenter;
+use Wirechat\Wirechat\Ui\UiErrors;
 
 /**
  * The reads of the chat list for its Vue screen, with the guards of the Livewire
@@ -110,6 +112,31 @@ class ChatListState
                 'channels' => $this->changes->channels($panel, $viewer),
             ],
         ];
+    }
+
+    /**
+     * The first screen's data of the list, for the page that draws its mount point:
+     * what `rows()` answers from the top, with the search and list that the session
+     * keeps for the full page. A refusal stands in place of the data.
+     *
+     * @return array{data: array<string, mixed>}|array{refused: array{status: int, code: string, message: string}}
+     */
+    public function embedded(Panel $panel, Model $viewer, ?string $selected = null): array
+    {
+        $guard = $panel->authenticatedGuard();
+        $kept = ChatList::sessionScope($panel->getId(), $guard, $guard === null ? null : auth($guard)->user(), widget: false);
+        $search = session("wirechat_chats_search:{$kept}");
+        $list = session("wirechat_chats_list:{$kept}");
+
+        try {
+            return ['data' => $this->rows($panel, $viewer, array_filter([
+                'search' => is_string($search) ? $search : null,
+                'list' => $list === 'archive' || (is_int($list) && $list >= 0) ? (string) $list : null,
+                'selected' => $selected,
+            ], static fn (?string $value): bool => $value !== null))];
+        } catch (HttpExceptionInterface $e) {
+            return ['refused' => UiErrors::refusal($e)];
+        }
     }
 
     /**

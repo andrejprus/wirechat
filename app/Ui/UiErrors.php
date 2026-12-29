@@ -82,6 +82,19 @@ final class UiErrors
         ], $status, [...$headers, ...UiResponse::HEADERS]);
     }
 
+    /**
+     * The same refusal for the data that a page embeds: the code and the words, no reply.
+     *
+     * @return array{status: int, code: string, message: string}
+     */
+    public static function refusal(HttpExceptionInterface $e): array
+    {
+        $status = $e->getStatusCode();
+        $code = self::CODES[$status] ?? 'failed';
+
+        return ['status' => $status, 'code' => $code, 'message' => (string) __(self::MESSAGES[$code])];
+    }
+
     /** For the exception handler. Null leaves an answer that was made already as it is. */
     public static function render(Throwable $e, Request $request): ?JsonResponse
     {

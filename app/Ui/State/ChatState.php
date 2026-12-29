@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Ui\State;
 
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Http\Resources\Ui\ChatFooterResource;
 use Wirechat\Wirechat\Http\Resources\Ui\ChatHeaderResource;
@@ -25,6 +26,7 @@ use Wirechat\Wirechat\Ui\Presenters\ChatHeaderPresenter;
 use Wirechat\Wirechat\Ui\Presenters\ChatMessagesPresenter;
 use Wirechat\Wirechat\Ui\Presenters\MessageTextPresenter;
 use Wirechat\Wirechat\Ui\Presenters\PinnedMessagesPresenter;
+use Wirechat\Wirechat\Ui\UiErrors;
 
 /**
  * The reads of an open chat for its Vue screen. Every read passes the guards of the
@@ -85,6 +87,24 @@ class ChatState
         [$conversation, $page] = $this->open($panel, $viewer, $id);
 
         return $page ?? $this->read($panel, $viewer, $conversation, $this->input($query), sync: false);
+    }
+
+    /**
+     * The first screen's data of a chat, for the page that draws its mount point: what
+     * `window()` answers without a query, with the same guards. A refusal, or the page
+     * to go to, stands in place of the data.
+     *
+     * @return array{data: array<string, mixed>}|array{redirect: string}|array{refused: array{status: int, code: string, message: string}}
+     */
+    public function embedded(Panel $panel, Model $viewer, string $id): array
+    {
+        try {
+            $read = $this->window($panel, $viewer, $id, []);
+        } catch (HttpExceptionInterface $e) {
+            return ['refused' => UiErrors::refusal($e)];
+        }
+
+        return is_string($read) ? ['redirect' => $read] : ['data' => $read];
     }
 
     /**
