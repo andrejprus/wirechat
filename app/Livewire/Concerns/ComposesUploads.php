@@ -95,8 +95,10 @@ trait ComposesUploads
     /** @param  list<string>  $methods */
     private function canKeepChatWindow(array $methods): bool
     {
+        // Files that left with a stored send are settled by a render of the whole chat.
         return static::class === self::class
-            && ! $this->uploadFailed && ! $this->canRespondToMessageRequest && ! $this->hasPendingOutgoingMessageRequest
+            && ! $this->uploadFailed && $this->deliveredSends === []
+            && ! $this->canRespondToMessageRequest && ! $this->hasPendingOutgoingMessageRequest
             && $this->requestCanRenderIsland($methods, $this->liveTypedProperties())
             && ChatFooter::canKeepWindow()
             && $this->liveViewIsCurrent();
