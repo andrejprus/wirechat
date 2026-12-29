@@ -2,9 +2,9 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
-use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Renderless;
+use Wirechat\Wirechat\Actions\Messages\SaveQuickReaction;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Ui\Presenters\ChatMessagesPresenter;
 
@@ -25,20 +25,8 @@ trait ExtendsReactions
 
     public function setQuickReaction(string $emoji): void
     {
-        abort_unless(auth()->check(), 401);
-        abort_unless($this->panel()->hasMessageReactions(), 403);
-        abort_unless($emoji === '' || in_array($emoji, $this->panel()->getReactionEmojis(), true), 422);
-        $this->rateLimit();
+        app(SaveQuickReaction::class)->handle($this->panel(), $this->auth, $emoji, fn () => $this->rateLimit());
 
-        /** @var Model $person */
-        $person = $this->auth;
-        $settings = Wirechat::settingModelClass()::query()->firstOrNew([
-            'owner_type' => $person->getMorphClass(),
-            'owner_id' => $person->getKey(),
-        ]);
-        $settings->data = array_merge($settings->data ?? [], [ChatMessagesPresenter::QUICK_REACTION => $emoji]);
-        $settings->save();
-        $person->unsetRelation('wirechatSettings');
         unset($this->quickReaction);
         $this->notifyDone(__('wirechat::toasts.reaction_saved'));
     }

@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.41**
+**Current version 15.42**
 
 ## 2026-12-30
 
 ### Behind the scenes
 
+- **15.42** · Move the saving of the quick reaction into an action
 - **15.41** · Move the marking of messages that need a reply into an action
 - **15.40** · Move the marking of important messages into an action
 - **15.39** · Move pinning and unpinning into an action
