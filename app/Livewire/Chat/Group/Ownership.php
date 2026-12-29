@@ -9,13 +9,13 @@ use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\NormalizesSearch;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ParticipantSearch;
 use Wirechat\Wirechat\Services\GroupOwnership;
 use Wirechat\Wirechat\Support\Access;
-use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 /** The owner picks the member who takes the group over. */
@@ -25,6 +25,7 @@ class Ownership extends ModalComponent
     use NormalizesSearch;
     use ReauthorizesDialog;
     use RefusesLockedChat;
+    use SendsToasts;
 
     /** More than this are found by searching. */
     private const int SHOWN = 50;
@@ -56,7 +57,7 @@ class Ownership extends ModalComponent
 
         app(GroupOwnership::class)->transfer($this->conversation, $actor, $member);
 
-        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::ownership.done'));
+        $this->notifyDone(__('wirechat::ownership.done'));
         $this->dispatch('refreshGroupInfo')->to(Info::class);
         $this->closeChatDrawer();
     }

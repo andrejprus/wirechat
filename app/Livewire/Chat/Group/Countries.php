@@ -11,11 +11,11 @@ use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\PicksCountries;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\CountryRestrictions;
 use Wirechat\Wirechat\Support\Access;
-use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\WriteTransaction;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
@@ -26,6 +26,7 @@ class Countries extends ModalComponent
     use PicksCountries;
     use ReauthorizesDialog;
     use RefusesLockedChat;
+    use SendsToasts;
 
     #[Locked]
     public Conversation $conversation;
@@ -68,7 +69,7 @@ class Countries extends ModalComponent
             $this->conversation->group->restrictToCountries($this->allowedCountries);
         });
 
-        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::countries.saved'));
+        $this->notifyDone(__('wirechat::countries.saved'));
         $this->dispatch('refreshGroupInfo')->to(Info::class);
         $this->closeChatDrawer();
     }

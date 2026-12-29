@@ -23,7 +23,6 @@ use Wirechat\Wirechat\Livewire\Chats\Settings\SettingsPage;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Services\Statuses;
-use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Profile extends SettingsPage
 {
@@ -128,7 +127,7 @@ class Profile extends SettingsPage
             $this->version = UpdateProfile::versionFor($user, $user->profile()->first());
         }
 
-        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('account::birth.saved'));
+        $this->notifyDone(__('account::birth.saved'));
     }
 
     public function savePhone(): void
@@ -140,8 +139,7 @@ class Profile extends SettingsPage
 
         $this->phone = app(Discovery::class)->savePhone($user, $this->phone, 'phone');
 
-        $this->dispatch('wirechat-toast', type: ToastType::Success->value,
-            message: __('account::discovery.phone.'.($this->phone === '' ? 'removed' : 'saved')));
+        $this->notifyDone(__('account::discovery.phone.'.($this->phone === '' ? 'removed' : 'saved')));
     }
 
     private function account(): User

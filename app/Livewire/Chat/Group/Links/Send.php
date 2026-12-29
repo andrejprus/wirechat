@@ -19,6 +19,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\RestoresSelectedMembers;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Livewire\Concerns\ShowsPresence;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
@@ -42,6 +43,7 @@ class Send extends ModalComponent
     use RefusesLockedChat;
     use ResolvesPanelSearchResults;
     use RestoresSelectedMembers;
+    use SendsToasts;
     use ShowsPresence;
 
     #[Locked]
@@ -237,7 +239,7 @@ class Send extends ModalComponent
         }
 
         if ($messages !== []) {
-            $this->dispatch('wirechat-toast', type: ($skipped > 0 ? ToastType::Warning : ToastType::Success)->value, message: implode(' ', $messages));
+            $this->notifyDone(implode(' ', $messages), type: $skipped > 0 ? ToastType::Warning : ToastType::Success);
         }
 
         $this->closeWirechatModal();

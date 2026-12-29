@@ -2073,7 +2073,7 @@ class Chat extends Component
 
         $this->refreshConversationContext();
         $this->refreshConversationList(Chats::class);
-        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.message_request.messages.accepted'));
+        $this->notifyDone(__('wirechat::chat.message_request.messages.accepted'));
     }
 
     public function dismissMessageRequest()
@@ -2100,7 +2100,7 @@ class Chat extends Component
             MessageDelivery::requestAfterCommit($this->conversation, static fn () => event($event));
         }
 
-        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.message_request.messages.dismissed'));
+        $this->notifyDone(__('wirechat::chat.message_request.messages.dismissed'));
 
         return $this->handleComponentTermination(
             redirectRoute: $this->panel()->chatsUrl(),

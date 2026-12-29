@@ -8,11 +8,11 @@ use Wirechat\Wirechat\Livewire\Concerns\ChecksChatPin;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Support\Access;
-use Wirechat\Wirechat\Support\Enums\ToastType;
 
 /** Sets, changes and removes the viewer's own PIN on one chat. */
 class LockSettings extends ModalComponent
@@ -20,6 +20,7 @@ class LockSettings extends ModalComponent
     use ChecksChatPin;
     use HasPanel;
     use ReauthorizesDialog;
+    use SendsToasts;
     use Widget;
 
     #[Locked]
@@ -134,7 +135,7 @@ class LockSettings extends ModalComponent
     private function finish(string $message): void
     {
         $this->dispatch('wc-chat-lock-changed');
-        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat_lock.'.$message));
+        $this->notifyDone(__('wirechat::chat_lock.'.$message));
         $this->forceClose()->closeWirechatModal();
     }
 }

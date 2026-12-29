@@ -12,12 +12,12 @@ use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\Access;
-use Wirechat\Wirechat\Support\Enums\ToastType;
 
 #[On('refreshGroupInvites')]
 class Links extends ModalComponent
@@ -29,6 +29,7 @@ class Links extends ModalComponent
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
     use RefusesLockedChat;
+    use SendsToasts;
 
     #[Locked]
     public Conversation $conversation;
@@ -99,7 +100,7 @@ class Links extends ModalComponent
 
         $this->invite = $this->replacePrimaryInvite($this->conversation, $this->group, $this->panel()->getId(), fn () => $this->createInvite(primary: true));
 
-        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.group.invite_link.messages.reset_success'));
+        $this->notifyDone(__('wirechat::chat.group.invite_link.messages.reset_success'));
     }
 
     public function render()

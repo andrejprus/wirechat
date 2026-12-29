@@ -9,13 +9,13 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\DateFormats;
 use Wirechat\Wirechat\Support\Access;
-use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\ViewerTime;
 
 class Show extends ModalComponent
@@ -24,6 +24,7 @@ class Show extends ModalComponent
     use HasPanel;
     use ReauthorizesDialog;
     use RefusesLockedChat;
+    use SendsToasts;
 
     #[Locked]
     public Conversation $conversation;
@@ -69,7 +70,7 @@ class Show extends ModalComponent
         $this->invite->revoke();
 
         $this->dispatch('refreshGroupInvites');
-        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.group.invite_link.show.messages.revoked_success'));
+        $this->notifyDone(__('wirechat::chat.group.invite_link.show.messages.revoked_success'));
         $this->closeWirechatModal();
     }
 

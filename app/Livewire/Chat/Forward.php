@@ -14,6 +14,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Services\ChatLocks;
@@ -30,6 +31,7 @@ class Forward extends ModalComponent
     use HasPanel;
     use ReauthorizesDialog;
     use ResolvesPanelSearchResults;
+    use SendsToasts;
 
     /** Chats offered at once, and how far back a search looks. */
     private const int OFFERED = 30;
@@ -210,7 +212,7 @@ class Forward extends ModalComponent
         $this->dispatch('refresh-chats')->to(Chats::class);
         // The open chat shows its own copies: a broadcast does not come back to its sender.
         $this->dispatch('wc-forwarded', messages: $copies);
-        $this->dispatch('wirechat-toast', type: ($skipped > 0 ? ToastType::Warning : ToastType::Success)->value, message: implode(' ', $report));
+        $this->notifyDone(implode(' ', $report), type: $skipped > 0 ? ToastType::Warning : ToastType::Success);
         $this->closeWirechatModal();
     }
 

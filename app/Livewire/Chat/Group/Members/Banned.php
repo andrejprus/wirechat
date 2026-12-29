@@ -11,12 +11,12 @@ use Wirechat\Wirechat\Livewire\Concerns\NormalizesSearch;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ParticipantSearch;
 use Wirechat\Wirechat\Support\Access;
-use Wirechat\Wirechat\Support\Enums\ToastType;
 
 class Banned extends ModalComponent
 {
@@ -25,6 +25,7 @@ class Banned extends ModalComponent
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
     use RefusesLockedChat;
+    use SendsToasts;
 
     #[Locked]
     public Conversation $conversation;
@@ -89,7 +90,7 @@ class Banned extends ModalComponent
 
         $this->loadBannedMembers();
 
-        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.group.banned_members.messages.unbanned_success', ['member' => data_get($participant, 'participantable.wirechat_name') ?? __('wirechat::chat.labels.user')]));
+        $this->notifyDone(__('wirechat::chat.group.banned_members.messages.unbanned_success', ['member' => data_get($participant, 'participantable.wirechat_name') ?? __('wirechat::chat.labels.user')]));
         $this->dispatch('refresh')->to('wirechat.chat.group.members.list');
     }
 

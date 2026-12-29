@@ -17,6 +17,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\JoinRequest;
 use Wirechat\Wirechat\Models\Participant;
@@ -36,6 +37,7 @@ class Requests extends ModalComponent
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
     use RefusesLockedChat;
+    use SendsToasts;
 
     #[Locked]
     public Conversation $conversation;
@@ -118,7 +120,7 @@ class Requests extends ModalComponent
         $this->syncLoadedRequests();
         $this->refreshSurfaces();
         if ($request->requester instanceof Model) {
-            $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.group.join.requests.messages.approved_success'));
+            $this->notifyDone(__('wirechat::chat.group.join.requests.messages.approved_success'));
         } else {
             $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: __('wirechat::chat.group.join.requests.messages.dismissed_success'));
         }
@@ -141,7 +143,7 @@ class Requests extends ModalComponent
 
         $this->syncLoadedRequests();
         $this->refreshSurfaces();
-        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.group.join.requests.messages.dismissed_success'));
+        $this->notifyDone(__('wirechat::chat.group.join.requests.messages.dismissed_success'));
     }
 
     public function approveAll(): void
@@ -193,11 +195,7 @@ class Requests extends ModalComponent
         }
 
         if ($messages !== []) {
-            $this->dispatch(
-                'wirechat-toast',
-                type: ($refusedCount > 0 || $dismissedCount > 0 ? ToastType::Warning : ToastType::Success)->value,
-                message: implode(' ', $messages),
-            );
+            $this->notifyDone(implode(' ', $messages), type: $refusedCount > 0 || $dismissedCount > 0 ? ToastType::Warning : ToastType::Success);
         }
     }
 
@@ -227,11 +225,7 @@ class Requests extends ModalComponent
         $this->refreshSurfaces();
 
         if ($dismissedCount > 0) {
-            $this->dispatch(
-                'wirechat-toast',
-                type: ToastType::Success->value,
-                message: trans_choice('wirechat::chat.group.join.requests.messages.dismissed_all_success', $dismissedCount, ['count' => $dismissedCount]),
-            );
+            $this->notifyDone(trans_choice('wirechat::chat.group.join.requests.messages.dismissed_all_success', $dismissedCount, ['count' => $dismissedCount]));
         }
     }
 

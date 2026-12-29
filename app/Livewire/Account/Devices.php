@@ -25,7 +25,6 @@ use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chats\Settings\SettingsPage;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
-use Wirechat\Wirechat\Support\Enums\ToastType;
 
 /** The account's own signed-in devices, and its password. */
 class Devices extends SettingsPage
@@ -165,7 +164,7 @@ class Devices extends SettingsPage
 
     private function toast(string $key): void
     {
-        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('account::devices.'.$key));
+        $this->notifyDone(__('account::devices.'.$key));
     }
 
     private function number(mixed $id): int

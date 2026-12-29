@@ -7,11 +7,11 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Livewire\Concerns\ValidatesGroupPassword;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\Access;
-use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\WriteTransaction;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
@@ -21,6 +21,7 @@ class Password extends ModalComponent
     use HasPanel;
     use ReauthorizesDialog;
     use RefusesLockedChat;
+    use SendsToasts;
     use ValidatesGroupPassword;
 
     #[Locked]
@@ -71,7 +72,7 @@ class Password extends ModalComponent
             $this->conversation->group->setPassword($password);
         });
 
-        $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __("wirechat::group_password.{$message}"));
+        $this->notifyDone(__("wirechat::group_password.{$message}"));
         $this->dispatch('refreshGroupInfo')->to(Info::class);
         $this->closeChatDrawer();
     }

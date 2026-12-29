@@ -14,6 +14,7 @@ use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\RechecksLobbyGroup;
+use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
@@ -36,6 +37,7 @@ class Lobby extends ModalComponent
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
     use RechecksLobbyGroup;
+    use SendsToasts;
     use Widget;
 
     #[Locked]
@@ -231,7 +233,7 @@ class Lobby extends ModalComponent
             });
             $this->syncState();
 
-            $this->dispatch('wirechat-toast', type: ToastType::Success->value, message: __('wirechat::chat.group.join.lobby.messages.request_sent'));
+            $this->notifyDone(__('wirechat::chat.group.join.lobby.messages.request_sent'));
 
             return null;
         }
