@@ -20,7 +20,7 @@
         'text-[var(--primary-600)] dark:text-[var(--primary-400)]',
         'hidden' => $isSameAsPrevious
     ])>
-    {{ $message?->user?->wirechat_name ?? __('wirechat::chat.labels.user') }}
+    {{ $senderName }}
 </div>
 @endif
 
@@ -85,10 +85,10 @@
     @if ($split)
         <span dusk="message_part" title="{{ __('wirechat::splitting.part_title', ['part' => $split['part'], 'total' => $split['of']]) }}">{{ __('wirechat::splitting.part', ['part' => $split['part'], 'total' => $split['of']]) }}</span>
     @endif
-    @if ($message?->isEdited())
+    @if ($edited)
         <span dusk="message_edited">{{ __('wirechat::chat.labels.edited') }}</span>
     @endif
-    <span data-wirechat-timestamp="{{ $message?->created_at?->toIso8601String() }}">{{ $clock }}</span>
+    <span data-wirechat-timestamp="{{ $sentAt }}">{{ $clock }}</span>
     @if ($receipt ?? null)
         <x-wirechat::receipt :state="$receipt" :conversation="$conversation->getKey()" :sent="$message->created_at" @class(['wc-receipt-solid' => $hasSolidColorTone]) />
     @endif
