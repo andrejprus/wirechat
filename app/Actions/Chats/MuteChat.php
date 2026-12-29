@@ -10,8 +10,10 @@ use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Mute;
 
 /**
- * Silences the notifications of an open chat for a while, or turns them on again.
- * Not in a chat with oneself, and not while a message request waits there.
+ * Silences the notifications of a chat for a while, or turns them on again: from
+ * the open chat, or from its row in the list. The open chat offers it in no chat
+ * with oneself and in none where a message request waits; a row offers what
+ * ChatRowMenu lists.
  */
 class MuteChat
 {
@@ -22,9 +24,7 @@ class MuteChat
      */
     public function mute(Model|Authenticatable|null $viewer, ?Participant $participant, mixed $duration, Closure $readable): void
     {
-        abort_unless(in_array($duration, Mute::DURATIONS, true), 422);
-
-        $this->set($viewer, $participant, $duration, $readable);
+        $this->set($viewer, $participant, $this->duration($duration), $readable);
     }
 
     /**
@@ -34,6 +34,43 @@ class MuteChat
     public function unmute(Model|Authenticatable|null $viewer, ?Participant $participant, Closure $readable): void
     {
         $this->set($viewer, $participant, null, $readable);
+    }
+
+    /**
+     * From the row of a listed chat.
+     *
+     * @param  mixed  $duration  one of Mute::DURATIONS, as the browser sent it
+     * @param  Closure(string): Conversation  $offered  the chat of the row, refused where its
+     *                                                  menu does not offer the entry of that name (see ChatRowMenu::entry)
+     */
+    public function muteListed(Model|Authenticatable|null $viewer, mixed $duration, Closure $offered): Conversation
+    {
+        $duration = $this->duration($duration);
+
+        return $this->setListed($viewer, $offered('mute'), $duration);
+    }
+
+    /** @param  Closure(string): Conversation  $offered */
+    public function unmuteListed(Model|Authenticatable|null $viewer, Closure $offered): Conversation
+    {
+        return $this->setListed($viewer, $offered('unmute'), null);
+    }
+
+    private function duration(mixed $duration): string
+    {
+        abort_unless(in_array($duration, Mute::DURATIONS, true), 422);
+
+        return $duration;
+    }
+
+    private function setListed(Model|Authenticatable|null $viewer, Conversation $chat, ?string $duration): Conversation
+    {
+        $participant = $chat->participant($viewer);
+        abort_if($participant === null, 403);
+
+        Mute::set($participant, $duration);
+
+        return $chat;
     }
 
     /** @param  Closure(): ?Conversation  $readable */

@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\Services;
 
 use Closure;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Wirechat\Wirechat\Enums\WaitingReplyDelay;
@@ -19,6 +20,32 @@ use Wirechat\Wirechat\Support\Mute;
  */
 class ChatRowMenu
 {
+    /**
+     * The chat whose menu a signed-in account that may use the panel asks about;
+     * null where it is no chat of theirs.
+     */
+    public function chat(Panel $panel, ?Authenticatable $viewer, mixed $id): ?Conversation
+    {
+        abort_unless($viewer !== null, 401);
+        abort_unless(Access::panel($viewer, $panel), 403);
+        abort_unless($viewer instanceof Model, 401);
+
+        return $this->find($viewer, $id);
+    }
+
+    /**
+     * The chat of an entry that is asked for, refused where its menu does not offer
+     * that entry: the id and the entry come from the browser.
+     *
+     * @param  Closure(Conversation): list<string>  $offered  what the menu of the chat offers
+     */
+    public function entry(?Conversation $chat, string $entry, Closure $offered): Conversation
+    {
+        abort_unless($chat !== null && in_array($entry, $offered($chat), true), 403);
+
+        return $chat;
+    }
+
     /** The chat of this id, when the viewer belongs to it and may view it. The id comes from the browser. */
     public function find(Model $viewer, mixed $id): ?Conversation
     {

@@ -2,16 +2,16 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
+use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Wirechat\Wirechat\Actions\Chats\MuteChat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Services\AwaitingReply;
 use Wirechat\Wirechat\Services\ChatArchive;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\ChatRowMenu;
 use Wirechat\Wirechat\Services\ContactLists;
-use Wirechat\Wirechat\Support\Access;
-use Wirechat\Wirechat\Support\Mute;
 
 /**
  * What the menu of a listed chat offers and does. Ids come from the browser, so
@@ -80,25 +80,16 @@ trait ChatRowActions
 
     public function muteChat(mixed $id, mixed $duration): void
     {
-        abort_unless(in_array($duration, Mute::DURATIONS, true), 422);
-
-        $this->setMute($this->chatFor($id, 'mute'), $duration);
+        app(MuteChat::class)->muteListed($this->auth, $duration, $this->offeredChat($id));
+        $this->refreshLoadedChats();
         $this->notifyDone(__('wirechat::toasts.chat_muted'), key: 'chat-mute');
     }
 
     public function unmuteChat(mixed $id): void
     {
-        $this->setMute($this->chatFor($id, 'unmute'), null);
-        $this->notifyDone(__('wirechat::toasts.chat_unmuted'), key: 'chat-mute');
-    }
-
-    private function setMute(Conversation $chat, ?string $duration): void
-    {
-        $participant = $chat->participant($this->auth);
-        abort_if($participant === null, 403);
-
-        Mute::set($participant, $duration);
+        app(MuteChat::class)->unmuteListed($this->auth, $this->offeredChat($id));
         $this->refreshLoadedChats();
+        $this->notifyDone(__('wirechat::toasts.chat_unmuted'), key: 'chat-mute');
     }
 
     public function archiveChat(mixed $id): void
@@ -178,10 +169,7 @@ trait ChatRowActions
 
     protected function menuChat(mixed $id): ?Conversation
     {
-        abort_unless(auth()->check(), 401);
-        abort_unless(Access::panel($this->auth, $this->panel()), 403);
-
-        return app(ChatRowMenu::class)->find($this->viewer(), $id);
+        return app(ChatRowMenu::class)->chat($this->panel(), auth()->user(), $id);
     }
 
     /** @return list<string> */
@@ -192,10 +180,13 @@ trait ChatRowActions
 
     private function chatFor(mixed $id, string $action): Conversation
     {
-        $chat = $this->menuChat($id);
-        abort_unless($chat && in_array($action, $this->chatMenuActions($chat), true), 403);
+        return app(ChatRowMenu::class)->entry($this->menuChat($id), $action, $this->chatMenuActions(...));
+    }
 
-        return $chat;
+    /** @return Closure(string): Conversation the chat of this row, for the entry an action asks for */
+    private function offeredChat(mixed $id): Closure
+    {
+        return fn (string $entry): Conversation => $this->chatFor($id, $entry);
     }
 
     /** The chat on screen cannot stay once it was cleared, deleted, left or set to unread. */
