@@ -525,8 +525,15 @@ return [
                     'unlimited' => 'असीमित',
                     'expires' => 'समाप्ति',
                     'never' => 'कभी नहीं',
+                    'keep_current' => 'मौजूदा रखें: :value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => 'लिंक बदलें',
+                    ],
+                    'save' => [
+                        'label' => 'बदलाव सहेजें',
+                    ],
                     'copy_link' => [
                         'label' => 'लिंक कॉपी करें',
                     ],
@@ -538,6 +545,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => 'आमंत्रण लिंक अपडेट किया गया।',
+                    'limit_too_low' => 'अब तक के उपयोगों (:count) से बड़ी सीमा चुनें।',
                     'copied_success' => 'निमंत्रण लिंक कॉपी कर लिया गया है।',
                     'copy_prompt' => 'यह लिंक कॉपी करें',
                     'revoke_confirmation' => 'क्या आप यह निमंत्रण लिंक रद्द करना चाहते हैं?',

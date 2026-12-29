@@ -11,6 +11,10 @@ return [
     'expires' => 'Rensa efter',
     'clear' => 'Rensa status',
     'save' => 'Spara status',
+    'edit' => 'Redigera ”:name”',
+    'editing' => 'Redigerar en snabbstatus',
+    'save_changes' => 'Spara ändringar',
+    'save_new' => 'Spara som ny',
     'until' => 'Till :time',
     'custom' => 'Datum och tid (:zone)',
     'not_allowed' => 'Du kan inte ändra din status just nu.',
@@ -18,6 +22,7 @@ return [
         'emoji' => 'Välj en emoji.',
         'until' => 'Välj en tidpunkt i framtiden, inom ett år.',
         'kept' => 'Du kan ha högst :max snabbstatusar. Ta bort en först.',
+        'kept_already' => 'Statusen finns redan bland dina snabbstatusar.',
     ],
     'durations' => [
         '30m' => '30 minuter',

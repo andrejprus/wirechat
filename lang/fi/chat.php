@@ -520,8 +520,15 @@ return [
                     'unlimited' => 'Rajaton',
                     'expires' => 'Vanhenee',
                     'never' => 'Ei koskaan',
+                    'keep_current' => 'Säilytä nykyinen: :value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => 'Muokkaa linkkiä',
+                    ],
+                    'save' => [
+                        'label' => 'Tallenna muutokset',
+                    ],
                     'copy_link' => [
                         'label' => 'Kopioi linkki',
                     ],
@@ -533,6 +540,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => 'Kutsulinkki päivitetty.',
+                    'limit_too_low' => 'Valitse raja, joka on suurempi kuin tähänastiset käytöt (:count).',
                     'copied_success' => 'Kutsulinkki kopioitu.',
                     'copy_prompt' => 'Kopioi tämä linkki',
                     'revoke_confirmation' => 'Haluatko peruuttaa tämän kutsulinkin?',

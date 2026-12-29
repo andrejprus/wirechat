@@ -6,6 +6,7 @@ return [
     'status_no_end' => 'Ohne Ablaufzeit',
     'status_cleared' => 'Status gelöscht',
     'quick_kept' => 'In deinen Schnellstatus gespeichert',
+    'quick_saved' => 'Schnellstatus gespeichert',
     'quick_removed' => 'Aus deinen Schnellstatus entfernt',
     'recent_cleared' => 'Zuletzt verwendete Status entfernt',
     'presets_restored' => 'Vorgefertigte Status wiederhergestellt',

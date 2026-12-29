@@ -511,8 +511,15 @@ return [
                     'unlimited' => 'Bez omezení',
                     'expires' => 'Platnost vyprší',
                     'never' => 'Nikdy',
+                    'keep_current' => 'Ponechat: :value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => 'Upravit odkaz',
+                    ],
+                    'save' => [
+                        'label' => 'Uložit změny',
+                    ],
                     'copy_link' => [
                         'label' => 'Kopírovat odkaz',
                     ],
@@ -524,6 +531,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => 'Odkaz s pozvánkou byl upraven.',
+                    'limit_too_low' => 'Zvolte limit vyšší než dosavadní počet použití (:count).',
                     'copied_success' => 'Odkaz s pozvánkou byl zkopírován.',
                     'copy_prompt' => 'Zkopírujte tento odkaz',
                     'revoke_confirmation' => 'Opravdu chcete tento odkaz s pozvánkou zneplatnit?',

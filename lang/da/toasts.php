@@ -6,6 +6,7 @@ return [
     'status_no_end' => 'Intet sluttidspunkt',
     'status_cleared' => 'Status ryddet',
     'quick_kept' => 'Gemt i dine hurtige statusser',
+    'quick_saved' => 'Hurtig status gemt',
     'quick_removed' => 'Fjernet fra dine hurtige statusser',
     'recent_cleared' => 'Seneste statusser fjernet',
     'presets_restored' => 'Færdige statusser gendannet',

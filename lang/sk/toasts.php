@@ -6,6 +6,7 @@ return [
     'status_no_end' => 'Bez časového obmedzenia',
     'status_cleared' => 'Stav vymazaný',
     'quick_kept' => 'Uložené medzi rýchle stavy',
+    'quick_saved' => 'Rýchly stav uložený',
     'quick_removed' => 'Odstránené z rýchlych stavov',
     'recent_cleared' => 'Nedávne stavy odstránené',
     'presets_restored' => 'Prednastavené stavy obnovené',

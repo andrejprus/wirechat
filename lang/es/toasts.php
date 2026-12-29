@@ -6,6 +6,7 @@ return [
     'status_no_end' => 'Sin hora de fin',
     'status_cleared' => 'Estado borrado',
     'quick_kept' => 'Guardado en tus estados rápidos',
+    'quick_saved' => 'Estado rápido guardado',
     'quick_removed' => 'Quitado de tus estados rápidos',
     'recent_cleared' => 'Estados recientes eliminados',
     'presets_restored' => 'Estados predefinidos restaurados',

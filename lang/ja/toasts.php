@@ -6,6 +6,7 @@ return [
     'status_no_end' => '終了時刻なし',
     'status_cleared' => 'ステータスを消去しました',
     'quick_kept' => 'クイックステータスに保存しました',
+    'quick_saved' => 'クイックステータスを保存しました',
     'quick_removed' => 'クイックステータスから削除しました',
     'recent_cleared' => '最近のステータスを削除しました',
     'presets_restored' => '定型ステータスを元に戻しました',

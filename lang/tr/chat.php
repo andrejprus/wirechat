@@ -542,8 +542,15 @@ return [
                     'unlimited' => 'Sınırsız',
                     'expires' => 'Sona erme',
                     'never' => 'Asla',
+                    'keep_current' => 'Mevcut kalsın: :value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => 'Bağlantıyı düzenle',
+                    ],
+                    'save' => [
+                        'label' => 'Değişiklikleri kaydet',
+                    ],
                     'copy_link' => [
                         'label' => 'Bağlantıyı kopyala',
                     ],
@@ -555,6 +562,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => 'Davet bağlantısı güncellendi.',
+                    'limit_too_low' => 'Şimdiye kadarki kullanım sayısından (:count) büyük bir sınır seçin.',
                     'copied_success' => 'Davet bağlantısı kopyalandı.',
                     'copy_prompt' => 'Bu bağlantıyı kopyala',
                     'revoke_confirmation' => 'Bu davet bağlantısını iptal etmek istediğinizden emin misiniz?',

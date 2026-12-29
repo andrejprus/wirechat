@@ -6,6 +6,7 @@ return [
     'status_no_end' => 'Geen eindtijd',
     'status_cleared' => 'Status gewist',
     'quick_kept' => 'Opgeslagen bij je snelle statussen',
+    'quick_saved' => 'Snelle status opgeslagen',
     'quick_removed' => 'Verwijderd uit je snelle statussen',
     'recent_cleared' => 'Recente statussen verwijderd',
     'presets_restored' => 'Kant-en-klare statussen hersteld',

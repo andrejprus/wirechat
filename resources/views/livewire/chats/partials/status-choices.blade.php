@@ -12,6 +12,12 @@
                 </span>
                 <span class="min-w-0 flex-1 truncate" dir="auto">{{ $choice['text'] }}</span>
             </x-wirechat::button>
+            @if ($editable)
+                <x-wirechat::header-button class="size-11! shrink-0" wire:click="editChoice({{ $choice['id'] }})" x-on:click="showForm()" wire:loading.attr="disabled"
+                    aria-label="{{ __('wirechat::status.edit', ['name' => $choice['text']]) }}" title="{{ __('wirechat::status.edit', ['name' => $choice['text']]) }}" dusk="status-choice-edit-{{ $choice['id'] }}">
+                    <x-wirechat::glyph name="edit" bare class="size-5 text-zinc-500 dark:text-zinc-400" />
+                </x-wirechat::header-button>
+            @endif
             <x-wirechat::header-button class="size-11! shrink-0" wire:click="removeChoice({{ $choice['id'] }})" data-wc-danger
                 wire:confirm="{{ __('wirechat::status.remove_confirm', ['name' => $choice['text']]) }}" wire:loading.attr="disabled"
                 aria-label="{{ __('wirechat::status.remove', ['name' => $choice['text']]) }}" title="{{ __('wirechat::status.remove', ['name' => $choice['text']]) }}" dusk="status-choice-remove-{{ $choice['id'] }}">

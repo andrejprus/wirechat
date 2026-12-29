@@ -525,8 +525,15 @@ return [
                     'unlimited' => '無制限',
                     'expires' => '有効期限',
                     'never' => '無期限',
+                    'keep_current' => '現在のまま: :value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => 'リンクを編集',
+                    ],
+                    'save' => [
+                        'label' => '変更を保存',
+                    ],
                     'copy_link' => [
                         'label' => 'リンクをコピー',
                     ],
@@ -538,6 +545,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => '招待リンクを更新しました。',
+                    'limit_too_low' => 'これまでの使用回数（:count）より大きい上限を選んでください。',
                     'copied_success' => '招待リンクをコピーしました。',
                     'copy_prompt' => 'このリンクをコピー',
                     'revoke_confirmation' => 'この招待リンクを無効にしますか？',

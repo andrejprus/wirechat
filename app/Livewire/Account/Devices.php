@@ -86,6 +86,12 @@ class Devices extends SettingsPage
         $this->notifyDone(__('wirechat::toasts.device_renamed'));
     }
 
+    public function cancelRename(): void
+    {
+        $this->reset('editing', 'name');
+        $this->resetValidation();
+    }
+
     public function end(mixed $id): void
     {
         $user = $this->account();

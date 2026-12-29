@@ -6,6 +6,7 @@ return [
     'status_no_end' => 'Không có giờ kết thúc',
     'status_cleared' => 'Đã xóa trạng thái',
     'quick_kept' => 'Đã lưu vào trạng thái nhanh',
+    'quick_saved' => 'Đã lưu trạng thái nhanh',
     'quick_removed' => 'Đã gỡ khỏi trạng thái nhanh',
     'recent_cleared' => 'Đã xóa các trạng thái gần đây',
     'presets_restored' => 'Đã khôi phục trạng thái có sẵn',

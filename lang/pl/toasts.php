@@ -6,6 +6,7 @@ return [
     'status_no_end' => 'Bez czasu zakończenia',
     'status_cleared' => 'Status wyczyszczony',
     'quick_kept' => 'Zapisano w szybkich statusach',
+    'quick_saved' => 'Zapisano szybki status',
     'quick_removed' => 'Usunięto z szybkich statusów',
     'recent_cleared' => 'Usunięto ostatnie statusy',
     'presets_restored' => 'Przywrócono gotowe statusy',

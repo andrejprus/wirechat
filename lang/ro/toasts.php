@@ -6,6 +6,7 @@ return [
     'status_no_end' => 'Fără oră de încheiere',
     'status_cleared' => 'Stare ștearsă',
     'quick_kept' => 'Salvată în stările rapide',
+    'quick_saved' => 'Starea rapidă a fost salvată',
     'quick_removed' => 'Eliminată din stările rapide',
     'recent_cleared' => 'Stările recente au fost eliminate',
     'presets_restored' => 'Stările predefinite au fost restaurate',

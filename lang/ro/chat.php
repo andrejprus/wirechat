@@ -511,8 +511,15 @@ return [
                     'unlimited' => 'Fără limită',
                     'expires' => 'Expiră',
                     'never' => 'Niciodată',
+                    'keep_current' => 'Păstrează: :value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => 'Editează linkul',
+                    ],
+                    'save' => [
+                        'label' => 'Salvează modificările',
+                    ],
                     'copy_link' => [
                         'label' => 'Copiază linkul',
                     ],
@@ -524,6 +531,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => 'Linkul de invitație a fost actualizat.',
+                    'limit_too_low' => 'Alegeți o limită mai mare decât numărul de utilizări de până acum (:count).',
                     'copied_success' => 'Linkul de invitație a fost copiat.',
                     'copy_prompt' => 'Copiază acest link',
                     'revoke_confirmation' => 'Sigur vrei să revoci acest link de invitație?',

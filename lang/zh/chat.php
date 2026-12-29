@@ -525,8 +525,15 @@ return [
                     'unlimited' => '不限',
                     'expires' => '到期时间',
                     'never' => '永不过期',
+                    'keep_current' => '保持不变：:value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => '编辑链接',
+                    ],
+                    'save' => [
+                        'label' => '保存更改',
+                    ],
                     'copy_link' => [
                         'label' => '复制链接',
                     ],
@@ -538,6 +545,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => '邀请链接已更新。',
+                    'limit_too_low' => '请选择大于目前使用次数（:count）的上限。',
                     'copied_success' => '已复制邀请链接。',
                     'copy_prompt' => '复制此链接',
                     'revoke_confirmation' => '确定要撤销此邀请链接吗？',

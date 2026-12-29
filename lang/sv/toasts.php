@@ -6,6 +6,7 @@ return [
     'status_no_end' => 'Ingen sluttid',
     'status_cleared' => 'Status rensad',
     'quick_kept' => 'Sparad bland dina snabbstatusar',
+    'quick_saved' => 'Snabbstatusen sparades',
     'quick_removed' => 'Borttagen från dina snabbstatusar',
     'recent_cleared' => 'Senaste statusarna borttagna',
     'presets_restored' => 'Färdiga statusar återställda',

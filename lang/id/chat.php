@@ -525,8 +525,15 @@ return [
                     'unlimited' => 'Tanpa batas',
                     'expires' => 'Kedaluwarsa',
                     'never' => 'Tidak pernah',
+                    'keep_current' => 'Pertahankan: :value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => 'Ubah tautan',
+                    ],
+                    'save' => [
+                        'label' => 'Simpan perubahan',
+                    ],
                     'copy_link' => [
                         'label' => 'Salin tautan',
                     ],
@@ -538,6 +545,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => 'Tautan undangan diperbarui.',
+                    'limit_too_low' => 'Pilih batas yang lebih besar daripada jumlah pemakaian sejauh ini (:count).',
                     'copied_success' => 'Tautan undangan disalin.',
                     'copy_prompt' => 'Salin tautan ini',
                     'revoke_confirmation' => 'Cabut tautan undangan ini?',

@@ -520,8 +520,15 @@ return [
                     'unlimited' => 'Onbeperkt',
                     'expires' => 'Verloopt',
                     'never' => 'Nooit',
+                    'keep_current' => 'Huidige behouden: :value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => 'Link bewerken',
+                    ],
+                    'save' => [
+                        'label' => 'Wijzigingen opslaan',
+                    ],
                     'copy_link' => [
                         'label' => 'Link kopiëren',
                     ],
@@ -533,6 +540,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => 'Uitnodigingslink bijgewerkt.',
+                    'limit_too_low' => 'Kies een limiet die hoger is dan het aantal keer gebruik tot nu toe (:count).',
                     'copied_success' => 'Uitnodigingslink gekopieerd.',
                     'copy_prompt' => 'Kopieer deze link',
                     'revoke_confirmation' => 'Wil je deze uitnodigingslink intrekken?',

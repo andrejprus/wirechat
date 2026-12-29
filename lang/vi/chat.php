@@ -525,8 +525,15 @@ return [
                     'unlimited' => 'Không giới hạn',
                     'expires' => 'Hết hạn',
                     'never' => 'Không bao giờ',
+                    'keep_current' => 'Giữ hiện tại: :value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => 'Sửa liên kết',
+                    ],
+                    'save' => [
+                        'label' => 'Lưu thay đổi',
+                    ],
                     'copy_link' => [
                         'label' => 'Sao chép liên kết',
                     ],
@@ -538,6 +545,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => 'Đã cập nhật liên kết mời.',
+                    'limit_too_low' => 'Chọn giới hạn lớn hơn số lượt đã dùng (:count).',
                     'copied_success' => 'Đã sao chép liên kết mời.',
                     'copy_prompt' => 'Sao chép liên kết này',
                     'revoke_confirmation' => 'Bạn có chắc muốn thu hồi liên kết mời này không?',

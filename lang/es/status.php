@@ -11,6 +11,10 @@ return [
     'expires' => 'Borrar después de',
     'clear' => 'Borrar estado',
     'save' => 'Guardar estado',
+    'edit' => 'Editar :name',
+    'editing' => 'Editando un estado rápido',
+    'save_changes' => 'Guardar cambios',
+    'save_new' => 'Guardar como nuevo',
     'until' => 'Hasta :time',
     'custom' => 'Fecha y hora (:zone)',
     'not_allowed' => 'Ahora no puedes cambiar tu estado.',
@@ -18,6 +22,7 @@ return [
         'emoji' => 'Elige un solo emoji.',
         'until' => 'Elige un momento futuro, como máximo dentro de un año.',
         'kept' => 'Puedes guardar como máximo :max estados rápidos. Quita uno primero.',
+        'kept_already' => 'Este estado ya está en tus estados rápidos.',
     ],
     'durations' => [
         '30m' => '30 minutos',

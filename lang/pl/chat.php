@@ -511,8 +511,15 @@ return [
                     'unlimited' => 'Bez limitu',
                     'expires' => 'Wygasa',
                     'never' => 'Nigdy',
+                    'keep_current' => 'Bez zmian: :value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => 'Edytuj link',
+                    ],
+                    'save' => [
+                        'label' => 'Zapisz zmiany',
+                    ],
                     'copy_link' => [
                         'label' => 'Kopiuj link',
                     ],
@@ -524,6 +531,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => 'Zaktualizowano link zapraszający.',
+                    'limit_too_low' => 'Wybierz limit większy niż dotychczasowa liczba użyć (:count).',
                     'copied_success' => 'Skopiowano link z zaproszeniem.',
                     'copy_prompt' => 'Skopiuj ten link',
                     'revoke_confirmation' => 'Czy na pewno chcesz unieważnić ten link z zaproszeniem?',

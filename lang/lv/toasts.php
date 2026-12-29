@@ -6,6 +6,7 @@ return [
     'status_no_end' => 'Bez beigu laika',
     'status_cleared' => 'Statuss notīrīts',
     'quick_kept' => 'Saglabāts ātrajos statusos',
+    'quick_saved' => 'Ātrais statuss saglabāts',
     'quick_removed' => 'Noņemts no ātrajiem statusiem',
     'recent_cleared' => 'Nesenie statusi noņemti',
     'presets_restored' => 'Gatavie statusi atjaunoti',

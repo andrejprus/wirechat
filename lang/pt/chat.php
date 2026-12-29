@@ -520,8 +520,15 @@ return [
                     'unlimited' => 'Sem limite',
                     'expires' => 'Expira',
                     'never' => 'Nunca',
+                    'keep_current' => 'Manter atual: :value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => 'Editar ligação',
+                    ],
+                    'save' => [
+                        'label' => 'Guardar alterações',
+                    ],
                     'copy_link' => [
                         'label' => 'Copiar ligação',
                     ],
@@ -533,6 +540,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => 'Ligação de convite atualizada.',
+                    'limit_too_low' => 'Escolha um limite superior ao número de utilizações até agora (:count).',
                     'copied_success' => 'Ligação de convite copiada.',
                     'copy_prompt' => 'Copia esta ligação',
                     'revoke_confirmation' => 'Queres revogar esta ligação de convite?',

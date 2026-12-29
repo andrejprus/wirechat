@@ -6,6 +6,7 @@ return [
     'status_no_end' => 'Sans heure de fin',
     'status_cleared' => 'Statut effacé',
     'quick_kept' => 'Enregistré dans vos statuts rapides',
+    'quick_saved' => 'Statut rapide enregistré',
     'quick_removed' => 'Retiré de vos statuts rapides',
     'recent_cleared' => 'Statuts récents supprimés',
     'presets_restored' => 'Statuts prédéfinis rétablis',

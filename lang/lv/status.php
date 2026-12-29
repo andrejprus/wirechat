@@ -11,6 +11,10 @@ return [
     'expires' => 'Notīrīt pēc',
     'clear' => 'Notīrīt statusu',
     'save' => 'Saglabāt statusu',
+    'edit' => 'Rediģēt „:name”',
+    'editing' => 'Ātrā statusa rediģēšana',
+    'save_changes' => 'Saglabāt izmaiņas',
+    'save_new' => 'Saglabāt kā jaunu',
     'until' => 'Līdz :time',
     'custom' => 'Datums un laiks (:zone)',
     'not_allowed' => 'Pašlaik nevarat mainīt statusu.',
@@ -18,6 +22,7 @@ return [
         'emoji' => 'Izvēlieties vienu emocijzīmi.',
         'until' => 'Izvēlieties laiku nākotnē, ne vēlāk kā pēc gada.',
         'kept' => 'Jums var būt ne vairāk kā :max ātrie statusi. Vispirms kādu noņemiet.',
+        'kept_already' => 'Šāds statuss jau ir starp ātrajiem statusiem.',
     ],
     'durations' => [
         '30m' => '30 minūtēm',

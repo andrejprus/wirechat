@@ -11,6 +11,10 @@ return [
     'expires' => 'Hapus setelah',
     'clear' => 'Hapus status',
     'save' => 'Simpan status',
+    'edit' => 'Ubah :name',
+    'editing' => 'Mengubah status cepat',
+    'save_changes' => 'Simpan perubahan',
+    'save_new' => 'Simpan sebagai baru',
     'until' => 'Sampai :time',
     'custom' => 'Tanggal dan waktu (:zone)',
     'not_allowed' => 'Anda tidak dapat mengubah status saat ini.',
@@ -18,6 +22,7 @@ return [
         'emoji' => 'Pilih satu emoji.',
         'until' => 'Pilih waktu mendatang, paling lama setahun.',
         'kept' => 'Anda dapat menyimpan paling banyak :max status cepat. Hapus salah satu dulu.',
+        'kept_already' => 'Status ini sudah ada di status cepat Anda.',
     ],
     'durations' => [
         '30m' => '30 menit',

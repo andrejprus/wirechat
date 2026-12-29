@@ -535,8 +535,15 @@ return [
                     'unlimited' => 'Illimité',
                     'expires' => 'Expiration',
                     'never' => 'Jamais',
+                    'keep_current' => 'Conserver : :value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => 'Modifier le lien',
+                    ],
+                    'save' => [
+                        'label' => 'Enregistrer les modifications',
+                    ],
                     'copy_link' => [
                         'label' => 'Copier le lien',
                     ],
@@ -548,6 +555,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => 'Lien d’invitation mis à jour.',
+                    'limit_too_low' => 'Choisissez une limite supérieure au nombre d’utilisations à ce jour (:count).',
                     'copied_success' => "Lien d'invitation copié.",
                     'copy_prompt' => 'Copier ce lien',
                     'revoke_confirmation' => "Voulez-vous vraiment révoquer ce lien d'invitation ?",

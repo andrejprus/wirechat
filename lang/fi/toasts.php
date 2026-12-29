@@ -6,6 +6,7 @@ return [
     'status_no_end' => 'Ei päättymisaikaa',
     'status_cleared' => 'Tila tyhjennetty',
     'quick_kept' => 'Tallennettu pikatiloihin',
+    'quick_saved' => 'Pikatila tallennettu',
     'quick_removed' => 'Poistettu pikatiloista',
     'recent_cleared' => 'Viimeisimmät tilat poistettu',
     'presets_restored' => 'Valmiit tilat palautettu',

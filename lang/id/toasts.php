@@ -6,6 +6,7 @@ return [
     'status_no_end' => 'Tanpa waktu berakhir',
     'status_cleared' => 'Status dihapus',
     'quick_kept' => 'Disimpan ke status cepat Anda',
+    'quick_saved' => 'Status cepat disimpan',
     'quick_removed' => 'Dihapus dari status cepat Anda',
     'recent_cleared' => 'Status terbaru dihapus',
     'presets_restored' => 'Status siap pakai dipulihkan',

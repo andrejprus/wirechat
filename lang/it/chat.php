@@ -520,8 +520,15 @@ return [
                     'unlimited' => 'Illimitato',
                     'expires' => 'Scadenza',
                     'never' => 'Mai',
+                    'keep_current' => 'Mantieni: :value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => 'Modifica link',
+                    ],
+                    'save' => [
+                        'label' => 'Salva modifiche',
+                    ],
                     'copy_link' => [
                         'label' => 'Copia link',
                     ],
@@ -533,6 +540,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => 'Link di invito aggiornato.',
+                    'limit_too_low' => 'Scegli un limite superiore agli utilizzi fatti finora (:count).',
                     'copied_success' => 'Link di invito copiato.',
                     'copy_prompt' => 'Copia questo link',
                     'revoke_confirmation' => 'Vuoi revocare questo link di invito?',

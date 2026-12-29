@@ -556,8 +556,15 @@ return [
                     'unlimited' => 'Unlimited',
                     'expires' => 'Expires',
                     'never' => 'Never',
+                    'keep_current' => 'Keep current: :value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => 'Edit link',
+                    ],
+                    'save' => [
+                        'label' => 'Save changes',
+                    ],
                     'copy_link' => [
                         'label' => 'Copy link',
                     ],
@@ -569,6 +576,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => 'Invite link updated.',
+                    'limit_too_low' => 'Choose a limit higher than the number of uses so far (:count).',
                     'copied_success' => 'Invite link copied.',
                     'copy_prompt' => 'Copy this link',
                     'revoke_confirmation' => 'Are you sure you want to revoke this invite link?',

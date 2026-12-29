@@ -11,6 +11,10 @@ return [
     'expires' => '清除时间',
     'clear' => '清除状态',
     'save' => '保存状态',
+    'edit' => '编辑“:name”',
+    'editing' => '正在编辑快捷状态',
+    'save_changes' => '保存更改',
+    'save_new' => '另存为新状态',
     'until' => '有效期至 :time',
     'custom' => '日期和时间（:zone）',
     'not_allowed' => '你目前无法更改状态。',
@@ -18,6 +22,7 @@ return [
         'emoji' => '请选择一个表情符号。',
         'until' => '请选择一年内的未来时间。',
         'kept' => '最多可以保存 :max 个快捷状态。请先移除一个。',
+        'kept_already' => '此状态已在你的快捷状态中。',
     ],
     'durations' => [
         '30m' => '30 分钟后',

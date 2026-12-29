@@ -11,6 +11,10 @@ return [
     'expires' => 'Şu süre sonunda temizle',
     'clear' => 'Durumu temizle',
     'save' => 'Durumu kaydet',
+    'edit' => '“:name” durumunu düzenle',
+    'editing' => 'Hızlı durum düzenleniyor',
+    'save_changes' => 'Değişiklikleri kaydet',
+    'save_new' => 'Yeni olarak kaydet',
     'until' => ':time tarihine kadar',
     'custom' => 'Tarih ve saat (:zone)',
     'not_allowed' => 'Şu anda durumunuzu değiştiremezsiniz.',
@@ -18,6 +22,7 @@ return [
         'emoji' => 'Tek bir emoji seçin.',
         'until' => 'Bir yıl içinde, ileri bir zaman seçin.',
         'kept' => 'En fazla :max hızlı durum saklayabilirsiniz. Önce birini kaldırın.',
+        'kept_already' => 'Bu durum hızlı durumlarınızda zaten var.',
     ],
     'durations' => [
         '30m' => '30 dakika',

@@ -6,6 +6,7 @@ return [
     'status_no_end' => 'Senza scadenza',
     'status_cleared' => 'Stato cancellato',
     'quick_kept' => 'Salvato negli stati rapidi',
+    'quick_saved' => 'Stato rapido salvato',
     'quick_removed' => 'Rimosso dagli stati rapidi',
     'recent_cleared' => 'Stati recenti rimossi',
     'presets_restored' => 'Stati predefiniti ripristinati',

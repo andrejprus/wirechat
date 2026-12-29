@@ -6,6 +6,7 @@ return [
     'status_no_end' => 'Nincs lejárati idő',
     'status_cleared' => 'Állapot törölve',
     'quick_kept' => 'Elmentve a gyors állapotok közé',
+    'quick_saved' => 'Gyorsállapot mentve',
     'quick_removed' => 'Eltávolítva a gyors állapotok közül',
     'recent_cleared' => 'Legutóbbi állapotok eltávolítva',
     'presets_restored' => 'Kész állapotok visszaállítva',

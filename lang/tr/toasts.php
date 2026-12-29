@@ -6,6 +6,7 @@ return [
     'status_no_end' => 'Bitiş zamanı yok',
     'status_cleared' => 'Durum temizlendi',
     'quick_kept' => 'Hızlı durumlarınıza kaydedildi',
+    'quick_saved' => 'Hızlı durum kaydedildi',
     'quick_removed' => 'Hızlı durumlarınızdan kaldırıldı',
     'recent_cleared' => 'Son durumlar kaldırıldı',
     'presets_restored' => 'Hazır durumlar geri yüklendi',

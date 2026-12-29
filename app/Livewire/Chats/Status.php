@@ -68,6 +68,14 @@ class Status extends ModalComponent
     #[Locked]
     public ?array $copied = null;
 
+    /** The kept status the form is rewriting. The status in force is left alone meanwhile. */
+    #[Locked]
+    public ?int $editingChoiceId = null;
+
+    /** @var array{mixed, mixed}|null the text and emoji the form held before the edit began */
+    #[Locked]
+    public ?array $draft = null;
+
     public function mount(): void
     {
         $this->initializePanel($this->panel);
@@ -90,6 +98,7 @@ class Status extends ModalComponent
         abort_unless(is_string($key) && isset(self::PRESETS[$key]), 422);
         $this->authorizeDialog();
 
+        $this->leaveEdit();
         $this->text = __('wirechat::status.presets.'.$key);
         $this->emoji = self::PRESETS[$key]['emoji'];
         $this->duration = self::PRESETS[$key]['duration'];
@@ -120,6 +129,7 @@ class Status extends ModalComponent
         $choice = app(StatusChoices::class)->find($this->choiceOwner(), $this->choiceId($id));
         abort_unless($choice !== null, 404);
 
+        $this->leaveEdit();
         $this->text = (string) $choice->text;
         $this->emoji = (string) $choice->emoji;
 
@@ -145,9 +155,64 @@ class Status extends ModalComponent
         }
     }
 
+    /** Fills the form with a kept status, to change what it says. */
+    public function editChoice(mixed $id): void
+    {
+        $choice = app(StatusChoices::class)->find($this->choiceOwner(), $this->choiceId($id));
+        abort_unless($choice !== null && $choice->kind === 'own', 404);
+
+        $this->draft ??= [$this->text, $this->emoji];
+        $this->editingChoiceId = (int) $choice->getKey();
+        $this->text = (string) $choice->text;
+        $this->emoji = (string) $choice->emoji;
+        $this->resetValidation();
+    }
+
+    public function cancelChoice(): void
+    {
+        if ($this->draft !== null) {
+            [$this->text, $this->emoji] = $this->draft;
+        }
+
+        $this->leaveEdit();
+        $this->resetValidation();
+    }
+
+    public function saveChoice(): void
+    {
+        abort_unless($this->editingChoiceId !== null, 409);
+        $owner = $this->choiceOwner();
+        [$text, $emoji] = $this->written();
+
+        if ($this->withinRateLimit('status')) {
+            app(StatusChoices::class)->update($owner, $this->editingChoiceId, $text, $emoji);
+            $this->cancelChoice();
+            $this->notifyDone(__('wirechat::toasts.quick_saved'), emoji: $emoji);
+        }
+    }
+
+    public function saveChoiceAsNew(): void
+    {
+        abort_unless($this->editingChoiceId !== null, 409);
+        $owner = $this->choiceOwner();
+        [$text, $emoji] = $this->written();
+
+        if ($this->withinRateLimit('status')) {
+            app(StatusChoices::class)->add($owner, $text, $emoji);
+            $this->cancelChoice();
+            $this->notifyDone(__('wirechat::toasts.quick_kept'), emoji: $emoji);
+            $this->dispatch('wc-status-kept');
+        }
+    }
+
     public function removeChoice(mixed $id): void
     {
         app(StatusChoices::class)->forget($this->choiceOwner(), $this->choiceId($id));
+
+        if ($this->editingChoiceId === $this->choiceId($id)) {
+            $this->cancelChoice();
+        }
+
         $this->notifyDone(__('wirechat::toasts.quick_removed'));
     }
 
@@ -172,6 +237,13 @@ class Status extends ModalComponent
 
     public function save(): void
     {
+        // Submitting the form while a kept status is open rewrites that one.
+        if ($this->editingChoiceId !== null) {
+            $this->saveChoice();
+
+            return;
+        }
+
         abort_unless(auth()->check(), 401);
         $this->authorizeDialog();
         abort_unless($this->panel()->allowsStatusOf(auth()->user()), 403, __('wirechat::status.not_allowed'));
@@ -215,7 +287,7 @@ class Status extends ModalComponent
 
         app(Statuses::class)->clear(auth()->user());
 
-        $this->reset('text', 'emoji', 'duration', 'until', 'copied');
+        $this->reset('text', 'emoji', 'duration', 'until', 'copied', 'editingChoiceId', 'draft');
         $this->resetValidation();
         $this->dispatch('wc-profile-updated');
         $this->notifyDone(__('wirechat::toasts.status_cleared'));
@@ -232,6 +304,11 @@ class Status extends ModalComponent
         $listed = fn (string $kind): array => $choices->get($kind)?->map(fn (StatusChoice $choice): array => [
             'id' => $choice->getKey(), 'text' => (string) $choice->text, 'emoji' => $choice->emoji,
         ])->all() ?? [];
+
+        // A kept status removed elsewhere can no longer be edited.
+        if ($this->editingChoiceId !== null && ! in_array($this->editingChoiceId, array_column($listed('own'), 'id'), true)) {
+            $this->leaveEdit();
+        }
 
         return view('wirechat::livewire.chats.status', [
             'current' => $status === null ? null : ['text' => $status->text, 'emoji' => $status->emoji, 'ends' => $status->expires_at?->getTimestamp()],
@@ -315,6 +392,11 @@ class Status extends ModalComponent
         }
 
         return false;
+    }
+
+    private function leaveEdit(): void
+    {
+        $this->reset('editingChoiceId', 'draft');
     }
 
     /** The person whose list is changed, once they may change it. */

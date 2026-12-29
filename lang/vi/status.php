@@ -11,6 +11,10 @@ return [
     'expires' => 'Xóa sau',
     'clear' => 'Xóa trạng thái',
     'save' => 'Lưu trạng thái',
+    'edit' => 'Sửa “:name”',
+    'editing' => 'Đang sửa trạng thái nhanh',
+    'save_changes' => 'Lưu thay đổi',
+    'save_new' => 'Lưu thành mục mới',
     'until' => 'Đến :time',
     'custom' => 'Ngày và giờ (:zone)',
     'not_allowed' => 'Hiện bạn không thể đổi trạng thái.',
@@ -18,6 +22,7 @@ return [
         'emoji' => 'Chọn một biểu tượng cảm xúc.',
         'until' => 'Chọn thời điểm trong tương lai, trong vòng một năm.',
         'kept' => 'Bạn có thể lưu tối đa :max trạng thái nhanh. Hãy xóa bớt một trạng thái trước.',
+        'kept_already' => 'Trạng thái này đã có trong trạng thái nhanh của bạn.',
     ],
     'durations' => [
         '30m' => '30 phút',

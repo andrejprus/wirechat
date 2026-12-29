@@ -64,6 +64,38 @@ class StatusChoices
         });
     }
 
+    /**
+     * Keeps a status as a new entry. One that is kept already is not written over.
+     *
+     * @throws ValidationException when it is kept already, or the list is full
+     */
+    public function add(Model $owner, string $text, ?string $emoji): void
+    {
+        DB::transaction(function () use ($owner, $text, $emoji): void {
+            $this->refuseKept($owner, $this->fingerprint($text, $emoji));
+            $this->keep($owner, $text, $emoji);
+        });
+    }
+
+    /**
+     * Rewrites a kept status where it stands. The status in force and the recent ones stay.
+     *
+     * @throws ValidationException when another kept status reads the same
+     */
+    public function update(Model $owner, int $id, string $text, ?string $emoji): void
+    {
+        $fingerprint = $this->fingerprint($text, $emoji);
+
+        DB::transaction(function () use ($owner, $id, $fingerprint, $text, $emoji): void {
+            $choice = $this->query($owner, 'own')->whereKey($id)->firstOrFail();
+            $this->refuseKept($owner, $fingerprint, $id);
+
+            // The list is ordered by the time kept, which an edit does not change.
+            $choice->timestamps = false;
+            $choice->fill(['fingerprint' => $fingerprint, 'text' => $text, 'emoji' => $emoji])->save();
+        });
+    }
+
     public function forget(Model $owner, int $id): void
     {
         $this->query($owner)->whereIn('kind', ['own', 'recent'])->whereKey($id)->delete();
@@ -83,6 +115,14 @@ class StatusChoices
     public function restore(Model $owner): void
     {
         $this->query($owner, 'hidden')->delete();
+    }
+
+    /** @throws ValidationException when a kept status, other than the excepted one, reads the same */
+    private function refuseKept(Model $owner, string $fingerprint, ?int $except = null): void
+    {
+        if ($this->query($owner, 'own')->where('fingerprint', $fingerprint)->when($except, fn (Builder $query) => $query->whereKeyNot($except))->exists()) {
+            throw ValidationException::withMessages(['text' => __('wirechat::status.errors.kept_already')]);
+        }
     }
 
     /** Forgets the lately used entries of this text, whatever their emoji. */

@@ -155,6 +155,12 @@
                 <x-wirechat::button type="submit" variant="primary" full-width icon="check" wire:loading.attr="disabled" wire:target="save" dusk="contact-list-save">
                     {{ __($editing === null ? 'wirechat::lists.create' : 'wirechat::lists.save') }}
                 </x-wirechat::button>
+
+                @if ($creating || $editing !== null)
+                    <x-wirechat::button variant="secondary" full-width icon="x" wire:click="back" wire:loading.attr="disabled" wire:target="back" dusk="contact-list-cancel">
+                        {{ __('wirechat::lists.cancel') }}
+                    </x-wirechat::button>
+                @endif
             </form>
 
             @if ($editing !== null)

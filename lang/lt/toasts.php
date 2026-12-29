@@ -6,6 +6,7 @@ return [
     'status_no_end' => 'Be pabaigos laiko',
     'status_cleared' => 'Būsena išvalyta',
     'quick_kept' => 'Įrašyta prie sparčiųjų būsenų',
+    'quick_saved' => 'Greitoji būsena išsaugota',
     'quick_removed' => 'Pašalinta iš sparčiųjų būsenų',
     'recent_cleared' => 'Naujausios būsenos pašalintos',
     'presets_restored' => 'Paruoštos būsenos atkurtos',

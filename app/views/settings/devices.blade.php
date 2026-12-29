@@ -29,7 +29,10 @@
                                 @error('name')
                                     <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error>
                                 @enderror
-                                <x-wirechat::button variant="secondary" type="submit" wire:loading.attr="disabled" icon="check">{{ __('account::devices.save') }}</x-wirechat::button>
+                                <div class="flex flex-wrap gap-2">
+                                    <x-wirechat::button variant="secondary" type="submit" wire:loading.attr="disabled" icon="check">{{ __('account::devices.save') }}</x-wirechat::button>
+                                    <x-wirechat::button variant="secondary" wire:click="cancelRename" wire:loading.attr="disabled" dusk="device-name-cancel" icon="x">{{ __('wirechat::lists.cancel') }}</x-wirechat::button>
+                                </div>
                             </form>
                         @else
                             <div class="flex flex-wrap gap-2">

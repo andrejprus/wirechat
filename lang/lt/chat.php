@@ -556,8 +556,15 @@ return [
                     'unlimited' => 'Neribota',
                     'expires' => 'Galiojimo pabaiga',
                     'never' => 'Niekada',
+                    'keep_current' => 'Palikti: :value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => 'Redaguoti nuorodą',
+                    ],
+                    'save' => [
+                        'label' => 'Išsaugoti pakeitimus',
+                    ],
                     'copy_link' => [
                         'label' => 'Kopijuoti nuorodą',
                     ],
@@ -569,6 +576,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => 'Pakvietimo nuoroda atnaujinta.',
+                    'limit_too_low' => 'Pasirinkite ribą, didesnę už ligšiolinį panaudojimų skaičių (:count).',
                     'copied_success' => 'Kvietimo nuoroda nukopijuota.',
                     'copy_prompt' => 'Nukopijuokite šią nuorodą',
                     'revoke_confirmation' => 'Ar tikrai norite panaikinti šią kvietimo nuorodą?',

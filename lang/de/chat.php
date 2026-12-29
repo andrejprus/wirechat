@@ -556,8 +556,15 @@ return [
                     'unlimited' => 'Unbegrenzt',
                     'expires' => 'Läuft ab',
                     'never' => 'Nie',
+                    'keep_current' => 'Beibehalten: :value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => 'Link bearbeiten',
+                    ],
+                    'save' => [
+                        'label' => 'Änderungen speichern',
+                    ],
                     'copy_link' => [
                         'label' => 'Link kopieren',
                     ],
@@ -569,6 +576,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => 'Einladungslink aktualisiert.',
+                    'limit_too_low' => 'Wähle ein Limit über der bisherigen Anzahl der Nutzungen (:count).',
                     'copied_success' => 'Einladungslink kopiert.',
                     'copy_prompt' => 'Diesen Link kopieren',
                     'revoke_confirmation' => 'Möchtest du diesen Einladungslink wirklich widerrufen?',

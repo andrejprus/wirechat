@@ -6,6 +6,7 @@ return [
     'status_no_end' => '종료 시간 없음',
     'status_cleared' => '상태를 지웠습니다',
     'quick_kept' => '빠른 상태에 저장했습니다',
+    'quick_saved' => '빠른 상태를 저장했습니다',
     'quick_removed' => '빠른 상태에서 삭제했습니다',
     'recent_cleared' => '최근 상태를 삭제했습니다',
     'presets_restored' => '기본 상태를 복원했습니다',

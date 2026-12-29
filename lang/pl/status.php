@@ -11,6 +11,10 @@ return [
     'expires' => 'Wyczyść po',
     'clear' => 'Wyczyść status',
     'save' => 'Zapisz status',
+    'edit' => 'Edytuj „:name”',
+    'editing' => 'Edycja szybkiego statusu',
+    'save_changes' => 'Zapisz zmiany',
+    'save_new' => 'Zapisz jako nowy',
     'until' => 'Do :time',
     'custom' => 'Data i godzina (:zone)',
     'not_allowed' => 'Nie możesz teraz zmienić statusu.',
@@ -18,6 +22,7 @@ return [
         'emoji' => 'Wybierz jedno emoji.',
         'until' => 'Wybierz czas w przyszłości, najdalej za rok.',
         'kept' => 'Możesz zachować najwyżej :max szybkich statusów. Najpierw usuń któryś.',
+        'kept_already' => 'Ten status jest już wśród Twoich szybkich statusów.',
     ],
     'durations' => [
         '30m' => '30 minutach',

@@ -11,6 +11,10 @@ return [
     'expires' => 'Clear after',
     'clear' => 'Clear status',
     'save' => 'Save status',
+    'edit' => 'Edit :name',
+    'editing' => 'Editing a quick status',
+    'save_changes' => 'Save changes',
+    'save_new' => 'Save as new',
     'until' => 'Until :time',
     'custom' => 'Date and time (:zone)',
     'not_allowed' => 'You cannot change your status at the moment.',
@@ -18,6 +22,7 @@ return [
         'emoji' => 'Choose one emoji.',
         'until' => 'Choose a time in the future, within a year.',
         'kept' => 'You can keep at most :max quick statuses. Remove one first.',
+        'kept_already' => 'This status is already in your quick statuses.',
     ],
     'durations' => [
         '30m' => '30 minutes',

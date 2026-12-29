@@ -11,6 +11,10 @@ return [
     'expires' => 'Išvalyti po',
     'clear' => 'Išvalyti būseną',
     'save' => 'Įrašyti būseną',
+    'edit' => 'Redaguoti „:name“',
+    'editing' => 'Redaguojama greitoji būsena',
+    'save_changes' => 'Išsaugoti pakeitimus',
+    'save_new' => 'Išsaugoti kaip naują',
     'until' => 'Iki :time',
     'custom' => 'Data ir laikas (:zone)',
     'not_allowed' => 'Šiuo metu negalite keisti būsenos.',
@@ -18,6 +22,7 @@ return [
         'emoji' => 'Pasirinkite vieną jaustuką.',
         'until' => 'Pasirinkite būsimą laiką, ne vėliau kaip po metų.',
         'kept' => 'Galite turėti daugiausia :max greitųjų būsenų. Pirma vieną pašalinkite.',
+        'kept_already' => 'Tokia būsena jau yra tarp greitųjų būsenų.',
     ],
     'durations' => [
         '30m' => '30 minučių',

@@ -11,6 +11,10 @@ return [
     'expires' => 'Cancella dopo',
     'clear' => 'Cancella stato',
     'save' => 'Salva stato',
+    'edit' => 'Modifica «:name»',
+    'editing' => 'Modifica di uno stato rapido',
+    'save_changes' => 'Salva modifiche',
+    'save_new' => 'Salva come nuovo',
     'until' => 'Fino a :time',
     'custom' => 'Data e ora (:zone)',
     'not_allowed' => 'Al momento non puoi modificare il tuo stato.',
@@ -18,6 +22,7 @@ return [
         'emoji' => 'Scegli una sola emoji.',
         'until' => 'Scegli un momento futuro, entro un anno.',
         'kept' => 'Puoi salvare al massimo :max stati rapidi. Prima rimuovine uno.',
+        'kept_already' => 'Questo stato è già tra i tuoi stati rapidi.',
     ],
     'durations' => [
         '30m' => '30 minuti',

@@ -11,6 +11,10 @@ return [
     'expires' => 'Wissen na',
     'clear' => 'Status wissen',
     'save' => 'Status opslaan',
+    'edit' => ':name bewerken',
+    'editing' => 'Snelle status bewerken',
+    'save_changes' => 'Wijzigingen opslaan',
+    'save_new' => 'Opslaan als nieuw',
     'until' => 'Tot :time',
     'custom' => 'Datum en tijd (:zone)',
     'not_allowed' => 'Je kunt je status nu niet wijzigen.',
@@ -18,6 +22,7 @@ return [
         'emoji' => 'Kies één emoji.',
         'until' => 'Kies een tijdstip in de toekomst, binnen een jaar.',
         'kept' => 'Je kunt hoogstens :max snelle statussen bewaren. Verwijder er eerst een.',
+        'kept_already' => 'Deze status staat al bij je snelle statussen.',
     ],
     'durations' => [
         '30m' => '30 minuten',

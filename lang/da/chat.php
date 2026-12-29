@@ -520,8 +520,15 @@ return [
                     'unlimited' => 'Ubegrænset',
                     'expires' => 'Udløber',
                     'never' => 'Aldrig',
+                    'keep_current' => 'Behold nuværende: :value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => 'Redigér link',
+                    ],
+                    'save' => [
+                        'label' => 'Gem ændringer',
+                    ],
                     'copy_link' => [
                         'label' => 'Kopiér link',
                     ],
@@ -533,6 +540,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => 'Invitationslinket er opdateret.',
+                    'limit_too_low' => 'Vælg en grænse, der er højere end antallet af anvendelser indtil nu (:count).',
                     'copied_success' => 'Invitationslinket er kopieret.',
                     'copy_prompt' => 'Kopiér dette link',
                     'revoke_confirmation' => 'Vil du tilbagekalde dette invitationslink?',

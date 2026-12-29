@@ -11,6 +11,10 @@ return [
     'expires' => 'Ryd efter',
     'clear' => 'Ryd status',
     'save' => 'Gem status',
+    'edit' => 'Redigér :name',
+    'editing' => 'Redigerer en hurtig status',
+    'save_changes' => 'Gem ændringer',
+    'save_new' => 'Gem som ny',
     'until' => 'Indtil :time',
     'custom' => 'Dato og tid (:zone)',
     'not_allowed' => 'Du kan ikke ændre din status lige nu.',
@@ -18,6 +22,7 @@ return [
         'emoji' => 'Vælg én emoji.',
         'until' => 'Vælg et tidspunkt i fremtiden, højst et år frem.',
         'kept' => 'Du kan højst have :max hurtige statusser. Fjern først en af dem.',
+        'kept_already' => 'Denne status er allerede blandt dine hurtige statusser.',
     ],
     'durations' => [
         '30m' => '30 minutter',

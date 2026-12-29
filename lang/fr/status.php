@@ -11,6 +11,10 @@ return [
     'expires' => 'Effacer après',
     'clear' => 'Effacer le statut',
     'save' => 'Enregistrer le statut',
+    'edit' => 'Modifier « :name »',
+    'editing' => 'Modification d’un statut rapide',
+    'save_changes' => 'Enregistrer les modifications',
+    'save_new' => 'Enregistrer comme nouveau',
     'until' => 'Jusqu’au :time',
     'custom' => 'Date et heure (:zone)',
     'not_allowed' => 'Vous ne pouvez pas modifier votre statut pour le moment.',
@@ -18,6 +22,7 @@ return [
         'emoji' => 'Choisissez un seul emoji.',
         'until' => 'Choisissez un moment futur, dans l’année à venir.',
         'kept' => 'Vous pouvez garder au maximum :max statuts rapides. Retirez-en un d’abord.',
+        'kept_already' => 'Ce statut figure déjà dans vos statuts rapides.',
     ],
     'durations' => [
         '30m' => '30 minutes',

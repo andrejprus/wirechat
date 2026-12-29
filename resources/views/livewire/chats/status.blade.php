@@ -24,7 +24,7 @@
                     <div class="flex min-h-9 items-center justify-between gap-2 px-3">
                         <h3 class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">{{ __('wirechat::status.own') }}</h3>
                     </div>
-                    @include('wirechat::livewire.chats.partials.status-choices', ['choices' => $own])
+                    @include('wirechat::livewire.chats.partials.status-choices', ['choices' => $own, 'editable' => true])
                 </section>
             @endif
 
@@ -36,7 +36,7 @@
                             {{ __('wirechat::status.clear_recent') }}
                         </x-wirechat::button>
                     </div>
-                    @include('wirechat::livewire.chats.partials.status-choices', ['choices' => $recent])
+                    @include('wirechat::livewire.chats.partials.status-choices', ['choices' => $recent, 'editable' => false])
                 </section>
             @endif
 
@@ -73,6 +73,9 @@
 
         @if ($allowed)
             <form wire:submit="save" x-ref="form" class="wc-settings-group flex min-w-0 flex-col gap-3 p-4 @3xl/wc-settings:sticky @3xl/wc-settings:top-0" novalidate>
+                @if ($editingChoiceId !== null)
+                    <h3 class="text-xs font-semibold text-zinc-500 dark:text-zinc-400" dusk="status-editing" wire:key="status-editing">{{ __('wirechat::status.editing') }}</h3>
+                @endif
                 <div class="flex flex-col gap-2" x-data="wirechatStatusEmoji" x-on:click.outside="emojiOpen = false" x-on:keydown.escape="escapeEmoji($event)">
                     <div class="flex items-end gap-2" x-ref="span">
                         <div class="flex shrink-0 flex-col gap-1.5">
@@ -106,29 +109,43 @@
                 </div>
                 @error('text') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
 
-                <x-wirechat::field :label="__('wirechat::status.expires')">
-                    <x-wirechat::select glyph="clock" :glyphs="$durationGlyphs" wire:model.live="duration" dusk="status-duration">
-                        @foreach ($durations as $choice)
-                            <option value="{{ $choice }}">{{ __('wirechat::status.durations.'.$choice) }}</option>
-                        @endforeach
-                    </x-wirechat::select>
-                </x-wirechat::field>
-                @error('duration') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
-
-                @if ($this->duration === 'custom')
-                    <x-wirechat::field :label="__('wirechat::status.custom', ['zone' => $zone])" wire:key="status-until">
-                        <x-wirechat::input type="datetime-local" wire:model="until" min="{{ $earliest }}" dusk="status-until" class="wc-input h-11 rounded-lg border border-zinc-300 bg-inherit px-3 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600 dark:text-white w-full" />
+                @if ($editingChoiceId === null)
+                    <x-wirechat::field :label="__('wirechat::status.expires')">
+                        <x-wirechat::select glyph="clock" :glyphs="$durationGlyphs" wire:model.live="duration" dusk="status-duration">
+                            @foreach ($durations as $choice)
+                                <option value="{{ $choice }}">{{ __('wirechat::status.durations.'.$choice) }}</option>
+                            @endforeach
+                        </x-wirechat::select>
                     </x-wirechat::field>
-                    @error('until') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
+                    @error('duration') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
+
+                    @if ($this->duration === 'custom')
+                        <x-wirechat::field :label="__('wirechat::status.custom', ['zone' => $zone])" wire:key="status-until">
+                            <x-wirechat::input type="datetime-local" wire:model="until" min="{{ $earliest }}" dusk="status-until" class="wc-input h-11 rounded-lg border border-zinc-300 bg-inherit px-3 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600 dark:text-white w-full" />
+                        </x-wirechat::field>
+                        @error('until') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
+                    @endif
+
+                    <x-wirechat::button variant="secondary" icon="star" wire:click="keepChoice" wire:loading.attr="disabled" wire:target="keepChoice" dusk="status-keep">
+                        {{ __('wirechat::status.keep') }}
+                    </x-wirechat::button>
+
+                    <x-wirechat::button type="submit" variant="primary" icon="check" wire:loading.attr="disabled" wire:target="save" dusk="status-save">
+                        {{ __('wirechat::status.save') }}
+                    </x-wirechat::button>
+                @else
+                    <x-wirechat::button type="submit" variant="primary" icon="check" wire:loading.attr="disabled" wire:target="save" dusk="status-choice-save">
+                        {{ __('wirechat::status.save_changes') }}
+                    </x-wirechat::button>
+
+                    <x-wirechat::button variant="secondary" icon="plus" wire:click="saveChoiceAsNew" wire:loading.attr="disabled" wire:target="saveChoiceAsNew" dusk="status-choice-save-new">
+                        {{ __('wirechat::status.save_new') }}
+                    </x-wirechat::button>
+
+                    <x-wirechat::button variant="secondary" icon="x" wire:click="cancelChoice" wire:loading.attr="disabled" wire:target="cancelChoice" dusk="status-choice-cancel">
+                        {{ __('wirechat::lists.cancel') }}
+                    </x-wirechat::button>
                 @endif
-
-                <x-wirechat::button variant="secondary" icon="star" wire:click="keepChoice" wire:loading.attr="disabled" wire:target="keepChoice" dusk="status-keep">
-                    {{ __('wirechat::status.keep') }}
-                </x-wirechat::button>
-
-                <x-wirechat::button type="submit" variant="primary" icon="check" wire:loading.attr="disabled" wire:target="save" dusk="status-save">
-                    {{ __('wirechat::status.save') }}
-                </x-wirechat::button>
             </form>
         @endif
         </div>

@@ -11,6 +11,10 @@ return [
     'expires' => 'Poista, kun on kulunut',
     'clear' => 'Poista tila',
     'save' => 'Tallenna tila',
+    'edit' => 'Muokkaa: :name',
+    'editing' => 'Pikatilan muokkaus',
+    'save_changes' => 'Tallenna muutokset',
+    'save_new' => 'Tallenna uutena',
     'until' => 'Voimassa :time asti',
     'custom' => 'Päivä ja aika (:zone)',
     'not_allowed' => 'Et voi nyt muuttaa tilaasi.',
@@ -18,6 +22,7 @@ return [
         'emoji' => 'Valitse yksi emoji.',
         'until' => 'Valitse tuleva ajankohta, enintään vuoden päähän.',
         'kept' => 'Pikatiloja voi olla enintään :max. Poista ensin jokin.',
+        'kept_already' => 'Tämä tila on jo pikatiloissasi.',
     ],
     'durations' => [
         '30m' => '30 minuuttia',

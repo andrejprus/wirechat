@@ -6,6 +6,7 @@ return [
     'status_no_end' => '没有结束时间',
     'status_cleared' => '状态已清除',
     'quick_kept' => '已保存到快捷状态',
+    'quick_saved' => '快捷状态已保存',
     'quick_removed' => '已从快捷状态中移除',
     'recent_cleared' => '最近的状态已删除',
     'presets_restored' => '预设状态已恢复',

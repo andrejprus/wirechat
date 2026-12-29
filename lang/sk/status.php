@@ -11,6 +11,10 @@ return [
     'expires' => 'Vymazať po',
     'clear' => 'Vymazať stav',
     'save' => 'Uložiť stav',
+    'edit' => 'Upraviť „:name“',
+    'editing' => 'Úprava rýchleho stavu',
+    'save_changes' => 'Uložiť zmeny',
+    'save_new' => 'Uložiť ako nový',
     'until' => 'Do :time',
     'custom' => 'Dátum a čas (:zone)',
     'not_allowed' => 'Stav teraz nemôžete zmeniť.',
@@ -18,6 +22,7 @@ return [
         'emoji' => 'Vyberte jedno emoji.',
         'until' => 'Vyberte čas v budúcnosti, najviac o rok.',
         'kept' => 'Môžete mať najviac :max rýchlych stavov. Najprv niektorý odstráňte.',
+        'kept_already' => 'Tento stav už medzi rýchlymi stavmi máte.',
     ],
     'durations' => [
         '30m' => '30 minútach',

@@ -11,6 +11,10 @@ return [
     'expires' => 'Löschen nach',
     'clear' => 'Status löschen',
     'save' => 'Status speichern',
+    'edit' => '„:name“ bearbeiten',
+    'editing' => 'Schnellstatus bearbeiten',
+    'save_changes' => 'Änderungen speichern',
+    'save_new' => 'Als neu speichern',
     'until' => 'Bis :time',
     'custom' => 'Datum und Uhrzeit (:zone)',
     'not_allowed' => 'Du kannst deinen Status zurzeit nicht ändern.',
@@ -18,6 +22,7 @@ return [
         'emoji' => 'Wähle ein Emoji.',
         'until' => 'Wähle einen Zeitpunkt in der Zukunft, höchstens ein Jahr entfernt.',
         'kept' => 'Du kannst höchstens :max Schnellstatus behalten. Entferne zuerst einen.',
+        'kept_already' => 'Diesen Status gibt es bereits in deinen Schnellstatus.',
     ],
     'durations' => [
         '30m' => '30 Minuten',

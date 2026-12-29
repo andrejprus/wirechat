@@ -511,8 +511,15 @@ return [
                     'unlimited' => 'Korlátlan',
                     'expires' => 'Lejárat',
                     'never' => 'Soha',
+                    'keep_current' => 'Marad: :value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => 'Hivatkozás szerkesztése',
+                    ],
+                    'save' => [
+                        'label' => 'Módosítások mentése',
+                    ],
                     'copy_link' => [
                         'label' => 'Link másolása',
                     ],
@@ -524,6 +531,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => 'A meghívó hivatkozás frissítve.',
+                    'limit_too_low' => 'Az eddigi felhasználások számánál (:count) nagyobb korlátot válasszon.',
                     'copied_success' => 'Meghívólink másolva.',
                     'copy_prompt' => 'Másold ki ezt a linket',
                     'revoke_confirmation' => 'Biztosan visszavonod ezt a meghívólinket?',

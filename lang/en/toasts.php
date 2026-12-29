@@ -6,6 +6,7 @@ return [
     'status_no_end' => 'No end time',
     'status_cleared' => 'Status cleared',
     'quick_kept' => 'Saved to your quick statuses',
+    'quick_saved' => 'Quick status saved',
     'quick_removed' => 'Removed from your quick statuses',
     'recent_cleared' => 'Recent statuses removed',
     'presets_restored' => 'Ready-made statuses restored',

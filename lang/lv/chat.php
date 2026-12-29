@@ -511,8 +511,15 @@ return [
                     'unlimited' => 'Bez ierobežojuma',
                     'expires' => 'Derīguma termiņš',
                     'never' => 'Nekad',
+                    'keep_current' => 'Paturēt: :value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => 'Rediģēt saiti',
+                    ],
+                    'save' => [
+                        'label' => 'Saglabāt izmaiņas',
+                    ],
                     'copy_link' => [
                         'label' => 'Kopēt saiti',
                     ],
@@ -524,6 +531,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => 'Uzaicinājuma saite atjaunināta.',
+                    'limit_too_low' => 'Izvēlieties ierobežojumu, kas lielāks par līdzšinējo izmantošanas reižu skaitu (:count).',
                     'copied_success' => 'Uzaicinājuma saite nokopēta.',
                     'copy_prompt' => 'Nokopē šo saiti',
                     'revoke_confirmation' => 'Vai tiešām vēlies atsaukt šo uzaicinājuma saiti?',

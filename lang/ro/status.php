@@ -11,6 +11,10 @@ return [
     'expires' => 'Șterge după',
     'clear' => 'Șterge starea',
     'save' => 'Salvează starea',
+    'edit' => 'Editează „:name”',
+    'editing' => 'Editarea unei stări rapide',
+    'save_changes' => 'Salvează modificările',
+    'save_new' => 'Salvează ca nouă',
     'until' => 'Până la :time',
     'custom' => 'Data și ora (:zone)',
     'not_allowed' => 'Momentan nu îți poți schimba starea.',
@@ -18,6 +22,7 @@ return [
         'emoji' => 'Alege un singur emoji.',
         'until' => 'Alege un moment viitor, în cel mult un an.',
         'kept' => 'Poți păstra cel mult :max stări rapide. Elimină mai întâi una.',
+        'kept_already' => 'Această stare este deja printre stările rapide.',
     ],
     'durations' => [
         '30m' => '30 de minute',

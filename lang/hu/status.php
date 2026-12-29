@@ -11,6 +11,10 @@ return [
     'expires' => 'Törlés ennyi idő után',
     'clear' => 'Állapot törlése',
     'save' => 'Állapot mentése',
+    'edit' => '„:name” szerkesztése',
+    'editing' => 'Gyorsállapot szerkesztése',
+    'save_changes' => 'Módosítások mentése',
+    'save_new' => 'Mentés újként',
     'until' => 'Eddig: :time',
     'custom' => 'Dátum és idő (:zone)',
     'not_allowed' => 'Most nem módosíthatod az állapotodat.',
@@ -18,6 +22,7 @@ return [
         'emoji' => 'Válassz egy emojit.',
         'until' => 'Válassz jövőbeli időpontot, legfeljebb egy éven belül.',
         'kept' => 'Legfeljebb :max gyors állapotot tarthatsz meg. Előbb távolíts el egyet.',
+        'kept_already' => 'Ez az állapot már szerepel a gyorsállapotok között.',
     ],
     'durations' => [
         '30m' => '30 perc',

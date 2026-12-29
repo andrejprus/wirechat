@@ -525,8 +525,15 @@ return [
                     'unlimited' => '무제한',
                     'expires' => '만료일',
                     'never' => '기한 없음',
+                    'keep_current' => '현재 값 유지: :value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => '링크 편집',
+                    ],
+                    'save' => [
+                        'label' => '변경 사항 저장',
+                    ],
                     'copy_link' => [
                         'label' => '링크 복사',
                     ],
@@ -538,6 +545,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => '초대 링크를 수정했습니다.',
+                    'limit_too_low' => '지금까지의 사용 횟수(:count)보다 큰 한도를 선택하세요.',
                     'copied_success' => '초대 링크를 복사했습니다.',
                     'copy_prompt' => '이 링크 복사',
                     'revoke_confirmation' => '이 초대 링크를 폐기할까요?',

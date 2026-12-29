@@ -520,8 +520,15 @@ return [
                     'unlimited' => 'Obegränsat',
                     'expires' => 'Går ut',
                     'never' => 'Aldrig',
+                    'keep_current' => 'Behåll nuvarande: :value',
                 ],
                 'actions' => [
+                    'edit' => [
+                        'label' => 'Redigera länken',
+                    ],
+                    'save' => [
+                        'label' => 'Spara ändringar',
+                    ],
                     'copy_link' => [
                         'label' => 'Kopiera länk',
                     ],
@@ -533,6 +540,8 @@ return [
                     ],
                 ],
                 'messages' => [
+                    'updated_success' => 'Inbjudningslänken har uppdaterats.',
+                    'limit_too_low' => 'Välj en gräns som är högre än antalet användningar hittills (:count).',
                     'copied_success' => 'Inbjudningslänken har kopierats.',
                     'copy_prompt' => 'Kopiera den här länken',
                     'revoke_confirmation' => 'Vill du återkalla den här inbjudningslänken?',

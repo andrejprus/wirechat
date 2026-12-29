@@ -11,6 +11,10 @@ return [
     'expires' => '다음 시간 후 지우기',
     'clear' => '상태 지우기',
     'save' => '상태 저장',
+    'edit' => '‘:name’ 편집',
+    'editing' => '빠른 상태 편집 중',
+    'save_changes' => '변경 사항 저장',
+    'save_new' => '새로 저장',
     'until' => ':time까지',
     'custom' => '날짜 및 시간 (:zone)',
     'not_allowed' => '지금은 상태를 바꿀 수 없습니다.',
@@ -18,6 +22,7 @@ return [
         'emoji' => '이모지 하나를 선택하세요.',
         'until' => '1년 이내의 미래 시간을 선택하세요.',
         'kept' => '빠른 상태는 최대 :max개까지 저장할 수 있습니다. 먼저 하나를 삭제하세요.',
+        'kept_already' => '이미 빠른 상태에 있는 상태입니다.',
     ],
     'durations' => [
         '30m' => '30분',
