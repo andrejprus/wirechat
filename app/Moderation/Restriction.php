@@ -107,6 +107,33 @@ class Restriction extends Model
         return $this->hasMany(Appeal::class);
     }
 
+    public function isOf(SubjectType $type): bool
+    {
+        return $this->subject_type === $type->value;
+    }
+
+    /** @param Builder<Restriction> $query */
+    public function scopeOfSubjectType(Builder $query, SubjectType $type): void
+    {
+        $query->where('subject_type', $type->value);
+    }
+
+    /**
+     * The cases of one account or group, or of several: a list or a subquery of ids.
+     *
+     * @param  Builder<Restriction>  $query
+     */
+    public function scopeAbout(Builder $query, SubjectType $type, mixed $ids): void
+    {
+        $query->scopes(['ofSubjectType' => [$type]]);
+
+        if (is_array($ids) || is_object($ids)) {
+            $query->whereIn('subject_id', $ids);
+        } else {
+            $query->where('subject_id', $ids);
+        }
+    }
+
     /** @param Builder<Restriction> $query */
     public function scopeActive(Builder $query): void
     {
