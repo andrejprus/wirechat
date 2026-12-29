@@ -8,6 +8,7 @@ use App\Moderation\GroupSettings;
 use App\Moderation\Journal;
 use App\Moderation\MemberChange;
 use App\Moderation\RecipientLocale;
+use Closure;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,8 @@ use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Events\ConversationAccessRevoked;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Group;
+use Wirechat\Wirechat\Models\Invite;
+use Wirechat\Wirechat\Models\JoinRequest;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Services\CountryRestrictions;
@@ -139,6 +142,48 @@ class GroupManagement
     {
         DB::table('group_member_limits')->where('conversation_id', $group->conversation_id)->where('user_id', $user->getKey())->delete();
         $this->journal->record($administrator, 'member_writes_again', $group, null, ['account' => $user->getKey()]);
+    }
+
+    /** A group that already is as asked for gets no entry. Undo reads what was before. */
+    public function setArchived(User $administrator, Group $group, bool $archived): void
+    {
+        $settings = GroupSettings::of($group);
+
+        if ($settings->archived === $archived) {
+            return;
+        }
+
+        $settings->archived = $archived;
+        $settings->save();
+        $this->journal->record($administrator, 'group_edited', $group, ['archived' => ! $archived], ['fields' => ['archived'], 'archived' => $archived]);
+    }
+
+    public function revokeInvite(User $administrator, Group $group, Invite $invite): void
+    {
+        $invite->revoke();
+        $this->journal->record($administrator, 'invite_revoked', $group, null, ['invite' => $invite->getKey()]);
+    }
+
+    /** @param  Closure(User): void  $admit  refuses a requester whom the limits of the group keep out */
+    public function approveRequest(User $administrator, Group $group, JoinRequest $request, Closure $admit): void
+    {
+        DB::transaction(function () use ($administrator, $group, $request, $admit): void {
+            $requester = $request->requester;
+            abort_unless($requester instanceof User, 404);
+            $admit($requester);
+            // Adding accepts the pending request.
+            $group->conversation->addParticipant($requester, undoAdminRemovalAction: true, reviewedBy: $administrator);
+            $this->journal->record($administrator, 'request_approve', $group, null, ['request' => $request->getKey()]);
+        });
+    }
+
+    public function rejectRequest(User $administrator, Group $group, JoinRequest $request, ?string $reason): void
+    {
+        DB::transaction(function () use ($administrator, $group, $request, $reason): void {
+            $request->forceFill(['data' => ($request->data ?? []) + ['rejected_reason' => $reason]]);
+            $request->dismiss($administrator);
+            $this->journal->record($administrator, 'request_reject', $group, null, ['request' => $request->getKey()]);
+        });
     }
 
     /** A warning goes to the owner and the admins, an announcement to every member. */

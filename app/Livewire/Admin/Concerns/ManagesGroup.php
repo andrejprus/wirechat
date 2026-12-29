@@ -11,7 +11,6 @@ use App\Moderation\ApprovalKind;
 use App\Moderation\GroupMemberLimit;
 use App\Moderation\GroupSettings;
 use App\Moderation\InviteJoins;
-use App\Moderation\Journal;
 use App\Moderation\JournalEntry;
 use App\Moderation\MemberChange;
 use App\Moderation\Reasons;
@@ -302,9 +301,7 @@ trait ManagesGroup
     {
         $administrator = $this->administrator('groups.manage');
         $group = $this->openGroup();
-        $invite = $group->inviteLinks()->findOrFail($this->recordId($id));
-        $invite->forceFill(['revoked_at' => now()])->save();
-        app(Journal::class)->record($administrator, 'invite_revoked', $group, null, ['invite' => $invite->getKey()]);
+        app(GroupManagement::class)->revokeInvite($administrator, $group, $group->inviteLinks()->findOrFail($this->recordId($id)));
         $this->notifyRecorded('invite_revoked');
     }
 
@@ -315,21 +312,14 @@ trait ManagesGroup
         $group = $this->openGroup();
         $request = $group->pendingJoinRequests()->findOrFail($this->recordId($id));
 
-        DB::transaction(function () use ($administrator, $group, $request, $decision): void {
-            if ($decision === 'approve') {
-                $requester = $request->requester;
-                abort_unless($requester instanceof User, 404);
-                $this->ensureGroupLimitsAllow($group, $requester, 'rejectReason');
-                // Adding accepts the pending request.
-                $group->conversation->addParticipant($requester, undoAdminRemovalAction: true, reviewedBy: $administrator);
-            } else {
-                $this->validate(['rejectReason' => ['nullable', 'string', 'max:500']]);
-                $request->forceFill(['data' => ($request->data ?? []) + ['rejected_reason' => trim($this->rejectReason) ?: null]]);
-                $request->dismiss($administrator);
-            }
+        if ($decision === 'approve') {
+            app(GroupManagement::class)->approveRequest($administrator, $group, $request,
+                fn (User $requester) => $this->ensureGroupLimitsAllow($group, $requester, 'rejectReason'));
+        } else {
+            $this->validate(['rejectReason' => ['nullable', 'string', 'max:500']]);
+            app(GroupManagement::class)->rejectRequest($administrator, $group, $request, trim($this->rejectReason) ?: null);
+        }
 
-            app(Journal::class)->record($administrator, 'request_'.$decision, $group, null, ['request' => $request->getKey()]);
-        });
         $this->rejectReason = '';
         $this->notifyRecorded('request_'.$decision);
     }
@@ -383,16 +373,9 @@ trait ManagesGroup
         $administrator = $this->administrator('groups.manage');
 
         foreach ($this->groups()->whereKey($ids)->get() as $group) {
-            $settings = GroupSettings::of($group);
-
-            if ($settings->archived === $archived) {
-                continue;
-            }
-
-            $settings->archived = $archived;
-            $settings->save();
-            app(Journal::class)->record($administrator, 'group_edited', $group, ['archived' => ! $archived], ['fields' => ['archived'], 'archived' => $archived]);
+            app(GroupManagement::class)->setArchived($administrator, $group, $archived);
         }
+
         $this->notifyRecorded('group_edited');
     }
 
