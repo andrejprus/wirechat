@@ -102,7 +102,7 @@
     "scripts": {
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php -r \"is_file('scripts/post-autoload-dump.php') && require 'scripts/post-autoload-dump.php';\""
+            "@php artisan package:discover --ansi"
         ],
         "serve": [
             "Composer\\Config::disableProcessTimeout",

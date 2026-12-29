@@ -33,7 +33,6 @@ yarn-error.log
 /*.md
 /doc/
 /docs/
-/scripts/
 
 # Working copies of coding agents inside the project.
 /.claude/worktrees/
