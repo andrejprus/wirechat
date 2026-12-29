@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.34**
+**Current version 15.35**
 
 ## 2026-12-30
 
 ### Behind the scenes
 
+- **15.35** · Move the sending of recordings into an action
 - **15.34** · Move the sending of the composer into an action
 - **15.33** · Move the storing of a send into an action
 - **15.32** · Move the announcing of a sent message into its action

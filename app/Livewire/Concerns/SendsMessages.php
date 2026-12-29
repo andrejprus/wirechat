@@ -5,11 +5,9 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Renderless;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Wirechat\Wirechat\Actions\Chats\MarkDraft;
 use Wirechat\Wirechat\Actions\Messages\Composition;
 use Wirechat\Wirechat\Actions\Messages\SendMessage;
-use Wirechat\Wirechat\Actions\Messages\StoreSend;
 use Wirechat\Wirechat\Enums\MessageType;
 use Wirechat\Wirechat\Enums\WriteState;
 use Wirechat\Wirechat\Exceptions\AlreadySent;
@@ -268,21 +266,6 @@ trait SendsMessages
         if (($keep['reply'] ?? null) !== true) {
             $this->removeReply();
         }
-    }
-
-    /**
-     * @param  array<TemporaryUploadedFile>  $uploads
-     * @param  array{kind: string, duration: ?int, mime: string, extension: string, name: string}|null  $recorded  for a recording, which is sent without the draft
-     * @param  list<string>  $texts  the messages the draft makes, none for a recording
-     * @param  array{token: string, text?: string, uploads?: list<string>, reply?: mixed, quote?: ?string}|null  $claim  stored with them; throws AlreadySent
-     */
-    private function persistSend(array $uploads, ?\Closure $rememberSend, ?array $recorded = null, array $texts = [], ?array $claim = null): void
-    {
-        app(StoreSend::class)->handle(
-            $this->panel(), $this->auth, $this->conversation, $this->authParticipant, $this->composition(), $uploads, $texts, $claim, $recorded, $rememberSend,
-            announce: fn (Message $message) => $this->dispatchMessageCreatedEvent($message),
-            stored: fn (array $messages) => $this->pushMessages($messages),
-        );
     }
 
     private function composition(): Composition
