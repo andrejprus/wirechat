@@ -859,7 +859,7 @@ def rehearse(settings: Settings, files: dict) -> None:
 
             return ask, step
 
-        def install(thorough: bool) -> dict:
+        def fill(thorough: bool) -> dict:
             """What install() does on an emptied account, step for step; thorough tries the refusals too."""
             write_web_rules(remote, settings, str(account), str(app))
             (app / '.deploy').mkdir(parents=True, exist_ok=True)
@@ -910,7 +910,7 @@ def rehearse(settings: Settings, files: dict) -> None:
             (account / 'runner.php').unlink()
             return job
 
-        job = install(True)
+        job = fill(True)
         rehearse_tree(app, manifest)
         env = (app / '.env').read_bytes()
         expect(env.startswith(data[0][2]) and f'APP_DEPLOYED_AT={REHEARSAL_STAMP}\n'.encode() in env,
@@ -1008,7 +1008,7 @@ def rehearse(settings: Settings, files: dict) -> None:
         empty_account(remote, str(account), apps, on_server, tell=note)
         expect(bool(removed) and removed[0] > len(manifest), "the server's script does not empty the account")
         emptied()
-        install(False)
+        fill(False)
         expect(snapshot(account) == first, 'a second upload does not leave exactly the package and the data')
         # Once more without the server's script, from an account left half empty, over a connection that drops.
         strays()
