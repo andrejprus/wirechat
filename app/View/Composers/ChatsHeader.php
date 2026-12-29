@@ -2,11 +2,9 @@
 
 namespace Wirechat\Wirechat\View\Composers;
 
-use Illuminate\Contracts\Support\Htmlable;
-use Illuminate\Support\HtmlString;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
-use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Ui\Presenters\ChatListHeaderPresenter;
 
 /**
  * livewire.chats.partials.header.
@@ -75,57 +73,19 @@ class ChatsHeader extends Composer
 
     public static function values(Chats $component): array
     {
-        $panel = $component->panel();
-
-        $hasSettings = $panel->hasSettings();
-        $hasMessageRequests = $panel->hasMessageRequests();
-        $canCreateGroups = $panel->hasGroups() && $panel->hasCreateGroupAction() && Access::createGroups(auth()->user());
-
-        $incoming = $hasMessageRequests ? $component->incomingMessageRequestsCount() : 0;
-        // While requests wait they have a button of their own; a menu must not only repeat it.
-        $requestsInMenu = $hasMessageRequests && ($incoming === 0 || $hasSettings || $canCreateGroups);
-        $hasContactLists = $panel->hasContactLists();
-        $menuActions = count(array_filter([$hasSettings, $requestsInMenu, $canCreateGroups, $hasContactLists]));
-
-        return [
-            'hasSettings' => $hasSettings,
-            'hasMessageRequests' => $hasMessageRequests,
-            'pendingMessageRequestsCount' => $incoming,
-            'canCreateGroups' => $canCreateGroups,
-            'hasContactLists' => $hasContactLists,
-            'hasHeaderMenuActions' => $menuActions > 0,
-            'hasSingleHeaderMenuAction' => $menuActions === 1,
-            'homeUrl' => $panel->getHomeUrl(),
-        ];
+        return app(ChatListHeaderPresenter::class)->values(
+            $component->panel(),
+            auth()->user(),
+            static fn (): int => $component->incomingMessageRequestsCount(),
+        );
     }
 
     public static function actionIcons(Chats $component): array
     {
-        $panel = $component->panel();
-        $icons = [];
-        if ($component->redirectToHomeAction && $component->listHeader['homeUrl']) {
-            $icons['home'] = self::actionIcon(
-                $panel->redirectToHomeActionIcon(),
-                $panel->redirectToHomeActionIconAttributes()->getAttributes(),
-            );
-        }
-        if ($component->createChatAction) {
-            $icons['create'] = self::actionIcon(
-                $panel->createChatActionIcon(),
-                $panel->createChatActionIconAttributes()->getAttributes(),
-            );
-        }
-
-        return $icons;
-    }
-
-    /** Resolve host HTML once. The icon view ignores attributes for raw markup. */
-    private static function actionIcon(string|Htmlable|null $icon, array $attributes): array
-    {
-        if ($icon instanceof Htmlable) {
-            return ['icon' => new HtmlString($icon->toHtml()), 'attributes' => []];
-        }
-
-        return ['icon' => $icon, 'attributes' => $attributes];
+        return app(ChatListHeaderPresenter::class)->actionIcons(
+            $component->panel(),
+            $component->redirectToHomeAction && $component->listHeader['homeUrl'],
+            (bool) $component->createChatAction,
+        );
     }
 }

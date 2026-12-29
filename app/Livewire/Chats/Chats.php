@@ -32,11 +32,11 @@ use Wirechat\Wirechat\Services\AwaitingReply;
 use Wirechat\Wirechat\Services\ChatArchive;
 use Wirechat\Wirechat\Services\ContactLists;
 use Wirechat\Wirechat\Services\ReplyMarks;
-use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
 use Wirechat\Wirechat\Support\MarkedUnread;
 use Wirechat\Wirechat\Support\Mute;
 use Wirechat\Wirechat\Support\ParticipantChannel;
+use Wirechat\Wirechat\Ui\Presenters\ChatListHeaderPresenter;
 use Wirechat\Wirechat\View\Composers\ChatsHeader;
 use Wirechat\Wirechat\View\Composers\ConversationList;
 
@@ -335,12 +335,12 @@ class Chats extends Component
         return auth()->user();
     }
 
-    /** A compact panel can omit the entire header, including the requests menu. */
     #[Computed]
     protected function showsListHeader(): bool
     {
-        return $this->createChatAction || $this->chatsSearch || $this->redirectToHomeAction
-            || ! empty($this->heading) || $this->panel()->hasSettings();
+        return app(ChatListHeaderPresenter::class)->shows(
+            $this->panel(), (bool) $this->createChatAction, (bool) $this->chatsSearch, (bool) $this->redirectToHomeAction, $this->heading,
+        );
     }
 
     /** Share this request's badge and policy checks with a possible root fallback. */
@@ -1094,14 +1094,12 @@ class Chats extends Component
             }
         }
 
-        $this->createChatAction = ($this->createChatAction ?? $this->panel()?->hasCreateChatAction())
-            && Access::createChats($this->auth);
+        $header = app(ChatListHeaderPresenter::class);
+        $this->createChatAction = $header->offersNewChat($this->panel(), $this->auth, $this->createChatAction);
 
         $this->chatsSearch ??= $this->panel()?->hasChatsSearch();
 
-        $this->redirectToHomeAction ??= $this->widget
-            ? false
-            : $this->panel()?->hasRedirectToHomeAction();
+        $this->redirectToHomeAction ??= $header->offersHome($this->panel(), $this->widget);
     }
 
     protected function applySearchConditions($query): Builder
