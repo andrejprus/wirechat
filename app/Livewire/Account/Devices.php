@@ -14,7 +14,6 @@ use App\Moderation\ViewerZone;
 use App\Support\GeoIp;
 use App\View\Composers\LockNotice;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
@@ -127,22 +126,15 @@ class Devices extends SettingsPage
         $this->reset('currentPassword', 'password', 'password_confirmation');
         $this->resetValidation();
 
-        $locks = app(SignInLocks::class);
-        $attempt = $locks->confirmation($user, request());
+        $wait = app(SignInLocks::class)->confirm($user, request(), is_string($current) ? $current : null);
 
-        if ($attempt->wait > 0) {
-            $this->refuseLocked($attempt->wait);
-        }
-
-        if (! is_string($current) || ! Hash::check($current, $user->getAuthPassword())) {
-            if (($wait = $locks->failed($attempt)) > 0) {
+        if ($wait !== null) {
+            if ($wait > 0) {
                 $this->refuseLocked($wait);
             }
 
             throw ValidationException::withMessages(['currentPassword' => __('account::devices.wrong_password')]);
         }
-
-        $locks->succeeded($attempt);
 
         $data = Validator::make($data, ['password' => PasswordRules::rules()], __('app::auth.validation'), __('app::auth.attributes'))->validate();
 

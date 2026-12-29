@@ -11,6 +11,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
@@ -101,6 +102,23 @@ final class SignInLocks
         return $this->available()
             ? $this->count(['confirm' => $this->key('confirm', (string) $user->getKey())], $user, $user->email, (string) $request->ip())
             : new LockAttempt;
+    }
+
+    /**
+     * The password of somebody signed in, asked again: counted, then looked at. Null when it was
+     * right; otherwise the seconds until another attempt is allowed, 0 when it was only wrong.
+     */
+    public function confirm(User $user, Request $request, #[\SensitiveParameter] ?string $password): ?int
+    {
+        $attempt = $this->confirmation($user, $request);
+
+        if ($attempt->wait === 0 && $password !== null && Hash::check($password, $user->getAuthPassword())) {
+            $this->succeeded($attempt);
+
+            return null;
+        }
+
+        return $attempt->wait ?: $this->failed($attempt);
     }
 
     /** The password was right. The account's row stays, as it says when the owner was last told. */

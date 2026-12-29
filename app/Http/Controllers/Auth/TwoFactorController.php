@@ -9,7 +9,6 @@ use App\Moderation\SecurityNotice;
 use App\Services\Admin\Settings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -117,21 +116,15 @@ class TwoFactorController extends AuthController
     {
         $user = $request->user();
         $password = (string) $request->validate(['password' => ['required', 'string']])['password'];
-        $attempt = $locks->confirmation($user, $request);
+        $wait = $locks->confirm($user, $request, $password);
 
-        if ($attempt->wait > 0) {
-            $this->refuseLocked($attempt->wait);
-        }
-
-        if (! Hash::check($password, $user->password)) {
-            if (($wait = $locks->failed($attempt)) > 0) {
+        if ($wait !== null) {
+            if ($wait > 0) {
                 $this->refuseLocked($wait);
             }
 
             throw ValidationException::withMessages(['password' => __('account::settings.two_factor.wrong_password')]);
         }
-
-        $locks->succeeded($attempt);
     }
 
     /** A new session id, so that whoever knew the old one is not let in with it. */
