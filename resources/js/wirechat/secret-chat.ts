@@ -20,6 +20,7 @@ interface Config {
     urls: { state: string; keys: string; messages: string; identity: string; devices: string; history: string };
     text: Record<string, string>;
     replies: boolean;
+    deletes: boolean;
     maxLength: number;
 }
 interface Directory { identities: Record<string, PublicIdentity>; devices: PublicDevice[] }
@@ -380,7 +381,7 @@ function controller(root: HTMLElement) {
             if (config.replies) actions.append(button(text('reply'), () => compose(item, undefined)));
             if (own && !config.group) actions.append(button(text('edit'), () => compose(undefined, item)));
         }
-        if (own) actions.append(button(text('delete'), () => void remove(item)));
+        if (own && config.deletes) actions.append(button(text('delete'), () => void remove(item)));
         element.append(actions);
 
         return element;

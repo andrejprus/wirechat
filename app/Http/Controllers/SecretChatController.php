@@ -81,6 +81,7 @@ class SecretChatController extends Controller
                 ],
                 'text' => trans('wirechat::secret'),
                 'replies' => $panel->hasMessageReplyAction(),
+                'deletes' => $panel->hasDeleteMessageActions(),
                 'maxLength' => min(4000, $panel->getMaxMessageLength()),
             ],
         ]);
