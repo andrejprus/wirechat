@@ -184,7 +184,7 @@ class AddMembers extends ModalComponent
         if ($model) {
             abort_if($model->belongsToConversation($this->conversation), 403, __('wirechat::errors.already_member', ['member' => $model->wirechat_name]));
 
-            if ($this->newTotalCount >= $this->panel()->getMaxGroupMembers()) {
+            if ($this->newTotalCount >= $this->panel()->getMaxGroupMembersFor($this->conversation)) {
                 return $this->dispatch('show-member-limit-error');
             }
 
@@ -282,7 +282,7 @@ class AddMembers extends ModalComponent
 
         $this->refreshMemberCounts();
 
-        if ($this->newTotalCount > $this->panel()->getMaxGroupMembers()) {
+        if ($this->newTotalCount > $this->panel()->getMaxGroupMembersFor($this->conversation)) {
             return $this->dispatch('show-member-limit-error');
         }
 
@@ -357,7 +357,7 @@ class AddMembers extends ModalComponent
         )->values()->all();
 
         return view('wirechat::livewire.chat.group.members.add', [
-            'maxGroupMembers' => $this->panel()->getMaxGroupMembers(),
+            'maxGroupMembers' => $this->panel()->getMaxGroupMembersFor($this->conversation),
         ]);
     }
 
