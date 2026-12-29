@@ -87,6 +87,9 @@ SHIPPED = (
     'resources/emoji/', 'public/brand/', 'public/js/', 'public/sw.js', 'public/manifest.json',
     'public/favicon.ico', 'artisan', 'composer.json', 'composer.lock',
 )
+# Of the package's published files, those without which a page quietly runs without its script,
+# without the Vue runtime, or keeps a stale one across wire:navigate.
+RUNTIME = ('wirechat.min.js', 'wirechat-ui.min.js', 'ui-mark.js', 'versions.json')
 # Pulse is a development package: its dashboard view does not compile without it.
 UNSHIPPED = ('android/', 'app/views/vendor/pulse/')
 NEVER = re.compile(
@@ -644,8 +647,8 @@ def rehearse(settings: Settings, files: dict) -> None:
         if run([TOOLS['php'], 'wc-cron.php'], what, cwd=web, quiet=True):
             raise Stop('Передайте разработчику deploy.log: скрипт cron отвечает не пустотой.',
                        'Give deploy.log to the developer: the cron script does not answer with nothing.')
-        for required in ('index.php', 'wc-cron.php', 'build/manifest.json', 'vendor/wirechat/wirechat.min.js',
-                         'brand/favicon.svg'):
+        for required in ('index.php', 'wc-cron.php', 'build/manifest.json', 'brand/favicon.svg',
+                         *(f'vendor/wirechat/{name}' for name in RUNTIME)):
             if not (web / required).is_file():
                 raise Stop(f'Передайте разработчику: после установки в папке сайта нет {required}.',
                            f'Tell the developer: {required} is missing from the web folder after installing.')
@@ -701,7 +704,7 @@ def verify_package(files: dict) -> None:
         if any(needle in data for needle in needles):
             forbidden.append(path)
     for required in ('vendor/autoload.php', 'bootstrap/autoload.php', 'app/Application.php',
-                     'public/vendor/wirechat/wirechat.min.js', 'public/build/manifest.json'):
+                     'public/build/manifest.json', *(f'public/vendor/wirechat/{name}' for name in RUNTIME)):
         if required not in files:
             raise Stop(f'Почините сборку: в пакете нет {required}.', f'Fix the build: {required} is not in the package.')
     if forbidden:
@@ -1806,7 +1809,7 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
 
 def check_health(settings: Settings) -> str:
     """The server's public identity key, when the sign-in page and the key both answer."""
-    for path in ('/login', '/android/identity/key'):
+    for path in ('/login', '/vendor/wirechat/wirechat-ui.min.js', '/android/identity/key'):
         reply = fetch(settings.site + path)
         if reply.status != 200:
             raise Stop(f'Посмотрите storage/logs на сервере: {path} отвечает {reply.status} вместо 200.',
