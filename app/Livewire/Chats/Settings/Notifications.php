@@ -2,18 +2,19 @@
 
 namespace Wirechat\Wirechat\Livewire\Chats\Settings;
 
-use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Enums\NotificationContent;
 use Wirechat\Wirechat\Enums\NotificationSetting;
 use Wirechat\Wirechat\Enums\UserSetting;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Livewire\Concerns\ResolvesOwner;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
 use Wirechat\Wirechat\Settings\UserSettings;
 
 class Notifications extends SettingsPage
 {
+    use ResolvesOwner;
     use SendsToasts;
 
     #[Locked]
@@ -105,15 +106,6 @@ class Notifications extends SettingsPage
             UserSetting::NOTIFICATION_PREVIEWS->value => $content->showsText(),
         ]));
         $this->notifyDone(__('wirechat::toasts.notifications_saved'));
-    }
-
-    protected function settingsOwner(): Model
-    {
-        $owner = auth()->user();
-
-        abort_unless($owner instanceof Model, 401);
-
-        return $owner;
     }
 
     public function render()

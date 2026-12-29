@@ -2,12 +2,12 @@
 
 namespace Wirechat\Wirechat\Livewire\Chats\Settings;
 
-use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Enums\DateFormat;
 use Wirechat\Wirechat\Enums\TimeFormat;
 use Wirechat\Wirechat\Enums\UserSetting;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Livewire\Concerns\ResolvesOwner;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Services\DateFormats;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
@@ -16,6 +16,7 @@ use Wirechat\Wirechat\Support\ViewerTime;
 
 class DateAndTime extends SettingsPage
 {
+    use ResolvesOwner;
     use SendsToasts;
 
     #[Locked]
@@ -75,15 +76,6 @@ class DateAndTime extends SettingsPage
 
         // Dates are all over the page, written by the server and by scripts.
         $this->js('window.location.reload()');
-    }
-
-    protected function settingsOwner(): Model
-    {
-        $owner = auth()->user();
-
-        abort_unless($owner instanceof Model, 401);
-
-        return $owner;
     }
 
     public function render()

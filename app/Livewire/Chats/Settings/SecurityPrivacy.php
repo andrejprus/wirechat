@@ -2,13 +2,13 @@
 
 namespace Wirechat\Wirechat\Livewire\Chats\Settings;
 
-use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Enums\LastSeenVisibility;
 use Wirechat\Wirechat\Enums\PrivacySetting;
 use Wirechat\Wirechat\Enums\UserSetting;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Livewire\Concerns\ResolvesOwner;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Services\Presence;
 use Wirechat\Wirechat\Services\Privacy;
@@ -19,6 +19,7 @@ use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 class SecurityPrivacy extends SettingsPage
 {
+    use ResolvesOwner;
     use SendsToasts;
 
     #[Locked]
@@ -190,15 +191,6 @@ class SecurityPrivacy extends SettingsPage
     private function sendsActivity(): bool
     {
         return $this->panel()->hasPresence() && $this->panel()->hasBroadcasting();
-    }
-
-    protected function settingsOwner(): Model
-    {
-        $owner = auth()->user();
-
-        abort_unless($owner instanceof Model, 401);
-
-        return $owner;
     }
 
     public function render()

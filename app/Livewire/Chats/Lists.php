@@ -14,6 +14,7 @@ use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\OffersEmojiCatalog;
 use Wirechat\Wirechat\Livewire\Concerns\OpensAsSettingsWindow;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\ResolvesOwner;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\ContactList;
@@ -36,6 +37,7 @@ class Lists extends ModalComponent
     use OffersEmojiCatalog;
     use OpensAsSettingsWindow;
     use ReauthorizesDialog;
+    use ResolvesOwner;
     use SendsToasts;
     use Widget;
 
@@ -141,7 +143,7 @@ class Lists extends ModalComponent
 
     public function edit(mixed $list): void
     {
-        $found = $this->lists()->find($this->owner(), $list);
+        $found = $this->lists()->find($this->settingsOwner(), $list);
 
         $this->back();
         $this->editing = $found->getKey();
@@ -172,7 +174,7 @@ class Lists extends ModalComponent
     public function save(): void
     {
         $new = $this->editing === null;
-        $list = $this->lists()->save($this->owner(), [
+        $list = $this->lists()->save($this->settingsOwner(), [
             'name' => $this->name, 'icon' => $this->icon, 'colour' => $this->colour, 'description' => $this->description,
             'shows_chip' => (bool) $this->showsChip, 'is_default' => (bool) $this->isDefault,
             'parent_id' => is_string($this->parent) && ctype_digit($this->parent) ? (int) $this->parent : null,
@@ -190,7 +192,7 @@ class Lists extends ModalComponent
     {
         abort_unless(is_bool($withInner), 422);
 
-        $this->lists()->delete($this->owner(), $withInner, $this->current());
+        $this->lists()->delete($this->settingsOwner(), $withInner, $this->current());
         $this->back();
         $this->changed();
         $this->notifyDone(__('wirechat::toasts.list_deleted'));
@@ -201,7 +203,7 @@ class Lists extends ModalComponent
     {
         abort_unless(is_numeric($place), 422);
 
-        $this->lists()->move($this->owner(), $this->lists()->find($this->owner(), $list), (int) $place);
+        $this->lists()->move($this->settingsOwner(), $this->lists()->find($this->settingsOwner(), $list), (int) $place);
         $this->changed();
         $this->notifyDone(__('wirechat::toasts.lists_ordered'));
     }
@@ -211,14 +213,14 @@ class Lists extends ModalComponent
     {
         abort_unless($step === 1 || $step === -1, 422);
 
-        $this->lists()->step($this->owner(), $this->lists()->find($this->owner(), $list), $step);
+        $this->lists()->step($this->settingsOwner(), $this->lists()->find($this->settingsOwner(), $list), $step);
         $this->changed();
         $this->notifyDone(__('wirechat::toasts.lists_ordered'));
     }
 
     public function duplicate(): void
     {
-        $copy = $this->lists()->duplicate($this->owner(), $this->current());
+        $copy = $this->lists()->duplicate($this->settingsOwner(), $this->current());
         $this->changed();
         $this->edit($copy->getKey());
         $this->notifyDone(__('wirechat::toasts.list_created'));
@@ -236,7 +238,7 @@ class Lists extends ModalComponent
         $lists = $this->chosenLists();
         abort_if($lists === [], 422);
 
-        $this->lists()->delete($this->owner(), false, ...$lists);
+        $this->lists()->delete($this->settingsOwner(), false, ...$lists);
         $this->finishSelecting($lists);
         $this->notifyDone(__('wirechat::toasts.lists_deleted'));
     }
@@ -247,7 +249,7 @@ class Lists extends ModalComponent
         $lists = $this->chosenLists();
         abort_if(count($lists) < 2, 422);
 
-        $this->lists()->merge($this->owner(), ...$lists);
+        $this->lists()->merge($this->settingsOwner(), ...$lists);
         $this->finishSelecting(array_slice($lists, 1));
         $this->edit($lists[0]->getKey());
         $this->notifyDone(__('wirechat::toasts.list_saved'));
@@ -255,7 +257,7 @@ class Lists extends ModalComponent
 
     public function markAllRead(): void
     {
-        app(ListChats::class)->markRead($this->owner(), $this->panel(), $this->current());
+        app(ListChats::class)->markRead($this->settingsOwner(), $this->panel(), $this->current());
         $this->changed();
         $this->notifyDone(__('wirechat::toasts.lists_read'));
     }
@@ -264,7 +266,7 @@ class Lists extends ModalComponent
     {
         abort_unless(is_bool($muted), 422);
 
-        app(ListChats::class)->mute($this->owner(), $this->panel(), $this->current(), $muted ? 'forever' : null);
+        app(ListChats::class)->mute($this->settingsOwner(), $this->panel(), $this->current(), $muted ? 'forever' : null);
         $this->changed();
         $this->notifyDone(__($muted ? 'wirechat::toasts.lists_muted' : 'wirechat::toasts.lists_unmuted'));
     }
@@ -274,7 +276,7 @@ class Lists extends ModalComponent
         abort_unless($this->panel()->hasChatArchive(), 404);
         abort_unless(is_bool($archived), 422);
 
-        app(ListChats::class)->archive($this->owner(), $this->panel(), $this->current(), $archived);
+        app(ListChats::class)->archive($this->settingsOwner(), $this->panel(), $this->current(), $archived);
         $this->changed();
         $this->notifyDone(__($archived ? 'wirechat::toasts.lists_archived' : 'wirechat::toasts.lists_unarchived'));
     }
@@ -284,10 +286,10 @@ class Lists extends ModalComponent
     {
         abort_unless(is_int($conversation) || is_string($conversation), 422);
 
-        $entry = app(ListChats::class)->of($this->owner(), $this->panel())->get($conversation);
+        $entry = app(ListChats::class)->of($this->settingsOwner(), $this->panel())->get($conversation);
         abort_unless($entry !== null && $entry['peer'] === null, 403);
 
-        $this->lists()->toggleChat($this->owner(), $this->current(), $entry['chat']);
+        $this->lists()->toggleChat($this->settingsOwner(), $this->current(), $entry['chat']);
         // Its tick is for the side of the list it has just left.
         $this->pickedGroups = array_values(array_diff($this->strings($this->pickedGroups), [(string) $entry['chat']->getKey()]));
         $this->changed();
@@ -309,13 +311,13 @@ class Lists extends ModalComponent
     {
         $list = $this->current();
         $held = $list->chats()->pluck('conversation_id')->map(strval(...))->all();
-        $groups = app(ListChats::class)->of($this->owner(), $this->panel())
+        $groups = app(ListChats::class)->of($this->settingsOwner(), $this->panel())
             ->only($this->strings($this->pickedGroups))
             ->filter(fn (array $chat, int|string $id): bool => $chat['peer'] === null && in_array((string) $id, $held, true) !== $add);
         abort_if($groups->isEmpty(), 422);
 
         foreach ($groups as $entry) {
-            $this->lists()->toggleChat($this->owner(), $list, $entry['chat']);
+            $this->lists()->toggleChat($this->settingsOwner(), $list, $entry['chat']);
         }
 
         $this->reset('pickedGroups');
@@ -325,7 +327,7 @@ class Lists extends ModalComponent
 
     public function addChosenPeople(): void
     {
-        $owner = $this->owner();
+        $owner = $this->settingsOwner();
         // Looked up by key: a person picked before the search changed is still added.
         $people = collect($this->strings($this->adding))->take(ContactLists::MAX_MEMBERS)
             ->map(fn (string $key): ?Model => $this->lists()->partner($owner, $key))->filter();
@@ -363,7 +365,7 @@ class Lists extends ModalComponent
         abort_unless(is_bool($move), 422);
 
         $from = $this->current();
-        $to = $this->lists()->find($this->owner(), $this->target);
+        $to = $this->lists()->find($this->settingsOwner(), $this->target);
         abort_if($to->is($from), 422);
 
         $members = $this->ids($this->picked);
@@ -388,7 +390,7 @@ class Lists extends ModalComponent
 
     public function render()
     {
-        $owner = $this->owner();
+        $owner = $this->settingsOwner();
         $panel = $this->panel();
         $lists = $this->lists()->of($owner)->load('members', 'chats');
         $current = $this->editing === null ? null : $this->current();
@@ -476,7 +478,7 @@ class Lists extends ModalComponent
     {
         $search = $this->text($this->memberSearch);
         $filter = in_array($this->memberFilter, ['unread', 'muted', 'archived'], true) ? $this->memberFilter : null;
-        $states = $filter === null ? collect() : ($chats ?? app(ListChats::class)->of($this->owner(), $this->panel()))->keyBy('peer');
+        $states = $filter === null ? collect() : ($chats ?? app(ListChats::class)->of($this->settingsOwner(), $this->panel()))->keyBy('peer');
 
         return $this->lists()->members($list)->filter(fn (ContactListMember $member): bool => ($search === '' || Str::contains((string) $member->peer?->getAttribute('wirechat_name'), $search, ignoreCase: true)
             || (ltrim($search, '@') !== '' && Str::contains((string) $member->peer?->getAttribute('wirechat_username'), ltrim($search, '@'), ignoreCase: true)))
@@ -488,7 +490,7 @@ class Lists extends ModalComponent
     {
         $ids = $this->ids($this->chosen);
         // As shown: a list comes before the lists inside it, so a merge never goes into one that is to go.
-        $shown = array_column($this->lists()->tree($this->lists()->of($this->owner())), 'list');
+        $shown = array_column($this->lists()->tree($this->lists()->of($this->settingsOwner())), 'list');
 
         return array_values(array_filter($shown, fn (ContactList $list): bool => in_array($list->getKey(), $ids, true)));
     }
@@ -525,7 +527,7 @@ class Lists extends ModalComponent
     /** @return Collection<string, Model> */
     private function found(): Collection
     {
-        return $this->lists()->partners($this->owner(), $this->panel(), is_string($this->search) ? $this->search : '')
+        return $this->lists()->partners($this->settingsOwner(), $this->panel(), is_string($this->search) ? $this->search : '')
             ->keyBy(fn (Model $person): string => MorphClassResolver::encode($person->getMorphClass()).'.'.$person->getKey());
     }
 
@@ -538,7 +540,7 @@ class Lists extends ModalComponent
 
     private function current(): ContactList
     {
-        return $this->lists()->find($this->owner(), $this->editing);
+        return $this->lists()->find($this->settingsOwner(), $this->editing);
     }
 
     private function changed(): void
@@ -549,13 +551,5 @@ class Lists extends ModalComponent
     private function lists(): ContactLists
     {
         return app(ContactLists::class);
-    }
-
-    private function owner(): Model
-    {
-        $owner = auth()->user();
-        abort_unless($owner instanceof Model, 401);
-
-        return $owner;
     }
 }
