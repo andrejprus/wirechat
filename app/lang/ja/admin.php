@@ -6,6 +6,8 @@ return [
     'previous' => '前へ',
     'next' => '次へ',
     'page' => ':page / :pages ページ',
+    'total' => '合計：:total',
+    'found' => '該当：:found / :total',
     'empty' => '見つかりませんでした',
     'nav' => [
         'statistics' => '統計',

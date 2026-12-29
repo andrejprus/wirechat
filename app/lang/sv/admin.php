@@ -6,6 +6,8 @@ return [
     'previous' => 'Föregående',
     'next' => 'Nästa',
     'page' => 'Sida :page av :pages',
+    'total' => 'Totalt: :total',
+    'found' => 'Hittade: :found av :total',
     'empty' => 'Inget hittades',
     'nav' => [
         'statistics' => 'Statistik',

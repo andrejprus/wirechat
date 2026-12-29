@@ -6,6 +6,8 @@ return [
     'previous' => 'Predchádzajúca',
     'next' => 'Ďalšia',
     'page' => 'Strana :page z :pages',
+    'total' => 'Spolu: :total',
+    'found' => 'Nájdené: :found z :total',
     'empty' => 'Nič sa nenašlo',
     'nav' => [
         'statistics' => 'Štatistiky',

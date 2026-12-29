@@ -16,13 +16,6 @@
                         @endforeach
                     </x-wirechat::select>
                 </x-wirechat::field>
-                <x-wirechat::field :label="__('account::usercard.per_page')" class="shrink-0 flex-row items-center [&>span]:whitespace-nowrap @max-md:[&>span]:sr-only">
-                    <x-wirechat::select glyph="list" wire:model.live.number="perPage">
-                        @foreach ($sizes as $value)
-                            <option value="{{ $value }}">{{ $value }}</option>
-                        @endforeach
-                    </x-wirechat::select>
-                </x-wirechat::field>
             </div>
         </div>
 

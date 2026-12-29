@@ -6,6 +6,8 @@ return [
     'previous' => '이전',
     'next' => '다음',
     'page' => ':pages페이지 중 :page페이지',
+    'total' => '전체: :total',
+    'found' => '검색 결과: :found / :total',
     'empty' => '결과가 없습니다',
     'nav' => [
         'statistics' => '통계',

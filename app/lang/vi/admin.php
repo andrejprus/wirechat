@@ -6,6 +6,8 @@ return [
     'previous' => 'Trước',
     'next' => 'Sau',
     'page' => 'Trang :page / :pages',
+    'total' => 'Tổng: :total',
+    'found' => 'Tìm thấy: :found / :total',
     'empty' => 'Không tìm thấy gì',
     'nav' => [
         'statistics' => 'Thống kê',

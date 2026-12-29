@@ -6,6 +6,8 @@ return [
     'previous' => 'Vorige',
     'next' => 'Volgende',
     'page' => 'Pagina :page van :pages',
+    'total' => 'Totaal: :total',
+    'found' => 'Gevonden: :found van :total',
     'empty' => 'Niets gevonden',
     'nav' => [
         'statistics' => 'Statistieken',

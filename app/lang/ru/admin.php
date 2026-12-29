@@ -6,6 +6,8 @@ return [
     'previous' => 'Назад',
     'next' => 'Далее',
     'page' => 'Страница :page из :pages',
+    'total' => 'Всего: :total',
+    'found' => 'Найдено: :found из :total',
     'empty' => 'Ничего не найдено',
     'nav' => [
         'statistics' => 'Статистика',

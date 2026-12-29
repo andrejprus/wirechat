@@ -6,6 +6,8 @@ return [
     'previous' => 'Anterior',
     'next' => 'Următor',
     'page' => 'Pagina :page din :pages',
+    'total' => 'Total: :total',
+    'found' => 'Găsite: :found din :total',
     'empty' => 'Nu s-a găsit nimic',
     'nav' => [
         'statistics' => 'Statistici',

@@ -6,6 +6,8 @@ return [
     'previous' => 'Forrige',
     'next' => 'Næste',
     'page' => 'Side :page af :pages',
+    'total' => 'I alt: :total',
+    'found' => 'Fundet: :found af :total',
     'empty' => 'Intet fundet',
     'nav' => [
         'statistics' => 'Statistik',

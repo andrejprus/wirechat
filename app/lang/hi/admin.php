@@ -6,6 +6,8 @@ return [
     'previous' => 'पिछला',
     'next' => 'अगला',
     'page' => 'पृष्ठ :page / :pages',
+    'total' => 'कुल: :total',
+    'found' => 'मिले: :total में से :found',
     'empty' => 'कुछ नहीं मिला',
     'nav' => [
         'statistics' => 'आँकड़े',

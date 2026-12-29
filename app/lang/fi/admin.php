@@ -6,6 +6,8 @@ return [
     'previous' => 'Edellinen',
     'next' => 'Seuraava',
     'page' => 'Sivu :page/:pages',
+    'total' => 'Yhteensä: :total',
+    'found' => 'Löytyi: :found / :total',
     'empty' => 'Mitään ei löytynyt',
     'nav' => [
         'statistics' => 'Tilastot',

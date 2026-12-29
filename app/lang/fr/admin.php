@@ -6,6 +6,8 @@ return [
     'previous' => 'Précédent',
     'next' => 'Suivant',
     'page' => 'Page :page sur :pages',
+    'total' => 'Total : :total',
+    'found' => 'Résultats : :found sur :total',
     'empty' => 'Aucun résultat',
     'nav' => [
         'statistics' => 'Statistiques',

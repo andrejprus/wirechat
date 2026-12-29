@@ -6,6 +6,8 @@ return [
     'previous' => '上一页',
     'next' => '下一页',
     'page' => '第 :page 页，共 :pages 页',
+    'total' => '共计：:total',
+    'found' => '找到：:found / :total',
     'empty' => '未找到任何内容',
     'nav' => [
         'statistics' => '统计',

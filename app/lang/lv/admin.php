@@ -6,6 +6,8 @@ return [
     'previous' => 'Iepriekšējā',
     'next' => 'Nākamā',
     'page' => ':page. lapa no :pages',
+    'total' => 'Kopā: :total',
+    'found' => 'Atrasts: :found no :total',
     'empty' => 'Nekas nav atrasts',
     'nav' => [
         'statistics' => 'Statistika',

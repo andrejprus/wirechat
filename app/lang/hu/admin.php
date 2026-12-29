@@ -6,6 +6,8 @@ return [
     'previous' => 'Előző',
     'next' => 'Következő',
     'page' => ':page. oldal / :pages',
+    'total' => 'Összesen: :total',
+    'found' => 'Találat: :found / :total',
     'empty' => 'Nincs találat',
     'nav' => [
         'statistics' => 'Statisztika',

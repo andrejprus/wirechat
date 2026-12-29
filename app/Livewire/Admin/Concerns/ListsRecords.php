@@ -26,8 +26,9 @@ trait ListsRecords
     use NotifiesAdmin;
     use PagesResults;
 
-    public const array PAGE_SIZES = [20, 50, 100];
+    public const array PAGE_SIZES = [20, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500];
 
+    /** How many chosen records one bulk action takes; the others stay chosen. */
     private const int BULK_LIMIT = 500;
 
     /** list => the kind of record its rows are, for the side card */
@@ -240,9 +241,16 @@ trait ListsRecords
         $ids = $this->selectedIds();
 
         if ($ids !== []) {
-            $this->{'bulk'.Str::studly($action)}($ids);
-            $this->selected = [];
-            $this->notifyDone($this->bulkActions()[$action]['label'].': '.__('account::usercard.done'), key: 'admin');
+            // Hundreds of records take longer than a request may by default; the web server waits this long.
+            if (function_exists('set_time_limit')) {
+                set_time_limit(300);
+            }
+
+            $label = $this->bulkActions()[$action]['label'];
+            $rest = array_slice($ids, self::BULK_LIMIT);
+            $this->{'bulk'.Str::studly($action)}(array_slice($ids, 0, self::BULK_LIMIT));
+            $this->selected = $rest;
+            $this->notifyDone($label.': '.__('account::usercard.done').($rest === [] ? '' : ' · '.__('account::lists.selected', ['count' => count($rest)])), key: 'admin');
         }
     }
 
@@ -308,7 +316,7 @@ trait ListsRecords
     {
         $ids = array_map($this->selectedId(...), $this->selected);
 
-        return array_slice(array_values(array_unique(array_filter($ids, static fn (mixed $id): bool => $id !== null))), 0, self::BULK_LIMIT);
+        return array_values(array_unique(array_filter($ids, static fn (mixed $id): bool => $id !== null)));
     }
 
     /** A chosen row as the browser sent it; null when it is not one. */
@@ -320,11 +328,27 @@ trait ListsRecords
     /**
      * The records of the page shown. A list that is not a table says so here.
      *
-     * @return array{rows: Collection<int, TRecord>, pager: array{page: int, pages: int}}
+     * @return array{rows: Collection<int, TRecord>, pager: array{page: int, pages: int, found: int}}
      */
     protected function pageRecords(int $size): array
     {
         return $this->pageOf($this->listQuery(), $size);
+    }
+
+    /**
+     * How many records the list holds with its search and filters taken away: the
+     * same tab and the same rights. A list that is not a table counts its own.
+     */
+    protected function unfilteredCount(): int
+    {
+        [$search, $filters] = [$this->search, $this->filters];
+        [$this->search, $this->filters] = ['', []];
+
+        try {
+            return $this->listQuery()->toBase()->getCountForPagination();
+        } finally {
+            [$this->search, $this->filters] = [$search, $filters];
+        }
     }
 
     /** @param array<string, mixed> $extra */
@@ -332,9 +356,10 @@ trait ListsRecords
     {
         ['rows' => $records, 'pager' => $pager] = $this->pageRecords($this->size());
         $applied = count(array_filter(array_keys($this->fields()), fn (string $name): bool => $this->filterValue($name) !== ''));
+        $narrowed = $applied > 0 || $this->needle() !== '';
 
         $data = $extra + [
-            'pager' => $pager,
+            'pager' => $pager + ['total' => $narrowed ? $this->unfilteredCount() : $pager['found']],
             'rows' => $this->listRows($records),
             'peekKind' => self::KINDS_OF_LISTS[$this->listKey()] ?? null,
             'sorts' => $this->sorts(),
@@ -345,7 +370,7 @@ trait ListsRecords
             'bulkActions' => $this->bulkActions(),
             'views' => $this->views()->orderBy('name')->pluck('name', 'id')->all(),
             'applied' => $applied,
-            'narrowed' => $applied > 0 || $this->needle() !== '',
+            'narrowed' => $narrowed,
             'searchLabel' => __('account::lists.search'),
             // What makes the records give way to a skeleton while it runs.
             'loadingTargets' => 'search, sort, perPage, filters, hidden, applyView, clearFilters, previousPage, nextPage, open, show, manage, startRemoval, edit, editTemplate',

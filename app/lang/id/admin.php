@@ -6,6 +6,8 @@ return [
     'previous' => 'Sebelumnya',
     'next' => 'Berikutnya',
     'page' => 'Halaman :page dari :pages',
+    'total' => 'Total: :total',
+    'found' => 'Hasil: :found dari :total',
     'empty' => 'Tidak ada hasil',
     'nav' => [
         'statistics' => 'Statistik',

@@ -249,7 +249,12 @@ class Reasons extends Component
         $pages = max(1, (int) ceil($all->count() / $size));
         $this->page = min(max(1, $this->page), $pages);
 
-        return ['rows' => $all->forPage($this->page, $size)->values(), 'pager' => ['page' => $this->page, 'pages' => $pages]];
+        return ['rows' => $all->forPage($this->page, $size)->values(), 'pager' => ['page' => $this->page, 'pages' => $pages, 'found' => $all->count()]];
+    }
+
+    protected function unfilteredCount(): int
+    {
+        return count(Catalogue::codes());
     }
 
     /** @return Collection<int, ReasonEntry> */

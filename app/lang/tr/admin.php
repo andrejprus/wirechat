@@ -6,6 +6,8 @@ return [
     'previous' => 'Önceki',
     'next' => 'Sonraki',
     'page' => 'Sayfa :page / :pages',
+    'total' => 'Toplam: :total',
+    'found' => 'Bulunan: :found / :total',
     'empty' => 'Hiçbir şey bulunamadı',
     'nav' => [
         'statistics' => 'İstatistikler',

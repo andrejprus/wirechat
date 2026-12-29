@@ -42,16 +42,17 @@ trait PagesResults
      * @template TModel of Model
      *
      * @param  Builder<covariant TModel>  $query
-     * @return array{rows: Collection<int, TModel>, pager: array{page: int, pages: int}}
+     * @return array{rows: Collection<int, TModel>, pager: array{page: int, pages: int, found: int}}
      */
     protected function pageOf(Builder $query, int $perPage = 20): array
     {
-        $pages = max(1, (int) ceil((clone $query)->toBase()->getCountForPagination() / $perPage));
+        $found = (clone $query)->toBase()->getCountForPagination();
+        $pages = max(1, (int) ceil($found / $perPage));
         $this->page = min(max(1, $this->page), $pages);
 
         return [
             'rows' => $query->forPage($this->page, $perPage)->get(),
-            'pager' => ['page' => $this->page, 'pages' => $pages],
+            'pager' => ['page' => $this->page, 'pages' => $pages, 'found' => $found],
         ];
     }
 }

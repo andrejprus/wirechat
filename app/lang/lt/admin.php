@@ -6,6 +6,8 @@ return [
     'previous' => 'Ankstesnis',
     'next' => 'Kitas',
     'page' => 'Puslapis :page iš :pages',
+    'total' => 'Iš viso: :total',
+    'found' => 'Rasta: :found iš :total',
     'empty' => 'Nieko nerasta',
     'nav' => [
         'statistics' => 'Statistika',
