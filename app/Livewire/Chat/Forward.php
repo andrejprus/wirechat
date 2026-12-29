@@ -21,6 +21,7 @@ use Wirechat\Wirechat\Services\MessageForwarder;
 use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\Support\WriteTransaction;
 
 /** Chooses where to forward messages of one chat. */
 class Forward extends ModalComponent
@@ -237,9 +238,16 @@ class Forward extends ModalComponent
             return null;
         }
 
-        return $this->panel()->hasMessageRequests()
-            ? $user->sendMessageRequestTo($person)
-            : $user->createConversationWith($person);
+        // A chat opened for a person the copies may not go to is taken back again.
+        return WriteTransaction::run(Wirechat::conversationModel(), function () use ($user, $person, $sources): ?Conversation {
+            $conversation = $this->panel()->hasMessageRequests()
+                ? $user->sendMessageRequestTo($person)
+                : $user->createConversationWith($person);
+
+            abort_unless($conversation === null || app(MessageForwarder::class)->allows($user, $conversation, $this->panel(), $sources), 403);
+
+            return $conversation;
+        });
     }
 
     public function render()
