@@ -182,10 +182,17 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function registerReverbBroadcaster(): void
     {
-        // A queue worker must propagate failures so its job can be retried.
-        $inRequest = config('queue.default') === 'sync' || ! $this->app->runningInConsole();
+        // A queue worker must propagate failures so its job can be retried. The
+        // other queues run a job once, so there a failure has nobody to go to.
+        $queue = config('queue.connections.'.config('queue.default').'.driver');
+        $inRequest = in_array($queue, ['sync', 'deferred', 'background'], true) || ! $this->app->runningInConsole();
         if ($inRequest) {
-            config(['broadcasting.connections.reverb.client_options' => ['connect_timeout' => 1, 'timeout' => 3]]);
+            // Pusher puts a timeout of its own on every request, 30 seconds
+            // unless it is set, so the client's alone does not count.
+            config([
+                'broadcasting.connections.reverb.client_options' => ['connect_timeout' => 1, 'timeout' => 3],
+                'broadcasting.connections.reverb.options.timeout' => 3,
+            ]);
         }
 
         $this->callAfterResolving(BroadcastManager::class, function (BroadcastManager $manager) use ($inRequest) {
