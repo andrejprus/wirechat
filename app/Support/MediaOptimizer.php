@@ -258,9 +258,14 @@ class MediaOptimizer
         return FileName::safe(str_ends_with($path, '.webp') && self::isPicture($file) ? pathinfo($name, PATHINFO_FILENAME).'.webp' : $name, null, $path);
     }
 
-    /** The configured or found ffmpeg or ffprobe; null when the server has none. */
+    /** The configured or found ffmpeg or ffprobe; null when the server has none or may not start programs. */
     public static function binary(string $name): ?string
     {
+        // Shared hosting often switches this off, and Process throws without it.
+        if (! function_exists('proc_open')) {
+            return null;
+        }
+
         $configured = config("wirechat.media.{$name}");
 
         // A path that is not there, as on another machine, does not switch the tool off.
