@@ -28,7 +28,8 @@ use Wirechat\Wirechat\Support\Mute;
  * `title`, `avatarUrl` and `preview` are what a row says. `prefix` names the writer of
  * the preview: 'you', 'sender' (then `senderName`), 'none' where the line speaks for
  * itself (a chat with a PIN, a membership line), or null for the other person of a
- * private chat. All four are null for a chat without a message.
+ * private chat. A chat without a message still has its title and avatar; `prefix`,
+ * `senderName` and `preview` are null then, and `showsReceipt` is false.
  */
 class ChatListRowsPresenter
 {
@@ -87,7 +88,6 @@ class ChatListRowsPresenter
             $receipt = in_array($conversation->getKey(), $own, true)
                 ? MessageReceipts::state($marks[(string) $conversation->getKey()] ?? null, $lastMessage->created_at)
                 : null;
-            $prefix = $lastMessage ? $this->prefix($lastMessage, $locked, $isGroup && $group !== null) : null;
 
             $rows[] = [
                 'key' => $key,
@@ -109,12 +109,10 @@ class ChatListRowsPresenter
                 'locked' => $locked,
                 'attachmentLabel' => $label,
                 'belongsToAuth' => $lastMessage?->belongsToAuth(),
-                'prefix' => $prefix,
-                'senderName' => $prefix === 'sender' ? $lastMessage->sendable?->wirechat_name : null,
-                'preview' => $lastMessage ? $this->preview($lastMessage, $locked, $label, $membershipLine) : null,
                 'receipt' => $receipt,
-                // A membership line has no ticks.
-                'showsReceipt' => $receipt !== null && ! $lastMessage->isMembershipMessage(),
+                ...($lastMessage
+                    ? $this->lastLine($lastMessage, $locked, $group !== null, $label, $membershipLine, $receipt)
+                    : ['prefix' => null, 'senderName' => null, 'preview' => null, 'showsReceipt' => false]),
                 'unreadIndicatorType' => $type,
                 // A marked chat with nothing new has no number to show, only the dot.
                 'showsUnreadCount' => $type === UnreadIndicatorType::Count && ! ($marked && $count === 0),
@@ -159,28 +157,35 @@ class ChatListRowsPresenter
         return array_filter(array_map(static fn (Model $peer): ?array => $found[PresenceAudience::key($peer)] ?? null, $peers));
     }
 
-    /** @return 'you'|'sender'|'none'|null */
-    private function prefix(Message $message, bool $locked, bool $inGroup): ?string
+    /**
+     * What the line under a title says of the last message. That of a chat with a
+     * PIN says nothing of it.
+     *
+     * @return array{prefix: 'you'|'sender'|'none'|null, senderName: ?string, preview: string, showsReceipt: bool}
+     */
+    public function lastLine(Message $message, bool $locked, bool $inGroup, ?string $label, ?string $membershipLine, ?string $receipt): array
     {
-        return match (true) {
+        $prefix = match (true) {
             $locked || $message->isMembershipMessage() => 'none',
             (bool) $message->belongsToAuth() => 'you',
             $inGroup => 'sender',
             default => null,
         };
-    }
 
-    /** The line under the title. That of a chat with a PIN says nothing of the message. */
-    private function preview(Message $message, bool $locked, ?string $label, ?string $membershipLine): string
-    {
-        return (string) match (true) {
-            $locked => __('wirechat::chat_lock.locked'),
-            $message->body != '' => $message->body,
-            $message->isAttachment() => $label ?: '📎 '.__('wirechat::chats.labels.attachment'),
-            $message->isMembershipMessage() => $membershipLine,
-            isset($message->meta['service']) => '📌 '.__('wirechat::chat.pins.line'),
-            default => '',
-        };
+        return [
+            'prefix' => $prefix,
+            'senderName' => $prefix === 'sender' ? $message->sendable?->wirechat_name : null,
+            'preview' => (string) match (true) {
+                $locked => __('wirechat::chat_lock.locked'),
+                $message->body != '' => $message->body,
+                $message->isAttachment() => $label ?: '📎 '.__('wirechat::chats.labels.attachment'),
+                $message->isMembershipMessage() => $membershipLine,
+                isset($message->meta['service']) => '📌 '.__('wirechat::chat.pins.line'),
+                default => '',
+            },
+            // A membership line has no ticks.
+            'showsReceipt' => $receipt !== null && ! $message->isMembershipMessage(),
+        ];
     }
 
     /** When the last message was written, as short as the row has room for. */
