@@ -1,14 +1,16 @@
 #!/usr/bin/python3
 """Puts the committed application of this Mac onto its web hosting and publishes the Android app there.
 
-Started by deploy.command, which holds the login and is not part of the repository:
+Started by deploy.command, which is not part of the repository:
 
     deploy/deploy.py            deploy
     deploy/deploy.py --check    everything that needs no login
 
 Standard library only, for /usr/bin/python3 -I. Asks nothing. Writes deploy.log and .deploy/.
 Reads DEPLOY_SITE_URL, DEPLOY_FTP_HOST, DEPLOY_FTP_USER and DEPLOY_FTP_PASSWORD from the
-environment.
+environment, and from .env those that are not set there. With DEPLOY_MAIL_HOST in .env every run
+also writes the SMTP settings (DEPLOY_MAIL_*) into the server's .env, and the server then signs in
+to the mail server, sending no letter. No DEPLOY_* line itself leaves this Mac.
 
 What is sent comes from the commit that is checked out: the PHP package, the front-end build,
 the Android app and the server's own scripts (deploy/server/). Uncommitted changes stop
@@ -19,8 +21,8 @@ What is on the server afterwards: the web folder of the site holds public/ with 
 controller of its own, the application lives above or beside it behind rules that refuse
 every request. Data (.env, keys/, storage/app, the database) is sent once, when the server
 has no database, and never again: .deploy/seeded.json on this Mac remembers that it was.
-Of the server's .env every run rewrites the few settings the deploy owns (owned_env) and
-leaves each other line as it is, byte for byte. A .env the server could not start with stops
+Of the server's .env every run rewrites the few settings the deploy owns (owned_env), leaving
+each of them there once, and leaves each other line as it is, byte for byte. A .env the server could not start with stops
 the run before the site is closed, and a run that fails before anything is replaced leaves the
 site open.
 A folder of the hosting that no deploy has set up is only used when nothing in it could be
@@ -105,6 +107,17 @@ COPIED_SETTINGS = (
     'WIRECHAT_ENCRYPTION_ENABLED', 'WIRECHAT_PRIVATE_DISK', 'WIRECHAT_PROTECT_ATTACHMENTS',
     'WIRECHAT_PROTECT_GROUP_PHOTOS', 'WIRECHAT_LINK_MINUTES', 'WIRECHAT_STRICT_SIGNATURES',
 )
+# SMTP for the server: DEPLOY_MAIL_<name> of .env is MAIL_<name> there.
+MAIL_SETTINGS = ('SCHEME', 'HOST', 'PORT', 'USERNAME', 'PASSWORD', 'FROM_ADDRESS')
+# What Laravel reads as no value at all.
+NO_VALUE = ('', 'null', '(null)', 'empty', '(empty)')
+# One line of .env that PHP reads as it stands: quotes closed, spaces and # only inside them, and
+# no ${...}, which would name a setting the server does not have.
+READABLE = re.compile(r'''(?:'[^']*'|"(?:[^"\\$]|\$(?!\{)|\\["\\$fnrtv])*"|(?!['"])(?:[^\s#$]|\$(?!\{))*)\s*(?:#.*)?''')
+# What the rehearsal puts in the place of the mail settings: invented, at a port of this Mac where
+# nothing listens.
+INVENTED_MAIL = {'SCHEME': 'smtp', 'HOST': '127.0.0.1', 'PORT': '1', 'USERNAME': 'rehearsal@example.invalid',
+                 'PASSWORD': '"zzqq #1 pa$s word"', 'FROM_ADDRESS': '"rehearsal@example.invalid"'}
 EXTENSIONS = (
     'ctype', 'dom', 'fileinfo', 'filter', 'gd', 'hash', 'iconv', 'intl', 'json', 'libxml', 'mbstring',
     'openssl', 'pcre', 'pdo', 'pdo_sqlite', 'session', 'tokenizer', 'zlib',
@@ -137,11 +150,7 @@ td { text-align: center; padding: 25;}
 
 
 class Stop(Exception):
-    """A failure the owner can do something about: one sentence, in Russian and in English."""
-
-    def __init__(self, ru: str, en: str):
-        super().__init__(en)
-        self.ru, self.en = ru, en
+    """A failure the owner can do something about: one sentence."""
 
 
 class Unreachable(Exception):
@@ -179,19 +188,15 @@ def note(text: str) -> None:
                 log.write(time.strftime('%Y-%m-%d %H:%M:%S ') + line + '\n')
 
 
-def show(text: str) -> None:
+def say(text: str) -> None:
     note(text)
     # The terminal window may have been closed.
     with contextlib.suppress(OSError, ValueError):
         print(redact(text), flush=True)
 
 
-def say(ru: str, en: str) -> None:
-    show(f'{ru}\n    {en}')
-
-
 def report(problem: Stop) -> None:
-    show(f'ОШИБКА: {problem.ru}\nERROR:  {problem.en}')
+    say(f'ERROR: {problem}')
 
 
 SIGNALS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT)
@@ -230,10 +235,9 @@ def child_env(**extra: str) -> dict:
     return env
 
 
-def run(command, what, cwd: Path = ROOT, env=None, stdin=None, quiet: bool = False, timeout: int = 1800) -> bytes:
+def run(command, what: str, cwd: Path = ROOT, env=None, stdin=None, quiet: bool = False, timeout: int = 1800) -> bytes:
     command = [str(part) for part in command]
     note('$ ' + ' '.join(command))
-    ru, en = what
     try:
         done = subprocess.run(
             command, cwd=str(cwd), env=env or child_env(), input=stdin, timeout=timeout,
@@ -242,14 +246,12 @@ def run(command, what, cwd: Path = ROOT, env=None, stdin=None, quiet: bool = Fal
         )
     except (OSError, subprocess.TimeoutExpired) as error:
         note(f'{type(error).__name__}: {command[0]}')
-        raise Stop(f'Не удалось выполнить «{ru}»: смотрите deploy.log и запустите deploy.command снова.',
-                   f'Could not run "{en}": see deploy.log and run deploy.command again.')
+        raise Stop(f'Could not run "{what}": see deploy.log and run deploy.command again.')
     output = done.stderr if quiet else done.stdout + done.stderr
     if output and (not quiet or done.returncode):
         note('\n'.join(output.decode('utf-8', 'replace').splitlines()[-80:]))
     if done.returncode:
-        raise Stop(f'Не удалось выполнить «{ru}»: исправьте то, что написано в deploy.log, и запустите снова.',
-                   f'"{en}" failed: fix what deploy.log says and run it again.')
+        raise Stop(f'"{what}" failed: fix what deploy.log says and run it again.')
     return done.stdout
 
 
@@ -293,8 +295,7 @@ def find_tools() -> None:
             missing.append(name)
     if missing:
         names = ', '.join(missing)
-        raise Stop(f'Установите на этом Mac: {names} (PHP 8.5, Node 22 или новее).',
-                   f'Install on this Mac: {names} (PHP 8.5, Node 22 or newer).')
+        raise Stop(f'Install on this Mac: {names} (PHP 8.5, Node 22 or newer).')
 
 
 def composer_command() -> list:
@@ -308,11 +309,11 @@ def composer_command() -> list:
 
 def git(*arguments, stdin=None) -> bytes:
     return run([TOOLS['git'], '--no-optional-locks', '-c', 'core.quotepath=off', *arguments],
-               ('чтение Git', 'reading Git'), stdin=stdin, quiet=True)
+               'reading Git', stdin=stdin, quiet=True)
 
 
 def lint(code: bytes) -> None:
-    run([TOOLS['php'], '-l'], ('проверка PHP-скрипта', 'checking a PHP script'), stdin=code, quiet=True)
+    run([TOOLS['php'], '-l'], 'checking a PHP script', stdin=code, quiet=True)
 
 
 COMMIT = ''  # what this run sends: read once, so that a commit made meanwhile changes nothing
@@ -342,15 +343,40 @@ def committed_files(folder: str) -> list:
 
 # --- local gates ---------------------------------------------------------------------------
 
+def written_forms(raw: str) -> set:
+    """A value of .env as it may turn up: as written, without its quotes, and inside JSON."""
+    forms = set()
+    for value in (raw, plain(raw)):
+        escaped = json.dumps(value)[1:-1]
+        forms |= {value, escaped, escaped.replace('/', '\\/')}
+    return forms
+
+
 class Settings:
     def __init__(self):
-        self.site = os.environ.get('DEPLOY_SITE_URL', '').rstrip('/')
-        self.host = os.environ.get('DEPLOY_FTP_HOST', '')
-        # Taken out of the environment at once: no program started from here may inherit them.
-        self.user = os.environ.pop('DEPLOY_FTP_USER', '')
-        self.password = os.environ.pop('DEPLOY_FTP_PASSWORD', '')
+        local: dict = {}
+        # A .env that is missing or cannot be read is reported by the check of this Mac's data.
+        with contextlib.suppress(Stop, OSError, UnicodeError):
+            local = read_env()
+
+        def setting(name: str) -> str:
+            # Taken out of the environment at once: no program started from here may inherit the login.
+            return os.environ.pop(name, '') or plain(local.get(name, ''))
+
+        self.site = setting('DEPLOY_SITE_URL').rstrip('/')
+        self.host = setting('DEPLOY_FTP_HOST')
+        self.user = setting('DEPLOY_FTP_USER')
+        self.password = setting('DEPLOY_FTP_PASSWORD')
         secret(self.password, key=True)
         secret(self.user)
+        for form in written_forms(local.get('DEPLOY_MAIL_PASSWORD', '')):
+            secret(form, key=True)
+        for form in written_forms(local.get('DEPLOY_MAIL_USERNAME', '')):
+            secret(form)
+        # Each value exactly as .env writes it, None where it has no line. Empty without
+        # DEPLOY_MAIL_HOST: the server's mail is then left to the server.
+        self.mail = {name: local.get(f'DEPLOY_MAIL_{name}') for name in MAIL_SETTINGS} \
+            if plain(local.get('DEPLOY_MAIL_HOST', '')) else {}
 
 
 def check_settings(settings: Settings) -> None:
@@ -359,10 +385,25 @@ def check_settings(settings: Settings) -> None:
         ('DEPLOY_FTP_USER', settings.user), ('DEPLOY_FTP_PASSWORD', settings.password)) if not value]
     if missing:
         names = ', '.join(missing)
-        raise Stop(f'Запускайте deploy.command: не заданы {names}.', f'Start deploy.command: {names} not set.')
+        raise Stop(f'Set {names} in .env.')
     if not re.fullmatch(r'https://[a-z0-9.-]+', settings.site):
-        raise Stop('Исправьте DEPLOY_SITE_URL в deploy.command: нужен адрес вида https://имя без пути.',
-                   'Fix DEPLOY_SITE_URL in deploy.command: it must be https://name without a path.')
+        raise Stop('Fix DEPLOY_SITE_URL in .env: it must be https://name without a path.')
+
+
+def check_mail(settings: Settings) -> None:
+    """SMTP is set up whole or not at all, in values the server can read. Only names are told."""
+    if not settings.mail:
+        return
+    # An empty scheme is an answer: the port then decides.
+    empty = [f'DEPLOY_MAIL_{name}' for name, raw in settings.mail.items()
+             if raw is None or (name != 'SCHEME' and (raw.startswith('#') or plain(raw).lower() in NO_VALUE))]
+    if empty:
+        names = ', '.join(empty)
+        raise Stop(f'Fill in {names} in .env, or take DEPLOY_MAIL_HOST out: SMTP needs the whole set.')
+    unreadable = [f'DEPLOY_MAIL_{name}' for name, raw in settings.mail.items() if not READABLE.fullmatch(raw)]
+    if unreadable:
+        names = ', '.join(unreadable)
+        raise Stop(f'Correct {names} in .env: one line, quotes closed, spaces and # only inside them, no ${{...}}.')
 
 
 def uncommitted() -> list:
@@ -385,21 +426,18 @@ def warn_uncommitted() -> None:
         return
     note('not included: ' + ', '.join(changed))
     names = ', '.join(changed[:12]) + (f' (+{len(changed) - 12}, deploy.log)' if len(changed) > 12 else '')
-    say(f'ВНИМАНИЕ: отправляется коммит {COMMIT[:8]}, незакоммиченное не входит ({len(changed)}): {names}.',
-        f'WARNING: commit {COMMIT[:8]} is sent; uncommitted changes are not included ({len(changed)}): {names}.')
+    say(f'WARNING: commit {COMMIT[:8]} is sent; uncommitted changes are not included ({len(changed)}): {names}.')
     if 'deploy/deploy.py' in changed:
-        say('ВНИМАНИЕ: сам deploy.py изменен и работает так, как лежит в папке.',
-            'WARNING: deploy.py itself is changed and runs as it is in the folder.')
+        say('WARNING: deploy.py itself is changed and runs as it is in the folder.')
     if {'package.json', 'package-lock.json'} & set(changed):
-        say('ВНИМАНИЕ: фронтенд собирается с библиотеками из node_modules, они могут отличаться от коммита.',
-            'WARNING: the front end is built with node_modules, which may differ from the commit.')
+        say('WARNING: the front end is built with node_modules, which may differ from the commit.')
 
 
 def read_env() -> dict:
     """The settings of this Mac, each value exactly as it is written."""
     path = ROOT / '.env'
     if not path.is_file():
-        raise Stop('Верните файл .env в папку проекта.', 'Put the .env file back into the project folder.')
+        raise Stop('Put the .env file back into the project folder.')
     values = {}
     for line in path.read_text(encoding='utf-8').splitlines():
         match = re.match(r'\s*(?:export\s+)?([A-Z][A-Z0-9_]*)\s*=(.*)\Z', line)
@@ -409,6 +447,11 @@ def read_env() -> dict:
 
 
 def plain(raw: str) -> str:
+    """A value without its quotes and its comment, as PHP reads it from .env."""
+    quoted = re.match(r'"((?:[^"\\]|\\.)*)"', raw)
+    if quoted:
+        controls = {'f': '\f', 'n': '\n', 'r': '\r', 't': '\t', 'v': '\v'}
+        return re.sub(r'\\(.)', lambda match: controls.get(match[1], match[1]), quoted[1])
     if raw[:1] in ('"', "'"):
         return raw[1:].split(raw[0])[0]
     return raw.split(' #')[0].strip()
@@ -422,18 +465,15 @@ def check_local_data() -> tuple:
     key_file = plain(env.get('WIRECHAT_APP_KEY_FILE', ''))
     if key_file:
         if not re.fullmatch(r'keys/[\w.-]+', key_file) or not (ROOT / key_file).is_file():
-            raise Stop('Укажите в .env WIRECHAT_APP_KEY_FILE как существующий файл в папке keys/.',
-                       'Point WIRECHAT_APP_KEY_FILE in .env at an existing file in keys/.')
+            raise Stop('Point WIRECHAT_APP_KEY_FILE in .env at an existing file in keys/.')
         for line in (ROOT / key_file).read_text(encoding='utf-8').split():
             secret(line, key=True)
     elif not plain(env.get('APP_KEY', '')):
-        raise Stop('Верните ключ приложения: в .env нет ни APP_KEY, ни WIRECHAT_APP_KEY_FILE.',
-                   'Restore the application key: .env has neither APP_KEY nor WIRECHAT_APP_KEY_FILE.')
+        raise Stop('Restore the application key: .env has neither APP_KEY nor WIRECHAT_APP_KEY_FILE.')
     if not DATABASE.is_file():
-        raise Stop('Верните базу database/database.sqlite.', 'Restore database/database.sqlite.')
+        raise Stop('Restore database/database.sqlite.')
     if not IDENTITY.is_file():
-        raise Stop('Выполните php artisan android:identity-key: у сервера нет ключа для приложения.',
-                   'Run php artisan android:identity-key: there is no server identity key for the app.')
+        raise Stop('Run php artisan android:identity-key: there is no server identity key for the app.')
     return env, key_file
 
 
@@ -447,15 +487,14 @@ def check_android() -> None:
                 if path not in held]
     if missing:
         names = ', '.join(missing)
-        raise Stop(f'Верните файлы Android-сборки: {names}.', f'Restore the files of the Android build: {names}.')
+        raise Stop(f'Restore the files of the Android build: {names}.')
     script = committed('android/environment.sh').decode('utf-8') + (
         '\nfor tool in apksigner zipalign aapt2 keytool java node python3 curl openssl; do '
         'command -v "$tool" >/dev/null || { echo "missing $tool"; exit 0; }; done; java -version 2>&1')
     output = run(['/bin/bash', '-c', script],
-                 ('проверка Android SDK', 'checking the Android SDK')).decode('utf-8', 'replace')
+                 'checking the Android SDK').decode('utf-8', 'replace')
     if 'missing ' in output or not re.search(r'version "21[."]', output):
-        raise Stop('Установите JDK 21 и Android SDK с build-tools 36.0.0 (см. android/README.md).',
-                   'Install JDK 21 and the Android SDK with build-tools 36.0.0 (see android/README.md).')
+        raise Stop('Install JDK 21 and the Android SDK with build-tools 36.0.0 (see android/README.md).')
 
 
 def check_ftp_certificate(settings: Settings) -> None:
@@ -466,11 +505,9 @@ def check_ftp_certificate(settings: Settings) -> None:
         ftp.auth()
         ftp.quit()
     except ssl.SSLCertVerificationError:
-        raise Stop(f'Исправьте DEPLOY_FTP_HOST: сертификат FTP-сервера {settings.host} не проходит проверку.',
-                   f'Fix DEPLOY_FTP_HOST: the certificate of the FTP server {settings.host} does not verify.')
+        raise Stop(f'Fix DEPLOY_FTP_HOST: the certificate of the FTP server {settings.host} does not verify.')
     except ftplib.all_errors:
-        raise Stop(f'Проверьте интернет и DEPLOY_FTP_HOST: нет защищенной связи с {settings.host}:21.',
-                   f'Check the network and DEPLOY_FTP_HOST: no encrypted connection to {settings.host}:21.')
+        raise Stop(f'Check the network and DEPLOY_FTP_HOST: no encrypted connection to {settings.host}:21.')
     finally:
         ftp.close()
 
@@ -480,11 +517,9 @@ def check_site_certificate(settings: Settings) -> None:
     try:
         fetch(settings.site + '/', timeout=30)
     except ssl.SSLCertVerificationError:
-        raise Stop(f'Выпустите в панели хостинга SSL-сертификат для {name}: нынешний не проходит проверку.',
-                   f'Issue an SSL certificate for {name} in the hosting panel: the present one does not verify.')
+        raise Stop(f'Issue an SSL certificate for {name} in the hosting panel: the present one does not verify.')
     except Unreachable:
-        raise Stop(f'Проверьте в панели хостинга поддомен {name}: сайт не отвечает по HTTPS.',
-                   f'Check the subdomain {name} in the hosting panel: the site does not answer over HTTPS.')
+        raise Stop(f'Check the subdomain {name} in the hosting panel: the site does not answer over HTTPS.')
 
 
 # --- the package ---------------------------------------------------------------------------
@@ -521,17 +556,17 @@ def export(folder: str, target: Path, accept) -> list:
 def build_package(settings: Settings) -> dict:
     """Server path to (file on this Mac, mode). Built under .deploy/, the live folders stay as they are."""
     if not (ROOT / 'node_modules').is_dir():
-        raise Stop('Выполните npm ci в папке проекта.', 'Run npm ci in the project folder.')
+        raise Stop('Run npm ci in the project folder.')
     clear_stage()
     STAGE.mkdir(parents=True)
     wanted = export('.', STAGE, lambda path: not path.startswith(UNSHIPPED))
     run(composer_command() + ['install', '--no-dev', '--no-scripts', '--no-plugins', '--prefer-dist',
                               '--optimize-autoloader', '--no-interaction', '--no-progress'],
-        ('установка PHP-библиотек', 'installing the PHP libraries'), cwd=STAGE)
+        'installing the PHP libraries', cwd=STAGE)
     link = STAGE / 'node_modules'
     link.symlink_to(ROOT / 'node_modules')
     try:
-        build = ('сборка фронтенда', 'building the frontend')
+        build = 'building the frontend'
         environment = child_env(VITE_REVERB_APP_KEY='')
         run([TOOLS['node'], 'resources/js/build-assets.mjs'], build, cwd=STAGE, env=environment)
         run([TOOLS['node'], 'node_modules/vite/bin/vite.js', 'build'], build, cwd=STAGE, env=environment)
@@ -559,7 +594,7 @@ def build_package(settings: Settings) -> dict:
 def rehearse(settings: Settings, files: dict) -> None:
     """The server's part, done here first: the very script the server runs unpacks and swaps the very
     package that is sent, and the result compiles on its own. No data and no database take part."""
-    what = ('проверка серверного пакета', 'checking the server package')
+    what = 'checking the server package'
     folder = WORK / 'rehearsal'
     web, app = folder / 'web', folder / 'web' / 'wirechat-app'
     shutil.rmtree(folder, ignore_errors=True)
@@ -568,7 +603,8 @@ def rehearse(settings: Settings, files: dict) -> None:
         token = secrets.token_hex(16)
         job = {'id': 'rehearsal', 'base': 'wirechat-app', 'token': digest(token.encode()),
                'expires': int(time.time()) + 900}
-        for kind, entries in (('code', code_entries(files, 'wirechat-app')), ('env', env_entries(settings))):
+        packs = (('code', code_entries(files, 'wirechat-app')), ('env', env_entries(settings, INVENTED_MAIL)))
+        for kind, entries in packs:
             pack = Pack(entries)
             with open(app / '.deploy' / f'{kind}.pack', 'wb') as archive:
                 for chunk in iter(lambda: pack.read(MIB), b''):
@@ -589,8 +625,7 @@ def rehearse(settings: Settings, files: dict) -> None:
 
         def step(name: str, index: int = 0) -> None:
             if not ask(name, index).get('ok'):
-                raise Stop(f'Передайте разработчику deploy.log: серверный шаг «{name}» не работает.',
-                           f'Give deploy.log to the developer: the server step "{name}" does not work.')
+                raise Stop(f'Give deploy.log to the developer: the server step "{name}" does not work.')
 
         # What a run that did not finish left behind goes with the first part.
         for leftover in ('next-dead', 'old-dead'):
@@ -598,8 +633,7 @@ def rehearse(settings: Settings, files: dict) -> None:
         for part in range(len(job['code']['members'])):
             step('code', part)
         if list((app / '.deploy').glob('*-dead')):
-            raise Stop('Передайте разработчику: остатки прерванного запуска не убираются.',
-                       'Tell the developer: what an interrupted run left behind is not removed.')
+            raise Stop('Tell the developer: what an interrupted run left behind is not removed.')
         rehearse_check(app / '.env', ask)
         closed = app / 'storage' / 'framework' / 'maintenance.php'
         step('idle')
@@ -611,12 +645,10 @@ def rehearse(settings: Settings, files: dict) -> None:
         step('swap')
         step('reopen')
         if not opened or not closed.exists():
-            raise Stop('Передайте разработчику: режим обслуживания снимается не тогда, когда нужно.',
-                       'Tell the developer: the maintenance mode is lifted at the wrong moment.')
+            raise Stop('Tell the developer: the maintenance mode is lifted at the wrong moment.')
         private = ('storage/framework/sessions', 'bootstrap/cache')
         if any((app / folder).stat().st_mode & 0o777 != 0o700 for folder in private):
-            raise Stop('Передайте разработчику: папка сессий или настроек на сервере открыта другим.',
-                       'Tell the developer: the folder of the sessions or cached settings is left open to others.')
+            raise Stop('Tell the developer: the folder of the sessions or cached settings is left open to others.')
         rehearse_env(settings, app / '.env', step)
         # In one process, as the server's last step does it.
         compile_all = (
@@ -641,20 +673,27 @@ def rehearse(settings: Settings, files: dict) -> None:
         environment = child_env(
             APP_ENV='production', APP_KEY='base64:' + base64.b64encode(os.urandom(32)).decode(),
             APP_URL=settings.site, CACHE_STORE='array', SESSION_DRIVER='array', QUEUE_CONNECTION='sync',
-            BROADCAST_CONNECTION='null')
+            BROADCAST_CONNECTION='null', MAIL_MAILER='smtp',
+            **{f'MAIL_{name}': plain(raw) for name, raw in INVENTED_MAIL.items()})
         run([TOOLS['php'], '-r', compile_all], what, cwd=app, env=environment)
         # The cron's script stays silent and changes nothing while there is no data.
         if run([TOOLS['php'], 'wc-cron.php'], what, cwd=web, quiet=True):
-            raise Stop('Передайте разработчику deploy.log: скрипт cron отвечает не пустотой.',
-                       'Give deploy.log to the developer: the cron script does not answer with nothing.')
+            raise Stop('Give deploy.log to the developer: the cron script does not answer with nothing.')
+        # The server's check of the mail, at a port where nothing listens: it gets as far as connecting,
+        # says why it failed without the login, and removes the script.
+        reply = ask('mail')
+        said = ' '.join(map(str, reply.get('notes', [])))
+        private = [plain(INVENTED_MAIL[name]) for name in ('USERNAME', 'PASSWORD')]
+        if not reply.get('ok') or '127.0.0.1:1' not in said or any(value in said for value in private) \
+                or (web / 'runner.php').exists():
+            note(said)
+            raise Stop('Tell the developer: the check of the mail on the server does not work.')
         for required in ('index.php', 'wc-cron.php', 'build/manifest.json', 'brand/favicon.svg',
                          *(f'vendor/wirechat/{name}' for name in RUNTIME)):
             if not (web / required).is_file():
-                raise Stop(f'Передайте разработчику: после установки в папке сайта нет {required}.',
-                           f'Tell the developer: {required} is missing from the web folder after installing.')
+                raise Stop(f'Tell the developer: {required} is missing from the web folder after installing.')
         if list(folder.rglob('*.sqlite')):
-            raise Stop('Сообщите разработчику: при проверке пакета появилась вторая база.',
-                       'Tell the developer: a second database appeared while checking the package.')
+            raise Stop('Tell the developer: a second database appeared while checking the package.')
     finally:
         shutil.rmtree(folder, ignore_errors=True)
 
@@ -662,36 +701,38 @@ def rehearse(settings: Settings, files: dict) -> None:
 def rehearse_check(path: Path, ask) -> None:
     """The server step before the site is closed: an invented .env that PHP cannot read is refused
     by the number of its line, and nothing of its value is told."""
-    path.write_bytes(b'APP_NAME="two\nlines"\nMAIL_PASSWORD=zzqq unquoted\n')
+    path.write_bytes(b'APP_NAME="two\nlines"\nOWN_PASSWORD=zzqq unquoted\n')
     refusal = ask('check')
     error = str(refusal.get('error', ''))
-    path.write_bytes(b'\xef\xbb\xbfAPP_NAME="a b"\nMAIL_PASSWORD="zzqq quoted"\n')
+    path.write_bytes(b'\xef\xbb\xbfAPP_NAME="a b"\nOWN_PASSWORD="zzqq quoted"\n')
     if refusal.get('ok') is not False or 'line 3' not in error or 'zzqq' in error or not ask('check').get('ok'):
-        raise Stop('Передайте разработчику: сервер не распознает нечитаемый .env.',
-                   'Tell the developer: the server does not recognise a .env that cannot be read.')
+        raise Stop('Tell the developer: the server does not recognise a .env that cannot be read.')
     path.unlink()
 
 
 def rehearse_env(settings: Settings, path: Path, step) -> None:
     """The server step that rewrites the deploy's own settings, run on an invented .env: its own
     keys old, doubled, missing and hidden in a comment or in another value, and lines that are not
-    its own. Twice, as a step that got no answer is sent again."""
+    its own, with invented mail settings. Twice, as a step that got no answer is sent again."""
     before = (b'\xef\xbb\xbf# by hand\r\nAPP_KEY=base64:rehearsal\n"APP_ENV"=local\nAPP_ENV=local\n'
               b'export APP_DEBUG=true\r\n'
-              b'APP_URL="http://old.example"\nMAIL_PASSWORD="a #b=c"\nHAND="two\nAPP_URL=inside a value\n"\n'
+              b'APP_URL="http://old.example"\nOWN_PASSWORD="a #b=c"\nHAND="two\nAPP_URL=inside a value\n"\n'
+              b'MAIL_MAILER=log\nMAIL_PASSWORD="old"\nMAIL_PASSWORD="two\nMAIL_HOST=inside a value\n"\n'
               b'# CACHE_STORE=commented\nAPP_DEBUG=true\nSESSION_DRIVER=database')
-    after = (b'\xef\xbb\xbf# by hand\r\nAPP_KEY=base64:rehearsal\n"APP_ENV"=production\nAPP_ENV=production\n'
+    after = (b'\xef\xbb\xbf# by hand\r\nAPP_KEY=base64:rehearsal\n"APP_ENV"=production\n'
              b'export APP_DEBUG=false\r\n'
-             b'APP_URL=' + settings.site.encode() + b'\nMAIL_PASSWORD="a #b=c"\nHAND="two\nAPP_URL=inside a value\n"\n'
-             b'# CACHE_STORE=commented\nAPP_DEBUG=false\nSESSION_DRIVER=file\nSESSION_SECURE_COOKIE=true\n'
-             b'CACHE_STORE=file\nQUEUE_CONNECTION=deferred\nBROADCAST_CONNECTION=null\n')
+             b'APP_URL=' + settings.site.encode() + b'\nOWN_PASSWORD="a #b=c"\nHAND="two\nAPP_URL=inside a value\n"\n'
+             b'MAIL_MAILER=smtp\nMAIL_PASSWORD="zzqq #1 pa$s word"\n'
+             b'# CACHE_STORE=commented\nSESSION_DRIVER=file\nSESSION_SECURE_COOKIE=true\n'
+             b'CACHE_STORE=file\nQUEUE_CONNECTION=deferred\nBROADCAST_CONNECTION=null\n'
+             b'MAIL_SCHEME=smtp\nMAIL_HOST=127.0.0.1\nMAIL_PORT=1\nMAIL_USERNAME=rehearsal@example.invalid\n'
+             b'MAIL_FROM_ADDRESS="rehearsal@example.invalid"\n')
     path.write_bytes(before)
     path.chmod(0o644)
     for _ in range(2):
         step('env')
         if path.read_bytes() != after or path.stat().st_mode & 0o777 != 0o600:
-            raise Stop('Передайте разработчику: шаг «env» меняет в .env не то или не закрывает его.',
-                       'Tell the developer: the step "env" changes the wrong lines of .env or leaves it open.')
+            raise Stop('Tell the developer: the step "env" changes the wrong lines of .env or leaves it open.')
     # Its made-up settings take no part in what follows.
     path.unlink()
 
@@ -706,11 +747,10 @@ def verify_package(files: dict) -> None:
     for required in ('vendor/autoload.php', 'bootstrap/autoload.php', 'app/Application.php',
                      'public/build/manifest.json', *(f'public/vendor/wirechat/{name}' for name in RUNTIME)):
         if required not in files:
-            raise Stop(f'Почините сборку: в пакете нет {required}.', f'Fix the build: {required} is not in the package.')
+            raise Stop(f'Fix the build: {required} is not in the package.')
     if forbidden:
         names = ', '.join(forbidden[:5])
-        raise Stop(f'Уберите из Git то, что нельзя отправлять (запрещенный файл или секрет): {names}.',
-                   f'Take out of Git what must not be sent (a forbidden file or a secret): {names}.')
+        raise Stop(f'Take out of Git what must not be sent (a forbidden file or a secret): {names}.')
 
 
 def package_size(files: dict) -> int:
@@ -796,8 +836,7 @@ class Remote:
             ftp.login(self.settings.user, self.settings.password)
         except ftplib.error_perm:
             ftp.close()
-            raise Stop('Проверьте в панели хостинга FTP-аккаунт: логин и пароль из deploy.command не приняты.',
-                       'Check the FTP account in the hosting panel: the login in deploy.command was refused.')
+            raise Stop('Check the FTP account in the hosting panel: the login in .env was refused.')
         ftp.prot_p()
         ftp.voidcmd('TYPE I')
         self.ftp = ftp
@@ -841,8 +880,7 @@ class Remote:
         with contextlib.suppress(ftplib.error_perm):
             self.live().mkd(path)
         if not self.is_folder(path):
-            raise Stop(f'Разрешите FTP-аккаунту запись: не удалось создать папку {path}.',
-                       f'Allow the FTP account to write: the folder {path} could not be created.')
+            raise Stop(f'Allow the FTP account to write: the folder {path} could not be created.')
 
     def entries(self, path: str) -> dict:
         try:
@@ -876,8 +914,7 @@ class Remote:
                 connection.unwrap()
         ftp.voidresp()
         if self.size(path) != sent:
-            raise Stop('Проверьте место на хостинге: файл дошел не полностью, запустите deploy.command снова.',
-                       'Check the space on the hosting: a file arrived incomplete, run deploy.command again.')
+            raise Stop('Check the space on the hosting: a file arrived incomplete, run deploy.command again.')
         return sent
 
     def put(self, path: str, data: bytes, mode: int = 0o644) -> None:
@@ -907,8 +944,7 @@ class Remote:
                 connection.unwrap()
         ftp.voidresp()
         if buffer.tell() != size:
-            raise Stop('Запустите deploy.command снова: файл с хостинга пришел не полностью.',
-                       'Run deploy.command again: a file from the hosting arrived incomplete.')
+            raise Stop('Run deploy.command again: a file from the hosting arrived incomplete.')
         return buffer.getvalue()
 
     def delete(self, path: str) -> None:
@@ -920,8 +956,7 @@ class Remote:
             self.live().sendcmd(f'SITE CHMOD {mode:o} {path}')
         except (ftplib.error_perm, ftplib.error_temp):
             if required:
-                raise Stop(f'Разрешите на FTP смену прав (SITE CHMOD): не удалось закрыть от других {path}.',
-                           f'Allow changing permissions over FTP (SITE CHMOD): {path} could not be closed to others.')
+                raise Stop(f'Allow changing permissions over FTP (SITE CHMOD): {path} could not be closed to others.')
 
 
 # --- the server ----------------------------------------------------------------------------
@@ -962,8 +997,7 @@ def find_web_folder(remote: Remote, settings: Settings) -> tuple:
             remote.delete(posixpath.join(folder, name))
     if web is None:
         host = urlsplit(settings.site).netloc
-        raise Stop(f'Направьте корень {host} в панели хостинга в папку, доступную этому FTP-аккаунту.',
-                   f'Point the document root of {host} in the hosting panel at a folder of this FTP account.')
+        raise Stop(f'Point the document root of {host} in the hosting panel at a folder of this FTP account.')
     date = reply.headers.get('date')
     return web, parsedate_to_datetime(date).timestamp() - time.time() if date else 0.0, second
 
@@ -1021,8 +1055,7 @@ def choose_application_folder(remote: Remote, web: str) -> str:
                  if remote.size(posixpath.join(place, 'database/database.sqlite')) is not None]
     if len(installed) > 1:
         names = ', '.join(installed)
-        raise Stop(f'Оставьте на сервере одну установку: базы найдены в нескольких папках ({names}).',
-                   f'Keep one installation on the server: databases were found in several folders ({names}).')
+        raise Stop(f'Keep one installation on the server: databases were found in several folders ({names}).')
     if installed or ours:
         return (installed or ours)[0]
     for folder in wanted:
@@ -1030,8 +1063,7 @@ def choose_application_folder(remote: Remote, web: str) -> str:
         if free_to_take(remote, folder, expected):
             return folder
     names = ', '.join(wanted)
-    raise Stop(f'Освободите на хостинге папку для приложения ({names}): в них чужие файлы.',
-               f'Empty a folder for the application on the hosting ({names}): they hold other files.')
+    raise Stop(f'Empty a folder for the application on the hosting ({names}): they hold other files.')
 
 
 def outside_own_block(htaccess: str) -> str:
@@ -1067,15 +1099,13 @@ def guard_web_folder(remote: Remote, settings: Settings, web: str) -> None:
     foreign = index is not None and not front
     foreign = foreign or ('wc-deploy' not in rules and bool(foreign_rules(rules)))
     if foreign or remote.size(posixpath.join(web, 'wp-config.php')) is not None:
-        raise Stop(f'Освободите папку сайта {web}: в ней файлы другого сайта (index.php или .htaccess).',
-                   f'Empty the web folder {web}: it holds another site\'s files (index.php or .htaccess).')
+        raise Stop(f'Empty the web folder {web}: it holds another site\'s files (index.php or .htaccess).')
     if front or 'wc-deploy' in rules:
         return
     # Never deployed to: its js/, vendor/ and brand/ would be replaced, so a static site must not be there.
     names = remote.listing(web)
     if names is None:
-        raise Stop(f'Разрешите FTP-аккаунту читать список файлов папки сайта {web}.',
-                   f'Allow the FTP account to list the files of the web folder {web}.')
+        raise Stop(f'Allow the FTP account to list the files of the web folder {web}.')
     others = [name for name in names
               if name not in WEB_DEFAULTS and not name.startswith(('wc-run-', 'wc-canary-'))
               and not name.endswith('.wc-up')]
@@ -1083,8 +1113,7 @@ def guard_web_folder(remote: Remote, settings: Settings, web: str) -> None:
         others.remove('index.html')
     if others:
         found = ', '.join(others[:8]) + (f' (+{len(others) - 8})' if len(others) > 8 else '')
-        raise Stop(f'Очистите в панели хостинга папку сайта {web}: в ней уже есть файлы ({found}).',
-                   f'Empty the web folder {web} in the hosting panel: it already holds files ({found}).')
+        raise Stop(f'Empty the web folder {web} in the hosting panel: it already holds files ({found}).')
 
 
 def php_bytes(value: str) -> int:
@@ -1154,9 +1183,7 @@ def addresses(settings: Settings, web: str, app: str, home: str, files: list, el
 def exposed(url: str) -> Stop:
     path = urlsplit(url)
     address = f'{path.scheme}://{path.netloc}{posixpath.dirname(path.path)}'
-    return Stop(f'Включите на хостинге .htaccess (AllowOverride) или направьте корень сайта на public/: '
-                f'файлы приложения открываются по {address}.',
-                f'Enable .htaccess (AllowOverride) on the hosting or point the document root at public/: '
+    return Stop(f'Enable .htaccess (AllowOverride) on the hosting or point the document root at public/: '
                 f'files of the application answer at {address}.')
 
 
@@ -1192,8 +1219,7 @@ def prove_closed(remote: Remote, settings: Settings, web: str, app: str, second:
         # The positive control: without it a wrong address would "prove" everything closed.
         reply = fetch(f'{settings.site}/{control}')
         if reply.status != 200 or reply.body.strip() != public:
-            raise Stop(f'Разрешите в .htaccess директивы Require: сайт отвечает {reply.status} на обычный файл.',
-                       f'Allow Require in .htaccess: the site answers {reply.status} for an ordinary file.')
+            raise Stop(f'Allow Require in .htaccess: the site answers {reply.status} for an ordinary file.')
         for url, strict in addresses(settings, web, app, remote.home, private, True):
             try:
                 reply = fetch(url, follow=0 if strict else 5, timeout=30)
@@ -1250,9 +1276,7 @@ def check_rules_accepted(remote: Remote, settings: Settings, web: str) -> None:
     finally:
         remote.delete(path)
     if reply.status != 200 or reply.body.strip() != token.encode():
-        raise Stop(f'Разрешите на хостинге .htaccess (AllowOverride All): с его правилами сайт отвечает '
-                   f'{reply.status} на обычный файл.',
-                   f'Allow .htaccess on the hosting (AllowOverride All): with its rules the site answers '
+        raise Stop(f'Allow .htaccess on the hosting (AllowOverride All): with its rules the site answers '
                    f'{reply.status} for an ordinary file.')
 
 
@@ -1267,12 +1291,10 @@ def ask_host(remote: Remote, settings: Settings, web: str, base: str, skew: floa
     finally:
         remote.delete(posixpath.join(web, name))
     if reply.body.lstrip().startswith(b'<?php'):
-        raise Stop('Включите в панели хостинга PHP для поддомена: сервер отдает PHP-файлы как текст.',
-                   'Enable PHP for the subdomain in the hosting panel: the server sends PHP files as text.')
+        raise Stop('Enable PHP for the subdomain in the hosting panel: the server sends PHP files as text.')
     answer = reply.json()
     if reply.status != 200 or not isinstance(answer, dict):
-        raise Stop(f'Выберите в панели хостинга PHP 8.5 для поддомена: проверочный скрипт ответил {reply.status}.',
-                   f'Select PHP 8.5 for the subdomain in the hosting panel: the probe answered {reply.status}.')
+        raise Stop(f'Select PHP 8.5 for the subdomain in the hosting panel: the probe answered {reply.status}.')
     note('host: ' + json.dumps({k: v for k, v in answer.items() if k != 'extensions'}))
     return answer
 
@@ -1287,37 +1309,31 @@ def needed_extensions() -> set:
 
 
 def judge_host(host: dict, needed: set, space: int) -> None:
-    ru, en = [], []
-
-    def problem(in_russian: str, in_english: str) -> None:
-        ru.append(in_russian)
-        en.append(in_english)
+    wrong: list = []
 
     if host['id'] < SERVER_PHP:
-        problem(f'выберите PHP 8.5 (сейчас {host["php"]})', f'select PHP 8.5 (it is {host["php"]} now)')
+        wrong.append(f'select PHP 8.5 (it is {host["php"]} now)')
     missing = sorted(needed - {name.lower() for name in host['extensions']})
     if missing:
         names = ', '.join(missing)
-        problem(f'включите расширения PHP {names}', f'enable the PHP extensions {names}')
+        wrong.append(f'enable the PHP extensions {names}')
     if not host['https']:
-        problem('настройте, чтобы PHP видел HTTPS (сейчас нет: мешает прокси перед сервером)',
-                'let PHP see HTTPS (it does not: a proxy sits in front of the server)')
+        wrong.append('let PHP see HTTPS (it does not: a proxy sits in front of the server)')
     if not host['webp']:
-        problem('включите в gd поддержку WebP', 'enable WebP in gd')
+        wrong.append('enable WebP in gd')
     if host['missing']:
         names = ', '.join(host['missing'])
-        problem(f'включите функции PHP {names}', f'enable the PHP functions {names}')
+        wrong.append(f'enable the PHP functions {names}')
     if not host['same_user']:
-        problem('настройте PHP на запуск от имени вашего аккаунта', 'make PHP run as your account')
+        wrong.append('make PHP run as your account')
     if not host['visible']:
-        problem('разрешите PHP видеть папку приложения (open_basedir)',
-                'let PHP see the application folder (open_basedir)')
+        wrong.append('let PHP see the application folder (open_basedir)')
     elif host['same_user'] and not host['application_writable']:
-        problem('разрешите PHP писать в папку приложения', 'let PHP write into the application folder')
+        wrong.append('let PHP write into the application folder')
     if host['free'] is not None and host['free'] < space:
-        problem(f'освободите место: нужно {space // MIB} МБ', f'free some space: {space // MIB} MB are needed')
-    if ru:
-        raise Stop('На хостинге ' + '; '.join(ru) + '.', 'On the hosting ' + '; '.join(en) + '.')
+        wrong.append(f'free some space: {space // MIB} MB are needed')
+    if wrong:
+        raise Stop('On the hosting ' + '; '.join(wrong) + '.')
 
 
 def server_mailer(host: dict):
@@ -1325,39 +1341,44 @@ def server_mailer(host: dict):
     return host['sendmail'] if host['proc_open'] else None
 
 
-def owned_env(settings: Settings) -> dict:
+def owned_env(settings: Settings, mail: dict) -> dict:
     """The settings of the server's .env that belong to the deploy: every run writes them again.
-    All other lines there are the owner's."""
-    return {
+    All other lines there are the owner's. With SMTP (mail) they include the mail settings, each as
+    this Mac's .env writes it; the sender's name is not among them."""
+    owned = {
         'APP_ENV': 'production', 'APP_DEBUG': 'false', 'APP_URL': settings.site,
         # Sessions in files: saving one on each request would take SQLite's write lock every time.
         'SESSION_DRIVER': 'file', 'SESSION_SECURE_COOKIE': 'true', 'CACHE_STORE': 'file',
         # Shared hosting runs no daemon: queued work runs after the response, and there is no Reverb.
         'QUEUE_CONNECTION': 'deferred', 'BROADCAST_CONNECTION': 'null',
     }
+    if mail:
+        owned['MAIL_MAILER'] = 'smtp'
+        owned.update({f'MAIL_{name}': raw for name, raw in mail.items()})
+    return owned
 
 
-def env_entries(settings: Settings):
+def env_entries(settings: Settings, mail: dict):
     """The same, as the pack that the server step "env" reads."""
-    data = json.dumps(owned_env(settings)).encode()
+    data = json.dumps(owned_env(settings, mail)).encode()
     yield 'env', 0o600, len(data), [data]
 
 
 def server_env(settings: Settings, local: dict, host: dict) -> bytes:
     """The server's .env as the first deploy writes it. Kept in memory until sent."""
     name = urlsplit(settings.site).netloc
-    owned = owned_env(settings)
+    owned = owned_env(settings, settings.mail)
     lines = ['# Written by deploy/deploy.py on the first deploy. Later deploys rewrite these only:',
              '# ' + ', '.join(owned)]
     lines += [f'{key}={local[key]}' for key in COPIED_SETTINGS if key in local]
-    mail = server_mailer(host)
-    generated = {
-        **owned,
-        'LOG_CHANNEL': 'daily', 'LOG_LEVEL': 'warning',
-        'MAIL_MAILER': 'sendmail' if mail else 'log', 'MAIL_FROM_ADDRESS': f'noreply@{name}',
-    }
-    if mail:
-        generated['MAIL_SENDMAIL_PATH'] = f'"{mail} -t -i"'
+    generated = {**owned, 'LOG_CHANNEL': 'daily', 'LOG_LEVEL': 'warning'}
+    # Without SMTP of its own: the sendmail of the host where there is one, the log where not.
+    if not settings.mail:
+        mail = server_mailer(host)
+        generated['MAIL_MAILER'] = 'sendmail' if mail else 'log'
+        generated['MAIL_FROM_ADDRESS'] = f'noreply@{name}'
+        if mail:
+            generated['MAIL_SENDMAIL_PATH'] = f'"{mail} -t -i"'
     # None: disk_free_space is switched off, so the application must not call it either.
     if host['free'] is None or host['free'] < 4096 * MIB:
         generated['WIRECHAT_MIN_FREE_MB'] = '0'
@@ -1412,8 +1433,7 @@ class Pack:
                     yield self._member(raw)
                     raw = bytearray()
             if offset != size:
-                raise Stop(f'Запустите deploy.command снова: файл {path} изменился во время отправки.',
-                           f'Run deploy.command again: {path} changed while it was being sent.')
+                raise Stop(f'Run deploy.command again: {path} changed while it was being sent.')
             if size == 0:
                 raw += struct.pack('>HQQII', len(name), 0, 0, mode, 0) + name
         if raw:
@@ -1492,8 +1512,7 @@ def lift_maintenance() -> None:
             with contextlib.suppress(OSError):
                 (framework / name).unlink()
     if (framework / 'down').exists():
-        report(Stop('Выполните php artisan up: сайт на этом Mac остался в режиме обслуживания.',
-                    'Run php artisan up: the site on this Mac is still in maintenance mode.'))
+        report(Stop('Run php artisan up: the site on this Mac is still in maintenance mode.'))
     else:
         marker.unlink()
 
@@ -1517,10 +1536,9 @@ def frozen_database():
             # It runs the code of the folder, committed or not, and that must never stop a deploy. The
             # write lock below holds the database still either way.
             try:
-                run([TOOLS['php'], 'artisan', 'down', '--retry=60'], ('режим обслуживания', 'maintenance mode'))
+                run([TOOLS['php'], 'artisan', 'down', '--retry=60'], 'maintenance mode')
             except Stop:
-                say('ВНИМАНИЕ: сайт на этом Mac не переведен в режим обслуживания; базу держит блокировка записи.',
-                    'WARNING: the site of this Mac is not in maintenance mode; the write lock holds the database.')
+                say('WARNING: the site of this Mac is not in maintenance mode; the write lock holds the database.')
         connection = sqlite3.connect(DATABASE.as_uri() + '?mode=rw', uri=True, timeout=30, isolation_level=None)
         logged = connection.execute('PRAGMA journal_mode').fetchone()[0].lower() == 'wal'
         journal = Path(f'{DATABASE}-wal')
@@ -1535,8 +1553,7 @@ def frozen_database():
             connection.execute('ROLLBACK')
             time.sleep(1)
         else:
-            raise Stop('Остановите на этом Mac то, что пишет в базу (очереди, Reverb), и запустите снова.',
-                       'Stop what writes to the database on this Mac (queues, Reverb) and run it again.')
+            raise Stop('Stop what writes to the database on this Mac (queues, Reverb) and run it again.')
         descriptor = os.open(DATABASE, os.O_RDONLY)
         yield descriptor, os.fstat(descriptor).st_size
     finally:
@@ -1564,8 +1581,7 @@ def database_chunks(descriptor: int, size: int, checksum):
     while left:
         chunk = os.read(descriptor, min(Pack.PART, left))
         if not chunk:
-            raise Stop('Запустите deploy.command снова: база не дочиталась.',
-                       'Run deploy.command again: the database could not be read to its end.')
+            raise Stop('Run deploy.command again: the database could not be read to its end.')
         checksum.update(chunk)
         left -= len(chunk)
         yield chunk
@@ -1604,14 +1620,27 @@ class Runner:
                 if answer.get('ok'):
                     return answer
                 error = str(answer.get('error'))
-                raise Stop(f'Устраните ошибку на сервере и запустите снова: шаг «{step}», {error}',
-                           f'Fix the error on the server and run it again: step "{step}", {error}')
+                raise Stop(f'Fix the error on the server and run it again: step "{step}", {error}')
             if status and status < 500:
                 break
             if attempt < retries:
                 time.sleep(5)
-        raise Stop(f'Запустите deploy.command еще раз: сервер не завершил шаг «{step}» (ответ {status}).',
-                   f'Run deploy.command again: the server did not finish step "{step}" (status {status}).')
+        raise Stop(f'Run deploy.command again: the server did not finish step "{step}" (status {status}).')
+
+
+def prove_mail(runner: Runner) -> None:
+    """The server signs in to the mail server with the settings it now has. Never a stop: the site is
+    up whatever the mail server says."""
+    try:
+        notes = runner.step('mail', retries=0).get('notes', [])
+    except Exception:
+        note(traceback.format_exc())
+        notes = ['the server did not finish the check, see deploy.log.']
+    if notes == ['mail-works']:
+        say('Mail works: the server connected to the mail server and signed in. No letter was sent.')
+    else:
+        reason = ' '.join(map(str, notes))
+        say(f'WARNING: letters will not go out, the server could not sign in to the mail server: {reason}')
 
 
 def wait_for_tasks(runner: Runner, step: str) -> None:
@@ -1620,11 +1649,9 @@ def wait_for_tasks(runner: Runner, step: str) -> None:
         if 'busy' not in runner.step(step).get('notes', []):
             return
         if not attempt:
-            say('Жду, пока на сервере закончится задача по расписанию…',
-                'Waiting for a scheduled task on the server to end…')
+            say('Waiting for a scheduled task on the server to end…')
         time.sleep(10)
-    raise Stop('Запустите deploy.command позже: на сервере все еще идет задача по расписанию.',
-               'Run deploy.command later: a scheduled task is still at work on the server.')
+    raise Stop('Run deploy.command later: a scheduled task is still at work on the server.')
 
 
 def clear_leftovers(remote: Remote, web: str, app: str) -> None:
@@ -1657,8 +1684,7 @@ def prepare_host(remote: Remote, settings: Settings, web: str, app: str, skew: f
     """The application folder, its access rules and what the host says about them."""
     base = posixpath.relpath(app, web)
     if app == web or not re.fullmatch(r'[A-Za-z0-9._/-]+', base):
-        raise Stop('Переименуйте папки на хостинге: в пути есть пробелы или особые знаки.',
-                   'Rename the folders on the hosting: the path has spaces or unusual characters.')
+        raise Stop('Rename the folders on the hosting: the path has spaces or unusual characters.')
     note(f'web folder {web}, application folder {app}')
     remote.make_folders(posixpath.join(app, '.deploy'))
     clear_leftovers(remote, web, app)
@@ -1673,17 +1699,16 @@ def prepare_host(remote: Remote, settings: Settings, web: str, app: str, skew: f
 
 
 def upload_application(settings: Settings, files: dict, local: dict, key_file: str) -> None:
-    say('Подключаюсь к хостингу по FTPS…', 'Connecting to the hosting over FTPS…')
+    say('Connecting to the hosting over FTPS…')
     remote = Remote(settings)
     sent = []
     runner = None
     try:
         remote.connect()
-        say('Ищу папку сайта и проверяю хостинг…', 'Finding the web folder and checking the host…')
+        say('Finding the web folder and checking the host…')
         web, skew, second = find_web_folder(remote, settings)
         for base in second:
-            say(f'Папка сайта открывается и по адресу {base}: там она будет закрыта.',
-                f'The web folder is also served at {base}: it is going to be closed there.')
+            say(f'The web folder is also served at {base}: it is going to be closed there.')
         # Both only read: nothing is written before the two folders are known to be free.
         app = choose_application_folder(remote, web)
         guard_web_folder(remote, settings, web)
@@ -1691,12 +1716,9 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
         if seeded:
             record_seeding(settings, app)
         elif remote.size(posixpath.join(app, '.deploy/data-seeded')) is not None:
-            raise Stop(f'Верните базу на сервере ({app}/database): она была отправлена раньше и пропала.',
-                       f'Restore the database on the server ({app}/database): it was sent before and is gone.')
+            raise Stop(f'Restore the database on the server ({app}/database): it was sent before and is gone.')
         elif (before := seeded_before(settings)) is not None:
-            raise Stop(f'Верните на хостинге установку в папке {before}: данные туда уже отправлены. Если их там '
-                       f'действительно больше нет, удалите .deploy/seeded.json и запустите снова.',
-                       f'Restore the installation in {before} on the hosting: the data was sent there already. If it '
+            raise Stop(f'Restore the installation in {before} on the hosting: the data was sent there already. If it '
                        f'is really gone, delete .deploy/seeded.json and run it again.')
 
         base, host = prepare_host(remote, settings, web, app, skew)
@@ -1712,20 +1734,20 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
             space += DATABASE.stat().st_size * 3 // 2 + 2 * sum(path.stat().st_size for path in storage_files())
         judge_host(host, needed_extensions(), space)
         write_web_rules(remote, settings, web, app, host)
-        say('Проверяю, что секреты будут закрыты от интернета…', 'Proving that secrets will be out of reach…')
+        say('Proving that secrets will be out of reach…')
         prove_closed(remote, settings, web, app, second)
         # The archives hold secrets and keep the server's own mode until each has arrived: nobody else
         # may even enter their folder. After the proof above, which the rules alone must pass.
-        remote.chmod(posixpath.join(app, '.deploy'), 0o700, required=not seeded)
+        remote.chmod(posixpath.join(app, '.deploy'), 0o700, required=not seeded or bool(settings.mail))
 
         if not seeded and key_file:
             existing = remote.get(posixpath.join(app, key_file))
             if existing is not None and existing != (ROOT / key_file).read_bytes():
-                raise Stop(f'Уберите с сервера чужой ключ {app}/{key_file}: он не подходит к этой базе.',
-                           f'Remove the other key {app}/{key_file} from the server: it does not fit this database.')
+                raise Stop(f'Remove the other key {app}/{key_file} from the server: it does not fit this database.')
 
         run_id = secrets.token_hex(8)
-        job = {'id': run_id, 'base': base, 'code': None, 'env': None, 'files': None, 'database': None}
+        job = {'id': run_id, 'base': base, 'code': None, 'env': None, 'files': None, 'database': None,
+               'mail': bool(settings.mail)}
 
         def upload(kind: str, entries) -> None:
             path = f'.deploy/{run_id}-{kind}.pack'
@@ -1735,12 +1757,11 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
             remote.chmod(posixpath.join(app, path), 0o600)
             job[kind] = {'file': path, 'members': pack.members}
 
-        say('Отправляю код…', 'Sending the code…')
+        say('Sending the code…')
         upload('code', code_entries(files, base))
-        upload('env', env_entries(settings))
+        upload('env', env_entries(settings, settings.mail))
         if not seeded:
-            say('Первый раз: отправляю настройки, ключ, файлы и базу. Это несколько минут.',
-                'First time: sending settings, key, files and database. This takes some minutes.')
+            say('First time: sending settings, key, files and database. This takes some minutes.')
             path = f'.deploy/{run_id}-database.pack'
             sent.append(posixpath.join(app, path))
             # One frozen moment for both: a file saved between them would have a row and no file.
@@ -1750,7 +1771,7 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
             job['database'] = {'file': path, **sent_database}
             remote.chmod(posixpath.join(app, path), 0o600)
 
-        say('Устанавливаю на сервере…', 'Installing on the server…')
+        say('Installing on the server…')
         job['expires'] = int(time.time() + skew) + 3600
         runner = Runner(remote, settings, web, job)
         sent.append(runner.path)
@@ -1772,21 +1793,25 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
         # After the files, which on the first deploy bring the .env; before the settings are cached.
         runner.step('env')
         answer = runner.step('finish', retries=0)
-        sent.clear()
+        # Where SMTP is set up the script stays for one more step.
+        sent[:] = [runner.path] if settings.mail else []
         if 'storage-link' in answer.get('notes', []):
-            say('ВНИМАНИЕ: хостинг не дает создать ссылку storage, картинки оформления не откроются.',
-                'WARNING: the host refuses the storage link, branding pictures will not open.')
-        if job['files'] and not server_mailer(host):
-            say('ВНИМАНИЕ: почту хостинга PHP использовать не может; впишите SMTP в .env на сервере и запустите '
-                'deploy еще раз.',
-                'WARNING: PHP cannot send mail on this host; put SMTP into the server .env and deploy again.')
+            say('WARNING: the host refuses the storage link, branding pictures will not open.')
+        if job['files'] and not settings.mail and not server_mailer(host):
+            say('WARNING: PHP cannot send mail on this host; put SMTP into the server .env and deploy again.')
         if not host['ffmpeg']:
-            say('ВНИМАНИЕ: PHP на хостинге не находит ffmpeg, который может запустить: видеофайлы, голосовые и '
-                'видеосообщения будут отклоняться.',
-                'WARNING: PHP finds no ffmpeg it may start on this host: video files, voice and video messages are '
+            say('WARNING: PHP finds no ffmpeg it may start on this host: video files, voice and video messages are '
                 'going to be refused.')
 
-        say('Проверяю сайт…', 'Checking the site…')
+        if settings.mail:
+            say('Signing in to the mail server from the hosting…')
+            prove_mail(runner)
+            # The step removes the script itself; this is for one that never got to it.
+            with contextlib.suppress(Stop, *ftplib.all_errors):
+                remote.delete(runner.path)
+                sent.clear()
+
+        say('Checking the site…')
         check_health(settings)
         check_real_files_closed(settings, web, app, remote.home, second)
         check_cron(remote, settings, app)
@@ -1812,12 +1837,10 @@ def check_health(settings: Settings) -> str:
     for path in ('/login', '/vendor/wirechat/wirechat-ui.min.js', '/android/identity/key'):
         reply = fetch(settings.site + path)
         if reply.status != 200:
-            raise Stop(f'Посмотрите storage/logs на сервере: {path} отвечает {reply.status} вместо 200.',
-                       f'Look into storage/logs on the server: {path} answers {reply.status} instead of 200.')
+            raise Stop(f'Look into storage/logs on the server: {path} answers {reply.status} instead of 200.')
     key = (reply.json() or {}).get('key')
     if not key:
-        raise Stop('Проверьте на сервере storage/app/private/android/identity.key: ключ не отдается.',
-                   'Check storage/app/private/android/identity.key on the server: no key is given out.')
+        raise Stop('Check storage/app/private/android/identity.key on the server: no key is given out.')
     return key
 
 
@@ -1831,13 +1854,11 @@ def check_cron(remote: Remote, settings: Settings, app: str) -> None:
         reply = fetch(address)
         if reply.status != 204 or reply.body:
             raise Stop(
-                f'Посмотрите storage/logs на сервере: /cron/run отвечает {reply.status} вместо пустого 204.',
                 f'Look into storage/logs on the server: /cron/run answers {reply.status} instead of an empty 204.')
         time.sleep(5)
         if (remote.get(stamp) or b'').isdigit():
             return
-    say('ВНИМАНИЕ: задачи по расписанию на сервере не дошли до конца; посмотрите storage/logs на сервере.',
-        'WARNING: the scheduled tasks on the server did not come to an end; look into storage/logs there.')
+    say('WARNING: the scheduled tasks on the server did not come to an end; look into storage/logs there.')
 
 
 def check_panel_cron(remote: Remote, settings: Settings, app: str) -> None:
@@ -1853,8 +1874,7 @@ def check_panel_cron(remote: Remote, settings: Settings, app: str) -> None:
                 return int(value)
         return None
 
-    say('Жду до 3 минут, что задание cron из панели хостинга само запустит задачи…',
-        'Waiting up to 3 minutes for the cron job of the hosting panel to run the tasks by itself…')
+    say('Waiting up to 3 minutes for the cron job of the hosting panel to run the tasks by itself…')
     taken = None
     for _ in range(19):
         # Every request of this deploy was made before this is read: none has a later minute.
@@ -1863,12 +1883,9 @@ def check_panel_cron(remote: Remote, settings: Settings, app: str) -> None:
         time.sleep(10)
         done = minute('cron.done')
         if taken is not None and done is not None and done > taken:
-            say('Задачи по расписанию идут: их запускает cron из панели хостинга.',
-                'Scheduled tasks run: the cron job of the hosting panel starts them.')
+            say('Scheduled tasks run: the cron job of the hosting panel starts them.')
             return
-    say(f'ВНИМАНИЕ: за 3 минуты задачи сами не запустились. Проверьте в панели хостинга задание cron, которое '
-        f'каждую минуту открывает {address}.',
-        f'WARNING: the tasks did not start by themselves within 3 minutes. Check in the hosting panel that a cron '
+    say(f'WARNING: the tasks did not start by themselves within 3 minutes. Check in the hosting panel that a cron '
         f'job asks {address} every minute.')
 
 
@@ -1890,8 +1907,7 @@ def built_apk(folder: Path) -> tuple:
     release = json.loads(described)
     version = (folder / 'version').read_text(encoding='utf-8').strip()
     if release.get('sha256') != digest(apk) or release.get('size') != len(apk) or release.get('version') != version:
-        raise Stop('Соберите APK заново (android/build.sh): release.json не описывает этот файл.',
-                   'Build the APK again (android/build.sh): release.json does not describe this file.')
+        raise Stop('Build the APK again (android/build.sh): release.json does not describe this file.')
     return release, apk, described
 
 
@@ -1962,11 +1978,10 @@ def check_android_sources() -> None:
     folder = stage_android()
     try:
         for name in ('build.sh', 'verify.sh', 'environment.sh'):
-            run(['/bin/bash', '-n', name], ('проверка Android-скриптов', 'checking the Android scripts'), cwd=folder)
+            run(['/bin/bash', '-n', name], 'checking the Android scripts', cwd=folder)
         built_apk(folder)
         if not os.access(folder / 'gradlew', os.X_OK) or not (folder / '.signing' / 'wirechat.p12').is_file():
-            raise Stop('Передайте разработчику: папка сборки приложения неполная.',
-                       'Tell the developer: the folder the app is built from is incomplete.')
+            raise Stop('Tell the developer: the folder the app is built from is incomplete.')
     finally:
         clear_apk_stage()
 
@@ -2005,17 +2020,16 @@ def build_apk(settings: Settings, identity: str) -> tuple:
         outnumber_site(settings, folder)
         build = not current()
         if build:
-            say('Собираю Android-приложение для сайта (несколько минут)…', 'Building the Android app for the site…')
-            run(['./build.sh', '--server', settings.site], ('сборка APK', 'building the APK'), cwd=folder)
-        run(['./verify.sh'], ('проверка APK', 'verifying the APK'), cwd=folder)
+            say('Building the Android app for the site…')
+            run(['./build.sh', '--server', settings.site], 'building the APK', cwd=folder)
+        run(['./verify.sh'], 'verifying the APK', cwd=folder)
         release, apk, described = built_apk(folder)
         built_for = (local / 'server').read_text(encoding='utf-8').strip()
         pinned = (local / 'identity').read_text(encoding='utf-8').split() if (local / 'identity').is_file() else []
         with zipfile.ZipFile(io.BytesIO(apk)) as archive:
             lan = any(name.endswith('.pem') for name in archive.namelist())
         if lan or built_for != settings.site or pinned != [settings.site, identity]:
-            raise Stop('Соберите APK заново: этот собран не для сайта, и на хостинг он не отправлен.',
-                       'Build the APK again: this one is not built for the site and was not sent to the hosting.')
+            raise Stop('Build the APK again: this one is not built for the site and was not sent to the hosting.')
         if build:
             keep_build(folder)
         record.write_text(json.dumps({**state, 'apk': release['sha256']}), encoding='utf-8')
@@ -2027,7 +2041,7 @@ def build_apk(settings: Settings, identity: str) -> tuple:
 def publish_app(remote: Remote, settings: Settings, app: str) -> None:
     identity = check_health(settings)
     release, apk, described = build_apk(settings, identity)
-    say(f'Публикую приложение версии {release["version"]}…', f'Publishing version {release["version"]} of the app…')
+    say(f'Publishing version {release["version"]} of the app…')
     folder = posixpath.join(app, 'android', 'apk')
     remote.make_folders(folder)
     remote.put(posixpath.join(folder, 'Wirechat.apk'), apk)
@@ -2036,8 +2050,7 @@ def publish_app(remote: Remote, settings: Settings, app: str) -> None:
     offered = fetch(settings.site + '/android/release')
     download = fetch(settings.site + '/android/Wirechat.apk')
     if offered.status != 200 or offered.json() != release or digest(download.body) != release['sha256']:
-        raise Stop('Запустите deploy.command еще раз: сайт не предлагает новую версию приложения.',
-                   'Run deploy.command again: the site does not offer the new version of the app.')
+        raise Stop('Run deploy.command again: the site does not offer the new version of the app.')
 
 
 # --- the run -------------------------------------------------------------------------------
@@ -2047,8 +2060,8 @@ def gates(settings: Settings) -> tuple:
     problems: list = []
     results: dict = {}
 
-    def gate(name: str, ru: str, en: str, action, *arguments) -> bool:
-        say(f'Проверяю: {ru}…', f'Checking: {en}…')
+    def gate(name: str, label: str, action, *arguments) -> bool:
+        say(f'Checking: {label}…')
         try:
             results[name] = action(*arguments)
             return True
@@ -2056,28 +2069,28 @@ def gates(settings: Settings) -> tuple:
             found = problem
         except Exception as error:
             note(traceback.format_exc())
-            found = Stop(f'Откройте deploy.log: проверка «{ru}» не выполнилась ({type(error).__name__}).',
-                         f'Open deploy.log: the check "{en}" could not run ({type(error).__name__}).')
+            found = Stop(f'Open deploy.log: the check "{label}" could not run ({type(error).__name__}).')
         problems.append(found)
         report(found)
         return False
 
-    configured = gate('settings', 'настройки запуска', 'the settings of this run', check_settings, settings)
-    if gate('tools', 'программы на этом Mac', 'the programs on this Mac', find_tools) \
-            and gate('commit', 'коммит для отправки', 'the commit to send', pin_commit):
+    configured = gate('settings', 'the settings of this run', check_settings, settings)
+    gate('mail', 'the mail settings', check_mail, settings)
+    if gate('tools', 'the programs on this Mac', find_tools) \
+            and gate('commit', 'the commit to send', pin_commit):
         for template in ('probe.php', 'runner.php'):
-            gate(template, f'PHP-скрипт {template}', f'the PHP script {template}', lambda: lint(render(template, {})))
+            gate(template, f'the PHP script {template}', lambda: lint(render(template, {})))
         for template in ('index.php', 'cron.php'):
-            gate(template, f'PHP-скрипт {template}', f'the PHP script {template}',
+            gate(template, f'the PHP script {template}',
                  lambda: lint(public_script(template, '..')))
         # Never a refusal: it says what stays behind.
-        gate('tree', 'незакоммиченные изменения', 'uncommitted changes', warn_uncommitted)
-        gate('data', 'данные этого Mac', 'the data of this Mac', check_local_data)
-        gate('android', 'инструменты Android', 'the Android tools', check_android)
+        gate('tree', 'uncommitted changes', warn_uncommitted)
+        gate('data', 'the data of this Mac', check_local_data)
+        gate('android', 'the Android tools', check_android)
     if settings.host:
-        gate('ftp', 'сертификат FTP-сервера', 'the certificate of the FTP server', check_ftp_certificate, settings)
+        gate('ftp', 'the certificate of the FTP server', check_ftp_certificate, settings)
     if configured:
-        gate('site', 'сертификат сайта', 'the certificate of the site', check_site_certificate, settings)
+        gate('site', 'the certificate of the site', check_site_certificate, settings)
     return problems, results
 
 
@@ -2085,19 +2098,18 @@ def check(settings: Settings) -> int:
     reopen_this_mac()
     problems, _ = gates(settings)
     if COMMIT and {'php', 'node', 'composer'} <= set(TOOLS):
-        say('Собираю серверный пакет в .deploy/…', 'Building the server package in .deploy/…')
+        say('Building the server package in .deploy/…')
         try:
             files = build_package(settings)
-            say(f'Пакет готов: {len(files)} файлов, {package_size(files) // MIB} МБ, коммит {COMMIT[:8]}.',
-                f'Package ready: {len(files)} files, {package_size(files) // MIB} MB, commit {COMMIT[:8]}.')
+            say(f'Package ready: {len(files)} files, {package_size(files) // MIB} MB, commit {COMMIT[:8]}.')
             check_android_sources()
         except Stop as problem:
             problems.append(problem)
             report(problem)
     if not problems:
-        say('Все проверки пройдены.', 'All checks passed.')
+        say('All checks passed.')
         return 0
-    show(f'\nНе пройдено / Failed: {len(problems)}')
+    say(f'\nFailed: {len(problems)}')
     for problem in problems:
         report(problem)
     return 1
@@ -2107,23 +2119,22 @@ def deploy(settings: Settings) -> int:
     reopen_this_mac()
     problems, results = gates(settings)
     if problems:
-        show(f'\nНичего не отправлено. Нужно исправить / Nothing was sent. To fix: {len(problems)}')
+        say(f'\nNothing was sent. To fix: {len(problems)}')
         for problem in problems:
             report(problem)
         return 1
     local, key_file = results['data']
-    say('Собираю серверный пакет…', 'Building the server package…')
+    say('Building the server package…')
     files = build_package(settings)
     upload_application(settings, files, local, key_file)
-    say(f'ГОТОВО: {settings.site} обновлен, коммит {COMMIT[:8]}. Телефон получит новую версию сам.',
-        f'DONE: {settings.site} is updated, commit {COMMIT[:8]}. The phone receives the new version itself.')
+    say(f'DONE: {settings.site} is updated, commit {COMMIT[:8]}. The phone receives the new version itself.')
     return 0
 
 
 def main(arguments: list) -> int:
     settings = Settings()
     if arguments not in ([], ['--check']):
-        report(Stop('Запускайте без параметров или с --check.', 'Run it without arguments or with --check.'))
+        report(Stop('Run it without arguments or with --check.'))
         return 2
     for number in SIGNALS:
         signal.signal(number, interrupt)
@@ -2133,7 +2144,7 @@ def main(arguments: list) -> int:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            report(Stop('Дождитесь конца: deploy уже запущен.', 'Wait for it to end: a deploy is already running.'))
+            report(Stop('Wait for it to end: a deploy is already running.'))
             return 1
         if LOG.is_file() and LOG.stat().st_size > 5 * MIB:
             LOG.write_bytes(LOG.read_bytes()[-MIB:])
@@ -2147,20 +2158,17 @@ def entry() -> int:
     except Stop as problem:
         report(problem)
     except Interrupted:
-        say('Прервано: запустите deploy.command еще раз.', 'Interrupted: run deploy.command again.')
+        say('Interrupted: run deploy.command again.')
         return 130
     except ssl.SSLCertVerificationError:
-        report(Stop('Проверьте сертификат в панели хостинга: защищенная связь не прошла проверку.',
-                    'Check the certificate in the hosting panel: the secure connection did not verify.'))
+        report(Stop('Check the certificate in the hosting panel: the secure connection did not verify.'))
     except (Unreachable, *ftplib.all_errors) as error:
         note(traceback.format_exc())
         kind = type(error).__name__
-        report(Stop(f'Проверьте интернет и запустите deploy.command еще раз: связь прервалась ({kind}).',
-                    f'Check the network and run deploy.command again: the connection broke ({kind}).'))
+        report(Stop(f'Check the network and run deploy.command again: the connection broke ({kind}).'))
     except Exception:
         note(traceback.format_exc())
-        report(Stop('Передайте разработчику deploy.log: произошла неожиданная ошибка.',
-                    'Give deploy.log to the developer: something unexpected went wrong.'))
+        report(Stop('Give deploy.log to the developer: something unexpected went wrong.'))
     return 1
 
 

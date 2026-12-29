@@ -7,6 +7,7 @@ use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
 use Pdo\Sqlite;
 
 /*
@@ -135,7 +136,8 @@ function wc_write(string $target, int $offset, string $bytes): void
 }
 
 /**
- * A .env with the given settings in it. A line that sets one of them is written anew, one that is
+ * A .env with the given settings in it, each of them once. The first line that sets one is written
+ * anew with the value exactly as given, a further line for the same setting is removed, one that is
  * missing is added at the end; every other byte stays. Lines are told apart as phpdotenv does it:
  * a value in double quotes may run over several of them.
  *
@@ -148,7 +150,7 @@ function wc_settings(string $contents, array $settings): string
     $result = $mark;
     $missing = $settings;
     $open = false;   // inside a quoted value
-    $dropped = false;   // of a setting that has just been written anew
+    $dropped = false;   // of a setting that has just been written anew or removed
 
     foreach ((array) preg_split('/(?<=\n)|(?<=\r)(?!\n)/', substr($contents, strlen($mark)), -1, PREG_SPLIT_NO_EMPTY) as $line) {
         $text = rtrim($line, "\r\n");
@@ -168,7 +170,7 @@ function wc_settings(string $contents, array $settings): string
 
         // The name may stand in quotes: a line left as it is would win over the new one above it.
         if (preg_match('~\A\s*(?:export\s+)?(["\']?)([A-Z][A-Z0-9_]*)\1[ \t]*=~', $text, $match) === 1 && isset($settings[$match[2]])) {
-            $result .= $match[0].$settings[$match[2]].substr($line, strlen($text));
+            $result .= isset($missing[$match[2]]) ? $match[0].$settings[$match[2]].substr($line, strlen($text)) : '';
             unset($missing[$match[2]]);
             $dropped = $open;
         } else {
@@ -316,13 +318,28 @@ function wc_reset_cache(): void
     }
 }
 
+/** The application, booted as its console boots it. */
+function wc_application(string $base, string $web): void
+{
+    $_ENV['APP_RUNNING_IN_CONSOLE'] = $_SERVER['APP_RUNNING_IN_CONSOLE'] = 'true';
+    defined('STDIN') || define('STDIN', fopen('php://memory', 'r'));
+    defined('STDOUT') || define('STDOUT', fopen('php://memory', 'w'));
+    defined('STDERR') || define('STDERR', fopen('php://memory', 'w'));
+    require $base.'/vendor/autoload.php';
+
+    /** @var Application $laravel */
+    $laravel = require $base.'/bootstrap/app.php';
+    $laravel->usePublicPath($web);
+    $laravel->make(Kernel::class)->bootstrap();
+}
+
 $web = __DIR__;
 $base = realpath($web.'/'.$job['base']);
 $step = $_POST['step'] ?? '';
 $index = (int) ($_POST['index'] ?? 0);
 $notes = [];
 // What this deploy closes the site with, until it begins to replace it.
-$closed = "<?php\n// wc-deploy\nhttp_response_code(503);\nheader('Retry-After: 60');\nheader('Content-Type: text/plain; charset=utf-8');\nexit('Updating. Идет обновление.');\n";
+$closed = "<?php\n// wc-deploy\nhttp_response_code(503);\nheader('Retry-After: 60');\nheader('Content-Type: text/plain; charset=utf-8');\nexit('Updating.');\n";
 
 try {
     wc_must($base !== false, 'The application folder is not there.');
@@ -541,16 +558,7 @@ try {
         $tables = (new PDO('sqlite:'.$database, options: [Sqlite::ATTR_OPEN_FLAGS => Sqlite::OPEN_READWRITE]))->query("select count(*) from sqlite_master where type = 'table' and name = 'users'")->fetchColumn();
         wc_must((int) $tables === 1, 'The database has no accounts table.');
 
-        $_ENV['APP_RUNNING_IN_CONSOLE'] = $_SERVER['APP_RUNNING_IN_CONSOLE'] = 'true';
-        defined('STDIN') || define('STDIN', fopen('php://memory', 'r'));
-        defined('STDOUT') || define('STDOUT', fopen('php://memory', 'w'));
-        defined('STDERR') || define('STDERR', fopen('php://memory', 'w'));
-        require $base.'/vendor/autoload.php';
-
-        /** @var Application $laravel */
-        $laravel = require $base.'/bootstrap/app.php';
-        $laravel->usePublicPath($web);
-        $laravel->make(Kernel::class)->bootstrap();
+        wc_application($base, $web);
 
         // A request that was running can write an ended session back, and what says
         // that it was ended is in the cache that is emptied below.
@@ -583,12 +591,42 @@ try {
         }
 
         wc_reset_cache();
+
+        // Where SMTP is set up a check of the mail follows, and it removes this script.
+        if (empty($job['mail'])) {
+            @unlink(__FILE__);
+        }
+    } elseif ($step === 'mail') {
+        // The SMTP connection as the application is now configured: opened, signed in to and closed
+        // again. No letter is sent, and a server that refuses stops nothing: its reason is the answer.
+        $private = [];
+
+        try {
+            wc_application($base, $web);
+            $private = array_filter([(string) config('mail.mailers.smtp.password'), (string) config('mail.mailers.smtp.username')]);
+            $transport = Mail::mailer('smtp')->getSymfonyTransport();
+            $transport->getStream()->setTimeout(20);
+            $transport->start();
+            // A server that offers no AUTH is connected to without signing in.
+            $signedIn = array_key_exists('AUTH', (new ReflectionMethod($transport, 'getCapabilities'))->invoke($transport));
+            $transport->stop();
+            $notes[] = $signedIn ? 'mail-works' : 'The mail server offered no sign-in on this connection.';
+        } catch (Throwable $error) {
+            $said = $error->getMessage();
+
+            foreach ($private as $value) {
+                $said = str_replace([$value, base64_encode($value)], '***', $said);
+            }
+
+            $notes[] = substr((string) preg_replace('/\s+/', ' ', $said), 0, 300);
+        }
+
         @unlink(__FILE__);
     } else {
         throw new RuntimeException('Unknown step.');
     }
 
-    echo json_encode(['ok' => true, 'notes' => $notes]);
+    echo json_encode(['ok' => true, 'notes' => $notes], JSON_INVALID_UTF8_SUBSTITUTE);
 } catch (Throwable $error) {
     // A query error quotes the values it was given, so only its kind is told.
     echo json_encode(['ok' => false, 'error' => $error instanceof PDOException
