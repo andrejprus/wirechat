@@ -17,6 +17,7 @@ use Wirechat\Wirechat\Livewire\Chats\Settings\SettingsPage;
 use Wirechat\Wirechat\Livewire\Concerns\ChecksPanelArgument;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesComponentArguments;
+use Wirechat\Wirechat\Livewire\New\Group as NewGroup;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Support\Access;
@@ -182,6 +183,11 @@ trait ManagesDialogStack
         if (is_a($package, Show::class, true) || is_a($package, Send::class, true)) {
             $allowed[] = 'invite';
             abort_if($required && blank($arguments['invite'] ?? null), 422, __('wirechat::errors.action_incomplete'));
+        }
+
+        // The list to start from; the dialog looks it up among the viewer's own.
+        if (is_a($package, NewGroup::class, true)) {
+            $allowed[] = 'contactList';
         }
 
         if (is_a($package, Forward::class, true)) {
