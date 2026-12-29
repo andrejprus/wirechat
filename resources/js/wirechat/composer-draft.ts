@@ -55,7 +55,8 @@ export function wirechatDraft(body?: string | null) {
             stopMorph = this.$wire.$hook?.('morph', ({ toEl }) => {
                 const input = this.$refs.body;
                 if (!input?.id || !input.style.height) return;
-                const next = toEl.querySelector<HTMLTextAreaElement>('textarea[x-ref="body"]');
+                // Views published by earlier releases carry only the reference.
+                const next = toEl.querySelector<HTMLTextAreaElement>('textarea[data-wc-composer-body], textarea[x-ref="body"]');
                 if (next?.id === input.id && !next.style.height) next.style.height = input.style.height;
             });
             // A deferred value restored after a visit changes without an input event.

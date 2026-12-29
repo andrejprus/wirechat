@@ -1,4 +1,4 @@
-import { focusInPlace, containingWidget, wireComponent } from './dom';
+import { focusInPlace, containingWidget, wireComponent, MENU_ANCHOR } from './dom';
 import { component, type ChatEvent, type Id, type Stop } from './alpine';
 
 interface OpenDialog {
@@ -103,7 +103,7 @@ export function wirechatActions() {
                 detail = { ...detail, modalAttributes };
             }
             // A menu closes on the pick and takes its item with it: the window returns to the menu's button.
-            focusInPlace(this.$el.closest('[x-ref="button"]')?.querySelector<HTMLElement>('[aria-expanded]'));
+            focusInPlace(this.$el.closest(MENU_ANCHOR)?.querySelector<HTMLElement>('[aria-expanded]'));
             openDrawer(this.$el, 'ChatListDrawer', detail);
         },
     });

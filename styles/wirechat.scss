@@ -3708,7 +3708,9 @@ $locale-text: ('.app-locale [data-wc-picker-label]', '.app-locale [data-wc-picke
 
 // ----- Small parts -----------------------------------------------------------
 
-/* The end of the chat list stays above the home indicator. */
+/* The end of the chat list stays above the home indicator. Views published by earlier releases
+   carry only the reference. */
+[data-wc-presence-scope] > [data-wc-chat-list],
 [data-wc-presence-scope] > [x-ref='chatList'] {
     padding-bottom: safe(bottom, 0.375rem);
 }

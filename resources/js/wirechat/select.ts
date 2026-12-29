@@ -16,6 +16,11 @@ const fold = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g,
     // A flag or another picture in front of a name is not typed.
     .replace(/^[^\p{L}\p{N}]+/u, '');
 
+/** What a template holds: the HTML parser files it under "content", Vue appends it to the element itself. */
+const held = (template: HTMLTemplateElement): ParentNode => template.content.hasChildNodes() ? template.content : template;
+const copies = (template: HTMLTemplateElement) => Array.from(held(template).childNodes, node => node.cloneNode(true));
+const firstCopy = (template: HTMLTemplateElement) => held(template).firstElementChild!.cloneNode(true) as HTMLElement;
+
 /** Calls back after a script writes a property that changes no markup, as x-model does. */
 function watch(target: object, proto: object, property: string, changed: () => void) {
     if (Object.hasOwn(target, property)) return;
@@ -144,7 +149,7 @@ function define() {
                 .find(icon => icon.dataset.wcPickerIcon === option?.value);
             const template = own ?? this.querySelector<HTMLTemplateElement>(':scope > template[data-wc-picker-fallback]');
 
-            return template ? [template.content.cloneNode(true)] : [];
+            return template ? copies(template) : [];
         }
 
         private render() {
@@ -159,16 +164,16 @@ function define() {
                 if (native.hidden) continue;
                 const parent = native.parentElement instanceof HTMLOptGroupElement ? native.parentElement : null;
                 if (parent && parent !== heading) {
-                    const title = group.content.firstElementChild!.cloneNode(true) as HTMLElement;
+                    const title = firstCopy(group);
                     title.textContent = parent.label;
                     const key = parent.dataset.wcPickerKey;
                     const own = key ? [...this.querySelectorAll<HTMLTemplateElement>(':scope > template[data-wc-picker-heading]')]
                         .find(icon => icon.dataset.wcPickerHeading === key) : undefined;
-                    if (own) title.prepend(own.content.cloneNode(true));
+                    if (own) title.prepend(...copies(own));
                     rows.push(title);
                 }
                 heading = parent;
-                const row = option.content.firstElementChild!.cloneNode(true) as HTMLElement;
+                const row = firstCopy(option);
                 row.dataset.index = String(native.index);
                 row.setAttribute('aria-selected', String(native.selected));
                 if (native.disabled || parent?.disabled) row.setAttribute('aria-disabled', 'true');

@@ -63,7 +63,7 @@
                         'hasSingleMemberAction' => $hasSingleMemberAction,
                         'extraActions' => $extraActions,
                     ])
-                        <li x-data="wirechatMemberRow(@js($participantActionId))" x-ref="button" wire:key="member-{{ $participantActionId }}"
+                        <li x-data="wirechatMemberRow(@js($participantActionId))" x-ref="button" data-wc-menu-anchor wire:key="member-{{ $participantActionId }}"
                             @if ($hasMemberActions && ! $hasSingleMemberAction)
                                 @click="toggleMemberMenu(memberMenuId)"
                             @else

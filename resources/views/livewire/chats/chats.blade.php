@@ -23,7 +23,7 @@
     @includeWhen($this->contactLists->isNotEmpty() || $this->hasArchivedChats || $this->showingArchive(), 'wirechat::livewire.chats.partials.list-chips')
     @includeIf('wirechat::livewire.chats.partials.notice')
 
-    <div x-ref="chatList"
+    <div x-ref="chatList" data-wc-chat-list
           @scroll.self.debounce="loadMoreIfNeeded($el)"
           id="{{ $this->wirechatElementId('wirechat-chats-scrollable-container') }}"
           wire:navigate:scroll

@@ -46,7 +46,7 @@
     @endif
 
     <div data-wc-compose-field class="relative flex min-w-0 w-full items-center rounded-[1.5rem] px-1 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)] ring-primary-500/40 focus-within:ring-2">
-        <x-wirechat::textarea @focus-input-field.window="focusDraft($event)" autocomplete="off" wire:model="body" x-ref="body"
+        <x-wirechat::textarea @focus-input-field.window="focusDraft($event)" autocomplete="off" wire:model="body" x-ref="body" data-wc-composer-body
             :aria-invalid="$errors->has('body') ? 'true' : null" :aria-describedby="$errors->has('body') ? 'wc-body-error-'.$this->getId() : null"
             id="{{ $this->wirechatElementId('chat-input-field') }}" autofocus aria-label="{{ __('wirechat::chat.accessibility.message') }}"
             type="text" name="message" placeholder="{{ __('wirechat::chat.inputs.message.placeholder') }}" :maxlength="$this->panel()->hasMessageSplitting() ? false : $this->panel()->getMaxMessageLength()" rows="1"

@@ -1,7 +1,7 @@
 @props(['align' => 'right', 'width' => '48', 'contentClasses' => '', 'matchTrigger' => false])
 
 
-<div x-ref="button" class="relative" x-data="wirechatDropdown"
+<div x-ref="button" data-wc-menu-anchor class="relative" x-data="wirechatDropdown"
     @keydown.escape="escapeDropdown($event)" @click.outside="open = false" @close.stop="open = false">
     @once
         @include('wirechat::livewire.scripts')

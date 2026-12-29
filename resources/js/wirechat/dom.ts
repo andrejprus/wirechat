@@ -10,6 +10,9 @@ export function containingWidget(element: Element | null | undefined) {
     return element?.closest('[data-wc-widget]') ?? null;
 }
 
+/** What holds a menu's button. Views published by earlier releases carry only the reference. */
+export const MENU_ANCHOR = '[data-wc-menu-anchor], [x-ref="button"]';
+
 /** Look up only the Livewire owner of this element, never a sibling widget. */
 export function wireComponent(element: Element | null | undefined) {
     const id = element?.getAttribute('wire:id');

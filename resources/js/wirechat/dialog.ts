@@ -1,4 +1,4 @@
-import { focusInPlace, containingWidget, wireComponent } from './dom';
+import { focusInPlace, containingWidget, wireComponent, MENU_ANCHOR } from './dom';
 import { component, type Stop } from './alpine';
 import { focusButton, scopeChat } from './actions';
 import { holdRemovedPanes } from './fade';
@@ -525,7 +525,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         findOpener() {
             const active = document.activeElement as HTMLElement | null;
             if (!settings) return active;
-            const trigger = active?.closest('[x-ref="button"]')?.querySelector<HTMLElement>('[aria-expanded]');
+            const trigger = active?.closest(MENU_ANCHOR)?.querySelector<HTMLElement>('[aria-expanded]');
             return trigger ?? (active === document.body
                 ? this.$wire.$el.parentElement?.querySelector<HTMLElement>('header button[aria-expanded]') ?? active
                 : active);
