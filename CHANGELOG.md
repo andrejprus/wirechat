@@ -8,17 +8,17 @@
 
 - **15.24** · Automatic updates of the web site send only checked changes, and one that was cut off is noticed and put right
 - **15.20** · When an automatic update fails and leaves the web site down, it is tried again straight away
-- **15.19** · Added a way for the online site to update itself after every five changes, once all checks pass
+- **15.19** · Prepared automatic updating of the online site after every five changes, which runs only after all checks pass
 - **12.53** · A logo or icon uploaded in the administration now shows on the online site
 - **12.52** · A clearing of the web hosting that was cut off half way can now be finished by the next update
 - **12.51** · An update no longer waits for a timed job that is not really running
 - **12.50** · When the web hosting account is full, the update now says so correctly and leaves nothing half made
 - **12.49** · While the web site is being updated, visitors now see a short Updating notice from the first moment
-- **12.48** · Each update now clears the web hosting and uploads everything afresh, after checking that the account really belongs to this site
+- **12.48** · Each online update now clears the web hosting and uploads everything afresh from the owner's computer, so accounts, messages and files added on the online site since the last update are not kept
 - **12.47** · A hosting account filled up by a broken update can now be freed again
 - **12.46** · The web site can now send its emails through a proper mail account
 - **12.45** · Wrong or half-filled mail settings are now noticed before the web site is updated
-- **12.44** · If an update of the web site stops before it is finished, the site now stays open
+- **12.44** · If an update of the web site stops before it has changed anything, the site now stays open
 - **12.43** · Leftovers of unfinished updates are now cleared from the web hosting
 - **12.42** · The program now runs on simple web hosting where no commands can be typed: the hosting control panel starts the timed jobs every minute
 - **12.41** · Timed jobs, such as removing disappearing messages and archiving quiet chats for people who chose that, now run on the web hosting by themselves
@@ -26,60 +26,24 @@
 - **12.39** · The site's security certificate can still be renewed on the web hosting
 - **12.38** · The program can now be put on ordinary web hosting in one step, which also offers the Android app there for download
 - **12.37** · Each new version is checked and installed in a practice run before it is sent to the web hosting
-- **12.36** · Your accounts and messages on the web hosting stay safe when an update is repeated or cut off
-- **12.35** · Putting the program online only writes where this site belongs, so other files on the hosting are protected
-- **12.34** · Existing accounts and data are taken to the web hosting as they are
-- **12.33** · For 14 days after an update, pages you already have open and the phone app can still load what they need from the previous version
+- **12.36** · A repeated step of an online update can no longer put an empty set of accounts and messages in place of the real one
+- **12.35** · An online update refuses to clear a hosting account that does not belong to this site, or that holds other websites, mail or backups
+- **12.34** · The accounts and data of the owner's computer are taken to the web hosting as they are
+- **12.33** · Pages you already have open and the phone app can load the previous version for 14 days after the program is rebuilt, but not after an online update that clears the web hosting
 - **12.32** · Upgrade: the chat needs PHP 8.5 or newer and no longer installs on PHP 8.2, 8.3 or 8.4
 - **12.31** · Upgrade: version 4.4.14 or newer of the screen software the chat is built on is now required
 - **12.30** · Upgrade: run the new database update before the new version serves visitors, then publish the program files again, so that each send is stored only once
 - **12.29** · Upgrade: if you changed the message box or forwarding screens, copy them again so that the like button and the Enter key are protected too
 - **12.28** · Upgrade: copy your changed chat and chat list screens and the program files again, so that they update without live delivery
 
-### Speed
+### Behind the scenes
 
-- **15.23** · Read waiting requests and their messages in one statement
-- **13.12** · Without a live connection, new messages now arrive sooner: in the first ten quiet minutes an open chat checks at least every 8 seconds and the chat list every 16
-- **13.11** · Sending a message is quicker on a server without a live connection
-- **13.10** · Your online status is saved far less often, so many open pages put much less load on the server
-- **13.09** · Large administration lists load faster
-- **13.08** · Actions on many entries finish without waiting for all their emails, which are sent right afterwards
-- **13.07** · Messages are now on screen the moment a chat opens, without the short wait and fade-in
-- **13.06** · Showing who is online, statuses and the secret chat list now asks less of the server
-- **13.05** · Creating a group and opening the details of a private chat now take less work too
-- **13.04** · When a new message arrives while you are reading older ones, the messages on your screen are no longer redrawn
-- **13.03** · Chats are now drawn faster, because messages already shown are reused and the repeated parts of message menus are prepared only once
-- **13.02** · After a message is sent, received, edited or deleted, only the rows of the chat list are refreshed, which uses less data
-- **13.01** · The search bar and message search are now loaded once instead of with every update, so updates are smaller
-- **13.00** · Sending a message to a group now takes far less work when members are not connected
-- **12.99** · The Android app now asks much less of the server each time it checks for new messages
-- **12.98** · Updates that arrive while you use the chat are now sent in a smaller, packed form, which saves mobile data
-- **12.97** · After an update of the program, parts that did not change stay saved in your browser instead of being downloaded again
-
-### Interface
-
-- **15.22** · Give the sync of an open chat its own, higher limit
-- **15.21** · Send a chat list row's send time only with its ticks
-- **13.66** · Sign-in, registration, password and rules pages, Settings and the administration now show at the bottom when the running version was uploaded, in your own time zone
-- **13.65** · Icons on buttons without text, and in the small picture boxes beside list entries, now sit exactly in the middle instead of slightly to one side
-- **13.64** · The emoji picker now follows the light or dark look of the page instead of your device's setting
-- **13.63** · The list of skin tones now covers the emoji behind it instead of mixing with them
-- **13.62** · On short screens the list of skin tones now fits inside the emoji picker
-- **13.61** · Status, chat PIN, group password, age limit, countries, rules, ownership, important messages, shared media and secret chat details now open in windows that use the whole screen
-- **13.60** · Back now closes one thing at a time: a question, the photo viewer or the emoji picker lying over a window goes first, and only then the window itself
-- **13.59** · The back arrow on group member pages is now clearly visible in the dark theme
-- **13.58** · Turning notifications back on, or unarchiving, for all chats of a contact list now says that the whole list changed, not just one chat
-- **13.57** · Saving, changing or removing something is now confirmed by a short notice, in settings, profile, privacy, chats, contact lists, messages, groups, devices, language, appearance and administration. It replaces the small lines that used to appear inside the page
-- **13.56** · Short notices now appear in one tidy stack at the top of the screen, on top of any open window
-- **13.55** · A notice can show a small picture, such as your status emoji
-- **13.54** · A thin line on each notice shows how much longer it will stay
-- **13.53** · You can swipe a notice away to close it
-- **13.52** · A notice waits while you hold or point at it, so you have time to read it
-- **13.51** · No more than three notices are on screen at once
-- **13.50** · Warnings and errors now stay on screen longer than ordinary notices
-- **13.49** · A notice stays with you even if the page reloads or changes right after it appears
-- **13.48** · The windows for finding people now keep a steady size, so they no longer scroll just because nobody was found
-- **13.47** · The note saying that nobody was found is now centred, and becomes smaller when there is little room, for example above the on-screen keyboard
+- **15.23** · The chat list does a little less work each time it checks for new messages
+- **15.22** · The new chat screen, not yet switched on, has more room to keep a busy chat up to date
+- **15.21** · The new chat list, not yet switched on, now keeps the exact times of messages as private as the current list does
+- **12.27** · Updates of the web site became more reliable and better checked, and private settings and working folders are kept out of the published code
+- **12.26** · The inner workings of messages, groups, invite links, secret chats, sign-in and administration were reorganised so that each rule lives in one place, without changing how you use them
+- **12.25** · Unused leftovers and stray notes were removed, fixed choices and visual styles were tidied, and files needed only by the makers are kept out of the released program
 
 ### Chats
 
@@ -151,14 +115,14 @@
 - **14.59** · Extra invite links of a group can now be edited (name, expiry date and joining limit) while the link stays the same. The main link and ended links cannot be changed
 - **14.58** · Sending a group's invite link by message now follows the same rules as writing to someone, so it only reaches people you are allowed to write to
 - **14.57** · People who cannot receive an invite link are counted as skipped, and no new chat or message request is left behind for them
-- **14.56** · Rows in a secret chat's details now open their pages when you tap them
+- **14.56** · Tapping an item in a secret chat's details now opens it
 - **14.55** · Starting a new group from a contact list now shows the new group window on top instead of hidden underneath
 
 ### Media and files
 
 - **14.54** · Where the server cannot process video and sound, the voice and video recording buttons are now switched off and say why
 - **14.53** · On such a server, video and sound files are left out when you pick, drop or paste files, instead of being refused later
-- **14.52** · Uploading a video or recording to such a server now gets a proper refusal instead of a server error
+- **14.52** · Uploading a video or recording to such a server now gets a clear refusal instead of ending in an error
 - **14.51** · Someone sending many very large pictures no longer makes everyone else wait for all of them
 - **14.50** · Uploads are now refused when storage space is nearly used up, so that the service keeps working
 - **14.49** · Each account can now add up to 1 GB of files in a day and keep up to 5 GB of files in its messages, and forwarded files count too
@@ -211,7 +175,7 @@
 - **14.14** · The chat is now protected by the newest security update of the software its screens are built with
 - **14.13** · Messages can now be written into a secret chat only from its own screen, which makes sure they are encrypted
 - **14.12** · Limits on repeated actions are now counted separately, so for example opening files no longer uses up the limit for confirming your email or appealing a restriction
-- **14.11** · A refused sign-in now takes the same time whatever was wrong, so it does not reveal whether an address has an account
+- **14.11** · A refused sign-in does not reveal whether an email address has an account
 - **14.10** · The number of registration attempts from one internet connection is now also limited per day
 - **14.09** · Only the Android app itself can now switch its app lock on or off
 - **14.08** · In Nearby, a phone you have not accepted now gets only a short time before its connection is closed
@@ -224,7 +188,7 @@
 - **14.01** · After a password change, no browser is treated as already known to your account
 - **14.00** · A password change now also throws away a two-factor setup that was started but not finished
 - **13.99** · File names are now shown as they really are, with invisible characters removed
-- **13.98** · When the length of a sound or video is read, nothing but that one file can be opened
+- **13.98** · Other files stay protected while the length of a sound or video is worked out
 - **13.97** · Instant updates are now delivered only to connections that the service itself has approved
 
 ### Accounts and sign-in
@@ -266,6 +230,29 @@
 - **13.68** · Changing another setting no longer resets your quick reaction
 - **13.67** · Renaming a device in Settings now has a Cancel button
 
+### Interface
+
+- **13.66** · Sign-in, registration, password and rules pages, Settings and the administration now show at the bottom when the running version was uploaded, in your own time zone
+- **13.65** · Icons on buttons without text, and in the small picture boxes beside list entries, now sit exactly in the middle instead of slightly to one side
+- **13.64** · The emoji picker now follows the light or dark look of the page instead of your device's setting
+- **13.63** · The list of skin tones now covers the emoji behind it instead of mixing with them
+- **13.62** · On short screens the list of skin tones now fits inside the emoji picker
+- **13.61** · Status, chat PIN, group password, age limit, countries, rules, ownership, important messages, shared media and secret chat details now open in windows that use the whole screen
+- **13.60** · Back now closes one thing at a time: a question, the photo viewer or the emoji picker lying over a window goes first, and only then the window itself
+- **13.59** · The back arrow on group member pages is now clearly visible in the dark theme
+- **13.58** · Turning notifications back on, or unarchiving, for all chats of a contact list now says that the whole list changed, not just one chat
+- **13.57** · Saving, changing or removing something is now confirmed by a short notice, in settings, profile, privacy, chats, contact lists, messages, groups, devices, language, appearance and administration. It replaces the small lines that used to appear inside the page
+- **13.56** · Short notices now appear in one tidy stack at the top of the screen, on top of any open window
+- **13.55** · A notice can show a small picture, such as your status emoji
+- **13.54** · A thin line on each notice shows how much longer it will stay
+- **13.53** · You can swipe a notice away to close it
+- **13.52** · A notice waits while you hold or point at it, so you have time to read it
+- **13.51** · No more than three notices are on screen at once
+- **13.50** · Warnings and errors now stay on screen longer than ordinary notices
+- **13.49** · A notice stays with you even if the page reloads or changes right after it appears
+- **13.48** · The windows for finding people now keep a steady size, so they no longer scroll just because nobody was found
+- **13.47** · The note saying that nobody was found is now centred, and becomes smaller when there is little room, for example above the on-screen keyboard
+
 ### Phones
 
 - **13.46** · On an iPhone, the message box of a secret chat now stays clear of the bar at the bottom of the screen
@@ -283,13 +270,13 @@
 ### Android app
 
 - **13.35** · While the web site is being updated, the Android app now waits instead of warning that the site is not the real one
-- **13.34** · Released version 1.13 of the Android app, which brings the newest app fixes and connects to the server at its current address again
-- **13.33** · Released version 1.14 of the Android app, set up for the public server
+- **13.34** · Released version 1.14 of the Android app, set up for the public server
+- **13.33** · Released version 1.13 of the Android app, which brings the newest app fixes and connects to the server at its current address again
 - **13.32** · After an update, the Android app for a public server replaces an old saved address it can no longer use with the right one by itself
 - **13.31** · The Android app keeps connecting when the server's security certificate is renewed
 - **13.30** · While the app lock is on, message notifications only say that a new message arrived, with no chat name, sender, text or picture
 - **13.29** · The app lock shortcut now says whether it is about to turn the lock on or off
-- **13.28** · In Nearby, the chat between phones without internet, strangers can no longer crowd the request list and push out other people or the phones you picked
+- **13.28** · In Nearby, the chat between phones without internet, one phone can now have only a few requests waiting, and the phones you picked keep their place in the list
 
 ### Accessibility
 
@@ -311,6 +298,25 @@
 - **13.15** · Turkish wording is corrected for skin tones, the emoji picker help and sentences that include a name or number
 - **13.14** · German now addresses you the same informal way everywhere instead of mixing two styles
 - **13.13** · The names of emoji groups are corrected in Russian and French
+
+### Speed
+
+- **13.12** · Without a live connection, new messages now arrive sooner: in the first ten quiet minutes an open chat checks at least every 8 seconds and the chat list every 16
+- **13.11** · Sending a message is quicker on a server without a live connection
+- **13.10** · Your online status is saved far less often, so many open pages put much less load on the server
+- **13.09** · Large administration lists load faster
+- **13.08** · Actions on many entries finish without waiting for all their emails, which are sent right afterwards
+- **13.07** · Messages are now on screen the moment a chat opens, without the short wait and fade-in
+- **13.06** · Showing who is online, statuses and the secret chat list now asks less of the server
+- **13.05** · Creating a group and opening the details of a private chat now take less work too
+- **13.04** · When a new message arrives while you are reading older ones, the messages on your screen are no longer redrawn
+- **13.03** · Chats are now drawn faster, because messages already shown are reused and the repeated parts of message menus are prepared only once
+- **13.02** · After a message is sent, received, edited or deleted, only the rows of the chat list are refreshed, which uses less data
+- **13.01** · The search bar and message search are now loaded once instead of with every update, so updates are smaller
+- **13.00** · Sending a message to a group now takes far less work when members are not connected
+- **12.99** · The Android app now asks much less of the server each time it checks for new messages
+- **12.98** · Updates that arrive while you use the chat are now sent in a smaller, packed form, which saves mobile data
+- **12.97** · After an update of the program, parts that did not change stay saved in your browser instead of being downloaded again
 
 ### Administration
 
@@ -360,12 +366,6 @@
 - **12.56** · If that window cannot load your settings, it now says so and offers Try again instead of showing a grey placeholder for good
 - **12.55** · Your choice of when chats are archived is now saved in one go, so it cannot be left half saved or be replaced by an older choice
 - **12.54** · If a choice in that window is refused, you now get a notice and the window closes
-
-### Behind the scenes
-
-- **12.27** · Updates of the web site became more reliable and better checked, and private settings and working folders are kept out of the published code
-- **12.26** · The inner workings of messages, groups, invite links, secret chats, sign-in and administration were reorganised so that each rule lives in one place, without changing how you use them
-- **12.25** · Unused leftovers and stray notes were removed, fixed choices and visual styles were tidied, and files needed only by the makers are kept out of the released program
 
 ## 2026-12-28
 
@@ -430,8 +430,7 @@
 - **11.71** · In the chat list you can tell apart a chat where you are asked to reply from one where you asked for a reply
 - **11.70** · A waiting message request is now announced by its own button at the top of the chat list, which shows how many there are and opens them
 - **11.69** · The number of waiting requests counts only those sent to you, not the ones you sent yourself
-- **11.68** · The bottom of the chat list is now one compact row with your photo, status and name instead of several lines
-- **11.67** · That row opens one menu with your profile, settings, appearance, language, administration and log out
+- **11.68** · Your profile, settings, appearance, language, administration and log out were brought together in one menu, first opened from a compact row under the chat list and later the same day from your photo
 - **11.66** · You can mark a chat as unread from its menu to return to it later. It shows a dot and counts in your unread total until you open it or mark it as read
 - **11.65** · Opening a chat no longer makes the chat list jump: it stays where you left it and scrolls only if the chosen chat is out of view
 - **11.64** · Older chats you had already loaded further down stay in the list when you open one
@@ -440,6 +439,7 @@
 
 ### Groups
 
+- **11.67** · The window for creating a group now scrolls when it is long, so the Next button can always be reached
 - **11.61** · When creating a group you can now make it an encrypted group, where messages are encrypted on members' own devices. It holds text only, for up to 30 members, and this cannot be changed later
 - **11.60** · In an encrypted group only admins can add members, invite links do not work, and new members do not see earlier messages
 - **11.59** · An encrypted group names new members and changed keys, so you can compare safety numbers before you send more
@@ -483,7 +483,7 @@
 - **11.24** · If the sound wave of a voice message once failed to load, it is now tried again instead of staying missing
 - **11.23** · Cancelling an upload at the very last moment no longer starts the next file anyway
 - **11.22** · Chat info now shows how much has been shared in the chat, counted by kind, with the newest photos and videos right there
-- **11.21** · A new shared media window sorts everything shared in a chat into tabs for photos and videos, files, voice messages, links, music and GIFs, grouped by month
+- **11.21** · A new shared media window sorts everything shared in a chat into tabs for photos and videos, files, voice messages, links and music, grouped by month
 - **11.20** · The shared media window opens at the top, keeps the chosen tab in view and lets you try again when a part fails to load
 
 ### Search
@@ -551,8 +551,8 @@
 - **10.65** · When you report a message, its text is attached so the moderator can read it, and you can untick that box to leave it out
 - **10.64** · The administration journal can be set to keep entries only for a chosen number of days
 - **10.63** · When staff edit an account, the journal notes which details changed but not what was written in them
-- **10.62** · A new My data page, opened from settings, lets you download your data and ask for your account to be deleted, with an answer from an administrator within 30 days
-- **10.61** · A restricted person can download their own data from the notice screen
+- **10.62** · You can ask for your account to be deleted, with an answer from an administrator within 30 days
+- **10.61** · A download of your own data was offered for part of that day, also to restricted people, and then removed again
 
 ### Security
 
@@ -755,7 +755,7 @@
 
 - **08.87** · The language you choose is now saved to your account and follows you to every device, including the Android app
 - **08.86** · The Android app now lets you pick its language, and follows your account's language by default
-- **08.85** · In the Russian version you can find these emojis by typing Russian words
+- **08.85** · When the chat is in Russian, you can search for emojis by typing Russian words
 - **08.84** · Error messages and field names in the administration are now translated
 - **08.83** · Administration messages about failed uploads and fields that must stay empty are translated too, and messages about dates show the actual date instead of the word today
 - **08.82** · The whole administration area is translated into all 26 languages
@@ -793,7 +793,7 @@
 - **08.56** · Administration has a new design with a grouped menu: overview, people and chats, moderation, rules and messages, and system
 - **08.55** · Record pages, forms, statistics and settings in administration are laid out more clearly
 - **08.54** · Tables in administration fit the screen without sideways scrolling, and turn into readable cards where there is not enough room
-- **08.53** · Statistics can show any period, compare it with the one before, break it down by language and country and be downloaded for a spreadsheet
+- **08.53** · Statistics can show any period, compare it with the one before and break it down by language and country
 - **08.52** · A list of what needs attention shows open reports, waiting appeals and approvals, failed background tasks and how full the disk is
 - **08.51** · Statistics are also drawn as interactive charts by day, and if the charts cannot load the same figures appear as a table
 - **08.50** · Many actions can be taken back from the journal as long as nothing has changed since. Actions that sent email, erased data or gave rights cannot be undone there
@@ -822,7 +822,7 @@
 - **08.27** · Staff can create a new group from the group list in administration
 - **08.26** · From a group card staff can add, remove or ban members, change the owner and admins, message the members, merge duplicate groups and clear the messages of a chosen period
 - **08.25** · The user list and user cards count only the chats and groups a person is still in
-- **08.24** · The user list in administration shows nickname, country, language, photo and counts, and can be filtered, sorted and downloaded
+- **08.24** · The user list in administration shows nickname, country, language, photo and counts, and can be filtered and sorted
 - **08.23** · Each account has a card with its details, groups, sign-ins and history, where staff can correct the profile, add notes, confirm the email address or send a password or confirmation email
 - **08.22** · Staff can answer an appeal by replacing the restriction with a different one
 - **08.21** · Lists in administration let staff hide columns and save filters under a name
@@ -830,7 +830,7 @@
 - **08.19** · Removed accounts and groups go to a recycle bin where they can be restored. What is marked to be erased or deleted is removed for good after 30 days
 - **08.18** · Staff can ban an account for a time (from an hour to a year, or up to a chosen date), for good or until its password is changed, picking a reason from a searchable list and confirming with their own password
 - **08.17** · Every restriction stays in the history of the account
-- **08.16** · Administration keeps a journal of blocking, unblocking and group deletion that nobody can edit, with filters and a download for spreadsheets
+- **08.16** · Administration keeps a journal of blocking, unblocking and group deletion that nobody can edit, with filters
 - **08.15** · A new administration area lets staff search accounts, block and unblock them, look into groups, delete them and see site totals
 
 ### Hosting
@@ -1019,7 +1019,7 @@
 - **06.68** · A hint explains which characters a username may contain
 - **06.67** · When something is wrong, the field that needs fixing is now marked
 - **06.66** · A note now tells you that others can find you by your username, and that people in your chats and groups can see it
-- **06.65** · Choose your interests from 275 suggestions in 16 groups, each with an emoji and translated into every language of the app
+- **06.65** · Choose your interests from 274 suggestions in 16 groups, each with an emoji and translated into every language of the app
 - **06.64** · Interests can also be found by their English names, with the best match first, and you can still add your own words
 - **06.63** · The same interest can no longer be added twice under its names in two languages
 - **06.62** · Every country is listed with its flag, and you can also find it by its English name or its short code
