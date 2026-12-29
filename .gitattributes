@@ -19,6 +19,7 @@
 /app/Http/Controllers/AnnouncementMailController.php export-ignore
 /app/Http/Controllers/AnnouncementReadController.php export-ignore
 /app/Http/Controllers/ManifestController.php export-ignore
+/app/Http/Controllers/PublicFileController.php export-ignore
 /app/Jobs/DeliverAnnouncement.php export-ignore
 /app/Livewire/GroupMembers.php export-ignore
 /app/Livewire/ReportDialog.php export-ignore

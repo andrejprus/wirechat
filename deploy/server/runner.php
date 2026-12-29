@@ -615,12 +615,6 @@ try {
             wc_must(Artisan::call($command, $options + ['--no-interaction' => true]) === 0, 'artisan '.$command.' failed.');
         }
 
-        $link = $web.'/storage';
-
-        if (! is_link($link) && ! file_exists($link) && (! function_exists('symlink') || ! @symlink($base.'/storage/app/public', $link))) {
-            $notes[] = 'storage-link';
-        }
-
         if (is_file($maintenance) && str_contains((string) file_get_contents($maintenance), 'wc-deploy')) {
             @unlink($maintenance);
         }

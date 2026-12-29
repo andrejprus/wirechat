@@ -2,6 +2,7 @@
 
 use App\Android\IdentityController;
 use App\Android\ReleaseController;
+use App\Http\Controllers\PublicFileController;
 use App\Security\CspReport;
 use Illuminate\Support\Facades\Route;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -31,6 +32,11 @@ Route::withoutMiddleware('web')->middleware('throttle:120,1,android-identity')
         Route::get('/android/identity', 'sign')->name('android.identity');
         Route::get('/android/identity/key', 'key')->name('android.identity.key');
     });
+
+// The public disk, asked here only where the web folder has no link to it. No session: the logo
+// is on the sign-in page.
+Route::get('/storage/{path}', PublicFileController::class)->where('path', '.*')
+    ->withoutMiddleware('web')->name('public.file');
 
 // What the Content-Security-Policy refused. A browser sends it without the token of a form.
 Route::post('/csp-report', CspReport::class)->withoutMiddleware('web')

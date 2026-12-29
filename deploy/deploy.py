@@ -36,7 +36,8 @@ deletion starts again from an emptied account, with what is already built.
 What is on the server afterwards: the web folder of the site holds public/ with a front
 controller of its own, the application lives above or beside it behind rules that refuse every
 request. The web folder answers to the site's own name only, also where the hosting's main
-domain serves it too. The scheduled tasks run from the cron job of the hosting panel, which asks
+domain serves it too. No link leads from there to the public disk, which a hosting may forbid PHP
+to make: the application answers /storage/ (app/Http/Controllers/PublicFileController.php). The scheduled tasks run from the cron job of the hosting panel, which asks
 <site>/cron/run every minute (server/cron.php).
 
 The hosting runs PHP 8.5, so the package is built and rehearsed here with PHP 8.5.
@@ -2784,11 +2785,9 @@ def install(remote: Remote, settings: Settings, files: dict, local: dict, key_fi
         runner.step('database-finish')
         # After the files, which bring the .env; before the settings are cached.
         runner.step('env')
-        answer = runner.step('finish', retries=0)
+        runner.step('finish', retries=0)
         # Where SMTP is set up the script stays for one more step.
         sent[:] = [runner.path] if settings.mail else []
-        if 'storage-link' in answer.get('notes', []):
-            say('WARNING: the host refuses the storage link, branding pictures will not open.')
         if not settings.mail and not server_mailer(host):
             say('WARNING: PHP cannot send mail on this host; fill in the DEPLOY_MAIL_ lines of .env and deploy again.')
         if not host['ffmpeg']:
@@ -2931,6 +2930,30 @@ def check_health(settings: Settings) -> str:
     if not key:
         raise Stop('Check storage/app/private/android/identity.key on the server: no key is given out.')
     return key
+
+
+def check_public_disk(remote: Remote, settings: Settings, app: str) -> None:
+    """A file of the public disk, where a logo uploaded on the site goes, opens by its address. The web
+    folder gets no link to that disk, as a hosting may let PHP make none: the application answers. Only
+    told, not refused: the site is up."""
+    token = secrets.token_hex(12)
+    name = f'wc-canary-{token}.txt'
+    path = posixpath.join(app, 'storage', 'app', 'public', name)
+    try:
+        try:
+            remote.send(path, io.BytesIO(token.encode()))
+            remote.chmod(path, 0o644)
+            reply = fetch(f'{settings.site}/storage/{name}')
+        finally:
+            remote.delete(path)
+    except (Stop, Unreachable, ssl.SSLCertVerificationError, *ftplib.all_errors) as problem:
+        note(f'public disk: {type(problem).__name__}')
+        say('WARNING: whether uploaded pictures open could not be checked: upload a logo in the administration '
+            'and look.')
+        return
+    if reply.status != 200 or reply.body != token.encode():
+        say(f'WARNING: uploaded pictures will not open, /storage/ answers {reply.status} for a file of the public '
+            f'disk.')
 
 
 def server_minute(remote: Remote, app: str, name: str):
@@ -3330,6 +3353,7 @@ def deploy(settings: Settings) -> int:
         web, app, second, moment = upload_application(remote, settings, files, local, key_file)
         say('Checking the site…')
         check_site(settings, web, app, remote.home, second)
+        check_public_disk(remote, settings, app)
         check_cron(remote, settings, app)
         for attempt in range(3):
             try:
