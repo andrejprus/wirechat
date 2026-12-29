@@ -5,9 +5,9 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Wirechat\Wirechat\Actions\Chats\MarkChat;
 use Wirechat\Wirechat\Actions\Chats\MuteChat;
 use Wirechat\Wirechat\Models\Conversation;
-use Wirechat\Wirechat\Services\AwaitingReply;
 use Wirechat\Wirechat\Services\ChatArchive;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\ChatRowMenu;
@@ -61,15 +61,14 @@ trait ChatRowActions
 
     public function markChatRead(mixed $id): void
     {
-        $this->chatFor($id, 'read')->markAsRead();
+        app(MarkChat::class)->read($this->offeredChat($id));
         $this->refreshLoadedChats();
         $this->notifyDone(__('wirechat::toasts.chat_read'), key: 'chat-read');
     }
 
     public function markChatUnread(mixed $id): mixed
     {
-        $chat = $this->chatFor($id, 'unread');
-        $chat->markAsUnread($this->auth);
+        $chat = app(MarkChat::class)->unread($this->auth, $this->offeredChat($id));
         $this->refreshLoadedChats();
 
         // The open chat would read itself again with the next message.
@@ -116,10 +115,7 @@ trait ChatRowActions
     /** The chat leaves the top of the list and stays out until something new arrives. */
     public function dismissChatReply(mixed $id): void
     {
-        $participant = $this->chatFor($id, 'noreply')->participant($this->auth);
-        abort_if($participant === null, 403);
-
-        app(AwaitingReply::class)->dismiss($participant);
+        app(MarkChat::class)->dismissReply($this->auth, $this->offeredChat($id));
         $this->refreshLoadedChats();
         $this->notifyDone(__('wirechat::toasts.reply_dismissed'));
     }

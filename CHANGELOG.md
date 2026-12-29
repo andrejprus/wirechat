@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.50**
+**Current version 15.51**
 
 ## 2026-12-30
 
 ### Behind the scenes
 
+- **15.51** · Move the marking of a listed chat into an action
 - **15.50** · Mute a listed chat through the mute action
 - **15.49** · Move the forwarding of messages into an action
 - **15.48** · Move the opening of a chat from a message into an action
