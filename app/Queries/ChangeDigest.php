@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Models\Pin;
 use Wirechat\Wirechat\Models\ReplyMark;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\ReplyMarks;
+use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
 use Wirechat\Wirechat\Support\MarkedUnread;
 use Wirechat\Wirechat\Support\Mute;
 
@@ -39,13 +40,30 @@ final readonly class ChangeDigest
         $message = Wirechat::messageModel();
         $participants = Wirechat::participantModelClass();
 
+        $mine = $participants::query()->withoutGlobalScopes()->whereParticipantable($this->viewer)
+            ->where('conversation_id', $id)->toBase()->first(['id', 'role', 'muted_until']);
+
         // Through the relation, so that what is hidden from this viewer does not count.
         $recent = $conversation->messages()
             ->orderByDesc($message->qualifyColumn('created_at'))
             ->orderByDesc($message->getQualifiedKeyName())
             ->limit(self::RECENT)
             ->toBase()
-            ->get([$message->getQualifiedKeyName(), $message->qualifyColumn('updated_at'), $message->qualifyColumn('body')]);
+            ->get([
+                $message->getQualifiedKeyName(), $message->qualifyColumn('participant_id'), $message->qualifyColumn('body'),
+                $message->qualifyColumn('created_at'), $message->qualifyColumn('updated_at'),
+            ]);
+
+        $others = $this->totals(
+            $participants::query()->withoutGlobalScopes()->where('conversation_id', $id)
+                ->where(fn (Builder $query) => $query->where('participantable_id', '!=', $this->viewer->getKey())
+                    ->orWhere('participantable_type', '!=', $this->viewer->getMorphClass())),
+            'count(*) as members, count(exited_at) as gone, count(deleted_at) as removed, max(conversation_read_at) as read_to',
+        );
+
+        // A tick shows no more than that the viewer's newest message was read: later reads change nothing.
+        $own = $recent->firstWhere('participant_id', $mine?->id);
+        $others['read_to'] = $own === null ? null : min((string) $others['read_to'], (string) $own->created_at);
 
         $state = [
             $conversation->getRawOriginal('updated_at'),
@@ -55,14 +73,8 @@ final readonly class ChangeDigest
             $recent->all(),
             // A message deleted further up leaves the newest ones as they are.
             $message->newQueryWithoutScopes()->where('conversation_id', $id)->count(),
-            $this->totals(
-                $participants::query()->withoutGlobalScopes()->where('conversation_id', $id)
-                    ->where(fn (Builder $others) => $others->where('participantable_id', '!=', $this->viewer->getKey())
-                        ->orWhere('participantable_type', '!=', $this->viewer->getMorphClass())),
-                'count(*) as members, count(exited_at) as gone, count(deleted_at) as removed, max(conversation_read_at) as read_to',
-            ),
-            $participants::query()->withoutGlobalScopes()->whereParticipantable($this->viewer)
-                ->where('conversation_id', $id)->toBase()->first(['role', 'muted_until']),
+            $others,
+            $mine,
         ];
 
         if ($this->panel->hasMessageReactions()) {
@@ -117,6 +129,15 @@ final readonly class ChangeDigest
                 'viewer_muted_until' => Mute::ofViewer($this->viewer),
                 'viewer_marked_unread_at' => MarkedUnread::ofViewer($this->viewer),
             ]);
+
+        // An unread message deleted further up changes the number and nothing else in the row.
+        if ($this->panel->hasUnreadIndicator()) {
+            if ($this->panel->getUnreadIndicatorType() === UnreadIndicatorType::Count) {
+                $query->withUnreadCountFor($this->viewer);
+            } else {
+                $query->withUnreadExistsFor($this->viewer);
+            }
+        }
 
         if ($this->panel->hasReplyMarks()) {
             $query->addSelect(['viewer_owes_reply' => app(ReplyMarks::class)->owedBy($this->viewer)]);
