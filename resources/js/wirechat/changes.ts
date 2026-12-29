@@ -93,14 +93,15 @@ class Hub {
         this.#dispose();
     }
 
-    /** Within `delay` at the latest, for one watcher or for all. */
+    /** Within `delay` at the latest. */
     hurry(watcher: Watcher, delay: number) {
         watcher.due = Math.min(watcher.due, Date.now() + delay);
         this.#schedule();
     }
 
+    /** All of them after `delay`, also the overdue: the page settles first. */
     #hurry(delay: number) {
-        for (const watcher of this.#watchers) watcher.due = Math.min(watcher.due, Date.now() + delay);
+        for (const watcher of this.#watchers) watcher.due = Date.now() + delay;
         this.#schedule();
     }
 
