@@ -5,11 +5,11 @@
 
     <div class="flex min-w-0 flex-col gap-3">
         <div class="flex min-w-0 flex-col gap-2 px-4 @2xl:flex-row @2xl:items-center">
-            <div class="min-w-0 @2xl:flex-1">
+            <div class="min-w-0 @2xl:min-w-56 @2xl:flex-1">
                 @include('app::admin.search', ['label' => $searchLabel])
             </div>
             <div class="flex min-w-0 items-center gap-2">
-                <x-wirechat::field :label="__('account::usercard.sort')" class="min-w-0 flex-1 flex-row items-center @2xl:flex-none [&>span]:whitespace-nowrap @max-md:[&>span]:sr-only">
+                <x-wirechat::field :label="__('account::usercard.sort')" class="min-w-0 flex-1 flex-row items-center @2xl:flex-initial [&>span]:whitespace-nowrap @max-md:[&>span]:sr-only">
                     <x-wirechat::select glyph="sliders" wire:model.live="sort">
                         @foreach ($sorts as $value => $option)
                             <option value="{{ $value }}">{{ $option }}</option>
@@ -30,7 +30,7 @@
             <x-wirechat::disclosure :title="__('account::lists.filters')" icon="sliders" :count="$applied" :open="$applied > 0" wire:key="list-filters">
                 <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-3 [&_label>span]:truncate">
                     @foreach ($fields as $name => $field)
-                        <x-wirechat::field :label="$field['label']" wire:key="filter-{{ $name }}">
+                        <x-wirechat::field :label="$field['label']" title="{{ $field['label'] }}" wire:key="filter-{{ $name }}">
                             @if ($field['type'] === 'select')
                                 <x-wirechat::select :glyph="$filterGlyphs[$name] ?? 'sliders'" :glyphs="$adminGlyphs" wire:model.live="filters.{{ $name }}">
                                     <option value="">{{ __('account::moderation.filters.all') }}</option>

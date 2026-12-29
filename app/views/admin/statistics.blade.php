@@ -57,23 +57,23 @@
             <table class="w-full whitespace-nowrap">
                 <thead>
                     <tr class="text-xs text-zinc-500 dark:text-zinc-400">
-                        <th scope="col" class="px-4 py-2 text-start font-medium">{{ __('account::statistics.figure') }}</th>
-                        <th scope="col" class="px-4 py-2 text-end font-medium">{{ __('account::statistics.period') }}</th>
-                        <th scope="col" class="px-4 py-2 text-end font-medium">{{ __('account::statistics.previous') }}</th>
+                        <th scope="col" class="py-2 ps-4 pe-2 text-start font-medium">{{ __('account::statistics.figure') }}</th>
+                        <th scope="col" class="px-2 py-2 text-end font-medium">{{ __('account::statistics.period') }}</th>
+                        <th scope="col" class="py-2 ps-2 pe-4 text-end font-medium">{{ __('account::statistics.previous') }}</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($figures as $figure)
                         <tr class="border-t border-zinc-200 dark:border-zinc-800">
-                            <th scope="row" class="px-4 py-2 text-start font-normal">
+                            <th scope="row" class="py-2 ps-4 pe-2 text-start font-normal @max-lg:w-full @max-lg:max-w-0">
                                 @if ($figure['url'])
-                                    <x-wirechat::link :href="$figure['url']" class="underline">{{ $figure['label'] }}</x-wirechat::link>
+                                    <x-wirechat::link :href="$figure['url']" class="block w-fit max-w-full underline"><x-wirechat::line :value="$figure['label']" /></x-wirechat::link>
                                 @else
-                                    {{ $figure['label'] }}
+                                    <x-wirechat::line :value="$figure['label']" />
                                 @endif
                             </th>
-                            <td class="px-4 py-2 text-end text-base font-semibold whitespace-nowrap tabular-nums">{{ $figure['value'] }}</td>
-                            <td class="px-4 py-2 text-end whitespace-nowrap text-zinc-500 tabular-nums dark:text-zinc-400">{{ $figure['before'] }}</td>
+                            <td class="px-2 py-2 text-end text-base font-semibold whitespace-nowrap tabular-nums">{{ $figure['value'] }}</td>
+                            <td class="py-2 ps-2 pe-4 text-end whitespace-nowrap text-zinc-500 tabular-nums dark:text-zinc-400">{{ $figure['before'] }}</td>
                         </tr>
                     @endforeach
                 </tbody>

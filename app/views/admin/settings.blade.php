@@ -21,7 +21,7 @@
                                 @if ($field['type'] === 'bool')
                                     <x-wirechat::check wire:model="form.{{ $field['name'] }}">{{ $field['label'] }}</x-wirechat::check>
                                 @elseif ($field['type'] === 'choice')
-                                    <x-wirechat::field :label="$field['label']">
+                                    <x-wirechat::field :label="$field['label']" title="{{ $field['label'] }}">
                                         <x-wirechat::select glyph="sliders" :glyphs="$adminGlyphs" wire:model="form.{{ $field['name'] }}">
                                             <option value=""></option>
                                             @foreach ($field['options'] as $value => $option)
@@ -31,7 +31,7 @@
                                     </x-wirechat::field>
                                     @error('form.'.$field['name']) <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
                                 @elseif ($field['type'] === 'image')
-                                    <x-wirechat::field :label="$field['label']">
+                                    <x-wirechat::field :label="$field['label']" title="{{ $field['label'] }}">
                                         <x-wirechat::input type="file" wire:model="uploads.{{ $field['name'] }}" accept=".png,.jpg,.jpeg,.webp" class="wc-file text-sm" />
                                     </x-wirechat::field>
                                     @error('uploads.'.$field['name']) <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror

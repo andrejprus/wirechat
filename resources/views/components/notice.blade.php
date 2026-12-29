@@ -7,4 +7,4 @@
         'warning' => 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100',
         default => 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-100',
     },
-]) }}><x-wirechat::glyph :name="$icon" /><div class="min-w-0">{{ $slot }}</div></div>
+]) }}><x-wirechat::glyph :name="$icon" class="mt-0.5" /><div class="min-w-0">{{ $slot }}</div></div>

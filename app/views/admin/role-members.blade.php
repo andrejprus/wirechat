@@ -4,7 +4,7 @@
             @include('app::admin.ref', ['ref' => $member['ref']])
             <span class="truncate text-zinc-500 dark:text-zinc-400" title="{{ __('account::roles.assigned', ['name' => $member['by'] ?? '—', 'date' => $member['at']]) }}">{{ __('account::roles.assigned', ['name' => $member['by'] ?? '—', 'date' => $member['at']]) }}</span>
             @include('app::admin.ref', ['ref' => $member['assigner']])
-            <span class="flex-1 truncate text-zinc-500 dark:text-zinc-400">{{ $member['until'] ? __('account::roles.until', ['date' => $member['until']]) : '' }}{{ $member['expired'] ? ', '.__('account::roles.expired') : '' }}</span>
+            <span class="flex-1 truncate text-zinc-500 dark:text-zinc-400" title="{{ $member['until'] ? __('account::roles.until', ['date' => $member['until']]) : '' }}{{ $member['expired'] ? ', '.__('account::roles.expired') : '' }}">{{ $member['until'] ? __('account::roles.until', ['date' => $member['until']]) : '' }}{{ $member['expired'] ? ', '.__('account::roles.expired') : '' }}</span>
             <x-wirechat::button size="sm" class="shrink-0" icon="user-minus" wire:click="revoke({{ $member['id'] }})" wire:loading.attr="disabled">{{ __('account::roles.revoke') }}</x-wirechat::button>
         </li>
     @endforeach

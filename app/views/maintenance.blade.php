@@ -1,7 +1,7 @@
 @extends('app::auth.layout', ['title' => __('account::settings.maintenance_title')])
 
 @section('form')
-    <p class="mt-3 flex items-start gap-2 whitespace-pre-line" dir="auto"><x-wirechat::glyph name="clock" />{{ $text }}</p>
+    <p class="mt-3 flex items-start gap-2 whitespace-pre-line" dir="auto"><x-wirechat::glyph name="clock" class="mt-0.5" />{{ $text }}</p>
 @endsection
 
 @section('links')

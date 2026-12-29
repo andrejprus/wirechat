@@ -7,7 +7,7 @@
                     <x-wirechat::avatar :src="$item['avatar']" class="size-9" />
                     <div class="min-w-0 flex-1">
                         <p class="flex items-start gap-1.5 text-sm wrap-anywhere" dir="auto">
-                            <x-wirechat::glyph :name="$item['glyph']" class="text-wc-brand" />
+                            <x-wirechat::glyph :name="$item['glyph']" class="mt-0.5 text-wc-brand" />
                             <span class="min-w-0">{{ $item['text'] }}</span>
                         </p>
                         @if ($item['today'])
