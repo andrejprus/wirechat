@@ -22,10 +22,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Wirechat\Wirechat\Actions\Chats\OpenPrivateChat;
 use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Actions\Messages\ToggleReaction;
+use Wirechat\Wirechat\Enums\WriteState;
 use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\MessageDeleted;
-use Wirechat\Wirechat\Events\MessageReactionUpdated;
-use Wirechat\Wirechat\Events\MessageUpdated;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
@@ -69,7 +68,6 @@ use Wirechat\Wirechat\Services\Posting;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\BrowserId;
 use Wirechat\Wirechat\Support\Enums\ToastType;
-use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\MessageWindow;
 use Wirechat\Wirechat\Support\Mute;
 use Wirechat\Wirechat\Support\ParticipantChannel;
@@ -602,30 +600,21 @@ class Chat extends Component
      */
     public function reactToMessage(string $id, string $emoji): void
     {
-        abort_unless(auth()->check(), 401);
-        abort_unless($this->panel()->hasMessageReactions(), 403);
+        $written = app(ToggleReaction::class)->react(
+            $this->panel(), $this->auth, $this->conversation, $this->receiver, $id, $emoji,
+            fn (Participant $participant): bool => $this->canPostMessages($participant),
+            fn () => $this->rateLimit(),
+            function (Message $message, bool $added) use ($emoji): void {
+                $this->syncLoadedMessage($message);
+                if ($added) {
+                    $this->dispatch('wc-reacted', id: $message->getKey(), emoji: $emoji);
+                }
+            },
+        );
 
-        $message = $this->resolveActionableMessage($id);
-        $participant = $this->resolvePostingParticipant();
-
-        abort_if(isset($message->meta['service']), 403);
-        abort_unless(in_array($emoji, $this->panel()->getReactionEmojis(), true), 422);
-
-        $this->rateLimit();
-
-        $added = app(ToggleReaction::class)->handle($message, $participant, $emoji);
-
-        if ($added === null) {
+        if ($written->state === WriteState::Incomplete) {
             $this->notifyIncompleteAction();
-
-            return;
         }
-
-        $this->syncLoadedMessage($message);
-        if ($added) {
-            $this->dispatch('wc-reacted', id: $message->getKey(), emoji: $emoji);
-        }
-        $this->broadcastMessageChange(new MessageReactionUpdated($message, $this->panel()->getId()));
     }
 
     /**
@@ -701,14 +690,6 @@ class Chat extends Component
         return app(OpenChat::class)->message($this->panel(), $this->auth, $this->conversation, $id);
     }
 
-    private function resolvePostingParticipant(): Participant
-    {
-        return app(Posting::class)->participant(
-            $this->auth, $this->conversation, $this->receiver,
-            fn (Participant $participant): bool => $this->canPostMessages($participant),
-        );
-    }
-
     /**
      * Bring the rendered copies of a changed message up to date.
      */
@@ -748,12 +729,6 @@ class Chat extends Component
         if ($this->replyMessage instanceof Message && $this->replyMessage->is($fresh)) {
             $this->replyMessage = $fresh->withoutRelations();
         }
-    }
-
-    private function broadcastMessageChange(MessageUpdated|MessageReactionUpdated $event): void
-    {
-        // In a chat with oneself the others are the person's other tabs and devices.
-        MessageDelivery::toOthers($event->message, $event);
     }
 
     private function messageGroupKey(Message $message): string
