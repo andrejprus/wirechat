@@ -121,13 +121,12 @@ class MessageForwarder
         if ($conversation->isPrivate()) {
             $peer = $conversation->peerParticipant($user)->participantable
                 ?? $conversation->pendingMessageRequests()->with('recipient')->first()?->recipient;
-            if (! $peer instanceof Model || (method_exists($user, 'canSendMessageTo') && ! $user->canSendMessageTo($peer))) {
+            if (! $peer instanceof Model) {
                 return false;
             }
         }
 
-        return $conversation->acceptsPostsFrom($participant)
-            && Access::conversation($user, 'sendMessage', $conversation, $participant, $peer)
+        return Access::post($user, $conversation, $participant, $peer)
             && Access::conversation($user, 'forwardMessages', $conversation, $participant)
             && $this->accepts($user, $peer, $panel, $sources);
     }

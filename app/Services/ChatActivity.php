@@ -83,14 +83,6 @@ class ChatActivity
 
     private function mayWrite(Model|Authenticatable $user, Conversation $conversation, Participant $participant, ?Model $receiver): bool
     {
-        if ($conversation->isGroup()) {
-            if (! $conversation->group?->allowsMembersToSendMessages() && ! $participant->isAdmin()) {
-                return false;
-            }
-        } elseif ($receiver !== null && method_exists($user, 'canSendMessageTo') && ! $user->canSendMessageTo($receiver)) {
-            return false;
-        }
-
-        return Access::conversation($user, 'sendMessage', $conversation, $participant, $receiver);
+        return Access::post($user, $conversation, $participant, $receiver);
     }
 }

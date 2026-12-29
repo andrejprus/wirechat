@@ -497,15 +497,7 @@ class SecretChatController extends Controller
         $user = $this->user();
         $participant = $chat->participant($user);
 
-        if ($participant === null) {
-            return false;
-        }
-
-        if ($peer === null) {
-            return $chat->acceptsPostsFrom($participant) && Access::conversation($user, 'sendMessage', $chat, $participant);
-        }
-
-        return $this->mayMessage($user, $peer) && Access::conversation($user, 'sendMessage', $chat, $participant, $peer);
+        return $participant !== null && Access::post($user, $chat, $participant, $peer);
     }
 
     /** @return array<string, mixed>|null */

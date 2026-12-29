@@ -96,6 +96,19 @@ class Access
     }
 
     /**
+     * Whether a member may write into a conversation: the group's own setting,
+     * whether the other person of a private chat takes messages from the user,
+     * and the sendMessage ability. Callers pass no peer for groups and self
+     * chats, and add their own checks.
+     */
+    public static function post(Model|Authenticatable $user, Conversation $conversation, Participant $participant, ?Model $peer = null): bool
+    {
+        return $conversation->acceptsPostsFrom($participant)
+            && ($peer === null || ! method_exists($user, 'canSendMessageTo') || $user->canSendMessageTo($peer))
+            && static::conversation($user, 'sendMessage', $conversation, $participant, $peer);
+    }
+
+    /**
      * The host's conversation rule can call belongsToConversation again. Reuse
      * only the membership just checked for these two instances, never a policy
      * result. Nested calls restore the outer check, including on exceptions.

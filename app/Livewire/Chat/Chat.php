@@ -876,8 +876,7 @@ class Chat extends Component
             return false;
         }
 
-        return $this->conversation->acceptsPostsFrom($participant)
-            && Access::conversation($this->auth, 'sendMessage', $this->conversation, $participant);
+        return Access::post($this->auth, $this->conversation, $participant);
     }
 
     /**
