@@ -12,7 +12,8 @@
     Options -MultiViews -Indexes
 </IfModule>
 
-<FilesMatch "^\.">
+# Dot files, and what PHP of a hosting may leave here.
+<FilesMatch "^(\.|(error_log|php\.ini)$)">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
@@ -21,12 +22,17 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # The site's own name only: the hosting's main domain serves this folder too.
+    # The site's own name only: the hosting's main domain serves this folder too. Another name
+    # may fetch a certificate authority's challenge, or a certificate for it cannot be renewed.
+    RewriteCond %{REQUEST_URI} !^(/[^/]+)?/\.well-known/acme-challenge/[A-Za-z0-9_-]+$
     RewriteCond %{HTTP_HOST} !^__HOST__\.?(:[0-9]+)?$ [NC]
     RewriteRule ^ - [F,L]
 
     RewriteRule (^|/)\.(?!well-known/) - [F,L]
 __APPLICATION_RULE__
+
+    # What members upload is served, never run.
+    RewriteRule ^(storage|vendor|brand|js|build)/.*\.(php[0-9]?|phtml|phar)($|[/.]) - [F,L,NC]
 
     # The scheduled tasks, asked every minute by the cron job of the hosting panel.
     RewriteRule ^cron/run$ wc-cron.php [L]
