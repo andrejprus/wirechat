@@ -92,6 +92,12 @@ class EnforceSiteSettings
             return true;
         }
 
+        // A picture or a clip that a page shows, also of a message that has just arrived. The browser
+        // says so; a file somebody opens or downloads is a page of its own.
+        if (in_array($request->headers->get('Sec-Fetch-Dest'), ['image', 'video', 'audio'], true)) {
+            return true;
+        }
+
         // A secret chat asks for news every few seconds, and says when its reader did something.
         if ($request->routeIs('wirechat.secret.*.state')) {
             return ! $request->boolean('active');
