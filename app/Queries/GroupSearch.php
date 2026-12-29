@@ -71,8 +71,9 @@ final class GroupSearch
                 }
             })
             ->with('cover')
-            ->orderByDesc('is_member')
-            ->orderBy($groups->qualifyColumn('name'))
+            ->orderByDesc('is_member');
+        Like::orderByCloseness($query, ['name'], $needle);
+        $query->orderBy($groups->qualifyColumn('name'))
             ->orderBy($groups->getQualifiedKeyName())
             ->limit(self::LIMIT + 1);
 

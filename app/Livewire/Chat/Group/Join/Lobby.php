@@ -69,7 +69,7 @@ class Lobby extends ModalComponent
     #[Locked]
     public bool $joinBlocked = false;
 
-    /** Why the countries or the minimum age of the group keep the viewer out, if they do. */
+    /** Why the viewer cannot enter, if the countries, the minimum age or a lack of room keep them out. */
     #[Locked]
     public ?string $limitNotice = null;
 

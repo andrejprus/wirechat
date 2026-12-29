@@ -63,6 +63,41 @@ final class Like
     }
 
     /**
+     * Puts the rows whose text is the needle first and those that start with it next,
+     * so that a list cut off after some rows keeps the best matches.
+     *
+     * @param  Builder<covariant \Illuminate\Database\Eloquent\Model>  $query
+     * @param  array<string>  $columns
+     */
+    public static function orderByCloseness(Builder $query, array $columns, string $needle): void
+    {
+        /** @var Connection $connection */
+        $connection = $query->getQuery()->getConnection();
+        $folds = self::prepare($connection);
+        $needle = trim($needle);
+        $needle = $folds ? (string) self::fold($needle) : $needle;
+        $start = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $needle).'%';
+
+        if ($columns === [] || $needle === '' || strlen($start) > self::SQLITE_PATTERN_BYTES) {
+            return;
+        }
+
+        $exact = $starts = [];
+
+        foreach ($columns as $column) {
+            $expression = $query->getGrammar()->wrap($column);
+            $expression = $folds ? self::FUNCTION."({$expression})" : $expression;
+            $exact[] = $expression.' = ?';
+            $starts[] = $expression." like ? escape '!'";
+        }
+
+        $query->orderByRaw('case when '.implode(' or ', $exact).' then 0 when '.implode(' or ', $starts).' then 1 else 2 end', [
+            ...array_fill(0, count($exact), $needle),
+            ...array_fill(0, count($starts), $start),
+        ]);
+    }
+
+    /**
      * What two texts that differ in upper and lower case only have in common.
      */
     public static function fold(mixed $value): ?string

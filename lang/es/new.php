@@ -21,6 +21,7 @@ return [
             'hint' => 'Escribe un nombre para encontrar un grupo.',
             'none_found' => 'No se encontraron grupos',
             'public' => 'Público',
+            'full' => 'Este grupo está completo.',
             'unavailable' => 'Este grupo ya no está disponible.',
         ],
 

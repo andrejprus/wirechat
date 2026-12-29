@@ -21,6 +21,7 @@ return [
             'hint' => 'Ierakstiet nosaukumu, lai atrastu grupu.',
             'none_found' => 'Grupas netika atrastas',
             'public' => 'Publiska',
+            'full' => 'Šī grupa ir pilna.',
             'unavailable' => 'Šī grupa vairs nav pieejama.',
         ],
 

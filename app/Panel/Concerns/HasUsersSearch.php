@@ -56,15 +56,18 @@ trait HasUsersSearch
 
         $userModel = $this->defaultSearchUserModel();
 
-        // Default search: a bounded window in a stable order, as a collection
+        // Default search: a bounded window, the closest matches first, as a collection
         // @phpstan-ignore-next-line
-        return $userModel::query()
+        $users = $userModel::query()
             ->where(function ($q) use ($needle) {
                 foreach ($this->getSearchableAttributes() as $field) {
                     Like::orWhereContains($q, $field, (string) $needle);
                 }
-            })
-            ->orderBy((new $userModel)->getQualifiedKeyName())
+            });
+        Like::orderByCloseness($users, $this->getSearchableAttributes(), (string) $needle);
+
+        return $users
+            ->orderBy($users->getModel()->getQualifiedKeyName())
             ->limit(self::USERS_SEARCH_WINDOW)
             ->get();
     }

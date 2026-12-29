@@ -3999,7 +3999,8 @@ $elastic-bottom: 'max(1rem, env(safe-area-inset-bottom))';
 
 .wc-people-window.wc-people-elastic {
     block-size: auto;
-    max-block-size: calc(100dvh - #{string.unquote($elastic-top)} - #{string.unquote($elastic-bottom)});
+    // The script gives the visible height: a keyboard can cover the page and leave it as high as before.
+    max-block-size: calc(var(--wc-visible-height, 100dvh) - #{string.unquote($elastic-top)} - #{string.unquote($elastic-bottom)});
 
     > .wc-people-scrolled {
         flex: 0 1 auto;
@@ -4007,6 +4008,16 @@ $elastic-bottom: 'max(1rem, env(safe-area-inset-bottom))';
         overflow-y: auto;
         overscroll-behavior: contain;
     }
+}
+
+/* Too little height for results under a header that stays: the whole window scrolls. */
+@mixin elastic-short {
+    flex: none;
+    overflow: visible;
+}
+
+.wc-people-window.wc-people-elastic[data-wc-short] > .wc-people-scrolled {
+    @include elastic-short;
 }
 
 div:has(> [data-wc-dialog] > [data-wc-pane]:not([style*='display: none']) .wc-people-elastic) {
@@ -4058,11 +4069,9 @@ div:has(> [data-wc-dialog] > [data-wc-pane]:not([style*='display: none']) .wc-pe
     }
 }
 
-/* Too little height for results under a header that stays: the whole window scrolls. */
 @media (height < 30rem) {
     .wc-people-window.wc-people-elastic > .wc-people-scrolled {
-        flex: none;
-        overflow: visible;
+        @include elastic-short;
     }
 }
 

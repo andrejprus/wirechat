@@ -21,6 +21,7 @@ return [
             'hint' => 'Ketik nama untuk mencari grup.',
             'none_found' => 'Grup tidak ditemukan',
             'public' => 'Publik',
+            'full' => 'Grup ini sudah penuh.',
             'unavailable' => 'Grup ini sudah tidak tersedia.',
         ],
 

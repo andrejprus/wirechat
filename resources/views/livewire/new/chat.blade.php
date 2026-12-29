@@ -1,6 +1,6 @@
 <div id="new-chat-modal ">
 
-    <div x-data="wirechatResultTabs"
+    <div x-data="wirechatResultTabs" x-bind:style="room()" x-bind:data-wc-short="short()"
         class="wc-people-window wc-people-elastic relative mx-auto dark:border dark:border-zinc-800 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] dark:text-white px-5 sm:max-w-lg rounded-2xl">
 
         <header class="pt-3 pb-1">

@@ -3457,13 +3457,19 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
  */
 .wc-people-window.wc-people-elastic {
     block-size: auto;
-    max-block-size: calc(100dvh - calc(clamp(0rem, 10dvh - 3rem, 4rem) + max(1rem, env(safe-area-inset-top))) - max(1rem, env(safe-area-inset-bottom)));
+    max-block-size: calc(var(--wc-visible-height, 100dvh) - calc(clamp(0rem, 10dvh - 3rem, 4rem) + max(1rem, env(safe-area-inset-top))) - max(1rem, env(safe-area-inset-bottom)));
 }
 .wc-people-window.wc-people-elastic > .wc-people-scrolled {
     flex: 0 1 auto;
     min-block-size: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+}
+
+/* Too little height for results under a header that stays: the whole window scrolls. */
+.wc-people-window.wc-people-elastic[data-wc-short] > .wc-people-scrolled {
+    flex: none;
+    overflow: visible;
 }
 
 div:has(> [data-wc-dialog] > [data-wc-pane]:not([style*="display: none"]) .wc-people-elastic) {
@@ -3519,7 +3525,6 @@ div:has(> [data-wc-dialog] > [data-wc-pane]:not([style*="display: none"]) .wc-pe
         block-size: 1.25rem;
     }
 }
-/* Too little height for results under a header that stays: the whole window scrolls. */
 @media (height < 30rem) {
     .wc-people-window.wc-people-elastic > .wc-people-scrolled {
         flex: none;

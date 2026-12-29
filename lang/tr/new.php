@@ -25,6 +25,7 @@ return [
             'hint' => 'Bir grup bulmak için ad yazın.',
             'none_found' => 'Grup bulunamadı',
             'public' => 'Herkese açık',
+            'full' => 'Bu grup dolu.',
             'unavailable' => 'Bu grup artık kullanılamıyor.',
         ],
 

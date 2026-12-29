@@ -21,6 +21,7 @@ return [
             'hint' => 'Írjon be egy nevet a csoport megkereséséhez.',
             'none_found' => 'Nem található csoport',
             'public' => 'Nyilvános',
+            'full' => 'Ez a csoport megtelt.',
             'unavailable' => 'Ez a csoport már nem érhető el.',
         ],
 

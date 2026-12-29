@@ -21,6 +21,7 @@ return [
             'hint' => 'Zadajte názov a nájdite skupinu.',
             'none_found' => 'Nenašli sa žiadne skupiny',
             'public' => 'Verejná',
+            'full' => 'Táto skupina je plná.',
             'unavailable' => 'Táto skupina už nie je dostupná.',
         ],
 

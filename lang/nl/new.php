@@ -21,6 +21,7 @@ return [
             'hint' => 'Typ een naam om een groep te vinden.',
             'none_found' => 'Geen groepen gevonden',
             'public' => 'Openbaar',
+            'full' => 'Deze groep is vol.',
             'unavailable' => 'Deze groep is niet meer beschikbaar.',
         ],
 

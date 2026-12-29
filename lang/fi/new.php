@@ -21,6 +21,7 @@ return [
             'hint' => 'Kirjoita nimi löytääksesi ryhmän.',
             'none_found' => 'Ryhmiä ei löytynyt',
             'public' => 'Julkinen',
+            'full' => 'Tämä ryhmä on täynnä.',
             'unavailable' => 'Tämä ryhmä ei ole enää saatavilla.',
         ],
 

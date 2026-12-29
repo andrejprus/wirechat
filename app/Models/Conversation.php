@@ -210,8 +210,24 @@ class Conversation extends Model
      */
     protected function ensureGroupHasRoom(): void
     {
+        if ($this->isGroupFull()) {
+            abort(422, __('wirechat::chat.group.add_members.messages.members_limit_error', ['count' => $this->groupMemberLimit()]));
+        }
+    }
+
+    /** Whether the group takes no further member: what joining and adding refuse. */
+    public function isGroupFull(): bool
+    {
+        $limit = $this->groupMemberLimit();
+
+        return $limit !== null && $this->participants()->count() >= $limit;
+    }
+
+    /** The most members of this group on the current panel; null without a limit. */
+    private function groupMemberLimit(): ?int
+    {
         if (! $this->isGroup()) {
-            return;
+            return null;
         }
 
         $limit = app(PanelRegistry::class)->getCurrent()?->getMaxGroupMembers();
@@ -220,15 +236,7 @@ class Conversation extends Model
             $limit = min($limit ?? SecretChats::MAX_MEMBERS, SecretChats::MAX_MEMBERS);
         }
 
-        if ($limit === null) {
-            return;
-        }
-
-        abort_if(
-            $this->participants()->count() >= $limit,
-            422,
-            __('wirechat::chat.group.add_members.messages.members_limit_error', ['count' => $limit])
-        );
+        return $limit;
     }
 
     /** Refuse an account that the countries or the minimum age of the group keep out. */

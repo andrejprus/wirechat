@@ -21,6 +21,7 @@ return [
             'hint' => 'Scrie un nume pentru a găsi un grup.',
             'none_found' => 'Nu s-au găsit grupuri',
             'public' => 'Public',
+            'full' => 'Acest grup este plin.',
             'unavailable' => 'Acest grup nu mai este disponibil.',
         ],
 

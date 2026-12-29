@@ -66,6 +66,9 @@ class ChatPanelProvider extends PanelProvider
                     }
                 });
 
+                // The closest names first: the window below must not leave them out.
+                Like::orderByCloseness($users, ['name'], (string) $needle);
+
                 return $users->whereNotIn('id', Removal::held('user'))
                     ->when(ProfileDetails::available(), static fn ($query) => $query->with('profile'))
                     ->orderBy($users->getModel()->getQualifiedKeyName())

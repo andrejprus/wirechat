@@ -21,6 +21,7 @@ return [
             'hint' => 'Nhập tên để tìm nhóm.',
             'none_found' => 'Không tìm thấy nhóm nào',
             'public' => 'Công khai',
+            'full' => 'Nhóm này đã đầy.',
             'unavailable' => 'Nhóm này không còn khả dụng.',
         ],
 

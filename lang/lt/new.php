@@ -26,6 +26,7 @@ return [
             'hint' => 'Įveskite pavadinimą, kad rastumėte grupę.',
             'none_found' => 'Grupių nerasta',
             'public' => 'Vieša',
+            'full' => 'Ši grupė pilna.',
             'unavailable' => 'Ši grupė nebepasiekiama.',
         ],
 

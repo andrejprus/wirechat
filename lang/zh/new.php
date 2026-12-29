@@ -21,6 +21,7 @@ return [
             'hint' => '输入名称查找群组。',
             'none_found' => '未找到群组',
             'public' => '公开',
+            'full' => '此群组已满。',
             'unavailable' => '此群组已不可用。',
         ],
 
