@@ -450,6 +450,7 @@ class Chat extends Component
         abort_unless($this->panel()->hasDeleteChatAction(), 403);
         abort_unless($this->authParticipant !== null, 403, __('wirechat::chat.message_request.messages.accept_required'));
         abort_unless($this->conversation->isSelf() || $this->conversation->isPrivate(), 403, __('wirechat::errors.not_for_groups'));
+        abort_unless(Access::removableChat($this->conversation), 403);
 
         // delete conversation
         $this->conversation->deleteFor($this->auth);
@@ -496,6 +497,7 @@ class Chat extends Component
         abort_unless($this->panel()->hasClearChatAction(), 403);
         abort_unless($this->authParticipant !== null, 403, __('wirechat::chat.message_request.messages.accept_required'));
         abort_unless($this->conversation->isSelf() || $this->conversation->isPrivate(), 403, __('wirechat::errors.not_for_groups'));
+        abort_unless(Access::removableChat($this->conversation), 403);
 
         // delete conversation
         $this->conversation->clearFor($this->auth);

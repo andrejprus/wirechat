@@ -46,6 +46,7 @@ class Info extends ModalComponent
         abort_unless($this->panel()->hasDeleteChatAction(), 403);
 
         $this->authorizeDialog();
+        abort_unless(Access::removableChat($this->conversation), 403);
 
         // delete conversation
         $this->conversation->deleteFor(auth()->user());

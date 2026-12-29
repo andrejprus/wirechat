@@ -74,6 +74,12 @@ class Access
         return $conversation->isSelf() && ! static::selfMessaging();
     }
 
+    /** Whether a chat may be cleared or deleted: a group is left instead, and a waiting message request is answered first. */
+    public static function removableChat(Conversation $conversation): bool
+    {
+        return ! $conversation->isGroup() && ! $conversation->hasActiveMessageRequest();
+    }
+
     /** A minimum age shuts out members too, whatever else would let them in. */
     public static function ageLocked(Model|Authenticatable $user, Conversation $conversation): bool
     {

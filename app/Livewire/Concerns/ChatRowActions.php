@@ -210,8 +210,7 @@ trait ChatRowActions
     protected function chatMenuActions(Conversation $chat): array
     {
         $panel = $this->panel();
-        // A request that waits for an answer is neither cleared nor deleted.
-        $own = ! $chat->isGroup() && ! $chat->hasActiveMessageRequest();
+        $own = Access::removableChat($chat);
         $participant = $chat->participant($this->auth);
         // Nothing to mute in a chat with oneself or while a request waits.
         $member = $chat->isSelf() || ($chat->isPrivate() && $chat->hasActiveMessageRequest()) ? null : $participant;
