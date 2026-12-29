@@ -93,7 +93,8 @@ class Cases extends Component
         $query = $this->betweenFilterDates(Restriction::query())
             ->when($this->filterValue('type') !== '', fn (Builder $cases) => $cases->scopes(['ofType' => [$this->filterValue('type')]]))
             ->when($this->filterValue('state') === 'active', static fn (Builder $cases) => $cases->scopes(['active']))
-            ->when(ctype_digit($this->needle()), fn (Builder $cases) => $cases->whereKey((int) $this->needle()));
+            // Cases are found by number only: anything else typed finds none, not all of them.
+            ->when($this->needle() !== '', fn (Builder $cases) => $cases->whereKey(ctype_digit($this->needle()) ? (int) $this->needle() : 0));
 
         // A group's case is only for whoever may see groups.
         if (! $this->administrator()->canAdminister('groups.view')) {

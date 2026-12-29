@@ -42,8 +42,9 @@ class Files extends Component
 
     protected function listQuery(): Builder
     {
+        // Files are found by number only: anything else typed finds none, not all of them.
         $query = $this->betweenFilterDates(Wirechat::attachmentModelClass()::query()->where('attachable_type', Wirechat::messageModel()->getMorphClass()))
-            ->when(ctype_digit($this->needle()), fn (Builder $files) => $files->whereKey((int) $this->needle()));
+            ->when($this->needle() !== '', fn (Builder $files) => $files->whereKey(ctype_digit($this->needle()) ? (int) $this->needle() : 0));
 
         return $this->sorting() === 'oldest' ? $query->oldest('id') : $query->latest('id');
     }

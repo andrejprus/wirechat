@@ -2,6 +2,7 @@
     <x-wirechat::button size="sm" variant="primary" icon="plus" class="mx-4 self-start" wire:click="edit('')">{{ __('account::reasons_admin.create') }}</x-wirechat::button>
 @endif
 @if ($this->editing !== null)
+<wc-admin-reveal data-record="{{ $this->editing }}" class="block">
     <form wire:submit="save" wire:key="reason-form-{{ $this->editing }}">
         <x-wirechat::card :title="$this->editing === '' ? __('account::reasons_admin.create') : $this->editing" icon="edit">
             <div class="grid gap-3 @3xl:grid-cols-2">
@@ -55,4 +56,5 @@
             </div>
         </x-wirechat::card>
     </form>
+</wc-admin-reveal>
 @endif

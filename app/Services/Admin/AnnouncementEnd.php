@@ -32,6 +32,12 @@ class AnnouncementEnd
     public function change(User $administrator, Announcement $one, ?Carbon $ends, string $zone, string $field): void
     {
         abort_unless($this->open($one), 409);
+
+        // Saved as it was shown, to the minute the form holds: nothing changes and nothing is journaled.
+        if ($ends?->format('Y-m-d H:i') === $one->ends_at?->format('Y-m-d H:i')) {
+            return;
+        }
+
         $earliest = $one->starts_at?->isFuture() ? $one->starts_at : now();
 
         if ($ends !== null && $ends->lessThanOrEqualTo($earliest)) {

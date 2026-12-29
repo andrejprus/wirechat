@@ -271,10 +271,15 @@ trait ManagesGroup
         $administrator = $this->administrator('groups.manage');
         abort_if($this->limitedId === null, 409);
         $group = $this->openGroup();
-        [, $account] = $this->limited($group, $this->limitedId);
+        [, $account, $limit] = $this->limited($group, $this->limitedId);
         $zone = ViewerZone::of($administrator);
         $this->validate(['limitEnd' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:'.today($zone)->toDateString()]]);
-        $groups->readOnly($administrator, $group, $account, $this->limitEnd === '' ? null : Carbon::parse($this->limitEnd, $zone)->endOfDay()->utc());
+
+        // Saved as it was shown: the stored moment stays, even where it was set in another time zone.
+        if ($this->limitEnd !== (string) $limit->ends_at?->copy()->setTimezone($zone)->toDateString()) {
+            $groups->readOnly($administrator, $group, $account, $this->limitEnd === '' ? null : Carbon::parse($this->limitEnd, $zone)->endOfDay()->utc());
+        }
+
         $this->reset('limitedId', 'limitEnd');
         $this->notifyRecorded(MemberChange::ReadOnly->journalAction());
     }

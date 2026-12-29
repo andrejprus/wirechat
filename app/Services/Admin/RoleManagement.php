@@ -67,6 +67,11 @@ class RoleManagement
         $role = $held->role;
         abort_if($role === null, 404);
 
+        // Saved as it was shown: the stored moment stays, even where it was set in another time zone.
+        if ($until === $this->endDay($administrator, $held)) {
+            return;
+        }
+
         if ($until !== '' && $role->key === 'administrator' && $this->lastFullAdministrator($held->role_id, $held->user_id)) {
             throw ValidationException::withMessages([$field => __('account::roles.last_administrator')]);
         }

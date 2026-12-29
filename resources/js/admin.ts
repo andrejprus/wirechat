@@ -25,5 +25,26 @@ function defineAdminChart() {
     });
 }
 
+/**
+ * `<wc-admin-reveal data-record="…">`: a form that opens above the list comes into view when the
+ * row that asked for it is far down. It looks each time the record named there changes.
+ */
+function defineAdminReveal() {
+    customElements.define('wc-admin-reveal', class extends HTMLElement {
+        static readonly observedAttributes = ['data-record'];
+
+        attributeChangedCallback(_name: string, _before: string | null, record: string | null) {
+            if (!record) return;
+            requestAnimationFrame(() => {
+                const { top } = this.getBoundingClientRect();
+                if (this.isConnected && (top < 0 || top > window.innerHeight - 160)) this.scrollIntoView({ block: 'start' });
+            });
+        }
+    });
+}
+
 // The view checks read this module without a document.
-if (typeof customElements !== 'undefined') defineAdminChart();
+if (typeof customElements !== 'undefined') {
+    defineAdminChart();
+    defineAdminReveal();
+}

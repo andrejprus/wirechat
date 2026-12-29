@@ -1,6 +1,7 @@
 @if ($this->templateId === null)
     <x-wirechat::button size="sm" variant="primary" icon="plus" class="mx-4 self-start" wire:click="editTemplate(0)">{{ __('account::templates.add') }}</x-wirechat::button>
 @else
+<wc-admin-reveal data-record="{{ $this->templateId }}" class="block">
     <form wire:submit="saveTemplate">
         <x-wirechat::card :title="$this->templateId === 0 ? __('account::templates.add') : __('account::roles.edit')" icon="copy">
             <div class="flex min-w-0 flex-col gap-3">
@@ -32,4 +33,5 @@
             </div>
         </x-wirechat::card>
     </form>
+</wc-admin-reveal>
 @endif
