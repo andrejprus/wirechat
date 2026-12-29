@@ -356,7 +356,10 @@ class SecretChatController extends Controller
                 $envelope = $this->accept($chat, $peer, $input['body']);
 
                 if ($reply !== null) {
-                    $replied = $chat->messages()->whereKey($reply)->first();
+                    $replied = $chat->messages()->whereKey($reply)
+                        // As in state(): a group member is shown nothing from before they joined.
+                        ->when($peer === null, static fn ($query) => $query->where($query->qualifyColumn('created_at'), '>=', $participant->getAttribute('created_at')))
+                        ->first();
                     abort_if($replied === null, 422);
                     // The same rules as a reply written on the chat screen.
                     abort_unless($this->panel()->hasMessageReplyAction() && ! isset($replied->meta['service'])
