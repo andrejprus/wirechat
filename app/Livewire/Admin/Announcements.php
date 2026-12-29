@@ -273,7 +273,7 @@ class Announcements extends Component
                 'url' => Refs::url('announcement', $record->id),
                 'links' => array_values(array_filter([
                     $refs->one('user', $record->created_by),
-                    $record->audience === AnnouncementAudience::Group->value ? $refs->one('group', (int) $record->audience_value) : null,
+                    $this->shows('audience') && $record->audience === AnnouncementAudience::Group->value ? $refs->one('group', (int) $record->audience_value) : null,
                 ])),
                 'badges' => array_filter([
                     $draft ? ['label' => __('account::announcements.draft'), 'icon' => 'edit', 'tone' => 'muted'] : ['label' => __('account::announcements.sent').' '.$date($record->sent_at), 'icon' => 'check', 'tone' => 'accent'],

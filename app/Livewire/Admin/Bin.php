@@ -157,10 +157,9 @@ class Bin extends Component
                 'url' => Refs::url('removal', $removal->id),
                 'links' => array_values(array_filter([
                     $refs->one($removal->kind, $removal->subject_id),
-                    $refs->one('user', $removal->created_by),
-                    Reasons::has($removal->reason_code) ? $refs->one('reason', $removal->reason_code) : null,
+                    $this->shows('by') ? $refs->one('user', $removal->created_by) : null,
+                    $this->shows('reason') && Reasons::has($removal->reason_code) ? $refs->one('reason', $removal->reason_code) : null,
                 ])),
-                'subtitle' => $variant,
                 'avatar' => $group ? Avatars::group($groups->get($removal->subject_id)) : Avatars::user($users->get($removal->subject_id)),
                 'badges' => [],
                 'cells' => [

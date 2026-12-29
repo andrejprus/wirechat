@@ -137,7 +137,7 @@ trait ListsGroupLinks
                     'subtitle' => route($panel->generateRouteName('invite.show'), ['token' => $record->token]),
                     'url' => Refs::url('invite', $id),
                     'icon' => 'link',
-                    'links' => array_filter([$refs->one('user', $creator)]),
+                    'links' => $this->shows('creator') ? array_filter([$refs->one('user', $creator)]) : [],
                     'badges' => [['label' => __($active ? 'account::groups.invites.active' : 'account::groups.invites.inactive'), 'icon' => $active ? 'check' : 'ban', 'tone' => $active ? 'accent' : 'muted']],
                     'cells' => [
                         'creator' => $accounts->get((int) $creator)?->name,
@@ -162,8 +162,8 @@ trait ListsGroupLinks
                 'title' => $user === null ? __('account::admin.groups.deleted_account') : $user->name,
                 'url' => Refs::url('join', $id),
                 'avatar' => Avatars::user($user),
-                'links' => array_values(array_filter([$refs->one('user', $requester), $refs->one('user', $reviewer)])),
-                'badges' => [['label' => $status, 'icon' => $pending ? 'clock' : 'check', 'tone' => $pending ? 'warning' : 'muted']],
+                'links' => array_values(array_filter([$refs->one('user', $requester), $this->shows('reviewer') ? $refs->one('user', $reviewer) : null])),
+                'badges' => $this->shows('status') ? [['label' => $status, 'icon' => $pending ? 'clock' : 'check', 'tone' => $pending ? 'warning' : 'muted']] : [],
                 'cells' => [
                     'sent' => $date($record->created_at),
                     'status' => $status,

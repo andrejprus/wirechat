@@ -152,9 +152,14 @@ class Approvals extends Component
                 'id' => $id,
                 'title' => (string) $request->getAttribute('label'),
                 'url' => Refs::url('approval', $id),
-                'links' => array_values(array_filter([$refs->one('user', $by), $refs->one('user', $request->getAttribute('decided_by'))])),
-                'avatar' => Avatars::user($accounts->get($by)),
-                'badges' => [['label' => $state, 'icon' => $open ? 'clock' : ($request->getAttribute('approved') ? 'check' : 'ban'), 'tone' => $open ? 'warning' : 'muted']],
+                'links' => array_values(array_filter([
+                    $this->shows('by') ? $refs->one('user', $by) : null,
+                    $this->shows('decider') ? $refs->one('user', $request->getAttribute('decided_by')) : null,
+                ])),
+                // The picture is that of whoever asked.
+                'icon' => 'check',
+                'avatar' => $this->shows('by') ? Avatars::user($accounts->get($by)) : null,
+                'badges' => $this->shows('state') ? [['label' => $state, 'icon' => $open ? 'clock' : ($request->getAttribute('approved') ? 'check' : 'ban'), 'tone' => $open ? 'warning' : 'muted']] : [],
                 'cells' => [
                     'kind' => Lang::has('account::approvals.kinds.'.$kind) ? __('account::approvals.kinds.'.$kind) : $kind,
                     'by' => $accounts->get($by)?->name,

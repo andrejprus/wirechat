@@ -174,20 +174,19 @@ class Groups extends Component
             $members = (int) $numbers['members']->get($conversation, 0);
             $owner = $numbers['owners']->get($conversation);
             $badges = array_values(array_filter([
-                $restriction === null ? null : ['label' => __('account::restrictions.types.'.$restriction), 'icon' => $restriction === RestrictionType::Closed->value ? 'ban' : 'lock', 'tone' => 'danger'],
+                $restriction === null || ! $this->shows('status') ? null : ['label' => __('account::restrictions.types.'.$restriction), 'icon' => $restriction === RestrictionType::Closed->value ? 'ban' : 'lock', 'tone' => 'danger'],
                 $settings?->archived ? ['label' => __('account::groups.fields.archived'), 'icon' => 'inbox', 'tone' => 'warning'] : null,
                 $settings?->hidden ? ['label' => __('account::groups.fields.hidden'), 'icon' => 'shield-off', 'tone' => 'muted'] : null,
                 $settings?->verified ? ['label' => __('account::groups.fields.verified'), 'icon' => 'shield', 'tone' => 'accent'] : null,
-                $owner === null ? ['label' => __('account::groups.states.ownerless'), 'icon' => 'warning', 'tone' => 'warning'] : null,
+                $owner === null && $this->shows('owner') ? ['label' => __('account::groups.states.ownerless'), 'icon' => 'warning', 'tone' => 'warning'] : null,
             ]));
 
             return [
                 'id' => $id,
                 'title' => $this->title($group),
-                'subtitle' => __('account::groups.states.'.$group->type->value).' · '.__('account::admin.groups.members_count', ['count' => $members]),
                 'avatar' => Avatars::group($group),
                 'url' => Refs::url('group', $id),
-                'links' => array_filter([$refs->one('user', $owner?->getKey())]),
+                'links' => $this->shows('owner') ? array_filter([$refs->one('user', $owner?->getKey())]) : [],
                 'badges' => $badges,
                 'cells' => [
                     'id' => $id,

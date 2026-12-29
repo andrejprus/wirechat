@@ -541,13 +541,12 @@ trait ManagesGroup
                 'title' => $account === null ? __('account::admin.groups.deleted_account') : $account->name,
                 'url' => $account === null || ! $this->administrator()->canAdminister('users.view') ? null : Refs::url('user', $account->getKey()),
                 'links' => array_values(array_filter([
-                    $remover instanceof User ? Refs::for($this->administrator())->one('user', $remover->getKey()) : null,
-                    Refs::for($this->administrator())->one('invite', $links->get($id)?->invite_id),
-                    Refs::for($this->administrator())->one('user', $person($links->get($id))),
+                    $this->shows('removed_by') && $remover instanceof User ? Refs::for($this->administrator())->one('user', $remover->getKey()) : null,
+                    $this->shows('invited_by') ? Refs::for($this->administrator())->one('invite', $links->get($id)?->invite_id) : null,
+                    $this->shows('invited_by') ? Refs::for($this->administrator())->one('user', $person($links->get($id))) : null,
                 ])),
-                'subtitle' => $role.' · '.$status,
                 'avatar' => Avatars::user($account),
-                'badges' => $limit === null ? [] : [['label' => __('account::restrictions.types.read_only'), 'icon' => 'lock', 'tone' => 'warning']],
+                'badges' => $limit === null || ! $this->shows('limit') ? [] : [['label' => __('account::restrictions.types.read_only'), 'icon' => 'lock', 'tone' => 'warning']],
                 'cells' => [
                     'email' => $account?->email,
                     'role' => $role,

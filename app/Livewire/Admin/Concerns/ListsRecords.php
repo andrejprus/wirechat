@@ -350,12 +350,21 @@ trait ListsRecords
             // What makes the records give way to a skeleton while it runs.
             'loadingTargets' => 'search, sort, perPage, filters, hidden, applyView, clearFilters, previousPage, nextPage, open, show, manage, startRemoval, edit, editTemplate',
         ];
-        // A subtitle that a shown column says already is left out.
+        // A subtitle a column says is that column's to show or hide.
         $data['rows'] = array_map(static fn (array $row): array => $row + [
-            'showSubtitle' => ($row['subtitle'] ?? null) && ! in_array($row['subtitle'], array_intersect_key($row['cells'] ?? [], $data['shown']), true),
+            'showSubtitle' => ($row['subtitle'] ?? null) && ! in_array($row['subtitle'], $row['cells'] ?? [], true),
         ], $data['rows']);
 
         return view('app::admin.list', $data);
+    }
+
+    /**
+     * Whether a row may say what this column says. A hidden column is shown nowhere
+     * in the list, so a badge, a link, a picture or a title that repeats one asks first.
+     */
+    protected function shows(string $column): bool
+    {
+        return ! in_array($column, $this->hidden, true);
     }
 
     private function size(): int

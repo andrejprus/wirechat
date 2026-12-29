@@ -171,18 +171,20 @@ class Users extends Component
                 ! $user->hasVerifiedEmail() => 'unverified',
                 default => 'active',
             });
-            $badges = array_values(array_filter([
+            $states = [
                 $user->isBlocked() ? ['label' => __('account::admin.users.blocked'), 'icon' => 'ban', 'tone' => 'danger'] : null,
                 ! $user->isBlocked() && $user->cases()->isNotEmpty() ? ['label' => __('account::users.statuses.limited'), 'icon' => 'warning', 'tone' => 'warning'] : null,
                 in_array($id, $held, true) ? ['label' => __('account::users.statuses.binned'), 'icon' => 'trash', 'tone' => 'danger'] : null,
                 $user->hasVerifiedEmail() ? null : ['label' => __('account::admin.users.unverified'), 'icon' => 'clock', 'tone' => 'muted'],
-                filled($role) ? ['label' => $role, 'icon' => 'shield', 'tone' => 'accent'] : null,
+            ];
+            $badges = array_values(array_filter([
+                ...($this->shows('status') ? $states : []),
+                filled($role) && $this->shows('role') ? ['label' => $role, 'icon' => 'shield', 'tone' => 'accent'] : null,
             ]));
 
             return [
                 'id' => $id,
                 'title' => $user->name,
-                'subtitle' => $user->email,
                 'avatar' => Avatars::user($user),
                 'url' => Refs::url('user', $id),
                 'badges' => $badges,

@@ -126,9 +126,9 @@ class Requests extends Component
                 'id' => $entry->id,
                 'title' => $user === null ? __('account::admin.groups.deleted_account') : $user->name,
                 'url' => Refs::url('request', $entry->id),
-                'links' => array_values(array_filter([$refs->one('user', $entry->user_id), $refs->one('user', $entry->getAttribute('handled_by'))])),
+                'links' => array_values(array_filter([$refs->one('user', $entry->user_id), $this->shows('by') ? $refs->one('user', $entry->getAttribute('handled_by')) : null])),
                 'avatar' => Avatars::user($user),
-                'badges' => [['label' => __('account::removal.request_states.'.$entry->status), 'icon' => $late ? 'warning' : ($waiting ? 'clock' : 'check'), 'tone' => $late ? 'danger' : ($waiting ? 'warning' : 'muted')]],
+                'badges' => $this->shows('status') ? [['label' => __('account::removal.request_states.'.$entry->status), 'icon' => $late ? 'warning' : ($waiting ? 'clock' : 'check'), 'tone' => $late ? 'danger' : ($waiting ? 'warning' : 'muted')]] : [],
                 'cells' => [
                     'status' => __('account::removal.request_states.'.$entry->status),
                     'sent' => $date($entry->created_at),

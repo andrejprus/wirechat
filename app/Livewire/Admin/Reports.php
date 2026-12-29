@@ -241,19 +241,18 @@ class Reports extends Component
                 'id' => $record->id,
                 'title' => __('account::reports.number', ['number' => $record->id]).' · '.__('account::reports.targets.'.$record->target_type).': '
                     .($record->target_type === 'group' ? ($group->name ?? '—') : ($reported->name ?? '—')),
-                'subtitle' => Reasons::label($record->reason_code),
                 'url' => Refs::url('report', $record->id),
                 'links' => array_values(array_filter([
                     $refs->one('user', $record->reported_user_id),
                     $refs->one('group', $record->reported_group_id),
-                    $refs->one('user', $record->reporter_id),
-                    $refs->one('user', $record->assignee_id),
-                    Reasons::has($record->reason_code) ? $refs->one('reason', $record->reason_code) : null,
+                    $this->shows('reporter') ? $refs->one('user', $record->reporter_id) : null,
+                    $this->shows('assignee') ? $refs->one('user', $record->assignee_id) : null,
+                    $this->shows('reason') && Reasons::has($record->reason_code) ? $refs->one('reason', $record->reason_code) : null,
                 ])),
                 'avatar' => $record->target_type === 'group' ? Avatars::group($group) : Avatars::user($reported),
                 'badges' => array_values(array_filter([
-                    $record->priority === 3 ? ['label' => __('account::reports.priorities.3'), 'icon' => 'warning', 'tone' => 'danger'] : null,
-                    $overdue ? ['label' => __('account::reports.overdue'), 'icon' => 'clock', 'tone' => 'warning'] : null,
+                    $record->priority === 3 && $this->shows('priority') ? ['label' => __('account::reports.priorities.3'), 'icon' => 'warning', 'tone' => 'danger'] : null,
+                    $overdue && $this->shows('due') ? ['label' => __('account::reports.overdue'), 'icon' => 'clock', 'tone' => 'warning'] : null,
                 ])),
                 'cells' => [
                     'reporter' => $accounts->get($record->reporter_id)?->name,

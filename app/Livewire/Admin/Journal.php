@@ -187,19 +187,27 @@ class Journal extends Component
             $refused = $entry->result !== 'success';
             $result = __('account::journal.results.'.($refused ? 'refused' : 'success'));
 
+            $subject = $this->shows('subject') && isset(Refs::KINDS[(string) $entry->subject_type]) && $entry->subject_type !== 'reason'
+                ? $refs->one($entry->subject_type, $entry->subject_id) : null;
+
+            // A record named by its number, or gone, says the number of the subject too.
+            if ($subject !== null && ! $this->shows('number_of_subject') && preg_match('/(?<!\d)'.(int) $entry->subject_id.'(?!\d)/', $subject['label'])) {
+                $subject = null;
+            }
+
             return [
                 'id' => $entry->id,
                 'title' => JournalEntry::label($entry->action),
                 'url' => Refs::url('entry', $entry->id),
                 'links' => array_values(array_filter([
-                    $refs->one('user', $entry->actor_id),
-                    isset(Refs::KINDS[(string) $entry->subject_type]) && $entry->subject_type !== 'reason' ? $refs->one($entry->subject_type, $entry->subject_id) : null,
-                    $entry->reason_code !== null && Reasons::has($entry->reason_code) ? $refs->one('reason', $entry->reason_code) : null,
+                    $this->shows('actor') ? $refs->one('user', $entry->actor_id) : null,
+                    $subject,
+                    $this->shows('reason') && $entry->reason_code !== null && Reasons::has($entry->reason_code) ? $refs->one('reason', $entry->reason_code) : null,
                 ])),
-                'subtitle' => $entry->actor_label,
-                'avatar' => Avatars::user($actor instanceof User ? $actor : null),
+                'icon' => 'list',
+                'avatar' => $this->shows('actor') ? Avatars::user($actor instanceof User ? $actor : null) : null,
                 'badges' => array_filter([
-                    ['label' => $result, 'icon' => $refused ? 'ban' : 'check', 'tone' => $refused ? 'danger' : 'muted'],
+                    $this->shows('result') ? ['label' => $result, 'icon' => $refused ? 'ban' : 'check', 'tone' => $refused ? 'danger' : 'muted'] : null,
                     isset($undone[(int) $entry->id]) ? ['label' => __('account::extras.undone'), 'icon' => 'reply', 'tone' => 'muted'] : null,
                 ]),
                 'actions' => ! isset($undone[(int) $entry->id]) && $undo->offered($administrator, $entry)

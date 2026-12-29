@@ -290,8 +290,9 @@ class Reasons extends Component
     {
         $refs = Refs::for($this->administrator());
         $categories = $this->categories();
+        $shows = $this->shows(...);
 
-        return $records->map(static function (ReasonEntry $entry) use ($refs, $categories): array {
+        return $records->map(static function (ReasonEntry $entry) use ($refs, $categories, $shows): array {
             $code = (string) $entry->getAttribute('code');
             $enabled = (bool) $entry->getAttribute('enabled');
             $setting = Catalogue::setting($code);
@@ -302,12 +303,19 @@ class Reasons extends Component
                 $actions[] = ['label' => $label, 'icon' => 'reset', 'click' => "restore('{$code}')", 'confirm' => $label.'?'];
             }
 
+            // The full label starts with the category, and a reason without a name is called by its code.
+            $title = $shows('category') ? (string) $entry->getAttribute('label') : Catalogue::name($code);
+
+            if (! $shows('code') && Catalogue::name($code) === $code) {
+                $title = __('account::records.kinds.reason');
+            }
+
             return [
                 'id' => $code,
-                'title' => (string) $entry->getAttribute('label'),
+                'title' => $title,
                 'url' => $refs->one('reason', $code)['url'] ?? null,
                 'icon' => 'list',
-                'badges' => $enabled ? [] : [['label' => __('account::reasons_admin.off'), 'icon' => 'ban', 'tone' => 'muted']],
+                'badges' => $enabled || ! $shows('state') ? [] : [['label' => __('account::reasons_admin.off'), 'icon' => 'ban', 'tone' => 'muted']],
                 'cells' => [
                     'code' => $code,
                     'category' => $categories[explode('.', $code, 2)[0]] ?? null,

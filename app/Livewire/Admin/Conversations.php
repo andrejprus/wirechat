@@ -75,7 +75,7 @@ class Conversations extends Component
                 'subtitle' => __('account::records.conversation_types.'.$type),
                 'icon' => 'chat',
                 // A group may have thousands of members: its own page lists them.
-                'links' => array_values($refs->many('user', $people->get($record->getKey())?->pluck('participantable_id') ?? [])),
+                'links' => $this->shows('participants') ? array_values($refs->many('user', $people->get($record->getKey())?->pluck('participantable_id') ?? [])) : [],
                 'cells' => [
                     'participants' => (int) $counts->get($record->getKey(), 0),
                     'created' => $date($record->getAttribute('created_at')),

@@ -179,12 +179,11 @@ class Appeals extends Component
             return [
                 'id' => $appeal->id,
                 'title' => $user === null ? __('account::admin.groups.deleted_account') : $user->name,
-                'subtitle' => $case === null ? null : __('account::restrictions.case', ['number' => $case->id]),
                 'url' => Refs::url('appeal', $appeal->id),
                 'links' => array_values(array_filter([
                     $refs->one($case->subject_type ?? SubjectType::User->value, $case?->subject_id),
-                    $refs->one('case', $case?->id),
-                    $refs->one('user', $appeal->reviewed_by),
+                    $this->shows('case') ? $refs->one('case', $case?->id) : null,
+                    $this->shows('by') ? $refs->one('user', $appeal->reviewed_by) : null,
                 ])),
                 'avatar' => Avatars::user($user),
                 'badges' => [['label' => __('account::restrictions.appeal_states.'.$appeal->status), 'icon' => $waiting ? 'clock' : 'check', 'tone' => $waiting ? 'warning' : 'muted']],
