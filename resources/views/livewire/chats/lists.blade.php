@@ -353,7 +353,7 @@
                 <div class="flex shrink-0 flex-col gap-2">
                     @if ($offersGroup)
                         <x-wirechat::actions.open-modal component="wirechat.new.group" :widget="$this->isWidget()" :panel="$this->panel"
-                            :arguments="['contactList' => $editing]" wire:key="group-from-{{ $editing }}">
+                            :arguments="['contactList' => $editing, 'listPeople' => $listPeople]" wire:key="group-from-{{ $editing }}-{{ $listPeople }}">
                             <x-wirechat::button variant="secondary" full-width icon="users" dusk="contact-list-group" x-on:click="$wire.dispatch('closeChatListDrawer', { force: true })">{{ __('wirechat::lists.group') }}</x-wirechat::button>
                         </x-wirechat::actions.open-modal>
                     @endif

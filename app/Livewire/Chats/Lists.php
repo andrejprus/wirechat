@@ -439,6 +439,9 @@ class Lists extends ModalComponent
             'others' => $lists->reject(fn (ContactList $list): bool => $list->getKey() === $this->editing),
             'members' => $current === null ? collect() : $this->shownMembers($current, $chats),
             'memberCount' => $members->count(),
+            // Sent along to "New group": with other people on the list it is another dialog,
+            // so that one kept from before does not show those of then.
+            'listPeople' => md5($members->pluck('id')->implode('.')),
             'states' => $chats->filter(fn (array $chat): bool => $chat['peer'] !== null)->keyBy('peer'),
             'found' => $current === null ? collect() : $this->found()->reject(fn (Model $person, string $key): bool => $listed->has($key)),
             'searching' => $this->text($this->search) !== '',
