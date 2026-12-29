@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
 use App\Admin\Editing;
+use App\Admin\Person;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ListsRecords;
@@ -240,7 +241,7 @@ class Reports extends Component
             return [
                 'id' => $record->id,
                 'title' => __('account::reports.number', ['number' => $record->id]).' · '.__('account::reports.targets.'.$record->target_type).': '
-                    .($record->target_type === 'group' ? ($group->name ?? '—') : ($reported->name ?? '—')),
+                    .($record->target_type === 'group' ? ($group->name ?? '—') : (Person::name($reported) ?? '—')),
                 'url' => Refs::url('report', $record->id),
                 'links' => array_values(array_filter([
                     $refs->one('user', $record->reported_user_id),
@@ -255,11 +256,11 @@ class Reports extends Component
                     $overdue && $this->shows('due') ? ['label' => __('account::reports.overdue'), 'icon' => 'clock', 'tone' => 'warning'] : null,
                 ])),
                 'cells' => [
-                    'reporter' => $accounts->get($record->reporter_id)?->name,
+                    'reporter' => Person::name($accounts->get($record->reporter_id)),
                     'reason' => Reasons::label($record->reason_code),
                     'priority' => __('account::reports.priorities.'.$record->priority),
                     'status' => __('account::reports.statuses.'.$record->status),
-                    'assignee' => $accounts->get((int) $record->assignee_id)?->name,
+                    'assignee' => Person::name($accounts->get((int) $record->assignee_id)),
                     'created' => $date($record->created_at),
                     'due' => $date($record->due_at),
                 ],
@@ -333,7 +334,7 @@ class Reports extends Component
     /** @return array<int, string> the staff who may handle reports */
     private function moderators(): array
     {
-        return app(Alerts::class)->staff('reports.handle')->pluck('name', 'id')->all();
+        return app(Alerts::class)->staff('reports.handle')->mapWithKeys(static fn (User $one): array => [(int) $one->getKey() => Person::name($one)])->all();
     }
 
     private function assign(User $administrator, Report $report): void

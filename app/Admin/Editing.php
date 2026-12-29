@@ -17,7 +17,7 @@ class Editing
 
         // The first one keeps the mark until leaving it for a few minutes.
         if (! $taken) {
-            Cache::put($key, ['id' => $administrator->getKey(), 'name' => $administrator->name], now()->addMinutes(5));
+            Cache::put($key, ['id' => $administrator->getKey(), 'name' => Person::name($administrator)], now()->addMinutes(5));
         }
 
         return $taken ? $other['name'] : null;

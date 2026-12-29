@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
+use App\Admin\Person;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ListsRecords;
@@ -178,7 +179,7 @@ class Appeals extends Component
 
             return [
                 'id' => $appeal->id,
-                'title' => $user === null ? __('account::admin.groups.deleted_account') : $user->name,
+                'title' => Person::name($user) ?? __('account::admin.groups.deleted_account'),
                 'url' => Refs::url('appeal', $appeal->id),
                 'links' => array_values(array_filter([
                     $refs->one($case->subject_type ?? SubjectType::User->value, $case?->subject_id),
@@ -194,7 +195,7 @@ class Appeals extends Component
                     'sent' => ViewerZone::dates($zone)($appeal->created_at),
                     'text' => $appeal->body,
                     'answer' => $appeal->answer,
-                    'by' => $users->get((int) $appeal->reviewed_by)?->name,
+                    'by' => Person::name($users->get((int) $appeal->reviewed_by)),
                 ],
                 'actions' => array_values(array_filter([
                     $appeal->file_path === null ? null : ['label' => FileName::safe((string) $appeal->file_name, null, $appeal->file_path), 'icon' => 'download', 'href' => route('admin.appeal-file', ['appeal' => $appeal->id])],

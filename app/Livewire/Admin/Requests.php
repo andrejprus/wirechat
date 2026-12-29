@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
+use App\Admin\Person;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ListsRecords;
@@ -124,7 +125,7 @@ class Requests extends Component
 
             return [
                 'id' => $entry->id,
-                'title' => $user === null ? __('account::admin.groups.deleted_account') : $user->name,
+                'title' => Person::name($user) ?? __('account::admin.groups.deleted_account'),
                 'url' => Refs::url('request', $entry->id),
                 'links' => array_values(array_filter([$refs->one('user', $entry->user_id), $this->shows('by') ? $refs->one('user', $entry->getAttribute('handled_by')) : null])),
                 'avatar' => Avatars::user($user),
@@ -133,7 +134,7 @@ class Requests extends Component
                     'status' => __('account::removal.request_states.'.$entry->status),
                     'sent' => $date($entry->created_at),
                     'due' => $waiting ? $date($entry->due_at) : null,
-                    'by' => $users->get((int) $entry->getAttribute('handled_by'))?->name,
+                    'by' => Person::name($users->get((int) $entry->getAttribute('handled_by'))),
                 ],
                 'actions' => $waiting && $canAnswer ? [
                     ['label' => __('account::removal.request_states.done'), 'icon' => 'check', 'click' => "answer({$entry->id}, 'done')"],

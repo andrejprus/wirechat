@@ -2,6 +2,7 @@
 
 namespace App\Services\Admin;
 
+use App\Admin\Person;
 use App\Models\User;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
@@ -80,9 +81,9 @@ class SystemReport
             ->join($participant->getTable().' as member', 'member.id', '=', 'message.participant_id')
             ->where('file.attachable_type', $message->getMorphClass())->where('member.participantable_type', (new User)->getMorphClass())
             ->groupBy('member.participantable_id')->selectRaw('member.participantable_id as id, '.self::SIZE.' as bytes')->orderByDesc('bytes')->limit(10)->get();
-        $names = User::query()->whereKey($rows->pluck('id')->all())->pluck('name', 'id');
+        $accounts = User::query()->whereKey($rows->pluck('id')->all())->get()->keyBy(static fn (User $user): int => (int) $user->getKey());
 
-        return $rows->map(static fn (object $row): array => ['name' => $names->get($row->id), 'bytes' => (int) $row->bytes])->all();
+        return $rows->map(static fn (object $row): array => ['name' => Person::name($accounts->get((int) $row->id)), 'bytes' => (int) $row->bytes])->all();
     }
 
     /** @return list<array{group: ?string, bytes: int}> */

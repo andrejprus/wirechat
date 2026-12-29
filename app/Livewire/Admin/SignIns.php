@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
 use App\Admin\Device;
+use App\Admin\Person;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\EndsAccountSessions;
@@ -62,7 +63,7 @@ class SignIns extends Component
 
     protected function columns(): array
     {
-        return ['time' => __('account::moderation.columns.time'), 'ip' => __('account::moderation.columns.ip'), 'device' => __('account::moderation.columns.device')];
+        return ['email' => __('account::records.fields.email'), 'time' => __('account::moderation.columns.time'), 'ip' => __('account::moderation.columns.ip'), 'device' => __('account::moderation.columns.device')];
     }
 
     /** @return Builder<SignIn> */
@@ -95,8 +96,12 @@ class SignIns extends Component
 
             return [
                 'id' => $attempt->id,
-                'title' => $account === null ? $attempt->email : $account->name,
-                'subtitle' => $attempt->email,
+                // The address has its own column; an attempt on no account is named by its number.
+                'title' => match (true) {
+                    $account !== null => Person::name($account),
+                    $attempt->user_id !== null => Person::unnamed((int) $attempt->user_id),
+                    default => __('account::records.kinds.signin').' #'.$attempt->id,
+                },
                 'url' => Refs::url('signin', $attempt->id),
                 'links' => array_filter([$refs->one('user', $attempt->user_id)]),
                 'avatar' => Avatars::user($account),
@@ -104,6 +109,7 @@ class SignIns extends Component
                     ? ['label' => __('account::moderation.signins.success'), 'icon' => 'login', 'tone' => 'muted']
                     : ['label' => __('account::moderation.signins.failed'), 'icon' => 'warning', 'tone' => 'danger']],
                 'cells' => [
+                    'email' => $attempt->email,
                     'time' => $attempt->created_at->copy()->setTimezone($zone)->isoFormat('LL LTS'),
                     'ip' => $attempt->ip,
                     'device' => Device::describe($attempt->device),

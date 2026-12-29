@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
 use App\Admin\Device;
+use App\Admin\Person;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
@@ -216,9 +217,9 @@ class Journal extends Component
                 'cells' => [
                     'number' => $entry->id,
                     'time' => $entry->created_at->copy()->setTimezone($zone)->isoFormat('LL LTS'),
-                    'actor' => $entry->actor_label,
+                    'actor' => Person::actor($entry)[0],
                     'role' => $entry->role,
-                    'subject' => $entry->subject_label,
+                    'subject' => Person::subject($entry)[0],
                     'number_of_subject' => $entry->subject_id,
                     'reason' => $entry->reason_code === null ? null : $this->reasonLabel($entry->reason_code),
                     'before' => $this->values($entry->before),
@@ -240,7 +241,7 @@ class Journal extends Component
             'before' => 'app::admin.journal-undo',
             'undoEntry' => $entry,
             'askPassword' => $entry !== null && app(Undo::class)->needsPassword($entry),
-            'undoLabel' => $entry === null ? '' : JournalEntry::label($entry->action).': '.$entry->subject_label,
+            'undoLabel' => $entry === null ? '' : JournalEntry::label($entry->action).': '.Person::subject($entry)[0],
         ]);
     }
 
@@ -252,6 +253,6 @@ class Journal extends Component
     /** @param array<string, mixed>|null $values */
     private function values(?array $values): string
     {
-        return collect($values)->map(fn (mixed $value, string $key): string => $key.': '.(is_scalar($value) || $value === null ? var_export($value, true) : json_encode($value, JSON_UNESCAPED_UNICODE)))->implode(', ');
+        return collect(Person::values($values))->map(fn (mixed $value, string $key): string => $key.': '.(is_scalar($value) || $value === null ? var_export($value, true) : json_encode($value, JSON_UNESCAPED_UNICODE)))->implode(', ');
     }
 }

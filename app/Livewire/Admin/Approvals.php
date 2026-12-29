@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Approval;
 use App\Admin\Avatars;
+use App\Admin\Person;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
@@ -62,7 +63,7 @@ class Approvals extends Component
 
     protected function columns(): array
     {
-        return ['kind' => __('account::lists.kind'), 'by' => __('account::moderation.columns.actor'), 'at' => __('account::moderation.columns.time'),
+        return ['email' => __('account::records.fields.email'), 'kind' => __('account::lists.kind'), 'by' => __('account::moderation.columns.actor'), 'at' => __('account::moderation.columns.time'),
             'state' => __('account::users.status'), 'decider' => __('account::extras.decided_by')];
     }
 
@@ -137,6 +138,7 @@ class Approvals extends Component
             $own = $by === (int) $administrator->getKey();
             $allowed = $administrator->canAdminister((string) $request->getAttribute('ability'));
             $kind = (string) $request->getAttribute('kind');
+            [$about, $email] = Person::approval($request);
             $state = $open ? __('account::extras.waiting') : __($request->getAttribute('approved') ? 'account::approvals.approved' : 'account::approvals.refused');
             $actions = [];
 
@@ -150,7 +152,7 @@ class Approvals extends Component
 
             return [
                 'id' => $id,
-                'title' => (string) $request->getAttribute('label'),
+                'title' => $about,
                 'url' => Refs::url('approval', $id),
                 'links' => array_values(array_filter([
                     $this->shows('by') ? $refs->one('user', $by) : null,
@@ -161,11 +163,12 @@ class Approvals extends Component
                 'avatar' => $this->shows('by') ? Avatars::user($accounts->get($by)) : null,
                 'badges' => $this->shows('state') ? [['label' => $state, 'icon' => $open ? 'clock' : ($request->getAttribute('approved') ? 'check' : 'ban'), 'tone' => $open ? 'warning' : 'muted']] : [],
                 'cells' => [
+                    'email' => $email,
                     'kind' => Lang::has('account::approvals.kinds.'.$kind) ? __('account::approvals.kinds.'.$kind) : $kind,
-                    'by' => $accounts->get($by)?->name,
+                    'by' => Person::name($accounts->get($by)),
                     'at' => ViewerZone::dates($zone)($request->getAttribute('created_at')),
                     'state' => $state,
-                    'decider' => $accounts->get((int) $request->getAttribute('decided_by'))?->name,
+                    'decider' => Person::name($accounts->get((int) $request->getAttribute('decided_by'))),
                 ],
                 'actions' => $actions,
             ];

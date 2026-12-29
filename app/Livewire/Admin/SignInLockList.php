@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Admin;
 
+use App\Admin\Avatars;
+use App\Admin\Person;
 use App\Auth\SignInLocks;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\NotifiesAdmin;
@@ -46,14 +48,17 @@ class SignInLockList extends Component
     {
         $administrator = $this->administrator();
         $date = ViewerZone::dates(ViewerZone::of($administrator), 'LL LTS');
+        $current = $locks->current();
+        $accounts = Avatars::accounts(array_column($current, 'user_id'));
 
         return view('app::admin.sign-in-locks', [
             'canLift' => $administrator->canAdminister('users.edit'),
             'locks' => array_map(static fn (array $lock): array => [
                 ...$lock,
-                'title' => $lock['email'] ?? '—',
+                // The name only: the address is said beside it with its label.
+                'title' => $lock['user_id'] === null ? null : (Person::name($accounts->get($lock['user_id'])) ?? Person::unnamed($lock['user_id'])),
                 'until' => $date(Carbon::parse($lock['until'])),
-            ], $locks->current()),
+            ], $current),
         ]);
     }
 }

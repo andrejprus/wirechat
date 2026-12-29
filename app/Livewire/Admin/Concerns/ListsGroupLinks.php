@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Concerns;
 
 use App\Admin\Avatars;
+use App\Admin\Person;
 use App\Admin\Refs;
 use App\Models\User;
 use App\Moderation\ViewerZone;
@@ -140,7 +141,7 @@ trait ListsGroupLinks
                     'links' => $this->shows('creator') ? array_filter([$refs->one('user', $creator)]) : [],
                     'badges' => [['label' => __($active ? 'account::groups.invites.active' : 'account::groups.invites.inactive'), 'icon' => $active ? 'check' : 'ban', 'tone' => $active ? 'accent' : 'muted']],
                     'cells' => [
-                        'creator' => $accounts->get((int) $creator)?->name,
+                        'creator' => Person::name($accounts->get((int) $creator)),
                         'created' => $date($record->created_at),
                         'expires' => $date($record->expires_at) ?? __('account::restrictions.forever'),
                         'used' => $record->usages.' / '.($record->limit ?? '∞'),
@@ -159,7 +160,7 @@ trait ListsGroupLinks
 
             return [
                 'id' => $id,
-                'title' => $user === null ? __('account::admin.groups.deleted_account') : $user->name,
+                'title' => Person::name($user) ?? __('account::admin.groups.deleted_account'),
                 'url' => Refs::url('join', $id),
                 'avatar' => Avatars::user($user),
                 'links' => array_values(array_filter([$refs->one('user', $requester), $this->shows('reviewer') ? $refs->one('user', $reviewer) : null])),
@@ -167,7 +168,7 @@ trait ListsGroupLinks
                 'cells' => [
                     'sent' => $date($record->created_at),
                     'status' => $status,
-                    'reviewer' => $accounts->get((int) $reviewer)?->name,
+                    'reviewer' => Person::name($accounts->get((int) $reviewer)),
                     'at' => $date($record->reviewed_at),
                     'why' => $record->data['rejected_reason'] ?? null,
                 ],

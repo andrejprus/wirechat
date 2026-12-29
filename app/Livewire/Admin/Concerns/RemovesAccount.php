@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Concerns;
 
 use App\Admin\Avatars;
+use App\Admin\Person;
 use App\Models\User;
 use App\Moderation\Reasons;
 use App\Moderation\RemovalVariant;
@@ -102,7 +103,7 @@ trait RemovesAccount
         $variant = RemovalVariant::tryFrom($this->variant);
 
         return view('app::admin.remove-user', [
-            'name' => $user->name,
+            'name' => Person::name($user),
             'avatar' => Avatars::user($user),
             'email' => $user->email,
             'variants' => AccountRemoval::VARIANTS,

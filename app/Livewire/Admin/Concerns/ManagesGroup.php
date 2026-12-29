@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Concerns;
 
 use App\Admin\Avatars;
 use App\Admin\Chart;
+use App\Admin\Person;
 use App\Admin\Refs;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
@@ -510,6 +511,7 @@ trait ManagesGroup
             $role = __('account::admin.roles.'.$member->role->value);
             $current = ! $banned && $removal === null && $member->exited_at === null;
             $remover = $removal?->getRelationValue('actor');
+            $removedBy = $remover instanceof Participant ? $remover->getRelationValue('participantable') : $remover;
             $button = static fn (MemberChange $change, string $icon): array => ['label' => __('account::groups.member_actions.'.$change->value), 'icon' => $icon, 'click' => "changeMember({$id}, '{$change->value}')", 'danger' => $change->isDanger(),
                 'confirm' => $change->needsReason() ? __('account::groups.member_actions.'.$change->value).'?' : null];
 
@@ -538,7 +540,7 @@ trait ManagesGroup
 
             return [
                 'id' => $id,
-                'title' => $account === null ? __('account::admin.groups.deleted_account') : $account->name,
+                'title' => Person::name($account) ?? __('account::admin.groups.deleted_account'),
                 'url' => $account === null || ! $this->administrator()->canAdminister('users.view') ? null : Refs::url('user', $account->getKey()),
                 'links' => array_values(array_filter([
                     $this->shows('removed_by') && $remover instanceof User ? Refs::for($this->administrator())->one('user', $remover->getKey()) : null,
@@ -552,15 +554,15 @@ trait ManagesGroup
                     'role' => $role,
                     'member_status' => $status,
                     'joined' => $date($member->created_at),
-                    'added_by' => $adders->get((int) $adds->get($id))?->name,
+                    'added_by' => Person::name($adders->get((int) $adds->get($id))),
                     // Joins from before this was remembered cannot be told apart.
                     'invited_by' => match (true) {
-                        $links->has($id) => $adders->get((int) $person($links->get($id)))->name ?? __('account::system.unknown'),
+                        $links->has($id) => Person::name($adders->get((int) $person($links->get($id)))) ?? __('account::system.unknown'),
                         $adds->has($id) || $member->role === ParticipantRole::OWNER => null,
                         default => __('account::system.unknown'),
                     },
                     'left' => $date($member->exited_at ?? $removal?->created_at),
-                    'removed_by' => $remover instanceof Participant ? $remover->getRelationValue('participantable')?->getAttribute('name') : $remover?->getAttribute('name'),
+                    'removed_by' => $removedBy instanceof User ? Person::name($removedBy) : $removedBy?->getAttribute('name'),
                     'limit' => $limit === null ? null : ($limit->ends_at === null ? __('account::restrictions.forever') : $date($limit->ends_at)),
                 ],
                 'actions' => $actions,
@@ -612,7 +614,7 @@ trait ManagesGroup
             ];
             $refs = Refs::for($administrator);
             $refs->prime('user', array_map(static fn (array $entry): mixed => $entry['user']?->getKey(), $statistics['active']));
-            $data['active'] = array_map(static fn (array $entry): array => ['ref' => $refs->one('user', $entry['user']?->getKey()), 'name' => $entry['user']?->name, 'avatar' => Avatars::user($entry['user']), 'total' => $entry['total']], $statistics['active']);
+            $data['active'] = array_map(static fn (array $entry): array => ['ref' => $refs->one('user', $entry['user']?->getKey()), 'name' => Person::name($entry['user']), 'avatar' => Avatars::user($entry['user']), 'total' => $entry['total']], $statistics['active']);
             $data['files'] = $written;
             $data['space'] = Number::fileSize(array_sum(array_column($statistics['files'], 1)), 1);
             $data['risks'] = $label($statistics['risks'], static fn (string $risk): string => __('account::groups.statistics.risks.'.$risk));
@@ -649,7 +651,7 @@ trait ManagesGroup
         $refs->prime('entry', $history->modelKeys());
         $refs->prime('user', $history->pluck('actor_id'));
         $data['history'] = $history
-            ->map(static fn (JournalEntry $entry): array => ['time' => $date($entry->created_at), 'ref' => $refs->one('entry', $entry->id), 'by' => $refs->one('user', $entry->actor_id), 'actor' => $entry->actor_label])->all();
+            ->map(static fn (JournalEntry $entry): array => ['time' => $date($entry->created_at), 'ref' => $refs->one('entry', $entry->id), 'by' => $refs->one('user', $entry->actor_id), 'actor' => Person::actor($entry)[0]])->all();
 
         return view('app::admin.group', $data);
     }

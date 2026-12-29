@@ -138,7 +138,7 @@ class Refs
             ->mapWithKeys(static fn (object $record): array => [$record->id => $describe($record)])->all();
 
         return match ($kind) {
-            'user' => $by(User::query()->whereKey($ids)->get(), static fn (User $user): array => [(string) $user->name, Avatars::user($user)]),
+            'user' => $by(User::query()->whereKey($ids)->get(), static fn (User $user): array => [Person::name($user), Avatars::user($user)]),
             'group' => $by(Wirechat::groupModelClass()::query()->with('cover')->whereHas('conversation')->whereKey($ids)->get(),
                 static fn (Model $group): array => [(string) $group->getAttribute('name'), $group instanceof Group ? Avatars::group($group) : null]),
             'report' => $by(Report::query()->whereKey($ids)->get(), static fn (Report $report): array => [__('account::reports.number', ['number' => $report->id])]),
@@ -152,14 +152,14 @@ class Refs
             'file' => $by(Wirechat::attachmentModelClass()::query()->whereKey($ids)->get(), static fn (Model $file): array => [$number('file', $file->getKey())]),
             'invite' => $by(Wirechat::inviteModelClass()::query()->withoutGlobalScopes()->whereKey($ids)->get(), static fn (Model $invite): array => [$invite->getAttribute('name') ?: $number('invite', $invite->getKey())]),
             'join' => $by(Wirechat::joinRequestModelClass()::query()->withoutGlobalScopes()->whereKey($ids)->get(), static fn (Model $join): array => [$number('join', $join->getKey())]),
-            'removal' => $by(Removal::query()->whereKey($ids)->get(), static fn (Removal $removal): array => [$number('removal', $removal->id).' · '.$removal->label]),
+            'removal' => $by(Removal::query()->whereKey($ids)->get(), static fn (Removal $removal): array => [$number('removal', $removal->id).' · '.Person::removal($removal)[0]]),
             'request' => $by(AccountRequest::query()->whereKey($ids)->get(), static fn (AccountRequest $request): array => [$number('request', $request->id)]),
             'announcement' => $by(Announcement::query()->whereKey($ids)->get(), static fn (Announcement $one): array => [$one->title()]),
             'role' => $by(Role::query()->whereKey($ids)->get(), static fn (Role $role): array => [$role->label()]),
             'reason' => collect($ids)->filter(static fn (mixed $code): bool => Reasons::has((string) $code))
                 ->mapWithKeys(static fn (mixed $code): array => [$code => [Reasons::label((string) $code)]])->all(),
             default => $by(Approval::query()->whereKey($ids)->get(), static fn (Approval $approval): array => [
-                (Lang::has('account::approvals.kinds.'.$approval->getAttribute('kind')) ? __('account::approvals.kinds.'.$approval->getAttribute('kind')) : $number('approval', $approval->id)).': '.$approval->getAttribute('label')]),
+                (Lang::has('account::approvals.kinds.'.$approval->getAttribute('kind')) ? __('account::approvals.kinds.'.$approval->getAttribute('kind')) : $number('approval', $approval->id)).': '.Person::approval($approval)[0]]),
         };
     }
 }

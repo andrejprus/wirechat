@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Admin\Person;
 use App\Admin\SettingsCatalogue;
 use App\Admin\TwoFactor;
 use App\Admin\TwoFactorPolicy;
@@ -175,7 +176,8 @@ class Settings extends Component
         $store = app(Store::class);
         $zone = ViewerZone::of($administrator);
         $changed = Schema::hasTable('app_settings') ? DB::table('app_settings')->get(['key', 'updated_by', 'updated_at'])->keyBy('key') : collect();
-        $authors = User::query()->whereKey($changed->pluck('updated_by')->filter()->unique()->all())->pluck('name', 'id');
+        $authors = User::query()->whereKey($changed->pluck('updated_by')->filter()->unique()->all())->get()
+            ->mapWithKeys(static fn (User $author): array => [(int) $author->getKey() => Person::name($author)]);
         $fields = [];
 
         foreach ($this->definitions() as $key => $definition) {

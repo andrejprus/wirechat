@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
+use App\Admin\Person;
 use App\Admin\Refs;
 use App\Admin\Role;
 use App\Admin\RoleAssignment;
@@ -184,7 +185,7 @@ class Users extends Component
 
             return [
                 'id' => $id,
-                'title' => $user->name,
+                'title' => Person::name($user),
                 'avatar' => Avatars::user($user),
                 'url' => Refs::url('user', $id),
                 'badges' => $badges,

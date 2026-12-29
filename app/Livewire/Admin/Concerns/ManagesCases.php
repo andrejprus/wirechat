@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Concerns;
 
 use App\Admin\Avatars;
 use App\Admin\Editing;
+use App\Admin\Person;
 use App\Admin\Refs;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
@@ -377,7 +378,7 @@ trait ManagesCases
         return view('app::admin.restrict', [
             'busy' => Editing::open(($isUser ? 'user:' : 'group:').$subject->getKey(), $administrator),
             'templates' => Template::options('restriction'),
-            'name' => $subject->name,
+            'name' => $subject instanceof User ? Person::name($subject) : $subject->name,
             'avatar' => $isUser ? Avatars::user($subject) : Avatars::group($subject),
             'email' => $isUser ? $subject->email : null,
             'isUser' => $isUser,

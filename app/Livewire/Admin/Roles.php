@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Abilities;
 use App\Admin\Avatars;
+use App\Admin\Person;
 use App\Admin\Refs;
 use App\Admin\Role;
 use App\Admin\RoleAssignment;
@@ -252,8 +253,8 @@ class Roles extends Component
                 'ref' => $refs->one('user', $one->user_id),
                 'assigner' => $refs->one('user', $one->assigned_by),
                 'id' => $one->id,
-                'name' => $accounts->get($one->user_id)?->name,
-                'by' => $accounts->get((int) $one->assigned_by)?->name,
+                'name' => Person::name($accounts->get($one->user_id)),
+                'by' => Person::name($accounts->get((int) $one->assigned_by)),
                 'at' => $date($one->created_at),
                 'until' => $date($one->expires_at),
                 'expired' => $one->expires_at?->isPast() ?? false,

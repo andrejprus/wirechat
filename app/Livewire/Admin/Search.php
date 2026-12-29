@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
+use App\Admin\Person;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Models\User;
@@ -47,8 +48,8 @@ class Search extends Component
                     $any->orWhere('id', $number);
                 }
             })->orderBy('name')->limit(10)->get();
-            $sections['users'] = $users->map(static fn (User $user): array => [
-                'label' => $user->name, 'detail' => $user->email, 'avatar' => Avatars::user($user), 'url' => route('admin.users', ['open' => $user->getKey()]),
+            $sections['users'] = $users->map(fn (User $user): array => [
+                'label' => Person::name($user), 'detail' => $this->detail($user, $needle), 'avatar' => Avatars::user($user), 'url' => route('admin.users', ['open' => $user->getKey()]),
             ])->all();
 
             if ($administrator->canAdminister('groups.view')) {
@@ -80,5 +81,14 @@ class Search extends Component
         }
 
         return view('app::admin.find', ['sections' => array_filter($sections), 'searched' => mb_strlen($needle) >= 2 || $number !== null]);
+    }
+
+    /** The address, labelled, only of an account that it and not the name has found; else the number. */
+    private function detail(User $user, string $needle): string
+    {
+        $typed = (string) Like::fold($needle);
+
+        return $typed !== '' && str_contains((string) Like::fold($user->email), $typed) && ! str_contains((string) Like::fold($user->name), $typed)
+            ? __('account::records.fields.email').': '.$user->email : '#'.$user->getKey();
     }
 }

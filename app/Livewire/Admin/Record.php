@@ -6,6 +6,7 @@ use App\Admin\AdminAddresses;
 use App\Admin\Approval;
 use App\Admin\Avatars;
 use App\Admin\Device;
+use App\Admin\Person;
 use App\Admin\Refs;
 use App\Admin\Role;
 use App\Admin\RoleAssignment;
@@ -128,6 +129,12 @@ class Record extends Component
         return ['heading' => __('account::records.related.'.$name), 'refs' => $this->may(Refs::KINDS[$kind][0]) ? array_values($this->refs->many($kind, $ids)) : []];
     }
 
+    /** @return array{label: string, value: ?string, refs: list<array<string, mixed>>} the address stored beside a name, saying whose it is */
+    private function address(string $of, ?string $email): array
+    {
+        return ['label' => __('account::records.fields.'.$of).' · '.__('account::records.fields.email'), 'value' => $email, 'refs' => []];
+    }
+
     private function yes(mixed $value): string
     {
         return __($value ? 'account::users.yes' : 'account::users.no');
@@ -145,7 +152,7 @@ class Record extends Component
         $id = (int) $user->getKey();
 
         return [
-            'title' => $user->name,
+            'title' => Person::name($user),
             'avatar' => Avatars::user($user),
             'facts' => [
                 $this->fact('email', $user->email),
@@ -269,20 +276,24 @@ class Record extends Component
     private function entry(): array
     {
         $entry = JournalEntry::query()->findOrFail($this->record);
+        [$actorName, $actorEmail] = Person::actor($entry);
+        [$subjectName, $subjectEmail] = Person::subject($entry);
         $subject = match (true) {
             isset(Refs::KINDS[$entry->subject_type]) && $entry->subject_id !== null && $entry->subject_type !== 'reason' => $this->link('subject', $entry->subject_type, $entry->subject_id),
-            default => $this->fact('subject', $entry->subject_label),
+            default => $this->fact('subject', $subjectName),
         };
-        $values = static fn (?array $map): string => collect($map)->map(static fn (mixed $value, string $key): string => $key.': '.(is_scalar($value) || $value === null ? var_export($value, true) : json_encode($value, JSON_UNESCAPED_UNICODE)))->implode("\n");
+        $values = static fn (?array $map): string => collect(Person::values($map))->map(static fn (mixed $value, string $key): string => $key.': '.(is_scalar($value) || $value === null ? var_export($value, true) : json_encode($value, JSON_UNESCAPED_UNICODE)))->implode("\n");
 
         return [
             'title' => JournalEntry::label($entry->action),
             'facts' => [
                 $this->fact('time', $this->time($entry->created_at)),
-                $entry->actor_id === null ? $this->fact('actor', $entry->actor_label) : $this->link('actor', 'user', $entry->actor_id),
+                $entry->actor_id === null ? $this->fact('actor', $actorName) : $this->link('actor', 'user', $entry->actor_id),
+                $this->address('actor', $actorEmail),
                 $this->fact('role', $entry->role),
                 $subject,
-                $this->fact('subject_name', $entry->subject_label),
+                $this->fact('subject_name', $subjectName),
+                $this->address('subject', $subjectEmail),
                 $entry->reason_code !== null && Reasons::has($entry->reason_code) ? $this->link('reason', 'reason', $entry->reason_code) : $this->fact('reason', $entry->reason_code),
                 $this->fact('before', $values($entry->before)),
                 $this->fact('after', $values($entry->after)),
@@ -433,11 +444,13 @@ class Record extends Component
     private function removal(): array
     {
         $removal = Removal::query()->findOrFail($this->record);
+        [$name, $email] = Person::removal($removal);
 
         return [
-            'title' => $removal->label,
+            'title' => $name,
             'facts' => [
                 $this->link('subject', $removal->kind, $removal->subject_id),
+                $this->fact('email', $email),
                 $this->fact('type', $removal->kind === 'group' ? __('account::admin.nav.groups') : __('account::removal.variants.'.$removal->variant)),
                 Reasons::has($removal->reason_code) ? $this->link('reason', 'reason', $removal->reason_code) : $this->fact('reason', $removal->reason_code),
                 $this->fact('comment', $removal->comment),
@@ -529,6 +542,7 @@ class Record extends Component
         return [
             'title' => $this->refs->one('approval', $approval->getKey())['label'] ?? '',
             'facts' => [
+                $this->fact('email', Person::approval($approval)[1]),
                 $this->link('by', 'user', $approval->getAttribute('requested_by')),
                 $this->fact('created', $this->time($approval->getAttribute('created_at'))),
                 $this->link('reviewed_by', 'user', $approval->getAttribute('decided_by')),

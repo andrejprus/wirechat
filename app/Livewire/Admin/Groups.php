@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
+use App\Admin\Person;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsAction;
@@ -191,7 +192,7 @@ class Groups extends Component
                 'cells' => [
                     'id' => $id,
                     'type' => __('account::groups.states.'.$group->type->value),
-                    'owner' => $owner?->name,
+                    'owner' => Person::name($owner),
                     'members' => $members,
                     'admins' => (int) $numbers['admins']->get($conversation, 0),
                     'messages' => (int) $numbers['messages']->get($conversation, 0),

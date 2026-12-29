@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
+use App\Admin\Person;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsAction;
@@ -99,7 +100,7 @@ class Bin extends Component
 
     protected function columns(): array
     {
-        return ['variant' => __('account::removal.variant'), 'reason' => __('account::restrictions.reason'), 'comment' => __('account::restrictions.comment'),
+        return ['email' => __('account::records.fields.email'), 'variant' => __('account::removal.variant'), 'reason' => __('account::restrictions.reason'), 'comment' => __('account::restrictions.comment'),
             'by' => __('account::moderation.columns.actor'), 'at' => __('account::moderation.columns.time'), 'purge' => __('account::lists.purge_on')];
     }
 
@@ -144,6 +145,7 @@ class Bin extends Component
 
         return $records->map(function (Removal $removal) use ($date, $users, $groups, $refs): array {
             $group = $removal->kind === 'group';
+            [$name, $email] = Person::removal($removal);
             $variant = $group ? __('account::admin.nav.groups') : __('account::removal.variants.'.$removal->variant);
             $actions = [['label' => __('account::removal.restore'), 'icon' => 'reset', 'click' => "restore({$removal->id})"]];
 
@@ -153,7 +155,7 @@ class Bin extends Component
 
             return [
                 'id' => $removal->id,
-                'title' => $removal->label,
+                'title' => $name,
                 'url' => Refs::url('removal', $removal->id),
                 'links' => array_values(array_filter([
                     $refs->one($removal->kind, $removal->subject_id),
@@ -163,10 +165,11 @@ class Bin extends Component
                 'avatar' => $group ? Avatars::group($groups->get($removal->subject_id)) : Avatars::user($users->get($removal->subject_id)),
                 'badges' => [],
                 'cells' => [
+                    'email' => $email,
                     'variant' => $variant,
                     'reason' => Reasons::has($removal->reason_code) ? Reasons::label($removal->reason_code) : $removal->reason_code,
                     'comment' => $removal->comment,
-                    'by' => $users->get($removal->created_by)?->name,
+                    'by' => Person::name($users->get($removal->created_by)),
                     'at' => $date($removal->created_at),
                     'purge' => $date($removal->purge_at),
                 ],
