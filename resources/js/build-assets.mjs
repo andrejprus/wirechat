@@ -1,5 +1,6 @@
 // Include the generated dist/ directory in the release. Applications install
 // these prebuilt files with `vendor:publish --tag=wirechat-assets`.
+import vue from '@vitejs/plugin-vue';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -83,15 +84,47 @@ await bundle('secret/chat.min.js', {
 // The chat page and any number of widgets share this one classic script.
 // The host supplies Livewire, Alpine and optional Echo.
 const version = file => JSON.stringify(createHash('sha256').update(assets.get(file)).digest('hex').slice(0, 8));
+const parts = {
+    __WIRECHAT_PICKER_VERSION__: version('emoji/picker.min.js'),
+    __WIRECHAT_PHOTO_VERSION__: version('photo/tools.min.js'),
+    __WIRECHAT_SECRET_VERSION__: version('secret/chat.min.js'),
+};
 await bundle('wirechat.min.js', {
     entry: fileURLToPath(new URL('./wirechat.ts', import.meta.url)),
     name: 'Wirechat',
     formats: ['iife'],
-}, [], {
-    __WIRECHAT_PICKER_VERSION__: version('emoji/picker.min.js'),
-    __WIRECHAT_PHOTO_VERSION__: version('photo/tools.min.js'),
-    __WIRECHAT_SECRET_VERSION__: version('secret/chat.min.js'),
+}, [], parts);
+
+// The same code with Vue and its screens, for the pages that draw them. A page loads one of the two.
+const revision = Number(/^export const UI_REVISION = (\d+);$/m
+    .exec(readFileSync(new URL('./ui/revision.ts', import.meta.url), 'utf8'))?.[1]);
+if (!revision) throw new Error('resources/js/ui/revision.ts names no UI_REVISION');
+
+await bundle('wirechat-ui.min.js', {
+    entry: fileURLToPath(new URL('./ui.ts', import.meta.url)),
+    name: 'Wirechat_ui',
+    formats: ['iife'],
+}, [vue({
+    template: {
+        compilerOptions: {
+            // Elements of the shared code and of the emoji picker: not components.
+            isCustomElement: tag => ['wc-picker', 'wc-admin-chart', 'emoji-picker'].includes(tag),
+            // Blade keeps the line breaks between elements, and inline gaps are made of them.
+            whitespace: 'preserve',
+        },
+    },
+})], {
+    ...parts,
+    // A library build leaves these to the browser, which has no "process".
+    'process.env.NODE_ENV': '"production"',
+    __VUE_OPTIONS_API__: 'true',
+    __VUE_PROD_DEVTOOLS__: 'false',
+    __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false',
 });
+if (assets.get('wirechat-ui.min.js').includes('process.env')) throw new Error('wirechat-ui.min.js still reads process.env');
+
+// Only its address says something: it tells wire:navigate which runtime a page runs.
+assets.set('ui-mark.js', '// The address of this file names the runtime of the page.\n');
 
 // Guest pages only need the small theme initializer. Keep the previous picker
 // URL for published views that import it directly.
@@ -126,6 +159,7 @@ for (const name of ['emoji-picker-element', 'emoji-picker-element-data', '@fonts
     versions[name] = JSON.parse(read(`${name}/package.json`)).version;
     assets.set(`licenses/${name.replace(/^@.*\//, '')}.txt`, read(`${name}/LICENSE`));
 }
+versions.ui = revision;
 assets.set('versions.json', JSON.stringify(versions, null, 4) + '\n');
 
 for (const folder of [dist, published]) {

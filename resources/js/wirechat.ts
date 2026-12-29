@@ -1,3 +1,5 @@
+// First, so that nothing installs on a page that already runs the other runtime.
+import './ui/guard';
 import { installAppearance } from './appearance';
 import './wirechat/long-press';
 import './wirechat/select';

@@ -102,7 +102,8 @@ function markPrivateVisit(panel: string, viewer: string) {
     }
 }
 
-function deny(panel: string, viewer: string, signedOut = false) {
+/** Every owner of this panel and account on the page retires what it shows. */
+export function deny(panel: string, viewer: string, signedOut = false) {
     invalidateHistory();
     window.dispatchEvent(new CustomEvent('wc-panel-denied', { detail: { panel, viewer, signedOut } }));
 }

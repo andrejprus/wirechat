@@ -58,7 +58,7 @@ export interface MessageHooks {
 
 /** The same for one request, which may carry the messages of several components. */
 export interface RequestHooks {
-    request: { messages: Iterable<{ component: LivewireComponent }> };
+    request: { messages: Iterable<{ component: LivewireComponent }>; options: { headers: Record<string, string> } };
     onFailure(handler: Stop): void;
     onError(handler: (error: { response: { status: number }; preventDefault: Stop }) => void): void;
     onRedirect(handler: (redirect: { url: string; preventDefault: Stop }) => void): void;
@@ -87,6 +87,7 @@ declare global {
         Livewire: {
             find(id: string): LivewireChild | undefined;
             dispatch(name: string, detail?: object): void;
+            dispatchTo(component: string, name: string, detail?: object): void;
             navigate(url: URL | string): void;
             hook(name: 'morphed', callback: Stop): void;
             interceptMessage(callback: (hooks: MessageHooks) => void): Stop;
