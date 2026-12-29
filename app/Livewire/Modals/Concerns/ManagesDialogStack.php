@@ -10,6 +10,7 @@ use ReflectionNamedType;
 use ReflectionProperty;
 use Wirechat\Wirechat\Livewire\Chat\Forward;
 use Wirechat\Wirechat\Livewire\Chat\Group\Join\Lobby;
+use Wirechat\Wirechat\Livewire\Chat\Group\Join\PublicLobby;
 use Wirechat\Wirechat\Livewire\Chat\Group\Links\Send;
 use Wirechat\Wirechat\Livewire\Chat\Group\Links\Show;
 use Wirechat\Wirechat\Livewire\Chats\Settings\SettingsPage;
@@ -167,7 +168,11 @@ trait ManagesDialogStack
         $required = ! method_exists($class, 'mount')
             || PackageLineage::owns((new ReflectionMethod($class, 'mount'))->getDeclaringClass()->getName());
 
-        if (is_a($package, Lobby::class, true)) {
+        if (is_a($package, PublicLobby::class, true)) {
+            $allowed[] = 'publicGroup';
+            $group = $arguments['publicGroup'] ?? null;
+            abort_if($required && ! (is_int($group) || (is_string($group) && filled($group))), 422, __('wirechat::errors.action_incomplete'));
+        } elseif (is_a($package, Lobby::class, true)) {
             $allowed[] = 'token';
             abort_if($required && ! (is_string($arguments['token'] ?? null) && filled($arguments['token'])), 422, __('wirechat::errors.action_incomplete'));
         } elseif (property_exists($package, 'conversation')) {

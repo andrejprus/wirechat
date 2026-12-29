@@ -52,6 +52,7 @@ import { wirechatPins } from './wirechat/pins';
 import { wirechatImportant } from './wirechat/important';
 import { wirechatReactions } from './wirechat/reactions';
 import { wirechatReadInfo } from './wirechat/read-info';
+import { wirechatResultTabs } from './wirechat/result-tabs';
 import { wirechatGlobalSearch, wirechatSearch } from './wirechat/search';
 import { wirechatSharedMedia, wirechatSharedPreview } from './wirechat/shared-media';
 import { wirechatAutoArchive, wirechatPreferences, wirechatPrivacy, wirechatRequestTabs, wirechatSettings } from './wirechat/settings';
@@ -133,6 +134,7 @@ register({
     wirechatImportant,
     wirechatReactions,
     wirechatReadInfo,
+    wirechatResultTabs,
     wirechatSearch,
     wirechatGlobalSearch,
     wirechatSharedMedia,

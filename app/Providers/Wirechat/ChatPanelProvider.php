@@ -5,6 +5,7 @@ namespace App\Providers\Wirechat;
 use App\Http\Middleware\WelcomeChatMember;
 use App\Models\User;
 use App\Moderation\Enforcement;
+use App\Moderation\GroupSettings;
 use App\Moderation\Removal;
 use App\Moderation\RestrictionAction;
 use App\Moderation\ViewerZone;
@@ -67,11 +68,26 @@ class ChatPanelProvider extends PanelProvider
 
                 return $users->whereNotIn('id', Removal::held('user'))
                     ->when(ProfileDetails::available(), static fn ($query) => $query->with('profile'))
+                    ->orderBy($users->getModel()->getQualifiedKeyName())
+                    ->limit(Panel::USERS_SEARCH_WINDOW)
                     ->get();
             })
             // A group an administrator closed is not listed: no name, preview or unread count.
             ->modifyConversationsQuery(static fn (Builder $query): Builder => $query
                 ->whereNotIn($query->qualifyColumn('id'), app(Enforcement::class)->closedConversations()))
+            // "New chat" finds public groups by name, to open their join page.
+            ->publicGroupDiscovery()
+            // Not those an administrator removed, restricted, hid or archived.
+            ->modifyGroupSearchQuery(static function (Builder $query): void {
+                $query->whereNotIn($query->qualifyColumn('id'), Removal::held('group'))
+                    ->whereNotIn($query->qualifyColumn('conversation_id'), app(Enforcement::class)->restrictedConversations());
+
+                if (GroupSettings::available()) {
+                    $query->whereNotIn($query->qualifyColumn('id'), GroupSettings::query()
+                        ->where(static fn (Builder $closed) => $closed->where('hidden', true)->orWhere('archived', true))
+                        ->select('group_id'));
+                }
+            })
             ->createChatAction()
             // Personal lists of people, to filter the chat list by.
             ->contactLists()

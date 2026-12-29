@@ -12,6 +12,18 @@ return [
                 'placeholder' => 'Keresés',
             ],
         ],
+        'tabs' => [
+            'label' => 'Keresési találatok',
+            'groups' => 'Csoportok',
+        ],
+
+        'groups' => [
+            'hint' => 'Írjon be egy nevet a csoport megkereséséhez.',
+            'none_found' => 'Nem található csoport',
+            'public' => 'Nyilvános',
+            'unavailable' => 'Ez a csoport már nem érhető el.',
+        ],
+
         'actions' => [
             'new_group' => [
                 'label' => 'Új csoport',

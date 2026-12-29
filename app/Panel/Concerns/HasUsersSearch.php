@@ -11,6 +11,12 @@ use Wirechat\Wirechat\Support\Like;
 
 trait HasUsersSearch
 {
+    /**
+     * The most accounts one search reads: more than a list shows, so that it can
+     * say there are more after leaving some out.
+     */
+    public const int USERS_SEARCH_WINDOW = 50;
+
     protected ?Closure $searchCallback = null;
 
     public function searchUsersUsing(Closure $callback): static
@@ -50,7 +56,7 @@ trait HasUsersSearch
 
         $userModel = $this->defaultSearchUserModel();
 
-        // Default search: limit 20 results and return a collection
+        // Default search: a bounded window in a stable order, as a collection
         // @phpstan-ignore-next-line
         return $userModel::query()
             ->where(function ($q) use ($needle) {
@@ -58,7 +64,8 @@ trait HasUsersSearch
                     Like::orWhereContains($q, $field, (string) $needle);
                 }
             })
-            ->limit(20)
+            ->orderBy((new $userModel)->getQualifiedKeyName())
+            ->limit(self::USERS_SEARCH_WINDOW)
             ->get();
     }
 

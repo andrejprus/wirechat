@@ -17,6 +17,18 @@ return [
             ],
         ],
 
+        'tabs' => [
+            'label' => 'Paieškos rezultatai',
+            'groups' => 'Grupės',
+        ],
+
+        'groups' => [
+            'hint' => 'Įveskite pavadinimą, kad rastumėte grupę.',
+            'none_found' => 'Grupių nerasta',
+            'public' => 'Vieša',
+            'unavailable' => 'Ši grupė nebepasiekiama.',
+        ],
+
         'actions' => [
             'new_group' => [
                 'label' => 'Nauja grupė',

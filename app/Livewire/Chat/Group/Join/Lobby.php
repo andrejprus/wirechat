@@ -2,6 +2,9 @@
 
 namespace Wirechat\Wirechat\Livewire\Chat\Group\Join;
 
+use Closure;
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Actions\Groups\JoinByInvite;
@@ -43,7 +46,7 @@ class Lobby extends ModalComponent
     use Widget;
 
     #[Locked]
-    public string $token;
+    public string $token = '';
 
     #[Locked]
     public ?Invite $invite = null;
@@ -80,12 +83,18 @@ class Lobby extends ModalComponent
     {
         $this->initializePanel($this->panel);
 
-        abort_unless($this->panel()->hasGroupInvitations(), 404);
+        abort_unless($this->lobbyEnabled(), 404);
 
         abort_unless(auth()->check(), 401);
 
         $this->resolveContext();
         $this->syncState();
+    }
+
+    /** Whether the panel offers this way into a group. */
+    protected function lobbyEnabled(): bool
+    {
+        return $this->panel()->hasGroupInvitations();
     }
 
     protected function recheckLobbyGroup(): void
@@ -177,8 +186,8 @@ class Lobby extends ModalComponent
         $auth = auth()->user();
         $password = $this->pullPassword();
 
-        if (! $this->invite->isActive()) {
-            $this->closeInactiveInvite();
+        if (! $this->isStillOpen()) {
+            $this->closeUnavailable();
 
             return null;
         }
@@ -221,7 +230,12 @@ class Lobby extends ModalComponent
         $ensurePassword = fn () => $this->ensureGroupPasswordUnchanged($verified);
 
         if ($this->requiresApproval) {
-            app(RequestToJoinByInvite::class)->handle($this->conversation, $this->group, $auth, $this->invite, $ensurePassword);
+            if (! $this->sendRequest($auth, $ensurePassword)) {
+                $this->closeUnavailable();
+
+                return null;
+            }
+
             $this->syncState();
 
             $this->notifyDone(__('wirechat::chat.group.join.lobby.messages.request_sent'));
@@ -229,14 +243,8 @@ class Lobby extends ModalComponent
             return null;
         }
 
-        $joined = app(JoinByInvite::class)->handle($this->conversation, $this->group, $auth, $this->invite, $ensurePassword, function (Invite $invite): void {
-            $this->checkInviteContext($invite);
-            abort_unless($invite->token === $this->token, 404);
-            $this->invite = $invite;
-        });
-
-        if (! $joined) {
-            $this->closeInactiveInvite();
+        if (! $this->enter($auth, $ensurePassword)) {
+            $this->closeUnavailable();
 
             return null;
         }
@@ -244,11 +252,48 @@ class Lobby extends ModalComponent
         return $this->redirectAfterJoin();
     }
 
-    private function closeInactiveInvite(): void
+    /** Whether the way in that opened this page still works. */
+    protected function isStillOpen(): bool
+    {
+        return $this->invite->isActive();
+    }
+
+    /**
+     * Asks the admins to let the person in. False when the way in closed meanwhile.
+     *
+     * @param  Closure(): void  $ensurePassword
+     */
+    protected function sendRequest(Model|Authenticatable $user, Closure $ensurePassword): bool
+    {
+        app(RequestToJoinByInvite::class)->handle($this->conversation, $this->group, $user, $this->invite, $ensurePassword);
+
+        return true;
+    }
+
+    /**
+     * Lets the person in. False when the way in closed meanwhile.
+     *
+     * @param  Closure(): void  $ensurePassword
+     */
+    protected function enter(Model|Authenticatable $user, Closure $ensurePassword): bool
+    {
+        return app(JoinByInvite::class)->handle($this->conversation, $this->group, $user, $this->invite, $ensurePassword, function (Invite $invite): void {
+            $this->checkInviteContext($invite);
+            abort_unless($invite->token === $this->token, 404);
+            $this->invite = $invite;
+        });
+    }
+
+    protected function unavailableMessage(): string
+    {
+        return __('wirechat::chat.group.join.lobby.messages.invite_inactive');
+    }
+
+    private function closeUnavailable(): void
     {
         $this->skipRender();
         $this->closeWirechatModal();
-        $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: __('wirechat::chat.group.join.lobby.messages.invite_inactive'));
+        $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: $this->unavailableMessage());
     }
 
     protected function redirectAfterJoin()
@@ -281,10 +326,16 @@ class Lobby extends ModalComponent
 
         return view('wirechat::livewire.chat.group.join.lobby', [
             'rules' => app(GroupRules::class)->segments($rules),
-            'rulesUrl' => filled($rules) ? $this->panel()->inviteRulesRouteIfRegistered($this->token) : null,
+            'rulesUrl' => filled($rules) ? $this->rulesUrl() : null,
             'membersPreview' => $membersPreview,
             'remainingMembersCount' => $remainingMembersCount,
         ]);
+    }
+
+    /** The page of the rules, for someone who is not in the group yet. */
+    protected function rulesUrl(): ?string
+    {
+        return $this->panel()->inviteRulesRouteIfRegistered($this->token);
     }
 
     protected function holdsLiveUpdatesWhileTyping(): bool

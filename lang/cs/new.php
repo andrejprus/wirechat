@@ -12,6 +12,18 @@ return [
                 'placeholder' => 'Hledat',
             ],
         ],
+        'tabs' => [
+            'label' => 'Výsledky hledání',
+            'groups' => 'Skupiny',
+        ],
+
+        'groups' => [
+            'hint' => 'Zadejte název a najděte skupinu.',
+            'none_found' => 'Žádné skupiny nenalezeny',
+            'public' => 'Veřejná',
+            'unavailable' => 'Tato skupina už není dostupná.',
+        ],
+
         'actions' => [
             'new_group' => [
                 'label' => 'Nová skupina',

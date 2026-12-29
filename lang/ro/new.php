@@ -12,6 +12,18 @@ return [
                 'placeholder' => 'Caută',
             ],
         ],
+        'tabs' => [
+            'label' => 'Rezultatele căutării',
+            'groups' => 'Grupuri',
+        ],
+
+        'groups' => [
+            'hint' => 'Scrie un nume pentru a găsi un grup.',
+            'none_found' => 'Nu s-au găsit grupuri',
+            'public' => 'Public',
+            'unavailable' => 'Acest grup nu mai este disponibil.',
+        ],
+
         'actions' => [
             'new_group' => [
                 'label' => 'Grup nou',

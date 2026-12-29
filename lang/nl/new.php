@@ -12,6 +12,18 @@ return [
                 'placeholder' => 'Zoeken',
             ],
         ],
+        'tabs' => [
+            'label' => 'Zoekresultaten',
+            'groups' => 'Groepen',
+        ],
+
+        'groups' => [
+            'hint' => 'Typ een naam om een groep te vinden.',
+            'none_found' => 'Geen groepen gevonden',
+            'public' => 'Openbaar',
+            'unavailable' => 'Deze groep is niet meer beschikbaar.',
+        ],
+
         'actions' => [
             'new_group' => [
                 'label' => 'Nieuwe groep',

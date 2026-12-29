@@ -3450,21 +3450,52 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
     flex-direction: column;
 }
 
+/*
+ * "New chat" is only as high as what it holds. It keeps off the top and the bottom of the screen:
+ * past that height its results scroll under the search and the tabs. It hangs from a fixed place,
+ * so that the search stays under the finger while the results make it longer and shorter.
+ */
+.wc-people-window.wc-people-elastic {
+    block-size: auto;
+    max-block-size: calc(100dvh - calc(clamp(0rem, 10dvh - 3rem, 4rem) + max(1rem, env(safe-area-inset-top))) - max(1rem, env(safe-area-inset-bottom)));
+}
+.wc-people-window.wc-people-elastic > .wc-people-scrolled {
+    flex: 0 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+div:has(> [data-wc-dialog] > [data-wc-pane]:not([style*="display: none"]) .wc-people-elastic) {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    min-block-size: 100dvh;
+    padding: calc(clamp(0rem, 10dvh - 3rem, 4rem) + max(1rem, env(safe-area-inset-top))) 1rem max(1rem, env(safe-area-inset-bottom));
+    /* What holds other windows in the middle. */
+}
+div:has(> [data-wc-dialog] > [data-wc-pane]:not([style*="display: none"]) .wc-people-elastic) > span {
+    display: none;
+}
+div:has(> [data-wc-dialog] > [data-wc-pane]:not([style*="display: none"]) .wc-people-elastic) > [data-wc-dialog] {
+    margin-block: 0;
+}
+
 /* A drawer is as high as its chat. */
 [data-wc-dialog].absolute .wc-people-window {
     block-size: 100%;
 }
 
 @media (width < 48rem) {
-    div:has(> [data-wc-dialog] > [data-wc-pane]:not([style*="display: none"]) .wc-people-window) {
+    div:has(> [data-wc-dialog] > [data-wc-pane]:not([style*="display: none"]) .wc-people-window:not(.wc-people-elastic)) {
         min-block-size: 100dvh;
         padding: 0;
     }
-    div:has(> [data-wc-dialog] > [data-wc-pane]:not([style*="display: none"]) .wc-people-window) > [data-wc-dialog] {
+    div:has(> [data-wc-dialog] > [data-wc-pane]:not([style*="display: none"]) .wc-people-window:not(.wc-people-elastic)) > [data-wc-dialog] {
         margin: 0;
         border-radius: 0;
     }
-    .wc-people-window {
+    .wc-people-window:not(.wc-people-elastic) {
         block-size: 100dvh;
         max-block-size: none;
         padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
@@ -3486,6 +3517,13 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
     .wc-people-window .wc-empty .wc-empty-icon {
         inline-size: 1.25rem;
         block-size: 1.25rem;
+    }
+}
+/* Too little height for results under a header that stays: the whole window scrolls. */
+@media (height < 30rem) {
+    .wc-people-window.wc-people-elastic > .wc-people-scrolled {
+        flex: none;
+        overflow: visible;
     }
 }
 /*

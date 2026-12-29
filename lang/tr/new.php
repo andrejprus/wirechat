@@ -16,6 +16,18 @@ return [
             ],
         ],
 
+        'tabs' => [
+            'label' => 'Arama sonuçları',
+            'groups' => 'Gruplar',
+        ],
+
+        'groups' => [
+            'hint' => 'Bir grup bulmak için ad yazın.',
+            'none_found' => 'Grup bulunamadı',
+            'public' => 'Herkese açık',
+            'unavailable' => 'Bu grup artık kullanılamıyor.',
+        ],
+
         'actions' => [
             'new_group' => [
                 'label' => 'Yeni Grup',

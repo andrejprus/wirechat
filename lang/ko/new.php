@@ -12,6 +12,18 @@ return [
                 'placeholder' => '검색',
             ],
         ],
+        'tabs' => [
+            'label' => '검색 결과',
+            'groups' => '그룹',
+        ],
+
+        'groups' => [
+            'hint' => '이름을 입력해 그룹을 찾으세요.',
+            'none_found' => '그룹을 찾을 수 없습니다',
+            'public' => '공개',
+            'unavailable' => '이 그룹은 더 이상 이용할 수 없습니다.',
+        ],
+
         'actions' => [
             'new_group' => [
                 'label' => '새 그룹',

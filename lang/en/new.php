@@ -17,6 +17,18 @@ return [
             ],
         ],
 
+        'tabs' => [
+            'label' => 'Search results',
+            'groups' => 'Groups',
+        ],
+
+        'groups' => [
+            'hint' => 'Type a name to find a group.',
+            'none_found' => 'No groups found',
+            'public' => 'Public',
+            'unavailable' => 'This group is no longer available.',
+        ],
+
         'actions' => [
             'new_group' => [
                 'label' => 'New group',

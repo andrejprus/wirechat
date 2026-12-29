@@ -12,6 +12,18 @@ return [
                 'placeholder' => 'Cari',
             ],
         ],
+        'tabs' => [
+            'label' => 'Hasil pencarian',
+            'groups' => 'Grup',
+        ],
+
+        'groups' => [
+            'hint' => 'Ketik nama untuk mencari grup.',
+            'none_found' => 'Grup tidak ditemukan',
+            'public' => 'Publik',
+            'unavailable' => 'Grup ini sudah tidak tersedia.',
+        ],
+
         'actions' => [
             'new_group' => [
                 'label' => 'Grup baru',

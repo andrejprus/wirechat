@@ -12,7 +12,9 @@
             'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100' => ! $active,
         ])
     }}
-    aria-pressed="{{ $active ? 'true' : 'false' }}"
+    @unless ($attributes->get('role') === 'tab')
+        aria-pressed="{{ $active ? 'true' : 'false' }}"
+    @endunless
 >
     <span>{{ $slot }}</span>
 

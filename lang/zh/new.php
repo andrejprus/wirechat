@@ -12,6 +12,18 @@ return [
                 'placeholder' => '搜索',
             ],
         ],
+        'tabs' => [
+            'label' => '搜索结果',
+            'groups' => '群组',
+        ],
+
+        'groups' => [
+            'hint' => '输入名称查找群组。',
+            'none_found' => '未找到群组',
+            'public' => '公开',
+            'unavailable' => '此群组已不可用。',
+        ],
+
         'actions' => [
             'new_group' => [
                 'label' => '新建群聊',

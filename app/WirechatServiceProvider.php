@@ -38,6 +38,7 @@ use Wirechat\Wirechat\Livewire\Chat\Group\AgeLimit;
 use Wirechat\Wirechat\Livewire\Chat\Group\Countries as GroupCountries;
 use Wirechat\Wirechat\Livewire\Chat\Group\Info as GroupInfo;
 use Wirechat\Wirechat\Livewire\Chat\Group\Join\Lobby;
+use Wirechat\Wirechat\Livewire\Chat\Group\Join\PublicLobby;
 use Wirechat\Wirechat\Livewire\Chat\Group\Join\Requests;
 use Wirechat\Wirechat\Livewire\Chat\Group\Links\Create;
 use Wirechat\Wirechat\Livewire\Chat\Group\Links\Links;
@@ -376,6 +377,7 @@ class WirechatServiceProvider extends ServiceProvider
         Livewire::component('wirechat.chat.group.links.create', Create::class);
         Livewire::component('wirechat.chat.group.links.show', Show::class);
         Livewire::component('wirechat.chat.group.join.lobby', Lobby::class);
+        Livewire::component('wirechat.chat.group.join.public-lobby', PublicLobby::class);
         Livewire::component('wirechat.chat.group.join.requests', Requests::class);
         Livewire::component('wirechat.chat.forward', Forward::class);
         Livewire::component('wirechat.chat.group.links.send', Send::class);

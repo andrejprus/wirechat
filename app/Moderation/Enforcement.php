@@ -153,6 +153,12 @@ class Enforcement
         return array_keys($this->groupStates(), RestrictionType::Closed->value, true);
     }
 
+    /** @return list<int> The conversations of the groups under a restriction of any kind. */
+    public function restrictedConversations(): array
+    {
+        return array_keys($this->groupStates());
+    }
+
     private function groupState(int $conversationId): ?string
     {
         return $this->groupStates()[$conversationId] ?? null;

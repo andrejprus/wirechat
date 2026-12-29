@@ -18,6 +18,7 @@ trait RateLimitsActions
             'invite_links' => 30,
             'mentions' => 120,
             'status' => 20,
+            'people_search' => 120,
             default => 0,
         };
 

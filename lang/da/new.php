@@ -12,6 +12,18 @@ return [
                 'placeholder' => 'Søg',
             ],
         ],
+        'tabs' => [
+            'label' => 'Søgeresultater',
+            'groups' => 'Grupper',
+        ],
+
+        'groups' => [
+            'hint' => 'Skriv et navn for at finde en gruppe.',
+            'none_found' => 'Ingen grupper fundet',
+            'public' => 'Offentlig',
+            'unavailable' => 'Denne gruppe er ikke længere tilgængelig.',
+        ],
+
         'actions' => [
             'new_group' => [
                 'label' => 'Ny gruppe',

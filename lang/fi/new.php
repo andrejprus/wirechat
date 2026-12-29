@@ -12,6 +12,18 @@ return [
                 'placeholder' => 'Hae',
             ],
         ],
+        'tabs' => [
+            'label' => 'Hakutulokset',
+            'groups' => 'Ryhmät',
+        ],
+
+        'groups' => [
+            'hint' => 'Kirjoita nimi löytääksesi ryhmän.',
+            'none_found' => 'Ryhmiä ei löytynyt',
+            'public' => 'Julkinen',
+            'unavailable' => 'Tämä ryhmä ei ole enää saatavilla.',
+        ],
+
         'actions' => [
             'new_group' => [
                 'label' => 'Uusi ryhmä',

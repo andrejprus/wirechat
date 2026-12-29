@@ -12,6 +12,18 @@ return [
                 'placeholder' => 'Tìm kiếm',
             ],
         ],
+        'tabs' => [
+            'label' => 'Kết quả tìm kiếm',
+            'groups' => 'Nhóm',
+        ],
+
+        'groups' => [
+            'hint' => 'Nhập tên để tìm nhóm.',
+            'none_found' => 'Không tìm thấy nhóm nào',
+            'public' => 'Công khai',
+            'unavailable' => 'Nhóm này không còn khả dụng.',
+        ],
+
         'actions' => [
             'new_group' => [
                 'label' => 'Nhóm mới',

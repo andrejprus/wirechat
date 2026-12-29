@@ -361,8 +361,23 @@ class Conversation extends Model
         return WriteTransaction::run($this, fn (): Participant => $this->rejoinOrAdd($user, $reviewedBy));
     }
 
+    /** As join(), for a public group the person found themselves: no invite link brought them. */
+    public function joinPublicly(Model|Authenticatable $user): Participant
+    {
+        $this->joiningPublicly = true;
+
+        try {
+            return $this->join($user);
+        } finally {
+            $this->joiningPublicly = false;
+        }
+    }
+
     /** Set while somebody enters on their own, through join(). */
     private bool $joining = false;
+
+    /** Set while that person found the group without an invite link. */
+    private bool $joiningPublicly = false;
 
     /** Tell the group how a member arrived. Called once, by whichever path let them in. */
     private function announceArrival(Participant $member, Model|Authenticatable $user, Model|Authenticatable|null $reviewedBy, bool $requested, bool $returning): void
@@ -381,7 +396,7 @@ class Conversation extends Model
 
         $messages->record($this, $member, match (true) {
             $this->joining && $reviewedBy !== null => 'approved',
-            $this->joining => $returning ? 'rejoined' : 'link',
+            $this->joining => $returning ? 'rejoined' : ($this->joiningPublicly ? 'joined' : 'link'),
             $own => 'joined',
             $requested => 'approved',
             default => 'added',

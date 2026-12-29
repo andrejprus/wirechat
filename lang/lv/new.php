@@ -12,6 +12,18 @@ return [
                 'placeholder' => 'Meklēt',
             ],
         ],
+        'tabs' => [
+            'label' => 'Meklēšanas rezultāti',
+            'groups' => 'Grupas',
+        ],
+
+        'groups' => [
+            'hint' => 'Ierakstiet nosaukumu, lai atrastu grupu.',
+            'none_found' => 'Grupas netika atrastas',
+            'public' => 'Publiska',
+            'unavailable' => 'Šī grupa vairs nav pieejama.',
+        ],
+
         'actions' => [
             'new_group' => [
                 'label' => 'Jauna grupa',

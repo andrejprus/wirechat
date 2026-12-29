@@ -12,6 +12,18 @@ return [
                 'placeholder' => 'Pesquisar',
             ],
         ],
+        'tabs' => [
+            'label' => 'Resultados da pesquisa',
+            'groups' => 'Grupos',
+        ],
+
+        'groups' => [
+            'hint' => 'Digite um nome para encontrar um grupo.',
+            'none_found' => 'Nenhum grupo encontrado',
+            'public' => 'Público',
+            'unavailable' => 'Este grupo já não está disponível.',
+        ],
+
         'actions' => [
             'new_group' => [
                 'label' => 'Novo grupo',

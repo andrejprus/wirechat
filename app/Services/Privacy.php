@@ -188,6 +188,24 @@ class Privacy
         return $this->profileAnswers[$this->key($viewer).'>'.$this->key($owner)] ??= $this->allows($owner, $viewer, PrivacySetting::PROFILE);
     }
 
+    /**
+     * Reads showsProfile() for a whole list at once, in as many queries as for one.
+     *
+     * @param  Collection<int, Model>  $owners
+     */
+    public function preloadProfiles(Collection $owners): void
+    {
+        $viewer = auth()->user();
+
+        if (! $viewer instanceof Model || $owners->isEmpty()) {
+            return;
+        }
+
+        foreach ($this->allowedAmong($owners, $viewer, PrivacySetting::PROFILE) as $owner => $allowed) {
+            $this->profileAnswers[$this->key($viewer).'>'.$owner] = $allowed;
+        }
+    }
+
     public function audience(Model $owner, PrivacySetting $setting): LastSeenVisibility
     {
         $rule = PrivacyRule::query()
