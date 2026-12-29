@@ -66,15 +66,32 @@ class CreateGroup
                 $link = $invite === null ? null : $invite($conversation->group);
             }
 
-            foreach ($members as $member) {
-                // make sure user does not belong to conversation already
-                // mostly this is the auth user
-                if (! $conversation->participants()->whereParticipantable($member)->exists()) {
-                    $conversation->addParticipant($member);
-                }
-            }
+            $this->addMembers($conversation, $members);
 
             return [$conversation, $link];
         });
+    }
+
+    /**
+     * Adds those who are not in the new conversation yet, mostly all but the creator.
+     * Who is in it is read once, so that the write lock is not held for a query per member.
+     *
+     * @param  iterable<Model>  $members
+     */
+    private function addMembers(Conversation $conversation, iterable $members): void
+    {
+        $present = null;
+
+        foreach ($members as $member) {
+            $present ??= $conversation->participants()->toBase()->get(['participantable_type', 'participantable_id'])
+                ->mapWithKeys(static fn (object $row): array => [$row->participantable_type.'|'.$row->participantable_id => true])
+                ->all();
+            $key = $member->getMorphClass().'|'.$member->getKey();
+
+            if (! isset($present[$key])) {
+                $conversation->addParticipant($member);
+                $present[$key] = true;
+            }
+        }
     }
 }
