@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\View\Composers;
 
 use Livewire\Component;
+use Wirechat\Wirechat\Ui\Presenters\AttachmentPresenter;
 
 /**
  * livewire.chat.partials.file.
@@ -12,11 +13,7 @@ class FileAttachment extends Composer
     #[\Override]
     protected function data(array $data, ?Component $component): array
     {
-        $extension = str($data['attachment']->extension ?: 'file')->upper()->toString();
-
-        return [
-            'fileExtension' => $extension,
-            'fileIconExtension' => str($extension)->limit(4, '')->toString(),
+        return app(AttachmentPresenter::class)->file($data['attachment']) + [
             'usesSolidOutgoingTone' => ($data['belongsToAuth'] ?? false) && ($data['hasSolidColorTone'] ?? false),
         ];
     }

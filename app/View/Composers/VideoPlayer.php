@@ -3,8 +3,7 @@
 namespace Wirechat\Wirechat\View\Composers;
 
 use Livewire\Component;
-use Wirechat\Wirechat\Support\MediaDuration;
-use Wirechat\Wirechat\Support\MediaFrame;
+use Wirechat\Wirechat\Ui\Presenters\AttachmentPresenter;
 
 /**
  * components.video.
@@ -14,13 +13,8 @@ class VideoPlayer extends Composer
     #[\Override]
     protected function data(array $data, ?Component $component): array
     {
-        $duration = $this->prop($data, 'duration');
-
-        return [
-            'isPortrait' => MediaFrame::isPortraitVideo(
-                $this->prop($data, 'frameOrientation'), $this->prop($data, 'mediaWidth'), $this->prop($data, 'mediaHeight'),
-            ),
-            'durationLabel' => $duration ? MediaDuration::label((int) $duration) : '',
-        ];
+        return app(AttachmentPresenter::class)->video(
+            $this->prop($data, 'frameOrientation'), $this->prop($data, 'mediaWidth'), $this->prop($data, 'mediaHeight'), $this->prop($data, 'duration'),
+        );
     }
 }
