@@ -65,7 +65,7 @@ class Enforcement
     }
 
     /** Refuses the write of the person acting. Without one (queues, the console) nothing is refused. */
-    public function refuse(RestrictionAction|string $action, ?int $conversationId = null): void
+    public function refuse(RestrictionAction $action, ?int $conversationId = null): void
     {
         $user = Auth::user();
 

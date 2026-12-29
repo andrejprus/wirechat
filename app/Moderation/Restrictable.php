@@ -51,11 +51,9 @@ trait Restrictable
     }
 
     /** Whether a live case forbids the action (see Restriction::ACTIONS). Administrators are never limited. */
-    public function isForbidden(RestrictionAction|string $action): bool
+    public function isForbidden(RestrictionAction $action): bool
     {
-        $action = $action instanceof RestrictionAction ? $action->value : $action;
-
         return ! $this->isAdministrator()
-            && $this->cases()->contains(static fn (Restriction $case): bool => in_array($action, $case->forbidden(), true));
+            && $this->cases()->contains(static fn (Restriction $case): bool => in_array($action->value, $case->forbidden(), true));
     }
 }
