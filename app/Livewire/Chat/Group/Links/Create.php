@@ -91,17 +91,12 @@ class Create extends ModalComponent
             return;
         }
 
-        $auth = auth()->user();
-
-        $this->createInviteWithUniqueToken($this->group->inviteLinks(), [
-            'panel_id' => $this->panel()->getId(),
-            'created_by_id' => $auth?->getKey(),
-            'created_by_type' => $auth?->getMorphClass(),
+        $this->createInviteWithUniqueToken($this->group->inviteLinks(), $this->inviteAttributes([
             'name' => filled($this->name) ? trim($this->name) : null,
             'limit' => $this->resolveLimit(),
             'expires_at' => $this->resolveExpiry(),
             'is_primary' => false,
-        ]);
+        ]));
 
         $this->dispatch('refreshGroupInvites');
         $this->notifyDone(__('wirechat::chat.group.invite_link.create.messages.created_success'));

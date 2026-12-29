@@ -22,6 +22,7 @@ use Wirechat\Wirechat\Livewire\Concerns\RestoresSelectedMembers;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Livewire\Concerns\ShowsPresence;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\GroupMembership;
@@ -509,16 +510,10 @@ class AddMembers extends ModalComponent
             return $current ? $this->panel()->inviteRouteIfRegistered($current->token) : null;
         }
 
-        $invite = $this->findOrCreatePrimaryInvite($this->conversation, $this->group, $this->panel()->getId(), function () {
-            $auth = auth()->user();
-
-            return $this->createInviteWithUniqueToken($this->group->inviteLinks(), [
-                'panel_id' => $this->panel()->getId(),
-                'created_by_id' => $auth?->getKey(),
-                'created_by_type' => $auth?->getMorphClass(),
-                'is_primary' => true,
-            ]);
-        });
+        $invite = $this->findOrCreatePrimaryInvite($this->conversation, $this->group, $this->panel()->getId(), fn (): Invite => $this->createInviteWithUniqueToken(
+            $this->group->inviteLinks(),
+            $this->inviteAttributes(['is_primary' => true]),
+        ));
 
         return $this->panel()->inviteRouteIfRegistered($invite->token);
     }

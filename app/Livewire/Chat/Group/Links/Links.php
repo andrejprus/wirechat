@@ -79,14 +79,7 @@ class Links extends ModalComponent
 
     protected function createInvite(bool $primary = false, array $attributes = []): Invite
     {
-        $auth = auth()->user();
-
-        return $this->createInviteWithUniqueToken($this->group->inviteLinks(), array_merge([
-            'panel_id' => $this->panel()->getId(),
-            'created_by_id' => $auth?->getKey(),
-            'created_by_type' => $auth?->getMorphClass(),
-            'is_primary' => $primary,
-        ], $attributes));
+        return $this->createInviteWithUniqueToken($this->group->inviteLinks(), $this->inviteAttributes(array_merge(['is_primary' => $primary], $attributes)));
     }
 
     public function resetLink(): void

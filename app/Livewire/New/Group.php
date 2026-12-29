@@ -522,12 +522,10 @@ class Group extends ModalComponent
 
             if ($password !== null) {
                 $conversation->group->setPassword($password);
-                $invite = $this->createInviteWithUniqueToken($conversation->group->inviteLinks(), [
-                    'panel_id' => $this->panel()->getId(),
+                $invite = $this->createInviteWithUniqueToken($conversation->group->inviteLinks(), $this->inviteAttributes([
                     'created_by_id' => auth()->id(),
-                    'created_by_type' => auth()->user()->getMorphClass(),
                     'is_primary' => true,
-                ]);
+                ]));
             }
 
             // Add participants
