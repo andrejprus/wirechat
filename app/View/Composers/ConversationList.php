@@ -46,12 +46,13 @@ class ConversationList extends Composer
      *
      * @param  iterable<Conversation>  $conversations
      * @param  array<int|string, string>  $labels
+     * @param  array<int|string, array{text: string, emoji: ?string, ends: ?int}>|null  $statuses  those of these conversations, when already read
      */
-    public static function signature(Chats $component, iterable $conversations, array $labels, ?string $previous = null): string
+    public static function signature(Chats $component, iterable $conversations, array $labels, ?string $previous = null, ?array $statuses = null): string
     {
         $panel = $component->panel();
         $conversations = collect($conversations);
-        $statuses = self::statuses($component, $conversations);
+        $statuses ??= self::statuses($component, $conversations);
         $signature = $previous ?? hash('xxh128', serialize([
             $panel->hasUnreadIndicator(), $panel->getUnreadIndicatorType(), $component->selectedConversationId,
         ]));
@@ -85,7 +86,7 @@ class ConversationList extends Composer
      * @param  iterable<Conversation>  $conversations
      * @return array<int|string, array{text: string, emoji: ?string, ends: ?int}> by conversation
      */
-    private static function statuses(Chats $component, iterable $conversations): array
+    public static function statuses(Chats $component, iterable $conversations): array
     {
         if (! $component->panel()->hasStatuses() || ! $component->auth instanceof Model) {
             return [];
@@ -145,7 +146,7 @@ class ConversationList extends Composer
             }
         }
         $marks = app(MessageReceipts::class)->watermarks($component->auth, $own, $peers);
-        $statuses = self::statuses($component, $data['conversations']);
+        $statuses = $data['wirechatStatuses'] ?? self::statuses($component, $data['conversations']);
 
         foreach ($data['conversations'] as $key => $conversation) {
             $isGroup = $conversation->isGroup();

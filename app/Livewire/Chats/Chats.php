@@ -813,12 +813,16 @@ class Chats extends Component
         $labels = $append ? $this->appendLabels : RecordingPreviews::labels($conversations, $this->auth, $this->panel());
 
         // An older published root, results or list may have no paging markers.
-        $this->rowsSignature = $this->canLoadMore && static::class === self::class
-            && ! $this->panel()->hasConversationsQueryModifier() && ConversationList::usesPackageViews()
-            ? ConversationList::signature($this, $conversations, $labels, $append ? $this->rowsSignature : null)
+        $signed = $this->canLoadMore && static::class === self::class
+            && ! $this->panel()->hasConversationsQueryModifier() && ConversationList::usesPackageViews();
+        // The signature and the rows show the same statuses: they are read once.
+        $statuses = $signed ? ConversationList::statuses($this, $conversations) : null;
+        $this->rowsSignature = $signed
+            ? ConversationList::signature($this, $conversations, $labels, $append ? $this->rowsSignature : null, $statuses)
             : null;
 
-        return ['conversations' => $conversations, 'wirechatRecordingLabels' => $labels];
+        return ['conversations' => $conversations, 'wirechatRecordingLabels' => $labels]
+            + ($signed ? ['wirechatStatuses' => $statuses] : []);
     }
 
     public function updatedSearch($value): void

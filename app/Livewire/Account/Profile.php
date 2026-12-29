@@ -21,7 +21,6 @@ use Throwable;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chats\Settings\SettingsPage;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
-use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Services\Statuses;
 
 class Profile extends SettingsPage
@@ -162,7 +161,7 @@ class Profile extends SettingsPage
 
         return view('app::settings.profile', [
             'hasStatuses' => $hasStatuses,
-            'ownStatus' => $hasStatuses ? app(Statuses::class)->forPeople($account, [$account])[PresenceAudience::key($account)] ?? null : null,
+            'ownStatus' => $hasStatuses ? app(Statuses::class)->shownTo($account, $account) : null,
             'offersPhone' => Discovery::available(),
             'diallingCode' => Discovery::diallingCode($country) ?: '+…',
             'account' => $account,

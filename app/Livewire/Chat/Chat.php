@@ -65,7 +65,6 @@ use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Queries\MessageHistory;
-use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\MessageForwarder;
 use Wirechat\Wirechat\Services\SecretChats;
@@ -288,6 +287,9 @@ class Chat extends Component
 
     // The edit draft survives paging. Only opening it should move focus.
     private bool $focusMessageEditor = false;
+
+    /** @var array{array{text: string, emoji: ?string, ends: ?int}|null}|null the status render() read, wrapped to tell "none" from "not read" */
+    private ?array $renderedPeerStatus = null;
 
     #[FlatInput]
     public string $editBody = '';
@@ -1939,7 +1941,8 @@ class Chat extends Component
     {
         // Every access check below asks whether this place was removed: read that once.
         $this->authParticipant?->loadMissing('actions');
-        $this->liveSignature = $this->currentLiveSignature();
+        $this->renderedPeerStatus = [$this->peerStatus()];
+        $this->liveSignature = $this->currentLiveSignature($this->renderedPeerStatus);
         if ($this->errorsBeforeUpload !== []) {
             $this->getErrorBag()->merge($this->errorsBeforeUpload);
         }
@@ -1955,7 +1958,7 @@ class Chat extends Component
         $this->loadWindowRelations();
 
         return [
-            'peerStatus' => $this->peerStatus(),
+            'peerStatus' => ($this->renderedPeerStatus ?? [$this->peerStatus()])[0],
             'hasEmojiPicker' => $this->panel()->hasEmojiPicker(),
             'hasChatLock' => app(ChatLocks::class)->has($this->conversationId, $this->auth),
             'historyWindowLimit' => $this->windowLimit(),
@@ -2013,7 +2016,7 @@ class Chat extends Component
             return null;
         }
 
-        return app(Statuses::class)->forPeople(auth()->user(), [$receiver])[PresenceAudience::key($receiver)] ?? null;
+        return app(Statuses::class)->shownTo(auth()->user(), $receiver);
     }
 
     protected function liveTypedProperties(): array
@@ -2065,8 +2068,12 @@ class Chat extends Component
             && $this->liveSignature === $this->currentLiveSignature();
     }
 
-    /** Read current controls and restored rows without loading the history relationship graph. */
-    private function currentLiveSignature(): string
+    /**
+     * Read current controls and restored rows without loading the history relationship graph.
+     *
+     * @param  array{array{text: string, emoji: ?string, ends: ?int}|null}|null  $status  the peer status, when this render has read it
+     */
+    private function currentLiveSignature(?array $status = null): string
     {
         $group = $this->conversation->isGroup() ? $this->conversation->group : null;
         $panel = $this->panel();
@@ -2076,7 +2083,7 @@ class Chat extends Component
             $this->conversation->hasDisappearingTurnedOn(),
             $this->receiver->wirechat_name ?? null,
             $this->receiver->wirechat_avatar_url ?? null,
-            $this->peerStatus(),
+            ($status ?? [$this->peerStatus()])[0],
             $group?->getAttributes(),
             // Not its address, which may carry an expiry.
             $group?->cover?->file_path,

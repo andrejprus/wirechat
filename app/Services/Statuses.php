@@ -91,6 +91,16 @@ class Statuses
     }
 
     /**
+     * What the viewer sees beside one person.
+     *
+     * @return ShownStatus|null
+     */
+    public function shownTo(Model $viewer, Model $person): ?array
+    {
+        return $this->forPeople($viewer, [$person])[PresenceAudience::key($person)] ?? null;
+    }
+
+    /**
      * @param  Collection<int, Model>  $owners
      * @return Collection<int, Status>
      */

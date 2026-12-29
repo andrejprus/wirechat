@@ -6,7 +6,6 @@ use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
-use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Services\Statuses;
 
 /** The signed-in account in the top corner of the chat window: its photo and menu. */
@@ -29,7 +28,7 @@ class Menu extends Component
 
         return view('app::account-menu', [
             'hasStatuses' => $hasStatuses,
-            'ownStatus' => $hasStatuses ? app(Statuses::class)->forPeople($user, [$user])[PresenceAudience::key($user)] ?? null : null,
+            'ownStatus' => $hasStatuses ? app(Statuses::class)->shownTo($user, $user) : null,
         ]);
     }
 }

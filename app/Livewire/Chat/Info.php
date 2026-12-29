@@ -15,7 +15,6 @@ use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\ContactList;
 use Wirechat\Wirechat\Models\Conversation;
-use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Services\ContactLists;
 use Wirechat\Wirechat\Services\Statuses;
 use Wirechat\Wirechat\Support\Access;
@@ -135,7 +134,7 @@ class Info extends ModalComponent
             'canWrite' => ! $this->conversation->isSelfConversation() || $this->panel()->hasSelfMessaging(),
             'canSearch' => $this->panel()->hasMessageSearch(),
             'peerStatus' => $receiver !== null && $this->panel()->hasStatuses()
-                ? app(Statuses::class)->forPeople(auth()->user(), [$receiver])[PresenceAudience::key($receiver)] ?? null : null,
+                ? app(Statuses::class)->shownTo(auth()->user(), $receiver) : null,
             'dangerActions' => $this->dangerActions(),
             ...$this->contactListData($receiver),
         ]);
