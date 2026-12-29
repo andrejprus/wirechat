@@ -5,6 +5,9 @@ export function focusInPlace(element: HTMLElement | null | undefined) {
     element?.focus({ preventScroll: true });
 }
 
+/** What can take the keyboard focus: a window opens on the first of these, unless one says autofocus. */
+export const FOCUSABLE = 'a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 /** The widget containing a control, or null on the full page. */
 export function containingWidget(element: Element | null | undefined) {
     return element?.closest('[data-wc-widget]') ?? null;

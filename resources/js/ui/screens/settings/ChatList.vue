@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, reactive, shallowRef } from 'vue';
+import { focusInPlace, FOCUSABLE } from '../../../wirechat/dom';
 import { draftedChats } from '../../../wirechat/draft';
 import { reportFailure } from '../../../wirechat/failures';
 import { moveChoice } from '../../../wirechat/menus';
@@ -75,6 +76,11 @@ async function read() {
     }
 }
 
+function retry() {
+    focusInPlace(element.querySelector<HTMLElement>('[autofocus]') ?? element.querySelector<HTMLElement>(FOCUSABLE));
+    void read();
+}
+
 async function choose(key: Key, value: string) {
     const path = key === 'waiting' ? '/waiting-reply' : '/auto-archive';
     const body = key === 'waiting' ? { delay: value } : { period: value, drafts: draftedChats(scope) };
@@ -105,7 +111,7 @@ if (!state) void read();
     <SettingsPage :title="shown?.strings.heading ?? strings.heading ?? ''" :title-id="'wc-title-' + id"
         heading-dusk="settings-chat-list-heading">
 
-        <ErrorState v-if="failed" @retry="read" />
+        <ErrorState v-if="failed" @retry="retry" />
         <Skeleton v-else-if="!shown" shape="rows" :count="3" class="wc-delay-in" />
         <div v-else class="wc-settings-body space-y-4" :data-wc-draft-scope="scope">
             <div v-for="group in shown.groups" :key="group.key" class="wc-settings-group">

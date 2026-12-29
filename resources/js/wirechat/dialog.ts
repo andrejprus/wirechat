@@ -1,4 +1,4 @@
-import { focusInPlace, containingWidget, wireComponent, MENU_ANCHOR } from './dom';
+import { focusInPlace, containingWidget, wireComponent, FOCUSABLE, MENU_ANCHOR } from './dom';
 import { component, type Stop } from './alpine';
 import { focusButton, scopeChat } from './actions';
 import { holdRemovedPanes } from './fade';
@@ -99,7 +99,7 @@ function dialog(closedEvent: 'wireChatModalClosed' | 'chatDrawerClosed' | 'chats
         show: false,
         activeId: '',
         titleId: null as string | null,
-        focusable: 'a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        focusable: FOCUSABLE,
         closeOnEscape: false,
         closeOnEscapeIsForceful: false,
         closeOnClickAway: false,
