@@ -26,7 +26,7 @@ class SignInAlertServiceProvider extends ServiceProvider
         View::composer('app::sign-in-alerts', SignInAlertList::class);
         Livewire::component('app.sign-in-alerts', SignInAlertCards::class);
 
-        Route::middleware(['web', 'auth', 'verified', 'throttle:30,1'])->controller(SignInAlertController::class)->group(function (): void {
+        Route::middleware(['web', 'auth', 'verified', 'throttle:30,1,sign-in-alerts'])->controller(SignInAlertController::class)->group(function (): void {
             Route::post('/account/sign-ins/{alert}/confirm', 'confirm')->whereNumber('alert')->name('account.sign-ins.confirm');
             Route::post('/account/sign-ins/{alert}/reject', 'reject')->whereNumber('alert')->name('account.sign-ins.reject');
             Route::post('/account/sign-ins/{alert}/hide', 'hide')->whereNumber('alert')->name('account.sign-ins.hide');

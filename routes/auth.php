@@ -54,7 +54,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/email/verify', [VerificationController::class, 'notice'])->name('verification.notice');
     // Signed without the host: the link is built from APP_URL (AuthServiceProvider).
     Route::get('/email/verify/{id}/{hash}', [VerificationController::class, 'verify'])
-        ->middleware(['signed:relative', 'throttle:6,1'])
+        ->middleware(['signed:relative', 'throttle:6,1,verify-email'])
         ->name('verification.verify');
     Route::post('/email/verification-notification', [VerificationController::class, 'send'])->name('verification.send');
 });
@@ -63,12 +63,12 @@ Route::middleware('auth')->group(function () {
 Route::controller(RestrictionController::class)->group(function (): void {
     Route::get('/restriction', 'show')->name('account.restriction');
     Route::post('/restriction/acknowledge', 'acknowledge')->name('account.restriction.acknowledge');
-    Route::post('/restriction/{case}/appeal', 'appeal')->whereNumber('case')->middleware('throttle:6,1')->name('account.restriction.appeal');
+    Route::post('/restriction/{case}/appeal', 'appeal')->whereNumber('case')->middleware('throttle:6,1,appeal')->name('account.restriction.appeal');
 });
 
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 
-Route::middleware(['signed', 'throttle:30,1'])->controller(AnnouncementMailController::class)->group(function (): void {
+Route::middleware(['signed', 'throttle:30,1,announcement-mail'])->controller(AnnouncementMailController::class)->group(function (): void {
     Route::get('/announcements/{announcement}/mail/{user}', 'show')->whereNumber(['announcement', 'user'])->name('announcements.mail');
     Route::post('/announcements/{announcement}/mail/{user}', 'store')->whereNumber(['announcement', 'user'])->name('announcements.mail.read');
 });

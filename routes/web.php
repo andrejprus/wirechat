@@ -32,7 +32,7 @@ Route::name('wirechat.')
 
         // A new signed address for an expired one, behind the same checks.
         Route::get('/wirechat/attachments/{attachment}/link', [AttachmentController::class, 'link'])
-            ->middleware(['web', 'wirechat.setPanel', 'throttle:120,1'])
+            ->middleware(['web', 'wirechat.setPanel', 'throttle:120,1,wirechat-attachment-link'])
             ->whereNumber('attachment')
             ->name('attachment.link');
 

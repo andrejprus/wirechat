@@ -376,8 +376,14 @@ class MediaOptimizer
             return $decode();
         }
 
+        $shared = static fn (): ?array => Cache::lock('wirechat:large-picture', 120)->block(20, $decode);
+        $account = auth()->user();
+
         try {
-            return Cache::lock('wirechat:large-picture', 120)->block(20, $decode);
+            // An account first waits behind itself, so that it holds one place before the others.
+            return $account === null
+                ? $shared()
+                : Cache::lock('wirechat:large-picture:'.$account::class.':'.$account->getAuthIdentifier(), 120)->block(5, $shared);
         } catch (LockTimeoutException) {
             return null;
         }
