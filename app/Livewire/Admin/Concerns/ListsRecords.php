@@ -4,12 +4,14 @@ namespace App\Livewire\Admin\Concerns;
 
 use App\Admin\SavedView;
 use App\Moderation\RecipientLocale;
+use App\Services\Admin\SavedViews;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 
 /**
@@ -57,6 +59,10 @@ trait ListsRecords
 
     #[FlatInput]
     public string $viewName = '';
+
+    /** The saved filter being edited; its name is in viewName. */
+    #[Locked]
+    public ?int $editingViewId = null;
 
     /** @var array<string, array<string, array{label: string, type: string, options?: array<int|string, string>}>> list => its filters, for this request */
     private array $builtFields = [];
@@ -204,21 +210,73 @@ trait ListsRecords
         $this->selected = [];
     }
 
+    /** Keeps what is chosen now: a new saved filter, or the one being edited. */
     public function saveView(): void
     {
-        $administrator = $this->administrator();
-        $this->validate(['viewName' => ['required', 'string', 'max:60']]);
-        SavedView::query()->updateOrCreate(
-            ['user_id' => $administrator->getKey(), 'list' => $this->listKey(), 'name' => trim($this->viewName)],
-            ['state' => ['search' => $this->needle(), 'sort' => $this->sorting(), 'perPage' => $this->size(), 'filters' => $this->filters, 'hidden' => $this->hidden]],
-        );
-        $this->viewName = '';
-        $this->notifyDone(__('account::usercard.done'), key: 'admin');
+        $this->keepView($this->editingViewId);
+    }
+
+    /** The edited filter stays as it was; what is chosen now is kept under another name. */
+    public function saveViewAsNew(): void
+    {
+        $this->keepView(null);
     }
 
     public function applyView(mixed $id): void
     {
         $view = $this->views()->findOrFail($this->recordId($id));
+
+        // Another filter is shown now: saving must not write it into the one that was edited.
+        if ($view->id !== $this->editingViewId && $this->editingViewId !== null) {
+            $this->forgetEditedView();
+        }
+
+        $this->showView($view);
+    }
+
+    /** Shows the saved filter and puts its name in the form, to be changed. */
+    public function editView(mixed $id): void
+    {
+        $view = $this->views()->findOrFail($this->recordId($id));
+        $this->showView($view);
+        $this->viewName = $view->name;
+        $this->editingViewId = $view->id;
+        $this->resetValidation('viewName');
+    }
+
+    public function cancelView(): void
+    {
+        $this->administrator();
+        $this->forgetEditedView();
+    }
+
+    public function deleteView(mixed $id): void
+    {
+        $id = $this->recordId($id);
+        $this->views()->whereKey($id)->delete();
+
+        if ($id === $this->editingViewId) {
+            $this->forgetEditedView();
+        }
+
+        $this->notifyDone(__('account::usercard.done'), key: 'admin');
+    }
+
+    private function keepView(?int $id): void
+    {
+        $administrator = $this->administrator();
+        $this->validate(['viewName' => ['required', 'string', 'max:60']]);
+        $state = ['search' => $this->needle(), 'sort' => $this->sorting(), 'perPage' => $this->size(), 'filters' => $this->filters, 'hidden' => $this->hidden];
+        $views = app(SavedViews::class);
+        $id === null
+            ? $views->create($administrator, $this->listKey(), $this->viewName, $state, 'viewName')
+            : $views->update($administrator, $this->listKey(), $id, $this->viewName, $state, 'viewName');
+        $this->forgetEditedView();
+        $this->notifyDone(__('account::usercard.done'), key: 'admin');
+    }
+
+    private function showView(SavedView $view): void
+    {
         $state = $view->state;
         $this->search = (string) ($state['search'] ?? '');
         $this->sort = (string) ($state['sort'] ?? '');
@@ -229,10 +287,10 @@ trait ListsRecords
         $this->page = 1;
     }
 
-    public function deleteView(mixed $id): void
+    private function forgetEditedView(): void
     {
-        $this->views()->whereKey($this->recordId($id))->delete();
-        $this->notifyDone(__('account::usercard.done'), key: 'admin');
+        $this->reset('editingViewId', 'viewName');
+        $this->resetValidation('viewName');
     }
 
     public function bulk(mixed $action): void
@@ -358,6 +416,12 @@ trait ListsRecords
         ['rows' => $records, 'pager' => $pager] = $this->pageRecords($this->size());
         $applied = count(array_filter(array_keys($this->fields()), fn (string $name): bool => $this->filterValue($name) !== ''));
         $narrowed = $applied > 0 || $this->needle() !== '';
+        $views = $this->views()->orderBy('name')->pluck('name', 'id')->all();
+
+        // Deleted elsewhere, or of the list of another tab: nothing is being edited.
+        if ($this->editingViewId !== null && ! isset($views[$this->editingViewId])) {
+            $this->editingViewId = null;
+        }
 
         $data = $extra + [
             'pager' => $pager + ['total' => $narrowed ? $this->unfilteredCount() : $pager['found']],
@@ -369,12 +433,13 @@ trait ListsRecords
             'columns' => $this->columns(),
             'shown' => $this->shownColumns(),
             'bulkActions' => $this->bulkActions(),
-            'views' => $this->views()->orderBy('name')->pluck('name', 'id')->all(),
+            'views' => $views,
+            'editingView' => $this->editingViewId !== null,
             'applied' => $applied,
             'narrowed' => $narrowed,
             'searchLabel' => __('account::lists.search'),
             // What makes the records give way to a skeleton while it runs.
-            'loadingTargets' => 'search, sort, perPage, filters, hidden, applyView, clearFilters, previousPage, nextPage, open, show, manage, startRemoval, edit, editTemplate',
+            'loadingTargets' => 'search, sort, perPage, filters, hidden, applyView, editView, clearFilters, previousPage, nextPage, open, show, manage, startRemoval, edit, editTemplate',
         ];
         // A subtitle a column says is that column's to show or hide.
         $data['rows'] = array_map(static fn (array $row): array => $row + [
@@ -407,6 +472,6 @@ trait ListsRecords
     /** @return Builder<SavedView> */
     private function views(): Builder
     {
-        return SavedView::query()->where('user_id', $this->administrator()->getKey())->where('list', $this->listKey());
+        return app(SavedViews::class)->of($this->administrator(), $this->listKey());
     }
 }

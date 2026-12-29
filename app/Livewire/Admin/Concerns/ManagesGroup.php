@@ -353,6 +353,7 @@ trait ManagesGroup
 
         $this->removingId = null;
         $this->groupId = null;
+        $this->reset('editingViewId', 'viewName');
         $this->notifyDone(__('account::groups.removal.done'));
         $this->resetConfirmation();
     }
@@ -395,7 +396,8 @@ trait ManagesGroup
 
     private function resetListState(): void
     {
-        $this->reset('search', 'filters', 'selected', 'sort', 'hidden');
+        // Saved filters belong to one list, so one being edited is left with it.
+        $this->reset('search', 'filters', 'selected', 'sort', 'hidden', 'editingViewId', 'viewName');
         $this->page = 1;
     }
 

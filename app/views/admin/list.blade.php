@@ -54,16 +54,23 @@
                     @foreach ($views as $id => $name)
                         <li wire:key="view-{{ $id }}" class="flex items-center gap-1">
                             <x-wirechat::button size="sm" icon="list" wire:click="applyView({{ $id }})" dir="auto">{{ $name }}</x-wirechat::button>
-                            <x-wirechat::button variant="icon" icon="trash" wire:click="deleteView({{ $id }})" aria-label="{{ __('account::lists.delete_view', ['name' => $name]) }}"></x-wirechat::button>
+                            <x-wirechat::button variant="icon" icon="edit" wire:click="editView({{ $id }})" aria-label="{{ __('account::lists.edit_view', ['name' => $name]) }}" title="{{ __('account::lists.edit_view', ['name' => $name]) }}"></x-wirechat::button>
+                            <x-wirechat::button variant="icon" icon="trash" wire:click="deleteView({{ $id }})" aria-label="{{ __('account::lists.delete_view', ['name' => $name]) }}" title="{{ __('account::lists.delete_view', ['name' => $name]) }}"></x-wirechat::button>
                         </li>
                     @endforeach
                 </ul>
             @endif
-            <form wire:submit="saveView" class="flex items-end gap-2">
-                <div class="w-full max-w-xs min-w-0">
+            <form wire:submit="saveView" class="flex min-w-0 flex-col gap-2 @2xl:flex-row @2xl:items-end">
+                <div class="w-full min-w-0 @2xl:max-w-xs">
                     @include('app::admin.field', ['name' => 'viewName', 'label' => __('account::lists.view_name'), 'long' => false])
                 </div>
-                <x-wirechat::button type="submit" size="sm" icon="check" wire:loading.attr="disabled" class="min-h-10">{{ __('account::lists.save_view') }}</x-wirechat::button>
+                <div class="wc-bar">
+                    <x-wirechat::button type="submit" size="sm" :variant="$editingView ? 'primary' : 'default'" icon="check" wire:loading.attr="disabled" class="min-h-10">{{ $editingView ? __('account::lists.save_changes') : __('account::lists.save_view') }}</x-wirechat::button>
+                    @if ($editingView)
+                        <x-wirechat::button size="sm" icon="plus" class="min-h-10" wire:click="saveViewAsNew" wire:loading.attr="disabled">{{ __('account::lists.save_as_new') }}</x-wirechat::button>
+                        <x-wirechat::button size="sm" icon="x" class="min-h-10" wire:click="cancelView">{{ __('account::announcements.cancel') }}</x-wirechat::button>
+                    @endif
+                </div>
             </form>
         </x-wirechat::disclosure>
     </div>
