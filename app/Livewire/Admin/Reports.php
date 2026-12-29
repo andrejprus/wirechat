@@ -129,7 +129,7 @@ class Reports extends Component
             $account = $answers[$side] === null || $id === null ? null : User::query()->find($id);
 
             if ($account !== null) {
-                rescue(fn () => $account->notify((new ReportNotice($report->id, $status, (string) $answers[$side]))->locale(RecipientLocale::of($account))));
+                RecipientLocale::send($account, new ReportNotice($report->id, $status, (string) $answers[$side]));
             }
         }
 

@@ -150,7 +150,7 @@ class GroupManagement
             $account = $member->getRelationValue('participantable');
 
             if ($account instanceof User) {
-                rescue(fn () => $account->notify((new GroupNotice($group, $event, null, $text))->locale(RecipientLocale::of($account))));
+                RecipientLocale::send($account, new GroupNotice($group, $event, null, $text));
             }
         }
 

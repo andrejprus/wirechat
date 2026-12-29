@@ -5,6 +5,7 @@ namespace App\Moderation;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
 use App\Services\Account\ProfileDetails;
+use Illuminate\Notifications\Notification;
 
 /** The language of the account, for what is written to it outside its own requests. */
 class RecipientLocale
@@ -21,6 +22,12 @@ class RecipientLocale
         $locale = ProfileDetails::available() ? $user->profile()->toBase()->value('locale') : null;
 
         return is_string($locale) && isset(SetLocale::LOCALES[$locale]) ? $locale : 'en';
+    }
+
+    /** In the recipient's language. A mail server that is down never undoes the action it tells about. */
+    public static function send(User $user, Notification $notice): void
+    {
+        rescue(static fn () => $user->notify($notice->locale(self::of($user))));
     }
 
     /** Written without model events: nothing else about the account changes. */

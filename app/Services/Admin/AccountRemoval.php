@@ -106,7 +106,7 @@ class AccountRemoval
         });
 
         if ($notify) {
-            rescue(fn () => $user->notify((new RemovalNotice($removal))->locale(RecipientLocale::of($user))));
+            RecipientLocale::send($user, new RemovalNotice($removal));
         }
 
         return $removal;

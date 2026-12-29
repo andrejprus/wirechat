@@ -32,7 +32,7 @@ class Alerts
         // After the action is stored; a mail server that is down must not undo it.
         DB::afterCommit(function () use ($ability, $subject, $lines): void {
             foreach ($this->staff($ability) as $user) {
-                rescue(static fn () => $user->notify((new AdminNotice($subject, $lines))->locale(RecipientLocale::of($user))));
+                RecipientLocale::send($user, new AdminNotice($subject, $lines));
             }
         });
     }

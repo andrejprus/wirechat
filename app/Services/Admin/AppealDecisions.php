@@ -62,6 +62,6 @@ class AppealDecisions
             $this->journal->record($administrator, 'appeal_decided', $user, null, ['case' => $case->id, 'decision' => $decision], $case->reason_code);
         });
 
-        rescue(fn () => $user->notify((new AppealNotice($appeal))->locale(RecipientLocale::of($user))));
+        RecipientLocale::send($user, new AppealNotice($appeal));
     }
 }

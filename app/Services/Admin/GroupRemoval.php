@@ -62,7 +62,7 @@ class GroupRemoval
 
         if ($notify) {
             foreach ($this->members($group) as $member) {
-                rescue(fn () => $member->notify((new GroupNotice($group, 'removed', $reason, $comment))->locale(RecipientLocale::of($member))));
+                RecipientLocale::send($member, new GroupNotice($group, 'removed', $reason, $comment));
             }
         }
 

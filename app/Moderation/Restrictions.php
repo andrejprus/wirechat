@@ -115,8 +115,7 @@ class Restrictions
         }
 
         if ($notify && $subject instanceof User) {
-            // A mail server that is down must not undo the restriction.
-            rescue(fn () => $subject->notify((new RestrictionNotice($restriction))->locale(RecipientLocale::of($subject))));
+            RecipientLocale::send($subject, new RestrictionNotice($restriction));
         }
 
         return $restriction;
