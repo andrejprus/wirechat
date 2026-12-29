@@ -62,7 +62,15 @@ function wc_must(bool $done, string $what): void
 
 function wc_folder(string $path, int $mode = 0755): void
 {
-    wc_must(is_dir($path) || @mkdir($path, $mode, true) || is_dir($path), 'A folder could not be created.');
+    if (is_dir($path) || @mkdir($path, $mode, true) || is_dir($path)) {
+        return;
+    }
+
+    // The end of the path alone: what lies above it names the hosting account.
+    $why = error_get_last()['message'] ?? 'no reason given';
+    $where = implode('/', array_slice(explode('/', $path), -4));
+
+    throw new RuntimeException("A folder could not be created: {$why} ({$where}).");
 }
 
 /** Writes a small file under another name first: a full disk must not leave it empty or cut short. */
