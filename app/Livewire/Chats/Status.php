@@ -20,6 +20,7 @@ use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\StatusChoice;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Rules\CatalogueEmoji;
 use Wirechat\Wirechat\Services\DateFormats;
 use Wirechat\Wirechat\Services\StatusChoices;
 use Wirechat\Wirechat\Services\Statuses;
@@ -296,13 +297,10 @@ class Status extends ModalComponent
         validator(['text' => $text], ['text' => ['required', 'string', 'max:'.Statuses::TEXT_LENGTH]],
             attributes: ['text' => __('wirechat::status.text')])->validate();
 
-        $chosen = EmojiCatalog::canonical($emoji);
+        // An empty one stays allowed: the rule is not asked about it.
+        validator(['emoji' => $emoji], ['emoji' => [new CatalogueEmoji('wirechat::status.errors.emoji')]])->validate();
 
-        if ($emoji !== '' && $chosen === null) {
-            throw ValidationException::withMessages(['emoji' => __('wirechat::status.errors.emoji')]);
-        }
-
-        return [$text, $chosen];
+        return [$text, EmojiCatalog::canonical($emoji)];
     }
 
     /** Whether it is one of the ready statuses that the person still has on the list. */

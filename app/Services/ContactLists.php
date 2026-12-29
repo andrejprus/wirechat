@@ -2,7 +2,6 @@
 
 namespace Wirechat\Wirechat\Services;
 
-use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
@@ -20,6 +19,7 @@ use Wirechat\Wirechat\Models\ContactListMember;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ParticipantSearch;
+use Wirechat\Wirechat\Rules\CatalogueEmoji;
 use Wirechat\Wirechat\Support\BrowserId;
 use Wirechat\Wirechat\Support\EmojiCatalog;
 use Wirechat\Wirechat\Support\MorphPairs;
@@ -152,7 +152,7 @@ class ContactLists
 
         $values = Validator::make($input, [
             'name' => ['required', 'string', 'max:'.self::NAME_LENGTH],
-            'icon' => ['required', 'string', fn (string $attribute, mixed $value, Closure $fail) => EmojiCatalog::canonical($value) !== null || $fail(__('wirechat::lists.choose_icon'))],
+            'icon' => ['required', 'string', new CatalogueEmoji('wirechat::lists.choose_icon')],
             'colour' => ['required', 'in:'.implode(',', self::COLOURS)],
             'description' => ['nullable', 'string', 'max:'.self::DESCRIPTION_LENGTH],
             'shows_chip' => ['required', 'boolean'],
