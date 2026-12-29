@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
-use Wirechat\Wirechat\Helpers\MorphClassResolver;
+use Wirechat\Wirechat\Support\ParticipantChannel;
 use Wirechat\Wirechat\Traits\InteractsWithPanel;
 
 class MessageRequestUpdated implements ShouldBroadcastNow
@@ -49,9 +49,7 @@ class MessageRequestUpdated implements ShouldBroadcastNow
 
         // Whoever decided the request is told too, for their other devices.
         return array_map(
-            static fn (Model $model): PrivateChannel => new PrivateChannel(
-                "{$panelId}.participant.".MorphClassResolver::encode($model->getMorphClass()).".{$model->getKey()}"
-            ),
+            static fn (Model $model): PrivateChannel => new PrivateChannel(ParticipantChannel::for($panelId, $model)),
             array_filter([$this->participantable, $this->decidedBy]),
         );
     }

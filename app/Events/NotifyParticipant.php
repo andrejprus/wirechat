@@ -11,7 +11,6 @@ use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Wirechat\Wirechat\Enums\NotificationContent;
 use Wirechat\Wirechat\Facades\Wirechat;
-use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Http\Resources\MessageResource;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
@@ -21,6 +20,7 @@ use Wirechat\Wirechat\Queries\UnreadMessages;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Mute;
+use Wirechat\Wirechat\Support\ParticipantChannel;
 use Wirechat\Wirechat\Traits\InteractsWithPanel;
 
 class NotifyParticipant implements ShouldBroadcastNow
@@ -124,13 +124,7 @@ class NotifyParticipant implements ShouldBroadcastNow
     #[\Override]
     public function broadcastOn(): array
     {
-        $encodedType = MorphClassResolver::encode($this->participantType);
-        $channels = [];
-
-        $panelId = $this->getPanel()->getId();
-        $channels[] = "$panelId.participant.$encodedType.$this->participantId";
-
-        return array_map(fn ($channelName) => new PrivateChannel($channelName), $channels);
+        return [new PrivateChannel(ParticipantChannel::name($this->getPanel()->getId(), $this->participantType, $this->participantId))];
     }
 
     public function broadcastWith(): array

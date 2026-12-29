@@ -31,7 +31,6 @@ use Wirechat\Wirechat\Events\MessageUpdated;
 use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Helpers\Helper;
-use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Concerns\AnnouncesMemberCount;
@@ -74,6 +73,7 @@ use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\MessageWindow;
 use Wirechat\Wirechat\Support\Mute;
+use Wirechat\Wirechat\Support\ParticipantChannel;
 use Wirechat\Wirechat\View\Composers\ChatFooter;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
@@ -314,8 +314,8 @@ class Chat extends Component
         $user = $this->auth;
 
         if ($user && $panel->hasMessageRequests()) {
-            $encodedType = MorphClassResolver::encode($user->getMorphClass());
-            $listeners["echo-private:{$panelId}.participant.{$encodedType}.{$user->getKey()},.Wirechat\\Wirechat\\Events\\MessageRequestUpdated"] = 'handleMessageRequestUpdated';
+            $participantChannel = ParticipantChannel::for($panelId, $user);
+            $listeners["echo-private:{$participantChannel},.Wirechat\\Wirechat\\Events\\MessageRequestUpdated"] = 'handleMessageRequestUpdated';
         }
 
         $channelName = "{$panelId}.conversation.{$this->conversationId}";

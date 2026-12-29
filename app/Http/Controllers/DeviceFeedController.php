@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Wirechat\Wirechat\Enums\NotificationContent;
 use Wirechat\Wirechat\Facades\Wirechat;
-use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
@@ -18,6 +17,7 @@ use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Settings\UserSettings;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Mute;
+use Wirechat\Wirechat\Support\ParticipantChannel;
 
 /**
  * What a signed-in device shows as notifications right now. The device asks
@@ -50,8 +50,7 @@ class DeviceFeedController
         $chats = [...$chats, ...$panel->getDeviceNotifications($user, $settings, $request->boolean('lockscreen'))];
 
         return response()->json([
-            'channel' => 'private-'.$panel->getId().'.participant.'
-                .MorphClassResolver::encode($user->getMorphClass()).'.'.$user->getKey(),
+            'channel' => 'private-'.ParticipantChannel::for($panel->getId(), $user),
             'key' => $this->socketKey($panel),
             'total' => $total,
             'chats' => $chats,

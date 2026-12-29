@@ -4,11 +4,11 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Wirechat\Wirechat\Events\ConversationStateChanged;
 use Wirechat\Wirechat\Events\ParticipantStateChanged;
-use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\ParticipantChannel;
 
 /**
  * A component that renders again when somebody else changes what it shows. The
@@ -99,7 +99,7 @@ trait ReceivesLiveUpdates
 
         if (isset($scopes['participant'])) {
             $channels[] = [
-                'name' => "{$panel->getId()}.participant.".MorphClassResolver::encode($user->getMorphClass()).'.'.$user->getKey(),
+                'name' => ParticipantChannel::for($panel->getId(), $user),
                 'event' => '.'.ParticipantStateChanged::class,
             ];
         }

@@ -8,7 +8,6 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Wirechat\Wirechat\Facades\Wirechat;
-use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InspectsRequest;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
@@ -19,6 +18,7 @@ use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\MessageRequestTab;
+use Wirechat\Wirechat\Support\ParticipantChannel;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 /**
@@ -90,13 +90,11 @@ class Requests extends ModalComponent
             return [];
         }
 
-        $panelId = $this->panel()->getId();
-        $encodedType = MorphClassResolver::encode($user->getMorphClass());
-        $userId = $user->getKey();
+        $channelName = ParticipantChannel::for($this->panel()->getId(), $user);
 
         return [
-            "echo-private:{$panelId}.participant.{$encodedType}.{$userId},.Wirechat\\Wirechat\\Events\\MessageRequestUpdated" => 'refreshRequests',
-            "echo-private:{$panelId}.participant.{$encodedType}.{$userId},.Wirechat\\Wirechat\\Events\\NotifyParticipant" => 'refreshFromNotify',
+            "echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\MessageRequestUpdated" => 'refreshRequests',
+            "echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\NotifyParticipant" => 'refreshFromNotify',
         ];
     }
 

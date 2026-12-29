@@ -8,8 +8,8 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Wirechat\Wirechat\Events\Concerns\BroadcastsOnMessagesQueue;
-use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Support\ParticipantChannel;
 use Wirechat\Wirechat\Traits\InteractsWithPanel;
 
 class MessageDeleted implements ShouldBroadcastNow
@@ -45,7 +45,7 @@ class MessageDeleted implements ShouldBroadcastNow
         $conversation = $this->message->conversation;
         if ($conversation?->isPrivate() && $this->getPanel()->hasDeleteAnyMessageInPrivateChats()) {
             foreach ($conversation->participants()->get() as $participant) {
-                $channels[] = "$panelId.participant.".MorphClassResolver::encode($participant->participantable_type).".{$participant->participantable_id}";
+                $channels[] = ParticipantChannel::name($panelId, $participant->participantable_type, $participant->participantable_id);
             }
         }
 

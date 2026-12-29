@@ -10,7 +10,6 @@ use Illuminate\Support\Collection;
 use Wirechat\Wirechat\Enums\LastSeenVisibility;
 use Wirechat\Wirechat\Events\PresenceChanged;
 use Wirechat\Wirechat\Facades\Wirechat;
-use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Models\Presence as PresenceRow;
 use Wirechat\Wirechat\Models\PresenceException;
 use Wirechat\Wirechat\Panel;
@@ -18,6 +17,7 @@ use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\MorphPairs;
+use Wirechat\Wirechat\Support\ParticipantChannel;
 use Wirechat\Wirechat\Support\WriteTransaction;
 
 /**
@@ -364,7 +364,7 @@ class Presence
 
     public function channel(Panel $panel, Model|Authenticatable $person): string
     {
-        return "{$panel->getId()}.participant.".MorphClassResolver::encode($person->getMorphClass()).'.'.$person->getKey();
+        return ParticipantChannel::for($panel->getId(), $person);
     }
 
     private function newRowFor(Model|Authenticatable $owner): PresenceRow

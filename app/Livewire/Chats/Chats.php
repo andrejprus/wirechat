@@ -15,7 +15,6 @@ use Livewire\Attributes\Session;
 use Livewire\Component;
 use Wirechat\Wirechat\Enums\WaitingReplyDelay;
 use Wirechat\Wirechat\Facades\Wirechat;
-use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\ChatRowActions;
 use Wirechat\Wirechat\Livewire\Concerns\FiltersByContactList;
@@ -36,6 +35,7 @@ use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
 use Wirechat\Wirechat\Support\MarkedUnread;
 use Wirechat\Wirechat\Support\Mute;
+use Wirechat\Wirechat\Support\ParticipantChannel;
 use Wirechat\Wirechat\View\Composers\ChatsHeader;
 use Wirechat\Wirechat\View\Composers\ConversationList;
 
@@ -307,10 +307,7 @@ class Chats extends Component
             return $listeners;
         }
 
-        $encodedType = MorphClassResolver::encode($user->getMorphClass());
-        $userId = $user->getKey();
-        $panelId = $this->panel()->getId();
-        $channelName = "$panelId.participant.$encodedType.$userId";
+        $channelName = ParticipantChannel::for($this->panel()->getId(), $user);
         $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\NotifyParticipant"] = 'refreshComponent';
 
         if ($this->panel()->hasDeleteAnyMessageInPrivateChats()) {

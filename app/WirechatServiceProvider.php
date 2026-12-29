@@ -31,7 +31,6 @@ use Wirechat\Wirechat\Console\Commands\UpgradeMorphColumns;
 use Wirechat\Wirechat\Console\Commands\VerifyMessages;
 use Wirechat\Wirechat\Enums\ColorTone;
 use Wirechat\Wirechat\Facades\WirechatColor;
-use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
 use Wirechat\Wirechat\Livewire\Chat\Drawer;
 use Wirechat\Wirechat\Livewire\Chat\Forward;
@@ -96,6 +95,7 @@ use Wirechat\Wirechat\Support\InviteLookups;
 use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\MessageSignatures;
 use Wirechat\Wirechat\Support\PanelContext;
+use Wirechat\Wirechat\Support\ParticipantChannel;
 use Wirechat\Wirechat\Support\SQLiteConnectionFactory;
 use Wirechat\Wirechat\Support\SQLiteDatabaseManager;
 use Wirechat\Wirechat\View\Composers\AppLayout;
@@ -605,9 +605,8 @@ class WirechatServiceProvider extends ServiceProvider
         $script = '';
         if ($viewer instanceof Model && $currentPanel?->hasWebPushNotifications() && $currentPanel->hasBroadcasting()) {
             $panelId = $currentPanel->getId();
-            $encodedType = MorphClassResolver::encode($viewer->getMorphClass());
             $script = view('wirechat::components.notifications', [
-                'channel' => "{$panelId}.participant.{$encodedType}.{$viewer->getKey()}",
+                'channel' => ParticipantChannel::for($panelId, $viewer),
                 'panelId' => $panelId,
                 'serviceWorkerPath' => $currentPanel->getServiceWorkerPath(),
             ])->render();

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Wirechat\Wirechat\Facades\Wirechat;
-use Wirechat\Wirechat\Helpers\MorphClassResolver;
+use Wirechat\Wirechat\Support\ParticipantChannel;
 
 use function Illuminate\Support\defer;
 
@@ -85,7 +85,7 @@ final class SignInAlerts
             $panel = Wirechat::getDefaultPanel();
 
             if ($panel?->hasLiveUpdates()) {
-                SignInAlertsChanged::dispatch($panel->getId().'.participant.'.MorphClassResolver::encode($user->getMorphClass()).'.'.$user->getKey());
+                SignInAlertsChanged::dispatch(ParticipantChannel::for($panel->getId(), $user));
             }
         }))->always();
     }
