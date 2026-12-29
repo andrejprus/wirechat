@@ -86,15 +86,19 @@ class EnforceSiteSettings
     /** What an open page or the phone app asks with nobody there: it is no use of the session. */
     private function unattended(Request $request): bool
     {
-        // A tab left open reports presence and asks for changes; the app's background service reads its feed.
-        // Typing is somebody at work, and has a path of its own.
-        if ($request->is('wirechat/presence/*/beat', 'wirechat/changes/*', 'wirechat/device/*')) {
+        // A tab left open reports presence and asks for changes; the app's background service reads its feed;
+        // a socket, there or here, signs on again by itself. Typing is somebody at work, and has its own path.
+        if ($request->is('wirechat/presence/*/beat', 'wirechat/changes/*', 'wirechat/device/*', 'broadcasting/auth')) {
             return true;
         }
 
-        // A picture or a clip that a page shows, also of a message that has just arrived. The browser
-        // says so; a file somebody opens or downloads is a page of its own.
-        if (in_array($request->headers->get('Sec-Fetch-Dest'), ['image', 'video', 'audio'], true)) {
+        // A picture or a clip that a page shows, also of a message that has just arrived, and what its
+        // script reads of a file (the waveform of a voice message, a fresh link). The browser says
+        // which; a file somebody opens or downloads is a page of its own.
+        $destination = $request->headers->get('Sec-Fetch-Dest');
+
+        if (in_array($destination, ['image', 'video', 'audio'], true)
+            || ($destination === 'empty' && $request->routeIs('wirechat.attachment*'))) {
             return true;
         }
 
