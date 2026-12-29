@@ -33,7 +33,8 @@ use Wirechat\Wirechat\Ui\UiErrors;
  * chat's window first, in one order. Nothing here writes: nothing is marked read.
  *
  * @phpstan-type Members array{participant: Participant|null, receiverParticipant: Participant|null, receiver: mixed, direct: EloquentCollection<int, Participant>|null}
- * @phpstan-type Input array{around: ?string, from: ?string, to: ?string, older: bool, newer: bool, following: bool, count: int, unread: ?string}
+ * @phpstan-type Input array{around: ?string, window: ?string, older: bool, newer: bool, following: bool, unread: ?string}
+ * @phpstan-type Position array{?string, int}
  * @phpstan-type Window array{messages: EloquentCollection<int, Message>, older: bool, newer: bool}
  */
 class ChatState
@@ -76,8 +77,8 @@ class ChatState
 
     /**
      * The open chat: its newest messages, those around one (`around`, an id or
-     * "unread"), or those the page holds (`from`, `to`) with one step more. The
-     * messages are always the whole window that the page then shows.
+     * "unread"), or those the page holds (`window`, as the last answer gave it) with
+     * one step more. The messages are always the whole window that the page then shows.
      *
      * @param  array<array-key, mixed>  $query  the query string, as the browser sent it
      * @return array<string, mixed>|string the answer, or the page of a secret chat
@@ -141,20 +142,18 @@ class ChatState
 
             return $value;
         };
-        $id = '/\A\d{1,18}\z/';
         $flag = static fn (string $key): bool => $matching($key, '/\A[01]\z/') === '1';
+        $sealed = '/\A[A-Za-z0-9+\/=]{1,4000}\z/';
         $input = [
             'around' => $matching('around', '/\A(\d{1,18}|unread)\z/'),
-            'from' => $matching('from', $id),
-            'to' => $matching('to', $id),
+            'window' => $matching('window', $sealed),
             'older' => $flag('older'),
             'newer' => $flag('newer'),
             'following' => $flag('following'),
-            'count' => min((int) $matching('count', $id), MessageHistory::WINDOW),
-            'unread' => $matching('unread', '/\A[A-Za-z0-9+\/=]{1,2000}\z/'),
+            'unread' => $matching('unread', $sealed),
         ];
-        // A window is named by both of its ends.
-        abort_if(($input['from'] === null) !== ($input['to'] === null) || ($input['older'] && $input['newer']), 422);
+        // One step at a time, and only from a window the page holds.
+        abort_if(($input['older'] && $input['newer']) || (($input['older'] || $input['newer']) && $input['window'] === null), 422);
 
         return $input;
     }
@@ -170,6 +169,10 @@ class ChatState
         $history = new MessageHistory($conversation);
         $scope = (string) $conversation->getKey();
 
+        // The window the page holds, by the places of its ends: an end that was deleted
+        // since still marks its place.
+        $held = $input['window'] === null ? null : Cursor::open($input['window'], 'messages', $viewer, $scope);
+
         // What was unread when the chat was opened: reading it since has not changed that.
         $seen = $input['unread'] === null ? null : Cursor::open($input['unread'], 'unread', $viewer, $scope);
         $span = $seen === null ? $this->messages->unreadSpan($participant) : $seen['span'];
@@ -180,15 +183,15 @@ class ChatState
         // Read before the messages: what changes meanwhile then shows as a change.
         $digest = (new ChangeDigest($panel, $viewer))->ofChat($conversation);
 
-        if ($sync && $input['following'] && $input['from'] !== null) {
-            $window = $this->follow($history, $input['from'], $input['count']);
+        if ($sync && $input['following'] && $held !== null) {
+            $window = $this->follow($history, $held['top'], $held['count']);
 
             if ($window === null) {
                 $window = $this->latest($history);
                 [$span, $first, $jumped] = [$this->messages->unreadSpan($participant), null, true];
             }
-        } elseif ($input['from'] !== null && $input['to'] !== null) {
-            $window = $this->held($history, $input['from'], $input['to'], $input['older'], $input['newer']);
+        } elseif ($held !== null && $input['around'] === null) {
+            $window = $this->held($history, $held['top'], $held['bottom'], $input['older'], $input['newer']);
         } elseif ($input['around'] === 'unread') {
             $found = $span === null ? null : $history->firstUnread($participant?->getKey(), $span[0], $span[1]);
 
@@ -206,7 +209,7 @@ class ChatState
         }
 
         // Everything that the page held is gone.
-        if ($window['messages']->isEmpty() && $input['from'] !== null) {
+        if ($window['messages']->isEmpty() && $held !== null) {
             $window = $this->latest($history);
         }
 
@@ -251,12 +254,19 @@ class ChatState
 
         return [
             'days' => $shown,
+            // Sent back as it is, to read this window again or one step more.
+            'window' => $messages->isEmpty() ? null : Cursor::seal('messages', $viewer, $scope, [
+                'top' => MessageHistory::cursor($messages->first()),
+                'bottom' => MessageHistory::cursor($messages->last()),
+                'count' => $messages->count(),
+            ]),
             'older' => $window['older'],
             'newer' => $window['newer'],
             'anchor' => $anchor,
             'jumped' => $jumped,
             'unread' => [
-                'cursor' => $span === null ? null : Cursor::seal('unread', $viewer, $scope, ['span' => $span, 'first' => $first]),
+                // Also sealed when nothing was: sent back, it is not judged again.
+                'cursor' => Cursor::seal('unread', $viewer, $scope, ['span' => $span, 'first' => $first]),
                 // Whether to offer the way up to the first unread message.
                 'above' => $first === null && $this->messages->mayHaveOlderUnread($span, $window['older'], $messages->first()),
             ],
@@ -324,14 +334,12 @@ class ChatState
      * The window a page holds, with one step above or below it. A window that grows
      * past its limit lets the other end go.
      *
+     * @param  Position  $first
+     * @param  Position  $last
      * @return Window
      */
-    private function held(MessageHistory $history, string $from, string $to, bool $older, bool $newer): array
+    private function held(MessageHistory $history, array $first, array $last, bool $older, bool $newer): array
     {
-        $first = $history->position($from);
-        $last = $history->position($to);
-        abort_if($first === null || $last === null, 409);
-
         $messages = $history->newerPage($first[0], $first[1], MessageHistory::WINDOW, inclusive: true)
             ->filter(static fn (Message $message): bool => MessageHistory::cursor($message) <= $last)
             ->values();
@@ -371,13 +379,11 @@ class ChatState
      * The window of a reader at the end, from its first message on. Null when more
      * than one step came in meanwhile, or nothing is left of it.
      *
+     * @param  Position  $first
      * @return Window|null
      */
-    private function follow(MessageHistory $history, string $from, int $count): ?array
+    private function follow(MessageHistory $history, array $first, int $count): ?array
     {
-        $first = $history->position($from);
-        abort_if($first === null, 409);
-
         $messages = $history->newerPage($first[0], $first[1], $count + MessageHistory::CHUNK, inclusive: true);
         $messages = $this->collect($messages->take(-MessageHistory::WINDOW));
         $top = $messages->first();

@@ -42,19 +42,6 @@ final readonly class MessageHistory
         return [is_string($at) ? $at : $message->created_at?->toDateTimeString(), (int) $message->id];
     }
 
-    /**
-     * The cursor of a message of this chat by its id, for one that a page holds. A
-     * message that was deleted since still marks its place; nothing else of it is read.
-     *
-     * @return array{?string, int}|null
-     */
-    public function position(int|string $id): ?array
-    {
-        $message = $this->conversation->messages()->withoutGlobalScopes()->whereKey($id)->first(['id', 'created_at']);
-
-        return $message instanceof Message ? self::cursor($message) : null;
-    }
-
     /** A host can constrain its relation, replace a scope or add a new one. */
     public function usesDefaultVisibility(): bool
     {

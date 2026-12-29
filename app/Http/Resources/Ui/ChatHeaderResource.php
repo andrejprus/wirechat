@@ -46,7 +46,11 @@ final class ChatHeaderResource
                 'ends' => $more['peerStatus']['ends'],
             ],
             'memberCount' => $more['memberCount'],
-            'statusLine' => $more['statusLine'],
+            'statusLine' => $more['statusLine'] === null ? null : [
+                'memberCount' => $more['statusLine']['memberCount'],
+                'typing' => $more['statusLine']['typing'],
+                'presence' => $more['statusLine']['presence'],
+            ],
             'lockable' => $more['lockable'],
         ];
     }

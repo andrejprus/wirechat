@@ -289,7 +289,15 @@ final class MessageRowResource
                 'height' => $image['imageHeight'] > 0 ? $image['imageHeight'] : null,
                 'orientation' => $image['imageOrientation'],
                 'frame' => $image['imageFrame'],
-                'tags' => $tags === null || $tags['tags'] === [] ? null : $tags,
+                'tags' => $tags === null || $tags['tags'] === [] ? null : [
+                    'tags' => array_map(static fn (array $tag): array => [
+                        'index' => $tag['index'],
+                        'label' => $tag['label'],
+                        'own' => $tag['own'],
+                        'opens' => $tag['opens'],
+                    ], $tags['tags']),
+                    'token' => $tags['token'],
+                ],
             ];
         }
 
