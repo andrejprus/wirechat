@@ -17,7 +17,7 @@ return [
         'rules' => ['required', 'file', 'max:51200'],
         'directory' => null,
         // No upload while the disk is nearly full or an account is far past its day's share.
-        'middleware' => ['throttle:30,1', RefuseUploadsWithoutRoom::class],
+        'middleware' => ['throttle:30,1,livewire-upload', RefuseUploadsWithoutRoom::class],
         'preview_mimes' => [
             'png', 'bmp', 'wav', 'mp4',
             'mov', 'avi', 'wmv', 'mp3', 'm4a',

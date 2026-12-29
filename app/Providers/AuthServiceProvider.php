@@ -185,6 +185,15 @@ class AuthServiceProvider extends ServiceProvider
                 $devices->signedIn($request, $event->user, $event->remember, Auth::guard('web')->viaRemember());
             }
         });
+        // A sign-in by remember cookie shows nobody at work, so the idle setting takes it as long
+        // idle. Noted here, as the request that made it may be refused before that setting is read.
+        Event::listen(Login::class, function (Login $event): void {
+            $request = $this->app->make('request');
+
+            if ($event->guard === 'web' && $request->hasSession() && Auth::guard('web')->viaRemember()) {
+                $request->session()->put('seen_at', 1);
+            }
+        });
         Event::listen(Logout::class, function (Logout $event): void {
             $devices = $this->app->make(TrustedDevices::class);
             $request = $this->app->make('request');

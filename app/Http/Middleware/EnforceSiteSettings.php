@@ -46,8 +46,8 @@ class EnforceSiteSettings
         if ($idle > 0 && $staff && $request->hasSession()) {
             $seen = (int) $request->session()->get('seen_at', 0);
 
-            // A session that the remember cookie has just begun would undo the sign-out for idleness.
-            if (($seen > 0 && now()->timestamp - $seen > $idle * 60) || ($seen === 0 && Auth::guard('web')->viaRemember())) {
+            // A session begun by the remember cookie carries a time long past (AuthServiceProvider).
+            if ($seen > 0 && now()->timestamp - $seen > $idle * 60) {
                 Auth::guard('web')->logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
