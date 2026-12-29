@@ -793,8 +793,8 @@
     }
 }
 @container (min-width: 72rem) and (max-width: 95.99rem) {
-    .wc-setting > :is(label, div):not(:has(> input[type="checkbox"])):has(> textarea) > :first-child {
-        width: 40%;
+    .wc-setting > :is(label, div):not(:has(> input[type="checkbox"])):has(> :is(textarea, input:not([type="number"], [type="date"]))) > :first-child {
+        width: 45%;
     }
 }
 @layer utilities {
