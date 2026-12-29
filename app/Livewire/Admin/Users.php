@@ -24,6 +24,7 @@ use App\Services\Admin\AccountRemoval;
 use App\Services\Admin\UserDirectory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Number;
 use Illuminate\View\View;
@@ -90,13 +91,14 @@ class Users extends Component
         $this->endSessionsOfAccounts($ids);
     }
 
-    /** Only to addresses still waiting, and no more often than from a card. @param list<int|string> $ids */
+    /** Only to addresses still waiting, to whom a card would send, and no more often than it does. @param list<int|string> $ids */
     protected function bulkResendVerification(array $ids): void
     {
         $administrator = $this->administrator('users.edit');
 
         foreach (User::query()->whereKey($ids)->scopes(['unverified'])->get() as $user) {
-            if (RateLimiter::attempt('admin-mail:'.$user->getKey(), 3, static fn (): bool => true)
+            if (Gate::forUser($administrator)->allows('edit', $user)
+                && RateLimiter::attempt('admin-mail:'.$user->getKey(), 3, static fn (): bool => true)
                 && rescue(static function () use ($user): bool {
                     $user->sendEmailVerificationNotification();
 
