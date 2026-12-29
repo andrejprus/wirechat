@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Concerns;
 use App\Admin\SessionRegistry;
 use App\Models\User;
 use App\Moderation\Journal;
+use Illuminate\Support\Facades\Gate;
 
 /** Signs several accounts out at once, from a list. */
 trait EndsAccountSessions
@@ -20,7 +21,7 @@ trait EndsAccountSessions
         $administrator = $this->administrator('users.edit');
 
         foreach (User::query()->whereKey(collect($ids)->filter()->unique()->all())->get() as $user) {
-            if ($user->is($administrator) || ($user->isStaff() && ! $administrator->isAdministrator())) {
+            if ($user->is($administrator) || Gate::forUser($administrator)->denies('edit', $user)) {
                 continue;
             }
 

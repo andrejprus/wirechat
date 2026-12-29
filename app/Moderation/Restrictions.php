@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Wirechat\Wirechat\Events\ConversationAccessRevoked;
 use Wirechat\Wirechat\Models\Group;
@@ -27,7 +28,7 @@ class Restrictions
      */
     public function restrict(User $administrator, User|Group $subject, array $case, bool $notify = false, array $bans = [], bool $approved = false, ?int $banDays = null, bool $endSessions = false): Restriction
     {
-        abort_if($subject instanceof User && ($subject->is($administrator) || $subject->isStaff()), 403);
+        abort_if($subject instanceof User && Gate::forUser($administrator)->denies('restrict', $subject), 403);
 
         if ($case['type'] === RestrictionType::Permanent->value && ! $approved) {
             app(Approvals::class)->hold($administrator, ApprovalKind::Restrict->value, 'users.restrict', (string) $subject->getAttribute('name').': permanent',
@@ -124,7 +125,7 @@ class Restrictions
     public function lift(User $administrator, User|Group $subject, int $case, ?string $why): void
     {
         // Nobody lifts their own case, and only an ADMIN_EMAILS administrator that of other staff.
-        abort_if($subject instanceof User && ($subject->is($administrator) || ($subject->isStaff() && ! $administrator->isAdministrator())), 403);
+        abort_if($subject instanceof User && Gate::forUser($administrator)->denies('liftCase', $subject), 403);
 
         DB::transaction(function () use ($administrator, $subject, $case, $why): void {
             $restriction = $this->unfinished($subject)->find($case);

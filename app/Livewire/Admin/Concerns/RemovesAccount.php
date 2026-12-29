@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Moderation\Reasons;
 use App\Moderation\RemovalVariant;
 use App\Services\Admin\AccountRemoval;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Number;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -59,7 +60,7 @@ trait RemovesAccount
     {
         $administrator = $this->administrator('users.remove');
         $user = User::query()->findOrFail($this->removingId);
-        abort_if($user->is($administrator) || $user->isStaff(), 403);
+        abort_if(Gate::forUser($administrator)->denies('remove', $user), 403);
 
         $confirmed = $this->confirmed($administrator, 'account_'.(RemovalVariant::tryFrom($this->variant) ?? RemovalVariant::Deactivate)->value, [
             'variant' => ['required', Rule::in(AccountRemoval::VARIANTS)],

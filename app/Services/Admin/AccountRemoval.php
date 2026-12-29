@@ -16,6 +16,7 @@ use App\Moderation\RestrictionType;
 use App\Services\Account\ProfilePhoto;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Wirechat\Wirechat\Enums\ConversationType;
@@ -68,7 +69,7 @@ class AccountRemoval
     {
         $kind = RemovalVariant::tryFrom($variant);
         abort_if($kind === null, 422);
-        abort_if($user->is($administrator) || $user->isStaff(), 403);
+        abort_if(Gate::forUser($administrator)->denies('remove', $user), 403);
         abort_if(Removal::query()->scopes(['open'])->scopes(['ofKind' => ['user']])->where('subject_id', $user->getKey())->exists(), 409);
 
         app(Approvals::class)->hold($administrator, ApprovalKind::AccountRemove->value, 'users.remove', $user->name.' <'.$user->email.'>: '.$variant,

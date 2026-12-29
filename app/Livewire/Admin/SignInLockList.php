@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Moderation\Journal;
 use App\Moderation\ViewerZone;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Livewire\Component;
 
@@ -34,7 +35,7 @@ class SignInLockList extends Component
         }
 
         $user = $lock->user_id === null ? null : User::query()->find($lock->user_id);
-        abort_if($user !== null && $user->isStaff() && ! $user->is($administrator) && ! $administrator->isAdministrator(), 403);
+        abort_if($user !== null && Gate::forUser($administrator)->denies('edit', $user), 403);
 
         $locks->lift((int) $lock->id);
         $journal->record($administrator, 'sign_in_lock_lifted', $user, ['scope' => $lock->scope]);

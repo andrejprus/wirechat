@@ -39,6 +39,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
@@ -326,7 +327,7 @@ trait ShowsUserCard
     /** Only an ADMIN_EMAILS administrator changes the account of another staff member. */
     private function guardAccount(User $administrator, User $user): void
     {
-        abort_if(! $user->is($administrator) && $user->isStaff() && ! $administrator->isAdministrator(), 403);
+        abort_if(Gate::forUser($administrator)->denies('edit', $user), 403);
     }
 
     private function replacePhoto(Journal $journal, User $administrator, User $user, ?string $path): void
@@ -495,7 +496,7 @@ trait ShowsUserCard
         $refs->prime('entry', $actions->modelKeys());
         $refs->prime('user', $actions->pluck('actor_id'));
 
-        $canEdit = $administrator->canAdminister('users.edit') && ($user->is($administrator) || ! $user->isStaff() || $administrator->isAdministrator());
+        $canEdit = $administrator->canAdminister('users.edit') && Gate::forUser($administrator)->allows('edit', $user);
         // Hundreds of choices, only the form needs them.
         $choices = static fn (string $list): array => $canEdit ? ProfileOptions::list($list) : [];
         $files = [];
@@ -512,7 +513,7 @@ trait ShowsUserCard
             'hasBirthDate' => ProfileDetails::available() && $user->profile()->toBase()->whereNotNull('birth_date')->exists(),
             'canPhoto' => ProfilePhoto::supported() && ProfilePhoto::canEdit($user),
             'hasPhoto' => ProfilePhoto::path($user) !== null,
-            'removable' => ! $user->isStaff() && $administrator->canAdminister('users.remove') && ! $held,
+            'removable' => Gate::forUser($administrator)->allows('remove', $user) && $administrator->canAdminister('users.remove') && ! $held,
             'email' => $user->email,
             'name' => $user->name,
             'status' => match (true) {

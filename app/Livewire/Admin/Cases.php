@@ -15,6 +15,7 @@ use App\Moderation\ViewerZone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -55,7 +56,7 @@ class Cases extends Component
             $subject = $group ? Wirechat::groupModelClass()::query()->find($case->subject_id) : User::query()->find($case->subject_id);
 
             if ($subject !== null && $administrator->canAdminister($group ? 'groups.manage' : 'users.restrict')
-                && ($group || (! $subject->is($administrator) && ! $subject->isStaff()))) {
+                && ($group || Gate::forUser($administrator)->allows('restrict', $subject))) {
                 app(Restrictions::class)->lift($administrator, $subject, $case->id, trim($this->liftReason));
             }
         }

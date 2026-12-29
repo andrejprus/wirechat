@@ -19,6 +19,7 @@ use App\Moderation\SubjectType;
 use App\Moderation\Template;
 use App\Moderation\ViewerZone;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -381,7 +382,7 @@ trait ManagesCases
             'email' => $isUser ? $subject->email : null,
             'isUser' => $isUser,
             'zone' => $zone,
-            'restrictable' => ! $isUser || (! $subject->is($administrator) && ! $subject->isStaff()),
+            'restrictable' => ! $isUser || Gate::forUser($administrator)->allows('restrict', $subject),
             'types' => $this->caseTypes(),
             'selected' => $type,
             'timed' => in_array($type, Restriction::TIMED, true),

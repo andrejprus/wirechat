@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Admin\AccountPolicy;
 use App\Admin\TwoFactor;
 use App\Livewire\Admin\Announcements;
 use App\Livewire\Admin\Appeals;
@@ -40,6 +41,7 @@ use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -56,6 +58,7 @@ class AdminServiceProvider extends ServiceProvider
         $this->app->register(SettingsServiceProvider::class);
         $this->app->scoped(Settings::class);
         $this->app->scoped(Approvals::class);
+        Gate::policy(User::class, AccountPolicy::class);
         Livewire::component('app.admin.appeals', Appeals::class);
         Livewire::component('app.admin.bin', Bin::class);
         Livewire::component('app.admin.statistics', Statistics::class);
