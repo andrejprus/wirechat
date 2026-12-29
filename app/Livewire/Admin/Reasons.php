@@ -57,7 +57,8 @@ class Reasons extends Component
         abort_unless($code === '' || (is_string($code) && Catalogue::has($code)), 404);
         $setting = $code === '' ? null : Catalogue::setting($code);
         $this->editing = $code;
-        $this->names = $setting['names'] ?? [];
+        // The form opens with what is in force, the built-in names and length included.
+        $this->names = ($setting['names'] ?? []) + ($code === '' || ($setting['custom'] ?? false) ? [] : $this->builtInNames($code));
         $this->texts = $setting['texts'] ?? [];
         $this->form = [
             'slug' => '',
@@ -65,9 +66,9 @@ class Reasons extends Component
             'keywords' => (string) ($setting['keywords'] ?? ''),
             'severity' => (string) ($code === '' ? 1 : Catalogue::severity($code)),
             'type' => (string) ($setting['type'] ?? ''),
-            'days' => (string) ($setting['days'] ?? ''),
-            'comment_required' => $setting['comment_required'] ?? false,
-            'appealable' => $setting['appealable'] ?? true,
+            'days' => (string) ($setting['days'] ?? ($code === '' || ($setting['type'] ?? null) !== null ? null : Catalogue::suggestedDays($code))),
+            'comment_required' => $code !== '' && Catalogue::commentRequired($code),
+            'appealable' => $code === '' || Catalogue::appealable($code),
             'enabled' => $setting['enabled'] ?? true,
             'position' => (string) ($setting['position'] ?? 0),
         ];
@@ -78,6 +79,12 @@ class Reasons extends Component
     {
         $this->administrator();
         $this->editing = null;
+    }
+
+    /** @return array<string, string> what a built-in reason is called where nobody renamed it */
+    protected function builtInNames(string $code): array
+    {
+        return collect(SetLocale::LOCALES)->map(static fn (string $label, string $locale): string => (string) __('account::reasons.items.'.$code, locale: $locale))->all();
     }
 
     public function save(Journal $journal): void
@@ -111,8 +118,11 @@ class Reasons extends Component
         $on = fn (string $field): bool => filter_var($this->form[$field] ?? false, FILTER_VALIDATE_BOOL);
         $clean = static fn (array $values): ?string => ($kept = array_filter(array_intersect_key(array_map(static fn (mixed $value): string => trim((string) $value), $values), SetLocale::LOCALES)))
             ? json_encode($kept, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE) : null;
+        // A built-in name left as it is stays built in: only a changed one is stored.
+        $builtIn = $custom ? [] : $this->builtInNames($code);
+        $renamed = array_filter($this->names, static fn (mixed $name, mixed $locale): bool => trim((string) $name) !== ($builtIn[$locale] ?? null), ARRAY_FILTER_USE_BOTH);
         $row = [
-            'names' => $clean($this->names),
+            'names' => $clean($renamed),
             'texts' => $clean($this->texts),
             'keywords' => trim((string) $this->form['keywords']) ?: null,
             'severity' => (int) $this->form['severity'],
