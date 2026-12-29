@@ -181,8 +181,9 @@ export function wirechatDraft(body?: string | null) {
                 const wire = this.$wire;
                 const attempt = wire.sendAttempt;
                 const draft = kept;
-                wire.$set('sendToken', name.value ??= newToken(), false);
+                // Before the name is read: a stored draft may give it its own.
                 draft?.sending();
+                wire.$set('sendToken', name.value ??= newToken(), false);
                 this.submitted = input.value;
                 this.editWhenSent = false;
                 try {

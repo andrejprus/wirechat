@@ -55,6 +55,7 @@ interface Wire {
     $set(field: 'body', value: string, live: false): void;
     $set(field: 'mentionIds', value: number[], live: false): void;
     wasDelivered(token: string, text: string): Promise<boolean>;
+    wasSent(text: string, seconds: number): Promise<boolean>;
     markDraft(drafted: boolean): Promise<void>;
 }
 
@@ -77,8 +78,11 @@ export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire, n
         writeDraft(key, value);
         report(Boolean(value.text.trim()));
     };
+    // The draft found here, until something is typed or sent. A visit can give its text back to the
+    // composer by itself, at any time, also after restore() has looked.
+    let given = readDraft(key);
     // A draft written before the server was told of drafts.
-    if (readDraft(key)) queueMicrotask(() => { if (!stopped) report(true); });
+    if (given) queueMicrotask(() => { if (!stopped) report(true); });
 
     const draft = (text: string): Draft => ({
         text,
@@ -94,6 +98,7 @@ export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire, n
     // Only what was typed here is written: an untouched composer keeps the stored draft.
     const flush = () => { if (timer !== undefined) save(); };
     const typed = () => {
+        given = null;
         // An emptied composer gives up what it named. One that is being sent does not.
         if (pending === undefined && !input.value.trim() && !wire.media.length && !wire.files.length) name.value = undefined;
         clearTimeout(timer);
@@ -109,13 +114,14 @@ export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire, n
         async restore(restored: () => void) {
             const draft = readDraft(key);
             if (!draft) return;
-            // A composer that a visit gave back with this very text sends it under the same name.
-            if ((input.value || wire.body) === draft.text) name.value ??= draft.token;
             // Only its own token says that it arrived: the same text can be a new message.
-            if (draft.sent !== undefined && draft.token) {
+            if (draft.sent !== undefined) {
                 let arrived: boolean;
                 try {
-                    arrived = await wire.wasDelivered(draft.token, draft.text);
+                    arrived = draft.token
+                        ? await wire.wasDelivered(draft.token, draft.text)
+                        // A draft from before sends had names: its text and time are all there is.
+                        : await wire.wasSent(draft.text, Math.max(0, Math.ceil((Date.now() - draft.sent) / 1000)));
                 } catch {
                     // Unknown: better not to offer what may already be in the chat.
                     return;
@@ -134,6 +140,9 @@ export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire, n
             clearTimeout(timer);
             timer = undefined;
             pending = input.value;
+            // Text that was given back and not touched goes under the name it had.
+            if (pending === given?.text) name.value ??= given.token;
+            given = null;
             // Not reported: a text on its way is no draft, and the call would share the send's
             // request, whose render a renderless call skips.
             if (!purgedSince(key, opened)) writeDraft(key, { ...draft(pending), sent: Date.now() });
@@ -153,7 +162,9 @@ export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire, n
         },
         /** The server emptied the composer by itself: what it held was stored already. */
         delivered() {
-            if (pending === undefined && !input.value) store({ text: '' });
+            if (pending !== undefined || input.value) return;
+            given = null;
+            store({ text: '' });
         },
         stop() {
             flush();
