@@ -3,8 +3,7 @@
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Livewire\Attributes\Computed;
-use Wirechat\Wirechat\Facades\Wirechat;
-use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Actions\Messages\ChooseReply;
 use Wirechat\Wirechat\Ui\Presenters\ChatMessagesPresenter;
 
 /**
@@ -29,18 +28,7 @@ trait ComposesReplies
 
     public function setReply(string $id): void
     {
-        abort_unless($this->panel()->hasMessageReplyAction(), 403);
-
-        $query = Wirechat::messageModelClass()::query();
-        $message = $query->whereKey($this->decryptRecordKey($id, $query->getModel()))
-            ->where('conversation_id', $this->conversation->id)
-            ->firstOrFail();
-
-        abort_unless($this->auth->belongsToConversation($this->conversation), 403);
-        abort_if(isset($message->meta['service']), 403);
-        abort_unless(Access::message($this->auth, 'reply', $message, $this->conversation, $this->authParticipant), 403);
-
-        $this->replyMessage = $message;
+        $this->replyMessage = app(ChooseReply::class)->handle($this->panel(), $this->auth, $this->conversation, $this->authParticipant, $id);
         $this->replyQuote = null;
         $this->dispatch('focus-input-field');
         // Choosing a reply leaves the edit: the composer shows one of them.
@@ -56,11 +44,11 @@ trait ComposesReplies
      */
     public function setQuotedReply(string $id, mixed $quote = null, mixed $offset = 0): void
     {
-        abort_unless($this->panel()->hasMessageQuoteAction(), 403);
+        app(ChooseReply::class)->mustOfferQuotes($this->panel());
         $this->setReply($id);
 
-        if (is_string($quote) && ($found = $this->replyMessage->findQuote($quote, is_int($offset) ? $offset : 0))) {
-            $this->replyQuote = ['id' => (int) $this->replyMessage->getKey(), 'text' => $found['text'], 'offset' => $found['offset']];
+        if ($found = app(ChooseReply::class)->quote($this->replyMessage, $quote, $offset)) {
+            $this->replyQuote = $found;
             $this->refreshComposerPreviews();
         }
     }
@@ -75,36 +63,17 @@ trait ComposesReplies
     /** @return array{id: int, text: string, offset: int}|null */
     private function activeQuote(): ?array
     {
-        return $this->replyQuote !== null && $this->replyQuote['id'] === (int) $this->replyMessage?->getKey()
-            ? $this->replyQuote
-            : null;
+        return app(ChooseReply::class)->active($this->replyQuote, $this->replyMessage);
     }
 
-    /** Names the quoted part the composer holds: another part of the same message is another send. */
     private function quoteKey(): ?string
     {
-        $quote = $this->activeQuote();
-
-        return $quote === null ? null : $quote['offset'].':'.$quote['text'];
+        return app(ChooseReply::class)->key($this->activeQuote());
     }
 
-    /**
-     * The `meta` entry for the reply being sent. A quote that left the original
-     * since it was chosen is dropped, and the reply goes without it.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     private function quoteForSend(): array
     {
-        $quote = $this->activeQuote();
-        if ($quote === null || ! $this->panel()->hasMessageQuoteAction()) {
-            return [];
-        }
-
-        $query = Wirechat::messageModelClass()::query();
-        $found = $query->whereKey($quote['id'])->where('conversation_id', $this->conversation->id)
-            ->first()?->findQuote($quote['text'], $quote['offset']);
-
-        return $found ? Wirechat::messageModelClass()::quoteMeta($found) : [];
+        return app(ChooseReply::class)->meta($this->panel(), $this->conversation, $this->activeQuote());
     }
 }
