@@ -145,7 +145,7 @@
                                                 </div>
                                             @endif
                                             @if ($row['badges'] ?? [])
-                                                <p class="flex max-w-full gap-1">
+                                                <p class="flex max-w-full flex-wrap gap-1 @min-[44rem]:flex-nowrap">
                                                     @foreach ($row['badges'] as $badge)
                                                         <x-wirechat::badge :tone="$badge['tone']" :icon="$badge['icon']">{{ $badge['label'] }}</x-wirechat::badge>
                                                     @endforeach
