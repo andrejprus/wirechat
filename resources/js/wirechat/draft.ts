@@ -109,6 +109,8 @@ export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire, n
         async restore(restored: () => void) {
             const draft = readDraft(key);
             if (!draft) return;
+            // A composer that a visit gave back with this very text sends it under the same name.
+            if ((input.value || wire.body) === draft.text) name.value ??= draft.token;
             // Only its own token says that it arrived: the same text can be a new message.
             if (draft.sent !== undefined && draft.token) {
                 let arrived: boolean;

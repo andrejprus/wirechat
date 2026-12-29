@@ -467,8 +467,7 @@ trait SendsMessages
         );
         // The same files in another order are still the same send.
         sort($uploadNames);
-
-        return 'wirechat:send-retry:'.hash('sha256', serialize([
+        $held = [
             $this->sendAttempt ?? $this->getId(),
             $this->conversation->getKey(),
             $this->authParticipant->getKey(),
@@ -476,7 +475,17 @@ trait SendsMessages
             $this->activeQuote()['text'] ?? null,
             $this->body,
             $uploadNames,
-        ]));
+        ];
+
+        // Under another name the same content is another send. Without one the
+        // key stays as it is: composerSend() makes the token of it.
+        $token = SendTokens::clean($this->sendToken);
+
+        if ($token !== null) {
+            $held[] = $token;
+        }
+
+        return 'wirechat:send-retry:'.hash('sha256', serialize($held));
     }
 
     /**
