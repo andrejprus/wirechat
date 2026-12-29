@@ -4,6 +4,6 @@
     <div class="wc-bar">
         <x-wirechat::button type="submit" size="sm" variant="danger" icon="trash" wire:loading.attr="disabled"
             data-wc-danger wire:confirm="{{ __('account::removal.confirm_purge') }}">{{ __('account::removal.purge_now') }}</x-wirechat::button>
-        <x-wirechat::button size="sm" icon="x" wire:click="cancelPurge">{{ __('account::restrictions.back') }}</x-wirechat::button>
+        <x-wirechat::button size="sm" icon="x" wire:click="cancelPurge">{{ __('account::announcements.cancel') }}</x-wirechat::button>
     </div>
 </form>

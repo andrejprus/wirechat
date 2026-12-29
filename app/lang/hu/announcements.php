@@ -6,7 +6,7 @@ return [
     'language' => 'A szöveg nyelve',
     'title' => 'Cím',
     'body' => 'Szöveg',
-    'audience_value' => 'Nyelvkód, országkód vagy csoport száma',
+    'audience_value' => 'Csoport száma',
     'audiences' => ['all' => 'Mindenki', 'locale' => 'Egy nyelv', 'country' => 'Egy ország', 'group' => 'Egy csoport'],
     'channels' => ['banner' => 'Sáv', 'chat' => 'Csevegőüzenet', 'mail' => 'E-mail'],
     'columns' => ['audience' => 'Címzettek', 'channels' => 'Csatornák', 'starts' => 'Kezdete', 'ends' => 'Vége', 'recipients' => 'Elküldve ennyinek', 'read' => 'Elolvasta'],

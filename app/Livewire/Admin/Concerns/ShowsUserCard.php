@@ -36,6 +36,7 @@ use App\Services\Account\ProfilePhoto;
 use App\Services\Admin\AccountSessions;
 use App\Services\Admin\UserCardEditor;
 use App\Services\Admin\UserDirectory;
+use DateTimeZone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\App;
@@ -355,6 +356,7 @@ trait ShowsUserCard
                 $value === '' => '',
                 $name === 'locale' => SetLocale::LOCALES[$value] ?? $value,
                 $name === 'country_code' => Countries::label($value),
+                $name === 'timezone' => trim(self::zoneFlag($value).' '.ProfileOptions::label($name, $value)),
                 default => ProfileOptions::label($name, $value),
             };
         }
@@ -402,6 +404,16 @@ trait ShowsUserCard
         }
 
         return Icons::labelled($labels);
+    }
+
+    /** The flag of the country a time zone lies in; UTC and a zone PHP does not know get none. */
+    private static function zoneFlag(string $zone): string
+    {
+        static $zones;
+        $zones ??= array_fill_keys(DateTimeZone::listIdentifiers(), true);
+        $code = isset($zones[$zone]) ? (string) ((new DateTimeZone($zone))->getLocation()['country_code'] ?? '') : '';
+
+        return in_array($code, Countries::codes(), true) ? Countries::flag($code) : '';
     }
 
     private function statusLine(User $user): string
@@ -476,7 +488,7 @@ trait ShowsUserCard
             'verifiedAt' => $date($user->email_verified_at),
             'countries' => $choices('countries'),
             'occupations' => $choices('occupations'),
-            'zones' => $choices('timezones'),
+            'zones' => array_map(static fn (array $zone): array => $zone + ['flag' => self::zoneFlag($zone['value'])], $choices('timezones')),
             'locales' => SetLocale::LOCALES,
             'statuses' => ProfileBackground::statuses(),
             'statusGlyphs' => ['' => 'ban'] + array_combine(array_column(MaritalStatus::cases(), 'value'), array_map(static fn (MaritalStatus $status): array => $status->glyph(), MaritalStatus::cases())),

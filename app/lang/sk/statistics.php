@@ -5,7 +5,7 @@ return [
     'attention' => ['reports' => 'Otvorené hlásenia', 'appeals' => 'Odvolania na zodpovedanie', 'approvals' => 'Čaká na druhé schválenie', 'jobs' => 'Zlyhané úlohy', 'disk' => 'Zaplnenie disku v percentách'],
     'private_chats' => 'Súkromné čety',
     'group_chats' => 'Skupinové čety',
-    'language' => 'Kód jazyka',
+    'language' => 'Jazyk',
     'show' => 'Zobraziť',
     'figure' => 'Ukazovateľ',
     'period' => 'Obdobie',

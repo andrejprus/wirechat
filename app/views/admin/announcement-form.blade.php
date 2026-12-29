@@ -61,9 +61,21 @@
                             </x-wirechat::field>
                             @error('form.audience_value') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
                         </div>
-                    @else
-                        <div wire:key="announcement-value" class="min-w-0">
-                            @include('app::admin.field', ['name' => 'form.audience_value', 'label' => __('account::announcements.audience_value'), 'long' => false])
+                    @elseif (($this->form['audience'] ?? null) === 'locale')
+                        <div wire:key="announcement-locale" class="flex min-w-0 flex-col gap-1.5">
+                            <x-wirechat::field :label="__('account::profile.locale')" :icon="$fieldGlyphs['locale'] ?? 'globe'">
+                                <x-wirechat::select glyph="globe" wire:model="form.audience_value">
+                                    <option value=""></option>
+                                    @foreach ($locales as $code => $label)
+                                        <option value="{{ $code }}">{{ $label }}</option>
+                                    @endforeach
+                                </x-wirechat::select>
+                            </x-wirechat::field>
+                            @error('form.audience_value') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
+                        </div>
+                    @elseif (($this->form['audience'] ?? null) === 'group')
+                        <div wire:key="announcement-group" class="min-w-0">
+                            @include('app::admin.field', ['name' => 'form.audience_value', 'label' => __('account::announcements.audience_value'), 'long' => false, 'iconKey' => 'group'])
                         </div>
                     @endif
                     <x-wirechat::field :label="__('account::announcements.importance')" :icon="$fieldGlyphs['importance'] ?? 'info'">
@@ -76,7 +88,7 @@
                     @include('app::admin.field', ['name' => 'form.starts', 'label' => __('account::announcements.columns.starts'), 'long' => false, 'inputType' => 'datetime-local'])
                     @include('app::admin.field', ['name' => 'form.ends', 'label' => __('account::announcements.columns.ends'), 'long' => false, 'inputType' => 'datetime-local'])
                 </div>
-                <fieldset class="flex gap-x-4">
+                <fieldset class="flex flex-wrap gap-x-4">
                     <legend class="mb-2 font-medium"><x-wirechat::glyph :name="$sectionGlyphs['channels'] ?? 'send'" />{{ __('account::announcements.columns.channels') }}</legend>
                     @foreach (['banner', 'chat', 'mail'] as $channel)
                         <x-wirechat::check value="{{ $channel }}" :icon="$fieldGlyphs[$channel] ?? 'send'" wire:model="channels">{{ __('account::announcements.channels.'.$channel) }}</x-wirechat::check>

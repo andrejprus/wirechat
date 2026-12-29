@@ -292,6 +292,12 @@ class Icons
         return self::LISTS[$list] ?? 'list';
     }
 
+    /** The picture of a page's heading: a list has that of the records it names, whatever its menu link draws. */
+    public static function heading(string $page, string $otherwise): string
+    {
+        return self::LISTS[$page] ?? $otherwise;
+    }
+
     /** A picture as a style sheet takes it, for the places a style sheet draws: the column names of a card on a phone. */
     public static function url(string $glyph): string
     {

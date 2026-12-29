@@ -5,7 +5,7 @@ return [
     'attention' => ['reports' => 'Raportări deschise', 'appeals' => 'Contestații de răspuns', 'approvals' => 'În așteptarea celei de-a doua aprobări', 'jobs' => 'Sarcini eșuate', 'disk' => 'Disc ocupat, procent'],
     'private_chats' => 'Conversații private',
     'group_chats' => 'Conversații de grup',
-    'language' => 'Codul limbii',
+    'language' => 'Limbă',
     'show' => 'Arată',
     'figure' => 'Indicator',
     'period' => 'Perioadă',

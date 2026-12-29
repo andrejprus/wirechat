@@ -6,7 +6,7 @@ return [
     'language' => 'Textens språk',
     'title' => 'Rubrik',
     'body' => 'Text',
-    'audience_value' => 'Språkkod, landskod eller gruppnummer',
+    'audience_value' => 'Gruppnummer',
     'audiences' => ['all' => 'Alla', 'locale' => 'Ett språk', 'country' => 'Ett land', 'group' => 'En grupp'],
     'channels' => ['banner' => 'Banner', 'chat' => 'Chattmeddelande', 'mail' => 'E-post'],
     'columns' => ['audience' => 'Mottagare', 'channels' => 'Kanaler', 'starts' => 'Start', 'ends' => 'Slut', 'recipients' => 'Skickat till', 'read' => 'Har läst'],

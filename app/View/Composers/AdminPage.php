@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\View\Composers;
 
+use App\Admin\Icons;
 use App\Models\User;
 use Illuminate\View\View;
 
@@ -72,7 +73,8 @@ class AdminPage
             'component' => 'app.admin.'.$current,
             'arguments' => $current === 'record' ? ['kind' => $view->getData()['kind'], 'record' => $view->getData()['record']] : [],
             'heading' => __(self::PAGES[$current][0]),
-            'headingGlyph' => self::PAGES[$current][1],
+            // A record's page has the picture of its kind.
+            'headingGlyph' => $current === 'record' ? Icons::kind($view->getData()['kind']) : Icons::heading($current, self::PAGES[$current][1]),
             'sections' => $sections,
         ]);
     }

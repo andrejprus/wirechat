@@ -6,7 +6,7 @@ return [
     'language' => 'Sprache des Textes',
     'title' => 'Titel',
     'body' => 'Text',
-    'audience_value' => 'Sprachcode, Ländercode oder Gruppennummer',
+    'audience_value' => 'Gruppennummer',
     'audiences' => ['all' => 'Alle', 'locale' => 'Eine Sprache', 'country' => 'Ein Land', 'group' => 'Eine Gruppe'],
     'channels' => ['banner' => 'Banner', 'chat' => 'Chatnachricht', 'mail' => 'E-Mail'],
     'columns' => ['audience' => 'Empfänger', 'channels' => 'Kanäle', 'starts' => 'Beginn', 'ends' => 'Ende', 'recipients' => 'Gesendet an', 'read' => 'Gelesen'],

@@ -5,7 +5,7 @@ return [
     'attention' => ['reports' => 'Åbne anmeldelser', 'appeals' => 'Anker til besvarelse', 'approvals' => 'Venter på anden godkendelse', 'jobs' => 'Mislykkede job', 'disk' => 'Disk fyldt, procent'],
     'private_chats' => 'Private chats',
     'group_chats' => 'Gruppechats',
-    'language' => 'Sprogkode',
+    'language' => 'Sprog',
     'show' => 'Vis',
     'figure' => 'Nøgletal',
     'period' => 'Periode',

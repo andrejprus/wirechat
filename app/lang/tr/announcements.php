@@ -6,7 +6,7 @@ return [
     'language' => 'Metnin dili',
     'title' => 'Başlık',
     'body' => 'Metin',
-    'audience_value' => 'Dil kodu, ülke kodu veya grup numarası',
+    'audience_value' => 'Grup numarası',
     'audiences' => ['all' => 'Herkes', 'locale' => 'Tek bir dil', 'country' => 'Tek bir ülke', 'group' => 'Tek bir grup'],
     'channels' => ['banner' => 'Afiş', 'chat' => 'Sohbet mesajı', 'mail' => 'E-posta'],
     'columns' => ['audience' => 'Alıcılar', 'channels' => 'Kanallar', 'starts' => 'Başlangıç', 'ends' => 'Bitiş', 'recipients' => 'Gönderilen', 'read' => 'Okuyan'],

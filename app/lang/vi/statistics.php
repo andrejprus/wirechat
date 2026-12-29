@@ -5,7 +5,7 @@ return [
     'attention' => ['reports' => 'Báo cáo đang mở', 'appeals' => 'Khiếu nại cần trả lời', 'approvals' => 'Đang chờ phê duyệt lần hai', 'jobs' => 'Tác vụ thất bại', 'disk' => 'Mức đầy của ổ đĩa, phần trăm'],
     'private_chats' => 'Trò chuyện riêng',
     'group_chats' => 'Trò chuyện nhóm',
-    'language' => 'Mã ngôn ngữ',
+    'language' => 'Ngôn ngữ',
     'show' => 'Hiển thị',
     'figure' => 'Chỉ số',
     'period' => 'Khoảng thời gian',

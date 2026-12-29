@@ -6,7 +6,7 @@ return [
     'language' => 'Limba textului',
     'title' => 'Titlu',
     'body' => 'Text',
-    'audience_value' => 'Codul limbii, codul țării sau numărul grupului',
+    'audience_value' => 'Numărul grupului',
     'audiences' => ['all' => 'Toată lumea', 'locale' => 'O limbă', 'country' => 'O țară', 'group' => 'Un grup'],
     'channels' => ['banner' => 'Banner', 'chat' => 'Mesaj în conversație', 'mail' => 'E-mail'],
     'columns' => ['audience' => 'Destinatari', 'channels' => 'Canale', 'starts' => 'Început', 'ends' => 'Sfârșit', 'recipients' => 'Trimis către', 'read' => 'Citit'],

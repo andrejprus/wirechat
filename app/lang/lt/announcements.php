@@ -6,7 +6,7 @@ return [
     'language' => 'Teksto kalba',
     'title' => 'Antraštė',
     'body' => 'Tekstas',
-    'audience_value' => 'Kalbos kodas, šalies kodas arba grupės numeris',
+    'audience_value' => 'Grupės numeris',
     'audiences' => ['all' => 'Visiems', 'locale' => 'Vienai kalbai', 'country' => 'Vienai šaliai', 'group' => 'Vienai grupei'],
     'channels' => ['banner' => 'Juosta', 'chat' => 'Pokalbio žinutė', 'mail' => 'El. laiškas'],
     'columns' => ['audience' => 'Gavėjai', 'channels' => 'Kanalai', 'starts' => 'Pradžia', 'ends' => 'Pabaiga', 'recipients' => 'Išsiųsta gavėjų', 'read' => 'Perskaitė'],

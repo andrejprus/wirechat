@@ -6,7 +6,7 @@ return [
     'language' => 'Язык текста',
     'title' => 'Заголовок',
     'body' => 'Текст',
-    'audience_value' => 'Код языка, код страны или номер группы',
+    'audience_value' => 'Номер группы',
     'audiences' => ['all' => 'Все', 'locale' => 'Один язык', 'country' => 'Одна страна', 'group' => 'Одна группа'],
     'channels' => ['banner' => 'Баннер', 'chat' => 'Сообщение в чате', 'mail' => 'Письмо'],
     'columns' => ['audience' => 'Получатели', 'channels' => 'Каналы', 'starts' => 'Начало', 'ends' => 'Окончание', 'recipients' => 'Отправлено', 'read' => 'Прочитано'],

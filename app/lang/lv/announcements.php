@@ -6,7 +6,7 @@ return [
     'language' => 'Teksta valoda',
     'title' => 'Virsraksts',
     'body' => 'Teksts',
-    'audience_value' => 'Valodas kods, valsts kods vai grupas numurs',
+    'audience_value' => 'Grupas numurs',
     'audiences' => ['all' => 'Visi', 'locale' => 'Viena valoda', 'country' => 'Viena valsts', 'group' => 'Viena grupa'],
     'channels' => ['banner' => 'Baneris', 'chat' => 'Ziņa tērzēšanā', 'mail' => 'E-pasts'],
     'columns' => ['audience' => 'Saņēmēji', 'channels' => 'Kanāli', 'starts' => 'Sākums', 'ends' => 'Beigas', 'recipients' => 'Nosūtīts', 'read' => 'Izlasīts'],

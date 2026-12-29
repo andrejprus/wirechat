@@ -6,7 +6,7 @@ return [
     'language' => 'Ngôn ngữ của nội dung',
     'title' => 'Tiêu đề',
     'body' => 'Nội dung',
-    'audience_value' => 'Mã ngôn ngữ, mã quốc gia hoặc số nhóm',
+    'audience_value' => 'Số nhóm',
     'audiences' => ['all' => 'Mọi người', 'locale' => 'Một ngôn ngữ', 'country' => 'Một quốc gia', 'group' => 'Một nhóm'],
     'channels' => ['banner' => 'Biểu ngữ', 'chat' => 'Tin nhắn trò chuyện', 'mail' => 'Email'],
     'columns' => ['audience' => 'Người nhận', 'channels' => 'Kênh', 'starts' => 'Bắt đầu', 'ends' => 'Kết thúc', 'recipients' => 'Đã gửi đến', 'read' => 'Đã đọc'],

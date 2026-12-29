@@ -87,12 +87,24 @@ class PeriodStatistics
     /** @return list<string> every country an account names, to narrow the figures by */
     public function countries(): array
     {
+        return $this->named('country_code');
+    }
+
+    /** @return list<string> every language an account names, to narrow the figures by */
+    public function languages(): array
+    {
+        return $this->named('locale');
+    }
+
+    /** @return list<string> the values of a profile column that accounts have */
+    private function named(string $column): array
+    {
         if (! ProfileDetails::available()) {
             return [];
         }
 
-        return (new User)->profile()->getRelated()->newQuery()->toBase()->whereNotNull('country_code')->where('country_code', '!=', '')
-            ->distinct()->pluck('country_code')->map(static fn (mixed $code): string => (string) $code)->values()->all();
+        return (new User)->profile()->getRelated()->newQuery()->toBase()->whereNotNull($column)->where($column, '!=', '')
+            ->distinct()->pluck($column)->map(static fn (mixed $value): string => (string) $value)->values()->all();
     }
 
     /** @return array<string, int> code => accounts, by profile column */

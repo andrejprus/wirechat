@@ -5,7 +5,7 @@ return [
     'attention' => ['reports' => 'Öppna anmälningar', 'appeals' => 'Överklaganden att besvara', 'approvals' => 'Väntar på ett andra godkännande', 'jobs' => 'Misslyckade jobb', 'disk' => 'Diskanvändning i procent'],
     'private_chats' => 'Privata chattar',
     'group_chats' => 'Gruppchattar',
-    'language' => 'Språkkod',
+    'language' => 'Språk',
     'show' => 'Visa',
     'figure' => 'Mått',
     'period' => 'Period',

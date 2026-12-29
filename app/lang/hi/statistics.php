@@ -5,7 +5,7 @@ return [
     'attention' => ['reports' => 'खुली रिपोर्ट', 'appeals' => 'उत्तर देने योग्य अपीलें', 'approvals' => 'दूसरी स्वीकृति की प्रतीक्षा में', 'jobs' => 'विफल कार्य', 'disk' => 'डिस्क भरी, प्रतिशत'],
     'private_chats' => 'निजी चैट',
     'group_chats' => 'समूह चैट',
-    'language' => 'भाषा कोड',
+    'language' => 'भाषा',
     'show' => 'दिखाएँ',
     'figure' => 'आँकड़ा',
     'period' => 'अवधि',

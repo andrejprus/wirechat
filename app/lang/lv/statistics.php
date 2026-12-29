@@ -5,7 +5,7 @@ return [
     'attention' => ['reports' => 'Atvērtās sūdzības', 'appeals' => 'Neatbildētās apelācijas', 'approvals' => 'Gaida otro apstiprinājumu', 'jobs' => 'Neizdevušies uzdevumi', 'disk' => 'Diska aizpildījums, procenti'],
     'private_chats' => 'Privātās sarunas',
     'group_chats' => 'Grupu sarunas',
-    'language' => 'Valodas kods',
+    'language' => 'Valoda',
     'show' => 'Rādīt',
     'figure' => 'Rādītājs',
     'period' => 'Periods',

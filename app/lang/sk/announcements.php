@@ -6,7 +6,7 @@ return [
     'language' => 'Jazyk textu',
     'title' => 'Nadpis',
     'body' => 'Text',
-    'audience_value' => 'Kód jazyka, kód krajiny alebo číslo skupiny',
+    'audience_value' => 'Číslo skupiny',
     'audiences' => ['all' => 'Všetci', 'locale' => 'Jeden jazyk', 'country' => 'Jedna krajina', 'group' => 'Jedna skupina'],
     'channels' => ['banner' => 'Banner', 'chat' => 'Správa v čete', 'mail' => 'E-mail'],
     'columns' => ['audience' => 'Príjemcovia', 'channels' => 'Kanály', 'starts' => 'Začiatok', 'ends' => 'Koniec', 'recipients' => 'Odoslané', 'read' => 'Prečítalo'],

@@ -5,7 +5,7 @@ return [
     'attention' => ['reports' => 'Laporan terbuka', 'appeals' => 'Banding yang harus dijawab', 'approvals' => 'Menunggu persetujuan kedua', 'jobs' => 'Tugas gagal', 'disk' => 'Disk terisi, persen'],
     'private_chats' => 'Obrolan pribadi',
     'group_chats' => 'Obrolan grup',
-    'language' => 'Kode bahasa',
+    'language' => 'Bahasa',
     'show' => 'Tampilkan',
     'figure' => 'Angka',
     'period' => 'Periode',

@@ -6,7 +6,7 @@ return [
     'language' => 'Мова тексту',
     'title' => 'Заголовок',
     'body' => 'Текст',
-    'audience_value' => 'Код мови, код країни або номер групи',
+    'audience_value' => 'Номер групи',
     'audiences' => ['all' => 'Усі', 'locale' => 'Одна мова', 'country' => 'Одна країна', 'group' => 'Одна група'],
     'channels' => ['banner' => 'Банер', 'chat' => 'Повідомлення в чаті', 'mail' => 'Email'],
     'columns' => ['audience' => 'Одержувачі', 'channels' => 'Канали', 'starts' => 'Початок', 'ends' => 'Завершення', 'recipients' => 'Надіслано', 'read' => 'Прочитали'],

@@ -49,7 +49,14 @@
         <div class="grid items-end gap-3 p-4 @lg:grid-cols-2 @4xl:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
             @include('app::admin.field', ['name' => 'from', 'label' => __('account::moderation.filters.from'), 'long' => false, 'inputType' => 'date'])
             @include('app::admin.field', ['name' => 'to', 'label' => __('account::moderation.filters.to'), 'long' => false, 'inputType' => 'date'])
-            @include('app::admin.field', ['name' => 'language', 'label' => __('account::statistics.language'), 'long' => false])
+            <x-wirechat::field :label="__('account::statistics.language')" :icon="$fieldGlyphs['language'] ?? 'globe'">
+                <x-wirechat::select glyph="globe" wire:model="language">
+                    <option value="">{{ __('account::moderation.filters.all') }}</option>
+                    @foreach ($languages as $code => $label)
+                        <option value="{{ $code }}">{{ $label }}</option>
+                    @endforeach
+                </x-wirechat::select>
+            </x-wirechat::field>
             <x-wirechat::field :label="__('account::profile.country_code')" :icon="$fieldGlyphs['country'] ?? 'globe'">
                 <x-wirechat::select glyph="globe" wire:model="country">
                     <option value="">{{ __('account::moderation.filters.all') }}</option>

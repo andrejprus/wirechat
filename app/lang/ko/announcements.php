@@ -6,7 +6,7 @@ return [
     'language' => '본문 언어',
     'title' => '제목',
     'body' => '본문',
-    'audience_value' => '언어 코드, 국가 코드 또는 그룹 번호',
+    'audience_value' => '그룹 번호',
     'audiences' => ['all' => '모두', 'locale' => '특정 언어', 'country' => '특정 국가', 'group' => '특정 그룹'],
     'channels' => ['banner' => '배너', 'chat' => '채팅 메시지', 'mail' => '이메일'],
     'columns' => ['audience' => '대상', 'channels' => '전달 방식', 'starts' => '시작', 'ends' => '종료', 'recipients' => '보낸 수', 'read' => '읽은 수'],

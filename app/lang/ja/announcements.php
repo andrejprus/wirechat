@@ -6,7 +6,7 @@ return [
     'language' => '本文の言語',
     'title' => 'タイトル',
     'body' => '本文',
-    'audience_value' => '言語コード、国コード、またはグループ番号',
+    'audience_value' => 'グループ番号',
     'audiences' => ['all' => '全員', 'locale' => '特定の言語', 'country' => '特定の国', 'group' => '特定のグループ'],
     'channels' => ['banner' => 'バナー', 'chat' => 'チャットメッセージ', 'mail' => 'メール'],
     'columns' => ['audience' => '対象', 'channels' => '配信方法', 'starts' => '開始', 'ends' => '終了', 'recipients' => '送信数', 'read' => '既読数'],

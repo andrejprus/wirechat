@@ -6,7 +6,7 @@ return [
     'language' => 'पाठ की भाषा',
     'title' => 'शीर्षक',
     'body' => 'पाठ',
-    'audience_value' => 'भाषा कोड, देश कोड या समूह क्रमांक',
+    'audience_value' => 'समूह क्रमांक',
     'audiences' => ['all' => 'सभी', 'locale' => 'एक भाषा', 'country' => 'एक देश', 'group' => 'एक समूह'],
     'channels' => ['banner' => 'बैनर', 'chat' => 'चैट संदेश', 'mail' => 'ईमेल'],
     'columns' => ['audience' => 'प्राप्तकर्ता', 'channels' => 'माध्यम', 'starts' => 'आरंभ', 'ends' => 'समाप्ति', 'recipients' => 'इन्हें भेजा', 'read' => 'पढ़ा गया'],

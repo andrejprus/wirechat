@@ -121,7 +121,8 @@ class Record extends Component
     /** @return array{label: string, value: null, refs: list<array<string, mixed>>, icon: string} */
     private function link(string $name, string $kind, mixed ...$ids): array
     {
-        return ['label' => __('account::records.fields.'.$name), 'value' => null, 'refs' => array_values($this->refs->many($kind, $ids)), 'icon' => Icons::field($name, $this->kind)];
+        // What a record is about has the picture of its kind.
+        return ['label' => __('account::records.fields.'.$name), 'value' => null, 'refs' => array_values($this->refs->many($kind, $ids)), 'icon' => $name === 'subject' ? Icons::kind($kind) : Icons::field($name, $this->kind)];
     }
 
     /** @return array{heading: string, refs: list<array<string, mixed>>, icon: string} */

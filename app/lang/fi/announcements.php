@@ -6,7 +6,7 @@ return [
     'language' => 'Tekstin kieli',
     'title' => 'Otsikko',
     'body' => 'Teksti',
-    'audience_value' => 'Kielikoodi, maakoodi tai ryhmän numero',
+    'audience_value' => 'Ryhmän numero',
     'audiences' => ['all' => 'Kaikki', 'locale' => 'Yksi kieli', 'country' => 'Yksi maa', 'group' => 'Yksi ryhmä'],
     'channels' => ['banner' => 'Banneri', 'chat' => 'Keskusteluviesti', 'mail' => 'Sähköposti'],
     'columns' => ['audience' => 'Vastaanottajat', 'channels' => 'Kanavat', 'starts' => 'Alkaa', 'ends' => 'Päättyy', 'recipients' => 'Lähetetty', 'read' => 'Luettu'],

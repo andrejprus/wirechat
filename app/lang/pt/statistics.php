@@ -5,7 +5,7 @@ return [
     'attention' => ['reports' => 'Denúncias abertas', 'appeals' => 'Contestações por responder', 'approvals' => 'À espera de uma segunda aprovação', 'jobs' => 'Tarefas falhadas', 'disk' => 'Ocupação do disco, percentagem'],
     'private_chats' => 'Conversas privadas',
     'group_chats' => 'Conversas de grupo',
-    'language' => 'Código do idioma',
+    'language' => 'Idioma',
     'show' => 'Mostrar',
     'figure' => 'Indicador',
     'period' => 'Período',

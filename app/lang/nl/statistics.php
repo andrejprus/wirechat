@@ -5,7 +5,7 @@ return [
     'attention' => ['reports' => 'Open klachten', 'appeals' => 'Te beantwoorden beroepen', 'approvals' => 'Wachten op een tweede goedkeuring', 'jobs' => 'Mislukte taken', 'disk' => 'Schijf vol, procent'],
     'private_chats' => 'Privéchats',
     'group_chats' => 'Groepschats',
-    'language' => 'Taalcode',
+    'language' => 'Taal',
     'show' => 'Tonen',
     'figure' => 'Kengetal',
     'period' => 'Periode',

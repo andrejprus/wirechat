@@ -5,7 +5,7 @@ return [
     'attention' => ['reports' => '미처리 신고', 'appeals' => '답변할 이의 제기', 'approvals' => '2차 승인 대기', 'jobs' => '실패한 작업', 'disk' => '디스크 사용률(%)'],
     'private_chats' => '개인 채팅',
     'group_chats' => '그룹 채팅',
-    'language' => '언어 코드',
+    'language' => '언어',
     'show' => '표시',
     'figure' => '지표',
     'period' => '기간',

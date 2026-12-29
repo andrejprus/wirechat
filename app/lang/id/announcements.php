@@ -6,7 +6,7 @@ return [
     'language' => 'Bahasa teks',
     'title' => 'Judul',
     'body' => 'Teks',
-    'audience_value' => 'Kode bahasa, kode negara, atau nomor grup',
+    'audience_value' => 'Nomor grup',
     'audiences' => ['all' => 'Semua orang', 'locale' => 'Satu bahasa', 'country' => 'Satu negara', 'group' => 'Satu grup'],
     'channels' => ['banner' => 'Spanduk', 'chat' => 'Pesan obrolan', 'mail' => 'Email'],
     'columns' => ['audience' => 'Penerima', 'channels' => 'Saluran', 'starts' => 'Mulai', 'ends' => 'Selesai', 'recipients' => 'Dikirim ke', 'read' => 'Dibaca'],

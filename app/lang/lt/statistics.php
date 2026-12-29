@@ -5,7 +5,7 @@ return [
     'attention' => ['reports' => 'Atviri skundai', 'appeals' => 'Apeliacijos, į kurias reikia atsakyti', 'approvals' => 'Laukia antrojo patvirtinimo', 'jobs' => 'Nepavykusios užduotys', 'disk' => 'Disko užpildymas procentais'],
     'private_chats' => 'Asmeniniai pokalbiai',
     'group_chats' => 'Grupės pokalbiai',
-    'language' => 'Kalbos kodas',
+    'language' => 'Kalba',
     'show' => 'Rodyti',
     'figure' => 'Rodiklis',
     'period' => 'Laikotarpis',

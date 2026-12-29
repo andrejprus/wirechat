@@ -133,6 +133,7 @@ class Statistics extends Component
             'charts' => $charts,
             'breakdowns' => $breakdowns,
             'countries' => Countries::choices($period->countries()),
+            'languages' => array_intersect_key(SetLocale::LOCALES, array_flip($period->languages())),
         ]);
     }
 

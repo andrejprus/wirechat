@@ -5,7 +5,7 @@ return [
     'attention' => ['reports' => 'Açık şikâyetler', 'appeals' => 'Yanıtlanacak itirazlar', 'approvals' => 'İkinci onay bekleyenler', 'jobs' => 'Başarısız görevler', 'disk' => 'Disk doluluğu, yüzde'],
     'private_chats' => 'Özel sohbetler',
     'group_chats' => 'Grup sohbetleri',
-    'language' => 'Dil kodu',
+    'language' => 'Dil',
     'show' => 'Göster',
     'figure' => 'Gösterge',
     'period' => 'Dönem',

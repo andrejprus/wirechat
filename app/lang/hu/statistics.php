@@ -5,7 +5,7 @@ return [
     'attention' => ['reports' => 'Nyitott bejelentések', 'appeals' => 'Megválaszolandó fellebbezések', 'approvals' => 'Második jóváhagyásra vár', 'jobs' => 'Sikertelen feladatok', 'disk' => 'Lemez telítettsége, százalék'],
     'private_chats' => 'Privát csevegések',
     'group_chats' => 'Csoportos csevegések',
-    'language' => 'Nyelvkód',
+    'language' => 'Nyelv',
     'show' => 'Megjelenítés',
     'figure' => 'Mutató',
     'period' => 'Időszak',

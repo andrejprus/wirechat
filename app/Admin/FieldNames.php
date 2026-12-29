@@ -52,7 +52,7 @@ class FieldNames
         'form.slug' => 'account::reasons_admin.code', 'form.category' => 'account::reasons_admin.category',
         'form.keywords' => 'account::reasons_admin.keywords', 'form.severity' => 'account::reasons_admin.severity',
         'form.days' => 'account::reasons_admin.days', 'form.position' => 'account::reasons_admin.position',
-        'form.audience' => 'account::announcements.columns.audience', 'form.audience_value' => 'account::announcements.audience_value',
+        'form.audience' => 'account::announcements.columns.audience', 'form.audience_value' => 'account::announcements.columns.audience',
         'form.starts' => 'account::announcements.columns.starts', 'form.ends' => 'account::announcements.columns.ends',
         'form.importance' => 'account::announcements.importance',
     ];

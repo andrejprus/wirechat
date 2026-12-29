@@ -8,7 +8,7 @@
             <div class="wc-bar">
                 <x-wirechat::button type="submit" size="sm" variant="danger" icon="trash" wire:loading.attr="disabled"
                     data-wc-danger wire:confirm="{{ __('account::groups.removal.confirm') }}">{{ __('account::admin.groups.delete') }}</x-wirechat::button>
-                <x-wirechat::button size="sm" icon="x" wire:click="cancelRemove">{{ __('account::restrictions.back') }}</x-wirechat::button>
+                <x-wirechat::button size="sm" icon="x" wire:click="cancelRemove">{{ __('account::announcements.cancel') }}</x-wirechat::button>
             </div>
         </div>
     </x-wirechat::card>

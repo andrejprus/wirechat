@@ -5,7 +5,7 @@ return [
     'attention' => ['reports' => 'Open reports', 'appeals' => 'Appeals to answer', 'approvals' => 'Waiting for a second approval', 'jobs' => 'Failed jobs', 'disk' => 'Disk full, percent'],
     'private_chats' => 'Private chats',
     'group_chats' => 'Group chats',
-    'language' => 'Language code',
+    'language' => 'Language',
     'show' => 'Show',
     'figure' => 'Figure',
     'period' => 'Period',

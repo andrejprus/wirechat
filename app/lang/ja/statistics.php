@@ -5,7 +5,7 @@ return [
     'attention' => ['reports' => '未対応の通報', 'appeals' => '回答が必要な異議申し立て', 'approvals' => '二次承認待ち', 'jobs' => '失敗したジョブ', 'disk' => 'ディスク使用率（%）'],
     'private_chats' => '個別チャット',
     'group_chats' => 'グループチャット',
-    'language' => '言語コード',
+    'language' => '言語',
     'show' => '表示',
     'figure' => '指標',
     'period' => '期間',

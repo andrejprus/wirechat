@@ -5,7 +5,7 @@ return [
     'attention' => ['reports' => 'Avoimet ilmoitukset', 'appeals' => 'Vastattavat valitukset', 'approvals' => 'Odottaa toista hyväksyntää', 'jobs' => 'Epäonnistuneet työt', 'disk' => 'Levy täynnä, prosenttia'],
     'private_chats' => 'Yksityiset keskustelut',
     'group_chats' => 'Ryhmäkeskustelut',
-    'language' => 'Kielikoodi',
+    'language' => 'Kieli',
     'show' => 'Näytä',
     'figure' => 'Luku',
     'period' => 'Ajanjakso',

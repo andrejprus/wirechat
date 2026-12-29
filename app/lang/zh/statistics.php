@@ -5,7 +5,7 @@ return [
     'attention' => ['reports' => '未结举报', 'appeals' => '待答复申诉', 'approvals' => '等待二次审批', 'jobs' => '失败的任务', 'disk' => '磁盘使用率（百分比）'],
     'private_chats' => '私聊',
     'group_chats' => '群聊',
-    'language' => '语言代码',
+    'language' => '语言',
     'show' => '显示',
     'figure' => '指标',
     'period' => '时间段',

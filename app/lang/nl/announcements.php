@@ -6,7 +6,7 @@ return [
     'language' => 'Taal van de tekst',
     'title' => 'Titel',
     'body' => 'Tekst',
-    'audience_value' => 'Taalcode, landcode of groepsnummer',
+    'audience_value' => 'Groepsnummer',
     'audiences' => ['all' => 'Iedereen', 'locale' => 'Eén taal', 'country' => 'Eén land', 'group' => 'Eén groep'],
     'channels' => ['banner' => 'Banner', 'chat' => 'Chatbericht', 'mail' => 'E-mail'],
     'columns' => ['audience' => 'Ontvangers', 'channels' => 'Kanalen', 'starts' => 'Begin', 'ends' => 'Einde', 'recipients' => 'Verzonden aan', 'read' => 'Gelezen'],
