@@ -266,6 +266,11 @@ $themed-widget: '[data-wc-widget][data-wc-chat-background]#{$chosen}';
     }
 }
 
+/// The surface of a page, behind a chat or in its place.
+@mixin page-surface {
+    @include themed((background-color: (var(--wc-light-primary), var(--wc-dark-primary))));
+}
+
 /// Brand-coloured marks, lighter in the dark so that they stand out.
 @mixin brand-mark {
     @include themed((color: (var(--wc-brand-primary), mix-of('var(--wc-brand-primary)', 40%, #fff))));
@@ -2699,7 +2704,7 @@ header[dusk="header"] {
 
 [data-wc-entering] {
     z-index: 2;
-    @include themed((background-color: (var(--wc-light-primary), var(--wc-dark-primary))));
+    @include page-surface;
 }
 
 @include on('motion') {
@@ -3287,7 +3292,7 @@ $shared: ();
 
 .app-chat-preview,
 .app-chat-swatch {
-    @include themed((background-color: (var(--wc-light-primary), var(--wc-dark-primary))));
+    @include page-surface;
 }
 
 /* A chosen background re-themes the whole page: accents, bubbles, neutral surfaces and controls.
@@ -3963,7 +3968,7 @@ $locale-text: ('.app-locale [data-wc-picker-label]', '.app-locale [data-wc-picke
     inset: 0;
     z-index: 60;
     @include column;
-    @include themed((background-color: (var(--wc-light-primary), var(--wc-dark-primary))));
+    @include page-surface;
 }
 
 .wc-failure-page {
@@ -4028,7 +4033,7 @@ $locale-text: ('.app-locale [data-wc-picker-label]', '.app-locale [data-wc-picke
 /* What stands where a widget lost access. */
 .wc-error-widget {
     block-size: 100%;
-    @include themed((background-color: (var(--wc-light-primary), var(--wc-dark-primary))));
+    @include page-surface;
 }
 
 /* The PIN screen of a chat, and its digits. */
@@ -4038,7 +4043,7 @@ $locale-text: ('.app-locale [data-wc-picker-label]', '.app-locale [data-wc-picke
     block-size: 100%;
     min-block-size: 0;
     overflow-y: auto;
-    @include themed((background-color: (var(--wc-light-primary), var(--wc-dark-primary))));
+    @include page-surface;
 }
 
 .wc-lock-back {
