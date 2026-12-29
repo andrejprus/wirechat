@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Livewire\Attributes\Computed;
 use Wirechat\Wirechat\Services\ReplyMarks;
+use Wirechat\Wirechat\Ui\Presenters\ChatMessagesPresenter;
 
 /**
  * Marking one's own messages as needing a reply, in the chat component.
@@ -22,12 +23,7 @@ trait MarksReplies
     #[Computed]
     protected function replyMarkedIds(): array
     {
-        if (! $this->panel()->hasReplyMarks()) {
-            return [];
-        }
-
-        return app(ReplyMarks::class)->among($this->flattenLoadedMessages()
-            ->map(static fn ($message): int => (int) $message->getKey())->values()->all());
+        return app(ChatMessagesPresenter::class)->replyMarks($this->panel(), $this->flattenLoadedMessages());
     }
 
     public function markNeedsReply(string $id): void

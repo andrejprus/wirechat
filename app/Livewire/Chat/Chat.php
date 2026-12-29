@@ -68,7 +68,7 @@ use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Queries\MessageHistory;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\MessageForwarder;
-use Wirechat\Wirechat\Services\SecretChats;
+use Wirechat\Wirechat\Services\Posting;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\BrowserId;
 use Wirechat\Wirechat\Support\Enums\ToastType;
@@ -693,60 +693,16 @@ class Chat extends Component
     #[Computed]
     protected function messageOptions(): array
     {
-        $panel = $this->panel();
-        $reactions = $panel->hasMessageReactions();
-
-        return [
-            'canParseMessageUrls' => $panel->canParseMessageUrls(),
-            'hasSolidColorTone' => $panel->hasSolidColorTone(),
-            'copyEnabled' => $panel->hasCopyMessageAction(),
-            'downloadEnabled' => $panel->hasDownloadAttachmentAction(),
-            'editEnabled' => $panel->hasEditMessageAction(),
-            'replyEnabled' => $panel->hasMessageReplyAction(),
-            'quoteEnabled' => $panel->hasMessageQuoteAction(),
-            'forwardEnabled' => $panel->hasMessageForwarding(),
-            'pinEnabled' => $panel->hasMessagePinning(),
-            'importantEnabled' => $panel->hasImportantMessages(),
-            'replyMarksEnabled' => $panel->hasReplyMarks(),
-            'deleteEnabled' => $panel->hasDeleteMessageActions(),
-            'deleteForBothEnabled' => $panel->hasDeleteAnyMessageInPrivateChats(),
-            'hasReactions' => $reactions,
-            'readTimesEnabled' => $panel->hasMessageReadTimes(),
-            'reactionEmojis' => $reactions ? $panel->getReactionEmojis() : [],
-        ];
+        return app(ChatMessagesPresenter::class)->options($this->panel());
     }
 
     /** Whether the user may currently write to this conversation. */
     public function canPostMessages(?Participant $participant = null): bool
     {
-        $participant ??= $this->authParticipant;
-
-        if (! $participant instanceof Participant) {
-            return false;
-        }
-
-        // Browsers can call this with any participant id: only answer about the user here.
-        if ((string) $participant->conversation_id !== (string) $this->conversation->getKey()
-            || (string) $participant->participantable_id !== (string) $this->auth?->getKey()
-            || $participant->participantable_type !== $this->auth->getMorphClass()) {
-            return false;
-        }
-
-        // A secret chat is written on its own page, which checks its keys and envelope.
-        if (app(SecretChats::class)->isSecret($this->conversation->getKey())) {
-            return false;
-        }
-
-        if ($this->conversation->isPrivate()) {
-            return $this->canSendMessage()
-                && Access::conversation($this->auth, 'sendMessage', $this->conversation, $participant, $this->receiver instanceof Model ? $this->receiver : null);
-        }
-
-        if ($this->conversation->isSelf() && ! $this->panel()->hasSelfMessaging()) {
-            return false;
-        }
-
-        return Access::post($this->auth, $this->conversation, $participant);
+        return app(Posting::class)->allows(
+            $this->panel(), $this->auth, $this->conversation, $participant ?? $this->authParticipant, $this->receiver,
+            fn (): bool => $this->canSendMessage(),
+        );
     }
 
     /**
@@ -1752,11 +1708,7 @@ class Chat extends Component
 
     public function canSendMessage(): bool
     {
-        if (! $this->conversation?->isPrivate() || ! $this->receiver instanceof Model) {
-            return true;
-        }
-
-        return (bool) $this->auth?->canSendMessageTo($this->receiver);
+        return app(Posting::class)->peerAccepts($this->auth, $this->conversation, $this->receiver);
     }
 
     public function resyncConversation(): void
@@ -2021,7 +1973,7 @@ class Chat extends Component
     /** @return array{searchUrl: string} */
     protected function searchBarData(): array
     {
-        return ['searchUrl' => route('wirechat.search.'.$this->panel()->getId().'.chat', ['conversation' => $this->conversation->getKey()], false)];
+        return ['searchUrl' => app(ChatHeaderPresenter::class)->searchUrl($this->panel(), $this->conversation)];
     }
 
     protected function liveScopes(): array

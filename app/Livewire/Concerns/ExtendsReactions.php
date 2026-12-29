@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Renderless;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Ui\Presenters\ChatMessagesPresenter;
 
 /**
  * The quick reaction of a double tap and the list of who reacted. Choosing a
@@ -15,22 +16,11 @@ trait ExtendsReactions
 {
     use SendsToasts;
 
-    /** Stored beside the typed settings, which keeps keys it does not know. */
-    private const QUICK_REACTION = 'quick_reaction';
-
     /** The emoji a double tap leaves, or an empty string when the person turned it off. */
     #[Computed]
     public function quickReaction(): string
     {
-        $allowed = $this->panel()->getReactionEmojis();
-        $person = $this->auth;
-        $stored = $person instanceof Model ? $person->getRelationValue('wirechatSettings')?->data[self::QUICK_REACTION] ?? null : null;
-
-        if ($stored === '' || in_array($stored, $allowed, true)) {
-            return $stored;
-        }
-
-        return in_array('❤️', $allowed, true) ? '❤️' : ($allowed[0] ?? '');
+        return app(ChatMessagesPresenter::class)->quickReaction($this->panel(), $this->auth);
     }
 
     public function setQuickReaction(string $emoji): void
@@ -46,7 +36,7 @@ trait ExtendsReactions
             'owner_type' => $person->getMorphClass(),
             'owner_id' => $person->getKey(),
         ]);
-        $settings->data = array_merge($settings->data ?? [], [self::QUICK_REACTION => $emoji]);
+        $settings->data = array_merge($settings->data ?? [], [ChatMessagesPresenter::QUICK_REACTION => $emoji]);
         $settings->save();
         $person->unsetRelation('wirechatSettings');
         unset($this->quickReaction);

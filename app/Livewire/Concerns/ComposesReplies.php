@@ -4,8 +4,8 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Livewire\Attributes\Computed;
 use Wirechat\Wirechat\Facades\Wirechat;
-use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Ui\Presenters\ChatMessagesPresenter;
 
 /**
  * The message the composer answers, and the quoted part of it.
@@ -24,15 +24,7 @@ trait ComposesReplies
     #[Computed(cache: false)]
     protected function deletedQuoteIds(): array
     {
-        $ids = $this->flattenLoadedMessages()->pluck('reply_id')->filter()->unique()->values()->all();
-
-        if ($ids === [] || ! $this->auth) {
-            return [];
-        }
-
-        return Wirechat::messageModelClass()::query()->withoutGlobalScopes()->whereKey($ids)
-            ->whereHas('actions', WithoutRemovedMessages::deletionsBy($this->auth))
-            ->pluck('id')->mapWithKeys(static fn ($id): array => [(int) $id => true])->all();
+        return app(ChatMessagesPresenter::class)->deletedQuotes($this->auth, $this->flattenLoadedMessages());
     }
 
     public function setReply(string $id): void

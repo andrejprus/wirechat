@@ -110,6 +110,12 @@ class ChatHeaderPresenter
         ];
     }
 
+    /** Where the search inside a chat reads. */
+    public function searchUrl(Panel $panel, Conversation $conversation): string
+    {
+        return route('wirechat.search.'.$panel->getId().'.chat', ['conversation' => $conversation->getKey()], false);
+    }
+
     /**
      * The other person's status in a private chat.
      *

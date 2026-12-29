@@ -6,10 +6,12 @@ use Closure;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\ImportantMessages;
 use Wirechat\Wirechat\Services\MembershipMessages;
@@ -29,6 +31,86 @@ use Wirechat\Wirechat\Support\MediaFrame;
  */
 class ChatMessagesPresenter
 {
+    /** Stored beside the typed settings, which keeps keys it does not know. */
+    public const string QUICK_REACTION = 'quick_reaction';
+
+    /**
+     * The panel's answers for the messages of a chat.
+     *
+     * @return array<string, mixed>
+     */
+    public function options(Panel $panel): array
+    {
+        $reactions = $panel->hasMessageReactions();
+
+        return [
+            'canParseMessageUrls' => $panel->canParseMessageUrls(),
+            'hasSolidColorTone' => $panel->hasSolidColorTone(),
+            'copyEnabled' => $panel->hasCopyMessageAction(),
+            'downloadEnabled' => $panel->hasDownloadAttachmentAction(),
+            'editEnabled' => $panel->hasEditMessageAction(),
+            'replyEnabled' => $panel->hasMessageReplyAction(),
+            'quoteEnabled' => $panel->hasMessageQuoteAction(),
+            'forwardEnabled' => $panel->hasMessageForwarding(),
+            'pinEnabled' => $panel->hasMessagePinning(),
+            'importantEnabled' => $panel->hasImportantMessages(),
+            'replyMarksEnabled' => $panel->hasReplyMarks(),
+            'deleteEnabled' => $panel->hasDeleteMessageActions(),
+            'deleteForBothEnabled' => $panel->hasDeleteAnyMessageInPrivateChats(),
+            'hasReactions' => $reactions,
+            'readTimesEnabled' => $panel->hasMessageReadTimes(),
+            'reactionEmojis' => $reactions ? $panel->getReactionEmojis() : [],
+        ];
+    }
+
+    /** The emoji a double tap leaves, or an empty string when the person turned it off. */
+    public function quickReaction(Panel $panel, Model|Authenticatable|null $viewer): string
+    {
+        $allowed = $panel->getReactionEmojis();
+        $stored = $viewer instanceof Model ? $viewer->getRelationValue('wirechatSettings')?->data[self::QUICK_REACTION] ?? null : null;
+
+        if ($stored === '' || in_array($stored, $allowed, true)) {
+            return $stored;
+        }
+
+        return in_array('❤️', $allowed, true) ? '❤️' : ($allowed[0] ?? '');
+    }
+
+    /**
+     * Originals of these replies that the viewer deleted for themselves: a reply
+     * must not show them their text or file again.
+     *
+     * @param  Collection<int, Message>  $loaded
+     * @return array<int, true> keyed by message id
+     */
+    public function deletedQuotes(Model|Authenticatable|null $viewer, Collection $loaded): array
+    {
+        $ids = $loaded->pluck('reply_id')->filter()->unique()->values()->all();
+
+        if ($ids === [] || ! $viewer) {
+            return [];
+        }
+
+        return Wirechat::messageModelClass()::query()->withoutGlobalScopes()->whereKey($ids)
+            ->whereHas('actions', WithoutRemovedMessages::deletionsBy($viewer))
+            ->pluck('id')->mapWithKeys(static fn ($id): array => [(int) $id => true])->all();
+    }
+
+    /**
+     * The loaded messages that ask for a reply.
+     *
+     * @param  Collection<int, Message>  $loaded
+     * @return array<int, true>
+     */
+    public function replyMarks(Panel $panel, Collection $loaded): array
+    {
+        if (! $panel->hasReplyMarks()) {
+            return [];
+        }
+
+        return app(ReplyMarks::class)->among($loaded->map(static fn ($message): int => (int) $message->getKey())->values()->all());
+    }
+
     /**
      * @param  iterable<array-key, Collection<int, Message>>  $days  the loaded window, oldest first, by the day's label
      * @param  array<string, mixed>  $options  the panel's message options
