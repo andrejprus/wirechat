@@ -148,7 +148,7 @@ trait SendsMessages
      * @param  \Closure(?\Closure=): mixed  $send  stores and delivers, calling its argument once committed
      * @param  \Closure(): mixed  $alreadySent
      */
-    private function sendWithRetryProtection(string $key, \Closure $send, \Closure $alreadySent)
+    private function sendWithRetryProtection(string $key, \Closure $send, \Closure $alreadySent): mixed
     {
         // A caller-owned transaction can outlive this request's cache lock.
         if (Wirechat::messageModel()->getConnection()->transactionLevel() > 0) {

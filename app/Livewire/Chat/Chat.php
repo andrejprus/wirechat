@@ -1688,7 +1688,7 @@ class Chat extends Component
         ];
     }
 
-    private function initializeConversation($conversation)
+    private function initializeConversation($conversation): void
     {
         abort_unless(auth()->check(), 401);
 
@@ -1720,7 +1720,7 @@ class Chat extends Component
         return auth()->user();
     }
 
-    private function initializeParticipants()
+    private function initializeParticipants(): void
     {
         if (in_array($this->conversation->type, [ConversationType::PRIVATE, ConversationType::SELF])) {
             $relations = ['participants.participantable'];

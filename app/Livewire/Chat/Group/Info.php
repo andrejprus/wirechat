@@ -86,7 +86,7 @@ class Info extends ModalComponent
 
     }
 
-    private function setDefaultValues()
+    private function setDefaultValues(): void
     {
         $this->description = $this->group?->description;
         $this->groupName = $this->group?->name;

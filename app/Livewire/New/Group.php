@@ -567,7 +567,7 @@ class Group extends ModalComponent
         return $this->openConversation($this->createdConversationId);
     }
 
-    private function openConversation(int|string $conversationId)
+    private function openConversation(int|string $conversationId): mixed
     {
         // close dialog
         // The froce close is importnat because it will close all dialogs including parents or children

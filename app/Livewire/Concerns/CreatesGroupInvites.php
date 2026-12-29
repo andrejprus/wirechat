@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Closure;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\QueryException;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
@@ -38,7 +39,8 @@ trait CreatesGroupInvites
         });
     }
 
-    private function primaryInvites(Group $group, string $panelId)
+    /** @return MorphMany<Invite, Group> */
+    private function primaryInvites(Group $group, string $panelId): MorphMany
     {
         return $group->inviteLinks()->active()->forPanel($panelId)->primary()->latest('id');
     }

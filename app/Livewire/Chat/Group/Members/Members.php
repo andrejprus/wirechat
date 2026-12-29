@@ -171,7 +171,7 @@ class Members extends ModalComponent
     }
 
     /** Sets the role asked for, never the opposite of the current one: a dialog may be stale. */
-    private function setAdminRole(Participant $participant, ParticipantRole $role)
+    private function setAdminRole(Participant $participant, ParticipantRole $role): void
     {
 
         abort_unless(auth()->check(), 401);
