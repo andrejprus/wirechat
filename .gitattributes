@@ -82,6 +82,7 @@
 /styles export-ignore
 /storage export-ignore
 /tsconfig.json export-ignore
+/tsconfig.vue.json export-ignore
 /vite.config.js export-ignore
 /pint.json export-ignore
 # Set-up of coding agents (Laravel Boost and the MCP servers).
