@@ -72,6 +72,10 @@ class NotifyParticipants implements ShouldQueue
      */
     public function handle(): void
     {
+        // On a queue that runs inside the sender's request, this would only hold them up.
+        if ($this->unheard()) {
+            return;
+        }
 
         // Check if the message is too old
         // Carbon 3 signs the difference, so the older date has to be the caller.
@@ -129,6 +133,19 @@ class NotifyParticipants implements ShouldQueue
 
             throw $exception;
         }
+    }
+
+    /**
+     * Nothing is broadcast and nothing listens for the event, so no member can
+     * hear of the message this way: open pages ask for it themselves.
+     */
+    private function unheard(): bool
+    {
+        $connection = config('broadcasting.default');
+
+        return ($connection === null || $connection === 'null'
+            || config("broadcasting.connections.{$connection}.driver") === 'null')
+            && Event::getListeners(NotifyParticipant::class) === [];
     }
 
     /**

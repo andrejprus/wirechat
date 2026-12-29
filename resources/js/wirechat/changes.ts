@@ -8,6 +8,12 @@ import { disposer } from './disposer';
 const slowest = 60_000;
 /** The longest pause while nothing new comes and nothing tells. */
 const quietest = 30_000;
+/**
+ * Shorter pauses for the first ten quiet minutes of a page that has no live
+ * connection at all: asking is then the only way an answer arrives.
+ */
+const patientChat = 8_000;
+const patientList = 16_000;
 /** A request that gets no answer is given up. */
 const patience = 20_000;
 /** A page shown again settles what can be seen of it before it asks. */
@@ -30,6 +36,8 @@ interface Watched {
 interface Watcher extends Watched {
     root: HTMLElement;
     url: string;
+    /** No live connection will ever tell it: the panel does not broadcast, or the page has none. */
+    alone: boolean;
     /** The digest of what the component shows. */
     known: string;
     /** Every channel it hears from is joined. */
@@ -134,7 +142,8 @@ class Hub {
         if (watcher.live && !watcher.owed) wait = quiet < 600_000 ? safety : calmSafety;
         else {
             const slower = quiet < 60_000 ? 1 : quiet < 180_000 ? 2 : quiet < 600_000 ? 4 : 8;
-            wait = Math.min(watcher.every * slower, quietest);
+            const longest = !watcher.alone || quiet >= 600_000 ? quietest : watcher.chat ? patientChat : patientList;
+            wait = Math.min(watcher.every * slower, longest);
         }
         const failed = Math.max(watcher.unanswered, watcher.unread);
 
@@ -277,10 +286,12 @@ export function watchChanges(root: HTMLElement, watched: Watched): Stop | undefi
     if (!hub) hubs.set(key, hub = new Hub(key));
 
     const channels = root.dataset.wcChannels?.split(' ').filter(Boolean) ?? [];
+    const alone = !channels.length || !window.Echo;
     const watcher: Watcher = {
         ...watched,
         root,
         url,
+        alone,
         // Without the digest of what was rendered, the first answer reads once.
         known: root.dataset.wcDigest ?? '',
         live: false,
@@ -288,7 +299,7 @@ export function watchChanges(root: HTMLElement, watched: Watched): Stop | undefi
         refused: false,
         unanswered: 0,
         unread: 0,
-        due: Date.now() + (channels.length && window.Echo ? grace : watched.every),
+        due: Date.now() + (alone ? watched.every : grace),
     };
     const owner = hub;
     owner.add(watcher);
