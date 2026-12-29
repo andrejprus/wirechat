@@ -7,7 +7,7 @@
 ### Hosting
 
 - **15.20** · When an automatic update fails and leaves the web site down, it is tried again straight away
-- **15.19** · Deploy by itself after five commits
+- **15.19** · Added a way for the online site to update itself after every five changes, once all checks pass
 - **12.53** · A logo or icon uploaded in the administration now shows on the online site
 - **12.52** · A clearing of the web hosting that was cut off half way can now be finished by the next update
 - **12.51** · An update no longer waits for a timed job that is not really running
