@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.29**
+**Current version 15.30**
 
 ## 2026-12-29
 
 ### Behind the scenes
 
+- **15.30** · Move the editing of a message into an action
 - **15.29** · Move the guards of a write into the posting service
 - **15.28** · Move the choice of a reply and its quote into an action
 - **15.27** · Move the note of an unsent draft into an action

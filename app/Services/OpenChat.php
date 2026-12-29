@@ -12,6 +12,7 @@ use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\ClientValues;
 
 /**
  * What a chat needs before anything of it is read: the guards of its window and
@@ -45,6 +46,24 @@ class OpenChat
         return $panel?->hasSecretChats() && app(SecretChats::class)->isSecret($conversationId)
             ? route("wirechat.secret.{$panel->getId()}.show", ['conversation' => $conversationId], $absolute)
             : null;
+    }
+
+    /**
+     * A message of this chat that the viewer can currently see, for an action on it.
+     *
+     * @param  string  $token  the message's key, encrypted as its row carries it
+     */
+    public function message(Panel $panel, Model|Authenticatable|null $viewer, Conversation $conversation, string $token): Message
+    {
+        abort_unless($viewer !== null, 401);
+        abort_unless(Access::panel($viewer, $panel), 403);
+        abort_unless($viewer->belongsToConversation($conversation), 403);
+
+        $messages = $conversation->messages();
+        /** @var Message $message */
+        $message = $messages->whereKey(ClientValues::recordKey($token, $messages->getRelated()))->firstOrFail();
+
+        return $message;
     }
 
     /** Pages and the widget show the PIN screen instead of a chat that is closed. */

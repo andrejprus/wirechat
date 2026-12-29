@@ -4,10 +4,11 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
-use Wirechat\Wirechat\Enums\MessageType;
-use Wirechat\Wirechat\Events\MessageUpdated;
+use Wirechat\Wirechat\Actions\Messages\EditMessage;
+use Wirechat\Wirechat\Enums\WriteState;
 use Wirechat\Wirechat\Models\Message;
-use Wirechat\Wirechat\Support\Mentions;
+use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\Enums\ToastType;
 
 /** Changing a sent message in the composer. The draft in `body` stays apart from the text in `editBody`. */
 trait EditsMessages
@@ -29,16 +30,10 @@ trait EditsMessages
      */
     public function editLastMessage(): void
     {
-        abort_unless(auth()->check(), 401);
-        abort_unless($this->panel()->hasEditMessageAction(), 403);
+        app(EditMessage::class)->mustBeOffered($this->panel(), $this->auth);
 
         $message = $this->editingMessageId === null && $this->authParticipant && $this->canStillRead() && $this->postingAllowed
-            ? $this->conversation->messages()
-                ->where('participant_id', $this->authParticipant->getKey())
-                ->where('type', MessageType::TEXT)
-                ->latest('created_at')->latest('id')->limit(20)->get()
-                // Bodies may be encrypted, so they are checked after reading.
-                ->first(fn (Message $message): bool => ! $message->isTampered() && filled($message->body) && ! isset($message->meta['service']))
+            ? app(EditMessage::class)->latest($this->conversation, $this->authParticipant)
             : null;
 
         if (! $message instanceof Message) {
@@ -77,61 +72,32 @@ trait EditsMessages
     {
         abort_unless($this->editingMessageId !== null, 404);
 
-        $message = $this->resolveEditableMessage(encrypt($this->editingMessageId));
+        $written = app(EditMessage::class)->handle(
+            $this->panel(), $this->auth, $this->conversation, $this->receiver,
+            encrypt($this->editingMessageId), $this->editBody, $this->editMentionIds,
+            mayPost: fn (Participant $participant): bool => $this->canPostMessages($participant),
+            validate: fn (array $rules): array => $this->validateOnly('editBody', $rules),
+            limit: fn () => $this->rateLimit(),
+            saved: function (Message $message): void {
+                $this->cancelEditingMessage();
+                $this->syncLoadedMessage($message);
+                $this->refreshConversationList(rowsOnly: true);
+            },
+        );
 
-        $this->validateOnly('editBody', ['editBody' => 'required|string|max:'.$this->panel()->getMaxMessageLength()]);
-
-        $mentions = Mentions::resolve($this->conversation, $this->editMentionIds, $this->editBody);
-        $current = $message->meta['mentions'] ?? [];
-
-        if ($this->editBody === (string) $message->body && Mentions::merge($current, $mentions) === Mentions::merge($current, [])) {
-            $this->cancelEditingMessage();
-
-            return;
-        }
-
-        $this->rateLimit();
-
-        // While a request is pending, new text counts like a new message.
-        $request = $this->conversation->pendingRequestLimiting($this->auth, $this->panel());
-
-        if ($request && ! $this->reservePendingSlots($request, 1)) {
-            return;
-        }
-
-        $saved = false;
-        try {
-            $saved = $message->editBody($this->editBody, $mentions);
-        } finally {
-            if (! $saved) {
-                $request?->releasePendingMessages(1);
-            }
-        }
-
-        if (! $saved) {
-            $this->notifyIncompleteAction();
-
-            return;
-        }
-
-        $this->cancelEditingMessage();
-        $this->syncLoadedMessage($message);
-        $this->refreshConversationList(rowsOnly: true);
-        $this->broadcastMessageChange(new MessageUpdated($message, $this->panel()->getId()));
-        $this->notifyDone(__('wirechat::toasts.message_updated'));
+        match ($written->state) {
+            WriteState::Unchanged => $this->cancelEditingMessage(),
+            WriteState::Full => $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: $written->warning),
+            WriteState::Incomplete => $this->notifyIncompleteAction(),
+            default => $this->notifyDone(__('wirechat::toasts.message_updated')),
+        };
     }
 
     private function resolveEditableMessage(string $id): Message
     {
-        abort_unless(auth()->check(), 401);
-        abort_unless($this->panel()->hasEditMessageAction(), 403);
-
-        $message = $this->resolveActionableMessage($id);
-        $this->resolvePostingParticipant();
-
-        abort_unless($message->ownedBy($this->auth), 403);
-        abort_if($message->isAttachment() || $message->isTampered() || blank($message->body), 403);
-
-        return $message;
+        return app(EditMessage::class)->message(
+            $this->panel(), $this->auth, $this->conversation, $this->receiver, $id,
+            fn (Participant $participant): bool => $this->canPostMessages($participant),
+        );
     }
 }

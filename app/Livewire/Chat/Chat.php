@@ -700,15 +700,7 @@ class Chat extends Component
      */
     private function resolveActionableMessage(string $id): Message
     {
-        abort_unless(auth()->check(), 401);
-        abort_unless(Access::panel($this->auth, $this->panel()), 403);
-        abort_unless($this->auth->belongsToConversation($this->conversation), 403);
-
-        $messages = $this->conversation->messages();
-        /** @var Message $message */
-        $message = $messages->whereKey($this->decryptRecordKey($id, $messages->getRelated()))->firstOrFail();
-
-        return $message;
+        return app(OpenChat::class)->message($this->panel(), $this->auth, $this->conversation, $id);
     }
 
     private function resolvePostingParticipant(): Participant
