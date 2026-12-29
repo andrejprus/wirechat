@@ -13,6 +13,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Wirechat\Wirechat\Enums\Actions;
+use Wirechat\Wirechat\Enums\GroupPermission;
 use Wirechat\Wirechat\Enums\GroupType;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Events\ConversationAccessRevoked;
@@ -29,7 +30,9 @@ use Wirechat\Wirechat\Support\LiveUpdates;
 /** Everything an administrator does to a group short of closing or removing it. */
 class GroupManagement
 {
-    public const array RIGHTS = ['allow_members_to_send_messages', 'allow_members_to_add_others', 'allow_members_to_edit_group_info', 'allow_members_to_invite_others_via_link', 'admins_must_approve_new_members'];
+    /** In the order the group card shows them, which is not the order of the enum. */
+    public const array RIGHTS = [GroupPermission::SEND_MESSAGES->value, GroupPermission::ADD_OTHERS->value, GroupPermission::EDIT_GROUP_INFO->value,
+        GroupPermission::INVITE_VIA_LINK->value, GroupPermission::APPROVE_NEW_MEMBERS->value];
 
     public const array LIFETIMES = [0, 86400, 604800, 2592000, 7776000];
 

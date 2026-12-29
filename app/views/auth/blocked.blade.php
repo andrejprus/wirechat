@@ -10,7 +10,7 @@
                     __('account::restrictions.comment') => $case['comment'],
                     __('account::restrictions.forbidden_actions') => $case['actionsText'],
                     __('account::restrictions.started') => $case['starts'],
-                    __('account::restrictions.ends') => $case['ends'] ?? ($case['type'] === 'warning' ? null : __('account::restrictions.forever')),
+                    __('account::restrictions.ends') => $case['ends'] ?? ($case['isWarning'] ? null : __('account::restrictions.forever')),
                     __('account::restrictions.remaining') => $case['remaining'],
                 ] as $label => $value)
                     @if (filled($value))
@@ -58,7 +58,7 @@
 @endsection
 
 @section('links')
-    @if (array_any($cases, fn (array $case): bool => $case['type'] === 'password'))
+    @if ($resetPassword)
         <p>@include('app::auth.link', ['href' => route('password.request'), 'icon' => 'question', 'label' => __('account::restrictions.reset_password')])</p>
     @endif
     <p>@include('app::auth.link', ['href' => route('rules').'#rule-'.($cases[0]['code'] ?? ''), 'icon' => 'question', 'label' => __('account::restrictions.rules')])</p>

@@ -4,6 +4,7 @@ namespace App\Services\Admin;
 
 use App\Models\User;
 use App\Moderation\AccountRequest;
+use App\Moderation\AccountRequestStatus;
 use App\Moderation\ApprovalKind;
 use App\Moderation\Journal;
 use App\Moderation\RecipientLocale;
@@ -286,7 +287,7 @@ class AccountRemoval
         }
 
         $connection->table('password_reset_tokens')->where('email', $user->email)->delete();
-        AccountRequest::query()->where('user_id', $id)->scopes(['pending'])->update(['status' => 'done', 'handled_at' => now()]);
+        AccountRequest::query()->where('user_id', $id)->scopes(['pending'])->update(['status' => AccountRequestStatus::Done->value, 'handled_at' => now()]);
 
         if ($path = ProfilePhoto::path($user)) {
             $connection->afterCommit(static fn () => ProfilePhoto::delete($path));

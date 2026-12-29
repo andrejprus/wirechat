@@ -45,10 +45,10 @@ class Create extends ModalComponent
     public string $name = '';
 
     #[FlatInput]
-    public string $expiryPreset = 'never';
+    public string $expiryPreset = InviteExpiryPreset::NEVER->value;
 
     #[FlatInput]
-    public string $usagePreset = 'unlimited';
+    public string $usagePreset = InviteUsagePreset::UNLIMITED->value;
 
     public function mount(): void
     {

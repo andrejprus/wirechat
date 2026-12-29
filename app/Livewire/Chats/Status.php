@@ -79,7 +79,7 @@ class Status extends ModalComponent
         if ($status !== null) {
             $this->text = $status->text;
             $this->emoji = (string) $status->emoji;
-            $this->duration = $status->expires_at === null ? 'never' : 'custom';
+            $this->duration = $status->expires_at === null ? StatusDuration::NEVER->value : StatusDuration::CUSTOM->value;
             $this->until = (string) $status->expires_at?->setTimezone($this->zone())->format(self::LOCAL);
             $this->copied = [$this->duration, $this->until];
         }
@@ -181,7 +181,7 @@ class Status extends ModalComponent
         validator(['duration' => $this->duration], ['duration' => ['required', Rule::in(Statuses::DURATIONS)]],
             attributes: ['duration' => __('wirechat::status.expires')])->validate();
 
-        $end = app(Statuses::class)->endOf($this->duration, $this->zone(), $this->duration === 'custom' ? $this->customEnd() : null);
+        $end = app(Statuses::class)->endOf($this->duration, $this->zone(), $this->duration === StatusDuration::CUSTOM->value ? $this->customEnd() : null);
 
         if (! $this->withinRateLimit('status')) {
             return;

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Moderation\GroupSettings;
 use App\Moderation\Reasons;
 use App\Moderation\Report;
+use App\Moderation\ReportStatus;
 use App\Services\Admin\Alerts;
 use App\Services\Admin\Settings;
 use Illuminate\Database\Eloquent\Builder;
@@ -48,7 +49,7 @@ class Reports
             'excerpt' => $attach && $target instanceof Message ? $this->excerpt($target) : null,
             'screenshot_path' => $stored ?: null,
             'priority' => Reasons::severity($reason),
-            'status' => 'new',
+            'status' => ReportStatus::New->value,
             'due_at' => now()->addDays((int) $this->settings->get('reports.due_days', 3)),
         ]);
 

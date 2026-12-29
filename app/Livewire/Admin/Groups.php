@@ -13,6 +13,7 @@ use App\Livewire\Admin\Concerns\ManagesGroup;
 use App\Models\User;
 use App\Moderation\Removal;
 use App\Moderation\Restriction;
+use App\Moderation\RestrictionType;
 use App\Moderation\ViewerZone;
 use App\Services\Admin\GroupDirectory;
 use Illuminate\Database\Eloquent\Builder;
@@ -173,7 +174,7 @@ class Groups extends Component
             $members = (int) $numbers['members']->get($conversation, 0);
             $owner = $numbers['owners']->get($conversation);
             $badges = array_values(array_filter([
-                $restriction === null ? null : ['label' => __('account::restrictions.types.'.$restriction), 'icon' => $restriction === 'closed' ? 'ban' : 'lock', 'tone' => 'danger'],
+                $restriction === null ? null : ['label' => __('account::restrictions.types.'.$restriction), 'icon' => $restriction === RestrictionType::Closed->value ? 'ban' : 'lock', 'tone' => 'danger'],
                 $settings?->archived ? ['label' => __('account::groups.fields.archived'), 'icon' => 'inbox', 'tone' => 'warning'] : null,
                 $settings?->hidden ? ['label' => __('account::groups.fields.hidden'), 'icon' => 'shield-off', 'tone' => 'muted'] : null,
                 $settings?->verified ? ['label' => __('account::groups.fields.verified'), 'icon' => 'shield', 'tone' => 'accent'] : null,

@@ -51,9 +51,11 @@ class RestrictionController
 
         return view('app::auth.blocked', [
             'blocked' => $user->isBlocked(),
+            'resetPassword' => $cases->contains(static fn (Restriction $case): bool => $case->type === RestrictionType::Password->value),
             'cases' => $cases->map(static fn (Restriction $case): array => [
                 'number' => $case->id,
                 'type' => $case->type,
+                'isWarning' => $case->type === RestrictionType::Warning->value,
                 'reason' => $case->explanation(),
                 'code' => $case->reason_code,
                 'comment' => $case->comment,
