@@ -4,7 +4,8 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group\Join;
 
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Livewire\Attributes\Locked;
-use Wirechat\Wirechat\Events\MemberJoinedByInvite;
+use Wirechat\Wirechat\Actions\Groups\JoinByInvite;
+use Wirechat\Wirechat\Actions\Groups\RequestToJoinByInvite;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Group\ChecksInviteContext;
 use Wirechat\Wirechat\Livewire\Concerns\ChecksGroupPassword;
@@ -26,7 +27,6 @@ use Wirechat\Wirechat\Services\CountryRestrictions;
 use Wirechat\Wirechat\Services\GroupRules;
 use Wirechat\Wirechat\Support\Countries;
 use Wirechat\Wirechat\Support\Enums\ToastType;
-use Wirechat\Wirechat\Support\WriteTransaction;
 
 class Lobby extends ModalComponent
 {
@@ -226,11 +226,10 @@ class Lobby extends ModalComponent
             return null;
         }
 
+        $ensurePassword = fn () => $this->ensureGroupPasswordUnchanged($verified);
+
         if ($this->requiresApproval) {
-            WriteTransaction::run($this->conversation, function () use ($auth, $verified): void {
-                $this->ensureGroupPasswordUnchanged($verified);
-                $this->group->requestToJoin($auth, $this->invite);
-            });
+            app(RequestToJoinByInvite::class)->handle($this->conversation, $this->group, $auth, $this->invite, $ensurePassword);
             $this->syncState();
 
             $this->notifyDone(__('wirechat::chat.group.join.lobby.messages.request_sent'));
@@ -238,32 +237,10 @@ class Lobby extends ModalComponent
             return null;
         }
 
-        $joined = WriteTransaction::run($this->conversation, function () use ($auth, $verified): bool {
-            $this->ensureGroupPasswordUnchanged($verified);
-
-            // Locked so that two people cannot take the last use of a link.
-            $invite = $this->invite->newQuery()->whereKey($this->invite->getKey())->useWritePdo()->first();
-
-            if (! $invite?->isActive()) {
-                return false;
-            }
-
+        $joined = app(JoinByInvite::class)->handle($this->conversation, $this->group, $auth, $this->invite, $ensurePassword, function (Invite $invite): void {
             $this->checkInviteContext($invite);
             abort_unless($invite->token === $this->token, 404);
             $this->invite = $invite;
-            $hadPendingJoinRequest = $this->group->hasPendingJoinRequest($auth);
-
-            if ($hadPendingJoinRequest) {
-                $this->group->requestToJoin($auth, $invite);
-            }
-
-            MemberJoinedByInvite::dispatch($this->conversation->join($auth), $invite);
-
-            if (! $hadPendingJoinRequest) {
-                $invite->markUsed();
-            }
-
-            return true;
         });
 
         if (! $joined) {
