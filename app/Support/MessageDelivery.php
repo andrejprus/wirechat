@@ -4,10 +4,12 @@ namespace Wirechat\Wirechat\Support;
 
 use Closure;
 use Illuminate\Broadcasting\BroadcastException;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
 use Psr\Http\Client\ClientExceptionInterface;
 use Throwable;
+use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Events\MessageRequestUpdated;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\PanelRegistry;
@@ -59,6 +61,22 @@ final class MessageDelivery
                 self::reportFailure(MessageRequestUpdated::class, $failure);
             }
         });
+    }
+
+    /**
+     * Tells the sender of a request, and the other sessions of whoever decided it,
+     * once the decision is committed. Without a sender there is nobody to tell.
+     */
+    public static function requestDecided(Conversation $conversation, ?Model $sender, int|string $conversationId, MessageRequestStatus $status, ?string $panelId, Model|Authenticatable $decidedBy): void
+    {
+        if ($sender === null) {
+            return;
+        }
+
+        $event = new MessageRequestUpdated($sender, $conversationId, $status, $panelId, $decidedBy instanceof Model ? $decidedBy : null);
+        // This tab updates itself; the user's other tabs and devices need the event.
+        $event->dontBroadcastToCurrentUser();
+        self::requestAfterCommit($conversation, static fn () => event($event));
     }
 
     /** A provider error can include the payload or a signed URL. */

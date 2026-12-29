@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Throwable;
+use Wirechat\Wirechat\Actions\Chats\AcceptMessageRequest;
 use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
@@ -235,9 +236,7 @@ trait InteractsWithWirechat
         }
 
         $sender = $incomingRequest->sender;
-        $conversation->acceptMessageRequestFor($this, $this);
-        $conversation->touch();
-        MessageDelivery::requestAfterCommit($conversation, fn () => $this->dispatchMessageRequestRealtimeUpdate($sender, $conversation, MessageRequestStatus::ACCEPTED, $this));
+        app(AcceptMessageRequest::class)->handle($conversation, $this, $sender, announce: fn () => $this->dispatchMessageRequestRealtimeUpdate($sender, $conversation, MessageRequestStatus::ACCEPTED, $this));
 
         return $conversation->fresh();
     }

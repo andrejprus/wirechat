@@ -20,14 +20,14 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Wirechat\Wirechat\Actions\Chats\AcceptMessageRequest;
+use Wirechat\Wirechat\Actions\Chats\DismissMessageRequest;
 use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Actions\Messages\ToggleReaction;
 use Wirechat\Wirechat\Enums\ConversationType;
-use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\MessageDeleted;
 use Wirechat\Wirechat\Events\MessageReactionUpdated;
-use Wirechat\Wirechat\Events\MessageRequestUpdated;
 use Wirechat\Wirechat\Events\MessageUpdated;
 use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -1876,18 +1876,8 @@ class Chat extends Component
         abort_unless($this->canRespondToMessageRequest, 403);
 
         $request = $this->conversation->pendingMessageRequestFor($this->auth);
-        $sender = $request?->sender;
 
-        $this->conversation->acceptMessageRequestFor($this->auth, $this->auth);
-        // Accepted by now: a lock on the list order alone must not read as "nothing happened".
-        rescue(fn () => $this->conversation->touch());
-
-        if ($sender instanceof Model) {
-            $event = new MessageRequestUpdated($sender, $this->conversation->getKey(), MessageRequestStatus::ACCEPTED, $this->panel()->getId(), $this->auth instanceof Model ? $this->auth : null);
-            // This tab updates itself; the user's other tabs and devices need the event.
-            $event->dontBroadcastToCurrentUser();
-            MessageDelivery::requestAfterCommit($this->conversation, static fn () => event($event));
-        }
+        app(AcceptMessageRequest::class)->handle($this->conversation, $this->auth, $request?->sender, $this->panel()->getId(), rescueTouch: true);
 
         $this->refreshConversationContext();
         $this->refreshConversationList(Chats::class);
@@ -1901,22 +1891,13 @@ class Chat extends Component
         abort_unless($this->canRespondToMessageRequest, 403);
 
         $request = $this->conversation->pendingMessageRequestFor($this->auth);
-        $sender = $request?->sender;
-        $conversationId = $this->conversation->getKey();
 
-        // Null when another tab accepted or dismissed it first.
-        abort_if(
-            $this->conversation->dismissMessageRequestFor($this->auth, $this->auth) === null,
+        // False when another tab accepted or dismissed it first.
+        abort_unless(
+            app(DismissMessageRequest::class)->handle($this->conversation, $this->auth, $request?->sender, $this->panel()->getId()),
             404,
             __('wirechat::errors.request_not_found'),
         );
-
-        if ($sender instanceof Model) {
-            $event = new MessageRequestUpdated($sender, $conversationId, MessageRequestStatus::DISMISSED, $this->panel()->getId(), $this->auth instanceof Model ? $this->auth : null);
-            // This tab updates itself; the user's other tabs and devices need the event.
-            $event->dontBroadcastToCurrentUser();
-            MessageDelivery::requestAfterCommit($this->conversation, static fn () => event($event));
-        }
 
         $this->notifyDone(__('wirechat::chat.message_request.messages.dismissed'));
 
