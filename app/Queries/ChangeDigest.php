@@ -9,6 +9,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Pin;
 use Wirechat\Wirechat\Models\ReplyMark;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Services\MessageReceipts;
 use Wirechat\Wirechat\Services\ReplyMarks;
 use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
 use Wirechat\Wirechat\Support\MarkedUnread;
@@ -30,9 +31,10 @@ final readonly class ChangeDigest
     public function __construct(private Panel $panel, private Model $viewer) {}
 
     /**
-     * New, edited and deleted messages, reactions, pins, marks, what others have
-     * read and the chat's own settings. The viewer's own read marker is left out:
-     * showing a message writes it.
+     * New, edited and deleted messages, reactions, pins, marks, the ticks of the
+     * viewer's messages and the chat's own settings. Only what the viewer is
+     * shown takes part: a digest that moved would tell of the rest. The viewer's
+     * own read marker is left out: showing a message writes it.
      */
     public function ofChat(Conversation $conversation): string
     {
@@ -58,12 +60,14 @@ final readonly class ChangeDigest
             $participants::query()->withoutGlobalScopes()->where('conversation_id', $id)
                 ->where(fn (Builder $query) => $query->where('participantable_id', '!=', $this->viewer->getKey())
                     ->orWhere('participantable_type', '!=', $this->viewer->getMorphClass())),
-            'count(*) as members, count(exited_at) as gone, count(deleted_at) as removed, max(conversation_read_at) as read_to',
+            'count(*) as members, count(exited_at) as gone, count(deleted_at) as removed',
         );
 
-        // A tick shows no more than that the viewer's newest message was read: later reads change nothing.
-        $own = $recent->firstWhere('participant_id', $mine?->id);
-        $others['read_to'] = $own === null ? null : min((string) $others['read_to'], (string) $own->created_at);
+        // Receipts turned off, a request not yet accepted and a block stay hidden, as
+        // in the ticks themselves. A read later than the newest message moves none.
+        $ticks = $mine !== null && $recent->firstWhere('participant_id', $mine->id) !== null
+            ? app(MessageReceipts::class)->covered($this->viewer, [$id])
+            : null;
 
         $state = [
             $conversation->getRawOriginal('updated_at'),
@@ -72,8 +76,9 @@ final readonly class ChangeDigest
             $conversation->isGroup() ? $conversation->group()->toBase()->value('updated_at') : null,
             $recent->all(),
             // A message deleted further up leaves the newest ones as they are.
-            $message->newQueryWithoutScopes()->where('conversation_id', $id)->count(),
+            (new MessageHistory($conversation))->visibleCount(),
             $others,
+            $ticks,
             $mine,
         ];
 
@@ -85,7 +90,8 @@ final readonly class ChangeDigest
         }
 
         if ($this->panel->hasMessagePinning()) {
-            $state[] = $this->totals(Pin::query()->where('conversation_id', $id), 'count(*) as total, max(id) as newest');
+            // Another member's pin for themselves alone is not the viewer's to know of.
+            $state[] = $this->totals(Pin::query()->where('conversation_id', $id)->shownTo($mine?->id), 'count(*) as total, max(id) as newest');
         }
 
         if ($this->panel->hasReplyMarks()) {
