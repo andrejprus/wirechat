@@ -12,6 +12,10 @@ trait HasBroadcasting
 
     protected string|Closure $eventsQueue = 'default';
 
+    /**
+     * Without it, the open chat and the chat list ask every few seconds, while
+     * the page is visible, whether anything changed.
+     */
     public function broadcasting(bool|Closure $condition = true): static
     {
         $this->hasBroadcasting = $condition;

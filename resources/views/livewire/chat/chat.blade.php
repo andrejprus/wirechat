@@ -1,6 +1,7 @@
 <div x-data="wirechatChat(@js($conversation->id), @js($this->panel()->hasBroadcasting()), @js($hasEmojiPicker))"
     data-wc-chat-root
     data-wc-presence-scope="{{ $this->panel()->getId() }}:{{ $this->wirechatViewer }}"
+    @isset($changesUrl) data-wc-changes="{{ $changesUrl }}" data-wc-digest="{{ $changesDigest }}" @endisset
     @wc-panel-denied.window="onPanelDenied($event)"
     @wc-jump.window="jumpHere($event)"
     x-show.important="!accessDenied" class="{{ trim('w-full transition wc-scrollbar-theme bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] overflow-hidden h-full relative '.$this->getUiClass()) }}"

@@ -1,4 +1,5 @@
 import { containingWidget, conversationRow } from './dom';
+import { watchChanges } from './changes';
 import { component, type ChatEvent, type Id } from './alpine';
 import { panelAccess, type AccessWire } from './access';
 import { disposer } from './disposer';
@@ -16,7 +17,11 @@ interface Chats extends AccessWire {
     loadMore(): Promise<void>;
     loadNewer(): Promise<void>;
     refreshLoadedChats(): Promise<void>;
+    refreshComponent(event: { is_request: boolean }): Promise<void>;
 }
+
+/** How often the list asks for news on a panel without broadcasting. */
+const checkEvery = 8000;
 
 /** Where the rows in view sit, so a changed list can be put back under the reader. */
 interface Anchor {
@@ -56,6 +61,8 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
         init() {
             const { wcPresenceScope: scope, wcDraftLabel: label } = this.$el.dataset ?? {};
             if (scope && label) stops.add(paintDrafts(this.$el, scope, label));
+            // Only a root without broadcasting says where to ask. The answer is read as a notification is.
+            stops.add(watchChanges(this.$el, checkEvery, () => this.$wire.refreshComponent({ is_request: false })));
             this.keepScrollPosition();
             stops.add(fadeNewRows(this.$el, 'li'));
             if (pendingId != null) {

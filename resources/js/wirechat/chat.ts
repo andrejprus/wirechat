@@ -1,4 +1,5 @@
 import { releaseIdleChannels } from './channels';
+import { watchChanges } from './changes';
 import { component, type Id } from './alpine';
 import { disposer } from './disposer';
 import { panelAccess, type AccessWire } from './access';
@@ -12,9 +13,13 @@ interface Chat extends AccessWire {
     jumpToMessage(id: number): Promise<void>;
 }
 
+/** How often an open chat asks for news on a panel without broadcasting. */
+const checkEvery = 4000;
+
 // Earlier published views pass a picker URL instead of a feature flag.
 export function wirechatChat(conversationId: Id, broadcasting: boolean, picker: boolean | string | null) {
     const realtime = disposer();
+    let stopChecking: (() => void) | undefined;
     let initialTimer: number;
     let initialFrame: number;
 
@@ -29,6 +34,9 @@ export function wirechatChat(conversationId: Id, broadcasting: boolean, picker: 
 
         init() {
             if (broadcasting) this.startRealtimeSync();
+            // Only a root without broadcasting says where to ask. The answer reads as a reconnect does.
+            stopChecking?.();
+            stopChecking = watchChanges(this.$el, checkEvery, () => this.$wire.resyncConversation());
 
             // Chat may mount after page load, including during wire:navigate.
             navigator.serviceWorker?.controller?.postMessage({
@@ -89,6 +97,7 @@ export function wirechatChat(conversationId: Id, broadcasting: boolean, picker: 
         destroy() {
             clearTimeout(initialTimer);
             cancelAnimationFrame(initialFrame);
+            stopChecking?.();
             realtime.dispose();
             // Livewire stops this chat's listeners without leaving its channel.
             releaseIdleChannels();

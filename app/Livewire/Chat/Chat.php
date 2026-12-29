@@ -34,6 +34,7 @@ use Wirechat\Wirechat\Helpers\Helper;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Concerns\AnnouncesMemberCount;
+use Wirechat\Wirechat\Livewire\Concerns\ChecksForChanges;
 use Wirechat\Wirechat\Livewire\Concerns\ChecksUploadProperties;
 use Wirechat\Wirechat\Livewire\Concerns\ComposesReplies;
 use Wirechat\Wirechat\Livewire\Concerns\ComposesUploads;
@@ -94,6 +95,7 @@ use Wirechat\Wirechat\View\Composers\ComponentViewData;
 class Chat extends Component
 {
     use AnnouncesMemberCount;
+    use ChecksForChanges;
     use ChecksUploadProperties;
     use ComposesReplies;
     use ComposesUploads;
@@ -1440,6 +1442,7 @@ class Chat extends Component
         // Read before opening marks the chat read.
         $this->unreadSpan = $this->unreadSpan();
         $this->finalizeConversationState();
+        $this->noteMountedDigest($this->conversation);
         $this->readAccessChecked = true;
         $this->loadLatestWindow();
         $this->readAccessChecked = false;
@@ -1966,6 +1969,8 @@ class Chat extends Component
             // Only a current member is told how many there are.
             'memberCount' => $this->conversation->isGroup() && $this->authParticipant ? $this->memberCountText($this->conversation) : null,
             'focusMessageEditor' => $this->focusMessageEditor,
+            'changesUrl' => $this->changesUrl($this->conversation),
+            'changesDigest' => $this->mountedDigest,
             'incomingMessageId' => $this->incomingMessageId !== null && $this->flattenLoadedMessages()->contains('id', $this->incomingMessageId)
                 ? $this->incomingMessageId
                 : null,

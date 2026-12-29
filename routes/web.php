@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Wirechat\Wirechat\Http\Controllers\AttachmentController;
 use Wirechat\Wirechat\Http\Controllers\AttachmentImageController;
+use Wirechat\Wirechat\Http\Controllers\ChangesController;
 use Wirechat\Wirechat\Http\Controllers\DeviceFeedController;
 use Wirechat\Wirechat\Http\Controllers\GroupPhotoController;
 use Wirechat\Wirechat\Http\Controllers\GroupRulesController;
@@ -109,6 +110,15 @@ Route::name('wirechat.')
                     ["wirechat.panelAccess:{$panel->getId()}", 'throttle:120,1,wirechat-device'],
                 ))
                 ->name("device.{$panel->getId()}");
+
+            // What an open page of a panel without broadcasting asks every few seconds.
+            Route::get('wirechat/changes/'.$segment.'/{conversation?}', ChangesController::class)
+                ->middleware(array_merge(
+                    ['web', "wirechat.setPanel:{$panel->getId()}"],
+                    $panel->getMiddleware(),
+                    ["wirechat.panelAccess:{$panel->getId()}", 'throttle:240,1,wirechat-changes'],
+                ))
+                ->name("changes.{$panel->getId()}");
 
             // Heartbeat and typing of the panel's pages and widgets.
             if ($panel->hasPresence()) {

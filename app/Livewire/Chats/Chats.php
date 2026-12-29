@@ -17,6 +17,7 @@ use Wirechat\Wirechat\Enums\WaitingReplyDelay;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\ChatRowActions;
+use Wirechat\Wirechat\Livewire\Concerns\ChecksForChanges;
 use Wirechat\Wirechat\Livewire\Concerns\FiltersByContactList;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
@@ -52,6 +53,7 @@ use Wirechat\Wirechat\View\Composers\ConversationList;
 class Chats extends Component
 {
     use ChatRowActions;
+    use ChecksForChanges;
     use FiltersByContactList;
     use HasPanel, InteractsWithUI, Widget;
     use ReceivesLiveUpdates;
@@ -211,6 +213,12 @@ class Chats extends Component
         $this->cursorId = null;
         $this->windowStart = null;
         $this->canLoadMore = false;
+
+        // The rows are read by the first render. The panel's check also runs after this method.
+        if ($panel !== null && ! $panel->hasBroadcasting()) {
+            $this->initializePanel($this->panel);
+            $this->noteMountedDigest();
+        }
     }
 
     /** A page may render more than one panel. Leave another panel's handoff intact. */
@@ -897,7 +905,7 @@ class Chats extends Component
         $this->rowsSignature = null;
         $this->rootConversations = $data['conversations'] ?? null;
 
-        return [];
+        return ['changesUrl' => $this->changesUrl(), 'changesDigest' => $this->mountedDigest];
     }
 
     /** Published roots without this include retain their ordinary render. */
