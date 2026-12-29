@@ -3705,7 +3705,6 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
     font-variant-numeric: tabular-nums;
     color: var(--color-zinc-500);
 }
-
 .dark .wc-split-counter {
     color: var(--color-zinc-400);
 }
@@ -3713,7 +3712,6 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
 .wc-split-counter[data-over="true"] {
     color: var(--color-red-600);
 }
-
 .dark .wc-split-counter[data-over="true"] {
     color: var(--color-red-400);
 }
