@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.55**
+**Current version 15.56**
 
 ## 2026-12-30
 
 ### Behind the scenes
 
+- **15.56** · Move the opening of a chat behind its PIN into an action
 - **15.55** · Move the locking of a chat into an action
 - **15.54** · Clear, delete and leave a listed chat with the open chat's actions
 - **15.53** · Move the adding of a listed chat to a list into an action

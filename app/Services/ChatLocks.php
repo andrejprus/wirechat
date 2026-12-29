@@ -139,6 +139,31 @@ class ChatLocks
         return ['ok' => true, 'wait' => 0];
     }
 
+    /** @phpstan-assert-if-true string $pin */
+    public function isPin(#[\SensitiveParameter] mixed $pin): bool
+    {
+        return is_string($pin) && preg_match(self::PIN_PATTERN, $pin) === 1;
+    }
+
+    /**
+     * Why an entry does not open the lock, as the person reads it; null where it
+     * does. A wrong PIN is counted, what cannot be a PIN is not.
+     */
+    public function refusal(object $lock, #[\SensitiveParameter] mixed $pin): ?string
+    {
+        if (! $this->isPin($pin)) {
+            return __('wirechat::chat_lock.digits');
+        }
+
+        ['ok' => $ok, 'wait' => $wait] = $this->attempt($lock, $pin);
+
+        if ($ok) {
+            return null;
+        }
+
+        return $wait > 0 ? __('wirechat::chat_lock.wait', ['seconds' => $wait]) : __('wirechat::chat_lock.wrong');
+    }
+
     public function unlock(object $lock): void
     {
         if (($key = $this->key($lock)) !== null) {

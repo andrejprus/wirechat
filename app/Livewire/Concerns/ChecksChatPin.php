@@ -9,19 +9,13 @@ trait ChecksChatPin
 {
     protected function passesPin(object $lock, mixed $pin, string $field): bool
     {
-        if (! $this->wellFormedPin($pin, $field)) {
-            return false;
+        $refusal = app(ChatLocks::class)->refusal($lock, $pin);
+
+        if ($refusal !== null) {
+            $this->addError($field, $refusal);
         }
 
-        ['ok' => $ok, 'wait' => $wait] = app(ChatLocks::class)->attempt($lock, $pin);
-
-        if (! $ok) {
-            $this->addError($field, $wait > 0
-                ? __('wirechat::chat_lock.wait', ['seconds' => $wait])
-                : __('wirechat::chat_lock.wrong'));
-        }
-
-        return $ok;
+        return $refusal === null;
     }
 
     /**
@@ -31,7 +25,7 @@ trait ChecksChatPin
      */
     private function wellFormedPin(mixed $pin, string $field): bool
     {
-        if (is_string($pin) && preg_match(ChatLocks::PIN_PATTERN, $pin) === 1) {
+        if (app(ChatLocks::class)->isPin($pin)) {
             return true;
         }
 

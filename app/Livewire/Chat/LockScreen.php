@@ -6,20 +6,17 @@ use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
-use Wirechat\Wirechat\Contracts\ConfirmsAccountPassword;
+use Wirechat\Wirechat\Actions\Chats\UnlockChat;
 use Wirechat\Wirechat\Facades\Wirechat;
-use Wirechat\Wirechat\Livewire\Concerns\ChecksChatPin;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\SecretChats;
-use Wirechat\Wirechat\Support\Access;
 
 /** Stands where a chat with a PIN would be. It reads none of its messages. */
 class LockScreen extends Component
 {
-    use ChecksChatPin;
     use HasPanel;
     use Widget;
 
@@ -46,17 +43,14 @@ class LockScreen extends Component
         return Wirechat::conversationModel()::query()->whereKey($given)->firstOrFail();
     }
 
-    public function unlock(mixed $pin): void
+    public function unlock(#[\SensitiveParameter] mixed $pin): void
     {
-        $locks = app(ChatLocks::class);
-        $lock = $locks->find($this->conversation->getKey(), $this->viewer());
+        $refusal = app(UnlockChat::class)->withPin(auth()->user(), $this->conversation, $pin);
 
-        if ($lock !== null) {
-            if (! $this->passesPin($lock, $pin, 'pin')) {
-                return;
-            }
+        if ($refusal !== null) {
+            $this->addError('pin', $refusal);
 
-            $locks->unlock($lock);
+            return;
         }
 
         $this->open();
@@ -72,22 +66,14 @@ class LockScreen extends Component
     }
 
     /** Takes the PIN off once the account password is confirmed. */
-    public function forgot(mixed $password): void
+    public function forgot(#[\SensitiveParameter] mixed $password): void
     {
-        $user = $this->viewer();
-        $refusal = app(ConfirmsAccountPassword::class)->refusal($user, is_string($password) ? $password : '');
+        $refusal = app(UnlockChat::class)->withPassword(auth()->user(), $this->conversation, $password);
 
         if ($refusal !== null) {
             $this->addError('password', $refusal);
 
             return;
-        }
-
-        $locks = app(ChatLocks::class);
-        $lock = $locks->find($this->conversation->getKey(), $user);
-
-        if ($lock !== null) {
-            $locks->remove($lock);
         }
 
         $this->open();
@@ -109,12 +95,7 @@ class LockScreen extends Component
 
     private function viewer(): Model
     {
-        $user = auth()->user();
-        abort_unless($user instanceof Model, 401);
-        abort_unless(Access::conversation($user, 'viewChat', $this->conversation)
-            && $user->belongsToConversation($this->conversation), 403);
-
-        return $user;
+        return app(UnlockChat::class)->member(auth()->user(), $this->conversation);
     }
 
     private function open(): void
