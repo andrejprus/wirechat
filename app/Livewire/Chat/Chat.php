@@ -19,6 +19,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Wirechat\Wirechat\Actions\Chats\MuteChat;
 use Wirechat\Wirechat\Actions\Chats\OpenPrivateChat;
 use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Actions\Messages\ToggleReaction;
@@ -69,7 +70,6 @@ use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\BrowserId;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\MessageWindow;
-use Wirechat\Wirechat\Support\Mute;
 use Wirechat\Wirechat\Support\ParticipantChannel;
 use Wirechat\Wirechat\Ui\Presenters\ChatHeaderPresenter;
 use Wirechat\Wirechat\Ui\Presenters\ChatMessagesPresenter;
@@ -473,26 +473,28 @@ class Chat extends Component
 
     public function muteConversation(mixed $duration): void
     {
-        abort_unless(in_array($duration, Mute::DURATIONS, true), 422);
+        app(MuteChat::class)->mute(
+            $this->auth, $this->authParticipant, $duration, $this->readableChat(...),
+        );
 
-        $this->setMute($duration);
+        $this->dispatch('refresh')->to(Chats::class);
         $this->notifyDone(__('wirechat::toasts.chat_muted'), key: 'chat-mute');
     }
 
     public function unmuteConversation(): void
     {
-        $this->setMute(null);
+        app(MuteChat::class)->unmute(
+            $this->auth, $this->authParticipant, $this->readableChat(...),
+        );
+
+        $this->dispatch('refresh')->to(Chats::class);
         $this->notifyDone(__('wirechat::toasts.chat_unmuted'), key: 'chat-mute');
     }
 
-    private function setMute(?string $duration): void
+    /** The chat, while the viewer may still read it. */
+    private function readableChat(): ?Conversation
     {
-        abort_unless(auth()->check() && $this->canStillRead(), 403);
-        abort_unless($this->authParticipant !== null && ! $this->conversation->isSelf()
-            && ! ($this->conversation->isPrivate() && $this->conversation->hasActiveMessageRequest()), 403);
-
-        Mute::set($this->authParticipant, $duration);
-        $this->dispatch('refresh')->to(Chats::class);
+        return $this->canStillRead() ? $this->conversation : null;
     }
 
     /**
