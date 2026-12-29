@@ -166,7 +166,7 @@ class Send extends ModalComponent
                         ? auth()->user()->sendMessageRequestTo($member)
                         : auth()->user()->createConversationWith($member);
 
-                    abort_unless($target === null || Access::conversation(auth()->user(), 'sendMessage', $target), 403);
+                    abort_unless($target === null || Access::conversation(auth()->user(), 'sendMessage', $target, null, $target->isPrivate() ? $member : null), 403);
 
                     return $target;
                 });
