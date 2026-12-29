@@ -123,6 +123,58 @@ function wc_write(string $target, int $offset, string $bytes): void
     wc_must(fclose($handle), 'A file could not be saved.');
 }
 
+/**
+ * A .env with the given settings in it. A line that sets one of them is written anew, one that is
+ * missing is added at the end; every other byte stays. Lines are told apart as phpdotenv does it:
+ * a value in double quotes may run over several of them.
+ *
+ * @param  array<string, string>  $settings
+ */
+function wc_settings(string $contents, array $settings): string
+{
+    $result = '';
+    $missing = $settings;
+    $open = false;   // inside a quoted value
+    $dropped = false;   // of a setting that has just been written anew
+
+    foreach ((array) preg_split('/(?<=\n)|(?<=\r)(?!\n)/', $contents, -1, PREG_SPLIT_NO_EMPTY) as $line) {
+        $text = rtrim($line, "\r\n");
+        $quotes = preg_match_all('/(?<!\\\\)"/', str_replace('\\\\', '', $text));
+
+        if ($open) {
+            $open = $quotes === 0;
+            $result .= $dropped ? '' : $line;
+
+            continue;
+        }
+
+        $value = strpos($text, '="');
+        $comment = strpos($text, '#');
+        $open = $value !== false && ($comment === false || $comment > $value) && $quotes < 2;
+        $dropped = false;
+
+        if (preg_match('~\A[ \t]*(?:export[ \t]+)?([A-Z][A-Z0-9_]*)[ \t]*=~', $text, $match) === 1 && isset($settings[$match[1]])) {
+            $result .= $match[0].$settings[$match[1]].substr($line, strlen($text));
+            unset($missing[$match[1]]);
+            $dropped = $open;
+        } else {
+            $result .= $line;
+        }
+    }
+
+    wc_must(! $open, 'The .env of the server has a quoted value that is never closed.');
+
+    if ($missing !== [] && $result !== '' && ! str_ends_with($result, "\n")) {
+        $result .= "\n";
+    }
+
+    foreach ($missing as $name => $value) {
+        $result .= $name.'='.$value."\n";
+    }
+
+    return $result;
+}
+
 /** Puts a folder in the place of the live one; what was there waits for the end. */
 function wc_swap(string $from, string $to, string $aside): void
 {
@@ -271,6 +323,9 @@ try {
             wc_folder($base.'/'.$folder);
         }
 
+        // Who is signed in lies here, on a host that other accounts share.
+        wc_must(chmod($base.'/storage/framework/sessions', 0700), 'The folder of the sessions could not be closed.');
+
         foreach ((array) glob($base.'/bootstrap/cache/*.php') as $cached) {
             @unlink($cached);
         }
@@ -361,6 +416,33 @@ try {
         }
 
         wc_must(file_put_contents($base.'/.deploy/data-seeded', gmdate('c')."\n") !== false, 'The data marker could not be written.');
+    } elseif ($step === 'env') {
+        // The settings the deploy owns, on every run. No value is ever echoed.
+        $file = $base.'/.env';
+        $sent = '';
+
+        foreach ($job['env']['members'] as $member) {
+            foreach (wc_records($base.'/'.$job['env']['file'], $member) as [, , , , $bytes]) {
+                $sent .= $bytes;
+            }
+        }
+
+        $settings = json_decode($sent, true);
+        wc_must(is_array($settings) && $settings !== [], 'The settings of this deploy did not arrive.');
+        $before = is_file($file) ? file_get_contents($file) : false;
+        wc_must($before !== false, 'The .env of the server is not there.');
+        $after = wc_settings($before, $settings);
+
+        if ($after !== $before) {
+            $new = $file.'.wc-new';
+            @unlink($new);
+            // Closed to others before it holds anything, and in place in one step.
+            $written = touch($new) && chmod($new, 0600) && file_put_contents($new, $after) === strlen($after) && rename($new, $file);
+            @unlink($new);
+            wc_must($written, 'The .env of the server could not be written.');
+        }
+
+        wc_must(chmod($file, 0600), 'The .env of the server could not be closed.');
     } elseif ($step === 'finish') {
         // Migrating a missing database would create an empty one, which would then pass for the data.
         wc_must(is_file($database), 'The database is not there.');

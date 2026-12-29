@@ -10,10 +10,17 @@ Standard library only, for /usr/bin/python3 -I. Asks nothing. Writes deploy.log 
 Reads DEPLOY_SITE_URL, DEPLOY_FTP_HOST, DEPLOY_FTP_USER and DEPLOY_FTP_PASSWORD from the
 environment.
 
+What is sent comes from the commit that is checked out: the PHP package, the front-end build,
+the Android app and the server's own scripts (deploy/server/). Uncommitted changes stop
+nothing; the run lists them as not included. This script itself and node_modules are used as
+they are in the folder.
+
 What is on the server afterwards: the web folder of the site holds public/ with a front
 controller of its own, the application lives above or beside it behind rules that refuse
 every request. Data (.env, keys/, storage/app, the database) is sent once, when the server
 has no database, and never again: .deploy/seeded.json on this Mac remembers that it was.
+Of the server's .env every run rewrites the few settings the deploy owns (owned_env) and
+leaves each other line as it is, byte for byte.
 A folder of the hosting that no deploy has set up is only used when nothing in it could be
 damaged. The web folder answers to the site's own name only, also where the hosting's main
 domain serves it too. The scheduled tasks run from the cron job of the hosting panel, which
@@ -53,8 +60,8 @@ from urllib.parse import quote, urlencode, urljoin, urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / '.deploy'
 STAGE = WORK / 'stage'
+APK_STAGE = WORK / 'apk-build'
 LOG = ROOT / 'deploy.log'
-TEMPLATES = ROOT / 'deploy' / 'server'
 DATABASE = ROOT / 'database' / 'database.sqlite'
 IDENTITY = ROOT / 'storage' / 'app' / 'private' / 'android' / 'identity.key'
 ENVKIT = Path.home() / 'Library' / 'Application Support' / 'envkit'
@@ -68,7 +75,7 @@ APPLICATION_LEFTOVERS = {'.deploy', '.ftpquota'}
 WEB_DEFAULTS = {'.DS_Store', '.ftpquota', '.htaccess', '.user.ini', '.well-known', 'cgi-bin', 'error_log', 'php.ini',
                 'wirechat-app'}
 
-# The files a deploy writes itself. They do not make the tree "unfinished".
+# The files a deploy writes itself: the release the next build counts on from, never "unfinished".
 BUILT_BY_DEPLOY = {'android/version', 'android/release.json', 'android/apk/Wirechat.apk'}
 
 # What of the committed tree the server gets. vendor/ and the built assets are added to it.
@@ -303,6 +310,31 @@ def lint(code: bytes) -> None:
     run([TOOLS['php'], '-l'], ('проверка PHP-скрипта', 'checking a PHP script'), stdin=code, quiet=True)
 
 
+COMMIT = ''  # what this run sends: read once, so that a commit made meanwhile changes nothing
+
+
+def pin_commit() -> None:
+    global COMMIT
+    COMMIT = git('rev-parse', 'HEAD').decode().strip()
+
+
+def committed(path: str) -> bytes:
+    """A file as the commit holds it: what is sent is never read from the folder."""
+    return git('cat-file', 'blob', f'{COMMIT}:{path}')
+
+
+def committed_files(folder: str) -> list:
+    """(path, mode, object) of every file of the commit below a folder."""
+    found = []
+    for entry in git('ls-tree', '-r', '-z', '--full-tree', COMMIT, '--', folder).split(b'\0'):
+        if entry:
+            meta, raw_path = entry.split(b'\t', 1)
+            mode, kind, name = meta.split()
+            if kind == b'blob' and mode != b'120000':
+                found.append((raw_path.decode('utf-8'), 0o755 if mode == b'100755' else 0o644, name))
+    return found
+
+
 # --- local gates ---------------------------------------------------------------------------
 
 class Settings:
@@ -328,8 +360,9 @@ def check_settings(settings: Settings) -> None:
                    'Fix DEPLOY_SITE_URL in deploy.command: it must be https://name without a path.')
 
 
-def check_tree() -> None:
-    entries = git('status', '--porcelain=v1', '-z', '--untracked-files=no').split(b'\0')
+def uncommitted() -> list:
+    """What the folder holds that the commit does not: none of it is sent."""
+    entries = git('status', '--porcelain=v1', '-z', '--untracked-files=all').split(b'\0')
     changed = []
     while entries:
         entry = entries.pop(0)
@@ -338,14 +371,23 @@ def check_tree() -> None:
         if entry[:1] in (b'R', b'C'):
             entries.pop(0)
         changed.append(entry[3:].decode('utf-8', 'replace'))
-    changed = [path for path in changed if path not in BUILT_BY_DEPLOY]
-    # The APK is built from the folder as it is, new files included.
-    changed += [path for path in git('ls-files', '-z', '--others', '--exclude-standard', '--', 'android')
-                .decode('utf-8', 'replace').split('\0') if path]
-    if changed:
-        names = ', '.join(changed[:5]) + (f' (+{len(changed) - 5})' if len(changed) > 5 else '')
-        raise Stop(f'Сначала закоммитьте незаконченные изменения ({names}), затем запустите снова.',
-                   f'Commit the unfinished changes first ({names}), then run it again.')
+    return sorted(path for path in changed if path not in BUILT_BY_DEPLOY)
+
+
+def warn_uncommitted() -> None:
+    changed = uncommitted()
+    if not changed:
+        return
+    note('not included: ' + ', '.join(changed))
+    names = ', '.join(changed[:12]) + (f' (+{len(changed) - 12}, deploy.log)' if len(changed) > 12 else '')
+    say(f'ВНИМАНИЕ: отправляется коммит {COMMIT[:8]}, незакоммиченное не входит ({len(changed)}): {names}.',
+        f'WARNING: commit {COMMIT[:8]} is sent; uncommitted changes are not included ({len(changed)}): {names}.')
+    if 'deploy/deploy.py' in changed:
+        say('ВНИМАНИЕ: сам deploy.py изменен и работает так, как лежит в папке.',
+            'WARNING: deploy.py itself is changed and runs as it is in the folder.')
+    if {'package.json', 'package-lock.json'} & set(changed):
+        say('ВНИМАНИЕ: фронтенд собирается с библиотеками из node_modules, они могут отличаться от коммита.',
+            'WARNING: the front end is built with node_modules, which may differ from the commit.')
 
 
 def read_env() -> dict:
@@ -391,17 +433,21 @@ def check_local_data() -> tuple:
 
 
 def check_android() -> None:
-    missing = [path for path in ('android/.signing/wirechat.p12', 'android/.signing/password',
-                                 'android/apk/Wirechat.apk', 'android/release.json', 'android/version',
-                                 'android/build.sh', 'android/verify.sh', 'android/gradlew')
+    held = {path for path, _, _ in committed_files('android')}
+    # The signing key is never committed; everything else the app is built from is.
+    missing = [path for path in ('android/.signing/wirechat.p12', 'android/.signing/password')
                if not (ROOT / path).is_file()]
+    missing += [path for path in ('android/apk/Wirechat.apk', 'android/release.json', 'android/version',
+                                  'android/environment.sh', 'android/build.sh', 'android/verify.sh', 'android/gradlew')
+                if path not in held]
     if missing:
         names = ', '.join(missing)
         raise Stop(f'Верните файлы Android-сборки: {names}.', f'Restore the files of the Android build: {names}.')
-    script = ('. ./environment.sh; for tool in apksigner zipalign aapt2 keytool java node python3 curl openssl; do '
-              'command -v "$tool" >/dev/null || { echo "missing $tool"; exit 0; }; done; java -version 2>&1')
-    output = run(['/bin/bash', '-c', script], ('проверка Android SDK', 'checking the Android SDK'),
-                 cwd=ROOT / 'android').decode('utf-8', 'replace')
+    script = committed('android/environment.sh').decode('utf-8') + (
+        '\nfor tool in apksigner zipalign aapt2 keytool java node python3 curl openssl; do '
+        'command -v "$tool" >/dev/null || { echo "missing $tool"; exit 0; }; done; java -version 2>&1')
+    output = run(['/bin/bash', '-c', script],
+                 ('проверка Android SDK', 'checking the Android SDK')).decode('utf-8', 'replace')
     if 'missing ' in output or not re.search(r'version "21[."]', output):
         raise Stop('Установите JDK 21 и Android SDK с build-tools 36.0.0 (см. android/README.md).',
                    'Install JDK 21 and the Android SDK with build-tools 36.0.0 (see android/README.md).')
@@ -450,37 +496,30 @@ def clear_stage() -> None:
         shutil.rmtree(STAGE)
 
 
-def export(commit: str) -> list:
-    """The committed tree, read object by object: `git archive` would leave the application out."""
-    wanted = []
-    for entry in git('ls-tree', '-r', '-z', '--full-tree', commit).split(b'\0'):
-        if not entry:
-            continue
-        meta, raw_path = entry.split(b'\t', 1)
-        mode, kind, name = meta.split()
-        path = raw_path.decode('utf-8')
-        if kind == b'blob' and mode != b'120000' and not path.startswith(UNSHIPPED):
-            wanted.append((path, name, 0o755 if mode == b'100755' else 0o644))
+def export(folder: str, target: Path, accept) -> list:
+    """The committed files below a folder, read object by object: `git archive` would leave the
+    application out."""
+    wanted = [(path, name, mode) for path, mode, name in committed_files(folder) if accept(path)]
     blobs = git('cat-file', '--batch', stdin=b''.join(name + b'\n' for _, name, _ in wanted))
     at = 0
     for path, _, mode in wanted:
         end = blobs.index(b'\n', at)
         size = int(blobs[at:end].split()[2])
-        target = STAGE / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(blobs[end + 1:end + 1 + size])
-        target.chmod(mode)
+        file = target / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_bytes(blobs[end + 1:end + 1 + size])
+        file.chmod(mode)
         at = end + size + 2
     return wanted
 
 
-def build_package(settings: Settings, commit: str) -> dict:
+def build_package(settings: Settings) -> dict:
     """Server path to (file on this Mac, mode). Built under .deploy/, the live folders stay as they are."""
     if not (ROOT / 'node_modules').is_dir():
         raise Stop('Выполните npm ci в папке проекта.', 'Run npm ci in the project folder.')
     clear_stage()
     STAGE.mkdir(parents=True)
-    wanted = export(commit)
+    wanted = export('.', STAGE, lambda path: not path.startswith(UNSHIPPED))
     run(composer_command() + ['install', '--no-dev', '--no-scripts', '--no-plugins', '--prefer-dist',
                               '--optimize-autoloader', '--no-interaction', '--no-progress'],
         ('установка PHP-библиотек', 'installing the PHP libraries'), cwd=STAGE)
@@ -521,26 +560,37 @@ def rehearse(settings: Settings, files: dict) -> None:
     shutil.rmtree(folder, ignore_errors=True)
     (app / '.deploy').mkdir(parents=True)
     try:
-        pack = Pack(code_entries(files, 'wirechat-app'))
-        with open(app / '.deploy' / 'code.pack', 'wb') as archive:
-            for chunk in iter(lambda: pack.read(MIB), b''):
-                archive.write(chunk)
         token = secrets.token_hex(16)
         job = {'id': 'rehearsal', 'base': 'wirechat-app', 'token': digest(token.encode()),
-               'expires': int(time.time()) + 900, 'code': {'file': '.deploy/code.pack', 'members': pack.members}}
+               'expires': int(time.time()) + 900}
+        for kind, entries in (('code', code_entries(files, 'wirechat-app')), ('env', env_entries(settings))):
+            pack = Pack(entries)
+            with open(app / '.deploy' / f'{kind}.pack', 'wb') as archive:
+                for chunk in iter(lambda: pack.read(MIB), b''):
+                    archive.write(chunk)
+            job[kind] = {'file': f'.deploy/{kind}.pack', 'members': pack.members}
         (web / 'runner.php').write_bytes(render('runner.php', job))
         request = ('$_SERVER["REQUEST_METHOD"] = "POST"; '
                    '$_POST = ["token" => $argv[1], "step" => $argv[2], "index" => $argv[3]]; require "runner.php";')
-        steps = [('code', part) for part in range(len(pack.members))]
-        steps += [('idle', 0), ('maintenance', 0), ('swap', 0)]
-        for step, index in steps:
+
+        def step(name: str, index: int = 0) -> None:
             # As on a host that has switched off what the script can live without.
             answer = run([TOOLS['php'], '-d', 'disable_functions=ignore_user_abort,set_time_limit', '-r', request,
-                          '--', token, step, index], what, cwd=web, quiet=True)
+                          '--', token, name, index], what, cwd=web, quiet=True)
             if not (Reply(200, {}, answer).json() or {}).get('ok'):
                 note(answer.decode('utf-8', 'replace')[-500:])
-                raise Stop(f'Передайте разработчику deploy.log: серверный шаг «{step}» не работает.',
-                           f'Give deploy.log to the developer: the server step "{step}" does not work.')
+                raise Stop(f'Передайте разработчику deploy.log: серверный шаг «{name}» не работает.',
+                           f'Give deploy.log to the developer: the server step "{name}" does not work.')
+
+        for part in range(len(job['code']['members'])):
+            step('code', part)
+        step('idle')
+        step('maintenance')
+        step('swap')
+        if (app / 'storage' / 'framework' / 'sessions').stat().st_mode & 0o777 != 0o700:
+            raise Stop('Передайте разработчику: папка сессий на сервере открыта другим.',
+                       'Tell the developer: the folder of the sessions is left open to others.')
+        rehearse_env(settings, app / '.env', step)
         # In one process, as the server's last step does it.
         compile_all = (
             'require "vendor/autoload.php"; $app = require getcwd()."/bootstrap/app.php"; '
@@ -580,6 +630,28 @@ def rehearse(settings: Settings, files: dict) -> None:
                        'Tell the developer: a second database appeared while checking the package.')
     finally:
         shutil.rmtree(folder, ignore_errors=True)
+
+
+def rehearse_env(settings: Settings, path: Path, step) -> None:
+    """The server step that rewrites the deploy's own settings, run on an invented .env: its own
+    keys old, doubled, missing and hidden in a comment or in another value, and lines that are not
+    its own. Twice, as a step that got no answer is sent again."""
+    before = (b'# by hand\r\nAPP_KEY=base64:rehearsal\nAPP_ENV=local\nexport APP_DEBUG=true\r\n'
+              b'APP_URL="http://old.example"\nMAIL_PASSWORD="a #b=c"\nHAND="two\nAPP_URL=inside a value\n"\n'
+              b'# CACHE_STORE=commented\nAPP_DEBUG=true\nSESSION_DRIVER=database')
+    after = (b'# by hand\r\nAPP_KEY=base64:rehearsal\nAPP_ENV=production\nexport APP_DEBUG=false\r\n'
+             b'APP_URL=' + settings.site.encode() + b'\nMAIL_PASSWORD="a #b=c"\nHAND="two\nAPP_URL=inside a value\n"\n'
+             b'# CACHE_STORE=commented\nAPP_DEBUG=false\nSESSION_DRIVER=file\nSESSION_SECURE_COOKIE=true\n'
+             b'CACHE_STORE=file\nQUEUE_CONNECTION=deferred\nBROADCAST_CONNECTION=null\n')
+    path.write_bytes(before)
+    path.chmod(0o644)
+    for _ in range(2):
+        step('env')
+        if path.read_bytes() != after or path.stat().st_mode & 0o777 != 0o600:
+            raise Stop('Передайте разработчику: шаг «env» меняет в .env не то или не закрывает его.',
+                       'Tell the developer: the step "env" changes the wrong lines of .env or leaves it open.')
+    # Its made-up settings take no part in what follows.
+    path.unlink()
 
 
 def verify_package(files: dict) -> None:
@@ -1007,7 +1079,7 @@ def write_web_rules(remote: Remote, settings: Settings, web: str, app: str, host
         ini = re.sub(r'; wc-deploy begin\n.*?; wc-deploy end\n', '', ini, flags=re.S)
         block = ''.join(f'{k}={v}\n' for k, v in limits.items())
         remote.put(ini_path, f'{ini}; wc-deploy begin\n{block}; wc-deploy end\n'.encode())
-    text = (TEMPLATES / 'web.htaccess').read_text(encoding='utf-8')
+    text = server_file('web.htaccess').decode('utf-8')
     text = text.replace('__HOST__', re.escape(urlsplit(settings.site).netloc))
     text = text.replace('__APPLICATION_RULE__', rule).replace('__PHP_VALUES__', '\n'.join(values))
     remote.put(path, (text + (kept + '\n' if kept else '')).encode())
@@ -1058,7 +1130,8 @@ def prove_closed(remote: Remote, settings: Settings, web: str, app: str, second:
     private = [
         f'wc-canary-{token}.txt', f'.env.wc-canary-{token}', f'keys/wc-canary-{token}.key',
         f'database/wc-canary-{token}.sqlite', f'database/wc-canary-{token}.gz',
-        f'storage/app/private/wc-canary-{token}.jpg', f'.deploy/wc-canary-{token}.zip',
+        f'storage/app/private/wc-canary-{token}.jpg', f'storage/framework/sessions/wc-canary-{token}',
+        f'.deploy/wc-canary-{token}.zip',
     ]
     marker = f'wc-private-{token}'.encode()
     control = f'wc-canary-control-{token}.txt'
@@ -1210,19 +1283,34 @@ def server_mailer(host: dict):
     return host['sendmail'] if host['proc_open'] else None
 
 
+def owned_env(settings: Settings) -> dict:
+    """The settings of the server's .env that belong to the deploy: every run writes them again.
+    All other lines there are the owner's."""
+    return {
+        'APP_ENV': 'production', 'APP_DEBUG': 'false', 'APP_URL': settings.site,
+        # Sessions in files: saving one on each request would take SQLite's write lock every time.
+        'SESSION_DRIVER': 'file', 'SESSION_SECURE_COOKIE': 'true', 'CACHE_STORE': 'file',
+        # Shared hosting runs no daemon: queued work runs after the response, and there is no Reverb.
+        'QUEUE_CONNECTION': 'deferred', 'BROADCAST_CONNECTION': 'null',
+    }
+
+
+def env_entries(settings: Settings):
+    """The same, as the pack that the server step "env" reads."""
+    data = json.dumps(owned_env(settings)).encode()
+    yield 'env', 0o600, len(data), [data]
+
+
 def server_env(settings: Settings, local: dict, host: dict) -> bytes:
-    """The settings of the server, written on the first deploy only. Kept in memory until sent."""
+    """The server's .env as the first deploy writes it. Kept in memory until sent."""
     name = urlsplit(settings.site).netloc
-    lines = ['# Written by deploy/deploy.py on the first deploy. Later deploys never change it.']
+    owned = owned_env(settings)
+    lines = ['# Written by deploy/deploy.py on the first deploy. Later deploys rewrite these only:',
+             '# ' + ', '.join(owned)]
     lines += [f'{key}={local[key]}' for key in COPIED_SETTINGS if key in local]
     mail = server_mailer(host)
     generated = {
-        'APP_ENV': 'production', 'APP_DEBUG': 'false', 'APP_URL': settings.site,
-        'SESSION_DRIVER': 'database', 'SESSION_SECURE_COOKIE': 'true', 'CACHE_STORE': 'file',
-        # Shared hosting runs no daemon: queued work runs after the response, and there is no Reverb.
-        'QUEUE_CONNECTION': 'deferred', 'BROADCAST_CONNECTION': 'null',
-        'REVERB_APP_ID': str(secrets.randbelow(900000) + 100000), 'REVERB_APP_KEY': secrets.token_hex(16),
-        'REVERB_APP_SECRET': secrets.token_hex(32), 'VITE_REVERB_APP_KEY': '',
+        **owned,
         'LOG_CHANNEL': 'daily', 'LOG_LEVEL': 'warning',
         'MAIL_MAILER': 'sendmail' if mail else 'log', 'MAIL_FROM_ADDRESS': f'noreply@{name}',
     }
@@ -1231,7 +1319,6 @@ def server_env(settings: Settings, local: dict, host: dict) -> bytes:
     # None: disk_free_space is switched off, so the application must not call it either.
     if host['free'] is None or host['free'] < 4096 * MIB:
         generated['WIRECHAT_MIN_FREE_MB'] = '0'
-    secret(generated['REVERB_APP_SECRET'])
     lines += [f'{key}={value}' for key, value in generated.items()]
     return ('\n'.join(lines) + '\n').encode()
 
@@ -1242,13 +1329,18 @@ def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def server_file(name: str) -> bytes:
+    """One of the server's own files, as committed."""
+    return committed(f'deploy/server/{name}')
+
+
 def render(template: str, job: dict) -> bytes:
-    return (TEMPLATES / template).read_bytes().replace(b'__JOB__', base64.b64encode(json.dumps(job).encode()))
+    return server_file(template).replace(b'__JOB__', base64.b64encode(json.dumps(job).encode()))
 
 
 def public_script(template: str, base: str) -> bytes:
     """A script of the web folder, told where the application lies."""
-    return (TEMPLATES / template).read_bytes().replace(b'__BASE__', base.encode())
+    return server_file(template).replace(b'__BASE__', base.encode())
 
 
 class Pack:
@@ -1518,7 +1610,7 @@ def prepare_host(remote: Remote, settings: Settings, web: str, app: str, skew: f
     clear_leftovers(remote, web, app)
     # The access rules first: the web folder's, then the application's own refusal.
     write_web_rules(remote, settings, web, app)
-    remote.put(posixpath.join(app, '.htaccess'), (TEMPLATES / 'app.htaccess').read_bytes())
+    remote.put(posixpath.join(app, '.htaccess'), server_file('app.htaccess'))
     check_rules_accepted(remote, settings, web)
     # The panel's page of a new subdomain gives way to the application.
     if holds_placeholder(remote, settings, web):
@@ -1578,7 +1670,7 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
                            f'Remove the other key {app}/{key_file} from the server: it does not fit this database.')
 
         run_id = secrets.token_hex(8)
-        job = {'id': run_id, 'base': base, 'code': None, 'files': None, 'database': None}
+        job = {'id': run_id, 'base': base, 'code': None, 'env': None, 'files': None, 'database': None}
 
         def upload(kind: str, entries) -> None:
             path = f'.deploy/{run_id}-{kind}.pack'
@@ -1590,6 +1682,7 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
 
         say('Отправляю код…', 'Sending the code…')
         upload('code', code_entries(files, base))
+        upload('env', env_entries(settings))
         if not seeded:
             say('Первый раз: отправляю настройки, ключ, файлы и базу. Это несколько минут.',
                 'First time: sending settings, key, files and database. This takes some minutes.')
@@ -1620,6 +1713,8 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
                 runner.step('database', index)
             runner.step('database-finish')
             record_seeding(settings, app)
+        # After the files, which on the first deploy bring the .env; before the settings are cached.
+        runner.step('env')
         answer = runner.step('finish', retries=0)
         sent.clear()
         if 'storage-link' in answer.get('notes', []):
@@ -1720,62 +1815,146 @@ def check_panel_cron(remote: Remote, settings: Settings, app: str) -> None:
 # --- the Android app -----------------------------------------------------------------------
 
 def android_sources() -> str:
-    listed = git('ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'android').decode('utf-8')
+    """The committed sources of the app as one number: whether it has to be built again."""
     checksum = hashlib.sha256()
-    for path in sorted(set(listed.split('\0'))):
-        if path and path not in BUILT_BY_DEPLOY and (ROOT / path).is_file():
-            checksum.update(path.encode() + b'\0' + digest((ROOT / path).read_bytes()).encode())
+    for path, mode, name in committed_files('android'):
+        if path not in BUILT_BY_DEPLOY:
+            checksum.update(f'{path}\0{mode}\0'.encode() + name + b'\n')
     return checksum.hexdigest()
 
 
-def built_apk() -> tuple:
-    apk = (ROOT / 'android' / 'apk' / 'Wirechat.apk').read_bytes()
-    release = json.loads((ROOT / 'android' / 'release.json').read_text(encoding='utf-8'))
-    version = (ROOT / 'android' / 'version').read_text(encoding='utf-8').strip()
+def built_apk(folder: Path) -> tuple:
+    """The release of an Android folder: what it says, the APK, and release.json as written."""
+    apk = (folder / 'apk' / 'Wirechat.apk').read_bytes()
+    described = (folder / 'release.json').read_bytes()
+    release = json.loads(described)
+    version = (folder / 'version').read_text(encoding='utf-8').strip()
     if release.get('sha256') != digest(apk) or release.get('size') != len(apk) or release.get('version') != version:
         raise Stop('Соберите APK заново (android/build.sh): release.json не описывает этот файл.',
                    'Build the APK again (android/build.sh): release.json does not describe this file.')
-    return release, apk
+    return release, apk, described
+
+
+def version_number(version: str) -> int:
+    return int(version.strip().replace('.', ''))
+
+
+# What a build notes about the server it was made for; android/verify.sh compares the APK with it.
+BUILD_STATE = ('.local/server', '.local/identity', '.local/pins/res/xml/network_security_config.xml')
+UNSIGNED_APK = 'app/build/outputs/apk/release/app-release-unsigned.apk'
+
+
+def clear_apk_stage() -> None:
+    # The link first: the signing key stays where it is.
+    link = APK_STAGE / 'android' / '.signing'
+    if link.is_symlink():
+        link.unlink()
+    if APK_STAGE.exists():
+        shutil.rmtree(APK_STAGE)
+
+
+def stage_android() -> Path:
+    """The Android folder as committed, under .deploy/, with what no commit holds: the signing key,
+    the release the next version counts on from and the notes of the last build."""
+    clear_apk_stage()
+    export('android', APK_STAGE, lambda path: True)
+    folder, live = APK_STAGE / 'android', ROOT / 'android'
+    (folder / '.signing').symlink_to(live / '.signing')
+    # The newest release, so that no version is given twice: the one in android/, unless the commit
+    # holds a later one.
+    with contextlib.suppress(OSError, ValueError, Stop):
+        if version_number(built_apk(live)[0]['version']) >= version_number((folder / 'version').read_text('utf-8')):
+            for name in BUILT_BY_DEPLOY:
+                shutil.copy(ROOT / name, APK_STAGE / name)
+    for name in BUILD_STATE:
+        if (live / name).is_file():
+            (folder / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(live / name, folder / name)
+    return folder
+
+
+def keep_build(folder: Path) -> None:
+    """A new build goes back to android/, where the site of this Mac offers it and the next version
+    counts on from it."""
+    live = ROOT / 'android'
+    with contextlib.suppress(OSError, ValueError, Stop):
+        # Somebody built a later one meanwhile: that one stays.
+        if version_number(built_apk(live)[0]['version']) > version_number(built_apk(folder)[0]['version']):
+            return
+    # release.json after the APK it names.
+    names = ['apk/Wirechat.apk', 'version', 'release.json', *BUILD_STATE]
+    # An older build output left there would no longer match the APK.
+    if (live / UNSIGNED_APK).is_file():
+        names.append(UNSIGNED_APK)
+    for name in names:
+        if (folder / name).is_file():
+            (live / name).parent.mkdir(parents=True, exist_ok=True)
+            # Under another name first, outside apk/: the check of the APK wants one file there.
+            shutil.copy(folder / name, WORK / 'tmp' / 'android-new')
+            os.replace(WORK / 'tmp' / 'android-new', live / name)
+    (live / '.local' / 'name').unlink(missing_ok=True)
+
+
+def check_android_sources() -> None:
+    """The folder the app is built from, made as a deploy makes it and read by the shell. Nothing is built."""
+    folder = stage_android()
+    try:
+        for name in ('build.sh', 'verify.sh', 'environment.sh'):
+            run(['/bin/bash', '-n', name], ('проверка Android-скриптов', 'checking the Android scripts'), cwd=folder)
+        built_apk(folder)
+        if not os.access(folder / 'gradlew', os.X_OK) or not (folder / '.signing' / 'wirechat.p12').is_file():
+            raise Stop('Передайте разработчику: папка сборки приложения неполная.',
+                       'Tell the developer: the folder the app is built from is incomplete.')
+    finally:
+        clear_apk_stage()
 
 
 def build_apk(settings: Settings, identity: str) -> tuple:
-    """An APK for this site and this server key; a LAN build never leaves this Mac."""
-    local = ROOT / 'android' / '.local'
+    """An APK of the committed sources for this site and this server key, built in a folder of its
+    own; a LAN build never leaves this Mac. Returns what built_apk() does."""
     record = WORK / 'apk.json'
     state = {'site': settings.site, 'identity': identity, 'sources': android_sources()}
+    folder = stage_android()
+    local = folder / '.local'
 
     def current() -> bool:
         try:
-            return (json.loads(record.read_text(encoding='utf-8')) == {**state, 'apk': built_apk()[0]['sha256']}
+            return (json.loads(record.read_text(encoding='utf-8')) == {**state, 'apk': built_apk(folder)[0]['sha256']}
                     and (local / 'server').read_text(encoding='utf-8').strip() == settings.site)
         except (OSError, ValueError, Stop):
             return False
 
-    if not current():
-        say('Собираю Android-приложение для сайта (несколько минут)…', 'Building the Android app for the site…')
-        run(['./android/build.sh', '--server', settings.site], ('сборка APK', 'building the APK'))
-    run(['./android/verify.sh'], ('проверка APK', 'verifying the APK'))
-    release, apk = built_apk()
-    built_for = (local / 'server').read_text(encoding='utf-8').strip()
-    pinned = (local / 'identity').read_text(encoding='utf-8').split() if (local / 'identity').is_file() else []
-    with zipfile.ZipFile(io.BytesIO(apk)) as archive:
-        lan = any(name.endswith('.pem') for name in archive.namelist())
-    if lan or built_for != settings.site or pinned != [settings.site, identity]:
-        raise Stop('Соберите APK заново: этот собран не для сайта, и на хостинг он не отправлен.',
-                   'Build the APK again: this one is not built for the site and was not sent to the hosting.')
-    record.write_text(json.dumps({**state, 'apk': release['sha256']}), encoding='utf-8')
-    return release, apk
+    try:
+        build = not current()
+        if build:
+            say('Собираю Android-приложение для сайта (несколько минут)…', 'Building the Android app for the site…')
+            run(['./build.sh', '--server', settings.site], ('сборка APK', 'building the APK'), cwd=folder)
+        run(['./verify.sh'], ('проверка APK', 'verifying the APK'), cwd=folder)
+        release, apk, described = built_apk(folder)
+        built_for = (local / 'server').read_text(encoding='utf-8').strip()
+        pinned = (local / 'identity').read_text(encoding='utf-8').split() if (local / 'identity').is_file() else []
+        with zipfile.ZipFile(io.BytesIO(apk)) as archive:
+            lan = any(name.endswith('.pem') for name in archive.namelist())
+        if lan or built_for != settings.site or pinned != [settings.site, identity]:
+            raise Stop('Соберите APK заново: этот собран не для сайта, и на хостинг он не отправлен.',
+                       'Build the APK again: this one is not built for the site and was not sent to the hosting.')
+        if build:
+            keep_build(folder)
+        record.write_text(json.dumps({**state, 'apk': release['sha256']}), encoding='utf-8')
+        return release, apk, described
+    finally:
+        clear_apk_stage()
 
 
 def publish_app(remote: Remote, settings: Settings, app: str) -> None:
     identity = check_health(settings)
-    release, apk = build_apk(settings, identity)
+    release, apk, described = build_apk(settings, identity)
     say(f'Публикую приложение версии {release["version"]}…', f'Publishing version {release["version"]} of the app…')
     folder = posixpath.join(app, 'android', 'apk')
     remote.make_folders(folder)
     remote.put(posixpath.join(folder, 'Wirechat.apk'), apk)
     # Last: it names the APK, and the server offers nothing while the two differ.
-    remote.put(posixpath.join(app, 'android', 'release.json'), (ROOT / 'android' / 'release.json').read_bytes())
+    remote.put(posixpath.join(app, 'android', 'release.json'), described)
     offered = fetch(settings.site + '/android/release')
     download = fetch(settings.site + '/android/Wirechat.apk')
     if offered.status != 200 or offered.json() != release or digest(download.body) != release['sha256']:
@@ -1806,12 +1985,15 @@ def gates(settings: Settings) -> tuple:
         return False
 
     configured = gate('settings', 'настройки запуска', 'the settings of this run', check_settings, settings)
-    if gate('tools', 'программы на этом Mac', 'the programs on this Mac', find_tools):
+    if gate('tools', 'программы на этом Mac', 'the programs on this Mac', find_tools) \
+            and gate('commit', 'коммит для отправки', 'the commit to send', pin_commit):
         for template in ('probe.php', 'runner.php'):
-            gate(template, f'PHP-скрипт {template}', f'the PHP script {template}', lint, render(template, {}))
+            gate(template, f'PHP-скрипт {template}', f'the PHP script {template}', lambda: lint(render(template, {})))
         for template in ('index.php', 'cron.php'):
-            gate(template, f'PHP-скрипт {template}', f'the PHP script {template}', lint, public_script(template, '..'))
-        gate('tree', 'незакоммиченные изменения', 'uncommitted changes', check_tree)
+            gate(template, f'PHP-скрипт {template}', f'the PHP script {template}',
+                 lambda: lint(public_script(template, '..')))
+        # Never a refusal: it says what stays behind.
+        gate('tree', 'незакоммиченные изменения', 'uncommitted changes', warn_uncommitted)
         gate('data', 'данные этого Mac', 'the data of this Mac', check_local_data)
         gate('android', 'инструменты Android', 'the Android tools', check_android)
     if settings.host:
@@ -1824,13 +2006,13 @@ def gates(settings: Settings) -> tuple:
 def check(settings: Settings) -> int:
     reopen_this_mac()
     problems, _ = gates(settings)
-    if {'git', 'php', 'node', 'composer'} <= set(TOOLS):
+    if COMMIT and {'php', 'node', 'composer'} <= set(TOOLS):
         say('Собираю серверный пакет в .deploy/…', 'Building the server package in .deploy/…')
         try:
-            commit = git('rev-parse', 'HEAD').decode().strip()
-            files = build_package(settings, commit)
-            say(f'Пакет готов: {len(files)} файлов, {package_size(files) // MIB} МБ, коммит {commit[:8]}.',
-                f'Package ready: {len(files)} files, {package_size(files) // MIB} MB, commit {commit[:8]}.')
+            files = build_package(settings)
+            say(f'Пакет готов: {len(files)} файлов, {package_size(files) // MIB} МБ, коммит {COMMIT[:8]}.',
+                f'Package ready: {len(files)} files, {package_size(files) // MIB} MB, commit {COMMIT[:8]}.')
+            check_android_sources()
         except Stop as problem:
             problems.append(problem)
             report(problem)
@@ -1852,17 +2034,11 @@ def deploy(settings: Settings) -> int:
             report(problem)
         return 1
     local, key_file = results['data']
-    commit = git('rev-parse', 'HEAD').decode().strip()
     say('Собираю серверный пакет…', 'Building the server package…')
-    files = build_package(settings, commit)
-    # Somebody else may have committed or begun an edit in the meantime.
-    check_tree()
-    if git('rev-parse', 'HEAD').decode().strip() != commit:
-        raise Stop('Запустите deploy.command снова: пока шла сборка, появился новый коммит.',
-                   'Run deploy.command again: a new commit appeared while building.')
+    files = build_package(settings)
     upload_application(settings, files, local, key_file)
-    say(f'ГОТОВО: {settings.site} обновлен, коммит {commit[:8]}. Телефон получит новую версию сам.',
-        f'DONE: {settings.site} is updated, commit {commit[:8]}. The phone receives the new version itself.')
+    say(f'ГОТОВО: {settings.site} обновлен, коммит {COMMIT[:8]}. Телефон получит новую версию сам.',
+        f'DONE: {settings.site} is updated, commit {COMMIT[:8]}. The phone receives the new version itself.')
     return 0
 
 
