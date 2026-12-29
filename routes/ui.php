@@ -26,6 +26,10 @@ foreach (app(PanelRegistry::class)->all() as $panel) {
         ->group(static function () use ($panel): void {
             $chat = ['throttle:wirechat-ui-read', ...$panel->getChatMiddleware()];
 
+            Route::get('chats', [ChatListController::class, 'index'])
+                ->middleware(['wirechat.ui.screen:'.Screen::ChatList->value, 'throttle:wirechat-ui-read'])
+                ->name('chats');
+
             Route::get('chats/{conversation}/menu', [ChatListController::class, 'menu'])
                 ->middleware(['wirechat.ui.screen:'.Screen::ChatList->value.','.Screen::Chat->value, ...$chat])
                 ->name('chats.menu');

@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Http\Controllers\Ui;
 
+use Illuminate\Http\Request;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesOwner;
 use Wirechat\Wirechat\Panel;
@@ -17,6 +18,11 @@ class ChatListController
     use ResolvesOwner;
 
     public function __construct(private readonly ChatListState $state) {}
+
+    public function index(Request $request): UiResponse
+    {
+        return UiResponse::make($this->state->rows($this->panel(), $this->settingsOwner(), $request->query()));
+    }
 
     public function menu(string $conversation): UiResponse
     {

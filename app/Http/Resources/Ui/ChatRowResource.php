@@ -1,0 +1,59 @@
+<?php
+
+namespace Wirechat\Wirechat\Http\Resources\Ui;
+
+use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Models\Message;
+
+/**
+ * A row of the chat list for its Vue screen: these fields of the presenter's row and
+ * no others. No model leaves, and of the last message only the line the row shows.
+ */
+final class ChatRowResource
+{
+    /**
+     * @param  array<string, mixed>  $row  as ChatListRowsPresenter gives it
+     * @return array<string, mixed>
+     */
+    public static function from(array $row): array
+    {
+        /** @var Conversation $chat */
+        $chat = $row['conversation'];
+        /** @var Message|null $last */
+        $last = $row['lastMessage'];
+
+        return [
+            'id' => $chat->getKey(),
+            'url' => $row['useInternalChatNavigation'] ? null : $row['chatRoute'],
+            'title' => $row['title'],
+            'avatarUrl' => $row['avatarUrl'],
+            'group' => $row['group'] !== null,
+            'self' => $chat->isSelfConversation(),
+            'disappearing' => $chat->hasDisappearingTurnedOn(),
+            'secret' => $row['secret'],
+            'locked' => $row['locked'],
+            'muted' => $row['muted'],
+            'owesReply' => $row['owesReply'],
+            'waiting' => $row['waiting'],
+            'online' => $row['showOnline'],
+            'typing' => $row['showTyping'],
+            'status' => $row['status'] === null ? null : [
+                'text' => $row['status']['text'],
+                'emoji' => $row['status']['emoji'],
+                'ends' => $row['status']['ends'],
+            ],
+            'line' => $last === null ? null : [
+                'prefix' => $row['prefix'],
+                'sender' => $row['senderName'],
+                'text' => $row['preview'],
+                'receipt' => $row['showsReceipt'] ? $row['receipt'] : null,
+                'sentAt' => $last->created_at?->getTimestamp(),
+                'time' => $row['previewTime'],
+            ],
+            'unread' => $row['showUnreadStatus'] ? [
+                'count' => $row['showsUnreadCount'] ? $row['unreadIndicatorCount'] : null,
+                'mine' => (bool) $row['belongsToAuth'],
+            ] : null,
+        ];
+    }
+}
