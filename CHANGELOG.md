@@ -1291,19 +1291,19 @@
 - **04.77** · You can react to messages with emoji
 - **04.76** · You can clear a chat's history or delete a chat on your side only, and the other person keeps their copy
 - **04.75** · You can copy the text of a message from its actions menu
-- **04.74** · First version of the chat: private one-to-one conversations between people who have an account on the site
-- **04.73** · You can write notes to yourself in your own chat, using 'Message Yourself'
-- **04.72** · You can reply to a particular message, and a short quote of it is shown with your reply
-- **04.71** · You can delete a message with 'Delete for me' or 'Delete for everyone'
-- **04.70** · Messages are arranged by day, with 'Today' and 'Yesterday' labels
-- **04.69** · New messages appear by themselves, without reloading the page, where the site has live delivery switched on
+- **04.74** · Already there: private one-to-one conversations between people who have an account on the site
+- **04.73** · Already there: you can write notes to yourself in your own chat, using 'Message Yourself'
+- **04.72** · Already there: you can reply to a particular message, and a short quote of it is shown with your reply
+- **04.71** · Already there: you can delete a message with 'Delete for me' or 'Delete for everyone'
+- **04.70** · Already there: messages are arranged by day, with 'Today' and 'Yesterday' labels
+- **04.69** · Already there: new messages appear by themselves, without reloading the page, where the site has live delivery switched on
 
 ### Chat list
 
 - **04.68** · What you typed in the chat list search stays in place when you open a chat
 - **04.67** · When a group gets a new name or photo, the chat list of its members updates by itself
 - **04.66** · The chats you have already loaded stay in the list when it refreshes, instead of going back to the first ten
-- **04.65** · A list of your conversations with a search box, marks for unread messages and a 'Load more' button
+- **04.65** · Already there: a list of your conversations with a search box, marks for unread messages and a 'Load more' button
 
 ### Groups
 
@@ -1337,15 +1337,15 @@
 - **04.37** · A group can be deleted once all its other members have been removed
 - **04.36** · While message requests are on, you can add to a group only people you already chat with, and others can still join through an invite link
 - **04.35** · When you send an invite link to several people and some are skipped, you are told both how many got it and how many did not
-- **04.34** · You can create a group with a name, description and photo, and add people to it
-- **04.33** · Groups have an owner and admins: the owner can make or dismiss admins, and the owner and admins can remove or ban members
-- **04.32** · A group keeps lists of past and banned members, and a ban can be lifted
-- **04.31** · You can leave a group you belong to
-- **04.30** · Group permissions decide who may edit the group details, send messages, add members and share the invite link, and whether new members need approval
-- **04.29** · Each group has a main invite link, and extra links can be made that expire after an hour, a day or a week, or allow only a set number of joins
-- **04.28** · Invite links can be copied, shared, sent to someone in a chat, reset or cancelled
-- **04.27** · Whoever opens an invite link sees the group first, then joins or asks to join if approval is needed
-- **04.26** · Admins can accept or reject requests to join, one at a time or all at once
+- **04.34** · Already there: you can create a group with a name, description and photo, and add people to it
+- **04.33** · Already there: groups have an owner and admins: the owner can make or dismiss admins, and the owner and admins can remove or ban members
+- **04.32** · Already there: a group keeps lists of past and banned members, and a ban can be lifted
+- **04.31** · Already there: you can leave a group you belong to
+- **04.30** · Already there: group permissions decide who may edit the group details, send messages, add members and share the invite link, and whether new members need approval
+- **04.29** · Already there: each group has a main invite link, and extra links can be made that expire after an hour, a day or a week, or allow only a set number of joins
+- **04.28** · Already there: invite links can be copied, shared, sent to someone in a chat, reset or cancelled
+- **04.27** · Already there: whoever opens an invite link sees the group first, then joins or asks to join if approval is needed
+- **04.26** · Already there: admins can accept or reject requests to join, one at a time or all at once
 
 ### Media and files
 
@@ -1357,7 +1357,7 @@
 - **04.20** · Pictures in messages take their own shape, without empty bars around them, when their size is known
 - **04.19** · You can download a photo or file straight from its message
 - **04.18** · A file you attach is now checked against the size limit for files, not the one for photos and videos
-- **04.17** · You can attach photos, videos and other files to messages and look them over before sending
+- **04.17** · Already there: you can attach photos, videos and other files to messages and look them over before sending
 
 ### Search
 
@@ -1374,7 +1374,7 @@
 - **04.09** · A message that has waited more than a minute no longer sends a late notification
 - **04.08** · New message notifications keep working after you move between pages of the site
 - **04.07** · New switches in Settings turn all notifications off, and turn their sound and vibration on or off
-- **04.06** · Your browser can notify you about new messages, on sites where this is set up
+- **04.06** · Already there: your browser can notify you about new messages, on sites where this is set up
 
 ### Privacy
 
@@ -1387,8 +1387,8 @@
 - **03.99** · Until you accept a message request, its attachments and the pictures on group invitations are hidden, and its files cannot be downloaded
 - **03.98** · Someone whose request you have not yet accepted can send only a few messages, three unless the site sets another number
 - **03.97** · After you reject a request, that person must wait before sending you a new one, seven days unless the site sets another time
-- **03.96** · A first message from someone new can arrive as a message request, which you 'Accept' or 'Reject' before you reply, with separate lists of requests you received and sent
-- **03.95** · A privacy switch decides whether other people may add you to groups
+- **03.96** · Already there: a first message from someone new can arrive as a message request, which you 'Accept' or 'Reject' before you reply, with separate lists of requests you received and sent
+- **03.95** · Already there: a privacy switch decides whether other people may add you to groups
 
 ### Security
 
@@ -1433,11 +1433,11 @@
 
 ### Profile
 
-- **03.59** · Your own profile is shown in Settings
+- **03.59** · Already there: your own profile is shown in Settings
 
 ### Settings
 
-- **03.58** · A Settings screen lets you choose whether to be notified about direct messages and group activity, and whether the message text is shown in the notification
+- **03.58** · Already there: a Settings screen lets you choose whether to be notified about direct messages and group activity, and whether the message text is shown in the notification
 
 ### Interface
 
@@ -1450,9 +1450,9 @@
 - **03.51** · Chat screens, side panels and pop-up windows are lined up better, with centred titles and long names neatly shortened
 - **03.50** · The small chat window inside a page shows one or two columns depending on its own width
 - **03.49** · The site has a new logo and browser tab icon
-- **03.48** · An emoji picker sits next to the message box
-- **03.47** · The chat follows your device's light or dark appearance
-- **03.46** · The chat can be used as full pages or as a small chat window placed inside another page
+- **03.48** · Already there: an emoji picker sits next to the message box
+- **03.47** · Already there: the chat follows your device's light or dark appearance
+- **03.46** · Already there: the chat can be used as full pages or as a small chat window placed inside another page
 
 ### Phones
 
@@ -1474,7 +1474,7 @@
 - **03.36** · The email for resetting a forgotten password is also written in Russian and Lithuanian
 - **03.35** · Messages in the banned list and the invite link list, and the titles of chat pages, are translated too
 - **03.34** · Refusal messages, confirmation questions and notices that were always in English now appear in German, French and Turkish too
-- **03.33** · The chat is available in English, German, French and Turkish
+- **03.33** · Already there: the chat is available in English, German, French and Turkish
 
 ### Speed
 
