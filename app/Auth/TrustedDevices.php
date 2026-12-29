@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Wirechat\Wirechat\Ui\UiRequest;
 
 use function Illuminate\Support\defer;
 
@@ -158,9 +159,10 @@ final class TrustedDevices
     public function touch(Request $request, User $user, int $id): void
     {
         // The Android app's background service asks and reconnects by itself: that is not someone
-        // using the phone. A web view says what it fetches, and Livewire names its own requests.
+        // using the phone. A web view says what it fetches, Livewire names its own requests and the
+        // service asks for nothing of a Vue screen.
         $background = str_contains((string) $request->userAgent(), 'WirechatApp/')
-            && ! $request->headers->has('Sec-Fetch-Mode') && ! $request->headers->has('X-Livewire');
+            && ! $request->headers->has('Sec-Fetch-Mode') && ! $request->headers->has('X-Livewire') && ! UiRequest::matches($request);
 
         if (! $background && Cache::add('device-seen:'.$id, true, 300)) {
             $this->of($user)->where('id', $id)->update([

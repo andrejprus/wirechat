@@ -7,9 +7,10 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\AcceptHeader;
 use Symfony\Component\HttpFoundation\Response;
+use Wirechat\Wirechat\Ui\UiRequest;
 
 /**
- * Gzips the replies of Livewire updates, which the web server sends as they are.
+ * Gzips the replies of Livewire updates and of Vue screens, which the web server sends as they are.
  *
  * Such a reply can hold a secret beside text that other people wrote, and the
  * size of compressed text tells how much of it repeats (BREACH). The session
@@ -30,7 +31,7 @@ class CompressLivewireUpdates
     {
         $response = $next($request);
 
-        if (! $request->routeIs('*livewire.update') || ! $response instanceof JsonResponse
+        if (! ($request->routeIs('*livewire.update') || UiRequest::matches($request)) || ! $response instanceof JsonResponse
             || $response->headers->has('Content-Encoding') || ini_get('zlib.output_compression')
             || ! AcceptHeader::fromString($request->headers->get('Accept-Encoding'))->get('gzip')?->getQuality()) {
             return $response;

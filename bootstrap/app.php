@@ -16,7 +16,9 @@ use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Foundation\Console\Kernel;
+use Illuminate\Http\Request;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Wirechat\Wirechat\Ui\UiRequest;
 
 require_once __DIR__.'/autoload.php';
 
@@ -53,8 +55,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
 
         // Another writer held the database for longer than the busy timeout. The
         // lock at the start of a transaction throws PDOException, a statement its
-        // subclass QueryException.
-        $exceptions->render(static fn (PDOException $e) => (new ConcurrencyErrorDetector)->causedByConcurrencyError($e)
+        // subclass QueryException. A Vue screen is answered by the package, in its own shape.
+        $exceptions->render(static fn (PDOException $e, Request $request) => ! UiRequest::matches($request) && (new ConcurrencyErrorDetector)->causedByConcurrencyError($e)
             ? response('', 503, ['Retry-After' => '2'])
             : null);
     })->create();

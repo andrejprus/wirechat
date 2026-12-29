@@ -40,6 +40,7 @@ use Livewire\Mechanisms\HandleRequests\EndpointResolver;
 use Pusher\Pusher;
 use Wirechat\Wirechat\Contracts\ConfirmsAccountPassword;
 use Wirechat\Wirechat\Events\ConversationAccessRevoked;
+use Wirechat\Wirechat\Ui\UiRequest;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -214,6 +215,9 @@ class AppServiceProvider extends ServiceProvider
 
         $this->serveMinifiedLivewire();
 
+        // The endpoints of the application's own Vue screens, beside the package's.
+        UiRequest::also('account/ui/*', 'admin/ui/*');
+
         // Notification letters are Markdown, and names, reasons and answers go into
         // their lines: "[...](address)" must stay text and not become a link or image.
         Markdown::withSecuredEncoding();
@@ -231,7 +235,7 @@ class AppServiceProvider extends ServiceProvider
                 return [];
             }
 
-            if (request()->header('X-Livewire-Navigate') === '1' || request()->hasHeader('X-Livewire')) {
+            if (request()->header('X-Livewire-Navigate') === '1' || request()->hasHeader('X-Livewire') || UiRequest::matches(request())) {
                 return false;
             }
 

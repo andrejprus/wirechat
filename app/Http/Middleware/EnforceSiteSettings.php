@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Symfony\Component\HttpFoundation\Response;
+use Wirechat\Wirechat\Ui\UiErrors;
+use Wirechat\Wirechat\Ui\UiRequest;
 
 /** Maintenance mode, the sign-in settings and the closing of idle sessions. */
 class EnforceSiteSettings
@@ -36,6 +38,10 @@ class EnforceSiteSettings
 
         // Staff keep working, and everybody can still sign in and out.
         if (! $staff && $this->settings->get('interface.maintenance', false) && ! $request->is('login', 'logout', 'locale*')) {
+            if (UiRequest::matches($request)) {
+                return UiErrors::response(503, 'maintenance');
+            }
+
             $text = trim((string) $this->settings->get('interface.maintenance_text', ''));
 
             return response()->view('app::maintenance', ['text' => $text !== '' ? $text : __('account::settings.maintenance')], 503);
@@ -64,6 +70,10 @@ class EnforceSiteSettings
                 Auth::guard('web')->logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
+
+                if (UiRequest::matches($request)) {
+                    return UiErrors::response(401, 'signed_out');
+                }
 
                 // A script reads the status: a redirect would hand it the sign-in page as an answer.
                 return $request->expectsJson()
@@ -107,6 +117,12 @@ class EnforceSiteSettings
             return ! $request->boolean('active');
         }
 
+        // A Vue screen says so for a read that it makes both by itself and for its user. The other
+        // requests that it only makes by itself have routes of their own, to be named above.
+        if (UiRequest::matches($request) && $request->query('background') === '1') {
+            return true;
+        }
+
         return $request->hasHeader('X-Livewire') && $this->onlyRefreshes($request->input('components'));
     }
 
@@ -148,13 +164,13 @@ class EnforceSiteSettings
             return null;
         }
 
-        if (app(TwoFactor::class)->enabled($user)) {
-            return redirect()->guest(route('two-factor'));
-        }
-
-        // Staff set it up before they reach the administration.
-        if ($policy === TwoFactorPolicy::Staff && $user->isStaff() && $request->is('admin', 'admin/*')) {
-            return redirect()->guest(route('two-factor'));
+        if (app(TwoFactor::class)->enabled($user)
+            // Staff set it up before they reach the administration.
+            || ($policy === TwoFactorPolicy::Staff && $user->isStaff() && $request->is('admin', 'admin/*'))) {
+            // A script is told where to go, and its address is not one to come back to.
+            return UiRequest::matches($request)
+                ? UiErrors::response(403, 'two_factor', route('two-factor'))
+                : redirect()->guest(route('two-factor'));
         }
 
         return null;

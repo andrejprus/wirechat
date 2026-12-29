@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Ui\UiErrors;
 
 /**
  * Ends the sessions of a blocked account, remembered ones too, and shows a new case. In the web group,
@@ -33,13 +34,24 @@ class SignOutBlockedUsers
             throw new AuthenticationException('Unauthenticated.', ['web'], route('account.restriction'));
         }
 
+        // Every request of a Vue screen, whatever its method and headers: screens change places
+        // without a page load. The restriction page's own routes are not among them.
+        if ($user instanceof User && $request->routeIs('wirechat.ui.*', 'account.ui.*') && $this->unread($user)) {
+            return UiErrors::response(403, 'warning_unread', route('account.restriction'));
+        }
+
         // A warning or a limit is shown before the chats, until it was read.
         if ($user instanceof User && $request->isMethod('GET') && ! $request->expectsJson() && ! $request->hasHeader('X-Livewire')
             && $request->routeIs('wirechat.'.Wirechat::getDefaultPanel()->getPath().'.chat*')
-            && $user->cases()->contains(static fn (Restriction $case): bool => $case->type !== RestrictionType::Email->value && $case->acknowledged_at === null)) {
+            && $this->unread($user)) {
             return redirect()->route('account.restriction');
         }
 
         return $next($request);
+    }
+
+    private function unread(User $user): bool
+    {
+        return $user->cases()->contains(static fn (Restriction $case): bool => $case->type !== RestrictionType::Email->value && $case->acknowledged_at === null);
     }
 }

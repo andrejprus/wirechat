@@ -34,6 +34,8 @@ class ChatPanelProvider extends PanelProvider
             ->id('chats')
             ->path('chats')
             ->default()
+            // Vue screens that are not open to everybody yet, while they replace Livewire's.
+            ->vuePreview(static fn (Model $account): bool => $account instanceof User && $account->mayAdminister())
             ->settings()
             // A first contact waits in the recipient's Requests drawer until accepted.
             ->messageRequests()
