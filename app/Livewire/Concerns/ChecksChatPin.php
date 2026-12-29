@@ -9,9 +9,7 @@ trait ChecksChatPin
 {
     protected function passesPin(object $lock, mixed $pin, string $field): bool
     {
-        if (! is_string($pin) || preg_match(ChatLocks::PIN_PATTERN, $pin) !== 1) {
-            $this->addError($field, __('wirechat::chat_lock.digits'));
-
+        if (! $this->wellFormedPin($pin, $field)) {
             return false;
         }
 
@@ -24,5 +22,21 @@ trait ChecksChatPin
         }
 
         return $ok;
+    }
+
+    /**
+     * Refuses what cannot be a PIN. It counts no wrong entry.
+     *
+     * @phpstan-assert-if-true string $pin
+     */
+    private function wellFormedPin(mixed $pin, string $field): bool
+    {
+        if (is_string($pin) && preg_match(ChatLocks::PIN_PATTERN, $pin) === 1) {
+            return true;
+        }
+
+        $this->addError($field, __('wirechat::chat_lock.digits'));
+
+        return false;
     }
 }

@@ -107,9 +107,7 @@ class LockSettings extends ModalComponent
 
     private function validNewPin(mixed $pin, mixed $repeat): bool
     {
-        if (! is_string($pin) || preg_match(ChatLocks::PIN_PATTERN, $pin) !== 1) {
-            $this->addError('pin', __('wirechat::chat_lock.digits'));
-
+        if (! $this->wellFormedPin($pin, 'pin')) {
             return false;
         }
 
