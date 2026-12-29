@@ -1,40 +1,43 @@
 #!/usr/bin/python3
-"""Puts the committed application of this Mac onto its web hosting and publishes the Android app there.
+"""Empties the web hosting and uploads the application again from this Mac, code and data, then
+publishes the Android app there.
 
 Started by deploy.command, which is not part of the repository:
 
-    deploy/deploy.py            deploy
+    deploy/deploy.py            delete everything on the hosting and upload everything again
     deploy/deploy.py --check    everything that needs no login
 
 Standard library only, for /usr/bin/python3 -I. Asks nothing. Writes deploy.log and .deploy/.
 Reads DEPLOY_SITE_URL, DEPLOY_FTP_HOST, DEPLOY_FTP_USER and DEPLOY_FTP_PASSWORD from the
 environment, and from .env those that are not set there; a warning names each one of the
 environment that .env writes differently. With the SMTP settings (DEPLOY_MAIL_*) filled in .env
-every run also writes them into the server's .env, and the server then signs in to the mail
-server, sending no letter. No DEPLOY_* line itself leaves this Mac.
+they go into the server's .env, and the server then signs in to the mail server, sending no
+letter. No DEPLOY_* line itself leaves this Mac.
 
-What is sent comes from the commit that is checked out: the PHP package, the front-end build,
-the Android app and the server's own scripts (deploy/server/). Uncommitted changes stop
-nothing; the run lists them as not included. This script itself and node_modules are used as
-they are in the folder.
+Every run is a first deploy onto an emptied account. Nothing on the hosting is kept, also not
+what was written on the site since the last run. What is sent is the PHP package, the front-end
+build and the server's own scripts (deploy/server/) of the commit that is checked out, and the
+data of this Mac: the database, storage/app, the application key and a new .env, which carries
+the time of the upload as APP_DEPLOYED_AT. Uncommitted changes stop nothing; the run lists them
+as not included. This script itself and node_modules are used as they are in the folder.
+
+Before anything is deleted: the package and the APK are built, every local check runs, the data
+is read, the account is signed in to, and the live site is asked for the identity key and the
+app version it gives out, which may not change and may not go down. The account is only emptied
+when its home folder is empty or carries the marks of a deploy, and never when it holds domains,
+public_html, mail, imap or backups.
+
+The order of deleting: index.php and the cron script, so that no PHP of the site runs; .env,
+keys, database, storage and .deploy; then everything else, by a script of the server that only
+deletes inside the web folder, or over FTP where that script cannot run. The .htaccess files
+that close folders stay until they are written anew. An upload that breaks off after the first
+deletion starts again from an emptied account, with what is already built.
 
 What is on the server afterwards: the web folder of the site holds public/ with a front
-controller of its own, the application lives above or beside it behind rules that refuse
-every request. Data (.env, keys/, storage/app, the database) is sent once, when the server
-has no database, and never again: .deploy/seeded.json on this Mac remembers that it was.
-Of the code only what the server does not hold byte for byte is sent. It is built beside the live
-code, in .deploy/next-<id> there, the unchanged files of a folder as second names (hard links) of
-the live ones, so an update takes little more room than it changes; where PHP may not make them,
-the run stops and replaces nothing. What a run that did not finish left behind (its packs, scripts
-and half copy) is removed over FTP before anything is uploaded, as a full account takes no file.
-Of the server's .env every run rewrites the few settings the deploy owns (owned_env), leaving
-each of them there once, and leaves each other line as it is, byte for byte. A .env the server
-could not start with stops the run before the site is closed, and a run that fails before anything
-is replaced leaves the site open.
-A folder of the hosting that no deploy has set up is only used when nothing in it could be
-damaged. The web folder answers to the site's own name only, also where the hosting's main
-domain serves it too. The scheduled tasks run from the cron job of the hosting panel, which
-asks <site>/cron/run every minute (server/cron.php).
+controller of its own, the application lives above or beside it behind rules that refuse every
+request. The web folder answers to the site's own name only, also where the hosting's main
+domain serves it too. The scheduled tasks run from the cron job of the hosting panel, which asks
+<site>/cron/run every minute (server/cron.php).
 
 The hosting runs PHP 8.5, so the package is built and rehearsed here with PHP 8.5.
 """
@@ -42,6 +45,7 @@ from __future__ import annotations
 
 import base64
 import contextlib
+import datetime
 import fcntl
 import ftplib
 import gzip
@@ -66,6 +70,7 @@ import zipfile
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import quote, urlencode, urljoin, urlsplit
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / '.deploy'
@@ -75,7 +80,8 @@ LOG = ROOT / 'deploy.log'
 DATABASE = ROOT / 'database' / 'database.sqlite'
 IDENTITY = ROOT / 'storage' / 'app' / 'private' / 'android' / 'identity.key'
 ENVKIT = Path.home() / 'Library' / 'Application Support' / 'envkit'
-SEEDED = WORK / 'seeded.json'
+PUBLISHED = WORK / 'published.json'  # the highest version of the app this site was seen to offer or was given
+ZONE = 'Europe/Vilnius'  # the time of an upload as it is told here
 MIB = 1 << 20
 
 # Stands in the .htaccess of every application folder a deploy has set up.
@@ -98,17 +104,23 @@ SHIPPED = (
 # Of the package's published files, those without which a page quietly runs without its script,
 # without the Vue runtime, or keeps a stale one across wire:navigate.
 RUNTIME = ('wirechat.min.js', 'wirechat-ui.min.js', 'ui-mark.js', 'versions.json')
-# How many files of the list one request to the server goes through.
-SLICE = 1500
-# What a run that did not finish leaves on the hosting, by the names a deploy gives. In .deploy:
-LEFT_PACK = re.compile(r'[0-9a-f]{16}-(?:manifest|code|env|files|database)\.pack|wc-canary-[0-9a-f]{24}\.zip'
-                       r'|wc-link-[0-9a-f]{16}')
-LEFT_COPY = re.compile(r'next-[0-9a-f]{16}')
-# In the web folder:
+# Scripts and test files of a deploy that may still lie in a web folder.
 LEFT_SCRIPT = re.compile(r'(?:wc-run-[0-9a-f]{32}\.php|wc-run-owner-[0-9a-f]{32}\.txt'
                          r'|wc-canary-(?:control-)?[0-9a-f]{24}\.txt)(?:\.wc-up)?|\.(?:htaccess|user\.ini)\.wc-up')
+# An FTP home that holds one of these is not the account of the site.
+FOREIGN_ACCOUNT = ('domains', 'public_html', 'mail', 'imap', 'backups')
+# What a hosting panel puts into the folder of a new subdomain, beside its own page.
+HOSTS_FOLDER = ('.DS_Store', '.ftpquota', '.htaccess', '.user.ini', '.well-known', 'cgi-bin', 'error_log', 'php.ini')
+# The hosting may refuse to delete these: they are its own.
+HOSTS_OWN = ('.ftpquota', '.well-known')
+# What runs when the site is asked, and what of the application is secret, in the order of deleting.
+ENTRY_SCRIPTS = ('index.php', 'wc-cron.php')
+SECRET_PATHS = ('.env', '.env.wc-new', 'bootstrap/cache', 'keys', 'database', 'storage', '.deploy')
+FEW_FILES = 5  # the first of them hold little: deleted over FTP before anything else is tried
+ATTEMPTS = 3  # uploads of one run, each onto an emptied account
+PARTS_PER_FILE = 4  # parts of the database in one file on the way
 # How a hosting says that an account has no room left.
-FULL = re.compile(r'quota|no space|disk (?:is )?full|space left|insufficient (?:disk )?(?:space|storage)'
+FULL = re.compile(r'(?<!\.ftp)quota|no space|disk (?:is )?full|space left|insufficient (?:disk )?(?:space|storage)'
                   r'|storage allocation', re.I)
 # Pulse is a development package: its dashboard view does not compile without it.
 UNSHIPPED = ('android/', 'app/views/vendor/pulse/')
@@ -177,9 +189,14 @@ class AccountFull(Stop):
     """The hosting takes no new file: a limit of the account is reached."""
 
     def __init__(self):
-        super().__init__('The hosting account is full. Free space in the hosting panel (old backups, e-mail, logs, '
-                         'other sites; never the database, keys or storage of this one) or raise the limit of the '
-                         'account, on space or on the number of files, and run deploy.command again.')
+        super().__init__('The hosting account is full. A run deletes everything in the FTP account before it uploads, '
+                         'so what fills it lies outside (e-mail, old backups, logs, other sites): free that in the '
+                         'hosting panel, or raise the limit of the account on space or on the number of files, and '
+                         'run deploy.command again.')
+
+
+class Exposed(Stop):
+    """A file of the application answers the public: nothing is tried again."""
 
 
 class Unreachable(Exception):
@@ -534,6 +551,8 @@ def runs_on(raw: str) -> bool:
 
 
 def check_local_data() -> tuple:
+    """What is going to be sent is there and can be read, found out before the hosting is emptied:
+    the lines of .env, the path of the key file and the public half of the server identity key."""
     env = read_env()
     for name, raw in env.items():
         if re.search(r'(KEY|SECRET|PASSWORD|TOKEN)\Z', name) and not name.endswith('_FILE'):
@@ -550,7 +569,47 @@ def check_local_data() -> tuple:
         raise Stop('Restore database/database.sqlite.')
     if not IDENTITY.is_file():
         raise Stop('Run php artisan android:identity-key: there is no server identity key for the app.')
-    return env, key_file
+    identity = run([TOOLS['php'], '-r', PUBLIC_IDENTITY, '--', IDENTITY], 'reading the identity key',
+                   quiet=True).decode().strip()
+    check_database()
+    for path in storage_files():
+        try:
+            for _ in file_chunks(path):
+                pass
+        except OSError:
+            raise Stop(f'Make {path.relative_to(ROOT).as_posix()} readable: it cannot be read.')
+    return env, key_file, identity
+
+
+# The public half of the key, as app/Android/ServerIdentity gives it out.
+PUBLIC_IDENTITY = ('$key = openssl_pkey_get_private((string) file_get_contents($argv[1])); '
+                   'if ($key === false) { exit(1); } '
+                   'echo preg_replace("/-----[^-]+-----|\\s/", "", openssl_pkey_get_details($key)["key"]);')
+
+
+def check_database() -> None:
+    """The database as the server is going to ask of it, read where it lies."""
+    try:
+        with contextlib.closing(sqlite3.connect(DATABASE.as_uri() + '?mode=ro', uri=True, timeout=30)) as connection:
+            sound = connection.execute('PRAGMA quick_check').fetchone()[0] == 'ok'
+            accounts = connection.execute(
+                "select count(*) from sqlite_master where type = 'table' and name = 'users'").fetchone()[0]
+    except sqlite3.Error as error:
+        raise Stop(f'database/database.sqlite cannot be read ({type(error).__name__}).')
+    if not sound or accounts != 1:
+        raise Stop('database/database.sqlite fails its integrity check or has no accounts table.')
+
+
+def check_server_env(settings: Settings, local: dict) -> None:
+    """The .env the server is going to get, read as the server reads it. Nothing of it is printed."""
+    text = server_env(settings, local, {'free': None, 'sendmail': None, 'proc_open': False}, REHEARSAL_STAMP)
+    reading = ('require $argv[1]; try { Dotenv\\Dotenv::parse((string) stream_get_contents(STDIN)); } '
+               'catch (Throwable) { exit(1); }')
+    try:
+        run([TOOLS['php'], '-r', reading, '--', STAGE / 'vendor' / 'autoload.php'], 'reading the server .env',
+            stdin=text, quiet=True)
+    except Stop:
+        raise Stop('Correct the settings of .env the server gets a copy of: it could not read the .env made of them.')
 
 
 def check_android() -> None:
@@ -670,86 +729,205 @@ def build_package(settings: Settings) -> dict:
     return files
 
 
+REHEARSAL_STAMP = '2000-01-01T00:00:00Z'
+
+
+def rehearsal_data() -> list:
+    """(path below the application, mode, bytes) of the invented data the rehearsal sends."""
+    return [('.env', 0o600, b'APP_NAME=rehearsal\n'),
+            ('keys/rehearsal.key', 0o600, b'rehearsal\n'),
+            ('storage/app/private/rehearsal/large.bin', 0o600, b'rehearsal\n' * MIB),
+            ('storage/app/public/rehearsal/file.txt', 0o644, b'rehearsal\n')]
+
+
+def snapshot(root: Path) -> dict:
+    """What every name below a folder holds, but for the deploy's own work folder."""
+    found = {}
+    for base, folders, names in os.walk(root):
+        for name in [*folders, *names]:
+            path = Path(base) / name
+            key = path.relative_to(root).as_posix()
+            if key != 'wirechat-app/.deploy' and not key.startswith('wirechat-app/.deploy/'):
+                found[key] = 'link' if path.is_symlink() else 'folder' if path.is_dir() else digest(path.read_bytes())
+    return found
+
+
+def wipe_rank(path: str) -> int:
+    """When a deleted name of the stand-in account was due: entry scripts, the secrets in turn, the rest."""
+    if path in [*ENTRY_SCRIPTS, *(f'wirechat-app/public/{name}' for name in ENTRY_SCRIPTS)]:
+        return 0
+    for at, secret_path in enumerate(SECRET_PATHS, 1):
+        if f'{path}/'.startswith(f'wirechat-app/{secret_path}/'):
+            return at
+    return len(SECRET_PATHS) + 1
+
+
+def rehearse_guard(settings: Settings, folder: Path) -> None:
+    """Only an account that is empty or carries the marks of a deploy is taken for emptying."""
+    marked = {'.htaccess': b'# wc-deploy\n'}
+    page = PLACEHOLDER.replace('{host}', urlsplit(settings.site).netloc).encode()
+    cases = [
+        (True, {}),
+        (True, {'.ftpquota': b'', '.well-known/': None, 'cgi-bin/': None, 'index.html': page}),
+        (True, {**marked, 'stray.txt': b''}),
+        (True, {'wirechat-app/.deploy/': None, 'stray.txt': b''}),
+        (False, {'index.php': b'<?php'}),
+        (False, {'.htaccess': b'RewriteRule ^ other.php\n'}),
+        (False, {'index.html': b'<p>another site</p>'}),
+        *((False, {**marked, f'{name}/': None}) for name in FOREIGN_ACCOUNT),
+    ]
+    for number, (allowed, holds) in enumerate(cases):
+        home = folder / str(number)
+        home.mkdir(parents=True)
+        for name, body in holds.items():
+            if body is None:
+                (home / name).mkdir(parents=True)
+            else:
+                (home / name).write_bytes(body)
+        remote = FolderRemote(home)
+        remote.connect()
+        try:
+            guard_account(remote, settings)
+            taken = True
+        except Stop:
+            taken = False
+        if taken is not allowed:
+            raise Stop(f'Tell the developer: the guard of the hosting account judges case {number} wrongly.')
+
+
 def rehearse(settings: Settings, files: dict) -> None:
-    """The server's part, done here first: the very script the server runs builds, compares and swaps the
-    very package that is sent, and the result compiles on its own. Then a second deploy goes over it, of
-    a server that has drifted. No data and no database take part."""
+    """The whole run on a folder of this Mac that stands in for the hosting account. The very scripts the
+    server runs install the very package that is sent, with invented data, and the result compiles on its
+    own. Then stray files are added, the account is emptied as a deploy empties it and filled again: it
+    holds the package and the data and nothing else. No database takes part."""
     what = 'checking the server package'
     folder = WORK / 'rehearsal'
-    web, app = folder / 'web', folder / 'web' / 'wirechat-app'
+    account, outside = folder / 'account', folder / 'outside'
+    app = account / 'wirechat-app'
+    apps = [str(app)]
     shutil.rmtree(folder, ignore_errors=True)
-    (app / '.deploy').mkdir(parents=True)
+
+    def expect(right: bool, problem: str) -> None:
+        if not right:
+            raise Stop(f'Tell the developer: {problem}.')
+
     try:
-        rehearse_sweep(folder / 'sweep')
+        rehearse_guard(settings, folder / 'guard')
+        account.mkdir(parents=True)
+        outside.mkdir()
+        (outside / 'kept.txt').write_bytes(b'kept')
+        remote = FolderRemote(account)
+        remote.connect()
         manifest = manifest_of(files, 'wirechat-app')
+        data = rehearsal_data()
+        # Stands in for the database: large enough for two files of parts, and no database.
+        invented = folder / 'invented.bin'
+        invented.write_bytes(b'not a database\n' * (3 * MIB))
 
-        def pack(kind: str, entries) -> dict:
-            made = Pack(entries)
-            with open(app / '.deploy' / f'{kind}.pack', 'wb') as archive:
-                for chunk in iter(lambda: made.read(MIB), b''):
-                    archive.write(chunk)
-            return {'file': f'.deploy/{kind}.pack', 'members': made.members}
+        def made(entries) -> tuple:
+            pack = Pack(entries)
+            return b''.join(iter(lambda: pack.read(MIB), b'')), pack.members
 
-        def script(job: dict, off: tuple = ()) -> tuple:
-            """The server's script with this job, on a host that has switched off what it can live without,
-            and the functions named here: how to ask it, and how to take a step of it."""
+        packed = {
+            'code': made(code_entries(files, 'wirechat-app')),
+            'env': made(env_entries(settings, INVENTED_MAIL, REHEARSAL_STAMP)),
+            'files': made((path, mode, len(body), [body[at:at + 4 * MIB] for at in range(0, len(body), 4 * MIB)])
+                          for path, mode, body in data),
+        }
+        disabled = 'disable_functions=ignore_user_abort,set_time_limit'
+
+        def script(job: dict) -> tuple:
+            """The server's script with this job, on a host that has switched off what it can live without:
+            how to ask it, and how to take a step of it."""
             token = secrets.token_hex(16)
-            (web / 'runner.php').write_bytes(
+            (account / 'runner.php').write_bytes(
                 render('runner.php', {**job, 'token': digest(token.encode()), 'expires': int(time.time()) + 900}))
-            disabled = ','.join(['ignore_user_abort', 'set_time_limit', *off])
             request = ('$_SERVER["REQUEST_METHOD"] = "POST"; '
                        '$_POST = ["token" => $argv[1], "step" => $argv[2], "index" => $argv[3]]; require "runner.php";')
 
             def ask(name: str, index: int = 0) -> dict:
-                answer = run([TOOLS['php'], '-d', f'disable_functions={disabled}', '-r', request,
-                              '--', token, name, index], what, cwd=web, quiet=True)
+                answer = run([TOOLS['php'], '-d', disabled, '-r', request, '--', token, name, index], what,
+                             cwd=account, quiet=True)
                 reply = Reply(200, {}, answer).json() or {}
                 if not reply.get('ok'):
                     note(answer.decode('utf-8', 'replace')[-500:])
                 return reply
 
-            def step(name: str, index: int = 0, retries: int = 0) -> dict:
-                reply = ask(name, index)
-                if not reply.get('ok'):
+            def step(name: str, index: int = 0) -> None:
+                if not ask(name, index).get('ok'):
                     raise Stop(f'Give deploy.log to the developer: the server step "{name}" does not work.')
-                return reply
 
             return ask, step
 
-        job = {'id': 'rehearsal', 'base': 'wirechat-app', 'slice': SLICE, 'changed': [], 'home': str(folder),
-               'mail': True, 'code': {'file': '', 'members': []},
-               'manifest': pack('manifest', manifest_entries(manifest)),
-               'env': pack('env', env_entries(settings, INVENTED_MAIL))}
-        # What a run that did not finish left behind goes first.
-        for leftover in ('next-dead', 'old-dead'):
-            (app / '.deploy' / leftover / 'app').mkdir(parents=True)
-        _, step = script(job)
-        linkable = step('clean')['link']
-        if list((app / '.deploy').glob('*-dead')):
-            raise Stop('Tell the developer: what an interrupted run left behind is not removed.')
-        send, job['changed'], links = survey(step, manifest)
-        if linkable is not None or links or send != {entry[0] for entry in manifest}:
-            raise Stop('Tell the developer: a first deploy would not send every file.')
-        job['code'] = pack('code', code_entries(files, 'wirechat-app', send))
-        ask, step = script(job)
-        build_copy(step, len(job['code']['members']), manifest)
-        rehearse_check(app / '.env', ask)
-        closed = app / 'storage' / 'framework' / 'maintenance.php'
-        step('idle')
-        # A run that fails here opens the site again; one that has begun to replace it does not.
-        step('maintenance')
-        step('reopen')
-        opened = not closed.exists()
-        step('maintenance')
-        step('swap')
-        step('reopen')
-        if not opened or not closed.exists():
-            raise Stop('Tell the developer: the maintenance mode is lifted at the wrong moment.')
+        def install(thorough: bool) -> dict:
+            """What install() does on an emptied account, step for step; thorough tries the refusals too."""
+            write_web_rules(remote, settings, str(account), str(app))
+            (app / '.deploy').mkdir(parents=True, exist_ok=True)
+            remote.put(str(app / '.htaccess'), server_file('app.htaccess'))
+            job = {'id': 'rehearsal', 'base': 'wirechat-app', 'mail': True}
+            for kind, (body, members) in packed.items():
+                (app / '.deploy' / f'{kind}.pack').write_bytes(body)
+                job[kind] = {'file': f'.deploy/{kind}.pack', 'members': members}
+            descriptor = os.open(invented, os.O_RDONLY)
+            try:
+                job['database'] = send_database(remote, str(app), 'rehearsal', descriptor, invented.stat().st_size, [])
+            finally:
+                os.close(descriptor)
+            ask, step = script(job)
+            if thorough:
+                # What a run that did not finish left behind goes with the first part.
+                for leftover in ('next-dead', 'old-dead'):
+                    (app / '.deploy' / leftover / 'app').mkdir(parents=True)
+            for index in range(len(job['code']['members'])):
+                step('code', index)
+            closed = app / 'storage' / 'framework' / 'maintenance.php'
+            if thorough:
+                expect(not list((app / '.deploy').glob('*-dead')), 'what an interrupted run left behind stays')
+                rehearse_check(app / '.env', ask)
+            step('check')
+            step('idle')
+            if thorough:
+                # A run that fails here opens the site again; one that has begun to replace it does not.
+                step('maintenance')
+                step('reopen')
+                expect(not closed.exists(), 'the maintenance mode is lifted at the wrong moment')
+            step('maintenance')
+            step('swap')
+            if thorough:
+                step('reopen')
+                expect(closed.exists(), 'the maintenance mode is lifted at the wrong moment')
+                private = ('storage/framework/sessions', 'bootstrap/cache')
+                expect(all((app / name).stat().st_mode & 0o777 == 0o700 for name in private),
+                       'the folder of the sessions or cached settings is left open to others')
+                rehearse_env(settings, app / '.env', step)
+            for index in range(len(job['files']['members'])):
+                step('files', index)
+            parts = len(job['database']['members'])
+            for index in range(parts):
+                step('database', index)
+            step('database', parts - 1)  # asked again, as after a lost answer
+            step('env')
+            (account / 'runner.php').unlink()
+            return job
+
+        job = install(True)
         rehearse_tree(app, manifest)
-        private = ('storage/framework/sessions', 'bootstrap/cache')
-        if any((app / folder).stat().st_mode & 0o777 != 0o700 for folder in private):
-            raise Stop('Tell the developer: the folder of the sessions or cached settings is left open to others.')
-        rehearse_env(settings, app / '.env', step)
+        env = (app / '.env').read_bytes()
+        expect(env.startswith(data[0][2]) and f'APP_DEPLOYED_AT={REHEARSAL_STAMP}\n'.encode() in env,
+               "the server's .env does not carry the time of the upload")
+        written = digest((app / 'database' / 'database.sqlite.wc-part').read_bytes())
+        expect(written == job['database']['sha256'] == digest(invented.read_bytes())
+               and not list((app / '.deploy').glob('*-database-*')), 'the database does not arrive in its parts')
+        expect(all((app / path).read_bytes() == body and (app / path).stat().st_mode & 0o777 == mode
+                   for path, mode, body in data[1:]), 'the data does not arrive as sent')
+        first = snapshot(account)
+        expected = {'.htaccess', 'wirechat-app/.htaccess', 'wirechat-app/storage/framework/maintenance.php',
+                    'wirechat-app/database/database.sqlite.wc-part'}
+        expected |= {f'wirechat-app/{entry[0]}' for entry in manifest}
+        expected |= {entry[0][len('public/'):] for entry in manifest if entry[0].startswith('public/')}
+        expected |= {f'wirechat-app/{path}' for path, _, _ in data}
+        expect({name for name, kind in first.items() if kind != 'folder'} == expected,
+               'an upload does not leave exactly the package and the data')
         # In one process, as the server's last step does it.
         compile_all = (
             'require "vendor/autoload.php"; $app = require getcwd()."/bootstrap/app.php"; '
@@ -777,24 +955,73 @@ def rehearse(settings: Settings, files: dict) -> None:
             **{f'MAIL_{name}': plain(raw) for name, raw in INVENTED_MAIL.items()})
         run([TOOLS['php'], '-r', compile_all], what, cwd=app, env=environment)
         # The cron's script stays silent and changes nothing while there is no data.
-        if run([TOOLS['php'], 'wc-cron.php'], what, cwd=web, quiet=True):
-            raise Stop('Give deploy.log to the developer: the cron script does not answer with nothing.')
+        expect(not run([TOOLS['php'], 'wc-cron.php'], what, cwd=account, quiet=True),
+               'the cron script does not answer with nothing')
         # The server's check of the mail, at a port where nothing listens: it gets as far as connecting,
         # says why it failed without the login, and removes the script.
+        ask, _ = script(job)
         reply = ask('mail')
         said = ' '.join(map(str, reply.get('notes', [])))
         private = [plain(INVENTED_MAIL[name]) for name in ('USERNAME', 'PASSWORD')]
         if not reply.get('ok') or '127.0.0.1:1' not in said or any(value in said for value in private) \
-                or (web / 'runner.php').exists():
+                or (account / 'runner.php').exists():
             note(said)
             raise Stop('Tell the developer: the check of the mail on the server does not work.')
         for required in ('index.php', 'wc-cron.php', 'build/manifest.json', 'brand/favicon.svg',
                          *(f'vendor/wirechat/{name}' for name in RUNTIME)):
-            if not (web / required).is_file():
-                raise Stop(f'Tell the developer: {required} is missing from the web folder after installing.')
-        rehearse_update(files, manifest, job, app, pack, script)
-        if list(folder.rglob('*.sqlite')):
-            raise Stop('Tell the developer: a second database appeared while checking the package.')
+            expect((account / required).is_file(), f'{required} is missing from the web folder after installing')
+
+        def strays() -> None:
+            """What a hosting may hold beside the site: other files, what a dot hides and links that lead out."""
+            for name in ('stray.php', '.stray', 'stray folder/deeper/.stray', 'wirechat-app/stray.txt',
+                         'wirechat-app/routes/stray.php', 'wirechat-app/storage/logs/stray.log'):
+                (account / name).parent.mkdir(parents=True, exist_ok=True)
+                (account / name).write_bytes(b'stray')
+            for name, end in (('link-out', outside), ('wirechat-app/link-out', outside),
+                              ('wirechat-app/storage/file-link', outside / 'kept.txt')):
+                (account / name).symlink_to(end)
+
+        def emptied() -> None:
+            expect(set(snapshot(account)) == {'.htaccess', 'wirechat-app', 'wirechat-app/.htaccess'}
+                   and not (app / '.deploy').exists(), 'the hosting is not emptied')
+            expect((outside / 'kept.txt').read_bytes() == b'kept', 'a link is followed while deleting')
+
+        token = secrets.token_hex(16)
+        (account / 'wc-wipe.php').write_bytes(
+            render('wipe.php', {**wipe_job(str(account), apps, token, int(time.time()) + 900), 'most': 3000}))
+
+        def ask_wipe(sent: str):
+            request = ('$_SERVER["REQUEST_METHOD"] = "POST"; $_POST = ["token" => $argv[1]]; '
+                       'require "wc-wipe.php";')
+            answer = run([TOOLS['php'], '-d', disabled, '-r', request, '--', sent], what, cwd=account, quiet=True)
+            return Reply(200, {}, answer).json()
+
+        strays()
+        expect(ask_wipe('wrong') is None and (app / 'artisan').is_file(),
+               "the server's script deletes without its secret")
+        removed: list = []
+
+        def on_server() -> int:
+            removed.append(drive_wipe(lambda: ask_wipe(token)))
+            return removed[-1]
+
+        empty_account(remote, str(account), apps, on_server, tell=note)
+        expect(bool(removed) and removed[0] > len(manifest), "the server's script does not empty the account")
+        emptied()
+        install(False)
+        expect(snapshot(account) == first, 'a second upload does not leave exactly the package and the data')
+        # Once more without the server's script, from an account left half empty, over a connection that drops.
+        strays()
+        shutil.rmtree(app / 'vendor')
+        (account / 'index.php').unlink()
+        remote.close()
+        remote.server = FolderFTP()
+        remote.connect()
+        empty_account(remote, str(account), apps, tell=note)
+        emptied()
+        ranks = [wipe_rank(Path(path).relative_to(account).as_posix()) for path in remote.server.deleted]
+        expect(ranks == sorted(ranks), 'the secrets are not deleted before the rest')
+        expect(not list(folder.rglob('*.sqlite')), 'a second database appeared while checking the package')
     finally:
         shutil.rmtree(folder, ignore_errors=True)
 
@@ -806,83 +1033,6 @@ def rehearse_tree(app: Path, manifest: list) -> None:
         if file.is_symlink() or not file.is_file() or file.stat().st_mode & 0o777 != mode \
                 or digest(file.read_bytes()) != checksum:
             raise Stop(f'Tell the developer: {path} is not installed as committed.')
-
-
-def rehearse_update(files: dict, manifest: list, job: dict, app: Path, pack, script) -> None:
-    """A second deploy over the first, of a server that has drifted: only what differs is sent, the rest
-    of its folders is linked, the other folders are left alone, and a host without link() is refused
-    with the live code as it was and no half copy."""
-    def expect(right: bool, what: str) -> None:
-        if not right:
-            raise Stop(f'Tell the developer: an update over the live code does not work, {what}.')
-
-    def paths(prefix: str) -> list:
-        return [entry[0] for entry in manifest if entry[0].startswith(prefix)]
-
-    changed, kept = paths('app/')[:2]
-    gone, closed = paths('config/')[0], paths('lang/')[0]
-    stray = app / 'routes' / 'wc-stray.php'
-    maintenance = app / 'storage' / 'framework' / 'maintenance.php'
-    body = (app / changed).read_bytes()
-    drifted = bytes([body[0] ^ 1]) + body[1:]
-    (app / changed).write_bytes(drifted)
-    (app / gone).unlink()
-    (app / closed).chmod(0o600)
-    stray.write_bytes(b'<?php\n')
-    maintenance.unlink()
-    (app / '.deploy' / 'next-dead' / 'app').mkdir(parents=True)
-    held = {path: (app / path).stat().st_ino for path in (kept, 'vendor')}
-
-    update = {**job, 'id': 'update', 'changed': [], 'code': {'file': '', 'members': []}}
-    _, step = script(update)
-    linkable = step('clean')['link']
-    expect(linkable is True and not (app / '.deploy' / 'next-dead').exists(), 'it does not begin')
-    usage = step('usage')
-    expect(usage['files'] > len(manifest) and usage['bytes'] > 0, 'the account is not counted')
-    send, units, links = survey(step, manifest)
-    expect(send == {changed, gone, closed}, 'the files to send are not those that differ')
-    expect(units == ['app', 'config', 'lang', 'routes'] and links > 0, 'the folders to build are wrong')
-    require_links(linkable, links)
-    update['changed'] = units
-    update['code'] = pack('update', code_entries(files, 'wirechat-app', send))
-
-    # A host without link(): refused before a file is sent, and a copy already begun is discarded.
-    ask, step = script(update, ('link',))
-    linkless = step('clean')['link']
-    try:
-        require_links(linkless, links)
-        refused = False
-    except Stop:
-        refused = True
-    step('code', 0)
-    expect(refused and linkless is False and ask('link').get('ok') is False, 'a host without link() is not refused')
-    step('discard')
-    expect(not (app / '.deploy' / 'next-update').exists() and not maintenance.exists()
-           and (app / changed).read_bytes() == drifted and not (app / gone).exists(), 'a refusal changes the site')
-
-    ask, step = script(update)
-    build_copy(step, len(update['code']['members']), manifest)
-    expect((app / changed).read_bytes() == drifted and stray.is_file(), 'the live code changes before the swap')
-    # The libraries are not built anew here: the check of the .env takes the live ones.
-    (app / '.env').write_bytes(b'APP_NAME=rehearsal\n')
-    step('check')
-    (app / '.env').unlink()
-    step('maintenance')
-    # A swap that cannot make its folders, as on a full account, has replaced nothing: the site opens again.
-    (app / '.deploy').chmod(0o500)
-    try:
-        failed = ask('swap').get('ok') is False
-        step('reopen')
-    finally:
-        (app / '.deploy').chmod(0o700)
-    expect(failed and not maintenance.exists() and (app / changed).read_bytes() == drifted and stray.is_file(),
-           'a swap that fails before it replaces anything leaves the site closed')
-    step('maintenance')
-    step('swap')
-    expect(ask('discard').get('ok') is False, 'a copy is discarded after the swap has begun')
-    rehearse_tree(app, manifest)
-    expect(not stray.exists() and held == {path: (app / path).stat().st_ino for path in held},
-           'what is unchanged is not left or linked, or a removed file stays')
 
 
 def rehearse_check(path: Path, ask) -> None:
@@ -910,7 +1060,8 @@ def rehearse_env(settings: Settings, path: Path, step) -> None:
              b'export APP_DEBUG=false\r\n'
              b'APP_URL=' + settings.site.encode() + b'\nOWN_PASSWORD="a #b=c"\nHAND="two\nAPP_URL=inside a value\n"\n'
              b'MAIL_MAILER=smtp\nMAIL_PASSWORD="zzqq #1 pa$s word"\n'
-             b'# CACHE_STORE=commented\nSESSION_DRIVER=file\nSESSION_SECURE_COOKIE=true\n'
+             b'# CACHE_STORE=commented\nSESSION_DRIVER=file\n'
+             b'APP_DEPLOYED_AT=' + REHEARSAL_STAMP.encode() + b'\nSESSION_SECURE_COOKIE=true\n'
              b'CACHE_STORE=file\nQUEUE_CONNECTION=deferred\nBROADCAST_CONNECTION=null\n'
              b'MAIL_SCHEME=smtp\nMAIL_HOST=127.0.0.1\nMAIL_PORT=1\nMAIL_USERNAME=rehearsal@example.invalid\n'
              b'MAIL_FROM_ADDRESS="rehearsal@example.invalid"\n')
@@ -1195,16 +1346,17 @@ class Remote:
             return False
         return True
 
-    def names(self, path: str):
-        """What a folder holds, or None where it cannot be listed."""
+    def listed(self, path: str):
+        """What a folder holds, each name with the kind the listing gives it, or None where it cannot be
+        listed."""
         try:
-            return self.patiently(lambda ftp: [
-                name for name, facts in ftp.mlsd(path)
-                if name not in ('.', '..') and '/' not in name and facts.get('type') not in ('cdir', 'pdir')])
+            return self.patiently(lambda ftp: {
+                name: facts.get('type', '').lower() for name, facts in ftp.mlsd(path)
+                if name not in ('.', '..') and '/' not in name and facts.get('type') not in ('cdir', 'pdir')})
         except REFUSALS:
             return None
 
-    def dot_names(self, path: str) -> list:
+    def dot_names(self, path: str) -> dict:
         """The names that begin with a dot, which a listing may keep to itself."""
         def ask(ftp) -> list:
             lines: list = []
@@ -1214,27 +1366,40 @@ class Remote:
         try:
             lines = self.patiently(ask)
         except REFUSALS:
-            return []
-        names = [fields[8].split(' -> ')[0] for fields in (line.split(None, 8) for line in lines) if len(fields) == 9]
-        return [name for name in names if name.startswith('.') and name not in ('.', '..') and '/' not in name]
+            return {}
+        entries = (line.split(None, 8) for line in lines)
+        found = {fields[8].split(' -> ')[0]: 'link' if fields[0].startswith('l') else ''
+                 for fields in entries if len(fields) == 9}
+        return {name: kind for name, kind in found.items()
+                if name.startswith('.') and name not in ('.', '..') and '/' not in name}
 
-    def remove(self, path: str, tally: list, tell) -> bool:
+    def everything(self, path: str):
+        """listed() with the dot files it may leave out."""
+        found = self.listed(path)
+        if found is not None:
+            for name, kind in self.dot_names(path).items():
+                found.setdefault(name, kind)
+        return found
+
+    def remove(self, path: str, tally: list, tell, kind: str = '') -> bool:
         """A file, a link, or a folder with what is in it. A link is deleted itself and never followed:
-        every name is first deleted as a file, and only what refuses that is entered."""
+        every name is first deleted as a file, and only what refuses that and is no link is entered."""
         if self.unlink(path):
             tally[0] += 1
             if tally[0] % 1000 == 0:
                 tell(f'  {tally[0]} files removed…')
             return True
-        names = self.names(path)
-        if names is None:
+        if 'link' in kind:
             return False
-        for name in names:
-            self.remove(posixpath.join(path, name), tally, tell)
+        entries = self.listed(path)
+        if entries is None:
+            return False
+        for name, below in entries.items():
+            self.remove(posixpath.join(path, name), tally, tell, below)
         if self.rmdir(path):
             return True
-        for name in self.dot_names(path):
-            self.remove(posixpath.join(path, name), tally, tell)
+        for name, below in self.dot_names(path).items():
+            self.remove(posixpath.join(path, name), tally, tell, below)
         return self.rmdir(path)
 
     def chmod(self, path: str, mode: int, required: bool = False) -> None:
@@ -1272,6 +1437,7 @@ def find_web_folder(remote: Remote, settings: Settings) -> tuple:
 
     name = f'wc-canary-{secrets.token_hex(12)}.txt'
     placed = {}
+    short = False  # a file arrived incomplete
     second = []
     try:
         for folder in candidates[:80]:
@@ -1280,9 +1446,17 @@ def find_web_folder(remote: Remote, settings: Settings) -> tuple:
                 remote.send(posixpath.join(folder, name), io.BytesIO(mark.encode()))
             except AccountFull:
                 raise
-            except (ftplib.error_perm, Stop):
+            except ftplib.error_perm:
+                continue
+            except Stop:
+                short = True
                 continue
             placed[mark] = folder
+        if not placed:
+            # No fault of the document root: nothing could be put anywhere.
+            if short:
+                raise AccountFull()
+            raise Stop('Allow the FTP account to write: no file could be put into any of its folders.')
         reply = fetch(f'{settings.site}/{name}')
         mark = reply.body.decode('ascii', 'replace').strip()
         web = placed.get(mark) if reply.status == 200 else None
@@ -1323,8 +1497,7 @@ def answers_with(url: str, mark: str) -> bool:
 def set_up_by_deploy(remote: Remote, folder: str) -> bool:
     """An application folder of an earlier run. A database alone does not count: other sites have one."""
     rules = remote.get(posixpath.join(folder, '.htaccess'))
-    return (rules is not None and APPLICATION_MARKER in rules) \
-        or remote.size(posixpath.join(folder, '.deploy/data-seeded')) is not None
+    return (rules is not None and APPLICATION_MARKER in rules) or remote.is_folder(posixpath.join(folder, '.deploy'))
 
 
 def free_to_take(remote: Remote, folder: str, expected: set) -> bool:
@@ -1339,7 +1512,7 @@ def free_to_take(remote: Remote, folder: str, expected: set) -> bool:
 
 
 def choose_application_folder(remote: Remote, web: str) -> str:
-    """Only reads. An installation stays where it is; otherwise the first folder that may be taken."""
+    """Only reads. The folder an earlier run set up; otherwise the first folder that may be taken."""
     home = remote.home
     parent = posixpath.dirname(web)
     public = posixpath.basename(web) == 'public' and web != home
@@ -1347,14 +1520,9 @@ def choose_application_folder(remote: Remote, web: str) -> str:
     wanted = [parent] if public and not (parent == home and others & set(remote.folders(home))) else []
     wanted += [posixpath.join(home if web != home else web, 'wirechat-app'), posixpath.join(web, 'wirechat-app')]
     wanted = list(dict.fromkeys(wanted))
-    ours = [place for place in dict.fromkeys(wanted + ([parent] if public else [])) if set_up_by_deploy(remote, place)]
-    installed = [place for place in ours
-                 if remote.size(posixpath.join(place, 'database/database.sqlite')) is not None]
-    if len(installed) > 1:
-        names = ', '.join(installed)
-        raise Stop(f'Keep one installation on the server: databases were found in several folders ({names}).')
-    if installed or ours:
-        return (installed or ours)[0]
+    for place in dict.fromkeys(wanted + ([parent] if public else [])):
+        if set_up_by_deploy(remote, place):
+            return place
     for folder in wanted:
         expected = APPLICATION_LEFTOVERS | ({posixpath.basename(web)} if folder == parent else set())
         if free_to_take(remote, folder, expected):
@@ -1477,10 +1645,10 @@ def addresses(settings: Settings, web: str, app: str, home: str, files: list, el
     return urls
 
 
-def exposed(url: str) -> Stop:
+def exposed(url: str) -> Exposed:
     path = urlsplit(url)
     address = f'{path.scheme}://{path.netloc}{posixpath.dirname(path.path)}'
-    return Stop(f'Enable .htaccess (AllowOverride) on the hosting or point the document root at public/: '
+    return Exposed(f'Enable .htaccess (AllowOverride) on the hosting or point the document root at public/: '
                 f'files of the application answer at {address}.')
 
 
@@ -1638,12 +1806,12 @@ def server_mailer(host: dict):
     return host['sendmail'] if host['proc_open'] else None
 
 
-def owned_env(settings: Settings, mail: dict) -> dict:
-    """The settings of the server's .env that belong to the deploy: every run writes them again.
-    All other lines there are the owner's. With SMTP (mail) they include the mail settings, each as
-    this Mac's .env writes it; the sender's name is not among them."""
+def owned_env(settings: Settings, mail: dict, stamp: str) -> dict:
+    """The settings of the server's .env that the deploy decides itself, the time of the upload (stamp,
+    ISO 8601 in UTC) among them. With SMTP (mail) they include the mail settings, each as this Mac's
+    .env writes it; the sender's name is not among them."""
     owned = {
-        'APP_ENV': 'production', 'APP_DEBUG': 'false', 'APP_URL': settings.site,
+        'APP_ENV': 'production', 'APP_DEBUG': 'false', 'APP_URL': settings.site, 'APP_DEPLOYED_AT': stamp,
         # Sessions in files: saving one on each request would take SQLite's write lock every time.
         'SESSION_DRIVER': 'file', 'SESSION_SECURE_COOKIE': 'true', 'CACHE_STORE': 'file',
         # Shared hosting runs no daemon: queued work runs after the response, and there is no Reverb.
@@ -1655,18 +1823,17 @@ def owned_env(settings: Settings, mail: dict) -> dict:
     return owned
 
 
-def env_entries(settings: Settings, mail: dict):
+def env_entries(settings: Settings, mail: dict, stamp: str):
     """The same, as the pack that the server step "env" reads."""
-    data = json.dumps(owned_env(settings, mail)).encode()
+    data = json.dumps(owned_env(settings, mail, stamp)).encode()
     yield 'env', 0o600, len(data), [data]
 
 
-def server_env(settings: Settings, local: dict, host: dict) -> bytes:
-    """The server's .env as the first deploy writes it. Kept in memory until sent."""
+def server_env(settings: Settings, local: dict, host: dict, stamp: str) -> bytes:
+    """The server's .env, written anew by every upload. Kept in memory until sent."""
     name = urlsplit(settings.site).netloc
-    owned = owned_env(settings, settings.mail)
-    lines = ['# Written by deploy/deploy.py on the first deploy. Later deploys rewrite these only:',
-             '# ' + ', '.join(owned)]
+    owned = owned_env(settings, settings.mail, stamp)
+    lines = ['# Written by deploy/deploy.py. The next deploy deletes it and writes it anew.']
     lines += [f'{key}={local[key]}' for key in COPIED_SETTINGS if key in local]
     generated = {**owned, 'LOG_CHANNEL': 'daily', 'LOG_LEVEL': 'warning'}
     # Without SMTP of its own: the sendmail of the host where there is one, the log where not.
@@ -1742,6 +1909,10 @@ class Pack:
         self.length += len(packed)
         return packed
 
+    def parts(self):
+        """The packed parts one by one, for a caller that does not read() them."""
+        return self._parts
+
     def read(self, size: int) -> bytes:
         if self._at >= len(self._part):
             self._part, self._at = next(self._parts, b''), 0
@@ -1759,15 +1930,13 @@ def file_chunks(path: Path):
             yield chunk
 
 
-def code_entries(files: dict, base: str, only=None):
-    """The package and the two scripts of the web folder; with only, those of its paths."""
+def code_entries(files: dict, base: str):
+    """The package and the two scripts of the web folder."""
     for path, (source, mode) in sorted(files.items()):
-        if only is None or path in only:
-            yield path, mode, source.stat().st_size, file_chunks(source)
+        yield path, mode, source.stat().st_size, file_chunks(source)
     for path, template in (('public/index.php', 'index.php'), ('public/wc-cron.php', 'cron.php')):
-        if only is None or path in only:
-            script = public_script(template, base)
-            yield path, 0o644, len(script), [script]
+        script = public_script(template, base)
+        yield path, 0o644, len(script), [script]
 
 
 def manifest_of(files: dict, base: str) -> list:
@@ -1779,11 +1948,6 @@ def manifest_of(files: dict, base: str) -> list:
             checksum.update(chunk)
         manifest.append([path, mode, size, checksum.hexdigest()])
     return manifest
-
-
-def manifest_entries(manifest: list):
-    data = json.dumps(manifest, separators=(',', ':')).encode()
-    yield 'manifest', 0o600, len(data), [data]
 
 
 def storage_files():
@@ -1893,21 +2057,52 @@ def frozen_database():
 
 
 def database_chunks(descriptor: int, size: int, checksum):
+    """One whole part at a time: the server is told where each of them ends."""
     left = size
     while left:
-        chunk = os.read(descriptor, min(Pack.PART, left))
-        if not chunk:
-            raise Stop('Run deploy.command again: the database could not be read to its end.')
+        wanted = min(Pack.PART, left)
+        chunk = b''
+        while len(chunk) < wanted:
+            more = os.read(descriptor, wanted - len(chunk))
+            if not more:
+                raise Stop('Run deploy.command again: the database could not be read to its end.')
+            chunk += more
         checksum.update(chunk)
-        left -= len(chunk)
+        left -= wanted
         yield chunk
 
 
-def send_database(remote: Remote, path: str, descriptor: int, size: int) -> dict:
+def send_database(remote: Remote, app: str, run_id: str, descriptor: int, size: int, sent: list) -> dict:
+    """The database in files of a few parts each: the server deletes each file once its parts are in
+    place, so that the whole never lies on the hosting twice. Every member says its file, where it
+    lies in it, its hash and where it ends in the database."""
     checksum = hashlib.sha256()
     pack = Pack([('database/database.sqlite', 0o600, size, database_chunks(descriptor, size, checksum))])
-    remote.send(path, pack)
-    return {'members': pack.members, 'size': size, 'sha256': checksum.hexdigest()}
+    members: list = []
+    held: list = []  # (packed part, its hash), not sent yet
+
+    def flush() -> None:
+        if not held:
+            return
+        name = f'.deploy/{run_id}-database-{len(members) // PARTS_PER_FILE}.pack'
+        path = posixpath.join(app, name)
+        sent.append(path)
+        remote.send(path, io.BytesIO(b''.join(part for part, _ in held)))
+        remote.chmod(path, 0o600)
+        at = 0
+        for part, hashed in held:
+            members.append([name, at, len(part), hashed, min((len(members) + 1) * Pack.PART, size)])
+            at += len(part)
+        held.clear()
+
+    for part in pack.parts():
+        held.append((part, pack.members[-1][2]))
+        if len(held) == PARTS_PER_FILE:
+            flush()
+    flush()
+    if len(members) != -(-size // Pack.PART):
+        raise Stop('Tell the developer: the database is not cut into its parts.')
+    return {'members': members, 'size': size, 'sha256': checksum.hexdigest()}
 
 
 class Runner:
@@ -1974,30 +2169,187 @@ def wait_for_tasks(runner: Runner, step: str) -> None:
     raise Stop('Run deploy.command later: a scheduled task is still at work on the server.')
 
 
-def clear_unfinished(remote: Remote, app: str, web: str = '', tell=say) -> None:
-    """What runs that did not finish left on the hosting, by the names a deploy gives: their packs and
-    scripts, then their half copies of the code. Never data, and in the application folder nothing
-    outside .deploy. Deleting takes no room, so it works on a full account too."""
-    work = posixpath.join(app, '.deploy')
-    names = remote.names(work) or []
-    for name in names:
-        if LEFT_PACK.fullmatch(name):
-            remote.unlink(posixpath.join(work, name))
-    for name in (remote.names(web) or []) if web else []:
-        if LEFT_SCRIPT.fullmatch(name):
-            remote.unlink(posixpath.join(web, name))
-    for name in names:
-        if LEFT_COPY.fullmatch(name):
-            tell('Removing the half copy an unfinished run left on the hosting; this takes some minutes…')
-            if not remote.remove(posixpath.join(work, name), [0], tell):
-                tell('WARNING: not all of it could be removed over FTP; the server removes the rest.')
+def guard_account(remote: Remote, settings: Settings) -> None:
+    """Only reads. The account may be emptied when its home folder carries the marks of a deploy or holds
+    nothing but what a hosting puts there; never when it looks like a whole hosting account."""
+    home = remote.home
+    entries = remote.everything(home)
+    if entries is None:
+        raise Stop('Allow the FTP account to list its files: nothing was touched.')
+    other = sorted(name for name in entries if name.lower() in FOREIGN_ACCOUNT)
+    if other:
+        names = ', '.join(other)
+        raise Stop(f'This is not the account of the site alone: its FTP home holds {names}. Nothing was touched; '
+                   f'check DEPLOY_FTP_USER.')
+    rules = (remote.get(posixpath.join(home, '.htaccess')) or b'').decode('utf-8', 'replace')
+    if 'wc-deploy' in rules or remote.is_folder(posixpath.join(home, 'wirechat-app', '.deploy')):
+        return
+    content = [name for name in sorted(entries) if name not in HOSTS_FOLDER and not LEFT_SCRIPT.fullmatch(name)]
+    if 'wirechat-app' in content and remote.everything(posixpath.join(home, 'wirechat-app')) == {}:
+        content.remove('wirechat-app')
+    if 'index.html' in content and holds_placeholder(remote, settings, home):
+        content.remove('index.html')
+    if foreign_rules(rules):
+        content.append('.htaccess')
+    if content:
+        found = ', '.join(content[:8]) + (f' (+{len(content) - 8})' if len(content) > 8 else '')
+        raise Stop(f'The FTP account holds files that no deploy put there ({found}): nothing was touched. Check '
+                   f'DEPLOY_FTP_USER, or empty the account in the hosting panel.')
+
+
+def application_folders(remote: Remote, web: str) -> list:
+    """Where an application of a deploy lies or is going to: their secrets are deleted first."""
+    home = remote.home
+    places = [posixpath.join(web, 'wirechat-app')]
+    if posixpath.basename(web) == 'public' and web != home:
+        places.append(posixpath.dirname(web))
+    usual = posixpath.join(home, 'wirechat-app')
+    return [usual] + [place for place in dict.fromkeys(places) if place != usual and set_up_by_deploy(remote, place)]
+
+
+def folders_down_to(home: str, path: str) -> list:
+    """A folder and those above it, up to the home folder and without it."""
+    found = []
+    while path != home and path != posixpath.dirname(path):
+        found.append(path)
+        path = posixpath.dirname(path)
+    return found
+
+
+def sweep(remote: Remote, folder: str, keep: set, held: set, tally: list, tell) -> None:
+    """Deletes what a folder holds, but for the files to keep and the folders they are in."""
+    for name, kind in (remote.everything(folder) or {}).items():
+        path = posixpath.join(folder, name)
+        if path in keep:
+            continue
+        if path in held and 'link' not in kind:
+            sweep(remote, path, keep, held, tally, tell)
+        else:
+            remote.remove(path, tally, tell, kind)
+
+
+def left_behind(remote: Remote, folder: str, keep: set, held: set) -> list:
+    """What still lies in the account that neither stays nor is the hosting's own: only a listing proves it,
+    as a delete that was sent again answers as if it had failed."""
+    entries = remote.everything(folder)
+    if entries is None:
+        raise Stop('Allow the FTP account to list its files: the hosting cannot be seen to be empty.')
+    found = []
+    for name, kind in sorted(entries.items()):
+        path = posixpath.join(folder, name)
+        if path in keep:
+            continue
+        if path in held and 'link' not in kind:
+            found += left_behind(remote, path, keep, held)
+        elif name not in HOSTS_OWN and not (name == 'cgi-bin' and remote.everything(path) == {}):
+            found.append(path)
+    return found
+
+
+def empty_account(remote: Remote, web: str, apps: list, server=None, tell=say) -> None:
+    """Everything in the FTP account goes, but for the .htaccess files that close its folders, which the
+    upload writes anew, and what is the hosting's own. server is the quick way: it has the web folder
+    empty itself and returns how much it deleted; whatever it leaves is deleted over FTP."""
+    home = remote.home
+    keep = {posixpath.join(folder, '.htaccess') for folder in (web, *apps)}
+    held = {folder for path in (web, *map(posixpath.dirname, keep)) for folder in folders_down_to(home, path)}
+    tally = [0]
+
+    def secrets_of(paths) -> None:
+        for app in apps:
+            for name in paths:
+                remote.remove(posixpath.join(app, name), tally, tell)
+
+    # No PHP of the site runs any more.
+    for folder in (web, *(posixpath.join(app, 'public') for app in apps)):
+        for name in ENTRY_SCRIPTS:
+            remote.unlink(posixpath.join(folder, name))
+    # Few files, and with them gone even a full account takes the script.
+    secrets_of(SECRET_PATHS[:FEW_FILES])
+    if server:
+        try:
+            tell(f'The server deleted {server()} files and folders itself.')
+        except (Stop, Unreachable, *ftplib.all_errors):
+            note(traceback.format_exc())
+            tell('WARNING: the server could not empty itself; deleting over FTP, which takes several minutes…')
+    secrets_of(SECRET_PATHS)
+    for _ in range(3):
+        sweep(remote, home, keep, held, tally, tell)
+        left = left_behind(remote, home, keep, held)
+        if not left:
+            return
+    names = ', '.join(left[:8]) + (f' (+{len(left) - 8})' if len(left) > 8 else '')
+    raise Stop(f'The hosting could not be emptied, {names} are still there: delete them in the hosting panel.')
+
+
+def wipe_job(web: str, apps: list, token: str, expires: int) -> dict:
+    """What server/wipe.php is told: paths below its own folder only."""
+    below = [posixpath.relpath(app, web) for app in apps if app == web or app.startswith(web.rstrip('/') + '/')]
+    prefixes = ['' if folder == '.' else f'{folder}/' for folder in below]
+    first = [*ENTRY_SCRIPTS, *(f'{prefix}public/{name}' for prefix in prefixes for name in ENTRY_SCRIPTS),
+             *(prefix + name for prefix in prefixes for name in SECRET_PATHS)]
+    keep = list(dict.fromkeys(['.htaccess', *(f'{prefix}.htaccess' for prefix in prefixes)]))
+    return {'token': digest(token.encode()), 'expires': expires, 'first': first, 'keep': keep, 'seconds': 20,
+            'most': 100000}
+
+
+def drive_wipe(ask) -> int:
+    """Asks the server's script until nothing is left for it; how many files and folders it deleted. An
+    answer of None says that it had already ended."""
+    removed = 0
+    for _ in range(100):
+        answer = ask()
+        if answer is None:
+            return removed
+        if not answer.get('ok'):
+            break
+        removed += int(answer['removed'])
+        if not answer['more']:
+            return removed
+    raise Stop('The server did not finish emptying itself.')
+
+
+def wipe_on_server(remote: Remote, settings: Settings, web: str, apps: list, skew: float) -> int:
+    """The web folder emptied by PHP, in seconds where FTP takes minutes."""
+    token = secrets.token_urlsafe(32)
+    secret(token)
+    name = f'wc-run-{secrets.token_hex(16)}.php'
+    code = render('wipe.php', wipe_job(web, apps, token, int(time.time() + skew) + 3600))
+    lint(code)
+    lost = [0]  # answers that did not arrive
+
+    def ask():
+        while True:
+            try:
+                reply = fetch(f'{settings.site}/{name}', form={'token': token}, timeout=120)
+            except Unreachable:
+                lost[0] += 1
+                if lost[0] > 3:
+                    raise
+                time.sleep(5)
+                continue
+            # Gone after an answer that was lost: it ended and removed itself.
+            if reply.status == 404 and lost[0]:
+                return None
+            answer = reply.json()
+            if reply.status != 200 or not isinstance(answer, dict):
+                raise Stop(f'The server did not empty itself (status {reply.status}).')
+            return answer
+
+    path = posixpath.join(web, name)
+    try:
+        remote.put(path, code)
+        return drive_wipe(ask)
+    finally:
+        remote.delete(path)
 
 
 class FolderFTP:
-    """What the removal of leftovers asks of an FTP server, answered by a folder of this Mac."""
+    """What emptying asks of an FTP server, answered by a folder of this Mac for the rehearsal."""
 
     def __init__(self):
         self.asked = 0
+        self.deleted: list = []  # in the order it happened
 
     def _ask(self, action):
         self.asked += 1
@@ -2010,9 +2362,11 @@ class FolderFTP:
 
     def delete(self, path: str) -> None:
         self._ask(lambda: os.unlink(path))
+        self.deleted.append(path)
 
     def rmd(self, path: str) -> None:
         self._ask(lambda: os.rmdir(path))
+        self.deleted.append(path)
 
     def mlsd(self, path: str) -> list:
         # As a server may: a link to a folder is listed as a folder, and no name that begins with a dot.
@@ -2020,115 +2374,49 @@ class FolderFTP:
                 for name in self._ask(lambda: os.listdir(path)) if not name.startswith('.')]
 
     def retrlines(self, command: str, line) -> None:
-        for name in self._ask(lambda: os.listdir(command.split(' ', 2)[2])):
-            line(f'-rw-r--r-- 1 owner group 0 Jan 1 00:00 {name}')
+        folder = command.split(' ', 2)[2]
+        for name in self._ask(lambda: os.listdir(folder)):
+            kind = 'l' if os.path.islink(os.path.join(folder, name)) else '-'
+            line(f'{kind}rw-r--r-- 1 owner group 0 Jan 1 00:00 {name}')
 
     def close(self) -> None:
         pass
 
 
 class FolderRemote(Remote):
-    def __init__(self):
+    """A folder of this Mac as the FTP account."""
+
+    def __init__(self, home: Path):
         super().__init__(None)
+        self.home = str(home)
         self.server = FolderFTP()
 
     def connect(self) -> None:
         self.ftp = self.server
 
+    def size(self, path: str):
+        return os.path.getsize(path) if os.path.isfile(path) else None
 
-def rehearse_sweep(folder: Path) -> None:
-    """The removal of what unfinished runs left: the half copy and the packs go, through dot names, links
-    and a dropped connection; nothing a link points at is touched, and nothing else."""
-    work, outside = folder / 'app' / '.deploy', folder / 'outside'
-    half = work / 'next-0123456789abcdef'
-    (half / 'vendor' / '.github').mkdir(parents=True)
-    (work / 'old-0123456789abcdef').mkdir()
-    outside.mkdir()
-    for file in (half / 'vendor' / 'a.php', half / 'vendor' / '.hidden', half / 'vendor' / '.github' / 'ci.yml',
-                 outside / 'kept.txt', work / '0123456789abcdef-code.pack', work / 'lock'):
-        file.write_bytes(b'x')
-    (half / 'folder-link').symlink_to(outside)
-    (half / 'file-link').symlink_to(outside / 'kept.txt')
-    clear_unfinished(FolderRemote(), str(folder / 'app'), tell=note)
-    if sorted(file.name for file in work.iterdir()) != ['lock', 'old-0123456789abcdef'] \
-            or not (outside / 'kept.txt').is_file():
-        raise Stop('Tell the developer: what an unfinished run left is not removed as it should be.')
+    def is_folder(self, path: str) -> bool:
+        return os.path.isdir(path)
 
+    def get(self, path: str):
+        return Path(path).read_bytes() if os.path.isfile(path) else None
 
-def seeded_before(settings: Settings):
-    """The folder an earlier run of this Mac filled with data for this site, or None."""
-    if not SEEDED.is_file():
-        return None
-    try:
-        record = json.loads(SEEDED.read_text(encoding='utf-8'))
-        return record['application'] if record['site'] == settings.site else None
-    except (ValueError, KeyError, TypeError):
-        return '?'
+    def send(self, path: str, reader) -> int:
+        return Path(path).write_bytes(b''.join(iter(lambda: reader.read(MIB), b'')))
+
+    def put(self, path: str, data: bytes, mode: int = 0o644) -> None:
+        Path(path).write_bytes(data)
+        os.chmod(path, mode)
+
+    def chmod(self, path: str, mode: int, required: bool = False) -> None:
+        os.chmod(path, mode)
 
 
-def record_seeding(settings: Settings, app: str) -> None:
-    record = {'site': settings.site, 'application': app, 'date': time.strftime('%Y-%m-%d')}
-    SEEDED.write_text(json.dumps(record), encoding='utf-8')
-
-
-def earlier_installations(remote: Remote, settings: Settings) -> list:
-    """The application folders of earlier runs, found by reading alone: a full account takes no canary."""
-    record = seeded_before(settings)
-    if record and record.startswith('/') and set_up_by_deploy(remote, record):
-        return [record]
-    places = account_folders(remote)[:80]
-    places += [posixpath.join(place, 'wirechat-app') for place in places]
-    return [place for place in places if set_up_by_deploy(remote, place)]
-
-
-def slices(manifest: list) -> range:
-    return range((len(manifest) + SLICE - 1) // SLICE)
-
-
-def survey(step, manifest: list) -> tuple:
-    """What the server already holds of the package: the files to send, the folders that are built
-    anew, and how many files of those are taken over from the live code by a link."""
-    differ: set = set()
-    changed: set = set()
-    same: dict = {}
-    for index in slices(manifest):
-        answer = step('compare', index)
-        differ.update(manifest[at][0] for at in answer['differ'])
-        changed.update(answer['units'])
-        for folder, count in answer['same'].items():
-            same[folder] = same.get(folder, 0) + count
-    return differ, sorted(changed), sum(count for folder, count in same.items() if folder in changed)
-
-
-def require_links(linkable, links: int) -> None:
-    """Without link() an update would need a second full copy of the code, and live files are never
-    written over instead."""
-    if links and linkable is not True:
-        raise Stop('The hosting does not let PHP make hard links, so no update can be built beside the live code: '
-                   'have "link" taken out of disable_functions of the subdomain (hosting panel or support) and run '
-                   'deploy.command again. Nothing of the site was replaced.')
-
-
-def build_copy(step, parts: int, manifest: list) -> None:
-    """The new code beside the live one: what differs from the pack, the rest of its folders by links;
-    then every file is read and compared."""
-    for index in range(parts):
-        step('code', index)
-    for name in ('link', 'verify'):
-        for index in slices(manifest):
-            step(name, index)
-
-
-def report_usage(step) -> None:
-    """How much the account holds, for the owner to compare with its limit. Never a stop."""
-    try:
-        answer = step('usage', retries=0)
-        least = 'at least ' if answer['partial'] else ''
-        say(f'The account holds {least}{int(answer["files"])} files and folders, {int(answer["bytes"]) // MIB} MB: '
-            f'compare with its limit in the hosting panel.')
-    except Exception:
-        note(traceback.format_exc())
-        say('WARNING: the server could not count what the account holds.')
+def room_needed() -> int:
+    """The disk the server needs while the data arrives, its archives beside what is unpacked."""
+    return 200 * MIB + DATABASE.stat().st_size * 3 // 2 + 2 * sum(path.stat().st_size for path in storage_files())
 
 
 def prepare_host(remote: Remote, settings: Settings, web: str, app: str, skew: float) -> tuple:
@@ -2138,7 +2426,6 @@ def prepare_host(remote: Remote, settings: Settings, web: str, app: str, skew: f
         raise Stop('Rename the folders on the hosting: the path has spaces or unusual characters.')
     note(f'web folder {web}, application folder {app}')
     remote.make_folders(posixpath.join(app, '.deploy'))
-    clear_unfinished(remote, app, web)
     # The access rules first: the web folder's, then the application's own refusal.
     write_web_rules(remote, settings, web, app)
     remote.put(posixpath.join(app, '.htaccess'), server_file('app.htaccess'))
@@ -2149,18 +2436,12 @@ def prepare_host(remote: Remote, settings: Settings, web: str, app: str, skew: f
     return base, ask_host(remote, settings, web, base, skew)
 
 
-def upload_application(settings: Settings, files: dict, local: dict, key_file: str) -> None:
-    say('Connecting to the hosting over FTPS…')
-    remote = Remote(settings)
+def install(remote: Remote, settings: Settings, files: dict, local: dict, key_file: str, stamp: str) -> tuple:
+    """A first deploy onto the emptied account. Returns the web folder, the application folder and the
+    other names the web folder answers to."""
     sent: list = []
     runner = None
-    app = ''
-    copying = swapping = False  # a copy of the code is being built beside the live one; it is being put in
     try:
-        remote.connect()
-        # Before anything is uploaded: a full account takes no file, and deleting needs no room.
-        for found in earlier_installations(remote, settings):
-            clear_unfinished(remote, found)
         say('Finding the web folder and checking the host…')
         web, skew, second = find_web_folder(remote, settings)
         for base in second:
@@ -2168,43 +2449,24 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
         # Both only read: nothing is written before the two folders are known to be free.
         app = choose_application_folder(remote, web)
         guard_web_folder(remote, settings, web)
-        seeded = remote.size(posixpath.join(app, 'database/database.sqlite')) is not None
-        if seeded:
-            record_seeding(settings, app)
-        elif remote.size(posixpath.join(app, '.deploy/data-seeded')) is not None:
-            raise Stop(f'Restore the database on the server ({app}/database): it was sent before and is gone.')
-        elif (before := seeded_before(settings)) is not None:
-            raise Stop(f'Restore the installation in {before} on the hosting: the data was sent there already. If it '
-                       f'is really gone, delete .deploy/seeded.json and run it again.')
 
         base, host = prepare_host(remote, settings, web, app, skew)
         inside = posixpath.join(web, 'wirechat-app')
         # PHP kept to the web folder (open_basedir) sees an application only inside it.
-        if not host['visible'] and not seeded and app != inside \
+        if not host['visible'] and app != inside \
                 and (set_up_by_deploy(remote, inside) or free_to_take(remote, inside, APPLICATION_LEFTOVERS)):
             app = inside
             base, host = prepare_host(remote, settings, web, app, skew)
-        space = 200 * MIB
-        if not seeded:
-            # The transport archives and what is unpacked from them lie side by side for a while.
-            space += DATABASE.stat().st_size * 3 // 2 + 2 * sum(path.stat().st_size for path in storage_files())
-        judge_host(host, needed_extensions(), space)
+        judge_host(host, needed_extensions(), room_needed())
         write_web_rules(remote, settings, web, app, host)
         say('Proving that secrets will be out of reach…')
         prove_closed(remote, settings, web, app, second)
         # The archives hold secrets and keep the server's own mode until each has arrived: nobody else
         # may even enter their folder. After the proof above, which the rules alone must pass.
-        remote.chmod(posixpath.join(app, '.deploy'), 0o700, required=not seeded or bool(settings.mail))
-
-        if not seeded and key_file:
-            existing = remote.get(posixpath.join(app, key_file))
-            if existing is not None and existing != (ROOT / key_file).read_bytes():
-                raise Stop(f'Remove the other key {app}/{key_file} from the server: it does not fit this database.')
+        remote.chmod(posixpath.join(app, '.deploy'), 0o700, required=True)
 
         run_id = secrets.token_hex(8)
-        manifest = manifest_of(files, base)
-        job = {'id': run_id, 'base': base, 'slice': SLICE, 'manifest': None, 'changed': [],
-               'code': {'file': '', 'members': []}, 'env': None, 'files': None, 'database': None,
+        job = {'id': run_id, 'base': base, 'code': None, 'env': None, 'files': None, 'database': None,
                'mail': bool(settings.mail)}
 
         def upload(kind: str, entries) -> None:
@@ -2215,63 +2477,45 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
             remote.chmod(posixpath.join(app, path), 0o600)
             job[kind] = {'file': path, 'members': pack.members}
 
-        def start() -> Runner:
-            job['expires'] = int(time.time() + skew) + 3600
-            return Runner(remote, settings, web, job, sent)
+        def done_with(kind: str) -> None:
+            # Unpacked: its room is needed for what comes.
+            remote.delete(posixpath.join(app, job[kind]['file']))
 
-        say('Looking at what the server already has…')
-        upload('manifest', manifest_entries(manifest))
-        runner = start()
-        linkable = runner.step('clean').get('link')
-        report_usage(runner.step)
-        send, job['changed'], links = survey(runner.step, manifest)
-        require_links(linkable, links)
-        # Its work is done; the next script knows what is sent, under a name no cache of PHP has seen.
-        remote.delete(runner.path)
-
-        say(f'Sending the code: {len(send)} of {len(manifest)} files differ from the server…')
-        if send:
-            upload('code', code_entries(files, base, send))
-        upload('env', env_entries(settings, settings.mail))
-        if not seeded:
-            say('First time: sending settings, key, files and database. This takes some minutes.')
-            path = f'.deploy/{run_id}-database.pack'
-            sent.append(posixpath.join(app, path))
-            # One frozen moment for both: a file saved between them would have a row and no file.
-            with frozen_database() as (descriptor, size):
-                upload('files', data_entries(server_env(settings, local, host), key_file))
-                sent_database = send_database(remote, posixpath.join(app, path), descriptor, size)
-            job['database'] = {'file': path, **sent_database}
-            remote.chmod(posixpath.join(app, path), 0o600)
+        say('Sending the code…')
+        upload('code', code_entries(files, base))
+        upload('env', env_entries(settings, settings.mail, stamp))
+        say('Sending settings, key, files and database…')
+        # One frozen moment for both: a file saved between them would have a row and no file.
+        with frozen_database() as (descriptor, size):
+            upload('files', data_entries(server_env(settings, local, host, stamp), key_file))
+            job['database'] = send_database(remote, app, run_id, descriptor, size, sent)
 
         say('Installing on the server…')
-        runner = start()
-        copying = True
-        build_copy(runner.step, len(job['code']['members']), manifest)
+        job['expires'] = int(time.time() + skew) + 3600
+        runner = Runner(remote, settings, web, job, sent)
+        for index in range(len(job['code']['members'])):
+            runner.step('code', index)
+        done_with('code')
         runner.step('check')
-        # Waited for while the site is still open; then once more, for a run that began meanwhile.
+        # The maintenance mode goes up before the code does: the swap leaves the site closed until the data is in.
         wait_for_tasks(runner, 'idle')
         wait_for_tasks(runner, 'maintenance')
-        swapping = True
         runner.step('swap')
-        if job['files']:
-            for index in range(len(job['files']['members'])):
-                runner.step('files', index)
-        if job['database']:
-            for index in range(len(job['database']['members'])):
-                runner.step('database', index)
-            runner.step('database-finish')
-            record_seeding(settings, app)
-        # After the files, which on the first deploy bring the .env; before the settings are cached.
+        for index in range(len(job['files']['members'])):
+            runner.step('files', index)
+        done_with('files')
+        for index in range(len(job['database']['members'])):
+            runner.step('database', index)
+        runner.step('database-finish')
+        # After the files, which bring the .env; before the settings are cached.
         runner.step('env')
         answer = runner.step('finish', retries=0)
-        copying = False
         # Where SMTP is set up the script stays for one more step.
         sent[:] = [runner.path] if settings.mail else []
         if 'storage-link' in answer.get('notes', []):
             say('WARNING: the host refuses the storage link, branding pictures will not open.')
-        if job['files'] and not settings.mail and not server_mailer(host):
-            say('WARNING: PHP cannot send mail on this host; put SMTP into the server .env and deploy again.')
+        if not settings.mail and not server_mailer(host):
+            say('WARNING: PHP cannot send mail on this host; fill in the DEPLOY_MAIL_ lines of .env and deploy again.')
         if not host['ffmpeg']:
             say('WARNING: PHP finds no ffmpeg it may start on this host: video files, voice and video messages are '
                 'going to be refused.')
@@ -2283,40 +2527,90 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
             with contextlib.suppress(Stop, *ftplib.all_errors):
                 remote.delete(runner.path)
                 sent.clear()
-
-        say('Checking the site…')
-        check_health(settings)
-        check_real_files_closed(settings, web, app, remote.home, second)
-        check_cron(remote, settings, app)
-        publish_app(remote, settings, app)
-        # Last: the runs that check_cron asked for itself have long ended.
-        check_panel_cron(remote, settings, app)
+        return web, app, second
     finally:
-        # Whatever failed or interrupted, no transport file, no runner and no half copy stays behind.
-        half = copying
-        if sent and runner:
-            # The server knows whether anything was replaced; if not, the site opens again.
-            with undisturbed(), contextlib.suppress(Exception):
-                runner.step('reopen', retries=0)
-        if half and runner:
-            # Refused once the swap has begun.
-            with undisturbed(), contextlib.suppress(Exception):
-                runner.step('discard', retries=0)
-                half = False
+        # Whatever failed or interrupted, no transport file and no runner stays behind.
         if sent:
+            if runner:
+                # The server knows whether anything was replaced; if not, the site opens again.
+                with undisturbed(), contextlib.suppress(Exception):
+                    runner.step('reopen', retries=0)
             # A delete that fails leaves the rest to be deleted; without a connection none is tried.
             with undisturbed(), contextlib.suppress(Exception):
                 remote.connect()
                 for path in sent:
                     remote.delete(path)
-        if half and not swapping:
-            # The server did not answer: over FTP, which a second interrupt may end.
+
+
+def look_before_wiping(remote: Remote, settings: Settings) -> tuple:
+    """What can refuse a run is asked while everything is still there: whose account this is, that the site
+    is served from it and that its PHP can run the application. Returns the web folder, the application
+    folders and how far the server's clock is off."""
+    guard_account(remote, settings)
+    try:
+        web, skew, _ = find_web_folder(remote, settings)
+    except AccountFull:
+        # A full account takes no test file. The deploy's own rules in the home folder say where the site is.
+        if b'wc-deploy' not in (remote.get(posixpath.join(remote.home, '.htaccess')) or b''):
+            raise
+        say('The hosting account is full. Deleting needs no room, so it is emptied first.')
+        web, skew = remote.home, 0.0
+    else:
+        try:
+            judge_host(ask_host(remote, settings, web, '.', skew), needed_extensions(), room_needed())
+        except AccountFull:
+            note('the account is full: the host is asked after it is emptied')
+    return web, application_folders(remote, web), skew
+
+
+def upload_application(remote: Remote, settings: Settings, files: dict, local: dict, key_file: str) -> tuple:
+    """Signs in, looks, empties the account and installs. What breaks off after the first deletion starts
+    again from an emptied account. Returns what install() does and the moment of the upload."""
+    down = False  # something of the live site is deleted and it is not filled again
+    try:
+        say('Connecting to the hosting over FTPS…')
+        remote.connect()
+        for attempt in range(1, ATTEMPTS + 1):
             try:
-                clear_unfinished(remote, app)
-            except Exception:
+                say('Making sure that this is the account of the site…')
+                web, apps, skew = look_before_wiping(remote, settings)
+                say('Everything on the hosting is about to be deleted and uploaded again from this Mac: the site is '
+                    'down until that is done.')
+                down = True
+                empty_account(remote, web, apps, lambda: wipe_on_server(remote, settings, web, apps, skew))
+                moment = time.time()
+                stamp = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(moment))
+                return (*install(remote, settings, files, local, key_file, stamp), moment)
+            except (AccountFull, Exposed):
+                raise
+            except Exception as problem:
+                # While nothing is deleted, what refused is told and not tried again.
+                if not down or attempt == ATTEMPTS:
+                    raise
                 note(traceback.format_exc())
-                say('WARNING: the half copy on the hosting could not be removed; the next run removes it.')
-        remote.close()
+                reason = str(problem) if isinstance(problem, Stop) else type(problem).__name__
+                say(f'WARNING: the upload broke off ({reason}). Starting again from an emptied account, try '
+                    f'{attempt + 1} of {ATTEMPTS}…')
+                remote.close()
+                time.sleep(20 * attempt)
+    except BaseException:
+        if down:
+            say('The site on the hosting is down, because it was emptied and not filled again: run deploy.command '
+                'again.')
+        raise
+
+
+def check_site(settings: Settings, web: str, app: str, home: str, second: list) -> None:
+    """The installed site answers and hands out none of its files."""
+    for attempt in range(4):
+        try:
+            check_health(settings)
+            break
+        except (Stop, Unreachable):
+            if attempt == 3:
+                raise
+            time.sleep(5)
+    check_real_files_closed(settings, web, app, home, second)
 
 
 def check_health(settings: Settings) -> str:
@@ -2473,18 +2767,47 @@ def check_android_sources() -> None:
         clear_apk_stage()
 
 
-def outnumber_site(settings: Settings, folder: Path) -> None:
-    """A phone only takes a higher version. Where the site offers one that this Mac does not have (the
+def read_live(settings: Settings) -> tuple:
+    """The identity key the site gives out and the release of the app it offers, each None where the site
+    does not answer with one."""
+    def answer(path: str) -> dict:
+        try:
+            reply = fetch(settings.site + path, timeout=30)
+        except Unreachable:
+            return {}
+        value = reply.json() if reply.status == 200 else None
+        return value if isinstance(value, dict) else {}
+
+    release = answer('/android/release')
+    return answer('/android/identity/key').get('key') or None, release if isinstance(release.get('code'), int) else None
+
+
+def published(settings: Settings):
+    """The highest release this site was seen to offer or was given, as remembered here, or None."""
+    try:
+        record = json.loads(PUBLISHED.read_text(encoding='utf-8'))
+        return record if record['site'] == settings.site and isinstance(record['code'], int) else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def remember_release(settings: Settings, release) -> None:
+    held = published(settings)
+    if release and (held is None or release['code'] >= held['code']):
+        record = {'site': settings.site, 'code': release['code'], 'sha256': release.get('sha256')}
+        PUBLISHED.write_text(json.dumps(record), encoding='utf-8')
+
+
+def outnumber(floor, folder: Path) -> None:
+    """A phone only takes a higher version. Where the site offered one that this Mac does not have (the
     files of a build were lost, or saved by half), the next build counts on from the site's."""
-    reply = fetch(settings.site + '/android/release')
-    offered = reply.json() if reply.status == 200 else None
-    if not isinstance(offered, dict) or not isinstance(offered.get('code'), int):
+    if not floor:
         return
     version = folder / 'version'
     code = version_number(version.read_text(encoding='utf-8'))
     held = digest((folder / 'apk' / 'Wirechat.apk').read_bytes())
-    if offered['code'] > code or (offered['code'] == code and offered.get('sha256') != held):
-        following = offered['code'] + 1
+    if floor['code'] > code or (floor['code'] == code and floor.get('sha256') != held):
+        following = floor['code'] + 1
         version.write_text(f'{following // 100}.{following % 100:02d}\n', encoding='utf-8')
 
 
@@ -2504,7 +2827,7 @@ def build_apk(settings: Settings, identity: str) -> tuple:
             return False
 
     try:
-        outnumber_site(settings, folder)
+        outnumber(published(settings), folder)
         build = not current()
         if build:
             say('Building the Android app for the site…')
@@ -2525,9 +2848,31 @@ def build_apk(settings: Settings, identity: str) -> tuple:
         clear_apk_stage()
 
 
-def publish_app(remote: Remote, settings: Settings, app: str) -> None:
-    identity = check_health(settings)
-    release, apk, described = build_apk(settings, identity)
+def prepare_app(settings: Settings, identity: str):
+    """The app for this site and this server key, built before anything is deleted. Returns what
+    build_apk() does, or None where it has to wait until the site is up again."""
+    key, release = read_live(settings)
+    if key is not None and key != identity:
+        raise Stop('The site gives out another identity key than this Mac holds, and installed apps would refuse '
+                   'the server. Nothing was deleted: check storage/app/private/android/identity.key.')
+    # Written before the site is emptied: a later run cannot ask it.
+    remember_release(settings, release)
+    try:
+        return build_apk(settings, identity)
+    except Stop as problem:
+        # The build asks the running site for its key. Where the site does not answer, as after a run that
+        # did not finish, there is nothing left to protect: the app is built once the site is up again.
+        if key is not None:
+            raise
+        note(str(problem))
+        say('The site does not give out its key: the app is built after the upload.')
+        return None
+
+
+def publish_app(remote: Remote, settings: Settings, app: str, identity: str, built) -> None:
+    if check_health(settings) != identity:
+        raise Stop('The site does not give out the identity key of this Mac: the app was not published.')
+    release, apk, described = built or build_apk(settings, identity)
     say(f'Publishing version {release["version"]} of the app…')
     folder = posixpath.join(app, 'android', 'apk')
     remote.make_folders(folder)
@@ -2538,6 +2883,7 @@ def publish_app(remote: Remote, settings: Settings, app: str) -> None:
     download = fetch(settings.site + '/android/Wirechat.apk')
     if offered.status != 200 or offered.json() != release or digest(download.body) != release['sha256']:
         raise Stop('Run deploy.command again: the site does not offer the new version of the app.')
+    remember_release(settings, release)
 
 
 # --- the run -------------------------------------------------------------------------------
@@ -2565,7 +2911,7 @@ def gates(settings: Settings) -> tuple:
     gate('mail', 'the mail settings', check_mail, settings)
     if gate('tools', 'the programs on this Mac', find_tools) \
             and gate('commit', 'the commit to send', pin_commit):
-        for template in ('probe.php', 'runner.php'):
+        for template in ('probe.php', 'runner.php', 'wipe.php'):
             gate(template, f'the PHP script {template}', lambda: lint(render(template, {})))
         for template in ('index.php', 'cron.php'):
             gate(template, f'the PHP script {template}',
@@ -2583,12 +2929,14 @@ def gates(settings: Settings) -> tuple:
 
 def check(settings: Settings) -> int:
     reopen_this_mac()
-    problems, _ = gates(settings)
+    problems, results = gates(settings)
     if COMMIT and {'php', 'node', 'composer'} <= set(TOOLS):
         say('Building the server package in .deploy/…')
         try:
             files = build_package(settings)
             say(f'Package ready: {len(files)} files, {package_size(files) // MIB} MB, commit {COMMIT[:8]}.')
+            if 'data' in results:
+                check_server_env(settings, results['data'][0])
             check_android_sources()
         except Stop as problem:
             problems.append(problem)
@@ -2610,97 +2958,45 @@ def deploy(settings: Settings) -> int:
         for problem in problems:
             report(problem)
         return 1
-    local, key_file = results['data']
+    local, key_file, identity = results['data']
     say('Building the server package…')
     files = build_package(settings)
-    upload_application(settings, files, local, key_file)
-    say(f'DONE: {settings.site} is updated, commit {COMMIT[:8]}. The phone receives the new version itself.')
-    return 0
-
-
-def remove_tree(remote: Remote, path: str, tally: list) -> None:
-    """A folder of the deploy's own, with what is in it. Only real folders are entered: a link is deleted
-    itself. A dropped connection is opened again."""
-    for name, kind in sorted(remote.entries(path).items()):
-        if name in ('.', '..') or kind in ('cdir', 'pdir'):
-            continue
-        child = posixpath.join(path, name)
-        if kind == 'dir':
-            remove_tree(remote, child, tally)
-            continue
-        for attempt in range(4):
-            try:
-                if remote.ftp is None:
-                    remote.connect()
-                remote.ftp.delete(child)
-                tally[0] += 1
-                if tally[0] % 500 == 0:
-                    say(f'{tally[0]} files removed\u2026')
-                break
-            except ftplib.error_perm:
-                tally[1] += 1
-                break
-            except ftplib.all_errors:
-                remote.close()
-    try:
-        remote.live().rmd(path)
-        tally[2] += 1
-    except ftplib.error_perm:
-        # A listing may leave out names that start with a dot.
-        lines: list = []
-        with contextlib.suppress(ftplib.error_perm):
-            remote.live().retrlines('LIST -a ' + path, lines.append)
-        for line in lines:
-            fields = line.split(None, 8)
-            if len(fields) == 9 and fields[8].startswith('.') and fields[8] not in ('.', '..') and line[0] != 'd':
-                remote.delete(posixpath.join(path, fields[8].split(' -> ')[0]))
-                tally[0] += 1
-        with contextlib.suppress(ftplib.error_perm):
-            remote.live().rmd(path)
-            tally[2] += 1
-
-
-def clean(settings: Settings) -> int:
-    """Removes what unfinished runs left on the hosting, which fills the account. It uploads nothing,
-    so it works on a full account, and it touches nothing but the deploy's own temporary files."""
+    check_server_env(settings, local)
+    # Still nothing is deleted: the app is built, and the database must be one that can be held still.
+    built = prepare_app(settings, identity)
+    with frozen_database() as (_, size):
+        pass
+    say(f'To upload: the application ({len(files)} files, {package_size(files) // MIB} MB), '
+        f'{sum(path.stat().st_size for path in storage_files()) // MIB} MB of files and a database of '
+        f'{size // MIB} MB. The hosting account needs room for them.')
     remote = Remote(settings)
-    remote.connect()
     try:
-        work = posixpath.join(remote.home, 'wirechat-app', '.deploy')
-        found = remote.entries(work)
-        say('In the deploy folder of the hosting: ' + (', '.join(sorted(n for n in found if n not in ('.', '..'))) or 'nothing'))
-        for name, kind in sorted(found.items()):
-            if kind == 'file' and name.endswith('.pack'):
-                remote.delete(posixpath.join(work, name))
-                say(f'Removed {name}.')
-        for name, kind in sorted(remote.entries(remote.home).items()):
-            if kind == 'file' and re.fullmatch(r'wc-run-[0-9a-f]{32}\.php|wc-canary-[0-9a-f]{24}\.(txt|zip)', name):
-                remote.delete(posixpath.join(remote.home, name))
-                say('Removed a script or canary of an earlier run from the web folder.')
-        tally = [0, 0, 0]
-        for name, kind in sorted(found.items()):
-            if kind == 'dir' and re.fullmatch(r'next-[0-9a-f]+', name):
-                say(f'Removing the half copy {name}\u2026')
-                for attempt in range(8):
-                    try:
-                        remove_tree(remote, posixpath.join(work, name), tally)
-                        break
-                    except ftplib.all_errors:
-                        # What is gone stays gone: the next pass takes the rest.
-                        say('The connection dropped, going on\u2026')
-                        remote.close()
-                        time.sleep(5)
-        say(f'Removed {tally[0]} files and {tally[2]} folders; {tally[1]} files were refused.')
+        web, app, second, moment = upload_application(remote, settings, files, local, key_file)
+        say('Checking the site…')
+        check_site(settings, web, app, remote.home, second)
+        check_cron(remote, settings, app)
+        for attempt in range(3):
+            try:
+                publish_app(remote, settings, app, identity, built)
+                break
+            except (Unreachable, *ftplib.all_errors):
+                if attempt == 2:
+                    raise
+                time.sleep(10)
+                remote.close()
+        # Last: the runs that check_cron asked for itself have long ended.
+        check_panel_cron(remote, settings, app)
     finally:
         remote.close()
-    reply = fetch(settings.site + '/login')
-    say(f'DONE: the sign-in page now answers {reply.status}.')
+    when = datetime.datetime.fromtimestamp(moment, ZoneInfo(ZONE)).strftime('%Y-%m-%d %H:%M')
+    say(f'DONE: {settings.site} is updated, uploaded {when} ({ZONE}), commit {COMMIT[:8]}. The phone receives the '
+        f'new version itself.')
     return 0
 
 
 def main(arguments: list) -> int:
     settings = Settings()
-    if arguments not in (['--clean'], ['--check']):
+    if arguments != ['--check']:
         report(Stop('Do not deploy yet: the update is being prepared, because the hosting account is full.'))
         return 2
     for number in SIGNALS:
@@ -2716,7 +3012,7 @@ def main(arguments: list) -> int:
         if LOG.is_file() and LOG.stat().st_size > 5 * MIB:
             LOG.write_bytes(LOG.read_bytes()[-MIB:])
         note(f'=== deploy.py {" ".join(arguments)} ===')
-        return clean(settings) if arguments == ['--clean'] else check(settings)
+        return check(settings)
 
 
 def entry() -> int:

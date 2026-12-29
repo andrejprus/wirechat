@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\Mail;
 use Pdo\Sqlite;
 
 /*
- * The server side of one deploy. deploy/deploy.py uploads it under a random name,
+ * The server side of one deploy, onto an account that was emptied before it.
+ * deploy/deploy.py uploads it under a random name,
  * calls it one bounded step at a time and it deletes itself at the end. The job is
  * written into the file: a request only names a step, so nothing else can be asked
  * of it. Every step can be repeated, also while an earlier request for it is still
@@ -139,7 +140,7 @@ function wc_write(string $target, int $offset, string $bytes): void
 {
     $handle = @fopen($target, $offset === 0 ? 'wb' : 'r+b');
     wc_must($handle !== false, 'A file could not be opened for writing.');
-    wc_must(fseek($handle, $offset) === 0 && fwrite($handle, $bytes) === strlen($bytes), 'A file could not be written. Is the disk full?');
+    wc_must(fseek($handle, $offset) === 0 && fwrite($handle, $bytes) === strlen($bytes), 'A file could not be written.');
     wc_must(fclose($handle), 'A file could not be saved.');
 }
 
@@ -502,17 +503,13 @@ try {
 
         wc_reset_cache();
     } elseif ($step === 'files') {
-        // Sent once. What the server already has is never written over.
+        // What this Mac sends is what stands there.
         foreach (wc_records($base.'/'.$job['files']['file'], $job['files']['members'][$index]) as [$path, $offset, $total, $mode, $bytes]) {
             wc_must(preg_match('~\A(\.env\z|keys/|storage/app/)~', $path) === 1, 'The archive holds a file that is not data.');
             $target = $base.'/'.$path;
             $part = $target.'.wc-part';
 
             if ($offset === 0) {
-                if (file_exists($target)) {
-                    continue;
-                }
-
                 wc_folder(dirname($target), str_starts_with($path, 'keys/') ? 0700 : 0755);
                 wc_write($part, 0, $bytes);
                 chmod($part, $mode);
@@ -531,22 +528,36 @@ try {
             }
         }
     } elseif ($step === 'database') {
-        if (! file_exists($database)) {
-            $part = $database.'.wc-part';
+        // One part a request. A file of parts goes once its last one is in place, so that the
+        // account never holds the whole database twice.
+        [$file, $offset, $length, $hash, $end] = $job['database']['members'][$index];
+        $part = $database.'.wc-part';
+        $archive = $base.'/'.$file;
+        clearstatcache(true);
+
+        if (! is_file($archive)) {
+            // Asked again after the answer was lost.
+            wc_must(is_file($part) && filesize($part) >= $end, 'A part of the database is gone.');
+        } else {
             wc_folder(dirname($database));
 
-            foreach (wc_records($base.'/'.$job['database']['file'], $job['database']['members'][$index]) as [, $offset, , , $bytes]) {
+            foreach (wc_records($archive, [$offset, $length, $hash]) as [, $at, , , $bytes]) {
                 clearstatcache(true);
-                wc_must($offset === 0 || (is_file($part) && filesize($part) >= $offset), 'An earlier part of the database is missing.');
-                wc_write($part, $offset, $bytes);
+                wc_must($at === 0 || (is_file($part) && filesize($part) >= $at), 'An earlier part of the database is missing.');
+                wc_write($part, $at, $bytes);
                 chmod($part, 0600);
+            }
+
+            if (($job['database']['members'][$index + 1][0] ?? null) !== $file) {
+                wc_must(unlink($archive), 'A part of the database could not be removed.');
             }
         }
     } elseif ($step === 'database-finish') {
-        if (! file_exists($database)) {
-            $part = $database.'.wc-part';
-            clearstatcache(true);
-            wc_must(is_file($part) && filesize($part) === $job['database']['size'] && hash_file('sha256', $part) === $job['database']['sha256'], 'The database did not arrive unchanged.');
+        $part = $database.'.wc-part';
+        clearstatcache(true);
+
+        if (is_file($part)) {
+            wc_must(filesize($part) === $job['database']['size'] && hash_file('sha256', $part) === $job['database']['sha256'], 'The database did not arrive unchanged.');
             // Never with the flag that creates: a file that is gone must not come back empty.
             $connection = new PDO('sqlite:'.$part, options: [Sqlite::ATTR_OPEN_FLAGS => Sqlite::OPEN_READWRITE]);
             $verdict = $connection->query('PRAGMA quick_check')->fetchColumn();
@@ -561,12 +572,11 @@ try {
 
             clearstatcache(true);
             wc_must(filesize($part) === $job['database']['size'], 'The database changed while it was checked.');
-
-            // The last act: from here on the server has data, and none is ever sent again.
             wc_must(rename($part, $database), 'The database could not be moved into place.');
+        } else {
+            // Asked again after the answer was lost.
+            wc_must(is_file($database) && hash_file('sha256', $database) === $job['database']['sha256'], 'The database did not arrive.');
         }
-
-        wc_must(file_put_contents($base.'/.deploy/data-seeded', gmdate('c')."\n") !== false, 'The data marker could not be written.');
     } elseif ($step === 'env') {
         // The settings the deploy owns, on every run. No value is ever echoed.
         $file = $base.'/.env';
@@ -659,8 +669,11 @@ try {
 
     echo json_encode(['ok' => true, 'notes' => $notes], JSON_INVALID_UTF8_SUBSTITUTE);
 } catch (Throwable $error) {
+    // PHP names a quota in the warning before a failure, not in the failure itself.
+    $said = $error->getMessage().' '.(error_get_last()['message'] ?? '');
+
     // A query error quotes the values it was given, so only its kind is told.
-    echo json_encode(['ok' => false, 'error' => $error instanceof PDOException
+    echo json_encode(['ok' => false, 'full' => preg_match('~quota|no space left|disk( is)? full|errno=(28|122)\b~i', $said) === 1, 'error' => $error instanceof PDOException
         ? $error::class.' '.$error->getCode()
         : substr($error::class.': '.$error->getMessage(), 0, 300)]);
 }
