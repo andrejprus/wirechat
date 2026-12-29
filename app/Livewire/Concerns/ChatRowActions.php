@@ -5,10 +5,10 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Wirechat\Wirechat\Actions\Chats\ArchiveChat;
 use Wirechat\Wirechat\Actions\Chats\MarkChat;
 use Wirechat\Wirechat\Actions\Chats\MuteChat;
 use Wirechat\Wirechat\Models\Conversation;
-use Wirechat\Wirechat\Services\ChatArchive;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\ChatRowMenu;
 use Wirechat\Wirechat\Services\ContactLists;
@@ -93,23 +93,16 @@ trait ChatRowActions
 
     public function archiveChat(mixed $id): void
     {
-        $this->setArchived($this->chatFor($id, 'archive'), true);
+        app(ArchiveChat::class)->handle($this->auth, true, $this->offeredChat($id));
+        $this->refreshLoadedChats();
         $this->notifyDone(__('wirechat::toasts.chat_archived'), key: 'chat-archive');
     }
 
     public function unarchiveChat(mixed $id): void
     {
-        $this->setArchived($this->chatFor($id, 'unarchive'), false);
-        $this->notifyDone(__('wirechat::toasts.chat_unarchived'), key: 'chat-archive');
-    }
-
-    private function setArchived(Conversation $chat, bool $archived): void
-    {
-        $participant = $chat->participant($this->auth);
-        abort_if($participant === null, 403);
-
-        app(ChatArchive::class)->set($participant, $archived);
+        app(ArchiveChat::class)->handle($this->auth, false, $this->offeredChat($id));
         $this->refreshLoadedChats();
+        $this->notifyDone(__('wirechat::toasts.chat_unarchived'), key: 'chat-archive');
     }
 
     /** The chat leaves the top of the list and stays out until something new arrives. */
