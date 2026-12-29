@@ -4,16 +4,16 @@ namespace Wirechat\Wirechat\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
-use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
-use Wirechat\Wirechat\Enums\ConversationType;
-use Wirechat\Wirechat\Enums\ParticipantRole;
+use Wirechat\Wirechat\Actions\SecretChats\StartSecretChat;
+use Wirechat\Wirechat\Actions\SecretChats\StoreDevice;
+use Wirechat\Wirechat\Actions\SecretChats\StoreIdentity;
+use Wirechat\Wirechat\Actions\SecretChats\StoreKeyEpoch;
+use Wirechat\Wirechat\Actions\SecretChats\StoreSecretMessage;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Facades\WirechatEncryption;
 use Wirechat\Wirechat\Http\Requests\SecretChat\StoreDeviceRequest;
@@ -26,8 +26,6 @@ use Wirechat\Wirechat\Rules\Base64Url;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\Access;
-use Wirechat\Wirechat\Support\MessageDelivery;
-use Wirechat\Wirechat\Support\WriteTransaction;
 
 /**
  * Secret chats and encrypted groups. The page is drawn by the browser alone: no Livewire state ever holds a
@@ -37,8 +35,6 @@ use Wirechat\Wirechat\Support\WriteTransaction;
 class SecretChatController extends Controller
 {
     private const int PAGE = 200;
-
-    private const int DEVICES = 20;
 
     public function __construct(private readonly SecretChats $secrets) {}
 
@@ -100,34 +96,7 @@ class SecretChatController extends Controller
         $peer = $from->peerParticipant($user)?->participantable;
         abort_unless($peer instanceof Model && $this->mayMessage($user, $peer), 403, __('wirechat::errors.cannot_message_user'));
 
-        $pair = $this->secrets->pair($user, $peer);
-        $existing = $this->secrets->query('chats')->where('pair', $pair)->value('conversation_id');
-
-        $id = $existing ?? WriteTransaction::run(Wirechat::conversationModel(), function () use ($user, $peer, $pair) {
-            $held = $this->secrets->query('chats')->where('pair', $pair)->value('conversation_id');
-
-            if ($held !== null) {
-                return $held;
-            }
-
-            $chat = Wirechat::conversationModel();
-            $chat->type = ConversationType::PRIVATE;
-            $chat->save();
-
-            // Flagged before anybody joins, so that no request ever sees it as an ordinary chat.
-            $this->secrets->query('chats')->insert(['conversation_id' => $chat->getKey(), 'pair' => $pair, 'created_at' => now(), 'updated_at' => now()]);
-
-            foreach ([$user, $peer] as $member) {
-                Wirechat::participantModelClass()::firstOrCreate(
-                    ['conversation_id' => $chat->getKey(), 'participantable_type' => $member->getMorphClass(), 'participantable_id' => (string) $member->getKey()],
-                    ['role' => ParticipantRole::OWNER]
-                );
-            }
-
-            return $chat->getKey();
-        });
-
-        $this->secrets->forgetChats();
+        $id = app(StartSecretChat::class)->handle($user, $peer);
 
         return redirect()->route('wirechat.secret.'.$this->panel()->getId().'.show', ['conversation' => $id]);
     }
@@ -136,10 +105,10 @@ class SecretChatController extends Controller
     {
         [$chat, $participant, $peer] = $this->chat($conversation);
         $user = $this->user();
-        $people = $this->people($chat, $peer);
+        $people = $this->secrets->people($chat, $user, $peer);
         $this->secrets->sweep($people);
 
-        $owners = $this->refs($people);
+        $owners = $this->secrets->refs($people);
         $device = $request->query('device');
         $device = is_string($device) && SecretChats::isUuid($device) ? $device : '';
         $version = $this->secrets->version($chat->getKey());
@@ -171,7 +140,7 @@ class SecretChatController extends Controller
         $directory = array_values(array_unique([...$owners, ...array_keys($names), ...$wraps->pluck('signer')->all()]));
 
         return $this->json([
-            'canSend' => $this->canSend($chat, $peer),
+            'canSend' => $this->secrets->canSend($chat, $user, $peer),
             'identities' => $this->identities($directory),
             'devices' => $this->devices($directory),
             'members' => $owners,
@@ -201,31 +170,10 @@ class SecretChatController extends Controller
     public function storeIdentity(StoreIdentityRequest $request): JsonResponse
     {
         $input = $request->validated();
-        $user = $this->user();
-        $owner = $this->secrets->ref($user);
-
-        DB::transaction(function () use ($input, $owner): void {
-            $exists = $this->secrets->query('identities')->where('owner', $owner)->exists();
-            abort_if($exists && ! ($input['reset'] ?? false), 409);
-
-            // A new identity: nothing wrapped for the old one opens again.
-            if ($exists) {
-                $recipients = ['recovery:'.$owner];
-
-                foreach ($this->secrets->query('devices')->where('owner', $owner)->pluck('uuid') as $uuid) {
-                    $recipients[] = 'device:'.$uuid;
-                }
-
-                $this->secrets->query('keys')->whereIn('recipient', $recipients)->delete();
-                $this->secrets->query('devices')->where('owner', $owner)->whereNull('revoked_at')->update(['revoked_at' => now()]);
-            }
-
-            $this->secrets->query('identities')->updateOrInsert(['owner' => $owner], [
-                'sign_public' => $input['signPublic'], 'recovery_public' => $input['recoveryPublic'],
-                'recovery_signature' => $input['recoverySignature'], 'backup' => $input['backup'],
-                'backup_salt' => $input['salt'], 'backup_iv' => $input['iv'], 'created_at' => now(), 'updated_at' => now(),
-            ]);
-        });
+        app(StoreIdentity::class)->handle(
+            $this->user(), $input['signPublic'], $input['recoveryPublic'], $input['recoverySignature'],
+            $input['backup'], $input['salt'], $input['iv'], (bool) ($input['reset'] ?? false),
+        );
 
         return $this->json(['stored' => true]);
     }
@@ -234,21 +182,7 @@ class SecretChatController extends Controller
     {
         $input = $request->validated();
         abort_unless(SecretChats::isUuid($input['uuid']), 422);
-        $user = $this->user();
-        $owner = $this->secrets->ref($user);
-        abort_unless($this->secrets->query('identities')->where('owner', $owner)->exists(), 409);
-        $this->secrets->sweep([$user]);
-        abort_if($this->secrets->query('devices')->where('owner', $owner)->whereNull('revoked_at')->count() >= self::DEVICES, 422);
-
-        try {
-            $this->secrets->query('devices')->insert([
-                'owner' => $owner, 'uuid' => $input['uuid'], 'ecdh_public' => $input['ecdhPublic'], 'sign_public' => $input['signPublic'],
-                'certificate' => $input['certificate'], 'trusted_device_id' => $this->secrets->currentDevice($user),
-                'created_at' => now(), 'updated_at' => now(),
-            ]);
-        } catch (UniqueConstraintViolationException) {
-            abort(409);
-        }
+        app(StoreDevice::class)->handle($this->user(), $input['uuid'], $input['ecdhPublic'], $input['signPublic'], $input['certificate']);
 
         return $this->json(['stored' => true]);
     }
@@ -276,7 +210,7 @@ class SecretChatController extends Controller
         $input = $request->validate([
             'version' => ['required', 'integer', 'min:1'],
             'device' => ['required', 'string', 'uuid'],
-            'wraps' => ['required', 'array', 'min:'.($group ? 2 : 3), 'max:'.(($group ? SecretChats::MAX_MEMBERS : 2) * (self::DEVICES + 1))],
+            'wraps' => ['required', 'array', 'min:'.($group ? 2 : 3), 'max:'.(($group ? SecretChats::MAX_MEMBERS : 2) * (SecretChats::MAX_DEVICES + 1))],
             'wraps.*.recipient' => ['required', 'string', 'max:160', 'distinct'],
             'wraps.*.ephemeral' => ['required', 'string', Base64Url::rule(87)],
             'wraps.*.iv' => ['required', 'string', Base64Url::rule(16)],
@@ -288,44 +222,10 @@ class SecretChatController extends Controller
             'signature' => [$group ? 'required' : 'prohibited', 'string', Base64Url::rule(86)],
         ]);
 
-        try {
-            // Members, browsers and the version are read under the write lock the insert holds.
-            WriteTransaction::run($chat, function () use ($chat, $peer, $user, $input, $group): void {
-                abort_unless($user->belongsToConversation($chat) && $this->canSend($chat, $peer), 403);
-                $people = $this->people($chat, $peer);
-                $this->secrets->sweep($people);
-                $owners = $this->refs($people);
-                $me = $this->secrets->ref($user);
-                // In a group whoever has not set up yet is left out until they have.
-                abort_unless($group || $this->secrets->query('identities')->whereIn('owner', $owners)->count() === 2, 409);
-                abort_unless($this->secrets->query('devices')->where('owner', $me)->where('uuid', $input['device'])->whereNull('revoked_at')->exists(), 403);
-                abort_unless((int) $input['version'] === $this->secrets->version($chat->getKey()) + 1, 409);
-                $named = array_column($input['wraps'], 'recipient');
-                sort($named, SORT_STRING);
-                abort_unless($named === $this->secrets->recipients($owners), 409);
-
-                $members = null;
-
-                if ($group) {
-                    $members = array_values($input['members']);
-                    sort($members, SORT_STRING);
-                    abort_unless($members === $owners, 409);
-                }
-
-                $this->secrets->query('epochs')->insert([
-                    'conversation_id' => $chat->getKey(), 'version' => (int) $input['version'], 'recipients' => json_encode($named),
-                    'signer' => $me, 'signer_device' => $input['device'], 'members' => $members === null ? null : json_encode($members),
-                    'commitment' => $input['commitment'] ?? null, 'signature' => $input['signature'] ?? null, 'created_at' => now(),
-                ]);
-                $this->secrets->query('keys')->insert(array_map(static fn (array $wrap): array => [
-                    'conversation_id' => $chat->getKey(), 'version' => (int) $input['version'], 'recipient' => $wrap['recipient'],
-                    'signer' => $me, 'signer_device' => $input['device'], 'ephemeral' => $wrap['ephemeral'],
-                    'iv' => $wrap['iv'], 'wrapped' => $wrap['wrapped'], 'signature' => $wrap['signature'], 'created_at' => now(),
-                ], $input['wraps']));
-            });
-        } catch (UniqueConstraintViolationException) {
-            abort(409);
-        }
+        app(StoreKeyEpoch::class)->handle(
+            $chat, $user, $peer, (int) $input['version'], $input['device'], $input['wraps'],
+            $group ? $input['members'] : null, $input['commitment'] ?? null, $input['signature'] ?? null,
+        );
 
         return $this->json(['stored' => true]);
     }
@@ -335,45 +235,8 @@ class SecretChatController extends Controller
         [$chat, $participant, $peer] = $this->chat($conversation);
         $user = $this->user();
         $input = $request->validate(['body' => ['required', 'string'], 'reply' => ['nullable', 'integer']]);
-        $reply = $input['reply'] ?? null;
 
-        try {
-            $message = WriteTransaction::run($chat, function () use ($chat, $participant, $peer, $user, $input, $reply): Message {
-                // Membership and the key are checked under the write lock the message is stored with.
-                abort_unless($user->belongsToConversation($chat) && $this->canSend($chat, $peer), 403, __('wirechat::errors.cannot_message_user'));
-                $envelope = $this->accept($chat, $peer, $input['body']);
-
-                if ($reply !== null) {
-                    $replied = $chat->messages()->whereKey($reply)
-                        // As in state(): a group member is shown nothing from before they joined.
-                        ->when($peer === null, static fn ($query) => $query->where($query->qualifyColumn('created_at'), '>=', $participant->getAttribute('created_at')))
-                        ->first();
-                    abort_if($replied === null, 422);
-                    // The same rules as a reply written on the chat screen.
-                    abort_unless($this->panel()->hasMessageReplyAction() && ! isset($replied->meta['service'])
-                        && Access::message($user, 'reply', $replied, $chat, $participant), 403);
-                }
-
-                $message = Wirechat::messageModelClass()::create([
-                    'conversation_id' => $chat->getKey(), 'participant_id' => $participant->getKey(),
-                    'reply_id' => $reply, 'body' => $input['body'],
-                ]);
-                abort_unless($message->exists, 422);
-
-                // The same message cannot be stored twice, whether retried or replayed.
-                $this->secrets->query('messages')->insert(['conversation_id' => $chat->getKey(), 'uuid' => $envelope['u'], 'message_id' => $message->getKey()]);
-                $participant->update(['last_active_at' => now()]);
-                $chat->updated_at = now();
-                $chat->save();
-
-                return $message;
-            });
-        } catch (UniqueConstraintViolationException) {
-            return $this->json(['stored' => true]);
-        }
-
-        $this->announce($chat, $message);
-        $chat->markAsRead($user);
+        app(StoreSecretMessage::class)->handle($chat, $participant, $user, $peer, $this->panel(), $input['body'], $input['reply'] ?? null);
 
         return $this->json(['stored' => true]);
     }
@@ -382,9 +245,9 @@ class SecretChatController extends Controller
     {
         [$chat, $participant, $peer] = $this->chat($conversation);
         // Nothing orders the signed versions of a group message, so none replaces another.
-        abort_unless($peer !== null && $this->canSend($chat, $peer) && $this->panel()->hasEditMessageAction(), 403);
+        abort_unless($peer !== null && $this->secrets->canSend($chat, $this->user(), $peer) && $this->panel()->hasEditMessageAction(), 403);
         $input = $request->validate(['body' => ['required', 'string']]);
-        $envelope = $this->accept($chat, $peer, $input['body']);
+        $envelope = $this->secrets->accept($chat, $this->user(), $peer, $input['body']);
         $model = $this->own($chat, $participant, $message);
 
         // The same message under the same identity, with new text.
@@ -415,24 +278,6 @@ class SecretChatController extends Controller
         return $message;
     }
 
-    /** @return array{v: int, u: string, i: string, c: string, d?: string, s?: string} */
-    private function accept(Conversation $chat, ?Model $peer, string $body): array
-    {
-        $envelope = $this->secrets->envelope($body, $peer === null);
-        abort_if($envelope === null, 422, __('wirechat::secret.only_encrypted'));
-
-        $people = $this->people($chat, $peer);
-        $this->secrets->sweep($people);
-        // Under a key that a removed member or device no longer shares.
-        abort_unless($envelope['v'] === $this->secrets->version($chat->getKey())
-            && $this->secrets->isCurrent($chat->getKey(), $this->refs($people)), 409);
-        // Signed by a browser of the sender. Readers check the signature itself.
-        abort_unless($peer !== null || $this->secrets->query('devices')->where('owner', $this->secrets->ref($this->user()))
-            ->where('uuid', $envelope['d'] ?? '')->whereNull('revoked_at')->exists(), 403);
-
-        return $envelope;
-    }
-
     /**
      * The other side of a secret chat, or null for a group.
      *
@@ -461,32 +306,6 @@ class SecretChatController extends Controller
         return [$chat, $participant, $peer];
     }
 
-    /** @return list<Model> */
-    private function people(Conversation $chat, ?Model $peer): array
-    {
-        return $peer === null ? $this->secrets->members($chat) : [$this->user(), $peer];
-    }
-
-    /**
-     * @param  list<Model>  $people
-     * @return list<string>
-     */
-    private function refs(array $people): array
-    {
-        $refs = array_map($this->secrets->ref(...), $people);
-        sort($refs, SORT_STRING);
-
-        return $refs;
-    }
-
-    private function canSend(Conversation $chat, ?Model $peer): bool
-    {
-        $user = $this->user();
-        $participant = $chat->participant($user);
-
-        return $participant !== null && Access::post($user, $chat, $participant, $peer);
-    }
-
     /** @return array<string, mixed>|null */
     private function epoch(Conversation $chat, int $version): ?array
     {
@@ -502,14 +321,6 @@ class SecretChatController extends Controller
     private function mayMessage(Model $user, Model $peer): bool
     {
         return ! method_exists($user, 'canSendMessageTo') || $user->canSendMessageTo($peer);
-    }
-
-    private function announce(Conversation $chat, Message $message): void
-    {
-        $panel = $this->panel()->getId();
-
-        // Listeners read the body as "Encrypted message".
-        MessageDelivery::afterCommit($message, static fn () => app(AnnounceMessage::class)->handle($chat, $message, $panel));
     }
 
     /**

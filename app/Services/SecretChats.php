@@ -16,6 +16,7 @@ use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\MessageReaction;
+use Wirechat\Wirechat\Support\Access;
 
 /**
  * Which chats are end-to-end encrypted, what may be written into them and whose keys
@@ -28,6 +29,9 @@ class SecretChats
 
     /** Members of an encrypted group: every key version is wrapped for each of their browsers. */
     public const int MAX_MEMBERS = 30;
+
+    /** Browsers one person may have a key for at a time. */
+    public const int MAX_DEVICES = 20;
 
     private const string GROUP = 'group:';
 
@@ -148,6 +152,59 @@ class SecretChats
     public function ref(Model $participant): string
     {
         return $participant->getMorphClass().':'.$participant->getKey();
+    }
+
+    /**
+     * Those a chat key is for: both sides of a chat, or the members of a group.
+     *
+     * @param  Model|null  $peer  The other side of the user's chat, or null for a group.
+     * @return list<Model>
+     */
+    public function people(Conversation $chat, Model $user, ?Model $peer): array
+    {
+        return $peer === null ? $this->members($chat) : [$user, $peer];
+    }
+
+    /**
+     * @param  list<Model>  $people
+     * @return list<string> Sorted.
+     */
+    public function refs(array $people): array
+    {
+        $refs = array_map($this->ref(...), $people);
+        sort($refs, SORT_STRING);
+
+        return $refs;
+    }
+
+    public function canSend(Conversation $chat, Model $user, ?Model $peer): bool
+    {
+        $participant = $chat->participant($user);
+
+        return $participant !== null && Access::post($user, $chat, $participant, $peer);
+    }
+
+    /**
+     * The envelope the user may store now, or the refusal: 422 for anything else than
+     * one, 409 under a key that is out of date, 403 from a browser without a key.
+     *
+     * @return array{v: int, u: string, i: string, c: string, d?: string, s?: string}
+     */
+    public function accept(Conversation $chat, Model $user, ?Model $peer, string $body): array
+    {
+        $envelope = $this->envelope($body, $peer === null);
+        abort_if($envelope === null, 422, __('wirechat::secret.only_encrypted'));
+
+        $people = $this->people($chat, $user, $peer);
+        $this->sweep($people);
+        // Under a key that a removed member or device no longer shares.
+        abort_unless($envelope['v'] === $this->version($chat->getKey())
+            && $this->isCurrent($chat->getKey(), $this->refs($people)), 409);
+        // Signed by a browser of the sender. Readers check the signature itself.
+        abort_unless($peer !== null || $this->query('devices')->where('owner', $this->ref($user))
+            ->where('uuid', $envelope['d'] ?? '')->whereNull('revoked_at')->exists(), 403);
+
+        return $envelope;
     }
 
     public function pair(Model $one, Model $other): string
