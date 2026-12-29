@@ -8,6 +8,10 @@
 @source '../../dist/wirechat.min.js';
 @source '../../dist/secret/chat.min.js';
 @source '../../app/Livewire/**/*.php';
+/* The Vue screens: their templates, their bundle for hosts without them, and their state classes. */
+@source '../js/ui/**/*.vue';
+@source '../../dist/wirechat-ui.min.js';
+@source '../../app/Ui/**/*.php';
 /*
  * Theming: every `--wc-*` variable read as `var(--wc-name, default)` below is optional. The
  * file never declares it, so a value set on `:root`, on a wrapper or on the element wins.
