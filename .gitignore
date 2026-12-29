@@ -41,3 +41,9 @@ yarn-error.log
 /deploy.command
 /deploy.log
 /.deploy/
+
+# Folders that start with a dot stay on this Mac.
+.*/
+
+# The one document of the root that is in the repository.
+!/CHANGELOG.md

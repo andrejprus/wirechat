@@ -1,7 +1,0 @@
-[mcp_servers.laravel-boost]
-command = "php"
-args = ["artisan", "boost:mcp"]
-
-[mcp_servers.wirechat]
-command = "php"
-args = ["artisan", "mcp:start", "wirechat"]
