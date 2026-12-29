@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Concerns;
 
+use App\Admin\Icons;
 use App\Admin\SavedView;
 use App\Moderation\RecipientLocale;
 use App\Services\Admin\SavedViews;
@@ -446,7 +447,41 @@ trait ListsRecords
             'showSubtitle' => ($row['subtitle'] ?? null) && ! in_array($row['subtitle'], $row['cells'] ?? [], true),
         ], $data['rows']);
 
-        return view('app::admin.list', $data);
+        return view('app::admin.list', $data + $this->listGlyphs($data['sorts'], $data['fields'], $data['columns'], $data['shown']));
+    }
+
+    /**
+     * The pictures of a list: its sorts, filters and columns.
+     *
+     * @param  array<string, string>  $sorts
+     * @param  array<string, array{label: string, type: string, options?: array<int|string, string>}>  $fields
+     * @param  array<string, string>  $columns
+     * @param  array<string, string>  $shown
+     * @return array<string, mixed>
+     */
+    private function listGlyphs(array $sorts, array $fields, array $columns, array $shown): array
+    {
+        $list = $this->listKey();
+        $of = static fn (string $name): string => Icons::field($name, $list);
+        $filters = [];
+        $cards = '';
+
+        foreach ($fields as $name => $field) {
+            $filters[$name] = ['glyph' => $of($name), 'choices' => Icons::choices($name, array_keys($field['options'] ?? []))];
+        }
+
+        // A card on a phone writes a column's name in front of each fact, and the style sheet draws its picture there.
+        foreach (array_keys($shown) as $at => $column) {
+            $cards .= '--wc-column-'.($at + 2).':'.Icons::url($of($column)).';';
+        }
+
+        return [
+            'sortGlyphs' => Icons::choices('sort', array_keys($sorts)),
+            'filterIcons' => $filters,
+            'columnGlyphs' => array_combine(array_keys($columns), array_map($of, array_keys($columns))),
+            'recordGlyph' => Icons::list($list),
+            'columnPictures' => $cards,
+        ];
     }
 
     /**

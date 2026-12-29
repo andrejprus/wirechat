@@ -2,14 +2,14 @@
     @include('app::admin.loading', ['except' => 'look, findOrphans'])
 
     @if ($canStorage)
-        <x-wirechat::card :title="__('account::system.space')" icon="database">
+        <x-wirechat::card :title="__('account::system.space')" :icon="$sectionGlyphs['space'] ?? 'database'">
             <div class="flex flex-col gap-2">
                 <p @class(['text-base font-semibold', 'text-amber-700 dark:text-amber-300' => $diskTone === 'warning'])>{{ __('account::system.used', ['percent' => $used]) }}</p>
                 <x-wirechat::meter :value="$used" :label="__('account::system.used', ['percent' => $used])" :tone="$diskTone" />
             </div>
             <x-wirechat::facts>
                 @foreach ($space as $label => $value)
-                    <x-wirechat::fact :label="$label" :value="$value" />
+                    <x-wirechat::fact :label="$label" :icon="$spaceGlyphs[$label] ?? 'database'" :value="$value" />
                 @endforeach
             </x-wirechat::facts>
         </x-wirechat::card>
@@ -18,12 +18,12 @@
 
         <div class="wc-columns @4xl:grid-cols-3">
             @foreach (['by_user' => $byUser, 'by_group' => $byGroup, 'largest' => $largest] as $title => $rows)
-                <x-wirechat::card :title="__('account::system.'.$title)" icon="list" wire:key="list-{{ $title }}">
+                <x-wirechat::card :title="__('account::system.'.$title)" :icon="$sectionGlyphs[$title] ?? 'list'" wire:key="list-{{ $title }}">
                     <ul class="divide-y divide-zinc-200 dark:divide-zinc-800">
                         @forelse ($rows as [$name, $value])
                             <li class="flex justify-between gap-3 py-1.5"><x-wirechat::line :value="$name" dir="auto" /><span class="shrink-0 tabular-nums">{{ $value }}</span></li>
                         @empty
-                            <li class="py-1.5 text-zinc-500 dark:text-zinc-400">{{ __('account::admin.empty') }}</li>
+                            <li><x-wirechat::empty-state :icon="$sectionGlyphs[$title] ?? 'inbox'" compact>{{ __('account::admin.empty') }}</x-wirechat::empty-state></li>
                         @endforelse
                     </ul>
                 </x-wirechat::card>
@@ -31,12 +31,12 @@
         </div>
     @endif
 
-    <x-wirechat::card :title="__('account::system.services')" icon="info">
+    <x-wirechat::card :title="__('account::system.services')" :icon="$sectionGlyphs['services'] ?? 'wrench'">
         <x-wirechat::facts>
             @foreach ($services as $name => $value)
-                <x-wirechat::fact :label="__('account::system.service.'.$name)" :value="$value ?? __('account::system.unknown')" />
+                <x-wirechat::fact :label="__('account::system.service.'.$name)" :icon="$fieldGlyphs[$name] ?? 'info'" :value="$value ?? __('account::system.unknown')" />
             @endforeach
-            <x-wirechat::fact :label="__('account::system.waiting')" :value="$waiting ?? __('account::system.unknown')" />
+            <x-wirechat::fact :label="__('account::system.waiting')" :icon="$fieldGlyphs['waiting'] ?? 'clock'" :value="$waiting ?? __('account::system.unknown')" />
         </x-wirechat::facts>
         @if ($canJobs)
             <x-wirechat::link :href="route('admin.jobs')" class="inline-flex items-center gap-1 self-start underline"><x-wirechat::glyph name="warning" />{{ __('account::system.failed_jobs') }}</x-wirechat::link>
@@ -62,7 +62,7 @@
             <p>{{ __('account::system.cleanup_help') }}</p>
             <div class="flex min-w-0 flex-col gap-2 @md:flex-row @md:items-end">
                 <div class="@md:w-40">@include('app::admin.field', ['name' => 'days', 'label' => __('account::system.older_than'), 'long' => false, 'inputType' => 'number'])</div>
-                <x-wirechat::field :label="__('account::lists.kind')">
+                <x-wirechat::field :label="__('account::lists.kind')" :icon="$fieldGlyphs['kind'] ?? 'list'">
                     <x-wirechat::select glyph="file" :glyphs="$adminGlyphs" wire:model.live="kind">
                         @foreach ($kinds as $name)
                             <option value="{{ $name }}">{{ __('account::users.file_kinds.'.$name) }}</option>

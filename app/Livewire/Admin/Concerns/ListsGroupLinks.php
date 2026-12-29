@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Concerns;
 
 use App\Admin\Avatars;
+use App\Admin\Icons;
 use App\Admin\Person;
 use App\Admin\Refs;
 use App\Models\User;
@@ -139,7 +140,7 @@ trait ListsGroupLinks
                     'url' => Refs::url('invite', $id),
                     'icon' => 'link',
                     'links' => $this->shows('creator') ? array_filter([$refs->one('user', $creator)]) : [],
-                    'badges' => [['label' => __($active ? 'account::groups.invites.active' : 'account::groups.invites.inactive'), 'icon' => $active ? 'check' : 'ban', 'tone' => $active ? 'accent' : 'muted']],
+                    'badges' => [['label' => __($active ? 'account::groups.invites.active' : 'account::groups.invites.inactive'), 'icon' => Icons::value($active ? 'active' : 'inactive'), 'tone' => $active ? 'accent' : 'muted']],
                     'cells' => [
                         'creator' => Person::name($accounts->get((int) $creator)),
                         'created' => $date($record->created_at),
@@ -164,7 +165,7 @@ trait ListsGroupLinks
                 'url' => Refs::url('join', $id),
                 'avatar' => Avatars::user($user),
                 'links' => array_values(array_filter([$refs->one('user', $requester), $this->shows('reviewer') ? $refs->one('user', $reviewer) : null])),
-                'badges' => $this->shows('status') ? [['label' => $status, 'icon' => $pending ? 'clock' : 'check', 'tone' => $pending ? 'warning' : 'muted']] : [],
+                'badges' => $this->shows('status') ? [['label' => $status, 'icon' => Icons::value($record->status->value), 'tone' => $pending ? 'warning' : 'muted']] : [],
                 'cells' => [
                     'sent' => $date($record->created_at),
                     'status' => $status,

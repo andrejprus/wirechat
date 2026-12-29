@@ -161,6 +161,10 @@ function define() {
                 if (parent && parent !== heading) {
                     const title = group.content.firstElementChild!.cloneNode(true) as HTMLElement;
                     title.textContent = parent.label;
+                    const key = parent.dataset.wcPickerKey;
+                    const own = key ? [...this.querySelectorAll<HTMLTemplateElement>(':scope > template[data-wc-picker-heading]')]
+                        .find(icon => icon.dataset.wcPickerHeading === key) : undefined;
+                    if (own) title.prepend(own.content.cloneNode(true));
                     rows.push(title);
                 }
                 heading = parent;
@@ -278,7 +282,8 @@ function define() {
         }
 
         private listKey(event: KeyboardEvent) {
-            if (event.isComposing) return;
+            // Autofill and some keyboards send a keydown that names no key.
+            if (event.isComposing || !event.key) return;
             if (event.key === 'Tab') {
                 this.close();
                 return;

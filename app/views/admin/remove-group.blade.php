@@ -4,7 +4,7 @@
             <p>{{ __('account::groups.removal.happens') }}</p>
             @include('app::admin.field', ['name' => 'confirmName', 'label' => __('account::groups.removal.type_name', ['name' => $group['name']]), 'long' => false])
             @include('app::admin.confirm')
-            <x-wirechat::check wire:model="notifyMembers">{{ __('account::groups.removal.notify') }}</x-wirechat::check>
+            <x-wirechat::check :icon="$fieldGlyphs['notifyMembers'] ?? 'bell'" wire:model="notifyMembers">{{ __('account::groups.removal.notify') }}</x-wirechat::check>
             <div class="wc-bar">
                 <x-wirechat::button type="submit" size="sm" variant="danger" icon="trash" wire:loading.attr="disabled"
                     data-wc-danger wire:confirm="{{ __('account::groups.removal.confirm') }}">{{ __('account::admin.groups.delete') }}</x-wirechat::button>

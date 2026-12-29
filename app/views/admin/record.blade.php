@@ -13,7 +13,7 @@
         <x-wirechat::facts>
             @foreach ($facts as $fact)
                 @if ($fact['value'] !== null || $fact['refs'])
-                    <x-wirechat::fact :label="$fact['label']" wire:key="fact-{{ $loop->index }}" :value="$fact['value']">@foreach ($fact['refs'] as $ref)<span class="flex">@include('app::admin.ref')</span>@endforeach</x-wirechat::fact>
+                    <x-wirechat::fact :label="$fact['label']" :icon="$fact['icon'] ?? 'info'" wire:key="fact-{{ $loop->index }}" :value="$fact['value']">@foreach ($fact['refs'] as $ref)<span class="flex">@include('app::admin.ref')</span>@endforeach</x-wirechat::fact>
                 @endif
             @endforeach
         </x-wirechat::facts>
@@ -24,7 +24,7 @@
 
     @foreach ($related as $section)
         @if ($section['refs'])
-            <x-wirechat::card icon="link" :title="$section['heading']" wire:key="related-{{ $loop->index }}">
+            <x-wirechat::card :icon="$section['icon'] ?? 'link'" :title="$section['heading']" wire:key="related-{{ $loop->index }}">
                 <ul class="flex flex-col gap-2">
                     @foreach ($section['refs'] as $ref)
                         <li class="min-w-0">@include('app::admin.ref')</li>

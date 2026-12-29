@@ -72,6 +72,7 @@ class AdminPage
             'component' => 'app.admin.'.$current,
             'arguments' => $current === 'record' ? ['kind' => $view->getData()['kind'], 'record' => $view->getData()['record']] : [],
             'heading' => __(self::PAGES[$current][0]),
+            'headingGlyph' => self::PAGES[$current][1],
             'sections' => $sections,
         ]);
     }

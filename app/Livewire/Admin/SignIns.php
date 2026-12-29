@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
 use App\Admin\Device;
+use App\Admin\Icons;
 use App\Admin\Person;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
@@ -106,7 +107,7 @@ class SignIns extends Component
                 'links' => array_filter([$refs->one('user', $attempt->user_id)]),
                 'avatar' => Avatars::user($account),
                 'badges' => [$attempt->succeeded
-                    ? ['label' => __('account::moderation.signins.success'), 'icon' => 'login', 'tone' => 'muted']
+                    ? ['label' => __('account::moderation.signins.success'), 'icon' => Icons::value('success'), 'tone' => 'muted']
                     : ['label' => __('account::moderation.signins.failed'), 'icon' => 'warning', 'tone' => 'danger']],
                 'cells' => [
                     'email' => $attempt->email,
@@ -114,7 +115,7 @@ class SignIns extends Component
                     'ip' => $attempt->ip,
                     'device' => Device::describe($attempt->device),
                 ],
-                'actions' => $account === null ? [] : [['label' => __('account::usercard.open'), 'icon' => 'user', 'href' => route('admin.users', ['open' => $account->getKey()])]],
+                'actions' => $account === null ? [] : [['label' => __('account::usercard.open'), 'icon' => 'open', 'href' => route('admin.users', ['open' => $account->getKey()])]],
             ];
         })->all();
     }

@@ -5,7 +5,7 @@
         <form wire:submit="assignRole" class="grid items-end gap-3 border-t border-zinc-200 pt-3 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_minmax(0,12rem)_auto] dark:border-zinc-800">
             @include('app::admin.field', ['name' => 'assign.email', 'label' => __('account::roles.email'), 'long' => false, 'inputType' => 'email'])
             <div>
-                <x-wirechat::field :label="__('account::roles.role')">
+                <x-wirechat::field :label="__('account::roles.role')" :icon="$fieldGlyphs['role'] ?? 'info'">
                     <x-wirechat::select glyph="shield" wire:model="assign.role">
                         <option value=""></option>
                         @foreach ($choices as $id => $name)
@@ -43,14 +43,14 @@
         <x-wirechat::card :title="$this->editingId === 0 ? __('account::roles.create') : __('account::roles.edit')" icon="shield">
             <div class="grid min-w-0 items-start gap-3 @4xl:grid-cols-2">
                 @if ($editingCustom)
-                    @include('app::admin.field', ['name' => 'form.name', 'label' => __('account::roles.name'), 'long' => false])
+                    @include('app::admin.field', ['name' => 'form.name', 'iconKey' => 'role', 'label' => __('account::roles.name'), 'long' => false])
                 @endif
                 @include('app::admin.field', ['name' => 'form.description', 'label' => __('account::roles.description'), 'long' => true])
             </div>
             <fieldset class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-x-4 gap-y-1 text-sm">
-                <legend class="mb-2 font-medium">{{ __('account::roles.rights') }}</legend>
+                <legend class="mb-2 font-medium"><x-wirechat::glyph :name="$sectionGlyphs['rights'] ?? 'shield'" />{{ __('account::roles.rights') }}</legend>
                 @foreach ($abilities as $ability => $label)
-                    <x-wirechat::check wire:key="ability-{{ $ability }}" value="{{ $ability }}" wire:model="rights">{{ $label }}</x-wirechat::check>
+                    <x-wirechat::check wire:key="ability-{{ $ability }}" value="{{ $ability }}" :icon="$abilityGlyphs[$ability] ?? 'shield'" wire:model="rights">{{ $label }}</x-wirechat::check>
                 @endforeach
             </fieldset>
             <div class="wc-bar">

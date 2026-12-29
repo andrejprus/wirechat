@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Concerns;
 
 use App\Admin\Avatars;
 use App\Admin\Chart;
+use App\Admin\Icons;
 use App\Admin\Person;
 use App\Admin\Refs;
 use App\Http\Middleware\SetLocale;
@@ -608,7 +609,7 @@ trait ManagesGroup
                 if ($current) {
                     if ($member->role !== ParticipantRole::OWNER) {
                         $actions[] = $button($member->role === ParticipantRole::ADMIN ? MemberChange::Demote : MemberChange::Promote, 'shield');
-                        $actions[] = $button(MemberChange::Owner, 'user');
+                        $actions[] = $button(MemberChange::Owner, Icons::value('owner'));
                         $actions[] = $button(MemberChange::Remove, 'user-minus');
                         $actions[] = $button(MemberChange::Ban, 'ban');
                     }
@@ -627,7 +628,7 @@ trait ManagesGroup
             }
 
             if ($account !== null) {
-                $actions[] = ['label' => __('account::usercard.open'), 'icon' => 'user', 'href' => route('admin.users', ['open' => $account->getKey()])];
+                $actions[] = ['label' => __('account::usercard.open'), 'icon' => 'open', 'href' => route('admin.users', ['open' => $account->getKey()])];
             }
 
             return [
@@ -698,12 +699,12 @@ trait ManagesGroup
             $files = $label($statistics['files'], static fn (string $kind): string => __('account::users.file_kinds.'.$kind));
             $written = array_map(static fn (array $kind): string => $kind[0].' · '.Number::fileSize($kind[1], 1), $files);
             $data['charts'] = [
-                Chart::of(__('account::groups.statistics.members'), $statistics['members'], 'line'),
-                Chart::of(__('account::groups.statistics.left'), $statistics['left']),
-                Chart::of(__('account::groups.statistics.per_day'), $statistics['perDay']),
-                Chart::of(__('account::groups.statistics.per_hour'), $label($statistics['perHour'], static fn (int $hour): string => sprintf('%02d:00', $hour))),
-                Chart::of(__('account::groups.statistics.languages'), $label($statistics['languages'], static fn (string $code): string => SetLocale::LOCALES[$code] ?? $code), 'bar'),
-                Chart::of(__('account::groups.statistics.space'), array_map(static fn (array $kind): int => $kind[1], $files), 'bar', $written),
+                Chart::of(__('account::groups.statistics.members'), $statistics['members'], 'line', glyph: Icons::section('members')),
+                Chart::of(__('account::groups.statistics.left'), $statistics['left'], glyph: Icons::section('left')),
+                Chart::of(__('account::groups.statistics.per_day'), $statistics['perDay'], glyph: Icons::section('per_day')),
+                Chart::of(__('account::groups.statistics.per_hour'), $label($statistics['perHour'], static fn (int $hour): string => sprintf('%02d:00', $hour)), glyph: Icons::section('per_hour')),
+                Chart::of(__('account::groups.statistics.languages'), $label($statistics['languages'], static fn (string $code): string => SetLocale::LOCALES[$code] ?? $code), 'bar', glyph: Icons::section('languages')),
+                Chart::of(__('account::groups.statistics.space'), array_map(static fn (array $kind): int => $kind[1], $files), 'bar', $written, Icons::section('space')),
             ];
             $refs = Refs::for($administrator);
             $refs->prime('user', array_map(static fn (array $entry): mixed => $entry['user']?->getKey(), $statistics['active']));
@@ -711,6 +712,8 @@ trait ManagesGroup
             $data['files'] = $written;
             $data['space'] = Number::fileSize(array_sum(array_column($statistics['files'], 1)), 1);
             $data['risks'] = $label($statistics['risks'], static fn (string $risk): string => __('account::groups.statistics.risks.'.$risk));
+            $data['factGlyphs'] = Icons::labelled(array_map(static fn (string $kind): string => __('account::users.file_kinds.'.$kind), array_combine($kinds = array_keys($statistics['files']), $kinds)))
+                + Icons::labelled(array_map(static fn (string $risk): string => __('account::groups.statistics.risks.'.$risk), array_combine($risks = array_keys($statistics['risks']), $risks)));
 
             return view('app::admin.group', $data);
         }
@@ -726,6 +729,21 @@ trait ManagesGroup
             __('wirechat::age.title') => app(AgeRestrictions::class)->enabled()
                 ? ($group->minimumAge() === null ? __('wirechat::age.none') : __('wirechat::age.option', ['age' => $group->minimumAge()])) : null,
         ] + ($data['canManage'] ? [] : $this->readOnlyFacts($group)), filled(...));
+        $data['factGlyphs'] = ['ID' => Icons::field('id')] + Icons::labelled([
+            'created' => __('account::groups.columns.created'),
+            'activity' => __('account::groups.columns.activity'),
+            'link' => __('account::groups.fields.link'),
+            'allowed_countries' => __('wirechat::countries.title'),
+            'age' => __('wirechat::age.title'),
+            'name' => __('account::groups.fields.name'),
+            'description' => __('account::groups.fields.description'),
+            'type' => __('account::groups.columns.type'),
+            'tags' => __('account::usercard.tags'),
+            'notes' => __('account::restrictions.note'),
+            'verified' => __('account::groups.fields.verified'),
+            'hidden' => __('account::groups.fields.hidden'),
+            'archived' => __('account::groups.fields.archived'),
+        ], 'group');
         $refs = Refs::for($administrator);
         $owner = $group->conversation->participants()->where('role', ParticipantRole::OWNER)->first()?->getRelationValue('participantable');
         $data['owner'] = $refs->one('user', $owner instanceof User ? $owner->getKey() : null);

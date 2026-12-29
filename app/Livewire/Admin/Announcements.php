@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Admin\Icons;
 use App\Admin\Refs;
 use App\Http\Middleware\SetLocale;
 use App\Jobs\DeliverAnnouncement;
@@ -349,7 +350,7 @@ class Announcements extends Component
                     $this->shows('audience') && $record->audience === AnnouncementAudience::Group->value ? $refs->one('group', (int) $record->audience_value) : null,
                 ])),
                 'badges' => array_filter([
-                    $draft ? ['label' => __('account::announcements.draft'), 'icon' => 'edit', 'tone' => 'muted'] : ['label' => __('account::announcements.sent').' '.$date($record->sent_at), 'icon' => 'check', 'tone' => 'accent'],
+                    $draft ? ['label' => __('account::announcements.draft'), 'icon' => 'edit', 'tone' => 'muted'] : ['label' => __('account::announcements.sent').' '.$date($record->sent_at), 'icon' => Icons::value('sent'), 'tone' => 'accent'],
                     $record->importance === 3 ? ['label' => __('account::announcements.importances.3'), 'icon' => 'warning', 'tone' => 'danger'] : null,
                 ]),
                 'cells' => [

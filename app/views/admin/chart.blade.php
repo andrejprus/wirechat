@@ -1,4 +1,4 @@
-<x-wirechat::card :title="$title" icon="chart" wire:key="chart-{{ $title }}">
+<x-wirechat::card :title="$title" :icon="$chartGlyph ?? 'chart'" wire:key="chart-{{ $title }}">
     @if (array_sum(array_column($rows, 1)) > 0)
         <wc-admin-chart data-type="{{ $type }}" data-title="{{ $title }}" data-rows="{{ json_encode($rows) }}" data-area="{{ route('admin.statistics') }}" class="group block min-w-0 text-zinc-600 dark:text-zinc-300">
             <p role="status" class="mb-2 hidden text-zinc-500 group-[:state(failed)]:block dark:text-zinc-400">{{ __('account::statistics.charts_unavailable') }}</p>
@@ -20,6 +20,6 @@
             </div>
         </wc-admin-chart>
     @else
-        <x-wirechat::empty-state icon="chart">{{ __('account::admin.empty') }}</x-wirechat::empty-state>
+        <x-wirechat::empty-state :icon="$chartGlyph ?? 'chart'">{{ __('account::admin.empty') }}</x-wirechat::empty-state>
     @endif
 </x-wirechat::card>

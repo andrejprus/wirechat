@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
+use App\Admin\Icons;
 use App\Admin\Person;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
@@ -129,7 +130,7 @@ class Requests extends Component
                 'url' => Refs::url('request', $entry->id),
                 'links' => array_values(array_filter([$refs->one('user', $entry->user_id), $this->shows('by') ? $refs->one('user', $entry->getAttribute('handled_by')) : null])),
                 'avatar' => Avatars::user($user),
-                'badges' => $this->shows('status') ? [['label' => __('account::removal.request_states.'.$entry->status), 'icon' => $late ? 'warning' : ($waiting ? 'clock' : 'check'), 'tone' => $late ? 'danger' : ($waiting ? 'warning' : 'muted')]] : [],
+                'badges' => $this->shows('status') ? [['label' => __('account::removal.request_states.'.$entry->status), 'icon' => Icons::value($late ? 'overdue' : $entry->status), 'tone' => $late ? 'danger' : ($waiting ? 'warning' : 'muted')]] : [],
                 'cells' => [
                     'status' => __('account::removal.request_states.'.$entry->status),
                     'sent' => $date($entry->created_at),

@@ -30,4 +30,7 @@
     @foreach ($pictures as $picture)
         <template data-wc-picker-icon="{{ $picture['value'] }}" wire:key="wc-picture-{{ $picture['value'] }}-{{ $picture['name'] }}"><x-wirechat::glyph :name="$picture['name']" class="{{ $picture['colour'] }}" /></template>
     @endforeach
+    @foreach ($headingPictures ?? [] as $picture)
+        <template data-wc-picker-heading="{{ $picture['value'] }}" wire:key="wc-heading-{{ $picture['value'] }}-{{ $picture['name'] }}"><x-wirechat::glyph :name="$picture['name']" class="{{ $picture['colour'] }}" /></template>
+    @endforeach
 </wc-picker>

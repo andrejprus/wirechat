@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Chart;
+use App\Admin\Icons;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
 use App\Livewire\Admin\Concerns\HoldsPassword;
@@ -142,7 +143,10 @@ class System extends Component
                 __('account::system.free') => $size($disk['free']).' / '.$size($disk['total']),
                 __('account::system.all_files') => $size(array_sum($bytes)),
             ] + $written,
-            'filesChart' => Chart::of(__('account::system.all_files'), $bytes, 'bar', $written),
+            // The figures above are named in words, so their pictures go by the same words.
+            'spaceGlyphs' => collect(['database', 'free', 'all_files'])->mapWithKeys(static fn (string $name): array => [__('account::system.'.$name) => Icons::field($name)])
+                ->merge(collect(SystemReport::KINDS)->mapWithKeys(static fn (string $name): array => [__('account::users.file_kinds.'.$name) => Icons::field($name)]))->all(),
+            'filesChart' => Chart::of(__('account::system.all_files'), $bytes, 'bar', $written, Icons::field('all_files')),
             'used' => $report->usedPercent(),
             // The same limit as the warning of the statistics page.
             'diskTone' => $report->usedPercent() >= (int) app(Settings::class)->get('storage.warn_disk_percent', 90) ? 'warning' : 'accent',

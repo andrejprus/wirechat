@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Admin\Icons;
 use App\Admin\Person;
 use App\Admin\SettingsCatalogue;
 use App\Admin\TwoFactor;
@@ -36,13 +37,6 @@ class Settings extends Component
 {
     use AuthorizesAdministrator, ConfirmsPassword, HoldsPassword, WithFileUploads;
     use NotifiesAdmin;
-
-    /** The picture of each group in the menu of the page. */
-    private const array GROUP_ICONS = [
-        'registration' => 'user-plus', 'attachments' => 'files', 'chats' => 'chat', 'limits' => 'clock', 'interface' => 'sliders',
-        'mail' => 'send', 'moderation' => 'shield', 'security' => 'lock', 'notifications' => 'bell', 'storage' => 'database',
-        'groups' => 'users', 'journal' => 'list', 'admins' => 'user',
-    ];
 
     #[FlatInput]
     public string $group = 'registration';
@@ -188,6 +182,8 @@ class Settings extends Component
                 'name' => str_replace('.', '__', $key),
                 'type' => $definition['type'],
                 'label' => __('account::settings.keys.'.$key),
+                'glyph' => Icons::setting($key),
+                'choices' => Icons::choices($key, $definition['options'] ?? []),
                 'options' => collect($definition['options'] ?? [])->mapWithKeys(fn (string $option): array => [$option => $this->optionLabel($key, $option)])->all(),
                 'min' => $definition['min'] ?? null,
                 'max' => $definition['max'] ?? null,
@@ -199,7 +195,7 @@ class Settings extends Component
             ];
         }
 
-        return view('app::admin.settings', ['groups' => $this->groups(), 'icons' => self::GROUP_ICONS, 'fields' => $fields]);
+        return view('app::admin.settings', ['groups' => $this->groups(), 'icons' => Icons::SETTING_GROUPS, 'fields' => $fields]);
     }
 
     /** @return list<string> */

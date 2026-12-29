@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
 use App\Admin\Editing;
+use App\Admin\Icons;
 use App\Admin\Person;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
@@ -252,8 +253,8 @@ class Reports extends Component
                 ])),
                 'avatar' => $record->target_type === 'group' ? Avatars::group($group) : Avatars::user($reported),
                 'badges' => array_values(array_filter([
-                    $record->priority === 3 && $this->shows('priority') ? ['label' => __('account::reports.priorities.3'), 'icon' => 'warning', 'tone' => 'danger'] : null,
-                    $overdue && $this->shows('due') ? ['label' => __('account::reports.overdue'), 'icon' => 'clock', 'tone' => 'warning'] : null,
+                    $record->priority === 3 && $this->shows('priority') ? ['label' => __('account::reports.priorities.3'), 'icon' => Icons::value('3', 'priority'), 'tone' => 'danger'] : null,
+                    $overdue && $this->shows('due') ? ['label' => __('account::reports.overdue'), 'icon' => Icons::value('overdue'), 'tone' => 'warning'] : null,
                 ])),
                 'cells' => [
                     'reporter' => Person::name($accounts->get($record->reporter_id)),
@@ -300,6 +301,19 @@ class Reports extends Component
         $refs->prime('case', $history->pluck('id'));
 
         return view('app::admin.report', [
+            'factGlyphs' => Icons::labelled([
+                'assignee' => __('account::reports.assignee'),
+                'handled_by' => __('account::reports.handled'),
+                'reason' => __('account::restrictions.reason'),
+                'status' => __('account::users.status'),
+                'priority' => __('account::reports.priority'),
+                'due' => __('account::reports.due'),
+                'decision' => __('account::reports.decision'),
+                'note' => __('account::reports.note'),
+                'answer_reporter' => __('account::reports.answer_reporter'),
+                'answer_reported' => __('account::reports.answer_reported'),
+                'time' => __('account::reports.handled').' ('.__('account::records.fields.time').')',
+            ]),
             'people' => array_filter([
                 __('account::reports.assignee') => $refs->one('user', $report->assignee_id),
                 __('account::reports.handled') => $refs->one('user', $report->handled_by),

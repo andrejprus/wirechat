@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Concerns;
 
 use App\Admin\Avatars;
+use App\Admin\Icons;
 use App\Admin\Person;
 use App\Models\User;
 use App\Moderation\Reasons;
@@ -108,6 +109,14 @@ trait RemovesAccount
             'variants' => AccountRemoval::VARIANTS,
             'full' => $variant?->removesEverything() === true,
             'keepsData' => $variant === RemovalVariant::Deactivate,
+            'factGlyphs' => Icons::labelled([
+                'email' => __('account::records.fields.email'),
+                'conversations' => __('account::admin.statistics.conversations'),
+                'groups' => __('account::admin.nav.groups'),
+                'owned' => __('account::removal.owned_groups'),
+                'messages' => __('account::admin.statistics.messages'),
+                'attachments' => __('account::admin.statistics.attachments'),
+            ]),
             'numbers' => [
                 __('account::records.fields.email') => $user->email,
                 __('account::admin.statistics.conversations') => $numbers['chats'],

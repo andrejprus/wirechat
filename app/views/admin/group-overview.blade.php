@@ -3,12 +3,12 @@
         <x-wirechat::card>
             <x-wirechat::facts>
                 @foreach ($facts as $label => $value)
-                    <x-wirechat::fact :label="$label" :value="$value" />
+                    <x-wirechat::fact :label="$label" :icon="$factGlyphs[$label] ?? 'info'" :value="$value" />
                 @endforeach
             </x-wirechat::facts>
             <div class="wc-entry">
                 @if ($owner)
-                    <span class="inline-flex min-w-0 items-center gap-1">{{ __('account::admin.roles.owner') }}: @include('app::admin.ref', ['ref' => $owner])</span>
+                    <span class="inline-flex min-w-0 items-center gap-1"><x-wirechat::glyph :name="$fieldGlyphs['owner'] ?? 'star'" flush class="shrink-0" />{{ __('account::admin.roles.owner') }}: @include('app::admin.ref', ['ref' => $owner])</span>
                 @endif
                 @include('app::admin.ref', ['ref' => $conversation])
             </div>
@@ -17,7 +17,7 @@
         @include('app::admin.records')
 
         @if ($canManage)
-            <x-wirechat::card :title="__('account::groups.manage.message')" icon="megaphone">
+            <x-wirechat::card :title="__('account::groups.manage.message')" :icon="$sectionGlyphs['message'] ?? 'megaphone'">
                 @include('app::admin.field', ['name' => 'message', 'label' => __('account::groups.manage.text'), 'long' => true])
                 <div class="wc-bar">
                     <x-wirechat::button size="sm" icon="warning" wire:click="sendMessage('warning')" wire:loading.attr="disabled" wire:confirm="{{ __('account::groups.manage.warn') }}?">{{ __('account::groups.manage.warn') }}</x-wirechat::button>
@@ -27,7 +27,7 @@
         @endif
 
         @if ($history)
-            <x-wirechat::card :title="__('account::moderation.nav.journal')" icon="list">
+            <x-wirechat::card :title="__('account::moderation.nav.journal')" :icon="$sectionGlyphs['journal'] ?? 'list'">
                 <ul class="divide-y divide-zinc-200 dark:divide-zinc-800">
                     @foreach ($history as $entry)
                         <li class="wc-entry">
@@ -63,10 +63,10 @@
     @if ($canManage)
         <form wire:submit="save" class="min-w-0">
             <x-wirechat::card>
-                @include('app::admin.field', ['name' => 'form.name', 'label' => __('account::groups.fields.name'), 'long' => false])
+                @include('app::admin.field', ['name' => 'form.name', 'iconKey' => 'group', 'label' => __('account::groups.fields.name'), 'long' => false])
                 @include('app::admin.field', ['name' => 'form.description', 'label' => __('account::groups.fields.description'), 'long' => true])
                 <div class="flex min-w-0 items-end gap-2">
-                    <x-wirechat::field :label="__('account::users.new_photo')" class="min-w-0 flex-1">
+                    <x-wirechat::field :label="__('account::users.new_photo')" :icon="$fieldGlyphs['photo'] ?? 'info'" class="min-w-0 flex-1">
                         <x-wirechat::input type="file" wire:model="cover" accept=".jpg,.jpeg,.png,.webp" class="wc-file text-sm" />
                     </x-wirechat::field>
                     @if ($group['avatar']['src'])
@@ -75,21 +75,21 @@
                 </div>
                 @error('cover') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
 
-                <x-wirechat::field :label="__('account::groups.columns.type')">
+                <x-wirechat::field :label="__('account::groups.columns.type')" :icon="$fieldGlyphs['type'] ?? 'info'">
                     <x-wirechat::select glyph="users" :glyphs="$adminGlyphs" wire:model="form.type">
                         <option value="private">{{ __('account::groups.states.private') }}</option>
                         <option value="public">{{ __('account::groups.states.public') }}</option>
                     </x-wirechat::select>
                 </x-wirechat::field>
-                <x-wirechat::field :label="__('account::groups.fields.slow_mode')">
-                    <x-wirechat::select glyph="clock" :glyphs="['0' => 'ban']" wire:model="form.slow_mode">
+                <x-wirechat::field :label="__('account::groups.fields.slow_mode')" :icon="$fieldGlyphs['slow_mode'] ?? 'info'">
+                    <x-wirechat::select glyph="clock" :glyphs="$choiceGlyphs['slow_mode'] ?? []" wire:model="form.slow_mode">
                         @foreach ($slowModes as $seconds)
                             <option value="{{ $seconds }}">{{ $seconds === 0 ? __('account::groups.off') : __('account::groups.seconds', ['count' => $seconds]) }}</option>
                         @endforeach
                     </x-wirechat::select>
                 </x-wirechat::field>
-                <x-wirechat::field :label="__('account::groups.fields.lifetime')">
-                    <x-wirechat::select glyph="calendar" :glyphs="['0' => 'ban']" wire:model="form.lifetime">
+                <x-wirechat::field :label="__('account::groups.fields.lifetime')" :icon="$fieldGlyphs['lifetime'] ?? 'info'">
+                    <x-wirechat::select glyph="calendar" :glyphs="$choiceGlyphs['lifetime'] ?? []" wire:model="form.lifetime">
                         @foreach ($lifetimes as $seconds)
                             <option value="{{ $seconds }}">{{ $seconds === 0 ? __('account::groups.off') : __('account::groups.days', ['count' => intdiv($seconds, 86400)]) }}</option>
                         @endforeach
@@ -98,9 +98,9 @@
                 @include('app::admin.field', ['name' => 'form.member_limit', 'label' => __('account::groups.fields.member_limit', ['max' => $maxMembers]), 'long' => false, 'inputType' => 'number'])
 
                 <fieldset class="flex flex-col gap-1">
-                    <legend class="mb-2 font-medium">{{ __('account::groups.rights') }}</legend>
+                    <legend class="mb-2 font-medium"><x-wirechat::glyph :name="$sectionGlyphs['rights'] ?? 'shield'" />{{ __('account::groups.rights') }}</legend>
                     @foreach ([...$rights, 'allow_links', 'allow_files', 'allow_voice', 'verified', 'hidden', 'archived'] as $flag)
-                        <x-wirechat::check wire:key="flag-{{ $flag }}" wire:model="form.{{ $flag }}">{{ __('account::groups.fields.'.$flag) }}</x-wirechat::check>
+                        <x-wirechat::check :icon="$fieldGlyphs[$flag] ?? 'info'" wire:key="flag-{{ $flag }}" wire:model="form.{{ $flag }}">{{ __('account::groups.fields.'.$flag) }}</x-wirechat::check>
                     @endforeach
                 </fieldset>
 

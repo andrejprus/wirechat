@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Concerns;
 
 use App\Admin\Avatars;
 use App\Admin\Device;
+use App\Admin\Icons;
 use App\Admin\Person;
 use App\Admin\Refs;
 use App\Admin\RoleAssignment;
@@ -368,6 +369,41 @@ trait ShowsUserCard
         return $facts + [__('account::usercard.tags') => $fields['tags'], __('account::restrictions.note') => $fields['notes']];
     }
 
+    /**
+     * The facts of a card are named in words, so their pictures go by the same words.
+     *
+     * @return array<string, string>
+     */
+    private function factGlyphs(): array
+    {
+        $labels = [
+            'email' => __('account::records.fields.email'),
+            'registered' => __('account::usercard.registered'),
+            'last_sign_in' => __('account::usercard.last_sign_in'),
+            'last_activity' => __('account::users.last_activity'),
+            'conversations' => __('account::admin.statistics.conversations'),
+            'messages' => __('account::admin.statistics.messages'),
+            'marital_status' => __('account::background.marital_status'),
+            'status_text' => __('wirechat::status.title'),
+            'tags' => __('account::usercard.tags'),
+            'notes' => __('account::restrictions.note'),
+        ];
+
+        foreach (['username', 'bio', 'occupation', 'interests', 'country_code', 'city', 'timezone', 'locale'] as $name) {
+            $labels[$name] = __('account::users.profile.'.($name === 'bio' ? 'about' : $name));
+        }
+
+        foreach (array_keys(ProfileBackground::LISTS) as $list) {
+            $labels[$list] = __('account::background.'.$list);
+        }
+
+        foreach (['images', 'videos', 'audio', 'documents'] as $kind) {
+            $labels[$kind] = __('account::users.file_kinds.'.$kind);
+        }
+
+        return Icons::labelled($labels);
+    }
+
     private function statusLine(User $user): string
     {
         $status = app(Statuses::class)->of($user);
@@ -393,6 +429,13 @@ trait ShowsUserCard
         $cases = Restriction::query()->scopes(['about' => [SubjectType::User, $id]])->with('appeals')->latest('id')->limit(20)->get();
         $verified = $user->hasVerifiedEmail();
 
+        $state = match (true) {
+            $held => 'binned',
+            $user->isBlocked() => 'blocked',
+            $user->cases()->isNotEmpty() => 'limited',
+            ! $verified => 'unverified',
+            default => 'active',
+        };
         $sessions = app(SessionRegistry::class)->of($user);
         $signIns = SignIn::query()->where('user_id', $id)->latest('id')->limit(10)->get();
         $actions = JournalEntry::query()->where('subject_type', 'user')->where('subject_id', $id)->latest('id')->limit(20)->get();
@@ -425,13 +468,9 @@ trait ShowsUserCard
             'hasPhoto' => ProfilePhoto::path($user) !== null,
             'removable' => Gate::forUser($administrator)->allows('remove', $user) && $administrator->canAdminister('users.remove') && ! $held,
             'name' => Person::name($user),
-            'status' => match (true) {
-                $held => __('account::users.statuses.binned'),
-                $user->isBlocked() => __('account::users.statuses.blocked'),
-                $user->cases()->isNotEmpty() => __('account::users.statuses.limited'),
-                ! $verified => __('account::users.statuses.unverified'),
-                default => __('account::users.statuses.active'),
-            },
+            'status' => __('account::users.statuses.'.$state),
+            'statusGlyph' => Icons::value($state),
+            'factGlyphs' => $this->factGlyphs(),
             'verified' => $verified,
             'verifiedAt' => $date($user->email_verified_at),
             'countries' => $choices('countries'),
@@ -472,6 +511,7 @@ trait ShowsUserCard
                 'name' => filled($group->name) ? $group->name : __('account::admin.groups.unnamed'),
                 'avatar' => Avatars::group($group),
                 'role' => __('account::admin.roles.'.$roles[$group->conversation_id]->role->value),
+                'roleGlyph' => Icons::value($roles[$group->conversation_id]->role->value),
             ])->all(),
             'signIns' => $signIns->map(fn (SignIn $entry): array => [
                 'ref' => $refs->one('signin', $entry->id),
@@ -484,13 +524,16 @@ trait ShowsUserCard
                 'ref' => $refs->one('case', $case->id),
                 'line' => __('account::restrictions.case', ['number' => $case->id]).' · '.__('account::restrictions.types.'.$case->type).' · '.$case->reason(),
                 'state' => __('account::restrictions.states.'.$case->state()),
+                'stateGlyph' => Icons::value($case->state(), 'case_state'),
                 'appeal' => ($status = $case->appeals->first()?->status) ? __('account::restrictions.appeal_states.'.$status) : null,
+                'appealGlyph' => Icons::value((string) $status),
             ])->all(),
             'reports' => $reports->map(fn (Report $report): array => [
                 'ref' => $refs->one('report', $report->id),
                 'line' => '#'.$report->id.' · '.__($report->reporter_id === $id ? 'account::users.report_sent' : 'account::users.report_received')
                     .' · '.(Reasons::has($report->reason_code) ? Reasons::label($report->reason_code) : $report->reason_code),
                 'status' => __('account::users.report_states.'.$report->status),
+                'statusGlyph' => Icons::value($report->status),
             ])->all(),
             'actions' => $actions->map(fn (JournalEntry $entry): array => [
                 'ref' => $refs->one('entry', $entry->id),

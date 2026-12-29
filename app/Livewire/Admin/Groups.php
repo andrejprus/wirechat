@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
+use App\Admin\Icons;
 use App\Admin\Person;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
@@ -14,7 +15,6 @@ use App\Livewire\Admin\Concerns\ManagesGroup;
 use App\Models\User;
 use App\Moderation\Removal;
 use App\Moderation\Restriction;
-use App\Moderation\RestrictionType;
 use App\Moderation\ViewerZone;
 use App\Services\Admin\GroupDirectory;
 use Illuminate\Database\Eloquent\Builder;
@@ -87,8 +87,8 @@ class Groups extends Component
         }
 
         return [
-            'archive' => ['label' => __('account::groups.manage.archive'), 'icon' => 'inbox'],
-            'unarchive' => ['label' => __('account::groups.manage.unarchive'), 'icon' => 'open'],
+            'archive' => ['label' => __('account::groups.manage.archive'), 'icon' => 'archive'],
+            'unarchive' => ['label' => __('account::groups.manage.unarchive'), 'icon' => 'unarchive'],
         ];
     }
 
@@ -175,11 +175,11 @@ class Groups extends Component
             $members = (int) $numbers['members']->get($conversation, 0);
             $owner = $numbers['owners']->get($conversation);
             $badges = array_values(array_filter([
-                $restriction === null || ! $this->shows('status') ? null : ['label' => __('account::restrictions.types.'.$restriction), 'icon' => $restriction === RestrictionType::Closed->value ? 'ban' : 'lock', 'tone' => 'danger'],
-                $settings?->archived ? ['label' => __('account::groups.fields.archived'), 'icon' => 'inbox', 'tone' => 'warning'] : null,
+                $restriction === null || ! $this->shows('status') ? null : ['label' => __('account::restrictions.types.'.$restriction), 'icon' => Icons::value($restriction), 'tone' => 'danger'],
+                $settings?->archived ? ['label' => __('account::groups.fields.archived'), 'icon' => Icons::value('archived'), 'tone' => 'warning'] : null,
                 $settings?->hidden ? ['label' => __('account::groups.fields.hidden'), 'icon' => 'shield-off', 'tone' => 'muted'] : null,
                 $settings?->verified ? ['label' => __('account::groups.fields.verified'), 'icon' => 'shield', 'tone' => 'accent'] : null,
-                $owner === null && $this->shows('owner') ? ['label' => __('account::groups.states.ownerless'), 'icon' => 'warning', 'tone' => 'warning'] : null,
+                $owner === null && $this->shows('owner') ? ['label' => __('account::groups.states.ownerless'), 'icon' => Icons::value('ownerless'), 'tone' => 'warning'] : null,
             ]));
 
             return [

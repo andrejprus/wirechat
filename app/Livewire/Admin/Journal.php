@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
 use App\Admin\Device;
+use App\Admin\Icons;
 use App\Admin\Person;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
@@ -208,7 +209,7 @@ class Journal extends Component
                 'icon' => 'list',
                 'avatar' => $this->shows('actor') ? Avatars::user($actor instanceof User ? $actor : null) : null,
                 'badges' => array_filter([
-                    $this->shows('result') ? ['label' => $result, 'icon' => $refused ? 'ban' : 'check', 'tone' => $refused ? 'danger' : 'muted'] : null,
+                    $this->shows('result') ? ['label' => $result, 'icon' => Icons::value($refused ? 'refused' : 'success'), 'tone' => $refused ? 'danger' : 'muted'] : null,
                     isset($undone[(int) $entry->id]) ? ['label' => __('account::extras.undone'), 'icon' => 'reply', 'tone' => 'muted'] : null,
                 ]),
                 'actions' => ! isset($undone[(int) $entry->id]) && $undo->offered($administrator, $entry)

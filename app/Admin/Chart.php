@@ -8,9 +8,9 @@ class Chart
     /**
      * @param  array<array-key, int>  $values  label => total
      * @param  array<array-key, string>  $written  label => the total as written, where the number alone does not say it
-     * @return array{title: string, type: string, rows: list<array{string, int, string}>}
+     * @return array{title: string, type: string, rows: list<array{string, int, string}>, chartGlyph: string}
      */
-    public static function of(string $title, array $values, string $type = 'column', array $written = []): array
+    public static function of(string $title, array $values, string $type = 'column', array $written = [], string $glyph = 'chart'): array
     {
         $rows = [];
 
@@ -18,6 +18,6 @@ class Chart
             $rows[] = [(string) $label, $value, $written[$label] ?? (string) $value];
         }
 
-        return ['title' => $title, 'type' => $type, 'rows' => $rows];
+        return ['title' => $title, 'type' => $type, 'rows' => $rows, 'chartGlyph' => $glyph];
     }
 }

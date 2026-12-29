@@ -540,12 +540,86 @@
     }
     .wc-table td[data-label]::before {
         display: block;
+        padding-inline-start: 1.125rem;
         content: attr(data-label);
         font-size: var(--text-xs);
         color: var(--color-zinc-500);
+        background: left center/0.875rem 0.875rem no-repeat;
     }
     .dark .wc-table td[data-label]::before {
         color: var(--color-zinc-400);
+    }
+    .wc-table td[data-label]:dir(rtl)::before {
+        background-position: right center;
+    }
+    .wc-table td[data-label]:nth-child(2)::before {
+        background-image: var(--wc-column-2, none);
+    }
+    .wc-table td[data-label]:nth-child(3)::before {
+        background-image: var(--wc-column-3, none);
+    }
+    .wc-table td[data-label]:nth-child(4)::before {
+        background-image: var(--wc-column-4, none);
+    }
+    .wc-table td[data-label]:nth-child(5)::before {
+        background-image: var(--wc-column-5, none);
+    }
+    .wc-table td[data-label]:nth-child(6)::before {
+        background-image: var(--wc-column-6, none);
+    }
+    .wc-table td[data-label]:nth-child(7)::before {
+        background-image: var(--wc-column-7, none);
+    }
+    .wc-table td[data-label]:nth-child(8)::before {
+        background-image: var(--wc-column-8, none);
+    }
+    .wc-table td[data-label]:nth-child(9)::before {
+        background-image: var(--wc-column-9, none);
+    }
+    .wc-table td[data-label]:nth-child(10)::before {
+        background-image: var(--wc-column-10, none);
+    }
+    .wc-table td[data-label]:nth-child(11)::before {
+        background-image: var(--wc-column-11, none);
+    }
+    .wc-table td[data-label]:nth-child(12)::before {
+        background-image: var(--wc-column-12, none);
+    }
+    .wc-table td[data-label]:nth-child(13)::before {
+        background-image: var(--wc-column-13, none);
+    }
+    .wc-table td[data-label]:nth-child(14)::before {
+        background-image: var(--wc-column-14, none);
+    }
+    .wc-table td[data-label]:nth-child(15)::before {
+        background-image: var(--wc-column-15, none);
+    }
+    .wc-table td[data-label]:nth-child(16)::before {
+        background-image: var(--wc-column-16, none);
+    }
+    .wc-table td[data-label]:nth-child(17)::before {
+        background-image: var(--wc-column-17, none);
+    }
+    .wc-table td[data-label]:nth-child(18)::before {
+        background-image: var(--wc-column-18, none);
+    }
+    .wc-table td[data-label]:nth-child(19)::before {
+        background-image: var(--wc-column-19, none);
+    }
+    .wc-table td[data-label]:nth-child(20)::before {
+        background-image: var(--wc-column-20, none);
+    }
+    .wc-table td[data-label]:nth-child(21)::before {
+        background-image: var(--wc-column-21, none);
+    }
+    .wc-table td[data-label]:nth-child(22)::before {
+        background-image: var(--wc-column-22, none);
+    }
+    .wc-table td[data-label]:nth-child(23)::before {
+        background-image: var(--wc-column-23, none);
+    }
+    .wc-table td[data-label]:nth-child(24)::before {
+        background-image: var(--wc-column-24, none);
     }
     .wc-table td[data-label]:has(> .wc-cut-long) {
         display: flex;

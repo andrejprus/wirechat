@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Approval;
 use App\Admin\Chart;
+use App\Admin\Icons;
 use App\Admin\Refs;
 use App\Http\Middleware\SetLocale;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
@@ -57,7 +58,7 @@ class Statistics extends Component
         $tiles = [];
 
         foreach ($statistics->totals() as $name => $total) {
-            $icon = ['users' => 'users', 'blocked' => 'ban', 'conversations' => 'chat', 'groups' => 'users', 'messages' => 'send', 'attachments' => 'file'][$name];
+            $icon = ['users' => 'user', 'blocked' => 'ban', 'conversations' => 'chat', 'groups' => 'users', 'messages' => 'send', 'attachments' => 'file'][$name];
             $tiles[$name] = ['label' => __('account::admin.statistics.'.$name), 'value' => number_format($total, 0, '.', ' '), 'icon' => $icon,
                 // What was written is never listed.
                 'url' => match ($name) {
@@ -81,7 +82,7 @@ class Statistics extends Component
         $dates = ['from' => $from->toDateString(), 'to' => $to->toDateString()];
 
         foreach ($now as $name => $value) {
-            $figures[] = ['label' => __('account::statistics.figures.'.$name), 'value' => $format($name, $value), 'before' => $format($name, $before[$name]),
+            $figures[] = ['key' => $name, 'label' => __('account::statistics.figures.'.$name), 'value' => $format($name, $value), 'before' => $format($name, $before[$name]),
                 'url' => match ($name) {
                     'new_users' => $this->listed($administrator, 'users', $dates + array_filter(['language' => $this->language, 'country' => $this->country])),
                     // These lists cannot narrow by language or country: no link rather than another number.
@@ -111,16 +112,16 @@ class Statistics extends Component
         $charts = [];
 
         foreach (['new_users', 'messages', 'reports', 'restrictions', 'appeals'] as $name) {
-            $charts[] = Chart::of(__('account::statistics.figures.'.$name), array_map(static fn (array $counts): int => $counts[$name], $days));
+            $charts[] = Chart::of(__('account::statistics.figures.'.$name), array_map(static fn (array $counts): int => $counts[$name], $days), glyph: Icons::section($name));
         }
 
         $charts[] = Chart::of(__('account::admin.statistics.conversations'), [
             __('account::statistics.private_chats') => $chats['private'],
             __('account::statistics.group_chats') => $chats['groups'],
-        ], 'bar');
+        ], 'bar', glyph: Icons::section('chats'));
 
         foreach ($breakdowns as $title => $rows) {
-            $charts[] = Chart::of(__('account::statistics.'.$title), array_column($rows, 'total', 'name'), 'bar');
+            $charts[] = Chart::of(__('account::statistics.'.$title), array_column($rows, 'total', 'name'), 'bar', glyph: Icons::section($title));
         }
 
         return view('app::admin.statistics', [

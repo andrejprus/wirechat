@@ -4,19 +4,19 @@
 @if ($this->editing !== null)
 <wc-admin-reveal data-record="{{ $this->editing }}" class="block">
     <form wire:submit="save" wire:key="reason-form-{{ $this->editing }}">
-        <x-wirechat::card :title="$this->editing === '' ? __('account::reasons_admin.create') : $this->editing" icon="edit">
+        <x-wirechat::card :title="$this->editing === '' ? __('account::reasons_admin.create') : $this->editing" :icon="$sectionGlyphs['reason'] ?? 'list'">
             <div class="grid gap-3 @3xl:grid-cols-2">
                 @if ($this->editing === '')
                     @include('app::admin.field', ['name' => 'form.slug', 'label' => __('account::reasons_admin.code'), 'long' => false])
-                    <x-wirechat::field :label="__('account::reasons_admin.category')">
-                        <x-wirechat::select glyph="list" wire:model="form.category">
+                    <x-wirechat::field :label="__('account::reasons_admin.category')" :icon="$fieldGlyphs['category'] ?? 'info'">
+                        <x-wirechat::select glyph="list" :glyphs="$categoryGlyphs ?? []" wire:model="form.category">
                             @foreach ($categories as $key => $label)
                                 <option value="{{ $key }}">{{ $label }}</option>
                             @endforeach
                         </x-wirechat::select>
                     </x-wirechat::field>
                 @endif
-                <x-wirechat::field :label="__('account::announcements.language')">
+                <x-wirechat::field :label="__('account::announcements.language')" :icon="$fieldGlyphs['language'] ?? 'info'">
                     <x-wirechat::select glyph="globe" wire:model.live="language">
                         @foreach ($locales as $code => $label)
                             <option value="{{ $code }}">{{ $label }}</option>
@@ -34,8 +34,8 @@
             @include('app::admin.field', ['name' => 'form.keywords', 'label' => __('account::reasons_admin.keywords'), 'long' => false])
             <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] items-end gap-3">
                 @include('app::admin.field', ['name' => 'form.severity', 'label' => __('account::reasons_admin.severity'), 'long' => false, 'inputType' => 'number'])
-                <x-wirechat::field :label="__('account::restrictions.type')">
-                    <x-wirechat::select glyph="ban" :glyphs="$adminGlyphs" wire:model="form.type">
+                <x-wirechat::field :label="__('account::restrictions.type')" :icon="$fieldGlyphs['restriction_type'] ?? 'info'">
+                    <x-wirechat::select glyph="ban" :glyphs="$adminGlyphs + ($choiceGlyphs['restriction_type'] ?? [])" wire:model="form.type">
                         <option value="">{{ __('account::reasons_admin.built_in') }}</option>
                         @foreach ($types as $type)
                             <option value="{{ $type }}">{{ __('account::restrictions.types.'.$type) }}</option>
@@ -47,7 +47,7 @@
             </div>
             <div class="flex flex-col gap-1">
                 @foreach (['comment_required', 'appealable', 'enabled'] as $flag)
-                    <x-wirechat::check wire:key="flag-{{ $flag }}" wire:model="form.{{ $flag }}">{{ __('account::reasons_admin.'.$flag) }}</x-wirechat::check>
+                    <x-wirechat::check :icon="$fieldGlyphs[$flag] ?? 'info'" wire:key="flag-{{ $flag }}" wire:model="form.{{ $flag }}">{{ __('account::reasons_admin.'.$flag) }}</x-wirechat::check>
                 @endforeach
             </div>
             <div class="wc-bar">

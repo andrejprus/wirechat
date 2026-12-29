@@ -6,6 +6,7 @@ use App\Admin\AdminAddresses;
 use App\Admin\Approval;
 use App\Admin\Avatars;
 use App\Admin\Device;
+use App\Admin\Icons;
 use App\Admin\Person;
 use App\Admin\Refs;
 use App\Admin\Role;
@@ -111,28 +112,28 @@ class Record extends Component
         return $at === null ? null : Carbon::parse($at)->setTimezone($this->zone)->isoFormat('LLL');
     }
 
-    /** @return array{label: string, value: ?string, refs: list<array<string, mixed>>} */
+    /** @return array{label: string, value: ?string, refs: list<array<string, mixed>>, icon: string} */
     private function fact(string $name, mixed $value): array
     {
-        return ['label' => __('account::records.fields.'.$name), 'value' => $value === null || $value === '' ? null : (string) $value, 'refs' => []];
+        return ['label' => __('account::records.fields.'.$name), 'value' => $value === null || $value === '' ? null : (string) $value, 'refs' => [], 'icon' => Icons::field($name, $this->kind)];
     }
 
-    /** @return array{label: string, value: null, refs: list<array<string, mixed>>} */
+    /** @return array{label: string, value: null, refs: list<array<string, mixed>>, icon: string} */
     private function link(string $name, string $kind, mixed ...$ids): array
     {
-        return ['label' => __('account::records.fields.'.$name), 'value' => null, 'refs' => array_values($this->refs->many($kind, $ids))];
+        return ['label' => __('account::records.fields.'.$name), 'value' => null, 'refs' => array_values($this->refs->many($kind, $ids)), 'icon' => Icons::field($name, $this->kind)];
     }
 
-    /** @return array{heading: string, refs: list<array<string, mixed>>} */
+    /** @return array{heading: string, refs: list<array<string, mixed>>, icon: string} */
     private function section(string $name, string $kind, iterable $ids): array
     {
-        return ['heading' => __('account::records.related.'.$name), 'refs' => $this->may(Refs::KINDS[$kind][0]) ? array_values($this->refs->many($kind, $ids)) : []];
+        return ['heading' => __('account::records.related.'.$name), 'refs' => $this->may(Refs::KINDS[$kind][0]) ? array_values($this->refs->many($kind, $ids)) : [], 'icon' => Icons::kind($kind)];
     }
 
-    /** @return array{label: string, value: ?string, refs: list<array<string, mixed>>} the address stored beside a name, saying whose it is */
+    /** @return array{label: string, value: ?string, refs: list<array<string, mixed>>, icon: string} the address stored beside a name, saying whose it is */
     private function address(string $of, ?string $email): array
     {
-        return ['label' => __('account::records.fields.'.$of).' · '.__('account::records.fields.email'), 'value' => $email, 'refs' => []];
+        return ['label' => __('account::records.fields.'.$of).' · '.__('account::records.fields.email'), 'value' => $email, 'refs' => [], 'icon' => Icons::field('email')];
     }
 
     private function yes(mixed $value): string

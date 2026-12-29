@@ -4,7 +4,7 @@
     <div class="wc-console flex h-full min-w-0 flex-col bg-zinc-50 text-zinc-900 lg:flex-row dark:bg-zinc-950 dark:text-zinc-100">
         <div class="flex items-center gap-2 border-b border-zinc-200 bg-white px-3 py-2 lg:hidden dark:border-zinc-800 dark:bg-zinc-900">
             <x-wirechat::button variant="icon" icon="list" popovertarget="admin-menu" aria-label="{{ __('account::admin.menu') }}"></x-wirechat::button>
-            <p class="min-w-0 flex-1 truncate text-sm font-semibold">{{ __('account::admin.title') }}</p>
+            <p class="flex min-w-0 flex-1 items-center gap-2 text-sm font-semibold"><x-wirechat::glyph name="shield" flush class="shrink-0" /><span class="truncate">{{ __('account::admin.title') }}</span></p>
             <x-wirechat::link :href="url('/')" aria-label="{{ __('account::admin.nav.chats') }}" title="{{ __('account::admin.nav.chats') }}"
                 class="grid size-11 shrink-0 place-items-center rounded-full outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-zinc-800">
                 <x-wirechat::glyph name="chat" bare class="size-5" />
@@ -39,7 +39,7 @@
 
         <div class="@container min-h-0 min-w-0 flex-1 overflow-y-auto">
             <div data-wc-content class="relative flex w-full flex-col gap-4 py-4">
-                <h1 class="truncate px-4 text-2xl font-semibold tracking-tight" title="{{ $heading }}">{{ $heading }}</h1>
+                <h1 class="flex min-w-0 items-center gap-2.5 px-4 text-2xl font-semibold tracking-tight" title="{{ $heading }}"><x-wirechat::glyph :name="$headingGlyph ?? 'info'" flush class="size-6 shrink-0" /><span class="truncate">{{ $heading }}</span></h1>
 
                 <x-wirechat::failure-notice page />
 

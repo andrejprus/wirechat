@@ -9,8 +9,8 @@
                 @include('app::admin.search', ['label' => $searchLabel])
             </div>
             <div class="flex min-w-0 items-center gap-2">
-                <x-wirechat::field :label="__('account::usercard.sort')" class="min-w-0 flex-1 flex-row items-center @2xl:flex-initial [&>span]:whitespace-nowrap @max-md:[&>span]:sr-only">
-                    <x-wirechat::select glyph="sliders" wire:model.live="sort">
+                <x-wirechat::field :label="__('account::usercard.sort')" :icon="$fieldGlyphs['sort'] ?? 'sliders'" class="min-w-0 flex-1 flex-row items-center @2xl:flex-initial [&>span]:whitespace-nowrap @max-md:[&>span]:sr-only">
+                    <x-wirechat::select glyph="sliders" :glyphs="$sortGlyphs ?? []" wire:model.live="sort">
                         @foreach ($sorts as $value => $option)
                             <option value="{{ $value }}">{{ $option }}</option>
                         @endforeach
@@ -23,9 +23,9 @@
             <x-wirechat::disclosure :title="__('account::lists.filters')" icon="sliders" :count="$applied" :open="$applied > 0" wire:key="list-filters">
                 <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-3 [&_label>span]:truncate">
                     @foreach ($fields as $name => $field)
-                        <x-wirechat::field :label="$field['label']" title="{{ $field['label'] }}" wire:key="filter-{{ $name }}">
+                        <x-wirechat::field :label="$field['label']" :icon="$filterIcons[$name]['glyph'] ?? 'info'" title="{{ $field['label'] }}" wire:key="filter-{{ $name }}">
                             @if ($field['type'] === 'select')
-                                <x-wirechat::select :glyph="$filterGlyphs[$name] ?? 'sliders'" :glyphs="$adminGlyphs" wire:model.live="filters.{{ $name }}">
+                                <x-wirechat::select :glyph="$filterIcons[$name]['glyph'] ?? 'sliders'" :glyphs="$filterIcons[$name]['choices'] ?? $adminGlyphs" wire:model.live="filters.{{ $name }}">
                                     <option value="">{{ __('account::moderation.filters.all') }}</option>
                                     @foreach ($field['options'] as $value => $option)
                                         <option value="{{ $value }}">{{ $option }}</option>
@@ -43,9 +43,9 @@
         <x-wirechat::disclosure :title="__('account::lists.views')" icon="list" wire:key="list-views">
             @if ($columns)
                 <fieldset class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] gap-x-4 gap-y-1 [&_label>span]:truncate">
-                    <legend class="mb-2 text-sm text-zinc-500 dark:text-zinc-400">{{ __('account::lists.hide_columns') }}</legend>
+                    <legend class="mb-2 text-sm text-zinc-500 dark:text-zinc-400"><x-wirechat::glyph :name="$sectionGlyphs['hidden_columns'] ?? 'sliders'" />{{ __('account::lists.hide_columns') }}</legend>
                     @foreach ($columns as $column => $label)
-                        <div class="min-w-0" title="{{ $label }}"><x-wirechat::check value="{{ $column }}" wire:model.live="hidden">{{ $label }}</x-wirechat::check></div>
+                        <div class="min-w-0" title="{{ $label }}"><x-wirechat::check value="{{ $column }}" :icon="$columnGlyphs[$column] ?? 'info'" wire:model.live="hidden">{{ $label }}</x-wirechat::check></div>
                     @endforeach
                 </fieldset>
             @endif
@@ -82,7 +82,7 @@
                     <x-wirechat::button size="sm" variant="subtle" icon="select" class="-ms-2 px-2!" wire:click="selectPage">{{ __('account::lists.select_page') }}</x-wirechat::button>
                 @endif
                 @if ($bulkActions && $this->selected)
-                    <span role="status" class="font-semibold">{{ __('account::lists.selected', ['count' => count($this->selected)]) }}</span>
+                    <span role="status" class="font-semibold"><x-wirechat::glyph :name="$fieldGlyphs['selected'] ?? 'select'" />{{ __('account::lists.selected', ['count' => count($this->selected)]) }}</span>
                     <x-wirechat::button size="sm" variant="subtle" icon="x" wire:click="clearSelection">{{ __('account::lists.clear') }}</x-wirechat::button>
                     @foreach ($bulkActions as $action => $bulk)
                         <x-wirechat::button wire:key="bulk-{{ $action }}" size="sm" :variant="($bulk['danger'] ?? false) ? 'danger' : 'default'" :icon="$bulk['icon']" wire:click="bulk('{{ $action }}')" :data-wc-danger="($bulk['danger'] ?? false) ?: null" wire:loading.attr="disabled"
@@ -101,12 +101,12 @@
 
         @if ($rows)
             <div class="wc-table-wrap" wire:loading.delay.remove wire:target="{{ $loadingTargets }}">
-                <table class="wc-table" role="table">
+                <table class="wc-table" role="table" style="{{ $columnPictures ?? '' }}">
                     <thead role="rowgroup">
                         <tr role="row">
-                            <th role="columnheader" scope="col" class="wc-table-main">{{ __('account::lists.record') }}</th>
+                            <th role="columnheader" scope="col" class="wc-table-main"><span class="inline-flex items-center gap-1.5"><x-wirechat::glyph :name="$recordGlyph ?? 'list'" flush />{{ __('account::lists.record') }}</span></th>
                             @foreach ($shown as $column => $label)
-                                <th role="columnheader" scope="col" wire:key="head-{{ $column }}">{{ $label }}</th>
+                                <th role="columnheader" scope="col" wire:key="head-{{ $column }}"><span class="inline-flex items-center gap-1.5"><x-wirechat::glyph :name="$columnGlyphs[$column] ?? 'info'" flush />{{ $label }}</span></th>
                             @endforeach
                             <th role="columnheader" scope="col" class="wc-table-actions"><span class="sr-only">{{ __('account::lists.actions') }}</span></th>
                         </tr>
@@ -189,7 +189,7 @@
                 </table>
             </div>
         @else
-            <x-wirechat::empty-state :icon="$narrowed ? 'search' : 'inbox'">{{ $narrowed ? __('account::admin.empty') : __('account::lists.nothing_yet') }}</x-wirechat::empty-state>
+            <x-wirechat::empty-state :icon="$narrowed ? 'search' : ($recordGlyph ?? 'inbox')">{{ $narrowed ? __('account::admin.empty') : __('account::lists.nothing_yet') }}</x-wirechat::empty-state>
         @endif
 
         @include('app::admin.pager')

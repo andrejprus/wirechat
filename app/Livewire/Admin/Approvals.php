@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\Approval;
 use App\Admin\Avatars;
+use App\Admin\Icons;
 use App\Admin\Person;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
@@ -167,7 +168,7 @@ class Approvals extends Component
                 // The picture is that of whoever asked.
                 'icon' => 'check',
                 'avatar' => $this->shows('by') ? Avatars::user($accounts->get($by)) : null,
-                'badges' => $this->shows('state') ? [['label' => $state, 'icon' => $open ? 'clock' : ($request->getAttribute('approved') ? 'check' : 'ban'), 'tone' => $open ? 'warning' : 'muted']] : [],
+                'badges' => $this->shows('state') ? [['label' => $state, 'icon' => Icons::value($open ? 'open' : ($request->getAttribute('approved') ? 'approved' : 'refused')), 'tone' => $open ? 'warning' : 'muted']] : [],
                 'cells' => [
                     'email' => $email,
                     'kind' => Lang::has('account::approvals.kinds.'.$kind) ? __('account::approvals.kinds.'.$kind) : $kind,

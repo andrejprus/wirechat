@@ -1,8 +1,8 @@
-<x-wirechat::field :label="__('account::restrictions.reason')">
-    <x-wirechat::select glyph="flag" wire:model="confirmReason">
+<x-wirechat::field :label="__('account::restrictions.reason')" :icon="$fieldGlyphs['reason'] ?? 'info'">
+    <x-wirechat::select glyph="flag" :glyphs="$reasonGlyphs['pictures'] ?? []" wire:model="confirmReason">
         <option value=""></option>
         @foreach ($reasons as $category => $items)
-            <optgroup label="{{ $category }}">
+            <optgroup label="{{ $category }}" data-wc-picker-key="{{ $reasonGlyphs['headings'][$category] ?? '' }}">
                 @foreach ($items as $code => $label)
                     <option value="{{ $code }}">{{ $label }}</option>
                 @endforeach

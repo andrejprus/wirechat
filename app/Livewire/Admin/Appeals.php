@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
+use App\Admin\Icons;
 use App\Admin\Person;
 use App\Admin\Refs;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
@@ -187,7 +188,7 @@ class Appeals extends Component
                     $this->shows('by') ? $refs->one('user', $appeal->reviewed_by) : null,
                 ])),
                 'avatar' => Avatars::user($user),
-                'badges' => [['label' => __('account::restrictions.appeal_states.'.$appeal->status), 'icon' => $waiting ? 'clock' : 'check', 'tone' => $waiting ? 'warning' : 'muted']],
+                'badges' => [['label' => __('account::restrictions.appeal_states.'.$appeal->status), 'icon' => Icons::value($appeal->status), 'tone' => $waiting ? 'warning' : 'muted']],
                 'cells' => [
                     'case' => $case?->id,
                     'type' => $case === null ? null : __('account::restrictions.types.'.$case->type),

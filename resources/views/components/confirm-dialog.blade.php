@@ -33,7 +33,7 @@
                 <x-wirechat::button variant="plain" x-show="! value && ! link" x-on:click="confirm($event)" dusk="confirm-accept"
                     class="min-h-11 flex-1 cursor-pointer justify-center rounded-lg px-4 text-sm font-semibold text-white"
                     x-bind:class="danger ? 'bg-red-600 hover:bg-red-700' : 'wc-gradient bg-primary-600 hover:bg-primary-700'">
-                    <span x-text="label"></span>
+                    <span x-ref="again" class="contents"></span><span x-text="label"></span>
                 </x-wirechat::button>
                 @if ($links)
                     <x-wirechat::button variant="plain" x-show="link" x-on:click="copyLink($event)" icon="copy" dusk="link-copy"

@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Admin\Avatars;
+use App\Admin\Icons;
 use App\Admin\Person;
 use App\Admin\Refs;
 use App\Admin\Role;
@@ -187,13 +188,13 @@ class Users extends Component
             });
             $states = [
                 $user->isBlocked() ? ['label' => __('account::admin.users.blocked'), 'icon' => 'ban', 'tone' => 'danger'] : null,
-                ! $user->isBlocked() && $user->cases()->isNotEmpty() ? ['label' => __('account::users.statuses.limited'), 'icon' => 'warning', 'tone' => 'warning'] : null,
+                ! $user->isBlocked() && $user->cases()->isNotEmpty() ? ['label' => __('account::users.statuses.limited'), 'icon' => Icons::value('limited'), 'tone' => 'warning'] : null,
                 in_array($id, $held, true) ? ['label' => __('account::users.statuses.binned'), 'icon' => 'trash', 'tone' => 'danger'] : null,
-                $user->hasVerifiedEmail() ? null : ['label' => __('account::admin.users.unverified'), 'icon' => 'clock', 'tone' => 'muted'],
+                $user->hasVerifiedEmail() ? null : ['label' => __('account::admin.users.unverified'), 'icon' => Icons::value('unverified'), 'tone' => 'muted'],
             ];
             $badges = array_values(array_filter([
                 ...($this->shows('status') ? $states : []),
-                filled($role) && $this->shows('role') ? ['label' => $role, 'icon' => 'shield', 'tone' => 'accent'] : null,
+                filled($role) && $this->shows('role') ? ['label' => $role, 'icon' => Icons::value($user->isAdministrator() ? 'owner' : 'role'), 'tone' => 'accent'] : null,
             ]));
 
             return [
@@ -220,7 +221,7 @@ class Users extends Component
                     'seen' => $date($seen),
                 ],
                 'actions' => [
-                    ['label' => __('account::usercard.open'), 'icon' => 'user', 'click' => "open({$id})"],
+                    ['label' => __('account::usercard.open'), 'icon' => 'open', 'click' => "open({$id})"],
                     ['label' => __('account::restrictions.manage'), 'icon' => 'shield', 'click' => "manage({$id})"],
                 ],
             ];
