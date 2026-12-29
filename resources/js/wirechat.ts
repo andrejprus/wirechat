@@ -9,6 +9,7 @@ import { showFailedRequests, wirechatFailure } from './wirechat/failures';
 import { showPendingSkeletons } from './wirechat/pending';
 import { wirechatAccess } from './wirechat/access';
 import { wirechatActions } from './wirechat/actions';
+import { wirechatAlertWatch } from './wirechat/alert-watch';
 import { wirechatAvatar } from './wirechat/avatar';
 import { wirechatCalendar } from './wirechat/calendar';
 import { wirechatChatLock, wirechatPinForm } from './wirechat/chat-lock';
@@ -84,6 +85,7 @@ register({
     wirechatStatusEmoji,
     wirechatAccess,
     wirechatActions,
+    wirechatAlertWatch,
     wirechatAvatar,
     wirechatCalendar,
     wirechatChat,

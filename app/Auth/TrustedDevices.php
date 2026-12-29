@@ -160,9 +160,10 @@ final class TrustedDevices
     {
         // The Android app's background service asks and reconnects by itself: that is not someone
         // using the phone. A web view says what it fetches, Livewire names its own requests and the
-        // service asks for nothing of a Vue screen.
-        $background = str_contains((string) $request->userAgent(), 'WirechatApp/')
-            && ! $request->headers->has('Sec-Fetch-Mode') && ! $request->headers->has('X-Livewire') && ! UiRequest::matches($request);
+        // service asks for nothing of a Vue screen. Neither is a page that nobody looks at and
+        // that asks what to sound for.
+        $background = $request->is('wirechat/alerts/*') || (str_contains((string) $request->userAgent(), 'WirechatApp/')
+            && ! $request->headers->has('Sec-Fetch-Mode') && ! $request->headers->has('X-Livewire') && ! UiRequest::matches($request));
 
         if (! $background && Cache::add('device-seen:'.$id, true, 300)) {
             $this->of($user)->where('id', $id)->update([

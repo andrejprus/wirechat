@@ -96,9 +96,10 @@ class EnforceSiteSettings
     /** What an open page or the phone app asks with nobody there: it is no use of the session. */
     private function unattended(Request $request): bool
     {
-        // A tab left open reports presence and asks for changes; the app's background service reads its feed;
-        // a socket, there or here, signs on again by itself. Typing is somebody at work, and has its own path.
-        if ($request->is('wirechat/presence/*/beat', 'wirechat/changes/*', 'wirechat/device/*', 'broadcasting/auth')) {
+        // A tab left open reports presence, asks for changes and for what to sound for; the app's background
+        // service reads its feed; a socket, there or here, signs on again by itself. Typing is somebody at
+        // work, and has its own path.
+        if ($request->is('wirechat/presence/*/beat', 'wirechat/changes/*', 'wirechat/alerts/*', 'wirechat/device/*', 'broadcasting/auth')) {
             return true;
         }
 

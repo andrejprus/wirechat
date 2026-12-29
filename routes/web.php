@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
+use Wirechat\Wirechat\Http\Controllers\AlertsController;
 use Wirechat\Wirechat\Http\Controllers\AttachmentController;
 use Wirechat\Wirechat\Http\Controllers\AttachmentImageController;
 use Wirechat\Wirechat\Http\Controllers\ChangesController;
@@ -120,6 +121,15 @@ Route::name('wirechat.')
                     ["wirechat.panelAccess:{$panel->getId()}", 'throttle:240,1,wirechat-changes'],
                 ))
                 ->name("changes.{$panel->getId()}");
+
+            // What an open page that nobody looks at asks, to sound for a new message.
+            Route::get('wirechat/alerts/'.$segment, AlertsController::class)
+                ->middleware(array_merge(
+                    ['web', "wirechat.setPanel:{$panel->getId()}"],
+                    $panel->getMiddleware(),
+                    ["wirechat.panelAccess:{$panel->getId()}", 'throttle:120,1,wirechat-alerts'],
+                ))
+                ->name("alerts.{$panel->getId()}");
 
             // Heartbeat and typing of the panel's pages and widgets.
             if ($panel->hasPresence()) {

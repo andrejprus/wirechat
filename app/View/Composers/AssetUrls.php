@@ -7,7 +7,7 @@ use Livewire\Component;
 use Wirechat\Wirechat\Ui\Screens;
 
 /**
- * livewire.scripts and components.appearance-script.
+ * livewire.scripts, components.appearance-script and components.message-alerts.
  */
 class AssetUrls extends Composer
 {
@@ -20,6 +20,8 @@ class AssetUrls extends Composer
         // which must not ask who is signed in.
         if ($view->name() === 'wirechat::livewire.scripts') {
             $view->with($this->runtime());
+        } elseif ($view->name() === 'wirechat::components.message-alerts') {
+            $view->with('clockUrl', $this->versioned('alert-clock.js'));
         }
     }
 

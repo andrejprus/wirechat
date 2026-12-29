@@ -81,6 +81,13 @@ await bundle('secret/chat.min.js', {
     formats: ['iife'],
 });
 
+// The clock of the message sound, run as a worker: a file of its own, as the pages allow no other.
+await bundle('alert-clock.js', {
+    entry: fileURLToPath(new URL('./wirechat/alert-clock.ts', import.meta.url)),
+    name: 'Wirechat_clock',
+    formats: ['iife'],
+});
+
 // The chat page and any number of widgets share this one classic script.
 // The host supplies Livewire, Alpine and optional Echo.
 const version = file => JSON.stringify(createHash('sha256').update(assets.get(file)).digest('hex').slice(0, 8));

@@ -46,14 +46,24 @@ export function prepareAlertSound() {
     }
 }
 
-/** Two short synthesized notes; false when the browser does not let this tab play. */
-async function chime(): Promise<boolean> {
+/** False when the browser does not let this tab play. */
+async function ready(): Promise<boolean> {
     try {
         audio ??= new AudioContext();
         // Without permission to play, resume() stays pending.
         if (audio.state !== 'running') await Promise.race([audio.resume(), wait(300)]);
-        if (audio.state !== 'running') return false;
 
+        return audio.state === 'running';
+    } catch {
+        return false;
+    }
+}
+
+/** Two short synthesized notes; false when the browser does not let this tab play. */
+async function chime(): Promise<boolean> {
+    if (!await ready() || !audio) return false;
+
+    try {
         for (const [index, frequency] of [880, 1175].entries()) {
             const at = audio.currentTime + index * 0.12;
             const oscillator = audio.createOscillator();
@@ -96,7 +106,8 @@ function claim(entry: string): Promise<boolean> {
                     store.openCursor().onsuccess = (event) => {
                         const cursor = (event.target as IDBRequest<IDBCursorWithValue | null>).result;
                         if (!cursor) return;
-                        if (cursor.value < Date.now() - 60_000) cursor.delete();
+                        // Longer than a page is told of a message again (AudibleMessage::MINUTES).
+                        if (cursor.value < Date.now() - 900_000) cursor.delete();
                         cursor.continue();
                     };
                 };
@@ -172,6 +183,17 @@ async function show(title: string, alert: Alert['options']) {
         openChat(options.data);
         notification.close();
     };
+}
+
+/**
+ * The sound alone, for a message that no live event announced. A tab that may not
+ * play claims nothing, so that one that may still does.
+ */
+export async function ring(entry: string) {
+    if (!await ready()) return;
+    if (window.indexedDB && !await claim(entry)) return;
+
+    await chime();
 }
 
 export async function announce({ entry, watching, sound, title, options }: Alert) {

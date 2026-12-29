@@ -12,6 +12,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Queries\AudibleMessage;
 use Wirechat\Wirechat\Queries\UnreadMessages;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Settings\UserSettings;
@@ -88,7 +89,7 @@ class DeviceFeedController
         $visible = [];
         foreach ($ids as $id) {
             $conversation = $conversations->get($id);
-            if ($conversation instanceof Conversation && $this->announces($conversation, $settings) && Access::viewChat($user, $conversation)) {
+            if ($conversation instanceof Conversation && AudibleMessage::announces($conversation, $settings) && Access::viewChat($user, $conversation)) {
                 $visible[] = $conversation;
             }
         }
@@ -205,18 +206,6 @@ class DeviceFeedController
                 'at' => $latest['at'],
             ]],
         ];
-    }
-
-    private function announces(Conversation $conversation, UserSettings $settings): bool
-    {
-        // A first contact waits quietly in Requests, as in the browser.
-        if ($conversation->isPrivate() && $conversation->hasActiveMessageRequest()) {
-            return false;
-        }
-
-        return $conversation->isGroup()
-            ? $settings->group_message_notifications_enabled
-            : $settings->direct_message_notifications_enabled;
     }
 
     /**

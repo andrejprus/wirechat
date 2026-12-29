@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View as ViewFactory;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -542,6 +543,7 @@ class WirechatServiceProvider extends ServiceProvider
             'components.error-page' => ErrorPage::class,
             'components.glyph' => Glyph::class,
             'components.icon' => Icon::class,
+            'components.message-alerts' => AssetUrls::class,
             'components.recording-player' => RecordingPlayer::class,
             'components.select' => SelectGlyphs::class,
             'components.toast' => Toast::class,
@@ -675,6 +677,17 @@ class WirechatServiceProvider extends ServiceProvider
                 'channel' => ParticipantChannel::for($panelId, $viewer),
                 'panelId' => $panelId,
                 'serviceWorkerPath' => $currentPanel->getServiceWorkerPath(),
+            ])->render();
+        }
+
+        // The sound of a new message, on every page of the viewer's, with or without broadcasting.
+        if ($viewer instanceof Model && $currentPanel !== null && Route::has($route = "wirechat.alerts.{$currentPanel->getId()}")) {
+            $live = $script !== '';
+            $script .= view('wirechat::components.message-alerts', [
+                'url' => route($route, [], false),
+                'channel' => ParticipantChannel::for($currentPanel->getId(), $viewer),
+                // The notifications above announce messages as they are broadcast.
+                'live' => $live,
             ])->render();
         }
 
