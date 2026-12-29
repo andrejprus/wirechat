@@ -136,7 +136,7 @@
         @endif
 
         <x-wirechat::card :title="__('account::restrictions.history')" icon="clock">
-            @if ($restrictable && array_filter($cases, fn (array $case): bool => $case['open']))
+            @if ($restrictable && $hasOpenCase)
                 @include('app::admin.field', ['name' => 'liftReason', 'label' => __('account::restrictions.lift_reason'), 'long' => false])
             @endif
             <ul class="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
@@ -148,7 +148,7 @@
                         </p>
                         <p dir="auto">{{ $case['reason'] }}</p>
                         @if ($case['actions'])
-                            <p>{{ __('account::restrictions.forbidden_actions') }}: {{ implode(', ', array_map(fn (string $action): string => __('account::restrictions.actions.'.$action), $case['actions'])) }}</p>
+                            <p>{{ __('account::restrictions.forbidden_actions') }}: {{ $case['actionsText'] }}</p>
                         @endif
                         <p class="text-zinc-500 dark:text-zinc-400">{{ $case['starts'] }} – {{ $case['ends'] ?? __('account::restrictions.forever') }}</p>
                         <p class="text-zinc-500 dark:text-zinc-400">{{ __('account::restrictions.imposed', ['name' => $case['by']['label'] ?? '—', 'time' => $case['at']]) }}{{ $case['language'] ? ', '.$case['language'] : '' }}</p>

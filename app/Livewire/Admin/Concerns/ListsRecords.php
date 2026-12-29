@@ -325,7 +325,7 @@ trait ListsRecords
         ['rows' => $records, 'pager' => $pager] = $this->pageRecords($this->size());
         $applied = count(array_filter(array_keys($this->fields()), fn (string $name): bool => $this->filterValue($name) !== ''));
 
-        return view('app::admin.list', $extra + [
+        $data = $extra + [
             'pager' => $pager,
             'rows' => $this->listRows($records),
             'peekKind' => self::KINDS_OF_LISTS[$this->listKey()] ?? null,
@@ -339,7 +339,15 @@ trait ListsRecords
             'applied' => $applied,
             'narrowed' => $applied > 0 || $this->needle() !== '',
             'searchLabel' => __('account::lists.search'),
-        ]);
+            // What makes the records give way to a skeleton while it runs.
+            'loadingTargets' => 'search, sort, perPage, filters, hidden, applyView, clearFilters, previousPage, nextPage, open, show, manage, startRemoval, edit, editTemplate',
+        ];
+        // A subtitle that a shown column says already is left out.
+        $data['rows'] = array_map(static fn (array $row): array => $row + [
+            'showSubtitle' => ($row['subtitle'] ?? null) && ! in_array($row['subtitle'], array_intersect_key($row['cells'] ?? [], $data['shown']), true),
+        ], $data['rows']);
+
+        return view('app::admin.list', $data);
     }
 
     private function size(): int

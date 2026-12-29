@@ -57,7 +57,7 @@ class RestrictionController
                 'reason' => $case->explanation(),
                 'code' => $case->reason_code,
                 'comment' => $case->comment,
-                'actions' => $case->forbidden(),
+                'actionsText' => implode(', ', array_map(static fn (string $action): string => __('account::restrictions.actions.'.$action), $case->forbidden())),
                 'starts' => $date($case->starts_at),
                 'ends' => $date($case->ends_at),
                 'remaining' => $case->ends_at?->locale(app()->getLocale())->diffForHumans(syntax: Carbon::DIFF_ABSOLUTE, parts: 2),

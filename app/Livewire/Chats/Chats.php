@@ -906,7 +906,10 @@ class Chats extends Component
             $this->skipRender();
         }
 
-        return ['conversations' => $this->rootConversations ?? $this->conversations];
+        return [
+            'conversations' => $this->rootConversations ?? $this->conversations,
+            'searching' => trim((string) ($this->search ?? '')) !== '',
+        ];
     }
 
     private function normalizeSearch(): void

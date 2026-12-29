@@ -346,6 +346,32 @@ trait ManagesCases
         $refs->prime('case', $cases->modelKeys());
         $refs->prime('user', $cases->pluck('created_by')->merge($cases->pluck('lifted_by')));
 
+        $rows = $cases->map(fn (Restriction $case): array => [
+            'ref' => $refs->one('case', $case->id),
+            'by' => $refs->one('user', $case->created_by),
+            'at' => $date($case->created_at),
+            'liftedBy' => $refs->one('user', $case->lifted_by),
+            'report' => $case->report_id,
+            'language' => $case->locale === null ? null : (SetLocale::LOCALES[$case->locale] ?? $case->locale),
+            'id' => $case->id,
+            'state' => $case->state(),
+            'open' => in_array($case->state(), ['active', 'scheduled'], true),
+            'type' => $case->type,
+            'reason' => $case->reason(),
+            'actions' => $case->forbidden(),
+            'actionsText' => implode(', ', array_map(static fn (string $action): string => __('account::restrictions.actions.'.$action), $case->forbidden())),
+            'comment' => $case->comment,
+            'note' => $case->note,
+            'starts' => $date($case->starts_at),
+            'ends' => $date($case->ends_at),
+            'lifted' => $date($case->lifted_at),
+            'liftReason' => $case->lift_reason,
+            'seen' => $date($case->acknowledged_at),
+            'evidence' => $case->evidence_path ? route('admin.evidence', ['case' => $case->id]) : null,
+            'evidenceName' => $case->evidence_path === null ? $case->evidence_name : FileName::safe((string) $case->evidence_name, null, $case->evidence_path),
+            'appeal' => $case->appeals->first()?->status,
+        ])->all();
+
         return view('app::admin.restrict', [
             'busy' => Editing::open(($isUser ? 'user:' : 'group:').$subject->getKey(), $administrator),
             'templates' => Template::options('restriction'),
@@ -366,30 +392,8 @@ trait ManagesCases
             'frequent' => $frequent,
             'groups' => $groups,
             'custom' => $this->reason === Reasons::OTHER,
-            'cases' => $cases->map(fn (Restriction $case): array => [
-                'ref' => $refs->one('case', $case->id),
-                'by' => $refs->one('user', $case->created_by),
-                'at' => $date($case->created_at),
-                'liftedBy' => $refs->one('user', $case->lifted_by),
-                'report' => $case->report_id,
-                'language' => $case->locale === null ? null : (SetLocale::LOCALES[$case->locale] ?? $case->locale),
-                'id' => $case->id,
-                'state' => $case->state(),
-                'open' => in_array($case->state(), ['active', 'scheduled'], true),
-                'type' => $case->type,
-                'reason' => $case->reason(),
-                'actions' => $case->forbidden(),
-                'comment' => $case->comment,
-                'note' => $case->note,
-                'starts' => $date($case->starts_at),
-                'ends' => $date($case->ends_at),
-                'lifted' => $date($case->lifted_at),
-                'liftReason' => $case->lift_reason,
-                'seen' => $date($case->acknowledged_at),
-                'evidence' => $case->evidence_path ? route('admin.evidence', ['case' => $case->id]) : null,
-                'evidenceName' => $case->evidence_path === null ? $case->evidence_name : FileName::safe((string) $case->evidence_name, null, $case->evidence_path),
-                'appeal' => $case->appeals->first()?->status,
-            ])->all(),
+            'cases' => $rows,
+            'hasOpenCase' => array_any($rows, static fn (array $row): bool => $row['open']),
         ]);
     }
 }

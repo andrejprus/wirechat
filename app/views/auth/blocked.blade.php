@@ -8,7 +8,7 @@
                     __('account::restrictions.type') => __('account::restrictions.types.'.$case['type']),
                     __('account::restrictions.reason') => $case['reason'],
                     __('account::restrictions.comment') => $case['comment'],
-                    __('account::restrictions.forbidden_actions') => implode(', ', array_map(fn (string $action): string => __('account::restrictions.actions.'.$action), $case['actions'])),
+                    __('account::restrictions.forbidden_actions') => $case['actionsText'],
                     __('account::restrictions.started') => $case['starts'],
                     __('account::restrictions.ends') => $case['ends'] ?? ($case['type'] === 'warning' ? null : __('account::restrictions.forever')),
                     __('account::restrictions.remaining') => $case['remaining'],

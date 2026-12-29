@@ -93,12 +93,12 @@
             </div>
         @endif
 
-        <div wire:loading.delay wire:target="search, sort, perPage, filters, hidden, applyView, clearFilters, previousPage, nextPage, open, show, manage, startRemoval, edit, editTemplate" class="w-full">
+        <div wire:loading.delay wire:target="{{ $loadingTargets }}" class="w-full">
             <x-wirechat::skeleton shape="table" :count="6" />
         </div>
 
         @if ($rows)
-            <div class="wc-table-wrap" wire:loading.delay.remove wire:target="search, sort, perPage, filters, hidden, applyView, clearFilters, previousPage, nextPage, open, show, manage, startRemoval, edit, editTemplate">
+            <div class="wc-table-wrap" wire:loading.delay.remove wire:target="{{ $loadingTargets }}">
                 <table class="wc-table" role="table">
                     <thead role="rowgroup">
                         <tr role="row">
@@ -133,7 +133,7 @@
                                                     {{ $row['title'] }}
                                                 @endif
                                             </p>
-                                            @if (($row['subtitle'] ?? null) && ! in_array($row['subtitle'], array_intersect_key($row['cells'] ?? [], $shown), true))
+                                            @if ($row['showSubtitle'])
                                                 <p class="text-zinc-500 dark:text-zinc-400" dir="auto">{{ $row['subtitle'] }}</p>
                                             @endif
                                             @if ($row['links'] ?? [])
