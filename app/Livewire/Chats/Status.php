@@ -23,6 +23,7 @@ use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\DateFormats;
 use Wirechat\Wirechat\Services\StatusChoices;
 use Wirechat\Wirechat\Services\Statuses;
+use Wirechat\Wirechat\Support\BrowserId;
 use Wirechat\Wirechat\Support\EmojiCatalog;
 
 /** The viewer's own status: write one, pick how long it stays, or clear it. */
@@ -329,9 +330,7 @@ class Status extends ModalComponent
 
     private function choiceId(mixed $id): int
     {
-        abort_unless(is_int($id) || (is_string($id) && ctype_digit($id)), 422);
-
-        return (int) $id;
+        return BrowserId::parse($id) ?? abort(422);
     }
 
     private function zone(): string

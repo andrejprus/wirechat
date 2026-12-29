@@ -40,9 +40,9 @@ class Users extends Component
     /** A link from another administration page opens a card at once. */
     public function mount(): void
     {
-        $id = filter_var(request()->query('open'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $id = $this->requestedId();
 
-        if ($id !== false && User::query()->whereKey($id)->exists()) {
+        if ($id !== null && User::query()->whereKey($id)->exists()) {
             $this->open($id);
         }
     }

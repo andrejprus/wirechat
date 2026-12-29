@@ -71,6 +71,7 @@ use Wirechat\Wirechat\Services\MessageForwarder;
 use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Services\Statuses;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\BrowserId;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\MessageWindow;
@@ -357,9 +358,7 @@ class Chat extends Component
             return null;
         }
 
-        $id = $message['id'] ?? null;
-
-        return is_int($id) || (is_string($id) && ctype_digit($id)) ? (int) $id : null;
+        return BrowserId::parse($message['id'] ?? null);
     }
 
     public function removeDeletedMessage($event)

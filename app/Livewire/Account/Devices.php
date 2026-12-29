@@ -25,6 +25,7 @@ use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chats\Settings\SettingsPage;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
+use Wirechat\Wirechat\Support\BrowserId;
 
 /** The account's own signed-in devices, and its password. */
 class Devices extends SettingsPage
@@ -169,9 +170,7 @@ class Devices extends SettingsPage
 
     private function number(mixed $id): int
     {
-        abort_unless(is_int($id) || (is_string($id) && ctype_digit($id)), 404);
-
-        return (int) $id;
+        return BrowserId::parse($id) ?? abort(404);
     }
 
     private function devices(): TrustedDevices

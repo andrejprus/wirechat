@@ -14,6 +14,7 @@ use Wirechat\Wirechat\Services\Presence;
 use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Services\WirechatSettingsManager;
 use Wirechat\Wirechat\Settings\UserSettings;
+use Wirechat\Wirechat\Support\BrowserId;
 use Wirechat\Wirechat\Support\PrivacyWindow;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
@@ -95,9 +96,10 @@ class SecurityPrivacy extends SettingsPage
 
     public function removeLastSeenException(mixed $exception): void
     {
-        abort_unless((is_int($exception) || (is_string($exception) && ctype_digit($exception))) && $this->panel()->hasPresence(), 422);
+        $id = BrowserId::parse($exception);
+        abort_unless($id !== null && $this->panel()->hasPresence(), 422);
 
-        app(Presence::class)->removeException($this->settingsOwner(), (int) $exception);
+        app(Presence::class)->removeException($this->settingsOwner(), $id);
         $this->dispatch('wirechat-presence-refresh');
         $this->notifyDone(__('wirechat::toasts.privacy_saved'));
     }
@@ -145,10 +147,10 @@ class SecurityPrivacy extends SettingsPage
 
     public function removePrivacyException(mixed $exception): void
     {
-        abort_unless((is_int($exception) || (is_string($exception) && ctype_digit($exception)))
-            && $this->panel()->hasPrivacySettings(), 422);
+        $id = BrowserId::parse($exception);
+        abort_unless($id !== null && $this->panel()->hasPrivacySettings(), 422);
 
-        app(Privacy::class)->removeException($this->settingsOwner(), (int) $exception);
+        app(Privacy::class)->removeException($this->settingsOwner(), $id);
         $this->dispatch('wirechat-presence-refresh');
         $this->notifyDone(__('wirechat::toasts.privacy_saved'));
     }

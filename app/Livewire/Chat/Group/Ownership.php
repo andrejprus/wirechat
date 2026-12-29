@@ -16,6 +16,7 @@ use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ParticipantSearch;
 use Wirechat\Wirechat\Services\GroupOwnership;
+use Wirechat\Wirechat\Support\BrowserId;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 /** The owner picks the member who takes the group over. */
@@ -45,7 +46,7 @@ class Ownership extends ModalComponent
     {
         $actor = auth()->user();
         abort_unless($actor instanceof Model, 401);
-        abort_unless(is_int($member) || (is_string($member) && ctype_digit($member)), 404);
+        abort_unless(BrowserId::parse($member) !== null, 404);
 
         app(GroupOwnership::class)->transfer($this->conversation, $actor, $member);
 

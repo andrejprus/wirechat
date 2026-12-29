@@ -52,9 +52,9 @@ class Reports extends Component
     /** A link from the search opens a report at once. */
     public function mount(): void
     {
-        $id = filter_var(request()->query('open'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $id = $this->requestedId();
 
-        if ($id !== false && Report::query()->whereKey($id)->exists()) {
+        if ($id !== null && Report::query()->whereKey($id)->exists()) {
             $this->show($id);
         }
     }

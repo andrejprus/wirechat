@@ -20,6 +20,7 @@ use Wirechat\Wirechat\Models\ContactListMember;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ParticipantSearch;
+use Wirechat\Wirechat\Support\BrowserId;
 use Wirechat\Wirechat\Support\EmojiCatalog;
 use Wirechat\Wirechat\Support\MorphPairs;
 
@@ -131,9 +132,9 @@ class ContactLists
 
     public function find(Model $owner, mixed $id): ContactList
     {
-        abort_unless(is_int($id) || (is_string($id) && ctype_digit($id)), 404);
+        $key = BrowserId::parse($id) ?? abort(404);
 
-        return ContactList::query()->ownedBy($owner)->findOrFail((int) $id);
+        return ContactList::query()->ownedBy($owner)->findOrFail($key);
     }
 
     /**
@@ -415,9 +416,9 @@ class ContactLists
 
     public function remove(ContactList $list, mixed $member): void
     {
-        abort_unless(is_int($member) || (is_string($member) && ctype_digit($member)), 422);
+        $key = BrowserId::parse($member) ?? abort(422);
 
-        $list->members()->whereKey((int) $member)->delete();
+        $list->members()->whereKey($key)->delete();
     }
 
     /** @return Collection<int, ContactListMember> With their people; an account that is gone is left out. */

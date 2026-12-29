@@ -61,6 +61,14 @@ trait ListsRecords
 
     abstract protected function listKey(): string;
 
+    /** The record a link from another administration page asks to open. */
+    private function requestedId(): ?int
+    {
+        $id = filter_var(request()->query('open'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        return $id === false ? null : $id;
+    }
+
     /**
      * The records the search and the filters show, in the chosen order.
      *

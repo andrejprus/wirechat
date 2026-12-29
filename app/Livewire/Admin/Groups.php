@@ -34,9 +34,9 @@ class Groups extends Component
     /** A link from another administration page opens a group at once. */
     public function mount(): void
     {
-        $id = filter_var(request()->query('open'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $id = $this->requestedId();
 
-        if ($id !== false && $this->groups()->whereKey($id)->exists()) {
+        if ($id !== null && $this->groups()->whereKey($id)->exists()) {
             $this->show($id);
         }
     }
