@@ -108,7 +108,7 @@ final readonly class ChangeDigest
         return $this->digest($state);
     }
 
-    /** New chats and messages, what is unread, muted or marked, group names and waiting requests. */
+    /** New chats and messages, what is unread, muted or marked, group names, and waiting requests with what was sent in them. */
     public function ofList(): string
     {
         $table = Wirechat::conversationModelTable();
@@ -164,13 +164,34 @@ final readonly class ChangeDigest
             ),
             Wirechat::groupModelClass()::query()->whereIn('conversation_id', $listed->pluck('id'))
                 ->toBase()->pluck('updated_at', 'conversation_id')->all(),
-            $this->panel->hasMessageRequests()
-                ? $this->totals(
-                    Wirechat::messageRequestModelClass()::query()->pendingInvolving($this->viewer),
-                    'count(*) as total, max(id) as newest, max(updated_at) as changed',
-                )
-                : null,
+            $this->panel->hasMessageRequests() ? $this->requests() : null,
         ]);
+    }
+
+    /**
+     * The waiting requests, and the messages of those the viewer was sent. Who
+     * is asked is no member yet, so no listed chat holds them.
+     *
+     * @return list<array<array-key, mixed>>
+     */
+    private function requests(): array
+    {
+        $request = Wirechat::messageRequestModelClass();
+        $message = Wirechat::messageModel();
+
+        return [
+            $this->totals(
+                $request::query()->pendingInvolving($this->viewer),
+                'count(*) as total, max(id) as newest, max(updated_at) as changed',
+            ),
+            $this->totals(
+                $message->newQuery()->whereIn(
+                    $message->qualifyColumn('conversation_id'),
+                    $request::query()->pending()->whereRecipient($this->viewer)->select('conversation_id'),
+                ),
+                'count(*) as total, max(id) as newest, max(updated_at) as changed',
+            ),
+        ];
     }
 
     /**
