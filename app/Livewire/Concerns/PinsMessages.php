@@ -175,11 +175,7 @@ trait PinsMessages
             return;
         }
 
-        try {
-            broadcast(new PinsUpdated($this->conversation->getKey(), $this->panel()->getId()))->toOthers();
-        } catch (\Throwable $failure) {
-            MessageDelivery::reportFailure(PinsUpdated::class, $failure);
-        }
+        MessageDelivery::toOthers($this->conversation, new PinsUpdated($this->conversation->getKey(), $this->panel()->getId()));
     }
 
     /** "X pinned a message", in the history. */
