@@ -74,6 +74,7 @@ interface LivewireChild {
     $el: HTMLElement;
     panel?: string;
     $dispatchSelf(name: string, detail: object): void;
+    dispatch(name: string, detail?: object): void;
     interceptMessage(callback: (hooks: MessageHooks) => void): Stop;
 }
 

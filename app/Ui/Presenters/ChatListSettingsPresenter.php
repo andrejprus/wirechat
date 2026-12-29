@@ -25,7 +25,7 @@ class ChatListSettingsPresenter
 
     private const string OFF_COLOUR = 'text-red-600 dark:text-red-400';
 
-    /** @return array{strings: array{heading: string, back: string, close: string}, check: Glyph, groups: list<Group>} */
+    /** @return array{strings: array{heading: string, back: string, close: string, loading: string}, check: Glyph, groups: list<Group>} */
     public function present(Panel $panel, string $waitingReply, string $autoArchive): array
     {
         $groups = [$this->group('waiting', $waitingReply, array_column(WaitingReplyDelay::cases(), 'value'))];
@@ -39,6 +39,8 @@ class ChatListSettingsPresenter
                 'heading' => (string) __('wirechat::chats.settings.chat_list.heading'),
                 'back' => (string) __('wirechat::chats.settings.actions.back.label'),
                 'close' => (string) __('wirechat::chats.settings.actions.close.label'),
+                // Read out while the screen reads its content again.
+                'loading' => (string) __('wirechat::chat.accessibility.loading'),
             ],
             // The mark of the chosen option.
             'check' => ['name' => 'check', 'path' => Glyphs::path('check')],

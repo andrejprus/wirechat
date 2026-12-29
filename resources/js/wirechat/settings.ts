@@ -1,5 +1,5 @@
 import { component, type MessageHooks, type Stop } from './alpine';
-import { draftKey } from './draft';
+import { draftedChats } from './draft';
 import { moveChoice } from './menus';
 
 interface PrivacyWire {
@@ -200,15 +200,7 @@ export function wirechatAutoArchive() {
             this.scope = this.$el.dataset.wcDraftScope ?? '';
         },
         choose(period: string) {
-            const scope = this.scope;
-            let drafts: string[] = [];
-            try {
-                const own = draftKey(scope ?? '', '');
-                drafts = scope ? Object.keys(window.localStorage).filter(key => key.startsWith(own)).map(key => key.slice(own.length)) : [];
-            } catch {
-                // Storage can be refused: then there are no drafts either.
-            }
-            void this.$wire.setAutoArchive(period, drafts);
+            void this.$wire.setAutoArchive(period, draftedChats(this.scope ?? ''));
         },
     });
 }

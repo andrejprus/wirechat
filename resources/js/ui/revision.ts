@@ -3,4 +3,4 @@
  * one that an open tab runs. The build writes it into versions.json, and the runtime sends it with
  * its requests.
  */
-export const UI_REVISION = 1;
+export const UI_REVISION = 2;

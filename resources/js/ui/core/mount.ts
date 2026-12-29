@@ -7,11 +7,27 @@
 import { createApp, inject, type App, type Component, type InjectionKey } from 'vue';
 import { stringsKey, type Strings } from './strings';
 
+/** What of a state is not private: where the screen reads and writes, and its words. */
+export interface Source {
+    /** The Livewire component around the screen. */
+    id: string;
+    panel: string;
+    viewer: string;
+    base: string;
+    /** Under which the browser keeps the drafts of this account. */
+    scope: string;
+    strings: Strings;
+}
+
+const sourceKeys = ['id', 'panel', 'viewer', 'base', 'scope', 'strings'] as const;
+
 export interface Screen<State = unknown> {
     /** The mount point. */
     element: HTMLElement;
     /** Null where the page did not carry it: the screen reads it then. */
     state: State | null;
+    /** Kept on the mount point, so that a page brought back by Back can be drawn again. */
+    source: Source | null;
 }
 
 const screenKey: InjectionKey<Screen> = Symbol('wirechat.screen');
@@ -47,13 +63,15 @@ function mount(element: HTMLElement) {
     if (!screen || current?.name === name || element.closest('[data-wc-ghost]')) return;
     if (current) unmount(element);
 
-    // Read once: what it holds is private and does not stay in the page.
-    const state = parse(element.dataset.wcState);
+    // Read once: what it holds is private and does not stay in the page. Its source is not, and stays.
+    const state = parse(element.dataset.wcState) as Partial<Source> | null;
     delete element.dataset.wcState;
+    if (state) element.dataset.wcSource = JSON.stringify(Object.fromEntries(sourceKeys.map(key => [key, state[key]])));
+    const source = parse(element.dataset.wcSource) as Source | null;
 
     const app = createApp(screen);
-    app.provide(screenKey, { element, state });
-    app.provide(stringsKey, (state as { strings?: Strings } | null)?.strings ?? {});
+    app.provide(screenKey, { element, state, source });
+    app.provide(stringsKey, source?.strings ?? {});
     mounted.set(element, { name, app });
     app.mount(element);
 }

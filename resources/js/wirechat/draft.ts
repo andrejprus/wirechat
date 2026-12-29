@@ -27,6 +27,18 @@ export const draftEvent = 'wirechat:draft';
 
 export const draftKey = (scope: string, conversation: string) => `${draftPrefix}${scope}:${conversation}`;
 
+/** The ids of the chats that this browser holds unsent text for. */
+export function draftedChats(scope: string): string[] {
+    if (!scope) return [];
+    try {
+        const own = draftKey(scope, '');
+        return Object.keys(window.localStorage).filter(key => key.startsWith(own)).map(key => key.slice(own.length));
+    } catch {
+        // Storage can be refused: then there are no drafts either.
+        return [];
+    }
+}
+
 export function readDraft(key: string): Draft | null {
     try {
         const draft = JSON.parse(window.localStorage.getItem(key) ?? 'null') as Draft | null;

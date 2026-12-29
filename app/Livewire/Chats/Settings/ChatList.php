@@ -84,6 +84,15 @@ class ChatList extends SettingsPage
     public function render()
     {
         $screen = app(ChatListSettingsPresenter::class)->present($this->panel(), $this->waitingReply, $this->autoArchive);
+
+        // The window of the Vue screen is its mount point, which later redraws leave alone.
+        if ($this->vue) {
+            return view('wirechat::livewire.chats.settings.vue-page', [
+                'screen' => Screen::ChatListSettings->value,
+                'state' => $this->vueState($screen),
+            ]);
+        }
+
         $choices = [];
 
         foreach ($screen['groups'] as $group) {
@@ -103,8 +112,6 @@ class ChatList extends SettingsPage
         return view('wirechat::livewire.chats.settings.chat-list', [
             'heading' => $screen['strings']['heading'],
             'choices' => $choices,
-            // The value of data-wc-state on the mount point of the Vue screen, where that draws.
-            'vueState' => $this->vue ? $this->vueState($screen) : null,
         ]);
     }
 
