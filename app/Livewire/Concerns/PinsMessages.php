@@ -117,7 +117,8 @@ trait PinsMessages
 
         if ($forAll) {
             $this->announcePins();
-            if (! $this->conversation->isSelf()) {
+            // The line is a message in their name: whoever may not write pins without one.
+            if (! $this->conversation->isSelf() && $this->canPostMessages($participant)) {
                 $this->sendPinnedLine($participant, $message);
             }
         }
