@@ -53,20 +53,35 @@ class PinnedMessagesPresenter
      */
     public function bar(Conversation $conversation, Collection $pinned, ?Message $current, array $state, bool $attachmentsHidden): array
     {
-        $attachment = $current?->attachment;
+        $shown = $current ? $this->current($current, $attachmentsHidden) : ['label' => '', 'image' => null];
 
         return [
-            // A file is named in the bar; a recording only by its kind, its file name means nothing.
-            'currentPinLabel' => $current ? $this->label($current, $attachmentsHidden, named: true) : '',
-            'currentPinImage' => $attachment && ! $attachmentsHidden && str_starts_with((string) $attachment->mime_type, 'image/')
-                ? (string) $attachment->url
-                : null,
+            'currentPinLabel' => $shown['label'],
+            'currentPinImage' => $shown['image'],
             'pinLabels' => $pinned
                 ->mapWithKeys(fn (Message $message) => [$message->getKey() => $this->label($message, $attachmentsHidden)])->all(),
             // In a private chat the viewer chooses whether the other person sees the pin.
             'pinAsksForBoth' => $conversation->isPrivate() && ! $conversation->isSelf() && $state['forAll'],
             'unpinnablePins' => array_values($state['forAll'] ? $pinned->modelKeys() : $state['mine']),
             'offersUnpinAll' => $state['forAll'] || $state['mine'] !== [],
+        ];
+    }
+
+    /**
+     * What the bar shows of the pin it names. A file is named there; a recording only
+     * by its kind, its file name means nothing.
+     *
+     * @return array{label: string, image: ?string}
+     */
+    public function current(Message $message, bool $attachmentsHidden): array
+    {
+        $attachment = $message->attachment;
+
+        return [
+            'label' => $this->label($message, $attachmentsHidden, named: true),
+            'image' => $attachment && ! $attachmentsHidden && str_starts_with((string) $attachment->mime_type, 'image/')
+                ? (string) $attachment->url
+                : null,
         ];
     }
 

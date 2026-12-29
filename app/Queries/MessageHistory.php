@@ -18,6 +18,12 @@ use Wirechat\Wirechat\Models\Scopes\WithoutRemovedMessages;
 /** Each boundary starts with a fresh, scoped conversation relation. */
 final readonly class MessageHistory
 {
+    /** Messages that one step through the history adds. */
+    public const int CHUNK = 10;
+
+    /** Messages that an open chat holds at most; never less than a jump reads around its target. */
+    public const int WINDOW = 50;
+
     private const array RELATIONS = ['participant.participantable', 'parent.participant.participantable', 'parent.attachment', 'attachment'];
 
     public function __construct(private Conversation $conversation, private bool $splitTies = false) {}
@@ -34,6 +40,19 @@ final readonly class MessageHistory
         $at = $message->getRawOriginal('created_at');
 
         return [is_string($at) ? $at : $message->created_at?->toDateTimeString(), (int) $message->id];
+    }
+
+    /**
+     * The cursor of a message of this chat by its id, for one that a page holds. A
+     * message that was deleted since still marks its place; nothing else of it is read.
+     *
+     * @return array{?string, int}|null
+     */
+    public function position(int|string $id): ?array
+    {
+        $message = $this->conversation->messages()->withoutGlobalScopes()->whereKey($id)->first(['id', 'created_at']);
+
+        return $message instanceof Message ? self::cursor($message) : null;
     }
 
     /** A host can constrain its relation, replace a scope or add a new one. */

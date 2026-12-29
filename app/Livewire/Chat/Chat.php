@@ -145,7 +145,7 @@ class Chat extends Component
     public $loadedMessages;
 
     #[Locked]
-    public int $chunk = 10;
+    public int $chunk = MessageHistory::CHUNK;
 
     #[FlatInput]
     public int $paginate_var = 10;
@@ -840,7 +840,7 @@ class Chat extends Component
     protected function windowLimit(): int
     {
         // A jump needs a complete page on each side of its target.
-        return max(50, 2 * $this->chunk + 1);
+        return max(MessageHistory::WINDOW, 2 * $this->chunk + 1);
     }
 
     private function reloadLoadedWindow(): void

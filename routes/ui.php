@@ -35,6 +35,9 @@ foreach (app(PanelRegistry::class)->all() as $panel) {
                 ->name('chats.menu');
 
             Route::middleware(['wirechat.ui.screen:'.Screen::Chat->value, ...$chat])->group(static function (): void {
+                Route::get('chats/{conversation}', [ChatController::class, 'window'])->name('chats.window');
+                Route::get('chats/{conversation}/header', [ChatController::class, 'header'])->name('chats.header');
+                Route::get('chats/{conversation}/sync', [ChatController::class, 'sync'])->name('chats.sync');
                 Route::get('chats/{conversation}/check', [ChatController::class, 'check'])->name('chats.check');
             });
 
