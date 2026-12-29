@@ -157,7 +157,7 @@ class ChatHeaderPresenter
 
         return [
             'memberCount' => $conversation->isGroup() ? $memberCount : null,
-            'typing' => $presence && $panel->hasBroadcasting(),
+            'typing' => $presence,
             'presence' => $presence,
         ];
     }

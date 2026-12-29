@@ -42,6 +42,16 @@ interface TypingPayload {
     at: number;
 }
 
+/** What changes.ts read of the chats a page shows, where no live connection tells. */
+export interface TypingAnswer {
+    scope: string;
+    /** The chats it asked about. Of each, whoever the answer does not name has stopped. */
+    asked: string[];
+    typing: Record<string, Omit<TypingPayload, 'conversation_id'>[] | undefined>;
+    /** How long what it says holds: past the next question. */
+    holds: number;
+}
+
 const BEAT_MS = 20_000;
 /** A signal is repeated while the activity lasts and forgotten when it stops coming. */
 const REPEAT_MS = 2_500;
@@ -124,8 +134,8 @@ class Hub {
 
     send(conversation: string, action: string) {
         // In order, so that a late "typing" never follows its "cancel".
-        if (!this.#shares || !this.#config.channel || !this.#stops.size) return;
-        this.#outbox = this.#outbox.then(() => this.#config.channel && this.#stops.size
+        if (!this.#shares || !this.#stops.size) return;
+        this.#outbox = this.#outbox.then(() => this.#stops.size
             ? this.#post(this.#config.typing, { conversation, action }) : undefined).catch(() => {});
     }
 
@@ -134,6 +144,13 @@ class Hub {
         this.#stops.on(window, 'pagehide', () => this.#leave());
         this.#stops.on(window, 'pageshow', () => this.#beatSoon());
         this.#stops.on(window, 'wirechat-presence-refresh', () => this.#beatSoon());
+        // The page read something new by itself, or heard of a message while hidden:
+        // that it arrived is told at once.
+        this.#stops.on(window, 'wirechat-news', () => this.#beatSoon());
+        this.#stops.on(window, 'wirechat-arrived', () => this.#received());
+        this.#stops.on<CustomEvent<TypingAnswer>>(window, 'wirechat-typing', ({ detail }) => {
+            if (detail?.scope === this.#scope) this.#answered(detail);
+        });
         this.#stops.on<CustomEvent<{ panel: string; viewer: string } | null>>(window, 'wc-panel-denied', ({ detail }) => {
             if (detail && this.#scope === `${detail.panel}:${detail.viewer}`) this.#stop(false);
         });
@@ -160,11 +177,7 @@ class Hub {
         const { events } = this.#config;
         const typed = (payload: TypingPayload) => this.#typed(payload);
         const changed = () => this.#beatSoon();
-        // Getting the message is what "delivered" means, in the background too.
-        const received = () => {
-            if (!document.hidden) return this.#beatSoon();
-            this.#post(this.#config.beat, { tab: this.#tab, state: 'received' }).catch(() => {});
-        };
+        const received = () => this.#received();
         channel.listen(events.typing, typed);
         channel.listen(events.presence, changed);
         // A page rendered before an update names no receipt events.
@@ -177,6 +190,12 @@ class Hub {
             if (events.receipts) channel.stopListening(events.receipts, changed);
             if (events.message) channel.stopListening(events.message, received);
         };
+    }
+
+    /** Getting the message is what "delivered" means, in the background too. */
+    #received() {
+        if (!document.hidden) return this.#beatSoon();
+        this.#post(this.#config.beat, { tab: this.#tab, state: 'received' }).catch(() => {});
     }
 
     #stopListening() {
@@ -294,7 +313,23 @@ class Hub {
         this.#post(this.#config.beat, { tab: this.#tab, state: 'away' }).catch(() => {});
     }
 
-    #typed(payload: TypingPayload) {
+    #answered({ asked, typing, holds }: TypingAnswer) {
+        for (const conversation of asked) {
+            const hints = typing[conversation] ?? [];
+            const actors = this.#typing.get(conversation);
+            actors?.forEach((actor, key) => {
+                if (hints.some(hint => hint.actor === key)) return;
+                clearTimeout(actor.timer);
+                actors.delete(key);
+            });
+            if (actors && !actors.size) this.#typing.delete(conversation);
+            for (const hint of hints) this.#typed({ ...hint, conversation_id: conversation }, holds);
+        }
+        this.#paintTyping();
+    }
+
+    /** `holds` is given for what was asked for, where the same signal is read more than once. */
+    #typed(payload: TypingPayload, holds?: number) {
         if (!this.#references || !this.#stops.size || !payload) return;
         const { conversation_id: conversation, actor, action, at, name } = payload;
         if (typeof conversation !== 'string' || !conversation || typeof actor !== 'string' || !actor
@@ -303,7 +338,7 @@ class Hub {
 
         const key = `${conversation}|${actor}`;
         const last = this.#seen.get(key) ?? 0;
-        if (at < last || (at === last && action !== 'cancel')) return;
+        if (at < last || (at === last && action !== 'cancel' && holds === undefined)) return;
         this.#seen.delete(key);
         this.#seen.set(key, at);
         if (this.#seen.size > RECENT_HINTS) this.#seen.delete(this.#seen.keys().next().value!);
@@ -323,7 +358,7 @@ class Hub {
                 timer: window.setTimeout(() => {
                     remove();
                     this.#paintTyping();
-                }, EXPIRE_MS),
+                }, holds ?? EXPIRE_MS),
             });
             this.#typing.set(conversation, actors);
         }

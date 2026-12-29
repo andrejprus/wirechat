@@ -51,7 +51,7 @@ class Index extends SettingsPage
         }
 
         $typing = [];
-        if ($this->panel()->hasPresence() && $this->panel()->hasBroadcasting()) {
+        if ($this->panel()->hasPresence()) {
             $typing['typing-indicator'] = __('wirechat::chats.settings.security_privacy.typing_indicator.options.share.label');
         }
 

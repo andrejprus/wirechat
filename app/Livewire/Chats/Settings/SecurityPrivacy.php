@@ -192,7 +192,7 @@ class SecurityPrivacy extends SettingsPage
     /** Whether the panel tells others what a member is typing at all. */
     private function sendsActivity(): bool
     {
-        return $this->panel()->hasPresence() && $this->panel()->hasBroadcasting();
+        return $this->panel()->hasPresence();
     }
 
     public function render()

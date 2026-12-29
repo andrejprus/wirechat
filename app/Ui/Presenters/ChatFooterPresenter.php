@@ -111,7 +111,7 @@ class ChatFooterPresenter
                 default => null,
             },
             // Whether the others are told that the viewer is typing or recording.
-            'reportsActivity' => $panel->hasPresence() && $panel->hasBroadcasting() && ! $conversation->isSelfConversation(),
+            'reportsActivity' => $panel->hasPresence() && ! $conversation->isSelfConversation(),
         ];
     }
 

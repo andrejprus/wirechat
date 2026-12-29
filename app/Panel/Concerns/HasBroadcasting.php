@@ -14,7 +14,7 @@ trait HasBroadcasting
 
     /**
      * Without it, the open chat and the chat list ask every few seconds, while
-     * the page is visible, whether anything changed.
+     * the page is visible, whether anything changed and who is typing.
      */
     public function broadcasting(bool|Closure $condition = true): static
     {

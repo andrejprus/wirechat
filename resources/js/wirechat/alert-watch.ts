@@ -114,6 +114,8 @@ function watch({ url, channel, clock, live }: Settings): Stop | undefined {
         if (elsewhere()) return;
         highest = message.id;
         lively = Date.now();
+        // Tells who wrote that it is here, also from a hidden page (presence.ts).
+        window.dispatchEvent(new Event('wirechat-arrived'));
         // By this browser's clock. What came while nobody was there is told also on return,
         // where no tab has told it yet.
         const arrived = Date.now() - message.age;

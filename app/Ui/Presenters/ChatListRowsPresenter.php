@@ -52,7 +52,6 @@ class ChatListRowsPresenter
         $enabled = $panel->hasUnreadIndicator();
         $type = $panel->getUnreadIndicatorType();
         $presence = $panel->hasPresence();
-        $typing = $presence && $panel->hasBroadcasting();
         $rows = [];
 
         $labels ??= RecordingPreviews::labels($conversations, $viewer, $panel);
@@ -105,7 +104,7 @@ class ChatListRowsPresenter
                 'owesReply' => isset($conversation->getAttributes()['viewer_owes_reply']),
                 'waiting' => isset($conversation->getAttributes()['viewer_waiting']),
                 'showOnline' => $presence && $conversation->isPrivate(),
-                'showTyping' => $typing && ! $locked && ! $conversation->isSelfConversation(),
+                'showTyping' => $presence && ! $locked && ! $conversation->isSelfConversation(),
                 'locked' => $locked,
                 'attachmentLabel' => $label,
                 'belongsToAuth' => $lastMessage?->belongsToAuth(),

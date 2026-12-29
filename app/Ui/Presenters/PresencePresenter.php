@@ -27,12 +27,9 @@ class PresencePresenter
             return null;
         }
 
-        $listening = $panel->hasBroadcasting();
         $many = [];
-        if ($listening) {
-            foreach (range(2, 30) as $count) {
-                $many[$count] = trans_choice('wirechat::presence.many', $count, ['count' => $count]);
-            }
+        foreach (range(2, 30) as $count) {
+            $many[$count] = trans_choice('wirechat::presence.many', $count, ['count' => $count]);
         }
 
         return [
@@ -40,11 +37,12 @@ class PresencePresenter
             'typing' => route("wirechat.presence.{$panel->getId()}.typing", [], false),
             'token' => csrf_token(),
             'sharesActivity' => Wirechat::settings($viewer)->typing_indicator_enabled,
-            'channel' => $listening ? app(Presence::class)->channel($panel, $viewer) : null,
+            // None without broadcasting: the page then asks what the others are doing.
+            'channel' => $panel->hasBroadcasting() ? app(Presence::class)->channel($panel, $viewer) : null,
             'events' => ['typing' => '.'.TypingChanged::class, 'presence' => '.'.PresenceChanged::class,
                 'receipts' => '.'.ReceiptsChanged::class, 'message' => '.'.NotifyParticipant::class],
-            'actions' => $listening ? __('wirechat::presence.actions') : [],
-            'named' => $listening ? __('wirechat::presence.named') : [],
+            'actions' => __('wirechat::presence.actions'),
+            'named' => __('wirechat::presence.named'),
             'many' => $many,
         ];
     }

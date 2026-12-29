@@ -1,8 +1,10 @@
 // What an open page asks the server when the live connection does not tell it.
-// One request serves the chat and the list of a panel together.
+// One request serves the chat and the list of a panel together, and says who is
+// typing in them.
 import { component, type Stop } from './alpine';
 import { watchConnection } from './connection';
 import { disposer } from './disposer';
+import type { TypingAnswer } from './presence';
 
 /** The longest pause after answers that failed. */
 const slowest = 60_000;
@@ -23,6 +25,12 @@ const grace = 5_000;
 /** The look around while the live connection tells: a publish can fail on the way. */
 const safety = 60_000;
 const calmSafety = 180_000;
+/** A digest that would be due this soon goes with a question about typing. */
+const soon = 1_000;
+/** A question about typing alone is given up sooner: the next one follows. */
+const typingPatience = 8_000;
+/** The most chats one question names (ChangesController). */
+const typingMost = 60;
 
 interface Watched {
     /** How often to ask while nothing tells and something happens. */
@@ -42,6 +50,8 @@ interface Watcher extends Watched {
     known: string;
     /** Every channel it hears from is joined. */
     live: boolean;
+    /** Since when no live connection tells it; never, while one does. */
+    untold: number;
     /** Something may have been missed: read again whatever the digest says. */
     owed: boolean;
     refused: boolean;
@@ -55,10 +65,22 @@ interface Answer {
     digest?: unknown;
     list?: unknown;
     refused?: unknown;
+    typing?: unknown;
+}
+
+/** The chats to ask about who is typing in, and the presence scope that shows them. */
+interface Untold {
+    scope: string;
+    ids: string[];
+    /** One of them is the open chat. */
+    chat: boolean;
 }
 
 const hubs = new Map<string, Hub>();
 const unavailable = [403, 404, 423];
+
+/** A list behind the open chat on a phone, or a closed widget, is not. */
+const onScreen = (watcher: Watcher) => watcher.root.isConnected && watcher.root.getClientRects().length > 0;
 
 /**
  * The read of one component. It may throw, or give no promise when the component
@@ -83,6 +105,9 @@ class Hub {
     #asked = Date.now();
     /** When something last happened: news, or the person at work. */
     #lively = Date.now();
+    /** When to ask next who is typing; without end while that is on its way. */
+    #typingDue = Date.now() + settle;
+    #typingFailed = 0;
 
     constructor(key: string) {
         this.#key = key;
@@ -93,9 +118,14 @@ class Hub {
         });
         this.#stops.on(window, 'online', () => {
             for (const watcher of this.#watchers) watcher.unanswered = 0;
+            this.#typingFailed = 0;
             shown();
         });
-        this.#stops.on(window, 'focus', () => { if (Date.now() - this.#asked > 15_000) shown(); });
+        this.#stops.on(window, 'focus', () => {
+            if (Date.now() - this.#asked > 15_000) return shown();
+            this.#typingDue = Math.min(this.#typingDue, Date.now() + settle);
+            this.#schedule();
+        });
         const stirred = () => this.#stirred();
         for (const type of ['keydown', 'pointerdown', 'input']) {
             this.#stops.on(document, type, stirred, { capture: true, passive: true });
@@ -122,6 +152,7 @@ class Hub {
     /** All of them after `delay`, also the overdue: the page settles first. */
     #hurry(delay: number) {
         for (const watcher of this.#watchers) watcher.due = Date.now() + delay;
+        this.#typingDue = Date.now() + delay;
         this.#schedule();
     }
 
@@ -133,7 +164,48 @@ class Hub {
         for (const watcher of this.#watchers) {
             if (!watcher.live || watcher.owed) watcher.due = Math.min(watcher.due, now + watcher.every);
         }
+        this.#typingDue = Math.min(this.#typingDue, now + 2_000);
         this.#schedule();
+    }
+
+    /** The chats whose typing is shown and that no live connection tells of; the open one first. */
+    #untold(): Untold | undefined {
+        const now = Date.now();
+        const ids = new Set<string>();
+        let scope: string | undefined;
+        let chat = false;
+        const watchers = Array.from(this.#watchers).sort((a, b) => Number(b.chat ?? false) - Number(a.chat ?? false));
+
+        for (const watcher of watchers) {
+            // A socket that has just dropped, or is still connecting, is given a moment.
+            if (watcher.live || watcher.refused || now - watcher.untold < grace || !onScreen(watcher)) continue;
+            for (const element of watcher.root.querySelectorAll<HTMLElement>('[data-wc-typing]')) {
+                const id = element.dataset.wcTyping;
+                if (!id || ids.size >= typingMost) continue;
+                scope ??= watcher.root.closest<HTMLElement>('[data-wc-presence-scope]')?.dataset.wcPresenceScope;
+                ids.add(id);
+                chat ||= Boolean(watcher.chat);
+            }
+        }
+
+        return scope && ids.size ? { scope, ids: [...ids], chat } : undefined;
+    }
+
+    /**
+     * How long until who is typing is asked by itself; never, where the other
+     * questions, which all ask it too, are often enough.
+     */
+    #typingPace(chat: boolean) {
+        // A window beside the one in use; a phone has none.
+        if (!document.hasFocus() && !window.matchMedia?.('(pointer: coarse)').matches) return Infinity;
+
+        const quiet = Date.now() - this.#lively;
+        let wait: number;
+        if (chat) wait = quiet < 120_000 ? 2_000 : quiet < 600_000 ? 4_000 : 10_000;
+        else if (quiet < 120_000) wait = 5_000;
+        else return Infinity;
+
+        return this.#typingFailed ? Math.min(wait * 2 ** this.#typingFailed, slowest) : wait;
     }
 
     #pace(watcher: Watcher) {
@@ -167,7 +239,9 @@ class Hub {
         clearTimeout(this.#timer);
         if (this.#asking || !this.#watchers.size || document.visibilityState !== 'visible') return;
 
-        const next = Math.min(...Array.from(this.#watchers, watcher => watcher.due));
+        const untold = this.#untold();
+        const typing = untold && this.#typingPace(untold.chat) !== Infinity ? this.#typingDue : Infinity;
+        const next = Math.min(typing, ...Array.from(this.#watchers, watcher => watcher.due));
         // Without end for one whose question was given up: it is named again when the page shows.
         if (next === Infinity) return;
         this.#timer = window.setTimeout(() => void this.#ask(), Math.max(next - Date.now(), 0));
@@ -177,29 +251,33 @@ class Hub {
         if (this.#asking || document.visibilityState !== 'visible') return;
 
         const now = Date.now();
-        // A list behind the open chat on a phone, or a closed widget: nobody sees it.
         const seen = Array.from(this.#watchers).filter(watcher => {
-            const visible = watcher.root.isConnected && watcher.root.getClientRects().length > 0;
+            const visible = onScreen(watcher);
             if (!visible && watcher.due <= now) watcher.due = now + watcher.every;
             return visible;
         });
-        const overdue = seen.filter(watcher => watcher.due <= now);
-        if (!overdue.length) return this.#schedule();
+        const untold = this.#untold();
+        const typingNow = untold !== undefined && this.#typingDue <= now && this.#typingPace(untold.chat) !== Infinity;
+        const overdue = seen.filter(watcher => watcher.due <= now + (typingNow ? soon : 0));
+        if (!overdue.length && !typingNow) return this.#schedule();
 
         // One that would come soon anyway goes along, so that two of the same pace share one request.
         // Soon is measured by the quickest too: a slower one is not asked at its pace.
         const quickest = Math.min(...overdue.map(watcher => this.#pace(watcher)));
         const due = seen.filter(watcher => watcher.due <= now + Math.min(this.#pace(watcher), quickest) / 2);
         const chat = due.find(watcher => watcher.chat && watcher.due <= now) ?? due.find(watcher => watcher.chat);
-        const served = due.filter(watcher => !watcher.chat || watcher.url === chat?.url);
+        // None where nothing but typing is due.
+        const served = overdue.length ? due.filter(watcher => !watcher.chat || watcher.url === chat?.url) : [];
         const lists = served.some(watcher => !watcher.chat);
-        const url = chat ? chat.url + (lists ? '?list=1' : '') : served[0]!.url;
+        let url = chat && served.length ? chat.url + (lists ? '?list=1' : '') : served[0]?.url ?? `${this.#key}?digest=0`;
+        if (untold) url += `${url.includes('?') ? '&' : '?'}typing=${untold.ids.join(',')}`;
 
         const request = this.#asking = new AbortController();
         // What hurries one of them while the answer is on its way still counts after it: the answer
         // may be older than a channel that was joined meanwhile.
         for (const watcher of served) watcher.due = Infinity;
-        const given = window.setTimeout(() => request.abort(), patience);
+        if (untold) this.#typingDue = Infinity;
+        const given = window.setTimeout(() => request.abort(), served.length ? patience : typingPatience);
         let status = 0;
         let answer: Answer = {};
         try {
@@ -221,7 +299,7 @@ class Hub {
         // The page was hidden or left while the answer was on its way.
         if (this.#asking !== request) return;
         this.#asking = undefined;
-        this.#asked = Date.now();
+        if (served.length) this.#asked = Date.now();
         // Signed out. The next thing the person does says so.
         if (status === 401 || status === 419) return this.#dispose();
 
@@ -245,7 +323,25 @@ class Hub {
             watcher.due = Math.min(watcher.due, Date.now() + this.#pace(watcher));
         }
 
+        if (untold) this.#heard(untold, answer.typing, now);
         this.#schedule();
+    }
+
+    /** Hands who is typing to presence.ts and sets when to ask again. */
+    #heard({ scope, ids, chat }: Untold, typing: unknown, asked: number) {
+        const answered = typeof typing === 'object' && typing !== null;
+        this.#typingFailed = answered ? 0 : this.#typingFailed + 1;
+        if (answered && Object.keys(typing).length) this.#lively = Date.now();
+
+        const pace = this.#typingPace(chat);
+        // Counted from the question, with a pause after a slow answer.
+        this.#typingDue = pace === Infinity ? asked : Math.max(asked + pace, Date.now() + pace / 2);
+        if (!answered) return;
+
+        window.dispatchEvent(new CustomEvent<TypingAnswer>('wirechat-typing', { detail: {
+            scope, asked: ids, typing: typing as TypingAnswer['typing'],
+            holds: pace === Infinity ? 12_000 : Math.max(6_000, pace + 4_000),
+        } }));
     }
 
     #read(watcher: Watcher, digest: string) {
@@ -299,6 +395,7 @@ export function watchChanges(root: HTMLElement, watched: Watched): Stop | undefi
         // Without the digest of what was rendered, the first answer reads once.
         known: root.dataset.wcDigest ?? '',
         live: false,
+        untold: Date.now() - (alone ? grace : 0),
         owed: false,
         refused: false,
         unanswered: 0,
@@ -311,11 +408,13 @@ export function watchChanges(root: HTMLElement, watched: Watched): Stop | undefi
     const stopListening = watchConnection(channels, {
         joined(again) {
             watcher.live = true;
+            watcher.untold = Infinity;
             watcher.owed ||= again;
             owner.hurry(watcher, settle);
         },
         lost(refused) {
             watcher.live = false;
+            watcher.untold = Math.min(watcher.untold, Date.now());
             owner.hurry(watcher, refused ? settle : grace);
         },
     });
