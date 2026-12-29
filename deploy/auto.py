@@ -7,7 +7,8 @@
 The last deploy and the address of the site come from the newest DONE line of deploy.log; before there
 is one, nothing is ever deployed. A deploy is ./deploy.command, so everything on the hosting is deleted
 and uploaded again from this Mac. Before it, no tracked file may be modified, and composer check:sqlite,
-pint --test, PHPStan and npm run check:views must pass.
+pint --test, PHPStan and npm run check:views must pass. The retries of a site that a failed deploy left
+down wait for neither: bringing it back comes first, also with a commit made meanwhile.
 
 Files in .deploy/, which Git does not see and deploy.py leaves alone:
 
@@ -30,6 +31,7 @@ import os
 import pwd
 import re
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -37,6 +39,7 @@ import time
 import traceback
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.parse import urlsplit
 
 sys.dont_write_bytecode = True  # deploy.py is loaded from here: no __pycache__ in the folder
 
@@ -63,6 +66,8 @@ DONE = re.compile(r'^(?:[\d-]+ [\d:]+ )?[ \t]*DONE: (https://[a-z0-9.-]+) is upd
                   r'\bcommit ([0-9a-f]{7,40})\.', re.M)
 # The lines of a deploy that are kept: deploy.py has taken the logins out of them.
 TOLD = ('ERROR:', 'WARNING:', 'DONE:', 'Interrupted', 'The site on the hosting is down')
+# What a failed deploy said, while the site it left behind is down.
+DOWN: list = []
 
 
 # --- what is kept and told -----------------------------------------------------------------
@@ -142,10 +147,13 @@ def stopped() -> str:
 def stop(reason: str, told: list) -> None:
     """Writes .deploy/auto.failed, which ends all automatic runs until someone removes it."""
     done = last_done()
+    commit = 'unknown'
+    with contextlib.suppress(OSError, subprocess.SubprocessError):
+        commit = head()[:8]
     text = '\n'.join([
         f'Automatic deploys stopped on {time.strftime("%Y-%m-%d %H:%M")}: {reason}.',
         f'Site: {done[0] if done else "unknown"}',
-        f'Commit in the folder: {head()[:8]}. Last deploy that worked: {done[1] if done else "unknown"}.',
+        f'Commit in the folder: {commit}. Last deploy that worked: {done[1] if done else "unknown"}.',
         '',
         'What the last deploy said:',
         *told,
@@ -270,6 +278,16 @@ def run_deploy(before: str) -> SimpleNamespace:
                            exposed=any('files of the application answer' in said for said in told))
 
 
+def online(site: str) -> bool:
+    """Whether this Mac reaches the site's server, or that of the repository: without a network every
+    deploy fails, and the site only looks down."""
+    for host in (urlsplit(site).hostname, 'github.com'):
+        with contextlib.suppress(OSError):
+            socket.create_connection((host, 443), timeout=15).close()
+            return True
+    return False
+
+
 def site_up(site: str) -> bool:
     """Whether /login answers 200, asked for half a minute before the site is believed down."""
     for attempt in range(4):
@@ -335,16 +353,16 @@ def attend() -> str:
         changed = modified()
         if attempts:
             # The site is down, and what lies modified in the folder is not sent: only deploy.py, which runs
-            # as it is, holds the next try back.
+            # as it is, holds the next try back. No check does either: deploy.py rehearses what it sends.
             changed = [name for name in changed if name == 'deploy/deploy.py']
         if changed:
             if wait('tracked files are modified: ' + ', '.join(changed[:8])):
                 continue
             return commit
-        if commit != checked:
+        if not attempts and commit != checked:
             log(f'{count} commits since {last}: checking {commit[:8]}.')
             passed = checks()
-            if head() != commit or (not attempts and modified()):
+            if head() != commit or modified():
                 # What was checked is no longer what would be sent.
                 if not patience:
                     leave('the folder kept changing under the checks')
@@ -357,6 +375,10 @@ def attend() -> str:
             checked = commit
         if stopped():
             continue
+        if not online(site):
+            if wait('this Mac has no network'):
+                continue
+            return commit
 
         log(f'Deploying {commit[:8]}.')
         result = run_deploy(line)
@@ -368,6 +390,7 @@ def attend() -> str:
             return commit
         if result.ok:
             log('Deployed.')
+            DOWN.clear()
             sent, patience, attempts = commit, PATIENCE, 0
             continue
 
@@ -381,6 +404,7 @@ def attend() -> str:
             stop('files of the application answer the public', told)
             return commit
         if not site_up(site):
+            DOWN[:] = told
             if attempts < ATTEMPTS:
                 log('The site does not answer /login with 200: deploying again in a minute.')
                 time.sleep(MINUTE)
@@ -390,6 +414,7 @@ def attend() -> str:
         if in_a_row >= FAILURES:
             stop(f'{in_a_row} deploys failed in a row', told)
             return commit
+        DOWN.clear()
         attempts = 0
         if head() == commit:
             log('The site answers: waiting for the next commit.')
@@ -462,8 +487,10 @@ def main(arguments: list) -> int:
             # A commit made meanwhile found the lock taken: it is looked at now.
             if head() == seen:
                 return 0
-    except Exception:
+    except Exception as error:
         log(traceback.format_exc())
+        if DOWN and not FAILED.exists():
+            stop(f'the site is down and the runner broke off ({type(error).__name__})', DOWN)
         return 1
 
 

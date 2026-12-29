@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.19**
+**Current version 15.20**
 
 ## 2026-12-29
 
 ### Hosting
 
+- **15.20** · When an automatic update fails and leaves the web site down, it is tried again straight away
 - **15.19** · Deploy by itself after five commits
 - **12.53** · A logo or icon uploaded in the administration now shows on the online site
 - **12.52** · A clearing of the web hosting that was cut off half way can now be finished by the next update
