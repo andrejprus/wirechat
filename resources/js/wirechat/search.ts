@@ -86,17 +86,25 @@ export function showMessage(conversation: Id, id: number, open?: () => void) {
     open();
 }
 
-/** The message a chat that has just opened was asked to show. */
-export function takeJump(conversation: Id): number | undefined {
+function storedJump(conversation: Id | null): number | undefined {
     try {
         const stored = JSON.parse(sessionStorage.getItem(JUMP) ?? 'null') as { conversation: Id; id: number } | null;
-        if (!stored || String(stored.conversation) !== String(conversation)) return;
-        sessionStorage.removeItem(JUMP);
 
-        return stored.id;
+        return stored && String(stored.conversation) === String(conversation) ? stored.id : undefined;
     } catch {
         return;
     }
+}
+
+/** Whether a message waits for this chat. It stays there for takeJump(). */
+export const hasJump = (conversation: Id | null) => storedJump(conversation) !== undefined;
+
+/** The message a chat that has just opened was asked to show. */
+export function takeJump(conversation: Id): number | undefined {
+    const id = storedJump(conversation);
+    if (id !== undefined) sessionStorage.removeItem(JUMP);
+
+    return id;
 }
 
 // What the search shows ends inside its chat, which in a widget is shorter than the window.

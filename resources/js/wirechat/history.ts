@@ -7,8 +7,10 @@ import { localizeChatTimes } from './local-time';
 import { messageActions } from './message-actions';
 import { messageGestures } from './message-menu';
 import { fromEnd, scrollBehavior } from './scroll';
+import { hasJump } from './search';
 
 interface HistoryWire extends MorphWire {
+    conversationId: Id | null;
     reactToMessage(token: string, emoji: string): Promise<void>;
     $el: HTMLElement;
     chunk: number;
@@ -32,7 +34,11 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
     // Keep per-frame work out of Alpine. Only this instance owns its timers,
     // observers and scroll offsets, and no template subscribes to them.
     let disposed = false;
-    let scrollTimer: number | undefined;
+    // The first placement at the end is still to come. A jump, the reader's own
+    // scroll or a place found earlier withdraws it.
+    let endDue = false;
+    // Paging waits for this, also when the messages are shown before it.
+    let settled = false;
     let revealTimer: number | undefined;
     let lastScrollTop = 0;
     let jumpSeq = 0;
@@ -254,6 +260,23 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             // A cached document can initialize in the background, before
             // either the first intersection or the next visibility change.
             if (!pageVisible()) readPosition(el);
+            const placeEnd = () => {
+                if (!endDue) return;
+                endDue = false;
+                this.scrollToBottom();
+            };
+            // A search result has to be fetched first: the end would flash before it.
+            const jumping = hasJump($wire.conversationId);
+            // While this runs the area has no height yet. One frame later it has, and
+            // what is placed there is already in the first picture the browser paints.
+            const show = () => {
+                if (!el.clientHeight) {
+                    if (!settled) queueFrame(show);
+                    return;
+                }
+                placeEnd();
+                if (!jumping) this.initializing = false;
+            };
             const refill = viewport?.resume();
             if (refill && !this.anchorId && !$wire.canLoadNewer && pageVisible()) {
                 // A former live end can return inside a clipped widget. Place
@@ -261,6 +284,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
                 // resync can advance the participant's read position.
                 queueFrame(() => {
                     this.scrollToBottom();
+                    show();
                     const sync = async () => {
                         readPosition(el);
                         if (this.followBottom && !tailVisible(el)) clippedEnd = $wire.newerId;
@@ -277,11 +301,13 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
                 placingHiddenEnd = !!refill && !this.anchorId && resumeLiveEnd && !$wire.canLoadNewer && $wire.anchorId == null;
                 if (refill) queueMicrotask(refill);
                 if (this.anchorId) this.queuePrependRestore();
-                else scrollTimer = setTimeout(() => queueFrame(() => {
-                    if (scrollTimer !== undefined) this.scrollToBottom();
-                }), 100);
+                else endDue = true;
+                queueFrame(show);
             }
+            // A hidden tab has no frames, and an area without height has no end.
             revealTimer = setTimeout(() => {
+                if (pageVisible()) placeEnd();
+                settled = true;
                 this.initializing = false;
                 this.fillViewport();
             }, 220);
@@ -292,8 +318,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             // visibilitychange. Place the old end before reconnect runs.
             // scrollToBottom still waits for the real marker to intersect.
             if (placingHiddenEnd && pageVisible() && container.clientHeight) {
-                clearTimeout(scrollTimer);
-                scrollTimer = undefined;
+                endDue = false;
                 this.scrollToBottom();
                 return;
             }
@@ -320,7 +345,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         canPageWithoutScroll: false,
 
         fillViewport() {
-            if (!viewport || this.initializing || disposed || viewport.pagingBlocked || !el.clientHeight) return;
+            if (!viewport || !settled || disposed || viewport.pagingBlocked || !el.clientHeight) return;
             const fits = el.scrollHeight - el.clientHeight <= 1;
             this.canPageWithoutScroll = fits;
             // Fill only what is on screen and only up to the window's limit, so
@@ -388,7 +413,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
         prependResizeObserver: null as ResizeObserver | null,
         followBottom: false,
 
-        // initial load guard
+        // The template keeps the messages out of sight until they are in place.
         initializing: true,
 
         capturePagingAnchor() {
@@ -681,8 +706,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
 
         scrollToMessageCenterWithRetry(id: Id, tries = 40) {
             this.stopJump();
-            clearTimeout(scrollTimer);
-            scrollTimer = undefined;
+            endDue = false;
             jumpSeq++;
             centering = true;
             const seq = jumpSeq;
@@ -728,7 +752,6 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             disposed = true;
             confirmingTail = false;
             this.stopPress();
-            clearTimeout(scrollTimer);
             clearTimeout(revealTimer);
             frames.forEach(frame => cancelAnimationFrame(frame));
             frames.clear();
@@ -803,8 +826,7 @@ export function wirechatHistory(el: HTMLElement, $wire: HistoryWire) {
             const bottom = el.scrollHeight - el.clientHeight;
             if (centering && (currentTop <= 1 || Math.abs(currentTop - bottom) <= 1 || lastScrollTop > bottom + 1)) return;
             if (placingHiddenEnd) {
-                clearTimeout(scrollTimer);
-                scrollTimer = undefined;
+                endDue = false;
                 resumeLiveEnd = false;
                 placingHiddenEnd = false;
             }

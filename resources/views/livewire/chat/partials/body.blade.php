@@ -28,7 +28,7 @@
     x-cloak
     x-bind:style="prependResizeObserver ? { overflowAnchor: 'none' } : {}"
     x-bind:class="{'opacity-0 pointer-events-none': initializing}"
-    class='flex flex-col h-full scrollbar-thumb-zinc-400/70 dark:scrollbar-thumb-zinc-700 scrollbar-track-transparent transition-opacity duration-150 relative gap-1 p-4 md:p-5 lg:p-4 grow overscroll-contain overflow-x-hidden w-full my-auto
+    class='flex flex-col h-full scrollbar-thumb-zinc-400/70 dark:scrollbar-thumb-zinc-700 scrollbar-track-transparent relative gap-1 p-4 md:p-5 lg:p-4 grow overscroll-contain overflow-x-hidden w-full my-auto
         focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-zinc-700 dark:focus-visible:outline-zinc-200'
     data-message-today="{{ __('wirechat::chat.message_groups.today') }}"
     data-message-yesterday="{{ __('wirechat::chat.message_groups.yesterday') }}"
