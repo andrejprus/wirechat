@@ -14,8 +14,8 @@
             </div>
 
             @if ($listCount > 1)
-                <x-wirechat::input type="search" wire:model.live.debounce.300ms="listSearch" maxlength="100" dusk="contact-list-find"
-                    placeholder="{{ __('wirechat::lists.search_lists') }}" aria-label="{{ __('wirechat::lists.search_lists') }}" class="h-11 w-full min-w-0 rounded-lg border border-zinc-300 bg-transparent px-3 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600" />
+                <x-wirechat::text-input variant="tall" type="search" wire:model.live.debounce.300ms="listSearch" maxlength="100" dusk="contact-list-find"
+                    placeholder="{{ __('wirechat::lists.search_lists') }}" aria-label="{{ __('wirechat::lists.search_lists') }}" />
             @endif
 
             @if ($listCount === 0)
@@ -94,9 +94,8 @@
                             @include('wirechat::livewire.chat.partials.emoji-catalog', ['pickerDusk' => 'contact-list-emoji'])
                         </div>
                     </div>
-                    <x-wirechat::input type="text" id="{{ $this->getId() }}-name" wire:model="name" maxlength="{{ $nameLength }}" dir="auto" dusk="contact-list-name"
-                        placeholder="{{ __('wirechat::lists.name') }}"
-                        class="h-11 w-full min-w-0 rounded-lg border border-zinc-300 bg-transparent px-3 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600" />
+                    <x-wirechat::text-input variant="tall" type="text" id="{{ $this->getId() }}-name" wire:model="name" maxlength="{{ $nameLength }}" dir="auto" dusk="contact-list-name"
+                        placeholder="{{ __('wirechat::lists.name') }}" />
                 </div>
                 @error('name')
                     <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error>
@@ -278,8 +277,8 @@
                 <section class="wc-settings-group shrink-0 overflow-hidden" aria-label="{{ __('wirechat::lists.add_people') }}">
                     <div class="flex flex-col gap-3 p-4">
                         <h3 class="text-sm font-semibold">{{ __('wirechat::lists.add_people') }}</h3>
-                        <x-wirechat::input type="search" wire:model.live.debounce.300ms="search" maxlength="100" dusk="contact-list-search"
-                            placeholder="{{ __('wirechat::lists.search') }}" aria-label="{{ __('wirechat::lists.search') }}" class="h-11 w-full min-w-0 rounded-lg border border-zinc-300 bg-transparent px-3 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600" />
+                        <x-wirechat::text-input variant="tall" type="search" wire:model.live.debounce.300ms="search" maxlength="100" dusk="contact-list-search"
+                            placeholder="{{ __('wirechat::lists.search') }}" aria-label="{{ __('wirechat::lists.search') }}" />
                         @if ($searching && $found->isEmpty())
                             <x-wirechat::empty-state icon="users" compact wire:loading.delay.remove wire:target="search" :title="__('wirechat::lists.none_found')" :hint="__('wirechat::search.people_hint')" />
                         @endif
@@ -311,8 +310,8 @@
                     <div class="flex flex-col gap-3 p-4">
                         <h3 class="text-sm font-semibold">{{ __('wirechat::lists.group_chats') }}</h3>
                         @if ($groupCount > 0)
-                            <x-wirechat::input type="search" wire:model.live.debounce.300ms="groupSearch" maxlength="100" dusk="contact-list-group-search"
-                                placeholder="{{ __('wirechat::lists.search_groups') }}" aria-label="{{ __('wirechat::lists.search_groups') }}" class="h-11 w-full min-w-0 rounded-lg border border-zinc-300 bg-transparent px-3 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-600" />
+                            <x-wirechat::text-input variant="tall" type="search" wire:model.live.debounce.300ms="groupSearch" maxlength="100" dusk="contact-list-group-search"
+                                placeholder="{{ __('wirechat::lists.search_groups') }}" aria-label="{{ __('wirechat::lists.search_groups') }}" />
                         @endif
                         @if (! $groupsFound)
                             <x-wirechat::empty-state icon="users" compact wire:loading.delay.remove wire:target="groupSearch" role="status" :title="__('wirechat::lists.no_groups')" />

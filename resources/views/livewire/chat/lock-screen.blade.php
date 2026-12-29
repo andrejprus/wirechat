@@ -32,7 +32,7 @@
         <form x-cloak x-show="forgot" x-on:submit.prevent="submit($event)" data-method="forgot" class="wc-lock-form">
             <p class="text-sm text-zinc-600 dark:text-zinc-400">{{ __('wirechat::chat_lock.forgot_hint') }}</p>
             <x-wirechat::field :label="__('wirechat::chat_lock.password')">
-                <x-wirechat::input type="password" name="password" autocomplete="current-password" required class="wc-input w-full rounded-lg border border-zinc-200 bg-inherit p-2 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700 dark:text-white" />
+                <x-wirechat::text-input type="password" name="password" autocomplete="current-password" required />
             </x-wirechat::field>
             @error('password')
                 <x-wirechat::field-error class="wc-lock-error" wire:key="password-error-{{ str()->random(6) }}">{{ $message }}</x-wirechat::field-error>

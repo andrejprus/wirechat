@@ -20,9 +20,8 @@
         <x-wirechat::button icon="x" variant="link" wire:click="clearCountries" class="self-start">{{ __('wirechat::countries.clear') }}</x-wirechat::button>
     @endif
 
-    <x-wirechat::input type="search" wire:model.live.debounce="countrySearch" autocomplete="off"
-        aria-label="{{ __('wirechat::countries.search') }}" placeholder="{{ __('wirechat::countries.search') }}"
-        class="wc-input w-full rounded-lg border border-zinc-200 bg-inherit p-2 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700 dark:text-white" />
+    <x-wirechat::text-input type="search" wire:model.live.debounce="countrySearch" autocomplete="off"
+        aria-label="{{ __('wirechat::countries.search') }}" placeholder="{{ __('wirechat::countries.search') }}" />
 
     @if ($rows === [])
         <x-wirechat::empty-state icon="globe" compact :title="__('wirechat::countries.none')" />

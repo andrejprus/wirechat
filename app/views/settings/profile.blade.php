@@ -36,10 +36,9 @@
                     <legend class="wc-settings-label">{{ __('account::discovery.phone.label') }}</legend>
                     <div class="wc-settings-group space-y-3 p-4">
                         <x-wirechat::label for="phone-{{ $this->getId() }}" class="sr-only">{{ __('account::discovery.phone.label') }}</x-wirechat::label>
-                        <x-wirechat::input type="tel" id="phone-{{ $this->getId() }}" wire:model="phone" wire:keydown.enter.prevent="savePhone"
+                        <x-wirechat::text-input type="tel" id="phone-{{ $this->getId() }}" wire:model="phone" wire:keydown.enter.prevent="savePhone"
                             maxlength="40" autocomplete="tel" placeholder="{{ $diallingCode }}" dir="ltr" dusk="phone"
-                            aria-describedby="phone-hint-{{ $this->getId() }}"
-                            class="wc-input w-full rounded-lg border border-zinc-200 bg-inherit p-2 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700 dark:text-white" />
+                            aria-describedby="phone-hint-{{ $this->getId() }}" />
                         <p id="phone-hint-{{ $this->getId() }}" class="text-xs text-zinc-600 dark:text-zinc-400">{{ __('account::discovery.phone.hint', ['code' => $diallingCode]) }}</p>
                         @error('phone')
                             <x-wirechat::field-error x-init="revealError($el)">{{ $message }}</x-wirechat::field-error>
@@ -58,9 +57,8 @@
                             <p class="text-sm" dusk="birth_date_kept">{{ __('account::birth.kept') }}</p>
                         @else
                             <x-wirechat::label for="birth-date-{{ $this->getId() }}" class="sr-only">{{ __('account::birth.label') }}</x-wirechat::label>
-                            <x-wirechat::input type="date" id="birth-date-{{ $this->getId() }}" wire:model="birthDate" wire:keydown.enter.prevent="saveBirthDate"
-                                min="1900-01-01" max="{{ $latestBirthDate }}" autocomplete="bday" dusk="birth_date"
-                                class="wc-input w-full rounded-lg border border-zinc-200 bg-inherit p-2 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700 dark:text-white" />
+                            <x-wirechat::text-input type="date" id="birth-date-{{ $this->getId() }}" wire:model="birthDate" wire:keydown.enter.prevent="saveBirthDate"
+                                min="1900-01-01" max="{{ $latestBirthDate }}" autocomplete="bday" dusk="birth_date" />
                             <p class="text-xs text-zinc-600 dark:text-zinc-400">{{ __('account::birth.hint') }}</p>
                             @error('birthDate')
                                 <x-wirechat::field-error x-init="revealError($el)">{{ $message }}</x-wirechat::field-error>

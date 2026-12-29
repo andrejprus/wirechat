@@ -25,8 +25,7 @@
                         @if ($device['device'] && $editing === $device['id'])
                             <form wire:submit="rename" class="space-y-2">
                                 <x-wirechat::label for="device-name-{{ $this->getId() }}" class="sr-only">{{ __('account::devices.name') }}</x-wirechat::label>
-                                <x-wirechat::input type="text" id="device-name-{{ $this->getId() }}" wire:model="name" maxlength="60" dusk="device-name"
-                                    class="wc-input w-full rounded-lg border border-zinc-200 bg-inherit p-2 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700 dark:text-white" />
+                                <x-wirechat::text-input type="text" id="device-name-{{ $this->getId() }}" wire:model="name" maxlength="60" dusk="device-name" />
                                 @error('name')
                                     <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error>
                                 @enderror
@@ -88,24 +87,21 @@
             <form wire:submit="changePassword" class="wc-settings-group space-y-3 p-4">
                 <x-wirechat::label class="flex flex-col gap-1 text-sm">
                     {{ __('account::devices.current_password') }}
-                    <x-wirechat::input type="password" wire:model="currentPassword" required autocomplete="current-password" dusk="current-password"
-                        class="wc-input w-full rounded-lg border border-zinc-200 bg-inherit p-2 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700 dark:text-white" />
+                    <x-wirechat::text-input type="password" wire:model="currentPassword" required autocomplete="current-password" dusk="current-password" />
                 </x-wirechat::label>
                 @error('currentPassword')
                     <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error>
                 @enderror
                 <x-wirechat::label class="flex flex-col gap-1 text-sm">
                     {{ __('account::devices.new_password') }}
-                    <x-wirechat::input type="password" wire:model="password" required autocomplete="new-password" maxlength="72" dusk="new-password"
-                        class="wc-input w-full rounded-lg border border-zinc-200 bg-inherit p-2 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700 dark:text-white" />
+                    <x-wirechat::text-input type="password" wire:model="password" required autocomplete="new-password" maxlength="72" dusk="new-password" />
                 </x-wirechat::label>
                 @error('password')
                     <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error>
                 @enderror
                 <x-wirechat::label class="flex flex-col gap-1 text-sm">
                     {{ __('account::devices.repeat_password') }}
-                    <x-wirechat::input type="password" wire:model="password_confirmation" required autocomplete="new-password" maxlength="72" dusk="repeat-password"
-                        class="wc-input w-full rounded-lg border border-zinc-200 bg-inherit p-2 outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700 dark:text-white" />
+                    <x-wirechat::text-input type="password" wire:model="password_confirmation" required autocomplete="new-password" maxlength="72" dusk="repeat-password" />
                 </x-wirechat::label>
                 <x-wirechat::button variant="secondary" type="submit" wire:loading.attr="disabled" dusk="change-password" icon="check">
                     {{ __('account::devices.change_password') }}
