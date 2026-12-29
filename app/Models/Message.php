@@ -929,7 +929,7 @@ class Message extends Model
 
         $patterns = $this->groupInviteRoutePatterns($panel, $placeholder, '[^\s/?#]+');
 
-        return array_any($patterns, preg_match(?, $text));
+        return array_any($patterns, static fn (string $pattern): bool => preg_match($pattern, $text) === 1);
     }
 
     protected function groupInviteRoutePatterns(Panel $panel, string $placeholder, string $tokenPattern = '[A-Za-z0-9]{10,255}'): array

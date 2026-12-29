@@ -18,6 +18,9 @@ parameters:
     # Level 10 is the highest level
     level: 5
 
+    # The oldest supported PHP, whatever runs the analysis.
+    phpVersion: 80500
+
 
     ignoreErrors:
         # Ignore errors for properties |method in ChatableTrait related to wirechat_name, wirechat_avatar_url, and wirechat_profile_url

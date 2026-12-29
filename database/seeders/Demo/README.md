@@ -4,7 +4,7 @@
 
 ## Первый запуск
 
-Нужны PHP 8.6 с PDO SQLite, mbstring, fileinfo, GD с поддержкой JPEG и EXIF, Composer с dev-зависимостями и Node.js с npm для сборки приложения. Выполняйте команды из корня проекта. База всегда одна, рабочая: `database/database.sqlite`. Для новой установки с пустым окружением подойдёт такой порядок.
+Нужны PHP 8.5 или новее с PDO SQLite, mbstring, fileinfo, GD с поддержкой JPEG и EXIF, Composer с dev-зависимостями и Node.js с npm для сборки приложения. Выполняйте команды из корня проекта. База всегда одна, рабочая: `database/database.sqlite`. Для новой установки с пустым окружением подойдёт такой порядок.
 
 ```bash
 composer install
