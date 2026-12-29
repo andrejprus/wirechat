@@ -36,3 +36,8 @@ yarn-error.log
 
 # Working copies of coding agents inside the project.
 /.claude/worktrees/
+
+# The hosting login and what a deploy leaves behind
+/deploy.command
+/deploy.log
+/.deploy/
