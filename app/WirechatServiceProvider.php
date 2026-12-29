@@ -121,6 +121,7 @@ use Wirechat\Wirechat\View\Composers\ChatListLastLine;
 use Wirechat\Wirechat\View\Composers\ChatListResults;
 use Wirechat\Wirechat\View\Composers\ChatMenu;
 use Wirechat\Wirechat\View\Composers\ChatsHeader;
+use Wirechat\Wirechat\View\Composers\ChatStatusLine;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 use Wirechat\Wirechat\View\Composers\ConversationList;
 use Wirechat\Wirechat\View\Composers\ErrorPage;
@@ -507,6 +508,7 @@ class WirechatServiceProvider extends ServiceProvider
             'chat.partials.file' => FileAttachment::class,
             'chat.partials.group-invite' => GroupInvitePreview::class,
             'chat.partials.header' => ChatHeader::class,
+            'chat.partials.status' => ChatStatusLine::class,
             'chat.partials.footer' => ChatFooter::class,
             'chat.partials.previews' => ReplyPreview::class,
             'chat.partials.upload-edit' => UploadEdit::class,

@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Ui\Presenters\ChatHeaderPresenter;
 
 /**
  * The chat header shows how many members a group has. It is told the new
@@ -12,9 +13,7 @@ trait AnnouncesMemberCount
 {
     protected function memberCountText(Conversation $conversation): string
     {
-        $count = $conversation->participants()->count();
-
-        return trans_choice('wirechat::presence.group.members', $count, ['count' => $count]);
+        return app(ChatHeaderPresenter::class)->memberCount($conversation);
     }
 
     protected function announceMemberCount(Conversation $conversation): void

@@ -69,7 +69,6 @@ use Wirechat\Wirechat\Queries\MessageHistory;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\MessageForwarder;
 use Wirechat\Wirechat\Services\SecretChats;
-use Wirechat\Wirechat\Services\Statuses;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\BrowserId;
 use Wirechat\Wirechat\Support\Enums\ToastType;
@@ -77,6 +76,7 @@ use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\MessageWindow;
 use Wirechat\Wirechat\Support\Mute;
 use Wirechat\Wirechat\Support\ParticipantChannel;
+use Wirechat\Wirechat\Ui\Presenters\ChatHeaderPresenter;
 use Wirechat\Wirechat\View\Composers\ChatFooter;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
@@ -2055,13 +2055,7 @@ class Chat extends Component
     /** @return array{text: string, emoji: ?string, ends: ?int}|null */
     private function peerStatus(): ?array
     {
-        $receiver = $this->conversation->isPrivate() ? $this->receiver : null;
-
-        if (! $receiver instanceof Model || ! $this->panel()->hasStatuses()) {
-            return null;
-        }
-
-        return app(Statuses::class)->shownTo(auth()->user(), $receiver);
+        return app(ChatHeaderPresenter::class)->peerStatus($this->panel(), auth()->user(), $this->conversation, $this->receiver);
     }
 
     protected function liveTypedProperties(): array

@@ -37,13 +37,13 @@
                          panel="{{$this->panel}}"
                         >
                         <x-wirechat::button variant="plain" data-wc-header-info class="flex w-full items-center gap-2 cursor-pointer rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
-                            <x-wirechat::avatar disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
-                                :group="true" :src="$group?->coverImageUrl('small', $this->panel()) "
+                            <x-wirechat::avatar disappearing="{{ $headerDisappearing }}"
+                                :group="true" :src="$headerAvatarUrl"
                                 class="h-8 w-8 lg:w-10 lg:h-10 " />
                             <span class="flex min-h-13 -my-2 min-w-0 flex-1 flex-col justify-center text-start">
                                 <span class="line-clamp-2 w-full wrap-anywhere text-[15px] leading-4.5 font-semibold text-zinc-900 dark:text-white">
-                                    {{ $group?->name }}
-                                    @if ($group?->meta['verified'] ?? false)
+                                    {{ $headerTitle }}
+                                    @if ($headerVerified)
                                         <x-wirechat::glyph name="shield" bare class="inline size-4 text-primary-600 dark:text-primary-400" />
                                         <span class="sr-only">{{ __('wirechat::chat.group.verified') }}</span>
                                     @endif
@@ -55,8 +55,8 @@
                 @else
                     @if ($hasActiveMessageRequest)
                         <div class="flex items-center gap-2">
-                            <x-wirechat::avatar disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
-                                :group="false" :src="$receiver?->wirechat_avatar_url ?? null"
+                            <x-wirechat::avatar disappearing="{{ $headerDisappearing }}"
+                                :group="false" :src="$headerAvatarUrl"
                                 class="h-8 w-8 lg:w-10 lg:h-10 " />
                             <span class="line-clamp-2 min-w-0 flex-1 wrap-anywhere text-[15px] leading-4.5 font-semibold text-zinc-900 dark:text-white">
                                 @include('wirechat::livewire.chat.partials.receiver-name')
@@ -69,10 +69,10 @@
                             panel="{{$this->panel}}">
                             <x-wirechat::button variant="plain" data-wc-header-info class="flex w-full items-center gap-2 cursor-pointer rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500">
                                 <span class="relative shrink-0">
-                                    <x-wirechat::avatar disappearing="{{ $conversation->hasDisappearingTurnedOn() }}"
-                                        :group="false" :src="$receiver?->wirechat_avatar_url ?? null"
+                                    <x-wirechat::avatar disappearing="{{ $headerDisappearing }}"
+                                        :group="false" :src="$headerAvatarUrl"
                                         class="h-8 w-8 lg:w-10 lg:h-10 " />
-                                    @if ($this->panel()->hasPresence() && ! $conversation->isSelfConversation())
+                                    @if ($headerShowsOnline)
                                         <span class="wc-online-dot" data-wc-online="{{ $conversation->getKey() }}" wire:ignore hidden></span>
                                     @endif
                                 </span>
@@ -92,7 +92,7 @@
             </div>
 
             <div class="ms-auto flex shrink-0 items-center gap-1">
-                @if ($this->panel()->hasMessageSearch())
+                @if ($headerOffersSearch)
                     <x-wirechat::header-button dusk="chat-search-button" data-wc-header-search x-on:click="$dispatch('wc-search-open')"
                         aria-label="{{ __('wirechat::chat.search.title') }}" title="{{ __('wirechat::chat.search.title') }}">
                         <x-wirechat::glyph name="search" bare class="size-5" stroke="1.9" />
@@ -189,14 +189,14 @@
 
 
                         @if ($removableChat)
-                            @if($this->panel()->hasClearChatAction())
+                            @if($offersClearChat)
                             <x-wirechat::dropdown-item dusk="clear-chat-action" wire:click="clearConversation" data-wc-danger wire:confirm="{{ __('wirechat::chat.actions.clear_chat.confirmation_message') }}">
                                 <x-wirechat::glyph name="broom" />
                                 @lang('wirechat::chat.actions.clear_chat.label')
                             </x-wirechat::dropdown-item>
                             @endif
 
-                           @if($this->panel()->hasDeleteChatAction())
+                           @if($offersDeleteChat)
                             <x-wirechat::dropdown-item dusk="delete-chat-action" wire:click="deleteConversation" data-wc-danger wire:confirm="{{ __('wirechat::chat.actions.delete_chat.confirmation_message') }}" class="text-red-700 dark:text-red-400">
                                 <x-wirechat::glyph name="trash" />
                                 @lang('wirechat::chat.actions.delete_chat.label')
@@ -206,7 +206,7 @@
                         @endif
 
 
-                        @if ($conversation->isGroup() && ! $ownsGroup)
+                        @if ($offersExitGroup)
                             <x-wirechat::dropdown-item wire:click="exitConversation" data-wc-danger wire:confirm="{{ __('wirechat::chat.actions.exit_group.confirmation_message') }}" class="text-red-700 dark:text-gray-400">
                                 <x-wirechat::glyph name="logout" :mirror="true" />
                                 @lang('wirechat::chat.actions.exit_group.label')
@@ -231,7 +231,7 @@
                 key: @js('wirechat.join-requests-banner.' . $this->panel()->getId() . '.' . $this->wirechatViewer . '.' . $conversation->getKey()),
                 conversationId: @js($conversation->id),
                 pendingCount: @js($pendingJoinRequestsCount),
-                summary: @js(trans_choice('wirechat::chat.group.join.requests.labels.summary', $pendingJoinRequestsCount, ['count' => $pendingJoinRequestsCount])),
+                summary: @js($joinRequestsSummary),
                 latestRequestId: @js($latestJoinRequestId),
             })"
             x-cloak x-show="pendingCount > 0 && !joinRequestsBannerDismissed"
@@ -257,7 +257,7 @@
                             </span>
 
                             <span class="truncate font-medium text-gray-700 dark:text-white/80" x-text="summary">
-                                {{ trans_choice('wirechat::chat.group.join.requests.labels.summary', $pendingJoinRequestsCount, ['count' => $pendingJoinRequestsCount]) }}
+                                {{ $joinRequestsSummary }}
                             </span>
                         </div>
                     </x-wirechat::button>
@@ -272,11 +272,11 @@
         </div>
     @endif
 
-    @if ($conversation->isGroup() && filled($group?->meta['announcement'] ?? null))
+    @if ($headerAnnouncement !== null)
         <p class="flex items-start gap-2 border-b border-zinc-200/80 px-4 py-2 text-sm dark:border-zinc-700/60 dark:text-white">
             <x-wirechat::glyph name="megaphone" bare class="mt-0.5 size-4 shrink-0" />
             <span class="sr-only">{{ __('wirechat::chat.group.announcement') }}</span>
-            <span class="min-w-0 wrap-anywhere" dir="auto">{{ $group->meta['announcement'] }}</span>
+            <span class="min-w-0 wrap-anywhere" dir="auto">{{ $headerAnnouncement }}</span>
         </p>
     @endif
 </header>
