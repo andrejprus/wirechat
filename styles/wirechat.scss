@@ -125,12 +125,16 @@ $themed-widget: '[data-wc-widget][data-wc-chat-background]#{$chosen}';
     @return string.unquote('oklch(#{$lightness} calc(#{$chroma} * var(--app-chroma)) var(--app-hue))');
 }
 
-/// The safe area of one side, optionally never less than $min.
+/// The safe area of one side, optionally never less than $min. An open keyboard takes the bottom
+/// one away, see html[data-wc-keyboard].
 @function safe($side, $min: null) {
     @if not list.index((top, right, bottom, left), $side) {
         @error 'safe(): unknown side #{$side}.';
     }
     $inset: 'env(safe-area-inset-#{$side})';
+    @if $side == bottom {
+        $inset: 'var(--wc-safe-bottom, #{$inset})';
+    }
     @return string.unquote(if(sass($min): 'max(#{$min}, #{$inset})'; else: $inset));
 }
 
@@ -2298,6 +2302,14 @@ $online: #22c55e;
     padding-bottom: safe(bottom);
 }
 
+/* An iPhone keyboard covers the home indicator, so nothing keeps room for it above one. Only iOS:
+   elsewhere the keyboard makes the page lower. The script sets the attribute. */
+@supports (-webkit-touch-callout: none) {
+    html[data-wc-keyboard] {
+        --wc-safe-bottom: 0px;
+    }
+}
+
 /* A phone held sideways has its notch and rounded corners at the sides. */
 [data-wc-page] {
     padding-inline: safe(left) safe(right);
@@ -4014,7 +4026,7 @@ $locale-text: ('.app-locale [data-wc-picker-label]', '.app-locale [data-wc-picke
  * so that the search stays under the finger while the results make it longer and shorter.
  */
 $elastic-top: 'calc(clamp(0rem, 10dvh - 3rem, 4rem) + max(1rem, env(safe-area-inset-top)))';
-$elastic-bottom: 'max(1rem, env(safe-area-inset-bottom))';
+$elastic-bottom: safe(bottom, 1rem);
 
 .wc-people-window.wc-people-elastic {
     block-size: auto;

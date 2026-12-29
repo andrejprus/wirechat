@@ -31,6 +31,7 @@ import { wirechatGroupField, wirechatJoinRequests, wirechatMemberLimit, wirechat
 import { wirechatHistory } from './wirechat/history';
 import { wirechatLive } from './wirechat/live';
 import { warnAboutExternalLinks } from './wirechat/links';
+import { watchKeyboard } from './wirechat/keyboard';
 import { localizeChatTimes } from './wirechat/local-time';
 import { wirechatDropdown, wirechatPopover } from './wirechat/menus';
 import { wirechatMentions } from './wirechat/mention';
@@ -71,6 +72,7 @@ if (typeof document !== 'undefined' && document.documentElement?.dataset?.wirech
 fadeLoadedMedia();
 settleNavigatedPages();
 smoothMouseWheel();
+watchKeyboard();
 showFailedRequests();
 showPendingSkeletons();
 renewExpiredLinks();

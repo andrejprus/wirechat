@@ -1053,7 +1053,7 @@
 }
 :is(#chats-drawer, [id^="chats-drawer-"], #chat-drawer, [id^="chat-drawer-"])[data-wc-settings-window] > div {
     @apply size-full overflow-hidden bg-zinc-100 dark:bg-zinc-950;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) var(--wc-safe-bottom, env(safe-area-inset-bottom)) env(safe-area-inset-left);
 }
 :is(#chats-drawer, [id^="chats-drawer-"], #chat-drawer, [id^="chat-drawer-"])[data-wc-settings-window] [data-wc-pane][inert]:not(:has(.wc-settings-page)) {
     visibility: hidden;
@@ -1089,7 +1089,7 @@
     grid-template-rows: minmax(0, 1fr);
     box-shadow: none;
     transform: none;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) var(--wc-safe-bottom, env(safe-area-inset-bottom)) env(safe-area-inset-left);
 }
 [data-wc-modal-host][data-wc-settings-window] #chat-dialog-container > [data-wc-pane] {
     min-height: 0;
@@ -1528,7 +1528,7 @@
     @apply overflow-y-auto text-center whitespace-pre-wrap wrap-anywhere;
     border-top: 1px solid rgba(255, 255, 255, 0.15);
     background: #18181b;
-    padding: 0.75rem max(1rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    padding: 0.75rem max(1rem, env(safe-area-inset-right)) max(0.75rem, var(--wc-safe-bottom, env(safe-area-inset-bottom))) max(1rem, env(safe-area-inset-left));
     font-size: 0.9375rem;
     line-height: 1.375rem;
 }
@@ -1614,9 +1614,16 @@
 }
 
 [data-wc-composer] {
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: var(--wc-safe-bottom, env(safe-area-inset-bottom));
 }
 
+/* An iPhone keyboard covers the home indicator, so nothing keeps room for it above one. Only iOS:
+     elsewhere the keyboard makes the page lower. The script sets the attribute. */
+@supports (-webkit-touch-callout: none) {
+    html[data-wc-keyboard] {
+        --wc-safe-bottom: 0px;
+    }
+}
 /* A phone held sideways has its notch and rounded corners at the sides. */
 [data-wc-page] {
     padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
@@ -1682,7 +1689,7 @@ html:has(meta[name="wirechat-app"]) {
 /* Drawers cover the screen edge to edge on a phone. */
 [data-wc-dialog].absolute {
     padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: var(--wc-safe-bottom, env(safe-area-inset-bottom));
 }
 
 /* Message status: the state picks the drawing and the label read out. */
@@ -1968,7 +1975,7 @@ header[dusk="header"] {
     inset-inline: 0;
     gap: 0 0.25rem;
     background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
-    padding: 1.5rem max(0.75rem, env(safe-area-inset-right)) max(0.25rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+    padding: 1.5rem max(0.75rem, env(safe-area-inset-right)) max(0.25rem, var(--wc-safe-bottom, env(safe-area-inset-bottom))) max(0.75rem, env(safe-area-inset-left));
     direction: ltr;
 }
 
@@ -2479,7 +2486,7 @@ header[dusk="header"] {
 /* What every window has: it never outgrows the visible screen, and its scrolling stays inside. */
 @layer components {
     .wc-window {
-        max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 1rem);
+        max-height: calc(100dvh - env(safe-area-inset-top) - var(--wc-safe-bottom, env(safe-area-inset-bottom)) - 1rem);
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-width: thin;
@@ -2493,11 +2500,11 @@ header[dusk="header"] {
 /* A window that fills a phone's screen keeps to its safe area. */
 @media (width < 48rem) {
     .wc-window-screen {
-        padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+        padding-block: env(safe-area-inset-top) var(--wc-safe-bottom, env(safe-area-inset-bottom));
     }
 }
 .wc-sheet {
-    padding-block: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-bottom));
+    padding-block: max(1rem, env(safe-area-inset-top)) max(1rem, var(--wc-safe-bottom, env(safe-area-inset-bottom)));
 }
 
 /* The administration's menu is a popover only on narrow screens; wide ones always show it. */
@@ -3243,7 +3250,7 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
      carry only the reference. */
 [data-wc-presence-scope] > [data-wc-chat-list],
 [data-wc-presence-scope] > [x-ref="chatList"] {
-    padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
+    padding-bottom: max(0.375rem, var(--wc-safe-bottom, env(safe-area-inset-bottom)));
 }
 
 /* What a host puts in the top corner of an empty chat pane, level with a chat header. */
@@ -3537,7 +3544,7 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
  */
 .wc-people-window.wc-people-elastic {
     block-size: auto;
-    max-block-size: calc(var(--wc-visible-height, 100dvh) - calc(clamp(0rem, 10dvh - 3rem, 4rem) + max(1rem, env(safe-area-inset-top))) - max(1rem, env(safe-area-inset-bottom)));
+    max-block-size: calc(var(--wc-visible-height, 100dvh) - calc(clamp(0rem, 10dvh - 3rem, 4rem) + max(1rem, env(safe-area-inset-top))) - max(1rem, var(--wc-safe-bottom, env(safe-area-inset-bottom))));
 }
 .wc-people-window.wc-people-elastic > .wc-people-scrolled {
     flex: 0 1 auto;
@@ -3557,7 +3564,7 @@ div:has(> [data-wc-dialog] > [data-wc-pane]:not([style*="display: none"]) .wc-pe
     align-items: flex-start;
     justify-content: center;
     min-block-size: 100dvh;
-    padding: calc(clamp(0rem, 10dvh - 3rem, 4rem) + max(1rem, env(safe-area-inset-top))) 1rem max(1rem, env(safe-area-inset-bottom));
+    padding: calc(clamp(0rem, 10dvh - 3rem, 4rem) + max(1rem, env(safe-area-inset-top))) 1rem max(1rem, var(--wc-safe-bottom, env(safe-area-inset-bottom)));
     /* What holds other windows in the middle. */
 }
 div:has(> [data-wc-dialog] > [data-wc-pane]:not([style*="display: none"]) .wc-people-elastic) > span {
@@ -3584,7 +3591,7 @@ div:has(> [data-wc-dialog] > [data-wc-pane]:not([style*="display: none"]) .wc-pe
     .wc-people-window:not(.wc-people-elastic) {
         block-size: 100dvh;
         max-block-size: none;
-        padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+        padding-block: env(safe-area-inset-top) var(--wc-safe-bottom, env(safe-area-inset-bottom));
         border: 0;
         border-radius: 0;
     }
