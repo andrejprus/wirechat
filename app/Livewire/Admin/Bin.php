@@ -10,6 +10,7 @@ use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Livewire\Admin\Concerns\NotifiesAdmin;
 use App\Moderation\Reasons;
 use App\Moderation\Removal;
+use App\Moderation\RemovalVariant;
 use App\Moderation\ViewerZone;
 use App\Services\Admin\AccountRemoval;
 use App\Services\Admin\GroupRemoval;
@@ -59,7 +60,7 @@ class Bin extends Component
     public function purge(AccountRemoval $accounts, GroupRemoval $groups): void
     {
         $removal = Removal::query()->scopes(['open'])->findOrFail($this->purgingId);
-        abort_if($removal->variant === 'deactivate', 422);
+        abort_if(RemovalVariant::tryFrom($removal->variant)?->isPurged() === false, 422);
         $administrator = $this->administrator($this->rightFor($removal));
         ['reason' => $reason, 'comment' => $comment] = $this->confirmed($administrator, $removal->kind === 'group' ? 'group_deleted' : 'account_purged');
 
@@ -146,7 +147,7 @@ class Bin extends Component
             $variant = $group ? __('account::admin.nav.groups') : __('account::removal.variants.'.$removal->variant);
             $actions = [['label' => __('account::removal.restore'), 'icon' => 'reset', 'click' => "restore({$removal->id})"]];
 
-            if ($removal->variant !== 'deactivate') {
+            if (RemovalVariant::tryFrom($removal->variant)?->isPurged() !== false) {
                 $actions[] = ['label' => __('account::removal.purge_now'), 'icon' => 'trash', 'click' => "askPurge({$removal->id})", 'danger' => true];
             }
 

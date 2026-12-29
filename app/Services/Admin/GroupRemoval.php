@@ -8,6 +8,7 @@ use App\Moderation\GroupNotice;
 use App\Moderation\Journal;
 use App\Moderation\RecipientLocale;
 use App\Moderation\Removal;
+use App\Moderation\RemovalVariant;
 use App\Moderation\Restrictions;
 use App\Moderation\RestrictionType;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +46,7 @@ class GroupRemoval
                 'kind' => 'group',
                 'subject_id' => $group->getKey(),
                 'label' => Str::limit((string) $group->name, 500, '') ?: '#'.$group->getKey(),
-                'variant' => 'delete',
+                'variant' => RemovalVariant::Delete->value,
                 'reason_code' => $reason,
                 'comment' => $comment,
                 'options' => ['case' => $case->getKey()],

@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Concerns;
 use App\Admin\Avatars;
 use App\Models\User;
 use App\Moderation\Reasons;
+use App\Moderation\RemovalVariant;
 use App\Services\Admin\AccountRemoval;
 use Illuminate\Support\Number;
 use Illuminate\Validation\Rule;
@@ -23,7 +24,7 @@ trait RemovesAccount
     public ?int $removingId = null;
 
     #[FlatInput]
-    public string $variant = 'deactivate';
+    public string $variant = RemovalVariant::Deactivate->value;
 
     #[FlatInput]
     public string $transferTo = '';
@@ -60,7 +61,7 @@ trait RemovesAccount
         $user = User::query()->findOrFail($this->removingId);
         abort_if($user->is($administrator) || $user->isStaff(), 403);
 
-        $confirmed = $this->confirmed($administrator, 'account_'.(in_array($this->variant, AccountRemoval::VARIANTS, true) ? $this->variant : 'deactivate'), [
+        $confirmed = $this->confirmed($administrator, 'account_'.(RemovalVariant::tryFrom($this->variant) ?? RemovalVariant::Deactivate)->value, [
             'variant' => ['required', Rule::in(AccountRemoval::VARIANTS)],
             'transferTo' => ['nullable', 'email', 'max:255'],
             'confirmEmail' => ['required', 'string', 'max:255'],
@@ -97,14 +98,15 @@ trait RemovesAccount
     private function removalView(User $user, AccountRemoval $removal): View
     {
         $numbers = $removal->preview($user);
+        $variant = RemovalVariant::tryFrom($this->variant);
 
         return view('app::admin.remove-user', [
             'name' => $user->name,
             'avatar' => Avatars::user($user),
             'email' => $user->email,
             'variants' => AccountRemoval::VARIANTS,
-            'full' => $this->variant === 'delete',
-            'keepsData' => $this->variant === 'deactivate',
+            'full' => $variant?->removesEverything() === true,
+            'keepsData' => $variant === RemovalVariant::Deactivate,
             'numbers' => [
                 __('account::admin.statistics.conversations') => $numbers['chats'],
                 __('account::admin.nav.groups') => $numbers['groups'],

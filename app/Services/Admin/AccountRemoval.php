@@ -9,6 +9,7 @@ use App\Moderation\Journal;
 use App\Moderation\RecipientLocale;
 use App\Moderation\Removal;
 use App\Moderation\RemovalNotice;
+use App\Moderation\RemovalVariant;
 use App\Moderation\Restriction;
 use App\Moderation\Restrictions;
 use App\Moderation\RestrictionType;
@@ -33,7 +34,7 @@ use Wirechat\Wirechat\Services\SecretChats;
  */
 class AccountRemoval
 {
-    public const array VARIANTS = ['deactivate', 'anonymise', 'delete'];
+    public const array VARIANTS = [RemovalVariant::Deactivate->value, RemovalVariant::Anonymise->value, RemovalVariant::Delete->value];
 
     public function __construct(private readonly Restrictions $restrictions, private readonly Journal $journal) {}
 
@@ -65,7 +66,8 @@ class AccountRemoval
      */
     public function start(User $administrator, User $user, string $variant, string $reason, ?string $comment, array $options, bool $notify): Removal
     {
-        abort_unless(in_array($variant, self::VARIANTS, true), 422);
+        $kind = RemovalVariant::tryFrom($variant);
+        abort_if($kind === null, 422);
         abort_if($user->is($administrator) || $user->isStaff(), 403);
         abort_if(Removal::query()->scopes(['open'])->scopes(['ofKind' => ['user']])->where('subject_id', $user->getKey())->exists(), 409);
 
@@ -73,11 +75,11 @@ class AccountRemoval
             ['user' => $user->getKey(), 'variant' => $variant, 'reason' => $reason, 'comment' => $comment, 'options' => $options, 'notify' => $notify]);
 
         // Full deletion leaves nothing behind.
-        if ($variant === 'delete') {
+        if ($kind->removesEverything()) {
             $options['delete_messages'] = $options['delete_files'] = true;
         }
 
-        $removal = DB::transaction(function () use ($administrator, $user, $variant, $reason, $comment, $options): Removal {
+        $removal = DB::transaction(function () use ($administrator, $user, $variant, $kind, $reason, $comment, $options): Removal {
             $previous = $user->blockingRestriction();
             $case = $this->restrictions->restrict($administrator, $user, [
                 'type' => RestrictionType::Permanent->value, 'reason_code' => $reason, 'comment' => $comment, 'appealable' => false,
@@ -91,10 +93,10 @@ class AccountRemoval
                 'comment' => $comment,
                 'options' => $options + ['case' => $case->getKey(), 'previous_case' => $previous?->getKey()],
                 'created_by' => $administrator->getKey(),
-                'purge_at' => $variant === 'deactivate' ? null : now()->addDays(Removal::DAYS),
+                'purge_at' => $kind->isPurged() ? now()->addDays(Removal::DAYS) : null,
             ]);
 
-            if ($variant === 'deactivate' && $options['transfer_to'] !== null) {
+            if (! $kind->isPurged() && $options['transfer_to'] !== null) {
                 $this->transferGroups($user, $options['transfer_to']);
             }
 
@@ -133,7 +135,9 @@ class AccountRemoval
     /** Irreversible. Only what is in the bin and marked for it can get here. */
     public function purge(Removal $removal, ?User $administrator = null, ?string $reason = null, ?string $comment = null): void
     {
-        if ($removal->kind !== 'user' || $removal->variant === 'deactivate' || $removal->restored_at !== null || $removal->purged_at !== null) {
+        $kind = RemovalVariant::tryFrom($removal->variant);
+
+        if ($removal->kind !== 'user' || $kind?->isPurged() === false || $removal->restored_at !== null || $removal->purged_at !== null) {
             return;
         }
 
@@ -143,12 +147,12 @@ class AccountRemoval
         // An administrator's account is never removed, however it got into the bin.
         abort_if($user?->isStaff() === true, 403);
 
-        DB::transaction(function () use ($removal, $administrator, $user, $options, $reason, $comment): void {
+        DB::transaction(function () use ($removal, $kind, $administrator, $user, $options, $reason, $comment): void {
             if ($user !== null) {
                 $this->transferGroups($user, $options['transfer_to'] ?? null);
                 $this->removeMessages($user, (bool) ($options['delete_messages'] ?? false), (bool) ($options['delete_files'] ?? false));
                 $this->forgetPersonalData($user);
-                $removal->variant === 'delete' ? $this->delete($user) : $this->anonymise($user);
+                $kind?->removesEverything() ? $this->delete($user) : $this->anonymise($user);
             }
 
             $removal->update(['purged_at' => now(), 'purged_by' => $administrator?->getKey(), 'label' => '#'.$removal->subject_id]);
