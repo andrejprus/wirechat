@@ -81,7 +81,8 @@ LOG = ROOT / 'deploy.log'
 DATABASE = ROOT / 'database' / 'database.sqlite'
 IDENTITY = ROOT / 'storage' / 'app' / 'private' / 'android' / 'identity.key'
 ENVKIT = Path.home() / 'Library' / 'Application Support' / 'envkit'
-PUBLISHED = WORK / 'published.json'  # the highest version of the app this site was seen to offer or was given
+# The highest version of the app this site was seen to offer or was given, and the identity key it gave out.
+PUBLISHED = WORK / 'published.json'
 ZONE = 'Europe/Vilnius'  # the time of an upload as it is told here
 MIB = 1 << 20
 
@@ -107,7 +108,7 @@ SHIPPED = (
 RUNTIME = ('wirechat.min.js', 'wirechat-ui.min.js', 'ui-mark.js', 'versions.json')
 # Scripts and test files of a deploy that may still lie in a web folder.
 LEFT_SCRIPT = re.compile(r'(?:wc-run-[0-9a-f]{32}\.php|wc-run-owner-[0-9a-f]{32}\.txt'
-                         r'|wc-canary-(?:control-)?[0-9a-f]{24}\.txt)(?:\.wc-up)?|\.(?:htaccess|user\.ini)\.wc-up')
+                         r'|wc-canary-(?:control-)?[0-9a-f]{24}\.txt)(?:\.wc-up)?|(?:\.htaccess|\.user\.ini|index\.php)\.wc-up')
 # An FTP home that holds one of these is not the account of the site.
 FOREIGN_ACCOUNT = ('domains', 'public_html', 'mail', 'imap', 'backups')
 # What a hosting panel puts into the folder of a new subdomain, beside its own page.
@@ -117,7 +118,10 @@ HOSTS_OWN = ('.ftpquota', '.well-known')
 # What runs when the site is asked, and what of the application is secret, in the order of deleting.
 ENTRY_SCRIPTS = ('index.php', 'wc-cron.php')
 SECRET_PATHS = ('.env', '.env.wc-new', 'bootstrap/cache', 'keys', 'database', 'storage', '.deploy')
-FEW_FILES = 5  # the first of them hold little: deleted over FTP before anything else is tried
+FEW_FILES = 5  # the first of them hold little: deleted over FTP first where a full account takes no script
+BUSY_TRIES = 90  # how often a scheduled task at work on the server is asked after before the wipe,
+BUSY_WAIT = 10  # and the seconds between
+CRON_WAIT = 5  # seconds between two requests for the scheduled tasks of the installed site
 ATTEMPTS = 3  # uploads of one run, each onto an emptied account
 RETRY_WAIT = 20  # seconds before the next of them, times the number of the one that broke off
 PARTS_PER_FILE = 4  # parts of the database in one file on the way
@@ -570,7 +574,8 @@ def check_local_data() -> tuple:
     if not DATABASE.is_file():
         raise Stop('Restore database/database.sqlite.')
     if not IDENTITY.is_file():
-        raise Stop('Run php artisan android:identity-key: there is no server identity key for the app.')
+        raise Stop('Put storage/app/private/android/identity.key back: the phones with the app know the server by '
+                   'it. Only where none has the app yet, make one with php artisan android:identity-key.')
     identity = run([TOOLS['php'], '-r', PUBLIC_IDENTITY, '--', IDENTITY], 'reading the identity key',
                    quiet=True).decode().strip()
     check_database()
@@ -764,14 +769,21 @@ def wipe_rank(path: str) -> int:
 
 
 def rehearse_guard(settings: Settings, folder: Path) -> None:
-    """Only an account that is empty or carries the marks of a deploy is taken for emptying."""
+    """Only an account that is empty or carries the marks of a deploy is taken for emptying, and one whose web
+    folder is not the home folder is still known after it was emptied and not filled again."""
     marked = {'.htaccess': b'# wc-deploy\n'}
+    web_rules = {'public/.htaccess': b'# wc-deploy begin\n'}
+    closed = server_file('closed.php')
     page = PLACEHOLDER.replace('{host}', urlsplit(settings.site).netloc).encode()
     cases = [
         (True, {}),
         (True, {'.ftpquota': b'', '.well-known/': None, 'cgi-bin/': None, 'index.html': page}),
         (True, {**marked, 'stray.txt': b''}),
         (True, {'wirechat-app/.deploy/': None, 'stray.txt': b''}),
+        (True, {'index.php': closed, 'index.php.wc-up': b''}),
+        (True, web_rules),
+        (True, {**web_rules, 'wirechat-app/.htaccess': APPLICATION_MARKER, 'wirechat-app/database/': None}),
+        (False, {**web_rules, 'shop/index.php': b'<?php'}),
         (False, {'index.php': b'<?php'}),
         (False, {'.htaccess': b'RewriteRule ^ other.php\n'}),
         (False, {'index.html': b'<p>another site</p>'}),
@@ -781,8 +793,9 @@ def rehearse_guard(settings: Settings, folder: Path) -> None:
         home = folder / str(number)
         home.mkdir(parents=True)
         for name, body in holds.items():
+            (home / name).parent.mkdir(parents=True, exist_ok=True)
             if body is None:
-                (home / name).mkdir(parents=True)
+                (home / name).mkdir()
             else:
                 (home / name).write_bytes(body)
         remote = FolderRemote(home)
@@ -794,6 +807,22 @@ def rehearse_guard(settings: Settings, folder: Path) -> None:
             taken = False
         if taken is not allowed:
             raise Stop(f'Tell the developer: the guard of the hosting account judges case {number} wrongly.')
+
+    # A web folder below the home folder, emptied by a run that then broke off.
+    home = folder / 'below'
+    web, app = home / 'public', home / 'wirechat-app'
+    for file, body in ((web / '.htaccess', web_rules['public/.htaccess']), (web / 'index.php', b'<?php // wc-deploy:'),
+                       (app / '.htaccess', APPLICATION_MARKER), (app / 'database' / 'rehearsal.bin', b'x')):
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_bytes(body)
+    remote = FolderRemote(home)
+    remote.connect()
+    guard_account(remote, settings)
+    empty_account(remote, str(web), [str(app)], tell=note)
+    left = {path.relative_to(home).as_posix() for path in home.rglob('*')}
+    if left != {'public', 'public/.htaccess', 'public/index.php', 'wirechat-app', 'wirechat-app/.htaccess'}:
+        raise Stop('Tell the developer: a web folder below the home folder is not emptied as it should be.')
+    guard_account(remote, settings)
 
 
 def rehearse(files: dict) -> None:
@@ -873,10 +902,24 @@ def rehearse(files: dict) -> None:
     def untouched_outside() -> None:
         expect((outside / 'kept.txt').read_bytes() == b'kept', 'a link is followed while deleting')
 
+    def answers(path: str) -> tuple:
+        reply = stand.fetch(f'{stand.SITE}/{path}')
+        return reply.status, reply.body.strip()
+
+    def refused_as_full() -> bool:
+        """An upload onto a full account that is not this site's: told so, with everything left as it is."""
+        before = snapshot(account)
+        try:
+            upload()
+        except AccountFull:
+            return deletions() == 0 and snapshot(account) == before
+        return False
+
     real_wipe_job = wipe_job
     replaced = {
         'fetch': stand.fetch, 'say': stand.say, 'frozen_database': invented_database, 'data_entries': invented_data,
         'upload_stamp': lambda moment: REHEARSAL_STAMP, 'RETRY_WAIT': 0, 'room_needed': lambda: 64 * MIB,
+        'BUSY_WAIT': 0, 'CRON_WAIT': 0,
         # Few at a time, so that the server's script has to be asked more than once.
         'wipe_job': lambda *job: {**real_wipe_job(*job), 'most': 3000},
     }
@@ -990,26 +1033,76 @@ def rehearse(files: dict) -> None:
                    and (app / 'artisan').is_file(), "the server's script deletes without its secret")
             (account / 'wc-wipe.php').unlink()
 
+            # A scheduled task at work: nothing is deleted before it has ended.
+            (app / '.deploy').mkdir(exist_ok=True)
+            closed.unlink()
+            stand.running = open(app / '.deploy' / 'cron.lock', 'w')
+            fcntl.flock(stand.running, fcntl.LOCK_SH)
+            expect(upload() == 1 and stand.waited and any(line.startswith('The server deleted') for line in stand.said),
+                   'a scheduled task at work on the server is not waited for')
+
+            # A stamp of a run from before is not taken for one of this upload.
+            late = 'did not come to an end'
+            (app / '.deploy' / 'cron.minute').write_bytes(b'100')
+            for done, told in ((b'99', True), (b'100', False)):
+                (app / '.deploy' / 'cron.done').write_bytes(done)
+                stand.said.clear()
+                check_cron(remote, settings, str(app))
+                expect(any(late in line for line in stand.said) is told, 'the scheduled tasks are judged by an old run')
+
+            # A full account that takes not even the test file: emptied first where it is this site's and the
+            # site serves it, and left alone where it is not.
+            remote.refuses = lambda path: (app / 'artisan').exists()
+            rules = (account / '.htaccess').read_bytes()
+            (account / '.htaccess').write_bytes(rules.replace(b'rehearsal\\.invalid', b'another\\.example'))
+            expect(refused_as_full(), 'a full account of another site is emptied')
+            (account / '.htaccess').write_bytes(rules)
+            stand.faults = {'elsewhere'}
+            expect(refused_as_full(), 'a full account that the site does not serve is emptied')
+            stand.faults = set()
+            expect(upload() == 1 and any(line.startswith('The hosting account is full') for line in stand.said),
+                   "a full account of this site is not emptied first")
+            expect(snapshot(account) == first, 'an upload onto a full account does not leave the package and the data')
+            remote.refuses = lambda path: False
+
             # Over FTP alone, watched for the order of it.
             strays()
             remote.server.deleted.clear()
             empty_account(remote, str(account), apps, tell=note)
-            expect(set(snapshot(account)) == {'.htaccess', 'wirechat-app', 'wirechat-app/.htaccess'}
-                   and not (app / '.deploy').exists(), 'the hosting is not emptied')
+            emptied = {'.htaccess', 'index.php', 'wirechat-app', 'wirechat-app/.htaccess'}
+            expect(set(snapshot(account)) == emptied and not (app / '.deploy').exists(), 'the hosting is not emptied')
             untouched_outside()
             ranks = [wipe_rank(Path(path).relative_to(account).as_posix()) for path in remote.server.deleted]
             expect(ranks == sorted(ranks), 'the secrets are not deleted before the rest')
+            # While it is empty, the app and a browser are told of an update, and nothing else changes for the
+            # deploy's own throwaway names.
+            expect(all(answers(path) == (503, b'Updating.') for path in ('', 'login', 'cron/run', 'android/identity?n=1'))
+                   and answers('wc-canary-gone.txt')[0] == 404 and answers(f'wc-run-{"0" * 32}.php')[0] == 404,
+                   'an emptied site does not say that it is being updated')
 
-            # An account with no room: told as such, not tried again, and said to be down.
-            remote.full = True
+            # What cannot be deleted is named.
+            (account / 'stray.php').write_bytes(b'stray')
+            remote.server.stuck = 'stray.php'
+            try:
+                empty_account(remote, str(account), apps, tell=note)
+                named = False
+            except Stop as problem:
+                named = 'stray.php' in str(problem)
+            remote.server.stuck = ''
+            expect(named, 'a file that cannot be deleted is not reported')
+            (account / 'stray.php').unlink()
+
+            # An account with no room for the code: told as such, not tried again, and said to be down.
+            remote.refuses = lambda path: path.endswith('-code.pack')
             try:
                 upload()
                 full = False
             except AccountFull:
                 full = True
-            remote.full = False
+            remote.refuses = lambda path: False
             expect(full and deletions() == 1 and any('is down' in line for line in stand.said),
                    'a full account is not told as it should be')
+            expect(answers('login') == (503, b'Updating.'), 'a failed upload does not leave the site saying 503')
 
             # Another account than the site's: refused with everything left as it is.
             (account / 'public_html').mkdir()
@@ -2167,9 +2260,17 @@ def wait_for_tasks(runner: Runner, step: str) -> None:
     raise Stop('Run deploy.command later: a scheduled task is still at work on the server.')
 
 
+def left_by_deploy(remote: Remote, home: str, name: str) -> bool:
+    """Whether a name of the home folder is a deploy's own: its front controller, or a folder with its rules."""
+    if name == 'index.php':
+        return b'wc-deploy:' in (remote.get(posixpath.join(home, name)) or b'')
+    return b'wc-deploy' in (remote.get(posixpath.join(home, name, '.htaccess')) or b'')
+
+
 def guard_account(remote: Remote, settings: Settings) -> None:
-    """Only reads. The account may be emptied when its home folder carries the marks of a deploy or holds
-    nothing but what a hosting puts there; never when it looks like a whole hosting account."""
+    """Only reads. The account may be emptied when its home folder or the application folder in it carries the
+    marks of a deploy, or when it holds nothing but what deploys and a hosting put there; never when it looks
+    like a whole hosting account."""
     home = remote.home
     entries = remote.everything(home)
     if entries is None:
@@ -2180,13 +2281,16 @@ def guard_account(remote: Remote, settings: Settings) -> None:
         raise Stop(f'This is not the account of the site alone: its FTP home holds {names}. Nothing was touched; '
                    f'check DEPLOY_FTP_USER.')
     rules = (remote.get(posixpath.join(home, '.htaccess')) or b'').decode('utf-8', 'replace')
-    if 'wc-deploy' in rules or remote.is_folder(posixpath.join(home, 'wirechat-app', '.deploy')):
+    # The application folder's own refusal stays through a wipe: a run that broke off knows the account again.
+    if 'wc-deploy' in rules or set_up_by_deploy(remote, posixpath.join(home, 'wirechat-app')):
         return
     content = [name for name in sorted(entries) if name not in HOSTS_FOLDER and not LEFT_SCRIPT.fullmatch(name)]
     if 'wirechat-app' in content and remote.everything(posixpath.join(home, 'wirechat-app')) == {}:
         content.remove('wirechat-app')
     if 'index.html' in content and holds_placeholder(remote, settings, home):
         content.remove('index.html')
+    # What a run that broke off leaves where the web folder is not the home folder, or before it has rules.
+    content = [name for name in content if not left_by_deploy(remote, home, name)]
     if foreign_rules(rules):
         content.append('.htaccess')
     if content:
@@ -2244,14 +2348,29 @@ def left_behind(remote: Remote, folder: str, keep: set, held: set) -> list:
     return found
 
 
+def close_site(remote: Remote, web: str) -> bool:
+    """Every address of the site answers 503 "Updating." from here on, until the new front controller takes the
+    script's place. False where the account is too full to take it."""
+    try:
+        remote.put(posixpath.join(web, 'index.php'), server_file('closed.php'))
+    except AccountFull:
+        return False
+    return True
+
+
 def empty_account(remote: Remote, web: str, apps: list, server=None, tell=None) -> None:
     """Everything in the FTP account goes, but for the .htaccess files that close its folders, which the
-    upload writes anew, and what is the hosting's own. server is the quick way: it has the web folder
-    empty itself and returns how much it deleted; whatever it leaves is deleted over FTP."""
+    upload writes anew, what is the hosting's own, and the web folder's index.php: that answers 503 from the
+    start, so that browsers and the app are told of an update. A full account takes it only afterwards. server
+    is the quick way: it has the web folder empty itself and returns how much it deleted; whatever it leaves
+    is deleted over FTP."""
     tell = tell or say
     home = remote.home
-    keep = {posixpath.join(folder, '.htaccess') for folder in (web, *apps)}
-    held = {folder for path in (web, *map(posixpath.dirname, keep)) for folder in folders_down_to(home, path)}
+    front = posixpath.join(web, 'index.php')
+    closed = close_site(remote, web)
+    rules = {posixpath.join(folder, '.htaccess') for folder in (web, *apps)}
+    keep = rules | ({front} if closed else set())
+    held = {folder for path in (web, *map(posixpath.dirname, rules)) for folder in folders_down_to(home, path)}
     tally = [0]
 
     def secrets_of(paths) -> None:
@@ -2262,46 +2381,68 @@ def empty_account(remote: Remote, web: str, apps: list, server=None, tell=None) 
     # No PHP of the site runs any more.
     for folder in (web, *(posixpath.join(app, 'public') for app in apps)):
         for name in ENTRY_SCRIPTS:
-            remote.unlink(posixpath.join(folder, name))
-    # Few files, and with them gone even a full account takes the script.
-    secrets_of(SECRET_PATHS[:FEW_FILES])
+            if not (closed and posixpath.join(folder, name) == front):
+                remote.unlink(posixpath.join(folder, name))
     if server:
         try:
-            tell(f'The server deleted {server()} files and folders itself.')
-        except (Stop, Unreachable, *ftplib.all_errors):
+            try:
+                removed = server()
+            except AccountFull:
+                # No room for the script. Few files, and with them gone even a full account takes it.
+                secrets_of(SECRET_PATHS[:FEW_FILES])
+                removed = server()
+            tell(f'The server deleted {removed} files and folders itself.')
+        except (Stop, Unreachable, *ftplib.all_errors) as problem:
             note(traceback.format_exc())
-            tell('WARNING: the server could not empty itself; deleting over FTP, which takes several minutes…')
+            reason = str(problem) if isinstance(problem, Stop) else type(problem).__name__
+            tell(f'WARNING: the server could not empty itself ({reason}). Deleting over FTP, which takes several '
+                 f'minutes…')
     secrets_of(SECRET_PATHS)
     for _ in range(3):
         sweep(remote, home, keep, held, tally, tell)
         left = left_behind(remote, home, keep, held)
         if not left:
-            return
-    names = ', '.join(left[:8]) + (f' (+{len(left) - 8})' if len(left) > 8 else '')
-    raise Stop(f'The hosting could not be emptied, {names} are still there: delete them in the hosting panel.')
+            break
+    else:
+        names = ', '.join(left[:8]) + (f' (+{len(left) - 8})' if len(left) > 8 else '')
+        raise Stop(f'The hosting could not be emptied, {names} are still there: delete them in the hosting panel.')
+    if not closed:
+        close_site(remote, web)
 
 
 def wipe_job(web: str, apps: list, token: str, expires: int) -> dict:
-    """What server/wipe.php is told: paths below its own folder only."""
+    """What server/wipe.php is told: what to delete and to keep as paths below its own folder, and where the
+    applications lie, whose scheduled tasks it waits for."""
     below = [posixpath.relpath(app, web) for app in apps if app == web or app.startswith(web.rstrip('/') + '/')]
     prefixes = ['' if folder == '.' else f'{folder}/' for folder in below]
-    first = [*ENTRY_SCRIPTS, *(f'{prefix}public/{name}' for prefix in prefixes for name in ENTRY_SCRIPTS),
+    first = [*(name for name in ENTRY_SCRIPTS if name != 'index.php'),
+             *(f'{prefix}public/{name}' for prefix in prefixes for name in ENTRY_SCRIPTS),
              *(prefix + name for prefix in prefixes for name in SECRET_PATHS)]
-    keep = list(dict.fromkeys(['.htaccess', *(f'{prefix}.htaccess' for prefix in prefixes)]))
-    return {'token': digest(token.encode()), 'expires': expires, 'first': first, 'keep': keep, 'seconds': 20,
-            'most': 100000}
+    keep = list(dict.fromkeys(['.htaccess', 'index.php', *(f'{prefix}.htaccess' for prefix in prefixes)]))
+    return {'token': digest(token.encode()), 'expires': expires, 'first': first, 'keep': keep,
+            'apps': [posixpath.relpath(app, web) for app in apps], 'seconds': 20, 'most': 100000}
 
 
 def drive_wipe(ask) -> int:
-    """Asks the server's script until nothing is left for it; how many files and folders it deleted. An
-    answer of None says that it had already ended."""
-    removed = 0
-    for _ in range(100):
+    """Asks the server's script until nothing is left for it; how many files and folders it deleted. While a
+    scheduled task is at work there it answers busy, and that is waited for. An answer of None says that it
+    had already ended."""
+    removed = asked = waited = 0
+    while asked < 100:
         answer = ask()
         if answer is None:
             return removed
         if not answer.get('ok'):
             break
+        if answer.get('busy'):
+            if waited == BUSY_TRIES:
+                raise Stop('A scheduled task is still at work on the server.')
+            if not waited:
+                say('Waiting for a scheduled task on the server to end…')
+            waited += 1
+            time.sleep(BUSY_WAIT)
+            continue
+        asked += 1
         removed += int(answer['removed'])
         if not answer['more']:
             return removed
@@ -2345,10 +2486,12 @@ def wipe_on_server(remote: Remote, settings: Settings, web: str, apps: list, ske
 
 class FolderFTP:
     """What the upload asks of an FTP server through ftplib, answered by folders of this Mac for the
-    rehearsal. The first deleting of a path that holds `drop` breaks the connection off."""
+    rehearsal. The first deleting of a path that holds `drop` breaks the connection off, and a path that
+    holds `stuck` is never deleted."""
 
     def __init__(self):
         self.drop = ''
+        self.stuck = ''
         self.deleted: list = []  # in the order it happened
 
     def _do(self, action):
@@ -2361,6 +2504,8 @@ class FolderFTP:
         if self.drop and self.drop in path:
             self.drop = ''
             raise EOFError()
+        if self.stuck and self.stuck in path:
+            raise ftplib.error_perm('550 Refused')
         self._do(lambda: os.unlink(path))
         self.deleted.append(path)
 
@@ -2370,6 +2515,9 @@ class FolderFTP:
 
     def mkd(self, path: str) -> None:
         self._do(lambda: os.mkdir(path))
+
+    def rename(self, source: str, target: str) -> None:
+        self._do(lambda: os.replace(source, target))
 
     def mlsd(self, path: str) -> list:
         # As a server may: a link to a folder is listed as a folder, and no name that begins with a dot.
@@ -2396,7 +2544,7 @@ class FolderRemote(Remote):
         super().__init__(None)
         self.home = str(home)
         self.server = FolderFTP()
-        self.full = False  # the account has no room for the code
+        self.refuses = lambda path: False  # what the account has no room for
 
     def connect(self) -> None:
         self.ftp = self.server
@@ -2411,11 +2559,13 @@ class FolderRemote(Remote):
         return Path(path).read_bytes() if os.path.isfile(path) else None
 
     def send(self, path: str, reader) -> int:
-        if self.full and path.endswith('-code.pack'):
+        if self.refuses(path):
             raise AccountFull()
         return Path(path).write_bytes(b''.join(iter(lambda: reader.read(MIB), b'')))
 
     def put(self, path: str, data: bytes, mode: int = 0o644) -> None:
+        if self.refuses(path):
+            raise AccountFull()
         Path(path).write_bytes(data)
         os.chmod(path, mode)
 
@@ -2433,12 +2583,32 @@ class StandIn:
     def __init__(self, account: Path):
         self.account = account
         self.said: list = []  # what the upload would have told
-        self.faults: set = set()  # what fails once: 'wipe' the server's deleting, or a step by its name
+        # What fails once: 'wipe' the server's deleting, or a step by its name. 'elsewhere' lasts: the site
+        # serves another folder than this one.
+        self.faults: set = set()
         self.trials = None  # called before and after every step the server takes
+        self.running = None  # the lock that a scheduled task holds until the upload says that it waits
+        self.waited = False  # whether that was said with nothing deleted yet
 
     def say(self, text: str) -> None:
         self.said.append(text)
         note(f'rehearsal: {text}')
+        if self.running and text.startswith('Waiting for a scheduled task'):
+            app = self.account / 'wirechat-app'
+            self.waited = (app / '.env').is_file() and (app / 'storage' / 'framework' / 'maintenance.php').is_file()
+            self.running.close()
+            self.running = None
+
+    def front(self, script: Path, url: str) -> Reply:
+        """The status and the body that the front controller answers an address with."""
+        request = ('$_SERVER["REQUEST_URI"] = $argv[2]; register_shutdown_function(static function () { '
+                   'echo "\\n", (int) http_response_code(); }); require $argv[1];')
+        address = urlsplit(url)
+        uri = (address.path or '/') + (f'?{address.query}' if address.query else '')
+        answer = run([TOOLS['php'], '-r', request, '--', script, uri], 'checking the server package',
+                     cwd=self.account, quiet=True)
+        body, _, status = answer.rpartition(b'\n')
+        return Reply(int(status), {}, body)
 
     def php(self, script: Path, form: dict) -> Reply:
         request = ('$_SERVER["REQUEST_METHOD"] = "POST"; $_SERVER["HTTPS"] = "on"; '
@@ -2456,8 +2626,20 @@ class StandIn:
         name = unquote(address.path).lstrip('/')
         if name.startswith(('.', 'wirechat-app/')):
             return Reply(403, {}, b'')
+        if 'elsewhere' in self.faults and name.startswith('wc-canary-'):
+            return Reply(404, {}, b'')
+        # The scheduled tasks are not run: they need a database.
+        if name == 'cron/run' and (self.account / 'wc-cron.php').is_file():
+            return Reply(204, {}, b'')
         file = self.account / name
         if not file.is_file():
+            # What is no file goes to the front controller, as the rules say. It is run only where it cannot
+            # reach the application: the stand-in of an update, or behind the maintenance file.
+            front = self.account / 'index.php'
+            if form is None and front.is_file() and (
+                    front.read_bytes() == server_file('closed.php')
+                    or (self.account / 'wirechat-app' / 'storage' / 'framework' / 'maintenance.php').is_file()):
+                return self.front(front, url)
             return Reply(404, {}, b'')
         if form is None:
             return Reply(200, {}, file.read_bytes()) if name.endswith('.txt') else Reply(403, {}, b'')
@@ -2628,6 +2810,34 @@ def install(remote: Remote, settings: Settings, files: dict, local: dict, key_fi
                     remote.delete(path)
 
 
+def names_the_site(remote: Remote, settings: Settings, web: str) -> bool:
+    """Whether a web folder holds the rules that a deploy wrote for this site's host name."""
+    rules = remote.get(posixpath.join(web, '.htaccess')) or b''
+    host = re.escape(urlsplit(settings.site).netloc)
+    return b'# wc-deploy begin' in rules and f'RewriteCond %{{HTTP_HOST}} !^{host}\\.?('.encode() in rules
+
+
+def served_by_site(remote: Remote, settings: Settings, web: str) -> bool:
+    """Whether the site serves this web folder, proved without taking any room: one of its files is asked for
+    under a name that nobody else has, and then gets its own name back."""
+    for name in ('favicon.ico', 'manifest.json', 'sw.js', 'index.php'):
+        path = posixpath.join(web, name)
+        content = remote.get(path)
+        if content is None:
+            continue
+        probe = posixpath.join(web, f'wc-canary-{secrets.token_hex(12)}.txt')
+        try:
+            remote.patiently(lambda ftp: ftp.rename(path, probe))
+        except REFUSALS:
+            return False
+        try:
+            reply = fetch(f'{settings.site}/{posixpath.basename(probe)}')
+        finally:
+            remote.patiently(lambda ftp: ftp.rename(probe, path))
+        return reply.status == 200 and reply.body == content
+    return False
+
+
 def look_before_wiping(remote: Remote, settings: Settings) -> tuple:
     """What can refuse a run is asked while everything is still there: whose account this is, that the site
     is served from it and that its PHP can run the application. Returns the web folder, the application
@@ -2636,11 +2846,12 @@ def look_before_wiping(remote: Remote, settings: Settings) -> tuple:
     try:
         web, skew, _ = find_web_folder(remote, settings)
     except AccountFull:
-        # A full account takes no test file. The deploy's own rules in the home folder say where the site is.
-        if b'wc-deploy' not in (remote.get(posixpath.join(remote.home, '.htaccess')) or b''):
+        # A full account takes no test file. The home folder then has to carry the rules of this very site,
+        # and the site has to show that it serves them: another full account is left as it is.
+        web, skew = remote.home, 0.0
+        if not (names_the_site(remote, settings, web) and served_by_site(remote, settings, web)):
             raise
         say('The hosting account is full. Deleting needs no room, so it is emptied first.')
-        web, skew = remote.home, 0.0
     else:
         try:
             judge_host(ask_host(remote, settings, web, '.', skew), needed_extensions(), room_needed())
@@ -2715,19 +2926,33 @@ def check_health(settings: Settings) -> str:
     return key
 
 
+def server_minute(remote: Remote, app: str, name: str):
+    """The minute that a file of the scheduled tasks on the server holds, or None."""
+    # Read while it is being written, the file comes short.
+    with contextlib.suppress(Stop):
+        value = remote.get(posixpath.join(app, '.deploy', name)) or b''
+        if value.isdigit():
+            return int(value)
+    return None
+
+
 def check_cron(remote: Remote, settings: Settings, app: str) -> None:
     """The address the panel's cron job asks every minute: it answers nothing, and its tasks end."""
     address = f'{settings.site}/cron/run'
-    # The answer comes before the work: a whole run leaves a stamp behind, and the maintenance step
-    # of this deploy removed the old one. Asked again, as this minute may have been taken before it.
-    stamp = posixpath.join(app, '.deploy/cron.done')
+    # The answer comes before the work: a whole run leaves a stamp behind. Only one of a minute that was
+    # taken since the first request counts, as a run from before the wipe may still write its older one.
+    # Asked again, as this minute may have been taken before the request.
+    taken = None
     for _ in range(18):
         reply = fetch(address)
         if reply.status != 204 or reply.body:
             raise Stop(
                 f'Look into storage/logs on the server: /cron/run answers {reply.status} instead of an empty 204.')
-        time.sleep(5)
-        if (remote.get(stamp) or b'').isdigit():
+        if taken is None:
+            taken = server_minute(remote, app, 'cron.minute')
+        time.sleep(CRON_WAIT)
+        done = server_minute(remote, app, 'cron.done')
+        if taken is not None and done is not None and done >= taken:
             return
     say('WARNING: the scheduled tasks on the server did not come to an end; look into storage/logs there.')
 
@@ -2736,23 +2961,14 @@ def check_panel_cron(remote: Remote, settings: Settings, app: str) -> None:
     """Whether the panel's cron job asks for the tasks by itself. Nothing is requested from here: a run
     that ends for a minute later than the last one taken so far was asked for by somebody else."""
     address = f'{settings.site}/cron/run'
-
-    def minute(name: str):
-        # Read while it is being written, the file comes short.
-        with contextlib.suppress(Stop):
-            value = remote.get(posixpath.join(app, '.deploy', name)) or b''
-            if value.isdigit():
-                return int(value)
-        return None
-
     say('Waiting up to 3 minutes for the cron job of the hosting panel to run the tasks by itself…')
     taken = None
     for _ in range(19):
         # Every request of this deploy was made before this is read: none has a later minute.
         if taken is None:
-            taken = minute('cron.minute')
+            taken = server_minute(remote, app, 'cron.minute')
         time.sleep(10)
-        done = minute('cron.done')
+        done = server_minute(remote, app, 'cron.done')
         if taken is not None and done is not None and done > taken:
             say('Scheduled tasks run: the cron job of the hosting panel starts them.')
             return
@@ -2890,20 +3106,38 @@ def read_live(settings: Settings) -> tuple:
     return key.get('key') or None, release if isinstance(release.get('code'), int) else None
 
 
-def published(settings: Settings):
-    """The highest release this site was seen to offer or was given, as remembered here, or None."""
+def remembered(settings: Settings) -> dict:
+    """What earlier runs noted of this site: PUBLISHED, or nothing."""
     try:
         record = json.loads(PUBLISHED.read_text(encoding='utf-8'))
-        return record if record['site'] == settings.site and isinstance(record['code'], int) else None
+        return record if record['site'] == settings.site else {}
     except (OSError, ValueError, KeyError, TypeError):
-        return None
+        return {}
 
 
-def remember_release(settings: Settings, release) -> None:
-    held = published(settings)
-    if release and (held is None or release['code'] >= held['code']):
-        record = {'site': settings.site, 'code': release['code'], 'sha256': release.get('sha256')}
+def published(settings: Settings):
+    """The highest release this site was seen to offer or was given, as remembered here, or None."""
+    record = remembered(settings)
+    return record if isinstance(record.get('code'), int) else None
+
+
+def remember_release(settings: Settings, release, identity: str | None = None) -> None:
+    record = remembered(settings) or {'site': settings.site}
+    if release and release['code'] >= (published(settings) or release)['code']:
+        record.update(code=release['code'], sha256=release.get('sha256'))
+    if identity:
+        record['identity'] = identity
+    if len(record) > 1:
         PUBLISHED.write_text(json.dumps(record), encoding='utf-8')
+
+
+def pinned_identity(settings: Settings):
+    """The identity key the app was last built with for this site, which its phones hold on to, or None."""
+    try:
+        site, identity = (ROOT / 'android' / '.local' / 'identity').read_text(encoding='utf-8').split()
+    except (OSError, ValueError):
+        return None
+    return identity if site == settings.site else None
 
 
 def outnumber(floor, folder: Path) -> None:
@@ -2963,8 +3197,15 @@ def prepare_app(settings: Settings, identity: str):
     if key is not None and key != identity:
         raise Stop('The site gives out another identity key than this Mac holds, and installed apps would refuse '
                    'the server. Nothing was deleted: check storage/app/private/android/identity.key.')
+    # Where the site does not say, as after a run that did not finish: what it gave out before.
+    known = remembered(settings).get('identity') or pinned_identity(settings)
+    if key is None and known is not None and known != identity:
+        raise Stop('This Mac holds another identity key than the apps of the site were built with, and they would '
+                   'refuse the server. Nothing was deleted: put storage/app/private/android/identity.key back. If it '
+                   'is lost for good, delete .deploy/published.json and android/.local/identity; every phone then '
+                   'has to install the app again.')
     # Written before the site is emptied: a later run cannot ask it.
-    remember_release(settings, release)
+    remember_release(settings, release, key)
     try:
         return build_apk(settings, identity)
     except Stop as problem:
@@ -2991,7 +3232,7 @@ def publish_app(remote: Remote, settings: Settings, app: str, identity: str, bui
     download = fetch(settings.site + '/android/Wirechat.apk')
     if offered.status != 200 or offered.json() != release or digest(download.body) != release['sha256']:
         raise Stop('Run deploy.command again: the site does not offer the new version of the app.')
-    remember_release(settings, release)
+    remember_release(settings, release, identity)
 
 
 # --- the run -------------------------------------------------------------------------------
@@ -3021,7 +3262,7 @@ def gates(settings: Settings) -> tuple:
             and gate('commit', 'the commit to send', pin_commit):
         for template in ('probe.php', 'runner.php', 'wipe.php'):
             gate(template, f'the PHP script {template}', lambda: lint(render(template, {})))
-        for template in ('index.php', 'cron.php'):
+        for template in ('index.php', 'cron.php', 'closed.php'):
             gate(template, f'the PHP script {template}',
                  lambda: lint(public_script(template, '..')))
         # Never a refusal: it says what stays behind.

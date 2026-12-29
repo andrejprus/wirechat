@@ -6,7 +6,8 @@ declare(strict_types=1);
  * wc-deploy: empties the folder this file lies in, before everything is uploaded again.
  * deploy/deploy.py puts it there under a random name and asks it with a secret, again
  * and again while it answers that more is left; it deletes itself with the last answer.
- * Nothing outside its own folder is touched, and no link is followed: a link itself goes.
+ * While a run of the scheduled tasks is at work it deletes nothing and answers busy.
+ * Nothing outside its own folder is deleted, and no link is followed: a link itself goes.
  */
 $job = json_decode((string) base64_decode('__JOB__'), true);
 $token = $_POST['token'] ?? null;
@@ -87,6 +88,32 @@ function wc_wipe(string $path, array $keep, int $until, int $most, int &$removed
 }
 
 $root = __DIR__;
+
+// A run of the scheduled tasks holds a lock while it works (cron.php). None starts any
+// more, as wc-cron.php is gone, and the maintenance file makes this one end after the
+// task at hand.
+foreach ($job['apps'] as $name) {
+    $app = $root.'/'.$name;
+    $lock = is_file($app.'/.deploy/cron.lock') ? @fopen($app.'/.deploy/cron.lock', 'r') : false;
+
+    if ($lock === false) {
+        continue;
+    }
+
+    if (! flock($lock, LOCK_EX | LOCK_NB)) {
+        $closed = $app.'/storage/framework/maintenance.php';
+
+        if (is_dir(dirname($closed)) && ! is_file($closed)) {
+            @file_put_contents($closed, "<?php\n// wc-deploy\nhttp_response_code(503);\nexit('Updating.');\n");
+        }
+
+        echo json_encode(['ok' => true, 'busy' => true, 'more' => true, 'removed' => 0]);
+        exit;
+    }
+
+    fclose($lock);
+}
+
 $keep = [__FILE__ => true];
 
 foreach ($job['keep'] as $name) {
