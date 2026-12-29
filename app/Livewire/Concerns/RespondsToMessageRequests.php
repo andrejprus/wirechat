@@ -2,8 +2,7 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
-use Wirechat\Wirechat\Actions\Chats\AcceptMessageRequest;
-use Wirechat\Wirechat\Actions\Chats\DismissMessageRequest;
+use Wirechat\Wirechat\Actions\Chats\AnswerMessageRequest;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Ui\Presenters\ChatFooterPresenter;
 
@@ -26,13 +25,9 @@ trait RespondsToMessageRequests
 
     public function acceptMessageRequest(): void
     {
-        abort_unless(auth()->check(), 401);
-        abort_unless($this->panel()->hasMessageRequests(), 404);
-        abort_unless($this->canRespondToMessageRequest, 403);
-
-        $request = $this->conversation->pendingMessageRequestFor($this->auth);
-
-        app(AcceptMessageRequest::class)->handle($this->conversation, $this->auth, $request?->sender, $this->panel()->getId(), rescueTouch: true);
+        app(AnswerMessageRequest::class)->accept(
+            $this->panel(), $this->auth, $this->conversation, fn (): bool => $this->canRespondToMessageRequest,
+        );
 
         $this->refreshConversationContext();
         $this->refreshConversationList(Chats::class);
@@ -41,17 +36,8 @@ trait RespondsToMessageRequests
 
     public function dismissMessageRequest()
     {
-        abort_unless(auth()->check(), 401);
-        abort_unless($this->panel()->hasMessageRequests(), 404);
-        abort_unless($this->canRespondToMessageRequest, 403);
-
-        $request = $this->conversation->pendingMessageRequestFor($this->auth);
-
-        // False when another tab accepted or dismissed it first.
-        abort_unless(
-            app(DismissMessageRequest::class)->handle($this->conversation, $this->auth, $request?->sender, $this->panel()->getId()),
-            404,
-            __('wirechat::errors.request_not_found'),
+        app(AnswerMessageRequest::class)->dismiss(
+            $this->panel(), $this->auth, $this->conversation, fn (): bool => $this->canRespondToMessageRequest,
         );
 
         $this->notifyDone(__('wirechat::chat.message_request.messages.dismissed'));
