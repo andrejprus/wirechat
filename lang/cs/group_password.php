@@ -2,15 +2,15 @@
 
 return [
     'label' => 'Heslo',
-    'optional' => 'Nepovinné: kdo se připojí přes pozvánkový odkaz, musí ho zadat',
+    'optional' => 'Nepovinné: kdo se připojuje sám, musí ho zadat',
     'title' => 'Heslo místnosti',
     'on' => 'K připojení je nutné heslo',
     'off' => 'Bez hesla',
-    'hint' => 'Kdo se připojí přes pozvánkový odkaz, musí ho zadat. Stávající členové zůstávají a lidé přidaní členem heslo nepotřebují.',
+    'hint' => 'Kdo se připojuje sám, musí ho zadat. Stávající členové zůstávají a lidé přidaní členem heslo nepotřebují.',
     'new' => 'Nové heslo',
     'save' => 'Uložit heslo',
     'remove' => 'Odebrat heslo',
-    'remove_confirm' => 'Odebrat heslo? Kdokoli s pozvánkovým odkazem se pak připojí bez něj.',
+    'remove_confirm' => 'Odebrat heslo? Kdo se připojuje sám, ho pak už nebude potřebovat.',
     'saved' => 'Heslo uloženo',
     'removed' => 'Heslo odebráno',
     'set' => 'Heslo je nastaveno',

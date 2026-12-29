@@ -2,15 +2,15 @@
 
 return [
     'label' => 'Lösenord',
-    'optional' => 'Valfritt: den som går med via en inbjudningslänk måste ange det',
+    'optional' => 'Valfritt: den som går med på egen hand måste ange det',
     'title' => 'Rummets lösenord',
     'on' => 'Lösenord krävs för att gå med',
     'off' => 'Inget lösenord',
-    'hint' => 'Den som går med via en inbjudningslänk måste ange det. Nuvarande medlemmar stannar och personer som läggs till av en medlem behöver det inte.',
+    'hint' => 'Den som går med på egen hand måste ange det. Nuvarande medlemmar stannar och personer som läggs till av en medlem behöver det inte.',
     'new' => 'Nytt lösenord',
     'save' => 'Spara lösenord',
     'remove' => 'Ta bort lösenord',
-    'remove_confirm' => 'Ta bort lösenordet? Alla med en inbjudningslänk kan då gå med utan det.',
+    'remove_confirm' => 'Ta bort lösenordet? Den som går med på egen hand behöver det då inte längre.',
     'saved' => 'Lösenordet har sparats',
     'removed' => 'Lösenordet har tagits bort',
     'set' => 'Ett lösenord är angivet',

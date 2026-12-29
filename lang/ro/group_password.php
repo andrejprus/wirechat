@@ -2,15 +2,15 @@
 
 return [
     'label' => 'Parolă',
-    'optional' => 'Opțional: cine intră printr-un link de invitație trebuie să o introducă',
+    'optional' => 'Opțional: cine intră din proprie inițiativă trebuie să o introducă',
     'title' => 'Parola camerei',
     'on' => 'Pentru alăturare este necesară parola',
     'off' => 'Fără parolă',
-    'hint' => 'Cine intră printr-un link de invitație trebuie să o introducă. Membrii actuali rămân, iar persoanele adăugate de un membru nu au nevoie de parolă.',
+    'hint' => 'Cine intră din proprie inițiativă trebuie să o introducă. Membrii actuali rămân, iar persoanele adăugate de un membru nu au nevoie de parolă.',
     'new' => 'Parolă nouă',
     'save' => 'Salvează parola',
     'remove' => 'Elimină parola',
-    'remove_confirm' => 'Eliminați parola? Oricine are un link de invitație se va putea alătura fără ea.',
+    'remove_confirm' => 'Eliminați parola? Cine intră din proprie inițiativă nu va mai avea nevoie de ea.',
     'saved' => 'Parola a fost salvată',
     'removed' => 'Parola a fost eliminată',
     'set' => 'Este setată o parolă',

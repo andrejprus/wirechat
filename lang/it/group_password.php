@@ -2,15 +2,15 @@
 
 return [
     'label' => 'Password',
-    'optional' => 'Facoltativa: chi entra tramite un link di invito dovrà inserirla',
+    'optional' => 'Facoltativa: chi entra da sé dovrà inserirla',
     'title' => 'Password della stanza',
     'on' => 'Password necessaria per entrare',
     'off' => 'Nessuna password',
-    'hint' => 'Chi entra tramite un link di invito deve inserirla. I membri attuali restano e le persone aggiunte da un membro non ne hanno bisogno.',
+    'hint' => 'Chi entra da sé deve inserirla. I membri attuali restano e le persone aggiunte da un membro non ne hanno bisogno.',
     'new' => 'Nuova password',
     'save' => 'Salva password',
     'remove' => 'Rimuovi password',
-    'remove_confirm' => 'Rimuovere la password? Chiunque abbia un link di invito potrà entrare senza.',
+    'remove_confirm' => 'Rimuovere la password? Chi entra da sé non ne avrà più bisogno.',
     'saved' => 'Password salvata',
     'removed' => 'Password rimossa',
     'set' => 'È impostata una password',

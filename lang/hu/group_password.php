@@ -2,15 +2,15 @@
 
 return [
     'label' => 'Jelszó',
-    'optional' => 'Nem kötelező: aki meghívólinkkel csatlakozik, annak meg kell adnia',
+    'optional' => 'Nem kötelező: aki maga csatlakozik, annak meg kell adnia',
     'title' => 'A szoba jelszava',
     'on' => 'A csatlakozáshoz jelszó kell',
     'off' => 'Nincs jelszó',
-    'hint' => 'Aki meghívólinkkel csatlakozik, annak meg kell adnia. A jelenlegi tagok maradnak, a tag által hozzáadottaknak nem kell jelszó.',
+    'hint' => 'Aki maga csatlakozik, annak meg kell adnia. A jelenlegi tagok maradnak, a tag által hozzáadottaknak nem kell jelszó.',
     'new' => 'Új jelszó',
     'save' => 'Jelszó mentése',
     'remove' => 'Jelszó eltávolítása',
-    'remove_confirm' => 'Eltávolítja a jelszót? Ezután bárki, akinek van meghívólinkje, jelszó nélkül csatlakozhat.',
+    'remove_confirm' => 'Eltávolítja a jelszót? Aki maga csatlakozik, annak ezután nem lesz rá szüksége.',
     'saved' => 'Jelszó mentve',
     'removed' => 'Jelszó eltávolítva',
     'set' => 'Jelszó van beállítva',

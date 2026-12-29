@@ -2,15 +2,15 @@
 
 return [
     'label' => 'Mật khẩu',
-    'optional' => 'Không bắt buộc: người tham gia qua liên kết mời sẽ phải nhập',
+    'optional' => 'Không bắt buộc: người tự tham gia sẽ phải nhập',
     'title' => 'Mật khẩu phòng',
     'on' => 'Cần mật khẩu để tham gia',
     'off' => 'Không có mật khẩu',
-    'hint' => 'Người tham gia qua liên kết mời phải nhập mật khẩu. Thành viên hiện tại vẫn ở lại, và người được thành viên thêm vào không cần mật khẩu.',
+    'hint' => 'Người tự tham gia phải nhập mật khẩu. Thành viên hiện tại vẫn ở lại, và người được thành viên thêm vào không cần mật khẩu.',
     'new' => 'Mật khẩu mới',
     'save' => 'Lưu mật khẩu',
     'remove' => 'Xóa mật khẩu',
-    'remove_confirm' => 'Xóa mật khẩu? Bất kỳ ai có liên kết mời đều có thể tham gia mà không cần mật khẩu.',
+    'remove_confirm' => 'Xóa mật khẩu? Người tự tham gia sẽ không cần mật khẩu nữa.',
     'saved' => 'Đã lưu mật khẩu',
     'removed' => 'Đã xóa mật khẩu',
     'set' => 'Đã đặt mật khẩu',

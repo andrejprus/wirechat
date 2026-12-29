@@ -2,15 +2,15 @@
 
 return [
     'label' => 'Parole',
-    'optional' => 'Neobligāti: tiem, kas pievienojas ar ielūguma saiti, tā būs jāievada',
+    'optional' => 'Neobligāti: tiem, kas pievienojas paši, tā būs jāievada',
     'title' => 'Istabas parole',
     'on' => 'Lai pievienotos, vajadzīga parole',
     'off' => 'Bez paroles',
-    'hint' => 'Tiem, kas pievienojas ar ielūguma saiti, tā jāievada. Esošie dalībnieki paliek, un dalībnieka pievienotiem cilvēkiem parole nav vajadzīga.',
+    'hint' => 'Tiem, kas pievienojas paši, tā jāievada. Esošie dalībnieki paliek, un dalībnieka pievienotiem cilvēkiem parole nav vajadzīga.',
     'new' => 'Jauna parole',
     'save' => 'Saglabāt paroli',
     'remove' => 'Noņemt paroli',
-    'remove_confirm' => 'Noņemt paroli? Ikviens ar ielūguma saiti varēs pievienoties bez tās.',
+    'remove_confirm' => 'Noņemt paroli? Tiem, kas pievienojas paši, tā vairs nebūs vajadzīga.',
     'saved' => 'Parole saglabāta',
     'removed' => 'Parole noņemta',
     'set' => 'Parole ir iestatīta',

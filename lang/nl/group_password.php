@@ -2,15 +2,15 @@
 
 return [
     'label' => 'Wachtwoord',
-    'optional' => 'Optioneel: wie via een uitnodigingslink deelneemt, moet het invoeren',
+    'optional' => 'Optioneel: wie zelf deelneemt, moet het invoeren',
     'title' => 'Ruimtewachtwoord',
     'on' => 'Wachtwoord nodig om deel te nemen',
     'off' => 'Geen wachtwoord',
-    'hint' => 'Wie via een uitnodigingslink deelneemt, moet het invoeren. Huidige leden blijven en mensen die door een lid worden toegevoegd hebben geen wachtwoord nodig.',
+    'hint' => 'Wie zelf deelneemt, moet het invoeren. Huidige leden blijven en mensen die door een lid worden toegevoegd hebben geen wachtwoord nodig.',
     'new' => 'Nieuw wachtwoord',
     'save' => 'Wachtwoord opslaan',
     'remove' => 'Wachtwoord verwijderen',
-    'remove_confirm' => 'Wachtwoord verwijderen? Iedereen met een uitnodigingslink kan dan zonder wachtwoord deelnemen.',
+    'remove_confirm' => 'Wachtwoord verwijderen? Wie zelf deelneemt, heeft het dan niet meer nodig.',
     'saved' => 'Wachtwoord opgeslagen',
     'removed' => 'Wachtwoord verwijderd',
     'set' => 'Er is een wachtwoord ingesteld',

@@ -2,15 +2,15 @@
 
 return [
     'label' => 'Palavra-passe',
-    'optional' => 'Opcional: quem entrar através de uma ligação de convite terá de a introduzir',
+    'optional' => 'Opcional: quem entrar por iniciativa própria terá de a introduzir',
     'title' => 'Palavra-passe da sala',
     'on' => 'Palavra-passe necessária para entrar',
     'off' => 'Sem palavra-passe',
-    'hint' => 'Quem entrar através de uma ligação de convite tem de a introduzir. Os membros atuais permanecem e quem for adicionado por um membro não precisa dela.',
+    'hint' => 'Quem entrar por iniciativa própria tem de a introduzir. Os membros atuais permanecem e quem for adicionado por um membro não precisa dela.',
     'new' => 'Nova palavra-passe',
     'save' => 'Guardar palavra-passe',
     'remove' => 'Remover palavra-passe',
-    'remove_confirm' => 'Remover a palavra-passe? Qualquer pessoa com uma ligação de convite poderá entrar sem ela.',
+    'remove_confirm' => 'Remover a palavra-passe? Quem entrar por iniciativa própria deixará de precisar dela.',
     'saved' => 'Palavra-passe guardada',
     'removed' => 'Palavra-passe removida',
     'set' => 'Está definida uma palavra-passe',

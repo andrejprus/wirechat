@@ -2,15 +2,15 @@
 
 return [
     'label' => 'Contraseña',
-    'optional' => 'Opcional: quien se una mediante un enlace de invitación deberá introducirla',
+    'optional' => 'Opcional: quien se una por su cuenta deberá introducirla',
     'title' => 'Contraseña de la sala',
     'on' => 'Se necesita contraseña para unirse',
     'off' => 'Sin contraseña',
-    'hint' => 'Quien se una mediante un enlace de invitación debe introducirla. Los miembros actuales permanecen y quienes añada un miembro no la necesitan.',
+    'hint' => 'Quien se una por su cuenta debe introducirla. Los miembros actuales permanecen y quienes añada un miembro no la necesitan.',
     'new' => 'Nueva contraseña',
     'save' => 'Guardar contraseña',
     'remove' => 'Quitar contraseña',
-    'remove_confirm' => '¿Quitar la contraseña? Cualquiera con un enlace de invitación podrá unirse sin ella.',
+    'remove_confirm' => '¿Quitar la contraseña? Quien se una por su cuenta ya no la necesitará.',
     'saved' => 'Contraseña guardada',
     'removed' => 'Contraseña quitada',
     'set' => 'Hay una contraseña definida',

@@ -2,15 +2,15 @@
 
 return [
     'label' => 'Slaptažodis',
-    'optional' => 'Neprivaloma: jungiantis per kvietimo nuorodą reikės jį įvesti',
+    'optional' => 'Neprivaloma: jungiantis savarankiškai reikės jį įvesti',
     'title' => 'Kambario slaptažodis',
     'on' => 'Norint prisijungti reikia slaptažodžio',
     'off' => 'Be slaptažodžio',
-    'hint' => 'Jungiantis per kvietimo nuorodą reikia jį įvesti. Esami nariai lieka, o nario pridėtiems žmonėms slaptažodžio nereikia.',
+    'hint' => 'Jungiantis savarankiškai reikia jį įvesti. Esami nariai lieka, o nario pridėtiems žmonėms slaptažodžio nereikia.',
     'new' => 'Naujas slaptažodis',
     'save' => 'Išsaugoti slaptažodį',
     'remove' => 'Pašalinti slaptažodį',
-    'remove_confirm' => 'Pašalinti slaptažodį? Visi, turintys kvietimo nuorodą, galės prisijungti be jo.',
+    'remove_confirm' => 'Pašalinti slaptažodį? Jungiantis savarankiškai jo nebereikės.',
     'saved' => 'Slaptažodis išsaugotas',
     'removed' => 'Slaptažodis pašalintas',
     'set' => 'Slaptažodis nustatytas',

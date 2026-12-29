@@ -2,15 +2,15 @@
 
 return [
     'label' => 'Passwort',
-    'optional' => 'Optional: Wer über einen Einladungslink beitritt, muss es eingeben',
+    'optional' => 'Optional: Wer selbst beitritt, muss es eingeben',
     'title' => 'Raumpasswort',
     'on' => 'Passwort zum Beitreten erforderlich',
     'off' => 'Kein Passwort',
-    'hint' => 'Wer über einen Einladungslink beitritt, muss es eingeben. Aktuelle Mitglieder bleiben, und von Mitgliedern hinzugefügte Personen brauchen kein Passwort.',
+    'hint' => 'Wer selbst beitritt, muss es eingeben. Aktuelle Mitglieder bleiben, und von Mitgliedern hinzugefügte Personen brauchen kein Passwort.',
     'new' => 'Neues Passwort',
     'save' => 'Passwort speichern',
     'remove' => 'Passwort entfernen',
-    'remove_confirm' => 'Passwort entfernen? Alle mit einem Einladungslink können dann ohne Passwort beitreten.',
+    'remove_confirm' => 'Passwort entfernen? Wer selbst beitritt, braucht es dann nicht mehr.',
     'saved' => 'Passwort gespeichert',
     'removed' => 'Passwort entfernt',
     'set' => 'Ein Passwort ist festgelegt',

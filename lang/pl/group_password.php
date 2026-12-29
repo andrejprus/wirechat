@@ -2,15 +2,15 @@
 
 return [
     'label' => 'Hasło',
-    'optional' => 'Opcjonalnie: osoby dołączające przez link z zaproszeniem będą musiały je podać',
+    'optional' => 'Opcjonalnie: osoby dołączające samodzielnie będą musiały je podać',
     'title' => 'Hasło pokoju',
     'on' => 'Do dołączenia wymagane jest hasło',
     'off' => 'Bez hasła',
-    'hint' => 'Osoby dołączające przez link z zaproszeniem muszą je podać. Obecni członkowie zostają, a osoby dodane przez członka nie potrzebują hasła.',
+    'hint' => 'Osoby dołączające samodzielnie muszą je podać. Obecni członkowie zostają, a osoby dodane przez członka nie potrzebują hasła.',
     'new' => 'Nowe hasło',
     'save' => 'Zapisz hasło',
     'remove' => 'Usuń hasło',
-    'remove_confirm' => 'Usunąć hasło? Każdy, kto ma link z zaproszeniem, będzie mógł dołączyć bez niego.',
+    'remove_confirm' => 'Usunąć hasło? Osoby dołączające samodzielnie nie będą go już potrzebować.',
     'saved' => 'Hasło zapisane',
     'removed' => 'Hasło usunięte',
     'set' => 'Hasło jest ustawione',

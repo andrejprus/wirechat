@@ -2,15 +2,15 @@
 
 return [
     'label' => 'Kata sandi',
-    'optional' => 'Opsional: orang yang bergabung lewat tautan undangan harus memasukkannya',
+    'optional' => 'Opsional: orang yang bergabung sendiri harus memasukkannya',
     'title' => 'Kata sandi ruang',
     'on' => 'Perlu kata sandi untuk bergabung',
     'off' => 'Tanpa kata sandi',
-    'hint' => 'Orang yang bergabung lewat tautan undangan harus memasukkannya. Anggota saat ini tetap, dan orang yang ditambahkan anggota tidak memerlukan kata sandi.',
+    'hint' => 'Orang yang bergabung sendiri harus memasukkannya. Anggota saat ini tetap, dan orang yang ditambahkan anggota tidak memerlukan kata sandi.',
     'new' => 'Kata sandi baru',
     'save' => 'Simpan kata sandi',
     'remove' => 'Hapus kata sandi',
-    'remove_confirm' => 'Hapus kata sandi? Siapa pun yang punya tautan undangan akan bisa bergabung tanpanya.',
+    'remove_confirm' => 'Hapus kata sandi? Orang yang bergabung sendiri tidak akan memerlukannya lagi.',
     'saved' => 'Kata sandi disimpan',
     'removed' => 'Kata sandi dihapus',
     'set' => 'Kata sandi sudah disetel',

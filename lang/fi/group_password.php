@@ -2,15 +2,15 @@
 
 return [
     'label' => 'Salasana',
-    'optional' => 'Valinnainen: kutsulinkin kautta liittyvien on annettava se',
+    'optional' => 'Valinnainen: omatoimisesti liittyvien on annettava se',
     'title' => 'Huoneen salasana',
     'on' => 'Liittyminen vaatii salasanan',
     'off' => 'Ei salasanaa',
-    'hint' => 'Kutsulinkin kautta liittyvien on annettava salasana. Nykyiset jäsenet pysyvät, eivätkä jäsenen lisäämät tarvitse sitä.',
+    'hint' => 'Omatoimisesti liittyvien on annettava salasana. Nykyiset jäsenet pysyvät, eivätkä jäsenen lisäämät tarvitse sitä.',
     'new' => 'Uusi salasana',
     'save' => 'Tallenna salasana',
     'remove' => 'Poista salasana',
-    'remove_confirm' => 'Poistetaanko salasana? Kuka tahansa kutsulinkin saanut voi sitten liittyä ilman sitä.',
+    'remove_confirm' => 'Poistetaanko salasana? Omatoimisesti liittyvät eivät enää tarvitse sitä.',
     'saved' => 'Salasana tallennettu',
     'removed' => 'Salasana poistettu',
     'set' => 'Salasana on asetettu',

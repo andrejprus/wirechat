@@ -2,15 +2,15 @@
 
 return [
     'label' => 'Password',
-    'optional' => 'Optional: people who join through an invite link must enter it',
+    'optional' => 'Optional: people who join on their own must enter it',
     'title' => 'Room password',
     'on' => 'Password required to join',
     'off' => 'No password',
-    'hint' => 'People who join through an invite link must enter it. Current members stay, and people added by a member need no password.',
+    'hint' => 'People who join on their own must enter it. Current members stay, and people added by a member need no password.',
     'new' => 'New password',
     'save' => 'Save password',
     'remove' => 'Remove password',
-    'remove_confirm' => 'Remove the password? Anyone with an invite link will be able to join without it.',
+    'remove_confirm' => 'Remove the password? People who join on their own will no longer need it.',
     'saved' => 'Password saved',
     'removed' => 'Password removed',
     'set' => 'A password is set',

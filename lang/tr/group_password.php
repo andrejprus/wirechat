@@ -2,15 +2,15 @@
 
 return [
     'label' => 'Parola',
-    'optional' => 'İsteğe bağlı: davet bağlantısıyla katılanların girmesi gerekir',
+    'optional' => 'İsteğe bağlı: kendisi katılanların girmesi gerekir',
     'title' => 'Oda parolası',
     'on' => 'Katılmak için parola gerekli',
     'off' => 'Parola yok',
-    'hint' => 'Davet bağlantısıyla katılanların parolayı girmesi gerekir. Mevcut üyeler kalır; bir üyenin eklediği kişilerin parolaya ihtiyacı yoktur.',
+    'hint' => 'Kendisi katılanların parolayı girmesi gerekir. Mevcut üyeler kalır; bir üyenin eklediği kişilerin parolaya ihtiyacı yoktur.',
     'new' => 'Yeni parola',
     'save' => 'Parolayı kaydet',
     'remove' => 'Parolayı kaldır',
-    'remove_confirm' => 'Parola kaldırılsın mı? Davet bağlantısı olan herkes parolasız katılabilir.',
+    'remove_confirm' => 'Parola kaldırılsın mı? Kendisi katılanların artık parolaya ihtiyacı olmayacak.',
     'saved' => 'Parola kaydedildi',
     'removed' => 'Parola kaldırıldı',
     'set' => 'Bir parola belirlendi',
