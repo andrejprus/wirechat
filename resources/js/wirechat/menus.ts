@@ -26,7 +26,6 @@ export function moveChoice(event: KeyboardEvent) {
 
 export function wirechatDropdown() {
     let release: Stop | undefined;
-    let watching = false;
     let layer: ReturnType<typeof followLayer> | undefined;
     let unfollow: Stop | undefined;
     let unbind: Stop | undefined;
@@ -39,6 +38,10 @@ export function wirechatDropdown() {
             unbind = () => root.removeEventListener('keydown', walk);
             layer = followLayer(this.$el, () => { this.open = false; });
             this.$watch('open', () => {
+                if (!this.open) {
+                    release?.();
+                    release = undefined;
+                }
                 layer?.set(this.open);
                 this.fitMenu();
             });
@@ -57,23 +60,19 @@ export function wirechatDropdown() {
             fit();
             unfollow = followViewport(fit);
         },
+        messagePanel() {
+            return this.$root.querySelector<HTMLElement>(':scope > .wc-dropdown-panel[data-wc-message-menu]');
+        },
         openMessageMenu(event: CustomEvent<{ x: number; y: number }>) {
-            const menu = event.currentTarget as HTMLElement;
-            const { x, y } = event.detail;
-            if (!watching) {
-                watching = true;
-                this.$watch('open', () => {
-                    if (!this.open) {
-                        release?.();
-                        release = undefined;
-                    }
-                });
-            }
+            this.showMessageMenu(event.currentTarget as HTMLElement, event.detail.x, event.detail.y);
+        },
+        /** A message's menu lies in the top layer, at the pointer or beside its button. */
+        showMessageMenu(menu: HTMLElement, x: number, y: number, button?: HTMLElement) {
             this.open = true;
             this.$nextTick(() => {
                 if (!this.open || !menu.isConnected) return;
                 release?.();
-                const stop = positionMessageMenu(menu, x, y, () => { this.open = false; }, key => this.escapeDropdown(key));
+                const stop = positionMessageMenu(menu, x, y, () => { this.open = false; }, key => this.escapeDropdown(key), button);
                 const row = menu.closest('[data-message-id]')?.id;
                 const unmark = markMenuTarget(() => row ? document.getElementById(row) : null);
                 release = () => {
@@ -95,14 +94,19 @@ export function wirechatDropdown() {
         /** The arrow, Home and End keys walk the actions of a message's menu, also from its trigger. */
         walkMenu(event: KeyboardEvent) {
             if (!this.open || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-            const panel = this.$root.querySelector<HTMLElement>(':scope > .wc-dropdown-panel[data-wc-message-menu]');
+            const panel = this.messagePanel();
             const items = [...panel?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]') ?? []]
                 .filter(item => item.getClientRects().length > 0);
             const at = items.indexOf(document.activeElement as HTMLElement);
             const next = { ArrowDown: at + 1, ArrowUp: at < 0 ? -1 : at - 1, Home: 0, End: -1 }[event.key];
-            if (next === undefined || !items.length) return;
+            if (!panel || next === undefined || !items.length) return;
             event.preventDefault();
-            focusInPlace(items[(next + items.length) % items.length]);
+            const item = items[(next + items.length) % items.length]!;
+            focusInPlace(item);
+            // A menu taller than the screen scrolls to the item, and nothing behind it does.
+            const box = panel.getBoundingClientRect();
+            const shown = item.getBoundingClientRect();
+            panel.scrollTop += Math.min(0, shown.top - box.top) + Math.max(0, shown.bottom - box.bottom);
         },
         /** An attached menu flips above its trigger near the bottom edge. The joined corners follow it. */
         markSide() {
@@ -120,7 +124,10 @@ export function wirechatDropdown() {
             this.open = !this.open;
             // WebKit does not focus a clicked button. Escape has to start inside the
             // dropdown, or the widget around it takes the key and closes the chat.
-            if (this.open) this.focusTrigger();
+            if (!this.open) return;
+            this.focusTrigger();
+            const menu = this.messagePanel();
+            if (menu) this.showMessageMenu(menu, 0, 0, this.$refs.trigger);
         },
         escapeDropdown(event: KeyboardEvent) {
             if (!this.open) return;

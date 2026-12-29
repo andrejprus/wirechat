@@ -557,7 +557,6 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         color: #18181b;
     }
 
-    /* x-anchor still owns the ordinary three-dot dropdown. */
     /* A long press opens the chat's own menu, not the link preview of the browser. */
     [data-wc-chat] {
         -webkit-touch-callout: none;
@@ -663,12 +662,6 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
 
     .wc-message-action {
         @apply grid size-6 shrink-0 place-items-center rounded-md opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 motion-safe:transition motion-safe:hover:scale-110;
-    }
-
-    /* The history is a layer of its own (`contain`), so while the menu of a message is open the
-       whole history rises above the buttons that float over it. */
-    [data-wc-chat-body]:has(.wc-message-actions [aria-expanded='true']) {
-        z-index: 51;
     }
 
     @media (hover: none) {
@@ -2049,8 +2042,9 @@ $online: #22c55e;
         clip-path: inset(50%);
     }
 
-    /* An open menu lies in the top layer, so its buttons take no room behind it either. */
-    .wc-message-actions:has(:popover-open) {
+    /* An open menu lies in the top layer, so its buttons take no room behind it either.
+       A menu opened from its button keeps it. */
+    .wc-message-actions:has(:popover-open:not([data-wc-context-open='trigger'])) {
         @apply absolute size-px overflow-hidden;
         clip-path: inset(50%);
     }
@@ -3124,11 +3118,6 @@ $pair-offset: calc(var(--wc-tile) + var(--wc-album-gap));
 
     [data-wc-row-body] > .wc-message-actions {
         @apply absolute top-1 end-1 z-20;
-
-        // Its own layer would keep an open menu under the date chips.
-        &:has([aria-expanded='true']) {
-            z-index: 50;
-        }
     }
 
     .wc-attachment {

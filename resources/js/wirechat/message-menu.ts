@@ -111,12 +111,15 @@ function afterLeave(menu: HTMLElement, clear: Stop) {
 
 // Keep the real server-rendered actions under their message. The top layer
 // avoids clipping inside a contained, scrollable history (including widgets).
-export function positionMessageMenu(menu: HTMLElement, x: number, y: number, close: Stop, escape: (event: KeyboardEvent) => void): Stop {
+// A menu opens at the pointer, or beside the button that opened it.
+export function positionMessageMenu(menu: HTMLElement, x: number, y: number, close: Stop, escape: (event: KeyboardEvent) => void, button?: HTMLElement): Stop {
     leaving.get(menu)?.();
+    // Measured once, before the open menu changes how its row is laid out.
+    const at = button?.getBoundingClientRect() ?? new DOMRect(x, y);
     const controller = new AbortController();
     const options = { signal: controller.signal, capture: true };
     const viewport = window.visualViewport;
-    menu.dataset.wcContextOpen = '';
+    menu.dataset.wcContextOpen = button ? 'trigger' : '';
     if (typeof menu.showPopover === 'function') {
         menu.popover = 'manual';
         menu.showPopover();
@@ -135,21 +138,25 @@ export function positionMessageMenu(menu: HTMLElement, x: number, y: number, clo
             menu.style.removeProperty('--wc-menu-y');
         }
         const origin = menu.popover ? { left: 0, top: 0 } : menu.getBoundingClientRect();
-        const dx = bounded(x, left, menu.offsetWidth, width);
-        const dy = bounded(y + menu.offsetHeight + 16 > top + height ? y - menu.offsetHeight - 8 : y + 8, top, menu.offsetHeight, height);
+        const dx = bounded(button ? at.left + (at.width - menu.offsetWidth) / 2 : x, left, menu.offsetWidth, width);
+        const dy = bounded(at.bottom + menu.offsetHeight + 16 > top + height ? at.top - menu.offsetHeight - 8 : at.bottom + 8, top, menu.offsetHeight, height);
         menu.style.setProperty('--wc-menu-x', (dx - origin.left) + 'px');
         menu.style.setProperty('--wc-menu-y', (dy - origin.top) + 'px');
-        // It grows from the pointer.
-        menu.style.transformOrigin = `${x - dx}px ${y - dy}px`;
+        // It grows from the pointer or the button.
+        menu.style.transformOrigin = `${at.left + at.width / 2 - dx}px ${(dy < at.top ? at.top : at.bottom) - dy}px`;
     }
     position();
-    focusInPlace(menu);
+    // The keys of a menu opened from its button start there.
+    if (!button) focusInPlace(menu);
     // A read time can arrive after the menu opened and make it taller.
     const grown = new ResizeObserver(() => position());
     grown.observe(menu);
 
     const outside = (event: Event) => {
-        if (event.target instanceof Node && !menu.contains(event.target)) close();
+        if (!(event.target instanceof Node) || menu.contains(event.target)) return;
+        // The button closes its menu by its own click.
+        if (event.type === 'pointerdown' && button?.contains(event.target)) return;
+        close();
     };
     // A mobile browser may return focus to the document on touch release.
     window.addEventListener('keydown', event => {
