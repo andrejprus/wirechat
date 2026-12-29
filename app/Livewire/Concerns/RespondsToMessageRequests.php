@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 use Wirechat\Wirechat\Actions\Chats\AcceptMessageRequest;
 use Wirechat\Wirechat\Actions\Chats\DismissMessageRequest;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
+use Wirechat\Wirechat\Ui\Presenters\ChatFooterPresenter;
 
 /** Answering the message request of the open chat, and keeping up with what became of a waiting one. */
 trait RespondsToMessageRequests
@@ -16,16 +17,11 @@ trait RespondsToMessageRequests
         $this->canRespondToMessageRequest = false;
         $this->hasPendingOutgoingMessageRequest = false;
 
-        if (! $this->panel()->hasMessageRequests() || ! $this->conversation->isPrivate()) {
-            return;
-        }
-
-        $this->canRespondToMessageRequest = ! $this->authParticipant
-            && $this->conversation->hasPendingMessageRequestFor($this->auth);
-
-        $this->hasPendingOutgoingMessageRequest = (bool) $this->authParticipant
-            && $this->receiverParticipant === null
-            && $this->conversation->hasPendingMessageRequestFrom($this->auth);
+        $state = app(ChatFooterPresenter::class)->requestState(
+            $this->panel(), $this->auth, $this->conversation, $this->authParticipant, $this->receiverParticipant,
+        );
+        $this->canRespondToMessageRequest = $state['respond'];
+        $this->hasPendingOutgoingMessageRequest = $state['pending'];
     }
 
     public function acceptMessageRequest(): void

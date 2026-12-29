@@ -1,4 +1,4 @@
-@if ($canRespondToMessageRequest)
+@if ($footerNotice === 'request')
     <div class="border-t border-zinc-200 bg-zinc-50 px-4 py-4 dark:border-zinc-700 dark:bg-zinc-900">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -31,18 +31,18 @@
             </div>
         </div>
     </div>
-@elseif (! $canCompose)
-    <div @if ($selfReadOnly && ! $conversation->isGroup()) dusk="self-read-only" @endif
+@elseif (in_array($footerNotice, ['admins', 'self', 'unavailable'], true))
+    <div @if ($footerNotice === 'self') dusk="self-read-only" @endif
         class="dark:bg-[var(--wc-dark-secondary)] bg-[var(--wc-light-secondary)] w-full px-4 text-center text-gray-600 dark:text-gray-200 justify-center text-sm flex py-4">
-        @if ($conversation->isGroup())
+        @if ($footerNotice === 'admins')
             {{ __('wirechat::chat.labels.only_admins_can_send') }}
-        @elseif ($selfReadOnly)
+        @elseif ($footerNotice === 'self')
             {{ __('wirechat::chat.labels.self_read_only') }}
         @else
             {{ __('wirechat::chat.messages.replies_unavailable') }}
         @endif
     </div>
-@elseif ($hasPendingOutgoingMessageRequest)
+@elseif ($footerNotice === 'pending')
     <div class="border-t border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200">
         {{ __('wirechat::chat.message_request.labels.outgoing_notice') }}
     </div>
