@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Enums\GroupType;
 use Wirechat\Wirechat\Enums\ParticipantRole;
+use Wirechat\Wirechat\Events\ConversationAccessRevoked;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Participant;
@@ -277,6 +278,11 @@ class GroupManagement
                 'actionable_id' => $member->getKey(), 'actionable_type' => $member->getMorphClass(),
                 'actor_id' => $actor->getKey(), 'actor_type' => $actor->getMorphClass(), 'type' => $type,
             ]);
+
+            // Open sockets outlive the membership. A ban writes a removal first, so this is sent once.
+            if ($type === Actions::REMOVED_BY_ADMIN) {
+                ConversationAccessRevoked::for($member);
+            }
         }
 
         $member->forceFill(['role' => ParticipantRole::PARTICIPANT])->save();
