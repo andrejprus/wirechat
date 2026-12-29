@@ -100,6 +100,7 @@ use Wirechat\Wirechat\Support\SQLiteConnectionFactory;
 use Wirechat\Wirechat\Support\SQLiteDatabaseManager;
 use Wirechat\Wirechat\View\Composers\AppLayout;
 use Wirechat\Wirechat\View\Composers\AssetUrls;
+use Wirechat\Wirechat\View\Composers\AttachmentAccept;
 use Wirechat\Wirechat\View\Composers\AttachmentBubble;
 use Wirechat\Wirechat\View\Composers\AudioPlayer;
 use Wirechat\Wirechat\View\Composers\ChatFooter;
@@ -464,6 +465,8 @@ class WirechatServiceProvider extends ServiceProvider
         foreach ($composers as $view => $composer) {
             ViewFactory::composer("wirechat::livewire.{$view}", $composer);
         }
+
+        ViewFactory::composer(['wirechat::livewire.chat.partials.attach-menu', 'wirechat::livewire.chat.partials.previews'], AttachmentAccept::class);
 
         // Blade components and pages.
         foreach ([

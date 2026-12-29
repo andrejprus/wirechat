@@ -8,7 +8,7 @@
                 ::disabled="!!transfer.field || sending" @change="handleFileSelect($event)" type="file"
                 multiple
 
-                   accept="{{ collect($this->panel()->getFileMimes())->map(fn($ext) => '.' . $ext)->implode(',') }}"
+                   accept="{{ $fileAccept }}"
 
                    class="sr-only peer" />
 
@@ -34,7 +34,7 @@
                 wire:target="sendMessage"
                 ::disabled="!!transfer.field || sending" @change="handleFileSelect($event)" type="file"
                 multiple
-                   accept="{{ collect($this->panel()->getMediaUploadMimes())->map(fn($ext) => '.' . $ext)->implode(',') }}"
+                   accept="{{ $mediaAccept }}"
 
                    class="sr-only peer" />
 

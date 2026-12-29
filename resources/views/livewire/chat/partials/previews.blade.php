@@ -47,7 +47,7 @@
             class="shrink-0 cursor-pointer relative w-16 h-14 rounded-lg has-focus-visible:ring-2 has-focus-visible:ring-primary-500 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)] hover:bg-[var(--wc-light-primary)] dark:hover:bg-[var(--wc-dark-primary)] border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)] flex text-center justify-center">
             <x-wirechat::input wire:loading.attr="disabled" wire:target="sendMessage,_finishUpload,_removeUpload"
                 ::disabled="!!transfer.field || sending" @change="handleFileSelect($event)" type="file" multiple aria-label="{{ __('wirechat::chat.accessibility.add_media') }}"
-                accept="{{ collect($this->panel()->getMediaUploadMimes())->map(fn ($ext) => '.'.$ext)->implode(',') }}"
+                accept="{{ $mediaAccept }}"
                 class="sr-only" />
             <span class="m-auto">
                 <x-wirechat::icons.photo-solid class="w-7 h-7 text-gray-600 dark:text-gray-100" />
@@ -94,7 +94,7 @@
             class="cursor-pointer shrink-0 relative w-16 self-stretch rounded-lg has-focus-visible:ring-2 has-focus-visible:ring-primary-500 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] hover:border-[var(--wc-light-primary)] dark:hover:border-[var(--wc-dark-primary)] border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)] transition-colors flex text-center justify-center">
             <x-wirechat::input wire:loading.attr="disabled" wire:target="sendMessage,_finishUpload,_removeUpload"
                 ::disabled="!!transfer.field || sending" @change="handleFileSelect($event)" type="file" multiple aria-label="{{ __('wirechat::chat.accessibility.add_files') }}"
-                accept="{{ collect($this->panel()->getFileMimes())->map(fn ($ext) => '.'.$ext)->implode(',') }}"
+                accept="{{ $fileAccept }}"
                 class="sr-only" />
             <span class="m-auto">
                 <x-wirechat::glyph name="plus" bare class="w-6 h-6 dark:text-gray-50" stroke="1.5" />
