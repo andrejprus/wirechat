@@ -161,12 +161,6 @@ class ReplyMarks
             return;
         }
 
-        MessageDelivery::afterCommit($mark, static function () use ($mark, $panel): void {
-            try {
-                broadcast(new ReplyMarksUpdated($mark->conversation_id, $panel->getId()))->toOthers();
-            } catch (\Throwable $failure) {
-                MessageDelivery::reportFailure(ReplyMarksUpdated::class, $failure);
-            }
-        });
+        MessageDelivery::toOthers($mark, new ReplyMarksUpdated($mark->conversation_id, $panel->getId()));
     }
 }

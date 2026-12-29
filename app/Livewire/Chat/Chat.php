@@ -954,13 +954,7 @@ class Chat extends Component
             return;
         }
 
-        MessageDelivery::afterCommit($event->message, static function () use ($event): void {
-            try {
-                broadcast($event)->toOthers();
-            } catch (\Throwable $failure) {
-                MessageDelivery::reportFailure($event::class, $failure);
-            }
-        });
+        MessageDelivery::toOthers($event->message, $event);
     }
 
     private function messageGroupKey(Message $message): string
