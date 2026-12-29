@@ -20,8 +20,8 @@ class Person
     /** "<address>" stored beside a name, also where the string was cut inside it. */
     private const string BESIDE = '/\s*<([^<>]*@[^<>]*)(?:>|$)/u';
 
-    /** An address written as part of a name. */
-    private const string INSIDE = '/[^\s<>()\[\]:;,"]+@[^\s<>()\[\]:;,"]+\.[^\s<>()\[\]:;,".]+/u';
+    /** An address written as part of a name, with the brackets around it. */
+    private const string INSIDE = '/[(\[]?[^\s<>()\[\]:;,"]+@[^\s<>()\[\]:;,"]+\.[^\s<>()\[\]:;,".]+[)\]]?/u';
 
     /** @return ($user is null ? null : string) */
     public static function name(?User $user): ?string

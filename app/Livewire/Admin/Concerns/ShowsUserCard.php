@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Concerns;
 
 use App\Admin\Avatars;
 use App\Admin\Device;
+use App\Admin\Person;
 use App\Admin\Refs;
 use App\Admin\RoleAssignment;
 use App\Admin\SessionRegistry;
@@ -421,8 +422,7 @@ trait ShowsUserCard
             'canPhoto' => ProfilePhoto::supported() && ProfilePhoto::canEdit($user),
             'hasPhoto' => ProfilePhoto::path($user) !== null,
             'removable' => Gate::forUser($administrator)->allows('remove', $user) && $administrator->canAdminister('users.remove') && ! $held,
-            'email' => $user->email,
-            'name' => $user->name,
+            'name' => Person::name($user),
             'status' => match (true) {
                 $held => __('account::users.statuses.binned'),
                 $user->isBlocked() => __('account::users.statuses.blocked'),
@@ -444,6 +444,7 @@ trait ShowsUserCard
                 array_combine($lists = array_keys(ProfileBackground::LISTS), $lists),
             ),
             'facts' => array_filter([
+                __('account::records.fields.email') => $user->email,
                 __('account::usercard.registered') => $date($user->created_at),
                 __('account::usercard.last_sign_in') => $date($numbers['seen']->get($id)),
                 __('account::users.last_activity') => $date($directory->lastActive($user)),
@@ -494,7 +495,7 @@ trait ShowsUserCard
                 'by' => $refs->one('user', $entry->actor_id),
                 'time' => $date($entry->created_at),
                 'action' => JournalEntry::label($entry->action),
-                'actor' => $entry->actor_label,
+                'actor' => Person::actor($entry)[0],
                 'reason' => $entry->reason_code !== null && Reasons::has($entry->reason_code) ? Reasons::label($entry->reason_code) : null,
             ])->all(),
         ]);

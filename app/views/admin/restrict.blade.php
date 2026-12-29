@@ -12,7 +12,7 @@
             <x-wirechat::avatar :src="$avatar['src']" :group="$avatar['group']" class="size-14" />
         </x-slot:picture>
         @if ($email)
-            <p class="truncate text-zinc-500 dark:text-zinc-400" title="{{ $email }}">{{ $email }}</p>
+            <p class="truncate text-zinc-500 dark:text-zinc-400" title="{{ __('account::records.fields.email') }}: {{ $email }}">{{ __('account::records.fields.email') }}: {{ $email }}</p>
         @endif
     </x-wirechat::subject-header>
 

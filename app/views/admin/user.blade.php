@@ -9,7 +9,7 @@
             <x-slot:picture>
                 <x-wirechat::avatar :src="$avatar['src']" class="size-16" />
             </x-slot:picture>
-            <p class="truncate text-zinc-500 dark:text-zinc-400" title="ID {{ $id }}, {{ $email }}">ID {{ $id }}, {{ $email }}</p>
+            <p class="truncate text-zinc-500 dark:text-zinc-400" title="ID {{ $id }}">ID {{ $id }}</p>
             <p class="shrink-0"><x-wirechat::badge icon="info">{{ $status }}</x-wirechat::badge></p>
             <x-slot:actions>
                 <x-wirechat::button size="sm" variant="primary" icon="shield" wire:click="manage({{ $id }})">{{ __('account::restrictions.manage') }}</x-wirechat::button>
