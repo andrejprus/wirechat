@@ -1,5 +1,5 @@
 <div data-wc-pins x-data="wirechatPins" data-for-all="{{ $pinState['forAll'] ? '1' : '0' }}"
-    data-ask="{{ $conversation->isPrivate() && ! $conversation->isSelf() && $pinState['forAll'] ? '1' : '0' }}"
+    data-ask="{{ $pinAsksForBoth ? '1' : '0' }}"
     x-on:wc-pin="ask($event)" class="relative z-10">
     @if ($pinned = $currentPin)
         <div dusk="pinned-bar" class="wc-gradient-surface flex items-center gap-2 border-b border-zinc-200 bg-white px-3 py-1.5 dark:border-zinc-700 dark:bg-zinc-900">
@@ -7,8 +7,8 @@
             <div class="min-w-0 flex-1">
                 <x-wirechat::button variant="plain" data-wc-pinned="{{ $pinned->id }}" dusk="pinned-current" wire:click="showNextPin"
                     class="flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-md text-start focus-visible:ring-2 focus-visible:ring-primary-500">
-                    @if ($pinned->attachment && ! $attachmentsHidden && str_starts_with((string) $pinned->attachment->mime_type, 'image/'))
-                        <img src="{{ $pinned->attachment->url }}" alt="" loading="lazy" class="size-8 shrink-0 rounded object-cover">
+                    @if ($currentPinImage !== null)
+                        <img src="{{ $currentPinImage }}" alt="" loading="lazy" class="size-8 shrink-0 rounded object-cover">
                     @endif
                     <span class="min-w-0 flex-1">
                         <span class="block text-xs font-semibold text-primary-600 dark:text-primary-400">{{ __('wirechat::chat.pins.title') }}</span>
@@ -36,14 +36,14 @@
                         <span class="block text-xs font-semibold text-zinc-500 dark:text-zinc-400">{{ $pinned->sendable?->wirechat_name }}</span>
                         <span class="line-clamp-2 wrap-anywhere">{{ $pinLabels[$pinned->id] }}</span>
                     </x-wirechat::button>
-                    @if (in_array($pinned->id, $pinState['mine'], true) || $pinState['forAll'])
+                    @if (in_array($pinned->id, $unpinnablePins, true))
                         <x-wirechat::button variant="plain" dusk="pinned-unpin" wire:click="unpinMessage({{ json_encode(encrypt($pinned->id)) }})" icon="unpin"
                             class="min-h-10 shrink-0 cursor-pointer rounded-lg px-2 text-sm text-primary-600 hover:bg-zinc-100 dark:text-primary-400 dark:hover:bg-zinc-800">{{ __('wirechat::chat.pins.unpin') }}</x-wirechat::button>
                     @endif
                 </li>
             @endforeach
         </ul>
-        @if ($pinState['forAll'] || $pinState['mine'] !== [])
+        @if ($offersUnpinAll)
             <div class="border-t border-zinc-200 p-2 text-center dark:border-zinc-700">
                 <x-wirechat::button variant="plain" dusk="pinned-unpin-all" x-on:click="unpinAll()" icon="unpin"
                     class="min-h-11 cursor-pointer rounded-lg px-4 text-sm font-semibold text-red-600 hover:bg-zinc-100 dark:text-red-400 dark:hover:bg-zinc-800">{{ __('wirechat::chat.pins.unpin_all') }}</x-wirechat::button>

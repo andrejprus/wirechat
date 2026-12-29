@@ -135,15 +135,13 @@
         @endif
         <div class="min-w-0 flex-1">
             <h6 class="truncate text-sm font-medium">
-                {{ $replyMessage->ownedBy($this->auth)
-                    ? __('wirechat::chat.labels.replying_to_yourself')
-                    : __('wirechat::chat.labels.replying_to', ['participant' => $replyMessage->sendable?->wirechat_name]) }}
+                {{ $replyingTo }}
             </h6>
             @if (($replyQuote['id'] ?? null) === $replyMessage->getKey())
                 <p dusk="reply-quote-preview" class="line-clamp-2 max-w-md border-s-2 border-primary-500 ps-2 text-sm whitespace-pre-wrap wrap-anywhere text-zinc-500 dark:text-zinc-300">{{ $replyQuote['text'] }}</p>
-            @elseif (filled($replyMessage->body) || ! ($replyPhoto || $replyVideo))
+            @elseif ($replyExcerpt !== null)
                 <p class="max-w-md truncate text-sm text-zinc-500 dark:text-zinc-300">
-                    {{ filled($replyMessage->body) ? $replyMessage->body : $replyLabel }}
+                    {{ $replyExcerpt }}
                 </p>
             @endif
         </div>

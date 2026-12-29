@@ -13,6 +13,7 @@ use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Services\Pins;
 use Wirechat\Wirechat\Support\MessageDelivery;
+use Wirechat\Wirechat\Ui\Presenters\PinnedMessagesPresenter;
 
 /**
  * Pinning in the chat component.
@@ -66,23 +67,18 @@ trait PinsMessages
     #[Computed]
     public function pinState(): array
     {
-        if (! $this->panel()->hasMessagePinning() || $this->conversationUnavailable) {
+        if ($this->conversationUnavailable) {
             return ['all' => [], 'mine' => [], 'forAll' => false];
         }
 
-        $participant = $this->conversation->participant($this->auth);
-
-        return app(Pins::class)->ids($this->conversation, $participant)
-            + ['forAll' => app(Pins::class)->mayPinForAll($this->auth, $this->conversation, $participant)];
+        return app(PinnedMessagesPresenter::class)->state($this->panel(), $this->auth, $this->conversation);
     }
 
     /** @return EloquentCollection<int, Message> */
     #[Computed]
     public function pinnedMessages(): EloquentCollection
     {
-        $state = $this->pinState;
-
-        $pins = app(Pins::class)->messages($this->conversation, array_values(array_unique([...$state['all'], ...$state['mine']])));
+        $pins = app(PinnedMessagesPresenter::class)->messages($this->conversation, $this->pinState);
         // A newer pin, also one somebody else set, comes to the front of the bar.
         if ($pins->isNotEmpty() && ! in_array($pins->first()->getKey(), $this->shownPins, true)) {
             $this->pinIndex = 0;

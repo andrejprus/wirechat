@@ -12,6 +12,7 @@ use Wirechat\Wirechat\Services\MembershipMessages;
 use Wirechat\Wirechat\Services\MessageReceipts;
 use Wirechat\Wirechat\Services\ReplyMarks;
 use Wirechat\Wirechat\Support\MediaFrame;
+use Wirechat\Wirechat\Ui\Presenters\ReplyPreviewPresenter;
 
 /**
  * livewire.chat.partials.body: what the signed-in user may see and do with each loaded message.
@@ -155,7 +156,7 @@ class MessageList extends Composer
                 : [],
             'usesHistoryViewport' => $usesHistoryViewport,
             'searchesMessages' => $panel->hasMessageSearch(),
-            'replyPhotos' => ReplyPreview::images($parents, $conversation, $panel),
+            'replyPhotos' => app(ReplyPreviewPresenter::class)->images($parents, $conversation, $panel),
         ];
     }
 
