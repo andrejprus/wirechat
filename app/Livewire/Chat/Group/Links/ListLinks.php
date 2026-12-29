@@ -8,7 +8,6 @@ use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Models\Conversation;
-use Wirechat\Wirechat\Support\Access;
 
 #[On('refreshGroupInvites')]
 class ListLinks extends Component
@@ -71,7 +70,6 @@ class ListLinks extends Component
         abort_unless(auth()->user()->belongsToConversation($this->conversation), 403, $message);
         abort_if($this->conversation->isPrivate(), 403, __('wirechat::errors.groups_only'));
 
-        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->conversation->loadMissing('group')->group), 403, $message);
-        self::refuseLockedChat($this->conversation);
+        self::requireGroupAbility($this->conversation->loadMissing('group'), 'manageInvites', $message);
     }
 }

@@ -15,6 +15,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
+use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Livewire\Concerns\ValidatesGroupDetails;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
@@ -22,7 +23,6 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Rules\GroupDetails;
 use Wirechat\Wirechat\Services\AgeRestrictions;
-use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\CountryRestrictions;
 use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\Access;
@@ -37,6 +37,7 @@ class Info extends ModalComponent
     use HasPanel;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
+    use RefusesLockedChat;
     use SendsToasts;
     use ValidatesGroupDetails;
     use Widget;
@@ -334,8 +335,7 @@ class Info extends ModalComponent
 
         abort_unless(auth()->check(), 401);
         abort_unless($this->conversation->isGroup(), 403, __('wirechat::chat.group.info.messages.invalid_conversation_type_error'));
-        abort_unless(Access::conversation(auth()->user(), 'viewChat', $this->conversation), 403);
-        abort_if(app(ChatLocks::class)->isClosed($this->conversation->getKey(), auth()->user()), 403, __('wirechat::chat_lock.is_locked'));
+        self::refuseUnreadableChat($this->conversation, '');
 
         $this->conversation = $this->conversation->load('group.conversation', 'group.cover')->loadCount('participants');
 
@@ -433,7 +433,6 @@ class Info extends ModalComponent
     protected function authorizeDialog(): void
     {
         abort_unless($this->conversation->isGroup(), 403, __('wirechat::errors.groups_only'));
-        abort_unless(Access::conversation(auth()->user(), 'viewChat', $this->conversation), 403, __('wirechat::errors.resource_forbidden'));
-        abort_if(app(ChatLocks::class)->isClosed($this->conversation->getKey(), auth()->user()), 403, __('wirechat::chat_lock.is_locked'));
+        self::refuseUnreadableChat($this->conversation);
     }
 }

@@ -7,10 +7,10 @@ use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
-use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\SharedMedia as Kinds;
 
@@ -22,6 +22,7 @@ class SharedMedia extends ModalComponent
 {
     use HasPanel;
     use ReauthorizesDialog;
+    use RefusesLockedChat;
     use Widget;
 
     #[Locked]
@@ -75,7 +76,6 @@ class SharedMedia extends ModalComponent
     protected function authorizeDialog(): void
     {
         abort_unless($this->panel()->hasMessageSearch(), 404);
-        abort_unless(Access::conversation(auth()->user(), 'viewChat', $this->conversation), 403, __('wirechat::errors.resource_forbidden'));
-        abort_if(app(ChatLocks::class)->isClosed($this->conversation->getKey(), auth()->user()), 403, __('wirechat::chat_lock.is_locked'));
+        self::refuseUnreadableChat($this->conversation);
     }
 }

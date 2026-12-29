@@ -6,15 +6,14 @@ use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
+use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Panel;
-use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\DateFormats;
 use Wirechat\Wirechat\Services\ImportantMessages as Marks;
-use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\ViewerTime;
 
 /** The messages of a chat the signed-in user marked as important. */
@@ -22,6 +21,7 @@ class ImportantMessages extends ModalComponent
 {
     use HasPanel;
     use ReauthorizesDialog;
+    use RefusesLockedChat;
     use Widget;
 
     private const int PAGE = 30;
@@ -93,7 +93,6 @@ class ImportantMessages extends ModalComponent
     protected function authorizeDialog(): void
     {
         abort_unless($this->panel()->hasImportantMessages(), 404);
-        abort_unless(Access::conversation(auth()->user(), 'viewChat', $this->conversation), 403, __('wirechat::errors.resource_forbidden'));
-        abort_if(app(ChatLocks::class)->isClosed($this->conversation->getKey(), auth()->user()), 403, __('wirechat::chat_lock.is_locked'));
+        self::refuseUnreadableChat($this->conversation);
     }
 }

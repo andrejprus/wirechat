@@ -433,12 +433,12 @@ class AddMembers extends ModalComponent
     public static function authorizeDialogAccess(Panel $panel, array $arguments): void
     {
         // Checks membership as well: a removed member keeps the dialog open.
-        abort_unless(
-            Access::group(auth()->user(), 'addMembers', GroupMembership::forPolicy($arguments['conversation'])),
-            403,
-            __('wirechat::errors.cannot_add_members')
+        self::requireGroupAbility(
+            $arguments['conversation'],
+            'addMembers',
+            __('wirechat::errors.cannot_add_members'),
+            group: GroupMembership::forPolicy($arguments['conversation']),
         );
-        self::refuseLockedChat($arguments['conversation']);
     }
 
     protected function canAddSelectedMember(Model $member): bool

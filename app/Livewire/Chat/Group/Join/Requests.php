@@ -88,8 +88,7 @@ class Requests extends ModalComponent
         $this->group = $this->conversation->group;
         $this->authParticipant = $this->conversation->participant(auth()->user());
 
-        abort_unless(Access::group(auth()->user(), 'manageJoinRequests', $this->group, $this->authParticipant), 403, __('wirechat::errors.admins_manage_requests'));
-        self::refuseLockedChat($this->conversation);
+        self::requireGroupAbility($this->conversation, 'manageJoinRequests', __('wirechat::errors.admins_manage_requests'), $this->authParticipant);
 
         $this->syncLoadedRequests();
     }
@@ -329,8 +328,7 @@ class Requests extends ModalComponent
     public static function authorizeDialogAccess(Panel $panel, array $arguments): void
     {
         abort_unless($panel->hasGroupInvitations(), 404);
-        abort_unless(Access::group(auth()->user(), 'manageJoinRequests', $arguments['conversation']->group), 403, __('wirechat::errors.admins_manage_requests'));
-        self::refuseLockedChat($arguments['conversation']);
+        self::requireGroupAbility($arguments['conversation'], 'manageJoinRequests', __('wirechat::errors.admins_manage_requests'));
     }
 
     protected function liveScopes(): array

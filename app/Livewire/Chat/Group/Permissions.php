@@ -126,8 +126,7 @@ class Permissions extends ModalComponent
     #[\Override]
     public static function authorizeDialogAccess(Panel $panel, array $arguments): void
     {
-        abort_unless(Access::group(auth()->user(), 'managePermissions', $arguments['conversation']->group), 403, __('wirechat::errors.cannot_edit_permissions'));
-        self::refuseLockedChat($arguments['conversation']);
+        self::requireGroupAbility($arguments['conversation'], 'managePermissions', __('wirechat::errors.cannot_edit_permissions'));
     }
 
     private function setDefaultValues(): void

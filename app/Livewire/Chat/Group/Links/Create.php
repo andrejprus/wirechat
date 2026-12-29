@@ -73,8 +73,7 @@ class Create extends ModalComponent
         $this->group = $this->conversation->group;
         $this->authParticipant = $this->conversation->participant(auth()->user());
 
-        abort_unless(Access::group(auth()->user(), 'manageInvites', $this->group, $this->authParticipant), 403, __('wirechat::errors.cannot_create_links'));
-        self::refuseLockedChat($this->conversation);
+        self::requireGroupAbility($this->conversation, 'manageInvites', __('wirechat::errors.cannot_create_links'), $this->authParticipant);
     }
 
     public function createLink(): void
@@ -160,7 +159,6 @@ class Create extends ModalComponent
     public static function authorizeDialogAccess(Panel $panel, array $arguments): void
     {
         abort_unless($panel->hasGroupInvitations(), 404);
-        abort_unless(Access::group(auth()->user(), 'manageInvites', $arguments['conversation']->group), 403, __('wirechat::errors.cannot_create_links'));
-        self::refuseLockedChat($arguments['conversation']);
+        self::requireGroupAbility($arguments['conversation'], 'manageInvites', __('wirechat::errors.cannot_create_links'));
     }
 }

@@ -477,8 +477,7 @@ class Members extends ModalComponent
     protected function authorizeDialog(): void
     {
         abort_unless($this->conversation->isGroup(), 403, __('wirechat::errors.groups_only'));
-        abort_unless(Access::conversation(auth()->user(), 'viewChat', $this->conversation), 403, __('wirechat::errors.resource_forbidden'));
-        self::refuseLockedChat($this->conversation);
+        self::refuseUnreadableChat($this->conversation);
     }
 
     #[\Override]

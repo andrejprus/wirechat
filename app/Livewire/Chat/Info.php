@@ -10,12 +10,12 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
+use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\ContactList;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Queries\PresenceAudience;
-use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\ContactLists;
 use Wirechat\Wirechat\Services\Statuses;
 use Wirechat\Wirechat\Support\Access;
@@ -25,6 +25,7 @@ class Info extends ModalComponent
     use HasPanel;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
+    use RefusesLockedChat;
     use SendsToasts;
     use Widget;
 
@@ -176,8 +177,7 @@ class Info extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
-        abort_unless(Access::conversation(auth()->user(), 'viewChat', $this->conversation), 403, __('wirechat::errors.resource_forbidden'));
-        abort_if(app(ChatLocks::class)->isClosed($this->conversation->getKey(), auth()->user()), 403, __('wirechat::chat_lock.is_locked'));
+        self::refuseUnreadableChat($this->conversation);
         abort_if($this->conversation->isGroup(), 403, __('wirechat::chat.info.messages.invalid_conversation_type_error'));
     }
 }

@@ -11,7 +11,6 @@ use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Livewire\Concerns\ValidatesGroupPassword;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
-use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\WriteTransaction;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
@@ -89,8 +88,7 @@ class Password extends ModalComponent
     public static function authorizeDialogAccess(Panel $panel, array $arguments): void
     {
         abort_unless($panel->hasGroupInvitations() && $panel->hasGroupPasswords(), 404);
-        abort_unless(Access::group(auth()->user(), 'manageInvites', $arguments['conversation']->group), 403, __('wirechat::errors.cannot_edit_permissions'));
-        self::refuseLockedChat($arguments['conversation']);
+        self::requireGroupAbility($arguments['conversation'], 'manageInvites', __('wirechat::errors.cannot_edit_permissions'));
     }
 
     public function render()

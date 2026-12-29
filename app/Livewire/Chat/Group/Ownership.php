@@ -15,7 +15,6 @@ use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ParticipantSearch;
 use Wirechat\Wirechat\Services\GroupOwnership;
-use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 /** The owner picks the member who takes the group over. */
@@ -72,8 +71,7 @@ class Ownership extends ModalComponent
     #[\Override]
     public static function authorizeDialogAccess(Panel $panel, array $arguments): void
     {
-        abort_unless(Access::group(auth()->user(), 'transferOwnership', $arguments['conversation']->group), 403, __('wirechat::ownership.not_owner'));
-        self::refuseLockedChat($arguments['conversation']);
+        self::requireGroupAbility($arguments['conversation'], 'transferOwnership', __('wirechat::ownership.not_owner'));
     }
 
     public function render()

@@ -136,8 +136,7 @@ class Links extends ModalComponent
     public static function authorizeDialogAccess(Panel $panel, array $arguments): void
     {
         abort_unless($panel->hasGroupInvitations(), 404);
-        abort_unless(Access::group(auth()->user(), 'inviteViaLink', $arguments['conversation']->group), 403, __('wirechat::errors.cannot_use_links'));
-        self::refuseLockedChat($arguments['conversation']);
+        self::requireGroupAbility($arguments['conversation'], 'inviteViaLink', __('wirechat::errors.cannot_use_links'));
     }
 
     #[\Override]

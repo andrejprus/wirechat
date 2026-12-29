@@ -15,7 +15,6 @@ use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\CountryRestrictions;
-use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\WriteTransaction;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
@@ -90,8 +89,7 @@ class Countries extends ModalComponent
     public static function authorizeDialogAccess(Panel $panel, array $arguments): void
     {
         abort_unless(app(CountryRestrictions::class)->enabled(), 404);
-        abort_unless(Access::group(auth()->user(), 'manageCountries', $arguments['conversation']->group), 403, __('wirechat::errors.cannot_edit_permissions'));
-        self::refuseLockedChat($arguments['conversation']);
+        self::requireGroupAbility($arguments['conversation'], 'manageCountries', __('wirechat::errors.cannot_edit_permissions'));
     }
 
     public function render()
