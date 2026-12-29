@@ -77,6 +77,12 @@ final class Mentions
         return $participants;
     }
 
+    /** Whether people can be named on a photo of this chat: a group, or the two people of a private one. */
+    public static function canTag(Conversation $conversation): bool
+    {
+        return $conversation->isGroup() || $conversation->isPrivate();
+    }
+
     /**
      * The people named on a photo, one entry each: there is no text their name must be in.
      *

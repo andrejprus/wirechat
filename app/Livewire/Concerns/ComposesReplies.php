@@ -70,10 +70,4 @@ trait ComposesReplies
     {
         return app(ChooseReply::class)->key($this->activeQuote());
     }
-
-    /** @return array<string, mixed> */
-    private function quoteForSend(): array
-    {
-        return app(ChooseReply::class)->meta($this->panel(), $this->conversation, $this->activeQuote());
-    }
 }

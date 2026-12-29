@@ -124,16 +124,7 @@ trait TagsPhotos
 
     private function canTagPhotos(): bool
     {
-        return $this->conversation->isGroup() || $this->conversation->isPrivate();
-    }
-
-    /** @return array<string, mixed> The `meta` entry of an attachment being sent. */
-    private function photoTagsForSend(TemporaryUploadedFile $upload): array
-    {
-        $ids = $this->photoTags[$upload->getFilename()] ?? [];
-        $mentions = $ids !== [] && $this->canTagPhotos() ? Mentions::tagged($this->conversation, $ids) : [];
-
-        return $mentions === [] ? [] : ['mentions' => $mentions];
+        return Mentions::canTag($this->conversation);
     }
 
     /** Tags of photos that were sent or removed are forgotten. */

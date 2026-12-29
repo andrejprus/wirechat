@@ -89,12 +89,4 @@ trait MentionsMembers
             ];
         })->filter()->values()->all();
     }
-
-    /** @return array<string, mixed> The `meta` entry of the text being sent. */
-    private function mentionsForSend(): array
-    {
-        $mentions = Mentions::resolve($this->conversation, $this->mentionIds, (string) $this->body);
-
-        return $mentions === [] ? [] : ['mentions' => $mentions];
-    }
 }
