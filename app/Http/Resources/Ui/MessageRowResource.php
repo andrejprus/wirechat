@@ -14,7 +14,8 @@ use Wirechat\Wirechat\Ui\Presenters\MessageTextPresenter;
 /**
  * The rows of an open chat for its Vue screen: these fields and no others. No model
  * leaves. What a row holds back, its Blade twin does not show either: a deleted
- * quote, a file held back from the viewer, the address of an invite link.
+ * quote, a file held back from the viewer. An invite link is shown as it was typed,
+ * in the text, but what opens it travels encrypted and never as an href.
  */
 final class MessageRowResource
 {
@@ -185,10 +186,9 @@ final class MessageRowResource
             return $reply + ['deleted' => true];
         }
 
-        $reply['id'] = $parent->getKey();
-
+        // The original is named only where it can be jumped to: a quoted passage and a picture.
         if ($row['quote']) {
-            return $reply + ['quote' => ['text' => $row['quote']['text'], 'offset' => $row['quote']['offset']]];
+            return $reply + ['id' => $parent->getKey(), 'quote' => ['text' => $row['quote']['text'], 'offset' => $row['quote']['offset']]];
         }
 
         $photo = $this->list['replyPhotos'][$parent->getKey()] ?? null;
@@ -202,6 +202,7 @@ final class MessageRowResource
         $note = $file->isVideoMessage();
 
         return $reply + [
+            'id' => $parent->getKey(),
             'media' => [
                 'url' => $photo,
                 'video' => $file->isVideo(),
@@ -305,9 +306,9 @@ final class MessageRowResource
 
         $names = $this->attachments->file($file);
 
+        // A file is named to the browser only by its encrypted id.
         return [
             'kind' => 'file',
-            'id' => $id,
             'name' => $file->original_name,
             'extension' => $names['fileExtension'],
             'iconExtension' => $names['fileIconExtension'],
