@@ -1892,11 +1892,7 @@ header[dusk="header"] {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    :where(html[data-wirechat-appearance], html:has(meta[name="wirechat-app"]),
-    [data-wc-widget], [data-wc-widget-owner], [data-wc-presence-scope],
-    [data-wc-chat-root], [data-wc-dialog], [data-wc-pane], [data-wc-message-menu]), :where(html[data-wirechat-appearance], html:has(meta[name="wirechat-app"]),
-    [data-wc-widget], [data-wc-widget-owner], [data-wc-presence-scope],
-    [data-wc-chat-root], [data-wc-dialog], [data-wc-pane], [data-wc-message-menu]) * {
+    :where(html[data-wirechat-appearance], html:has(meta[name="wirechat-app"]), [data-wc-widget], [data-wc-widget-owner], [data-wc-presence-scope], [data-wc-chat-root], [data-wc-dialog], [data-wc-pane], [data-wc-message-menu]), :where(html[data-wirechat-appearance], html:has(meta[name="wirechat-app"]), [data-wc-widget], [data-wc-widget-owner], [data-wc-presence-scope], [data-wc-chat-root], [data-wc-dialog], [data-wc-pane], [data-wc-message-menu]) * {
         scroll-behavior: smooth;
     }
     [data-wc-chat-body], [id^="wirechat-chats-scrollable-container"], [data-secret="list"],

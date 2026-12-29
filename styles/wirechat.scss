@@ -2562,12 +2562,13 @@ header[dusk="header"] {
 
 // ----- Motion, selection and albums ------------------------------------------
 
+// Where the package may set how a whole page scrolls: its own pages, widgets and portals.
+$document-roots: 'html[data-wirechat-appearance], html:has(meta[name="wirechat-app"]), [data-wc-widget], [data-wc-widget-owner], [data-wc-presence-scope], [data-wc-chat-root], [data-wc-dialog], [data-wc-pane], [data-wc-message-menu]';
+
 // Include portal content on a full page, but leave the host of an embedded
 // widget in charge of its own document. Finger drags stay browser controlled.
 @include on('motion') {
-    :where(html[data-wirechat-appearance], html:has(meta[name="wirechat-app"]),
-        [data-wc-widget], [data-wc-widget-owner], [data-wc-presence-scope],
-        [data-wc-chat-root], [data-wc-dialog], [data-wc-pane], [data-wc-message-menu]) {
+    :where(#{$document-roots}) {
         &, & * {
             scroll-behavior: smooth;
         }
@@ -2586,7 +2587,7 @@ header[dusk="header"] {
  * The base layer lets .wc-scrollbar-theme and .wc-scrollbar-hide have their say.
  */
 @layer base {
-    $roots: ':where(html[data-wirechat-appearance], html:has(meta[name="wirechat-app"]), [data-wc-widget], [data-wc-widget-owner], [data-wc-presence-scope], [data-wc-chat-root], [data-wc-dialog], [data-wc-pane], [data-wc-message-menu], [data-wc-chat-menu])';
+    $roots: ':where(#{$document-roots}, [data-wc-chat-menu])';
 
     #{$roots} {
         scrollbar-color: var(--wc-scrollbar-color, var(--color-zinc-300)) var(--wc-scrollbar-track, transparent);
@@ -2906,9 +2907,9 @@ header[dusk="header"] {
  * colours, numbers and sliders. The base layer lets a view's own classes have their say.
  */
 @layer base {
-    $scope: ':where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth])';
+    $control-roots: ':where(html[data-wirechat-appearance], [data-wc-widget], [data-wc-chat-root], [data-wc-dialog], [data-app-auth])';
 
-    #{$scope} input {
+    #{$control-roots} input {
         &:where([type='range'], [type='checkbox'], [type='radio']) {
             accent-color: var(--wc-brand-primary, var(--color-zinc-600));
         }
@@ -2982,8 +2983,8 @@ header[dusk="header"] {
         }
     }
 
-    :where(.dark) #{$scope} input,
-    :where(.dark)#{$scope} input {
+    :where(.dark) #{$control-roots} input,
+    :where(.dark)#{$control-roots} input {
         &:where([type='date'], [type='datetime-local'], [type='time'], [type='month'], [type='week']) {
             color-scheme: dark;
         }
