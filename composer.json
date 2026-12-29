@@ -27,6 +27,7 @@
             "/app/View/Composers/AdminOptionGlyphs.php",
             "/app/View/Composers/AdminTitle.php",
             "/app/View/Composers/Brand.php",
+            "/app/View/Composers/DeployedVersion.php",
             "/app/View/Composers/SignIn*.php",
             "/app/Android/",
             "/app/Application.php",

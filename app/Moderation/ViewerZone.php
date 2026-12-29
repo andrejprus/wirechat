@@ -18,10 +18,15 @@ class ViewerZone
     /** On a page of the signed-in viewer: the profile's zone, else the browser's, else the application's. */
     public static function of(User $user): string
     {
-        return self::profile($user)
+        return self::detected($user) ?? (string) config('app.timezone');
+    }
+
+    /** As of(), for a guest too, and null where nothing is known: the caller says what then. */
+    public static function detected(?User $user): ?string
+    {
+        return ($user === null ? null : self::profile($user))
             ?? ViewerTime::known(request()->cookie(self::COOKIE))
-            ?? ViewerTime::known(session(Presence::TIMEZONE_KEY))
-            ?? (string) config('app.timezone');
+            ?? ViewerTime::known(session(Presence::TIMEZONE_KEY));
     }
 
     /**

@@ -30,6 +30,7 @@
 /app/View/Composers/AdminOptionGlyphs.php export-ignore
 /app/View/Composers/AdminTitle.php export-ignore
 /app/View/Composers/Brand.php export-ignore
+/app/View/Composers/DeployedVersion.php export-ignore
 /app/View/Composers/SignIn*.php export-ignore
 /app/Broadcasting export-ignore
 /app/data export-ignore
@@ -59,6 +60,7 @@
 /config/admin.php export-ignore
 /config/boost.php export-ignore
 /config/pulse.php export-ignore
+/config/release.php export-ignore
 /config/database.php export-ignore
 /config/demo.php export-ignore
 /config/livewire.php export-ignore

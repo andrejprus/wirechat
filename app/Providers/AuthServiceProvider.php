@@ -31,6 +31,7 @@ use App\View\Composers\AuthIdentity;
 use App\View\Composers\AuthMail;
 use App\View\Composers\AuthProfileEntry;
 use App\View\Composers\Brand;
+use App\View\Composers\DeployedVersion;
 use App\View\Composers\LocaleSelector;
 use App\View\Composers\LockNotice;
 use App\View\Composers\SignInOptions;
@@ -111,6 +112,8 @@ class AuthServiceProvider extends ServiceProvider
             }
         });
         View::composer('app::mail.account', AuthMail::class);
+        // Under the sign-in pages, Settings and the administration.
+        View::composer('app::deployed-version', DeployedVersion::class);
         View::composer([
             'app::settings.preferences',
             'app::settings.chat-appearance',

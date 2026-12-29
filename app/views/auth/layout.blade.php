@@ -56,6 +56,8 @@
             <div class="mt-6">
                 @include('app::auth.locale')
             </div>
+
+            @include('app::deployed-version', ['spacing' => 'mt-4'])
         </div>
     </main>
 </body>

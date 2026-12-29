@@ -47,6 +47,8 @@
                     @livewire($component, $arguments)
                     @livewire('app.admin.peek')
                 </div>
+
+                @include('app::deployed-version', ['spacing' => 'px-4'])
             </div>
         </div>
     </div>

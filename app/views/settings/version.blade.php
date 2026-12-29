@@ -3,3 +3,4 @@
         {{ __('account::android.installed', ['version' => $appVersion, 'code' => $appCode]) }}
     </p>
 @endisset
+@include('app::deployed-version', ['spacing' => 'px-4 pt-4'])

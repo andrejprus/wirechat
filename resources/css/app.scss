@@ -1617,6 +1617,11 @@
     padding-bottom: var(--wc-safe-bottom, env(safe-area-inset-bottom));
 }
 
+/* A secret chat writes in a form of its own, which keeps its own room where there is no inset. */
+form[data-secret="form"] {
+    padding-bottom: max(0.75rem, var(--wc-safe-bottom, env(safe-area-inset-bottom)));
+}
+
 /* An iPhone keyboard covers the home indicator, so nothing keeps room for it above one. Only iOS:
      elsewhere the keyboard makes the page lower. The script sets the attribute. */
 @supports (-webkit-touch-callout: none) {
