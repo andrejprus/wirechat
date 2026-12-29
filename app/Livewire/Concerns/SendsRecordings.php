@@ -3,11 +3,12 @@
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Wirechat\Wirechat\Enums\PrivacySetting;
+use Wirechat\Wirechat\Exceptions\AlreadySent;
 use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\Support\SendTokens;
 
 /** Voice and video messages, sent apart from the draft. */
 trait SendsRecordings
@@ -29,6 +30,13 @@ trait SendsRecordings
 
     private function sendRecording(string $kind, mixed $duration, mixed $token): bool
     {
+        $stored = SendTokens::clean($token);
+
+        // Before anything could refuse it: what is stored already was accepted.
+        if ($stored !== null && $this->authParticipant && $this->canStillRead() && SendTokens::has($this->authParticipant, $stored)) {
+            return $this->showStoredRecording();
+        }
+
         $this->authorizeSend();
 
         $panel = $this->panel();
@@ -38,29 +46,32 @@ trait SendsRecordings
             && ! app(Privacy::class)->allows($this->receiver, $this->auth, PrivacySetting::VOICE_MESSAGES)) {
             return $this->rejectRecording(__('wirechat::privacy.voice_refused'));
         }
-        abort_unless(is_string($token) && Str::isUuid($token), 422);
+        abort_unless($stored !== null, 422);
 
         $maxDuration = $kind === 'voice' ? $panel->getVoiceMessageMaxDuration() : $panel->getVideoMessageMaxDuration();
         // Reported by the browser, so only used for display and kept within the limit.
         $seconds = is_numeric($duration) && $duration > 0 ? (int) min($maxDuration, max(1, round((float) $duration))) : null;
 
         $key = 'wirechat:send-retry:'.hash('sha256', serialize([
-            'recording', $kind, strtolower($token), $this->conversation->getKey(), $this->authParticipant->getKey(),
+            'recording', $kind, $stored, $this->conversation->getKey(), $this->authParticipant->getKey(),
         ]));
 
         return (bool) $this->sendWithRetryProtection(
             $key,
-            fn (?\Closure $remember = null) => $this->sendNewRecording($kind, $seconds, $remember),
-            function (): bool {
-                $this->reloadLoadedWindow();
-                $this->finishRecording();
-
-                return true;
-            },
+            fn (?\Closure $remember = null) => $this->sendNewRecording($kind, $seconds, $stored, $remember),
+            fn (): bool => $this->showStoredRecording(),
         );
     }
 
-    private function sendNewRecording(string $kind, ?int $duration, ?\Closure $rememberSend): bool
+    private function showStoredRecording(): bool
+    {
+        $this->reloadLoadedWindow();
+        $this->finishRecording();
+
+        return true;
+    }
+
+    private function sendNewRecording(string $kind, ?int $duration, string $token, ?\Closure $rememberSend): bool
     {
         $this->rateLimit();
         $this->resetErrorBag('recording');
@@ -112,7 +123,11 @@ trait SendsRecordings
                 'mime' => $type[0],
                 'extension' => $type[1],
                 'name' => ($kind === 'voice' ? 'voice-message.' : 'video-message.').$type[1],
-            ]);
+            ], claim: ['token' => $token]);
+        } catch (AlreadySent) {
+            $request?->releasePendingMessages(1);
+
+            return $this->showStoredRecording();
         } catch (\Throwable $failure) {
             $this->handleSendFailure($failure, $request, 1);
 

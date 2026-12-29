@@ -4,9 +4,13 @@ import { fitField, pressedArrowUp, submitsOnEnter } from './composer-keys';
 import { keepResending, type RetryWire } from './composer-retry';
 import type { Composer } from './composer-wire';
 import type { wirechatComposer } from './composer';
-import { draftKey, keepDraft } from './draft';
+import { draftKey, keepDraft, type SendName } from './draft';
+import { newToken } from './token';
 
 type ComposerState = ReturnType<typeof wirechatComposer>;
+
+/** How long a tap on the heart still repeats one that got no answer. */
+const heartRepeat = 5 * 60_000;
 
 export function wirechatDraft(body?: string | null) {
     let stopMorph: Stop | undefined;
@@ -15,11 +19,21 @@ export function wirechatDraft(body?: string | null) {
     let frame: number | undefined;
     let kept: ReturnType<typeof keepDraft> | undefined;
     let retry: ReturnType<typeof keepResending> | undefined;
+    const name: SendName = {};
+    let heart: { token: string; at: number } | undefined;
     return component<Composer & RetryWire, ComposerState & { $refs: { body: HTMLTextAreaElement } }>()({
         // Older published forms pass an entangled body. New forms bind the wire
         // property directly, so a detached widget has no second draft to sync.
         body,
+        hearting: false,
         init() {
+            // Only an accepted send changes the attempt, also one found already stored.
+            this.$watch('$wire.sendAttempt', () => {
+                heart = undefined;
+                if (this.sending) return;
+                name.value = undefined;
+                this.$nextTick(() => kept?.delivered());
+            });
             // Resetting a multiline draft to one row during a morph can
             // briefly expose an unread message and clamp the scroll offset.
             stopMorph = this.$wire.$hook?.('morph', ({ toEl }) => {
@@ -65,7 +79,7 @@ export function wirechatDraft(body?: string | null) {
             }
             const { wcDraftScope: scope, wcDraftChat: chat, wcDraftMarked: marked } = this.$el.dataset ?? {};
             if (!scope || !chat || !this.$refs.body) return;
-            kept = keepDraft(draftKey(scope, chat), this.$refs.body, this.$wire, marked === '1');
+            kept = keepDraft(draftKey(scope, chat), this.$refs.body, this.$wire, name, marked === '1');
             // After a visit restored by Back has put its own text in place.
             this.$nextTick(() => void kept?.restore(() => this.resizeDraft()));
         },
@@ -91,6 +105,30 @@ export function wirechatDraft(body?: string | null) {
         },
         sendOnEnter(event: KeyboardEvent) {
             if (submitsOnEnter(event)) this.sendDraft();
+        },
+        /** A tap after an unanswered one repeats that heart instead of adding one. */
+        async sendHeart() {
+            if (this.hearting || this.sending || this.transfer.field) return;
+            this.hearting = true;
+            if (!heart || Date.now() - heart.at > heartRepeat) heart = { token: newToken(), at: Date.now() };
+            const wire = this.$wire;
+            let rejected = false;
+            const markRejected = () => { rejected = true };
+            const stop = wire.interceptMessage('sendLike', ({ onCancel, onFailure, onError }) => {
+                onCancel(markRejected);
+                onFailure(markRejected);
+                onError(markRejected);
+            });
+            wire.$set('likeToken', heart.token, false);
+            try {
+                await wire.sendLike();
+                if (!rejected) heart = undefined;
+            } catch (error) {
+                if (!rejected) throw error;
+            } finally {
+                stop();
+                this.hearting = false;
+            }
         },
         /** The text on its way, and whether ArrowUp asked to edit it once it arrived. */
         submitted: undefined as string | undefined,
@@ -143,6 +181,7 @@ export function wirechatDraft(body?: string | null) {
                 const wire = this.$wire;
                 const attempt = wire.sendAttempt;
                 const draft = kept;
+                wire.$set('sendToken', name.value ??= newToken(), false);
                 draft?.sending();
                 this.submitted = input.value;
                 this.editWhenSent = false;
@@ -156,6 +195,7 @@ export function wirechatDraft(body?: string | null) {
                     stop();
                     this.sending = false;
                     // Only the server changes the attempt, after accepting a message.
+                    if (wire.sendAttempt !== attempt) name.value = undefined;
                     draft?.settle(wire.sendAttempt !== attempt);
                 }
                 if (lost && sent !== undefined) retry?.arm(sent, started, repeated);

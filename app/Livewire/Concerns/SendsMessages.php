@@ -2,8 +2,6 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
-use Illuminate\Cache\ArrayStore;
-use Illuminate\Cache\NullStore;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Filesystem\Filesystem;
@@ -18,9 +16,11 @@ use Livewire\Attributes\Renderless;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use RuntimeException;
 use Wirechat\Wirechat\Enums\MessageType;
+use Wirechat\Wirechat\Exceptions\AlreadySent;
 use Wirechat\Wirechat\Exceptions\MessageWriteCancelled;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Jobs\OptimizeVideo;
+use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\MessageRequest;
@@ -30,6 +30,7 @@ use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\MediaOptimizer;
 use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\MessageSignatures;
+use Wirechat\Wirechat\Support\SendTokens;
 use Wirechat\Wirechat\Support\StorageRoom;
 use Wirechat\Wirechat\Support\VideoMetadata;
 
@@ -37,6 +38,116 @@ use Wirechat\Wirechat\Support\VideoMetadata;
 trait SendsMessages
 {
     use SplitsMessages;
+
+    /**
+     * The browser's token for the send of the composer, kept with its draft. It
+     * is stored with the message, so that a repeat stores nothing twice.
+     */
+    #[FlatInput]
+    public $sendToken = null;
+
+    /** The same for the heart, which is sent apart from the composer. */
+    #[FlatInput]
+    public $likeToken = null;
+
+    /**
+     * Stored sends whose files this request found gone from the composer.
+     *
+     * @var list<object>
+     */
+    protected array $deliveredSends = [];
+
+    /**
+     * Whether the send with this token stored this text, so that the browser does
+     * not offer it again as a draft.
+     */
+    #[Renderless]
+    public function wasDelivered(mixed $token, mixed $text): bool
+    {
+        $token = SendTokens::clean($token);
+
+        return $token !== null && is_string($text) && $this->authParticipant && $this->canStillRead()
+            && SendTokens::delivered($this->authParticipant, $token, $text);
+    }
+
+    private function finishStoredSend(): bool
+    {
+        if (! $this->authParticipant || ! $this->canStillRead()) {
+            return false;
+        }
+
+        if (! $this->leftWithSend() && ! $this->composerSend(array_merge($this->media, $this->files))[1]) {
+            return false;
+        }
+
+        $this->showStoredSend();
+
+        return true;
+    }
+
+    private function showStoredSend(): void
+    {
+        $this->reloadLoadedWindow();
+        $this->finishSend();
+    }
+
+    /**
+     * The token this send of the composer is stored under, and whether what the
+     * composer holds is stored already. Without a token from the browser the
+     * attempt and its content name the send.
+     *
+     * @param  array<mixed>  $uploads
+     * @return array{0: string, 1: bool}
+     */
+    private function composerSend(array $uploads): array
+    {
+        return SendTokens::resolve(
+            $this->authParticipant,
+            SendTokens::clean($this->sendToken) ?? hash('sha256', $this->sendRetryKey($uploads)),
+            $this->composerText(),
+            $this->temporaryNames($uploads),
+            $this->replyMessage?->getKey(),
+        );
+    }
+
+    private function composerText(): string
+    {
+        return is_string($this->body) ? $this->body : '';
+    }
+
+    /**
+     * @param  array<mixed>  $uploads
+     * @return list<string>
+     */
+    private function temporaryNames(array $uploads): array
+    {
+        return array_values(array_map(
+            static fn (TemporaryUploadedFile $upload): string => $upload->getFilename(),
+            array_filter($uploads, static fn ($upload): bool => $upload instanceof TemporaryUploadedFile),
+        ));
+    }
+
+    /** Whether files that are gone left with a send that held all the composer still holds. */
+    private function leftWithSend(): bool
+    {
+        foreach ($this->deliveredSends as $send) {
+            if (SendTokens::covers($send, $this->composerText(), $this->temporaryNames(array_merge($this->media, $this->files)), $this->replyMessage?->getKey())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Before a render: a composer whose files were sent does not keep their caption. */
+    protected function settleDeliveredSend(): void
+    {
+        if ($this->leftWithSend()) {
+            $this->resetSentDraft();
+        }
+
+        $this->deliveredSends = [];
+    }
 
     /**
      * Notes that this member has unsent text here, never what it says: the text
@@ -76,34 +187,32 @@ trait SendsMessages
 
     /**
      * Whether sending the composer again cannot post it twice. Asked before a
-     * send that got no answer is repeated.
+     * send that got no answer is repeated. Every send is stored with a token, so
+     * only one whose files already left with it has nothing left to repeat.
      */
-    #[Renderless]
     public function canSendAgain(mixed $text, mixed $seconds): bool
     {
-        if (! is_string($text) || ! is_int($seconds) || $seconds < 0 || ! $this->authParticipant || ! $this->canStillRead()) {
+        $allowed = is_string($text) && is_int($seconds) && $seconds >= 0 && $this->authParticipant && $this->canStillRead();
+
+        // The one case that renders: the composer empties.
+        if ($allowed && $this->deliveredSends !== [] && $this->finishStoredSend()) {
             return false;
         }
 
-        // Else only a text can be looked for in the chat.
-        return $this->remembersSendsFor($seconds) || (trim($text) !== '' && ! $this->wasSent($text, $seconds));
-    }
+        $this->skipRender();
 
-    /** Whether a send made this long ago is still recognised by sendWithRetryProtection(). */
-    private function remembersSendsFor(int $seconds): bool
-    {
-        $store = rescue(static fn () => Cache::store()->getStore(), report: false);
-
-        // The array and null stores lock, yet keep nothing between requests. A minute is left of the 600 seconds.
-        return $seconds < 540 && $store instanceof LockProvider
-            && ! $store instanceof ArrayStore && ! $store instanceof NullStore
-            && Wirechat::messageModel()->getConnection()->transactionLevel() === 0;
+        return (bool) $allowed;
     }
 
     /**
      * Send a message  */
     public function sendMessage()
     {
+        // Before anything could refuse it: what is stored already was accepted.
+        if ($this->finishStoredSend()) {
+            return;
+        }
+
         $this->authorizeSend();
 
         if ($this->uploadFailed) {
@@ -119,10 +228,7 @@ trait SendsMessages
         return $this->sendWithRetryProtection(
             $this->sendRetryKey($attachments),
             fn (?\Closure $remember = null) => $this->sendNewMessage($attachments, $remember),
-            function (): void {
-                $this->reloadLoadedWindow();
-                $this->finishSend();
-            },
+            fn () => $this->showStoredSend(),
         );
     }
 
@@ -250,7 +356,18 @@ trait SendsMessages
         }
 
         try {
-            $this->persistSend($attachments, $rememberSend, texts: $texts);
+            $this->persistSend($attachments, $rememberSend, texts: $texts, claim: [
+                'token' => $this->composerSend($attachments)[0],
+                'text' => $this->composerText(),
+                'uploads' => $this->temporaryNames($attachments),
+                'reply' => $this->replyMessage?->getKey(),
+            ]);
+        } catch (AlreadySent) {
+            // Stored meanwhile by the request that this one repeats.
+            $request?->releasePendingMessages($count);
+            $this->showStoredSend();
+
+            return;
         } catch (\Throwable $failure) {
             $this->handleSendFailure($failure, $request, $count);
 
@@ -322,6 +439,7 @@ trait SendsMessages
     private function resetSentDraft(array $keep = []): void
     {
         $this->sendAttempt = (string) Str::uuid();
+        $this->sendToken = null;
         $this->reset('body', 'mentionIds');
         $this->resetErrorBag('body');
         foreach (['media', 'files'] as $field) {
@@ -365,8 +483,9 @@ trait SendsMessages
      * @param  array<TemporaryUploadedFile>  $uploads
      * @param  array{kind: string, duration: ?int, mime: string, extension: string, name: string}|null  $recorded  for a recording, which is sent without the draft
      * @param  list<string>  $texts  the messages the draft makes, none for a recording
+     * @param  array{token: string, text?: string, uploads?: list<string>, reply?: mixed}|null  $claim  stored with them; throws AlreadySent
      */
-    private function persistSend(array $uploads, ?\Closure $rememberSend, ?array $recorded = null, array $texts = []): void
+    private function persistSend(array $uploads, ?\Closure $rememberSend, ?array $recorded = null, array $texts = [], ?array $claim = null): void
     {
         $messageModel = Wirechat::messageModelClass();
         $connection = (new $messageModel)->getConnection();
@@ -484,7 +603,12 @@ trait SendsMessages
             // Photos and videos sent together are shown as one album.
             $album = count($tiles) > 1 ? ['album' => Str::random(16)] : [];
 
-            $messages = $connection->transaction(function () use ($messageModel, $uploads, $attachments, $album, $tiles, $connection, $disk, $rememberSend, $recorded, $texts, &$paths) {
+            $messages = $connection->transaction(function () use ($messageModel, $uploads, $attachments, $album, $tiles, $connection, $disk, $rememberSend, $recorded, $texts, $claim, &$paths) {
+                // First, so that it takes the write lock and a repeat ends before it stores anything.
+                if ($claim !== null) {
+                    SendTokens::claim($this->authParticipant, ...$claim);
+                }
+
                 $connection->afterCommit(static function () use ($rememberSend, &$paths): void {
                     $paths = [];
                     $rememberSend?->__invoke();
@@ -622,6 +746,15 @@ trait SendsMessages
         abort_unless($this->panel()->hasHeart(), 403);
         abort_unless($this->authParticipant !== null, 403, __('wirechat::chat.message_request.messages.accept_required'));
 
+        $token = SendTokens::clean($this->likeToken);
+        $this->likeToken = null;
+
+        if ($token !== null && $this->canStillRead() && SendTokens::has($this->authParticipant, $token)) {
+            $this->showStoredLike();
+
+            return;
+        }
+
         if ($this->conversation->isPrivate() && $this->receiver instanceof Model) {
             abort_unless($this->canSendMessage(), 403, __('wirechat::errors.cannot_message_user'));
         }
@@ -641,7 +774,11 @@ trait SendsMessages
         $connection = (new $messageModel)->getConnection();
 
         try {
-            $message = $connection->transaction(function () use ($messageModel) {
+            $message = $connection->transaction(function () use ($messageModel, $token) {
+                if ($token !== null) {
+                    SendTokens::claim($this->authParticipant, $token);
+                }
+
                 $message = $messageModel::create([
                     'conversation_id' => $this->conversation->id,
                     'participant_id' => $this->authParticipant->getKey(),
@@ -659,6 +796,11 @@ trait SendsMessages
 
                 return $message;
             });
+        } catch (AlreadySent) {
+            $request?->releasePendingMessages(1);
+            $this->showStoredLike();
+
+            return;
         } catch (\Throwable $failure) {
             $this->handleSendFailure($failure, $request, 1);
 
@@ -675,5 +817,12 @@ trait SendsMessages
         $this->dispatch('scroll-bottom');
 
         MessageDelivery::afterCommit($message, fn () => $this->dispatchMessageCreatedEvent($message));
+    }
+
+    private function showStoredLike(): void
+    {
+        $this->reloadLoadedWindow();
+        $this->refreshConversationList(rowsOnly: true);
+        $this->dispatch('scroll-bottom');
     }
 }

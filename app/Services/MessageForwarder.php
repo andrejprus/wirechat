@@ -16,6 +16,7 @@ use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Enums\MessageType;
 use Wirechat\Wirechat\Enums\PrivacySetting;
 use Wirechat\Wirechat\Events\NotifyParticipant;
+use Wirechat\Wirechat\Exceptions\AlreadySent;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Jobs\OptimizeVideo;
 use Wirechat\Wirechat\Models\Attachment;
@@ -28,6 +29,7 @@ use Wirechat\Wirechat\Support\AttachmentMeta;
 use Wirechat\Wirechat\Support\MediaOptimizer;
 use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\MessageSignatures;
+use Wirechat\Wirechat\Support\SendTokens;
 use Wirechat\Wirechat\Support\StorageRoom;
 use Wirechat\Wirechat\Support\VideoMetadata;
 
@@ -50,6 +52,21 @@ class MessageForwarder
 
     /** What is copied of a file's description. */
     private const array FILE_META = ['size', 'image', 'video', 'recording', 'duration'];
+
+    /** See once(). */
+    private ?string $token = null;
+
+    /**
+     * A forwarder whose send() stores once in each chat: repeated with the same
+     * token it stores nothing and returns an empty list.
+     */
+    public function once(string $token): static
+    {
+        $forwarder = clone $this;
+        $forwarder->token = $token;
+
+        return $forwarder;
+    }
 
     /**
      * The chosen messages with their captions, oldest first. Aborts unless the
@@ -217,6 +234,12 @@ class MessageForwarder
      */
     public function send(Model $user, Conversation $conversation, Panel $panel, EloquentCollection $sources, array $captions, bool $hideName, string $comment = ''): ?array
     {
+        $token = $this->token;
+
+        if ($token !== null && SendTokens::storedIn($conversation, $user, $token)) {
+            return [];
+        }
+
         if (! $this->allows($user, $conversation, $panel, $sources)) {
             return null;
         }
@@ -252,8 +275,14 @@ class MessageForwarder
             }
 
             $albums = $this->albums($sources);
+            $sender = $token === null ? null : $conversation->participant($user);
 
-            $messages = $conversation->getConnection()->transaction(function () use ($user, $conversation, $sources, $captions, $hideName, $comment, $files, $albums): array {
+            $messages = $conversation->getConnection()->transaction(function () use ($user, $conversation, $sources, $captions, $hideName, $comment, $files, $albums, $token, $sender): array {
+                // First, so that a repeat ends before it stores anything.
+                if ($token !== null && $sender !== null) {
+                    SendTokens::claim($sender, $token);
+                }
+
                 $participant = $conversation->participant($user);
                 $attributes = ['conversation_id' => $conversation->getKey(), 'participant_id' => $participant->getKey()];
                 $class = Wirechat::messageModelClass();
@@ -300,6 +329,10 @@ class MessageForwarder
                 }
             }
             $request?->releasePendingMessages($count);
+
+            if ($failure instanceof AlreadySent) {
+                return [];
+            }
 
             throw $failure;
         }

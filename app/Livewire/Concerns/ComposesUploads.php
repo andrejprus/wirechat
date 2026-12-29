@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 use League\Flysystem\FilesystemException;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\Support\SendTokens;
 use Wirechat\Wirechat\View\Composers\ChatFooter;
 
 /** The photos, files and recording picked in the composer. */
@@ -135,7 +136,20 @@ trait ComposesUploads
         });
 
         $this->{$field} = array_values($available);
-        if (count($available) !== count($uploads)) {
+        $missing = array_diff_key($uploads, $available);
+
+        // A file that left with a stored message is sent, not lost.
+        if ($missing !== [] && $this->authParticipant !== null) {
+            $names = array_map(
+                static fn (TemporaryUploadedFile $file): string => $file->getFilename(),
+                array_filter($missing, static fn ($file): bool => $file instanceof TemporaryUploadedFile),
+            );
+            ['uploads' => $sent, 'sends' => $sends] = SendTokens::withUploads($this->authParticipant, $names);
+            $missing = array_diff_key($missing, $sent);
+            array_push($this->deliveredSends, ...$sends);
+        }
+
+        if ($missing !== []) {
             $this->uploadFailed = true;
             $message = __('wirechat::chat.labels.upload_failed');
             $this->addError($field, $message);

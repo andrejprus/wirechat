@@ -1,6 +1,7 @@
 import { component } from './alpine';
 import { disposer } from './disposer';
 import { clock, pauseOthers } from './media';
+import { newToken } from './token';
 
 type Kind = 'voice' | 'video';
 type Stage = 'idle' | 'starting' | 'ready' | 'recording' | 'paused' | 'stopping' | 'preview' | 'sending';
@@ -40,15 +41,6 @@ const bitrates: Record<Kind, MediaRecorderOptions> = {
     voice: { audioBitsPerSecond: 64_000 },
     video: { audioBitsPerSecond: 96_000, videoBitsPerSecond: 1_200_000 },
 };
-
-/** crypto.randomUUID() needs a secure context, which choosing a video file does not. */
-function uuid() {
-    const bytes = crypto.getRandomValues(new Uint8Array(16));
-    bytes[6] = (bytes[6]! & 0x0f) | 0x40;
-    bytes[8] = (bytes[8]! & 0x3f) | 0x80;
-    const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
-    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-}
 
 /** Loudness of a block of samples around 128, from 0 to 1. Speech is quiet, so it is raised. */
 function loudness(samples: Uint8Array) {
@@ -398,7 +390,7 @@ export function wirechatRecorder(options: RecorderOptions) {
         keep(blob: Blob, duration: number) {
             previewBlob = blob;
             clipDuration = duration;
-            sendToken = uuid();
+            sendToken = newToken();
             this.seconds = duration;
             this.previewUrl = URL.createObjectURL(blob);
             this.stage = 'preview';

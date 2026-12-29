@@ -523,9 +523,13 @@ function controller(root: HTMLElement) {
                 return;
             }
         }
-        input.value = '';
-        compose(undefined, undefined);
-        await refresh();
+        // What was typed or chosen while this was on its way stays.
+        const next = input.value;
+        const changed = next.trim() !== value;
+        if (editing === edit && replying === reply && !(edit && changed)) compose(undefined, undefined);
+        input.value = changed ? next : '';
+        // It is stored: a failed re-read is no failed send, and the next one comes by itself.
+        await refresh().catch(() => undefined);
         part('list').scrollTop = part('list').scrollHeight;
     }
 

@@ -71,12 +71,13 @@ export interface Composer {
     updateMessage(): Promise<void>;
     cancelEditingMessage(): Promise<void>;
     sendAttempt: string | null;
-    wasSent(text: string, seconds: number): Promise<boolean>;
+    wasDelivered(token: string, text: string): Promise<boolean>;
     markDraft(drafted: boolean): Promise<void>;
     $set(field: 'body', value: string, live: false): void;
     mentionIds?: number[];
     $set(field: 'mentionIds', value: number[], live: false): void;
-    interceptMessage(name: 'sendMessage', callback: (hooks: MessageHooks) => void): Stop;
+    $set(field: 'sendToken' | 'likeToken', value: string, live: false): void;
+    interceptMessage(name: 'sendMessage' | 'sendLike', callback: (hooks: MessageHooks) => void): Stop;
     upload(field: Field, file: File, done: Stop, failed: Stop, progress: Progress, cancel: Stop): void;
     uploadMultiple(field: Field, files: File[], done: Stop, failed: Stop, progress: Progress, cancel: Stop): void;
     cancelUpload(field: Field): void;

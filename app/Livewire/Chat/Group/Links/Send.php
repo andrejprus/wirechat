@@ -3,11 +3,13 @@
 namespace Wirechat\Wirechat\Livewire\Chat\Group\Links;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Wirechat\Wirechat\Actions\Chats\OpenPrivateChat;
 use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Events\NotifyParticipant;
+use Wirechat\Wirechat\Exceptions\AlreadySent;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Group\ChecksInviteContext;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
@@ -25,13 +27,16 @@ use Wirechat\Wirechat\Livewire\Concerns\ShowsPresence;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Invite;
+use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Queries\ConversationPair;
 use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\MessageDelivery;
+use Wirechat\Wirechat\Support\SendTokens;
 use Wirechat\Wirechat\Support\WriteTransaction;
 
 class Send extends ModalComponent
@@ -66,6 +71,10 @@ class Send extends ModalComponent
     public $users;
 
     public $search;
+
+    /** Names this send, so that repeating it after a lost answer stores nothing twice. */
+    #[Locked]
+    public string $sendToken = '';
 
     public function updatedSearch(): void
     {
@@ -145,6 +154,13 @@ class Send extends ModalComponent
         $sent = 0;
 
         foreach ($this->eligibleRecipients() as $member) {
+            // Stored by a request whose answer was lost: nothing may refuse or count it again.
+            if ($this->sendToken !== '' && SendTokens::storedIn($this->existingChat($member), auth()->user(), $this->sendToken)) {
+                $sent++;
+
+                continue;
+            }
+
             // Recipients past the limit are reported with the skipped ones.
             if (! $this->withinRateLimit('invites')) {
                 break;
@@ -181,7 +197,12 @@ class Send extends ModalComponent
             }
 
             try {
-                $message = $target ? auth()->user()->sendMessageTo($target, $messageBody) : null;
+                $message = $target ? $this->storeInvite($target, $messageBody) : null;
+            } catch (AlreadySent) {
+                $request?->releasePendingMessages(1);
+                $sent++;
+
+                continue;
             } catch (\Throwable $failure) {
                 $request?->releasePendingMessages(1);
 
@@ -218,6 +239,9 @@ class Send extends ModalComponent
         // The toast shows one message at a time, so a partial send reports both counts together.
         $skipped = $this->selectedMembers->count() + $this->missingSelectedMembers - $sent;
         $this->missingSelectedMembers = 0;
+        // Nothing stays chosen: a dialog that is still in the page starts over.
+        $this->selectedMembers = collect();
+        $this->sendToken = (string) Str::uuid();
         $messages = [];
 
         if ($sent > 0) {
@@ -233,6 +257,30 @@ class Send extends ModalComponent
         }
 
         $this->closeWirechatModal();
+    }
+
+    /** The chat with a recipient, without creating one. */
+    private function existingChat(Model $member): ?Conversation
+    {
+        $user = auth()->user();
+
+        return $member->is($user)
+            ? ConversationPair::existingSelf($user->getMorphClass(), (string) $user->getKey())
+            : ConversationPair::existingPrivate($user->getMorphClass(), (string) $user->getKey(), $member->getMorphClass(), (string) $member->getKey());
+    }
+
+    /** @throws AlreadySent */
+    private function storeInvite(Conversation $target, string $body): ?Message
+    {
+        return WriteTransaction::run(Wirechat::messageModel(), function () use ($target, $body) {
+            $participant = $target->participant(auth()->user());
+
+            if ($participant !== null && $this->sendToken !== '') {
+                SendTokens::claim($participant, $this->sendToken);
+            }
+
+            return auth()->user()->sendMessageTo($target, $body);
+        });
     }
 
     public function hydrateSelectedMembers(): void
@@ -256,6 +304,7 @@ class Send extends ModalComponent
         $this->authorizeSendAccess();
 
         $this->selectedMembers = collect();
+        $this->sendToken = (string) Str::uuid();
     }
 
     public function render()

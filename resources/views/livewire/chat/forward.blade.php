@@ -47,7 +47,7 @@
             </x-wirechat::label>
         </div>
         <div class="mt-1 flex gap-2">
-            <x-wirechat::input type="text" wire:model="comment" wire:keydown.enter="send" dusk="forward-comment" maxlength="{{ $this->panel()->getMaxMessageLength() }}"
+            <x-wirechat::input type="text" wire:model="comment" wire:keydown.enter="send" wire:loading.attr="disabled" wire:target="send" dusk="forward-comment" maxlength="{{ $this->panel()->getMaxMessageLength() }}"
                 aria-label="{{ __('wirechat::chat.actions.forward.comment') }}" placeholder="{{ __('wirechat::chat.actions.forward.comment') }}"
                 class="min-h-11 min-w-0 flex-1 rounded-lg border border-zinc-200 bg-white px-3 text-base text-zinc-900 focus:border-primary-500 focus:ring-primary-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white" />
             <x-wirechat::button variant="plain" wire:click="send" wire:loading.attr="disabled" wire:target="send" dusk="forward-send" :disabled="$selected === []"

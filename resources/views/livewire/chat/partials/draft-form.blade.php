@@ -97,7 +97,7 @@
                 <x-wirechat::button
                     variant="plain"
                     x-show="!hasDraftContent()"
-                    ::disabled="!!transfer.field || sending" wire:loading.attr="disabled" wire:target="sendLike" wire:click='sendLike()'
+                    ::disabled="!!transfer.field || sending || hearting" wire:loading.attr="disabled" wire:target="sendLike" x-on:click="sendHeart()"
                     dusk="heart-button" aria-label="{{ __('wirechat::chat.accessibility.send_like') }}"
                     class="wc-compose-action hover:scale-105 cursor-pointer group disabled:cursor-progress">
 

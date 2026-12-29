@@ -1,5 +1,6 @@
 import { disposer } from './disposer';
 import { draftPrefix, privateEvent, purgedSince } from './private-storage';
+import { newToken } from './token';
 
 // Unsent text, kept in this browser only. The key names the panel, the viewer
 // (a hash of guard, participant type and id) and the conversation.
@@ -10,6 +11,16 @@ export interface Draft {
     sent?: number;
     /** Participant ids picked for the @names in the text. */
     mentions?: number[];
+    /** Names the send of this draft, so that the server stores it once. */
+    token?: string;
+}
+
+/**
+ * The name of the next send of one composer. It stays until the server accepted
+ * the send or the composer was emptied, so that a repeat is known as one.
+ */
+export interface SendName {
+    value?: string | undefined;
 }
 
 export const draftEvent = 'wirechat:draft';
@@ -39,14 +50,16 @@ export function writeDraft(key: string, draft: Draft) {
 interface Wire {
     body: string | null;
     mentionIds?: number[];
+    media: unknown[];
+    files: unknown[];
     $set(field: 'body', value: string, live: false): void;
     $set(field: 'mentionIds', value: number[], live: false): void;
-    wasSent(text: string, seconds: number): Promise<boolean>;
+    wasDelivered(token: string, text: string): Promise<boolean>;
     markDraft(drafted: boolean): Promise<void>;
 }
 
 /** The draft of one open composer. */
-export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire, marked = false) {
+export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire, name: SendName, marked = false) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let pending: string | undefined;
     let stopped = false;
@@ -67,7 +80,11 @@ export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire, m
     // A draft written before the server was told of drafts.
     if (readDraft(key)) queueMicrotask(() => { if (!stopped) report(true); });
 
-    const draft = (text: string): Draft => wire.mentionIds?.length ? { text, mentions: [...wire.mentionIds] } : { text };
+    const draft = (text: string): Draft => ({
+        text,
+        ...(wire.mentionIds?.length && { mentions: [...wire.mentionIds] }),
+        ...(text.trim() && { token: name.value ??= newToken() }),
+    });
     const save = () => {
         clearTimeout(timer);
         timer = undefined;
@@ -77,6 +94,8 @@ export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire, m
     // Only what was typed here is written: an untouched composer keeps the stored draft.
     const flush = () => { if (timer !== undefined) save(); };
     const typed = () => {
+        // An emptied composer gives up what it named. One that is being sent does not.
+        if (pending === undefined && !input.value.trim() && !wire.media.length && !wire.files.length) name.value = undefined;
         clearTimeout(timer);
         timer = setTimeout(save, 250);
     };
@@ -90,19 +109,20 @@ export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire, m
         async restore(restored: () => void) {
             const draft = readDraft(key);
             if (!draft) return;
-            if (draft.sent !== undefined) {
+            // Only its own token says that it arrived: the same text can be a new message.
+            if (draft.sent !== undefined && draft.token) {
                 let arrived: boolean;
                 try {
-                    arrived = await wire.wasSent(draft.text, Math.max(0, Math.ceil((Date.now() - draft.sent) / 1000)));
+                    arrived = await wire.wasDelivered(draft.token, draft.text);
                 } catch {
                     // Unknown: better not to offer what may already be in the chat.
                     return;
                 }
                 if (stopped) return;
-                store(arrived ? { text: '' } : { text: draft.text, ...(draft.mentions && { mentions: draft.mentions }) });
-                if (arrived) return;
+                if (arrived) return store({ text: '' });
             }
             if (input.value || wire.body) return;
+            name.value = draft.token;
             input.value = draft.text;
             wire.$set('body', draft.text, false);
             if (Array.isArray(draft.mentions)) wire.$set('mentionIds', draft.mentions, false);
@@ -121,9 +141,17 @@ export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire, m
             const submitted = pending;
             if (submitted === undefined) return;
             pending = undefined;
-            if (!accepted) return store(draft(input.value || submitted));
+            if (!accepted) {
+                const value = draft(input.value || submitted);
+                // Still what was sent, so it may have arrived: the next visit asks.
+                return store(value.text === submitted ? { ...value, sent: Date.now() } : value);
+            }
             const next = wire.body ?? '';
             store(draft(next === submitted ? '' : next));
+        },
+        /** The server emptied the composer by itself: what it held was stored already. */
+        delivered() {
+            if (pending === undefined && !input.value) store({ text: '' });
         },
         stop() {
             flush();

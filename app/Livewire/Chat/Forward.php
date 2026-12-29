@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Livewire\Chat;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Wirechat\Wirechat\Actions\Chats\OpenPrivateChat;
@@ -19,11 +20,13 @@ use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Queries\ConversationPair;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\MessageForwarder;
 use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\Support\SendTokens;
 use Wirechat\Wirechat\Support\WriteTransaction;
 
 /** Chooses where to forward messages of one chat. */
@@ -60,10 +63,15 @@ class Forward extends ModalComponent
 
     public bool $hideCaptions = false;
 
+    /** Names this forward, so that repeating it after a lost answer stores nothing twice. */
+    #[Locked]
+    public string $sendToken = '';
+
     public function mount(): void
     {
         $this->initializePanel($this->panel);
         $this->authorizeDialog();
+        $this->sendToken = (string) Str::uuid();
     }
 
     protected function authorizeDialog(): void
@@ -179,11 +187,26 @@ class Forward extends ModalComponent
         [$sources, $captions] = $this->sources($this->hideCaptions);
         $sent = 0;
         $copies = [];
+        // The same comment and choices make the same send; changing one makes another.
+        $token = $this->sendToken === '' ? null
+            : hash('sha256', serialize([$this->sendToken, trim($this->comment), $this->hideName, $this->hideCaptions]));
 
         foreach ($this->selected as $target) {
+            // Stored by a request whose answer was lost: nothing may refuse it now.
+            $done = $token === null ? null : $this->existingChat($target);
+            if ($done !== null && SendTokens::storedIn($done, auth()->user(), $token)) {
+                $sent++;
+                if ($done->is($this->conversation)) {
+                    $copies = $this->latestOwnKeys($done, $sources->count() + (trim($this->comment) === '' ? 0 : 1));
+                }
+
+                continue;
+            }
+
             try {
                 $conversation = $this->conversationFor($target, $sources);
-                $messages = $conversation ? $forwarder->send(auth()->user(), $conversation, $this->panel(), $sources, $captions, $this->hideName, $this->comment) : null;
+                $messages = $conversation ? ($token === null ? $forwarder : $forwarder->once($token))
+                    ->send(auth()->user(), $conversation, $this->panel(), $sources, $captions, $this->hideName, $this->comment) : null;
                 if ($messages !== null) {
                     $sent++;
                     if ($conversation->is($this->conversation)) {
@@ -196,6 +219,9 @@ class Forward extends ModalComponent
         }
 
         $skipped = count($this->selected) - $sent;
+        // Nothing stays chosen: a dialog that is still in the page starts over.
+        $this->selected = [];
+        $this->sendToken = (string) Str::uuid();
         $report = array_filter([
             $sent > 0 ? __('wirechat::chat.actions.forward.sent', ['count' => $sent]) : null,
             $skipped > 0 ? __('wirechat::chat.message_request.messages.some_not_sent', ['count' => $skipped]) : null,
@@ -224,8 +250,7 @@ class Forward extends ModalComponent
             return Wirechat::conversationModelClass()::query()->find($target['id']);
         }
 
-        $class = Model::getActualClassNameForMorph($target['type']);
-        $person = $class::query()->find($target['id']);
+        $person = $this->person($target);
 
         // Refused before a chat is created for nothing.
         if (! $person || ! $user->canSendMessageTo($person) || ! app(MessageForwarder::class)->accepts($user, $person, $this->panel(), $sources)) {
@@ -240,6 +265,45 @@ class Forward extends ModalComponent
 
             return $conversation;
         });
+    }
+
+    /** @param  array{type: string, id: mixed, name: string}  $target */
+    private function person(array $target): ?Model
+    {
+        $class = Model::getActualClassNameForMorph($target['type']);
+
+        return $class::query()->find($target['id']);
+    }
+
+    /**
+     * The chat a target means, without creating one.
+     *
+     * @param  array{type: string, id: mixed, name: string}  $target
+     */
+    private function existingChat(array $target): ?Conversation
+    {
+        if ($target['type'] === 'chat') {
+            return Wirechat::conversationModelClass()::query()->find($target['id']);
+        }
+
+        $user = auth()->user();
+        $person = $target['type'] === 'self' ? $user : $this->person($target);
+        if ($person === null) {
+            return null;
+        }
+
+        return $person->is($user)
+            ? ConversationPair::existingSelf($user->getMorphClass(), (string) $user->getKey())
+            : ConversationPair::existingPrivate($user->getMorphClass(), (string) $user->getKey(), $person->getMorphClass(), (string) $person->getKey());
+    }
+
+    /** @return list<mixed> the keys of the user's newest messages in the chat, oldest first */
+    private function latestOwnKeys(Conversation $conversation, int $count): array
+    {
+        $participant = $conversation->participant(auth()->user());
+
+        return $participant === null ? [] : $conversation->messages()->where('participant_id', $participant->getKey())
+            ->latest('id')->limit($count)->pluck('id')->reverse()->values()->all();
     }
 
     public function render()

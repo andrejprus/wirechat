@@ -1942,6 +1942,8 @@ class Chat extends Component
 
     public function render()
     {
+        $this->settleDeliveredSend();
+
         // Every access check below asks whether this place was removed: read that once.
         $this->authParticipant?->loadMissing('actions');
         $this->renderedPeerStatus = [$this->peerStatus()];
@@ -2026,7 +2028,7 @@ class Chat extends Component
 
     protected function liveTypedProperties(): array
     {
-        return ['body', 'editBody', 'readingHistory'];
+        return ['body', 'editBody', 'readingHistory', 'sendToken', 'likeToken'];
     }
 
     /** resyncConversation() already runs after a reconnect. */
