@@ -413,6 +413,16 @@ class WirechatServiceProvider extends ServiceProvider
 
     protected function configureRateLimiting(): void
     {
+        // The endpoints of the Vue screens: one budget an account, above the limit of each action.
+        foreach (['wirechat-ui-read' => 240, 'wirechat-ui-write' => 120] as $name => $perMinute) {
+            RateLimiter::for($name, static function (Request $request) use ($perMinute): Limit {
+                $user = $request->user();
+
+                // By class and key: two participant models may share an id.
+                return Limit::perMinute($perMinute)->by($user instanceof Model ? $user->getMorphClass().'|'.$user->getKey() : (string) $request->ip());
+            });
+        }
+
         RateLimiter::for('wirechat-invite', function (Request $request) {
             $token = (string) $request->route('token');
             $method = strtolower($request->method());
