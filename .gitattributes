@@ -1,5 +1,8 @@
 # Left out of distribution archives (composer install --prefer-dist).
 /.gitattributes export-ignore
+/.gitignore export-ignore
+/composer.lock export-ignore
+/phpstan.neon export-ignore
 /public export-ignore
 
 # The application around the package. Only the package is distributed.
@@ -63,13 +66,7 @@
 /config/view.php export-ignore
 /database/app-migrations export-ignore
 /database/check-sqlite.php export-ignore
-/database/seeders/AdminDataSeeder.php export-ignore
-/database/seeders/DatabaseSeeder.php export-ignore
-/database/seeders/WirechatDemoSeeder.php export-ignore
-/database/seeders/Demo export-ignore
-/database/seeders/Demo/** export-ignore
-/database/seeders/ChatHistorySeeder.php export-ignore
-/database/seeders/history export-ignore
+/database/seeders export-ignore
 /lang/*.json export-ignore
 /lang/*/auth.php export-ignore
 /app/lang export-ignore
