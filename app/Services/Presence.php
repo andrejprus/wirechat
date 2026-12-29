@@ -29,7 +29,10 @@ use Wirechat\Wirechat\Support\WriteTransaction;
 class Presence
 {
     /** A tab that stops reporting counts as gone after this many seconds. */
-    public const LEASE_SECONDS = 60;
+    public const LEASE_SECONDS = 90;
+
+    /** A lease with more than this left is not written again: a tab reports far more often. */
+    private const RENEW_SECONDS = 45;
 
     /** Enough for every tab and device of one person. */
     private const MAX_TABS = 20;
@@ -44,6 +47,12 @@ class Presence
      */
     public function beat(Model|Authenticatable $user, string $tab, bool $active = true): ?CarbonInterface
     {
+        // SQLite has one writer at a time, and most beats have nothing new to say: they only read.
+        $row = $this->rowFor($user);
+        if ($this->saysNothingNew($user, $row, $tab, $active)) {
+            return $row->delivered_at ?? $row->last_seen_at ?? null;
+        }
+
         $before = null;
         $changed = WriteTransaction::run(new PresenceRow, function () use ($user, $tab, $active, &$before): bool {
             $row = $this->rowFor($user) ?? $this->newRowFor($user);
@@ -81,6 +90,33 @@ class Presence
 
         // When a client of this person last confirmed receiving, before now.
         return $before;
+    }
+
+    /**
+     * A tab that leaves without having been here, or one whose lease still holds while nothing has
+     * arrived that it has yet to confirm.
+     */
+    private function saysNothingNew(Model|Authenticatable $user, ?PresenceRow $row, string $tab, bool $active): bool
+    {
+        $left = ($row->leases[$tab] ?? 0) - now()->getTimestamp();
+
+        if (! $active) {
+            return $left <= 0;
+        }
+
+        return $left > self::RENEW_SECONDS && $row?->delivered_at !== null && ! $this->hasArrivals($user, $row->delivered_at);
+    }
+
+    /** Whether somebody else wrote to a chat of this person since their client last confirmed receiving. */
+    private function hasArrivals(Model|Authenticatable $user, CarbonInterface $since): bool
+    {
+        $mine = Wirechat::participantModelClass()::query()->whereParticipantable($user);
+
+        return Wirechat::messageModelClass()::withoutGlobalScopes()
+            ->whereIn('conversation_id', (clone $mine)->select('conversation_id'))
+            ->whereNotIn('participant_id', $mine->select('id'))
+            ->where('created_at', '>=', $since)
+            ->exists();
     }
 
     /**
