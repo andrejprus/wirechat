@@ -39,9 +39,11 @@ trait HasWebPushNotifications
     {
         $this->hasWebPushNotifications = $condition;
 
-        // Set default SW path only once, unless previously overridden.
+        // Set default SW path only once, unless previously overridden. It is made
+        // when read: a panel is configured where there may be no request yet, and
+        // asset() needs one.
         if ($this->serviceWorkerPath === null) {
-            $this->serviceWorkerPath(asset('sw.js'));
+            $this->serviceWorkerPath(static fn (): string => asset('sw.js'));
         }
 
         return $this;
