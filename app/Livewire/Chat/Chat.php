@@ -399,8 +399,8 @@ class Chat extends Component
 
         $newMessage = $this->conversation->messages()->find($messageId);
 
-        // A line about the viewer is theirs by name, but no screen of theirs wrote it.
-        if (! $newMessage instanceof Message || ($newMessage->ownedBy($this->auth) && ! $newMessage->isMembershipMessage())
+        // One of the viewer's own comes from another tab or device: this one has loaded what it sent.
+        if (! $newMessage instanceof Message
             || ($this->olderId !== null && $this->historyCursor($newMessage) < [$this->olderCreatedAt, $this->olderId])) {
             $this->skipRenderForIgnoredEvent();
 
@@ -432,15 +432,20 @@ class Chat extends Component
         if ($atEnd && ! $this->hasUnloadedMessagesBesides($newMessage)) {
             $this->pushMessages([$newMessage]);
             $this->dispatch('scroll-bottom');
-        } else {
-            $this->reloadLoadedWindow();
+        } elseif ($atEnd) {
+            $this->catchUpWindow();
 
-            if ($atEnd && ! $this->canLoadNewer) {
+            if (! $this->canLoadNewer) {
                 $this->dispatch('scroll-bottom');
             }
+        } else {
+            $this->reloadLoadedWindow();
         }
 
-        $this->incomingMessageId = $messageId;
+        // Screen readers hear of a new message, and the viewer's own is not one to them.
+        if (! $newMessage->ownedBy($this->auth) || $newMessage->isMembershipMessage()) {
+            $this->incomingMessageId = $messageId;
+        }
         $this->markLoadedTailRead();
         $this->countUnreadBelow();
 
@@ -814,10 +819,7 @@ class Chat extends Component
 
     private function broadcastMessageChange(MessageUpdated|MessageReactionUpdated $event): void
     {
-        if ($this->conversation->isSelf()) {
-            return;
-        }
-
+        // In a chat with oneself the others are the person's other tabs and devices.
         MessageDelivery::toOthers($event->message, $event);
     }
 
@@ -914,6 +916,27 @@ class Chat extends Component
 
         $this->setLoadedMessagesFromFlat($messages);
         $this->syncCanLoadFlags();
+    }
+
+    /**
+     * Brings the window of a reader at the end up to date. Further behind than
+     * one step, as after a long sleep, they get the latest messages at once and
+     * are still offered the way up to what they have not read.
+     */
+    private function catchUpWindow(): void
+    {
+        $this->reloadLoadedWindow();
+
+        if (! $this->canLoadNewer) {
+            return;
+        }
+
+        // Read before the latest page is marked read.
+        $span = $this->unreadSpan();
+        $this->loadLatestWindow();
+        $this->unreadSpan = $span;
+        $this->unreadAbove = $this->mayHaveOlderUnread();
+        $this->dispatch('scroll-bottom');
     }
 
     private function setLoadedMessagesFromFlat($messages, bool $loadingOlder = false, bool $replacing = false): void
@@ -1178,6 +1201,9 @@ class Chat extends Component
     protected function dispatchMessageCreatedEvent(Message $message): void
     {
         if ($this->conversation->isSelf()) {
+            // Nobody else to tell: only the person's other tabs and devices.
+            app(AnnounceMessage::class)->toOwnDevices($message);
+
             return;
         }
 
@@ -1763,7 +1789,7 @@ class Chat extends Component
 
         if ($reloadMessages) {
             $this->totalMessageCount = $this->historyQuery()->visibleCount($this->recentAuthorIds());
-            $this->reloadLoadedWindow();
+            $this->catchUpWindow();
 
             $this->markLoadedTailRead();
 
@@ -1973,6 +1999,7 @@ class Chat extends Component
             'focusMessageEditor' => $this->focusMessageEditor,
             'changesUrl' => $this->changesUrl($this->conversation),
             'changesDigest' => $this->mountedDigest,
+            'changesChannels' => $this->changesChannels($this->conversation),
             'incomingMessageId' => $this->incomingMessageId !== null && $this->flattenLoadedMessages()->contains('id', $this->incomingMessageId)
                 ? $this->incomingMessageId
                 : null,
@@ -2004,14 +2031,20 @@ class Chat extends Component
 
     protected function liveScopes(): array
     {
+        // What the viewer deleted for themselves elsewhere arrives on their own channel.
         if (! $this->conversation->isGroup()) {
-            // The other person's status arrives on the viewer's own channel.
-            return $this->panel()->hasStatuses() ? ['participant' => ['details']] : [];
+            return ['participant' => [
+                // The other person's status comes there too.
+                ...($this->panel()->hasStatuses() ? ['details'] : []),
+                // In a chat with oneself nobody else announces a message.
+                ...($this->conversation->isSelf() ? ['own-message'] : []),
+                'own-hidden',
+            ]];
         }
 
         $requests = $this->reviewsJoinRequests($this->conversation->group, $this->authParticipant) ? ['join-requests'] : [];
 
-        return ['conversation' => ['info', 'members', 'permissions', 'deleted', ...$requests]];
+        return ['conversation' => ['info', 'members', 'permissions', 'deleted', ...$requests], 'participant' => ['own-hidden']];
     }
 
     /** @return array{text: string, emoji: ?string, ends: ?int}|null */
@@ -2061,6 +2094,19 @@ class Chat extends Component
 
         if (in_array('join-requests', $scopes, true)) {
             $this->announceJoinRequests();
+        }
+
+        // Sent into a chat with oneself from another tab or device. What was deleted
+        // there has already left the window as it was restored.
+        if (in_array('own-message', $scopes, true)) {
+            if ($this->readingHistory || $this->anchorId !== null) {
+                $this->syncCanLoadFlags();
+                $this->countUnreadBelow();
+            } else {
+                $this->catchUpWindow();
+                $this->markLoadedTailRead();
+                $this->dispatch('scroll-bottom');
+            }
         }
 
         if ($this->requestIsSingleCall('syncLiveState', $this->liveTypedProperties()) && $this->liveViewIsCurrent()) {

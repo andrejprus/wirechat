@@ -215,7 +215,7 @@ class Chats extends Component
         $this->canLoadMore = false;
 
         // The rows are read by the first render. The panel's check also runs after this method.
-        if ($panel !== null && ! $panel->hasBroadcasting()) {
+        if ($panel !== null) {
             $this->initializePanel($this->panel);
             $this->noteMountedDigest();
         }
@@ -905,7 +905,7 @@ class Chats extends Component
         $this->rowsSignature = null;
         $this->rootConversations = $data['conversations'] ?? null;
 
-        return ['changesUrl' => $this->changesUrl(), 'changesDigest' => $this->mountedDigest];
+        return ['changesUrl' => $this->changesUrl(), 'changesDigest' => $this->mountedDigest, 'changesChannels' => $this->changesChannels()];
     }
 
     /** Published roots without this include retain their ordinary render. */
@@ -1169,7 +1169,14 @@ class Chats extends Component
 
     protected function liveScopes(): array
     {
-        return ['participant' => ['membership', 'join-request', 'details']];
+        // The last two are the viewer's own doing in another tab or on another device.
+        return ['participant' => ['membership', 'join-request', 'details', 'own-message', 'own-hidden']];
+    }
+
+    /** The list's own look at what changed follows a reconnect. */
+    protected function syncsAfterReconnect(): bool
+    {
+        return false;
     }
 
     protected function liveConversationId(): int|string|null

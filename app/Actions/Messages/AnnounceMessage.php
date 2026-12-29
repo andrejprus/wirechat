@@ -8,6 +8,7 @@ use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\MessageDelivery;
 
 /**
@@ -33,13 +34,33 @@ class AnnounceMessage
             // A statement of its own: it is sent when it is destroyed, which must happen here.
             broadcast($event);
 
-            if (! $notify || ($pending !== null && $pending())) {
-                return;
+            if ($notify && ($pending === null || ! $pending())) {
+                NotifyParticipants::dispatch($conversation, $message, $panelId);
             }
 
-            NotifyParticipants::dispatch($conversation, $message, $panelId);
+            // A line about somebody else is written by nobody's screen.
+            if ($toOthers) {
+                $this->toOwnDevices($message);
+            }
         } catch (Throwable $failure) {
             MessageDelivery::reportFailure(MessageCreated::class, $failure);
+        }
+    }
+
+    /**
+     * Tells the sender's other tabs and devices that their chat list, and a chat
+     * with themselves, hold something new. It goes to the sender's own channel
+     * and raises no notification. An open chat with others hears of the message
+     * on the conversation's channel.
+     */
+    public function toOwnDevices(Message $message): void
+    {
+        $sender = $message->participant;
+
+        if ($sender !== null) {
+            app(LiveUpdates::class)->participant(
+                $message, (string) $sender->participantable_type, $sender->participantable_id, $message->conversation_id, 'own-message',
+            );
         }
     }
 }

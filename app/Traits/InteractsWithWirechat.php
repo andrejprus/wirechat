@@ -403,6 +403,8 @@ trait InteractsWithWirechat
     protected function broadcastSentMessage(Conversation $conversation, Message $message): void
     {
         if ($conversation->isSelf()) {
+            app(AnnounceMessage::class)->toOwnDevices($message);
+
             return;
         }
 

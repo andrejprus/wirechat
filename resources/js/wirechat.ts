@@ -13,6 +13,7 @@ import { wirechatChatLock, wirechatPinForm } from './wirechat/chat-lock';
 import { wirechatChat } from './wirechat/chat';
 import { wirechatAutoLoad } from './wirechat/auto-load';
 import { wirechatChats } from './wirechat/chats';
+import { wirechatListChanges } from './wirechat/changes';
 import { wirechatChatMenu } from './wirechat/chat-menu';
 import { wirechatAttachments, wirechatComposer, wirechatDraft, wirechatEditor } from './wirechat/composer';
 import { wirechatListIcon } from './wirechat/list-icon';
@@ -85,6 +86,7 @@ register({
     wirechatChatLock,
     wirechatPinForm,
     wirechatChats,
+    wirechatListChanges,
     wirechatChatMenu,
     wirechatHistory,
     wirechatComposer,

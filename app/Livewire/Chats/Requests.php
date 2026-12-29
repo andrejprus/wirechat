@@ -8,6 +8,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Livewire\Concerns\ChecksForChanges;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InspectsRequest;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
@@ -31,6 +32,7 @@ use Wirechat\Wirechat\View\Composers\ComponentViewData;
  */
 class Requests extends ModalComponent
 {
+    use ChecksForChanges;
     use HasPanel;
     use InspectsRequest;
     use ReauthorizesDialog;
@@ -44,6 +46,8 @@ class Requests extends ModalComponent
         abort_unless(auth()->check(), 401);
         $this->initializePanel($this->panel);
         $this->authorizeDialog();
+        // Before the requests are read, so that nothing arriving meanwhile counts as shown.
+        $this->noteMountedDigest();
 
         $this->activeTab = $this->resolveDefaultTab();
     }
@@ -280,6 +284,10 @@ class Requests extends ModalComponent
             'hasRequests' => $this->hasRequests,
             'isIncomingTab' => $isIncomingTab,
             'requestRows' => $this->requestRows($isIncomingTab),
+            // Requests show in the list's digest, so the window asks what the list asks.
+            'changesUrl' => $this->changesUrl(),
+            'changesDigest' => $this->mountedDigest,
+            'changesChannels' => $this->changesChannels(),
         ];
     }
 }

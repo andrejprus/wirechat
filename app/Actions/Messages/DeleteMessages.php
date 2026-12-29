@@ -9,6 +9,7 @@ use Throwable;
 use Wirechat\Wirechat\Events\MessageDeleted;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\MessageDelivery;
 
 /**
@@ -38,6 +39,12 @@ class DeleteMessages
                 }
                 MessageDelivery::reportFailure(MessageDeleted::class, $failure);
             }
+        }
+
+        // Hidden from the actor alone: their other tabs and devices drop it too,
+        // told on their own channel, where nobody else hears it.
+        if (! $forEveryone && $actor instanceof Model && ($first = $removed->first()) !== null) {
+            app(LiveUpdates::class)->participant($first, $actor->getMorphClass(), $actor->getKey(), $conversation->getKey(), 'own-hidden');
         }
 
         return $removed;

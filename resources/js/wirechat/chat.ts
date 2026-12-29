@@ -13,7 +13,7 @@ interface Chat extends AccessWire {
     jumpToMessage(id: number): Promise<void>;
 }
 
-/** How often an open chat asks for news on a panel without broadcasting. */
+/** How often an open chat asks for news while no live connection tells it. */
 const checkEvery = 4000;
 
 // Earlier published views pass a picker URL instead of a feature flag.
@@ -33,10 +33,11 @@ export function wirechatChat(conversationId: Id, broadcasting: boolean, picker: 
         },
 
         init() {
-            if (broadcasting) this.startRealtimeSync();
-            // Only a root without broadcasting says where to ask. The answer reads as a reconnect does.
+            // What was missed is read as after a reconnect.
             stopChecking?.();
-            stopChecking = watchChanges(this.$el, checkEvery, () => this.$wire.resyncConversation());
+            stopChecking = watchChanges(this.$el, { every: checkEvery, chat: true, changed: () => this.$wire.resyncConversation() });
+            // Earlier published views give no address: they read again after a reconnect.
+            if (!stopChecking && broadcasting) this.startRealtimeSync();
 
             // Chat may mount after page load, including during wire:navigate.
             navigator.serviceWorker?.controller?.postMessage({

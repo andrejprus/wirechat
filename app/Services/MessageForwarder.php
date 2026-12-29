@@ -523,6 +523,8 @@ class MessageForwarder
     private function announce(Conversation $conversation, Message $message, Panel $panel): void
     {
         if ($conversation->isSelf()) {
+            app(AnnounceMessage::class)->toOwnDevices($message);
+
             return;
         }
 

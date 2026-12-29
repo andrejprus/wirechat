@@ -111,7 +111,7 @@ Route::name('wirechat.')
                 ))
                 ->name("device.{$panel->getId()}");
 
-            // What an open page of a panel without broadcasting asks every few seconds.
+            // What an open page asks while no live connection tells it, and now and then while one does.
             Route::get('wirechat/changes/'.$segment.'/{conversation?}', ChangesController::class)
                 ->middleware(array_merge(
                     ['web', "wirechat.setPanel:{$panel->getId()}"],

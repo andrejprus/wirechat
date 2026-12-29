@@ -16,6 +16,12 @@ interface Change {
     conversation_id?: Id;
 }
 
+/** The socket library's channel, which tells each time it is joined. */
+interface Subscription {
+    bind(event: string, callback: () => void): unknown;
+    unbind(event: string, callback: () => void): unknown;
+}
+
 interface LiveWire {
     $el: HTMLElement;
     syncLiveState(scopes: string[]): Promise<void>;
@@ -50,22 +56,19 @@ export function wirechatLive(config: LiveConfig) {
                 stops.on(this.$wire.$el, 'focusout', () => this.resume());
             }
 
-            // Events sent while the connection was down are lost.
-            const connection = window.Echo.connector?.pusher?.connection;
-
-            if (connection && config.reconnect !== false) {
-                let hasConnected = connection.state === 'connected';
-                const connected = () => {
-                    if (hasConnected) {
-                        config.scopes.forEach((scope) => this.pending.add(scope));
-                        this.resume();
-                    }
-
-                    hasConnected = true;
+            // Events sent before a channel was joined, or while the connection was down, are lost.
+            if (config.reconnect !== false) {
+                const joined = () => {
+                    config.scopes.forEach((scope) => this.pending.add(scope));
+                    this.resume();
                 };
 
-                connection.bind('connected', connected);
-                stops.add(() => connection.unbind('connected', connected));
+                for (const { name } of config.channels) {
+                    const channel = (window.Echo.private(name) as unknown as { subscription?: Subscription }).subscription;
+
+                    channel?.bind('pusher:subscription_succeeded', joined);
+                    stops.add(() => channel?.unbind('pusher:subscription_succeeded', joined));
+                }
             }
         },
 
