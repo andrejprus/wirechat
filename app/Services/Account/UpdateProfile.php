@@ -4,6 +4,7 @@ namespace App\Services\Account;
 
 use App\Models\User;
 use App\Models\UserProfile;
+use App\Moderation\RestrictionAction;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
@@ -23,7 +24,7 @@ final class UpdateProfile
 
     public function handle(User $account, string $version, string $name, mixed $photo, ?array $details = null): void
     {
-        abort_if($account->isForbidden('profile'), 403, __('account::restrictions.forbidden'));
+        abort_if($account->isForbidden(RestrictionAction::Profile), 403, __('account::restrictions.forbidden'));
 
         $encoded = $photo === null || $photo === 'remove' ? null : ProfilePhoto::encode($photo);
         $connection = $account->getConnection();

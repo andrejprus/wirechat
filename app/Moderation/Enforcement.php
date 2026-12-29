@@ -16,18 +16,18 @@ class Enforcement
 {
     /** Gate ability => the action it stands for. */
     private const array ABILITIES = [
-        'createChats' => 'new_chats',
-        'createGroups' => 'groups',
-        'editGroupInfo' => 'groups',
-        'managePermissions' => 'groups',
-        'addMembers' => 'invitations',
-        'inviteViaLink' => 'invitations',
-        'manageInvites' => 'invitations',
-        'forwardMessages' => 'forwarding',
+        'createChats' => RestrictionAction::NewChats,
+        'createGroups' => RestrictionAction::Groups,
+        'editGroupInfo' => RestrictionAction::Groups,
+        'managePermissions' => RestrictionAction::Groups,
+        'addMembers' => RestrictionAction::Invitations,
+        'inviteViaLink' => RestrictionAction::Invitations,
+        'manageInvites' => RestrictionAction::Invitations,
+        'forwardMessages' => RestrictionAction::Forwarding,
     ];
 
     /** With all of these forbidden there is nothing to write at all. */
-    private const array WRITING = [RestrictionAction::Messages->value, RestrictionAction::Attachments->value, RestrictionAction::Voice->value, RestrictionAction::Video->value, RestrictionAction::Reactions->value];
+    private const array WRITING = [RestrictionAction::Messages, RestrictionAction::Attachments, RestrictionAction::Voice, RestrictionAction::Video, RestrictionAction::Reactions];
 
     /** @var array<int, string>|null conversation id => "read_only" or "closed" */
     private ?array $groups = null;
@@ -57,7 +57,7 @@ class Enforcement
             return false;
         }
 
-        if ($ability === 'sendMessage' && array_all(self::WRITING, static fn (string $action): bool => $user->isForbidden($action))) {
+        if ($ability === 'sendMessage' && array_all(self::WRITING, static fn (RestrictionAction $action): bool => $user->isForbidden($action))) {
             return false;
         }
 

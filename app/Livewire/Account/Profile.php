@@ -5,6 +5,7 @@ namespace App\Livewire\Account;
 use App\Auth\AccountName;
 use App\Models\User;
 use App\Moderation\RecipientLocale;
+use App\Moderation\RestrictionAction;
 use App\Services\Account\BirthDate;
 use App\Services\Account\Discovery;
 use App\Services\Account\ProfileDetails;
@@ -113,7 +114,7 @@ class Profile extends SettingsPage
     {
         $user = $this->account()->refresh();
         abort_unless(ProfileDetails::available(), 404);
-        abort_if($user->isForbidden('profile'), 403, __('account::restrictions.forbidden'));
+        abort_if($user->isForbidden(RestrictionAction::Profile), 403, __('account::restrictions.forbidden'));
         $this->resetValidation('birthDate');
         $current = $this->version === UpdateProfile::versionFor($user, $user->profile()->first());
 
@@ -133,7 +134,7 @@ class Profile extends SettingsPage
     {
         $user = $this->account();
         abort_unless(Discovery::available(), 404);
-        abort_if($user->isForbidden('profile'), 403, __('account::restrictions.forbidden'));
+        abort_if($user->isForbidden(RestrictionAction::Profile), 403, __('account::restrictions.forbidden'));
         $this->resetValidation('phone');
 
         $this->phone = app(Discovery::class)->savePhone($user, $this->phone, 'phone');

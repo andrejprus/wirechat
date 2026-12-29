@@ -10,6 +10,7 @@ use App\Moderation\Enforcement;
 use App\Moderation\GroupSettings;
 use App\Moderation\InviteJoins;
 use App\Moderation\Restriction;
+use App\Moderation\RestrictionAction;
 use App\Moderation\Restrictions;
 use App\Moderation\RestrictionType;
 use App\Services\Admin\Alerts;
@@ -61,7 +62,7 @@ class ModerationServiceProvider extends ServiceProvider
 
         Gate::before(static fn ($user, string $ability, array $arguments = []) => app(Enforcement::class)->gate($user, $ability, $arguments));
 
-        $refuse = static fn (string $action, ?int $conversation = null) => app(Enforcement::class)->refuse($action, $conversation);
+        $refuse = static fn (RestrictionAction $action, ?int $conversation = null) => app(Enforcement::class)->refuse($action, $conversation);
 
         $rules = static fn (int $conversation, string $kind, ?string $body = null) => app(Enforcement::class)->refuseByGroupRules($conversation, $kind, $body);
         $this->on('creating', Wirechat::messageModelClass(), static function (Message $message) use ($refuse, $rules): void {
@@ -71,28 +72,28 @@ class ModerationServiceProvider extends ServiceProvider
             }
 
             $attachment = $message->type === MessageType::ATTACHMENT;
-            $refuse($attachment ? 'attachments' : 'messages', (int) $message->conversation_id);
+            $refuse($attachment ? RestrictionAction::Attachments : RestrictionAction::Messages, (int) $message->conversation_id);
 
             $rules((int) $message->conversation_id, $attachment ? 'attachment' : 'message', $message->body);
         });
         $this->on('updating', Wirechat::messageModelClass(), static function (Message $message) use ($refuse, $rules): void {
             if ($message->isDirty('body')) {
-                $refuse('messages', (int) $message->conversation_id);
+                $refuse(RestrictionAction::Messages, (int) $message->conversation_id);
                 $rules((int) $message->conversation_id, 'edit', $message->body);
             }
         });
         $this->on('saving', Wirechat::messageReactionModelClass(), static fn (MessageReaction $reaction) => $refuse(
-            'reactions', (int) $reaction->message?->conversation_id));
+            RestrictionAction::Reactions, (int) $reaction->message?->conversation_id));
         $this->on('creating', Wirechat::attachmentModelClass(), static function (Attachment $file) use ($refuse, $rules): void {
             $recording = data_get($file->meta, 'recording');
 
             if ($file->attachable_type === (new (Wirechat::groupModelClass()))->getMorphClass()) {
-                $refuse('groups');
+                $refuse(RestrictionAction::Groups);
             } else {
                 if ($recording === 'voice') {
-                    $refuse('voice');
+                    $refuse(RestrictionAction::Voice);
                 } elseif ($recording === 'video_message' || str_starts_with((string) $file->mime_type, 'video/')) {
-                    $refuse('video');
+                    $refuse(RestrictionAction::Video);
                 }
 
                 if ($file->attachable instanceof Message) {
@@ -102,10 +103,10 @@ class ModerationServiceProvider extends ServiceProvider
         });
         $this->on('creating', Wirechat::conversationModelClass(), static function (Conversation $conversation) use ($refuse): void {
             if (! $conversation->isSelf()) {
-                $refuse($conversation->isGroup() ? 'groups' : 'new_chats');
+                $refuse($conversation->isGroup() ? RestrictionAction::Groups : RestrictionAction::NewChats);
             }
         });
-        $this->on('creating', MessageRequest::class, static fn () => $refuse('new_chats'));
+        $this->on('creating', MessageRequest::class, static fn () => $refuse(RestrictionAction::NewChats));
         // Who may start chats and groups at all, when an administrator narrowed it.
         // On creation only: chats that exist keep opening.
         $this->on('creating', Wirechat::conversationModelClass(), static function (Conversation $conversation): void {
@@ -131,12 +132,12 @@ class ModerationServiceProvider extends ServiceProvider
         $this->on('creating', Wirechat::inviteModelClass(), static fn () => $daily('limits.invites_per_day'));
         $this->on('saving', Wirechat::groupModelClass(), static function (Group $group) use ($refuse): void {
             if (array_diff(array_keys($group->getDirty()), ['updated_at']) !== []) {
-                $refuse('groups');
+                $refuse(RestrictionAction::Groups);
             }
         });
-        $this->on('creating', Wirechat::inviteModelClass(), static fn (Invite $invite) => $refuse('invitations'));
-        $this->on('creating', Pin::class, static fn (Pin $pin) => $refuse('messages', (int) $pin->conversation_id));
-        $this->on('creating', ReplyMark::class, static fn (ReplyMark $mark) => $refuse('messages', (int) $mark->conversation_id));
+        $this->on('creating', Wirechat::inviteModelClass(), static fn (Invite $invite) => $refuse(RestrictionAction::Invitations));
+        $this->on('creating', Pin::class, static fn (Pin $pin) => $refuse(RestrictionAction::Messages, (int) $pin->conversation_id));
+        $this->on('creating', ReplyMark::class, static fn (ReplyMark $mark) => $refuse(RestrictionAction::Messages, (int) $mark->conversation_id));
         // Adding somebody else to a group. One's own joining is not an invitation.
         $this->on('creating', Wirechat::participantModelClass(), static function (Participant $member) use ($refuse): void {
             $actor = Auth::user();
@@ -149,7 +150,7 @@ class ModerationServiceProvider extends ServiceProvider
 
             if ($actor !== null && (string) $member->participantable_id !== (string) $actor->getAuthIdentifier()
                 && $member->conversation->type === ConversationType::GROUP) {
-                $refuse('invitations');
+                $refuse(RestrictionAction::Invitations);
             }
         });
 
