@@ -115,6 +115,15 @@ class GroupManagement
         });
     }
 
+    /** Takes a removal back: what was there returns, also to a group that holds more than its limit. */
+    public function restoreMember(User $administrator, Group $group, User $user): void
+    {
+        DB::transaction(function () use ($administrator, $group, $user): void {
+            $group->conversation->restoreRemovedParticipant($user);
+            $this->journal->record($administrator, 'member_added', $group, null, ['account' => $user->getKey()]);
+        });
+    }
+
     /** A change to the membership itself; limits on writing have methods of their own. */
     public function member(User $administrator, Group $group, Participant $member, MemberChange $change, ?string $reason = null): void
     {

@@ -204,6 +204,26 @@ class Conversation extends Model
     }
 
     /**
+     * Take an admin's removal back. The place was the member's own, so a group
+     * past its limit takes them again. Everything else addParticipant() checks still holds.
+     */
+    public function restoreRemovedParticipant(Model $user): Participant
+    {
+        abort_unless($this->participant($user, withoutGlobalScopes: true)?->isRemovedByAdmin() === true, 409);
+
+        $this->restoring = true;
+
+        try {
+            return $this->addParticipant($user, undoAdminRemovalAction: true);
+        } finally {
+            $this->restoring = false;
+        }
+    }
+
+    /** Set while a removal is taken back. */
+    private bool $restoring = false;
+
+    /**
      * Refuse another member once the group has reached the panel's limit.
      * The SQLite write lock is held until the surrounding transaction ends,
      * so two members cannot take the last place at the same time.
@@ -230,7 +250,8 @@ class Conversation extends Model
             return null;
         }
 
-        $limit = app(PanelRegistry::class)->getCurrent()?->getMaxGroupMembers();
+        // Only what encryption can hold counts for a member whose place is given back.
+        $limit = $this->restoring ? null : app(PanelRegistry::class)->getCurrent()?->getMaxGroupMembers();
 
         if (app(SecretChats::class)->isSecret($this->getKey())) {
             $limit = min($limit ?? SecretChats::MAX_MEMBERS, SecretChats::MAX_MEMBERS);

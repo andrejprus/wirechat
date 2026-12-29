@@ -211,7 +211,7 @@ class Undo
                 return false;
             }
 
-            $management->add($administrator, $group, $account);
+            $management->restoreMember($administrator, $group, $account);
 
             if (($entry->before['role'] ?? null) === ParticipantRole::ADMIN->value) {
                 $management->member($administrator, $group, $member->refresh(), MemberChange::Promote);
