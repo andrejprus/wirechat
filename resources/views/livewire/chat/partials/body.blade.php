@@ -112,7 +112,7 @@
                         x-on:keydown.enter="$dispatch('wc-calendar', { date: $el.dataset.wirechatLocalDate })"
                     @endif
                     style="display: {{ $key === 0 ? 'flex' : 'none' }}"
-                    class="wc-chip sticky top-2 z-50 mx-auto mt-3 mb-2 flex h-6 w-24 py-3 items-center justify-center rounded-full px-2.5 text-center text-[11px] font-medium leading-none"
+                    class="wc-chip sticky top-2 z-40 mx-auto mt-3 mb-2 flex h-6 w-24 py-3 items-center justify-center rounded-full px-2.5 text-center text-[11px] font-medium leading-none"
                 >
                     {{ $date }}
                 </div>

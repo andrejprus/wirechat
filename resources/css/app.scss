@@ -157,6 +157,11 @@
     .wc-message-action {
         @apply grid size-6 shrink-0 place-items-center rounded-md opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 motion-safe:transition motion-safe:hover:scale-110;
     }
+    /* The history is a layer of its own (`contain`), so while the menu of a message is open the
+         whole history rises above the buttons that float over it. */
+    [data-wc-chat-body]:has(.wc-message-actions [aria-expanded="true"]) {
+        z-index: 51;
+    }
     @media (hover: none) {
         .wc-message-action {
             @apply opacity-100;
@@ -2388,6 +2393,9 @@ header[dusk="header"] {
 }
 [data-wc-album] [data-wc-row-body] > .wc-message-actions {
     @apply absolute top-1 end-1 z-20;
+}
+[data-wc-album] [data-wc-row-body] > .wc-message-actions:has([aria-expanded="true"]) {
+    z-index: 50;
 }
 [data-wc-album] .wc-attachment {
     @apply relative p-0;
