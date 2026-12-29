@@ -205,23 +205,43 @@ class Conversation extends Model
 
     /**
      * Take an admin's removal back. The place was the member's own, so a group
-     * past its limit takes them again. Everything else addParticipant() checks still holds.
+     * that held more than its limit with them takes them again, while a place
+     * taken since is not given twice. Everything else addParticipant() checks still holds.
+     *
+     * @param  int  $heldBefore  how many members the group may hold once they are back
      */
-    public function restoreRemovedParticipant(Model $user): Participant
+    public function restoreRemovedParticipant(Model $user, int $heldBefore = 0): Participant
     {
         abort_unless($this->participant($user, withoutGlobalScopes: true)?->isRemovedByAdmin() === true, 409);
 
-        $this->restoring = true;
-
-        try {
-            return $this->addParticipant($user, undoAdminRemovalAction: true);
-        } finally {
-            $this->restoring = false;
-        }
+        return $this->whileHolding($heldBefore, fn (): Participant => $this->addParticipant($user, undoAdminRemovalAction: true));
     }
 
-    /** Set while a removal is taken back. */
-    private bool $restoring = false;
+    /** Whether restoreRemovedParticipant() still has a place to give. */
+    public function hasPlaceToRestore(int $heldBefore): bool
+    {
+        return $this->whileHolding($heldBefore, fn (): bool => ! $this->isGroupFull());
+    }
+
+    /** What the group may hold while a removal is taken back; 0 otherwise. */
+    private int $heldBefore = 0;
+
+    /**
+     * @template TReturn
+     *
+     * @param  \Closure(): TReturn  $operation
+     * @return TReturn
+     */
+    private function whileHolding(int $heldBefore, \Closure $operation): mixed
+    {
+        $this->heldBefore = $heldBefore;
+
+        try {
+            return $operation();
+        } finally {
+            $this->heldBefore = 0;
+        }
+    }
 
     /**
      * Refuse another member once the group has reached the panel's limit.
@@ -250,8 +270,9 @@ class Conversation extends Model
             return null;
         }
 
-        // Only what encryption can hold counts for a member whose place is given back.
-        $limit = $this->restoring ? null : app(PanelRegistry::class)->getCurrent()?->getMaxGroupMembersFor($this);
+        $limit = app(PanelRegistry::class)->getCurrent()?->getMaxGroupMembersFor($this);
+        // A removal taken back may fill the group to what it held with that member.
+        $limit = $limit === null ? null : max($limit, $this->heldBefore);
 
         if (app(SecretChats::class)->isSecret($this->getKey())) {
             $limit = min($limit ?? SecretChats::MAX_MEMBERS, SecretChats::MAX_MEMBERS);

@@ -211,7 +211,14 @@ class Undo
                 return false;
             }
 
-            $management->restoreMember($administrator, $group, $account);
+            $held = $this->heldBefore($group, $entry);
+
+            // Somebody else has taken the place since: things are not as the entry left them.
+            if (! $group->conversation->hasPlaceToRestore($held)) {
+                return false;
+            }
+
+            $management->restoreMember($administrator, $group, $account, $held);
 
             if (($entry->before['role'] ?? null) === ParticipantRole::ADMIN->value) {
                 $management->member($administrator, $group, $member->refresh(), MemberChange::Promote);
@@ -229,6 +236,26 @@ class Undo
         $management->member($administrator, $group, $member, $admin ? MemberChange::Demote : MemberChange::Promote);
 
         return true;
+    }
+
+    /**
+     * How many members the group may hold once this removal is taken back: those
+     * it had before, and those whose earlier removals were taken back since.
+     */
+    private function heldBefore(Group $group, JournalEntry $entry): int
+    {
+        $noted = $entry->before['members'] ?? null;
+
+        // An entry from before the number was noted: the place is free if nobody joined since.
+        if (! is_int($noted)) {
+            $members = $group->conversation->participants();
+
+            return (clone $members)->where('created_at', '>', $entry->created_at)->exists() ? 0 : $members->count() + 1;
+        }
+
+        return $noted + JournalEntry::query()->where('action', 'action_undone')
+            ->where('subject_type', $entry->subject_type)->where('subject_id', $entry->subject_id)->where('id', '>', $entry->id)
+            ->where('after->action', 'member_remove')->where('after->entry', '<', $entry->id)->count();
     }
 
     private function writeAgain(User $administrator, JournalEntry $entry): bool

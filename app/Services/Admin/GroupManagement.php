@@ -116,10 +116,10 @@ class GroupManagement
     }
 
     /** Takes a removal back: what was there returns, also to a group that holds more than its limit. */
-    public function restoreMember(User $administrator, Group $group, User $user): void
+    public function restoreMember(User $administrator, Group $group, User $user, int $heldBefore = 0): void
     {
-        DB::transaction(function () use ($administrator, $group, $user): void {
-            $group->conversation->restoreRemovedParticipant($user);
+        DB::transaction(function () use ($administrator, $group, $user, $heldBefore): void {
+            $group->conversation->restoreRemovedParticipant($user, $heldBefore);
             $this->journal->record($administrator, 'member_added', $group, null, ['account' => $user->getKey()]);
         });
     }
@@ -138,6 +138,8 @@ class GroupManagement
         $role = $member->role;
 
         DB::transaction(function () use ($administrator, $group, $member, $change, $reason, $role): void {
+            // And how many members there were: taking it back restores no more than that.
+            $before = $change === MemberChange::Remove ? ['role' => $role->value, 'members' => $group->conversation->participants()->count()] : null;
             match ($change) {
                 MemberChange::Remove => $this->exclude($group, $member, Actions::REMOVED_BY_ADMIN),
                 MemberChange::Ban => $this->ban($group, $member),
@@ -147,7 +149,7 @@ class GroupManagement
                 MemberChange::Owner => $this->handOver($group, $member),
                 default => abort(422),
             };
-            $this->journal->record($administrator, $change->journalAction(), $group, $change === MemberChange::Remove ? ['role' => $role->value] : null, ['member' => $member->getKey(), 'account' => $member->participantable_id], $reason);
+            $this->journal->record($administrator, $change->journalAction(), $group, $before, ['member' => $member->getKey(), 'account' => $member->participantable_id], $reason);
         });
     }
 
