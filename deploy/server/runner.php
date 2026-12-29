@@ -313,7 +313,7 @@ function wc_named(string $manifest): array
     return $names;
 }
 
-/** Puts the new build in place, then deletes for good every asset that is not a file of it. */
+/** Puts the new build in place, then deletes for good every asset its manifest does not name. */
 function wc_build(string $from, string $to, bool $move): void
 {
     if (! is_file($from.'/manifest.json')) {
@@ -332,8 +332,9 @@ function wc_build(string $from, string $to, bool $move): void
         }
     }
 
-    // Reached only when every file is in place: a failure above deletes nothing old.
-    $keep = array_flip($files);
+    // Reached only when every file is in place: a failure above deletes nothing old. The names come
+    // from the manifest, not from $from: a repeated move finds there only what was not yet moved.
+    $keep = array_flip(wc_named($to.'/manifest.json'));
 
     foreach (wc_files($to.'/assets') as $file) {
         if (! isset($keep['assets/'.$file])) {
