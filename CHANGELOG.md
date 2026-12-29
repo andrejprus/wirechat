@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.21**
+**Current version 15.22**
 
 ## 2026-12-29
 
 ### Interface
 
+- **15.22** · Give the sync of an open chat its own, higher limit
 - **15.21** · Send a chat list row's send time only with its ticks
 - **13.66** · Sign-in, registration, password and rules pages, Settings and the administration now show at the bottom when the running version was uploaded, in your own time zone
 - **13.65** · Icons on buttons without text, and in the small picture boxes beside list entries, now sit exactly in the middle instead of slightly to one side

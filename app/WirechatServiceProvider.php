@@ -417,8 +417,9 @@ class WirechatServiceProvider extends ServiceProvider
 
     protected function configureRateLimiting(): void
     {
-        // The endpoints of the Vue screens: one budget an account, above the limit of each action.
-        foreach (['wirechat-ui-read' => 240, 'wirechat-ui-write' => 120] as $name => $perMinute) {
+        // The endpoints of the Vue screens: budgets an account, above the limit of each action.
+        // Syncing an open chat, which the page does by itself, has the larger one of its own.
+        foreach (['wirechat-ui-read' => 240, 'wirechat-ui-write' => 120, 'wirechat-ui-sync' => 600] as $name => $perMinute) {
             RateLimiter::for($name, static function (Request $request) use ($perMinute): Limit {
                 $user = $request->user();
 

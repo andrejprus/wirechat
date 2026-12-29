@@ -25,6 +25,8 @@ foreach (app(PanelRegistry::class)->all() as $panel) {
         ))
         ->group(static function () use ($panel): void {
             $chat = ['throttle:wirechat-ui-read', ...$panel->getChatMiddleware()];
+            // A page asks for this by itself: its own budget leaves the other reads theirs.
+            $sync = ['throttle:wirechat-ui-sync', ...$panel->getChatMiddleware()];
 
             Route::get('chats', [ChatListController::class, 'index'])
                 ->middleware(['wirechat.ui.screen:'.Screen::ChatList->value, 'throttle:wirechat-ui-read'])
@@ -37,9 +39,12 @@ foreach (app(PanelRegistry::class)->all() as $panel) {
             Route::middleware(['wirechat.ui.screen:'.Screen::Chat->value, ...$chat])->group(static function (): void {
                 Route::get('chats/{conversation}', [ChatController::class, 'window'])->name('chats.window');
                 Route::get('chats/{conversation}/header', [ChatController::class, 'header'])->name('chats.header');
-                Route::get('chats/{conversation}/sync', [ChatController::class, 'sync'])->name('chats.sync');
                 Route::get('chats/{conversation}/check', [ChatController::class, 'check'])->name('chats.check');
             });
+
+            Route::get('chats/{conversation}/sync', [ChatController::class, 'sync'])
+                ->middleware(['wirechat.ui.screen:'.Screen::Chat->value, ...$sync])
+                ->name('chats.sync');
 
             Route::middleware('wirechat.ui.screen:'.Screen::ChatListSettings->value)->group(static function (): void {
                 Route::get('settings/chat-list', [ChatListSettingsController::class, 'show'])
