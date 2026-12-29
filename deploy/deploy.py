@@ -2268,9 +2268,8 @@ def left_by_deploy(remote: Remote, home: str, name: str) -> bool:
 
 
 def guard_account(remote: Remote, settings: Settings) -> None:
-    """Only reads. The account may be emptied when its home folder or the application folder in it carries the
-    marks of a deploy, or when it holds nothing but what deploys and a hosting put there; never when it looks
-    like a whole hosting account."""
+    """Only reads. The account may be emptied when its home folder carries the marks of a deploy or holds
+    nothing but what deploys and a hosting put there; never when it looks like a whole hosting account."""
     home = remote.home
     entries = remote.everything(home)
     if entries is None:
@@ -2281,15 +2280,15 @@ def guard_account(remote: Remote, settings: Settings) -> None:
         raise Stop(f'This is not the account of the site alone: its FTP home holds {names}. Nothing was touched; '
                    f'check DEPLOY_FTP_USER.')
     rules = (remote.get(posixpath.join(home, '.htaccess')) or b'').decode('utf-8', 'replace')
-    # The application folder's own refusal stays through a wipe: a run that broke off knows the account again.
-    if 'wc-deploy' in rules or set_up_by_deploy(remote, posixpath.join(home, 'wirechat-app')):
+    if 'wc-deploy' in rules or remote.is_folder(posixpath.join(home, 'wirechat-app', '.deploy')):
         return
     content = [name for name in sorted(entries) if name not in HOSTS_FOLDER and not LEFT_SCRIPT.fullmatch(name)]
     if 'wirechat-app' in content and remote.everything(posixpath.join(home, 'wirechat-app')) == {}:
         content.remove('wirechat-app')
     if 'index.html' in content and holds_placeholder(remote, settings, home):
         content.remove('index.html')
-    # What a run that broke off leaves where the web folder is not the home folder, or before it has rules.
+    # What a run that broke off leaves where the web folder is not the home folder, or before it has rules:
+    # a wipe keeps the .htaccess of the web folder and of the application folder.
     content = [name for name in content if not left_by_deploy(remote, home, name)]
     if foreign_rules(rules):
         content.append('.htaccess')
@@ -2351,9 +2350,11 @@ def left_behind(remote: Remote, folder: str, keep: set, held: set) -> list:
 def close_site(remote: Remote, web: str) -> bool:
     """Every address of the site answers 503 "Updating." from here on, until the new front controller takes the
     script's place. False where the account is too full to take it."""
+    path = posixpath.join(web, 'index.php')
     try:
-        remote.put(posixpath.join(web, 'index.php'), server_file('closed.php'))
+        remote.put(path, server_file('closed.php'))
     except AccountFull:
+        remote.delete(path + '.wc-up')
         return False
     return True
 
@@ -2394,7 +2395,10 @@ def empty_account(remote: Remote, web: str, apps: list, server=None, tell=None) 
             tell(f'The server deleted {removed} files and folders itself.')
         except (Stop, Unreachable, *ftplib.all_errors) as problem:
             note(traceback.format_exc())
-            reason = str(problem) if isinstance(problem, Stop) else type(problem).__name__
+            if isinstance(problem, AccountFull):
+                reason = 'the account has no room for its script'
+            else:
+                reason = str(problem).rstrip('.') if isinstance(problem, Stop) else type(problem).__name__
             tell(f'WARNING: the server could not empty itself ({reason}). Deleting over FTP, which takes several '
                  f'minutes…')
     secrets_of(SECRET_PATHS)
