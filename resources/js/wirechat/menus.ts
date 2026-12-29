@@ -29,9 +29,14 @@ export function wirechatDropdown() {
     let watching = false;
     let layer: ReturnType<typeof followLayer> | undefined;
     let unfollow: Stop | undefined;
+    let unbind: Stop | undefined;
     return component()({
         open: false,
         init() {
+            const root = this.$el;
+            const walk = (event: KeyboardEvent) => this.walkMenu(event);
+            root.addEventListener('keydown', walk);
+            unbind = () => root.removeEventListener('keydown', walk);
             layer = followLayer(this.$el, () => { this.open = false; });
             this.$watch('open', () => {
                 layer?.set(this.open);
@@ -80,12 +85,25 @@ export function wirechatDropdown() {
         destroy() {
             release?.();
             unfollow?.();
+            unbind?.();
             layer?.stop();
         },
         focusTrigger() {
             focusInPlace(this.$refs.trigger?.querySelector<HTMLElement>('button, a[href], [tabindex]'));
         },
         moveChoice,
+        /** The arrow, Home and End keys walk the actions of a message's menu, also from its trigger. */
+        walkMenu(event: KeyboardEvent) {
+            if (!this.open || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            const panel = this.$root.querySelector<HTMLElement>(':scope > .wc-dropdown-panel[data-wc-message-menu]');
+            const items = [...panel?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]') ?? []]
+                .filter(item => item.getClientRects().length > 0);
+            const at = items.indexOf(document.activeElement as HTMLElement);
+            const next = { ArrowDown: at + 1, ArrowUp: at < 0 ? -1 : at - 1, Home: 0, End: -1 }[event.key];
+            if (next === undefined || !items.length) return;
+            event.preventDefault();
+            focusInPlace(items[(next + items.length) % items.length]);
+        },
         /** An attached menu flips above its trigger near the bottom edge. The joined corners follow it. */
         markSide() {
             const anchor = (this.$el as HTMLElement & { _x_anchor?: { y: number } })._x_anchor;
