@@ -36,8 +36,8 @@ const PAGE_ANSWERS = ['warning_unread', 'two_factor', 'unverified', 'screen_off'
 /** A screen shows these itself: it knows what the request was about. */
 const SCREEN_ANSWERS = [403, 404, 409, 423];
 
-/** How long a page counts as just loaded again. */
-const RELOAD_PAUSE = 30_000;
+/** How long a page counts as just loaded again: longer than any timer waits between two reads. */
+const RELOAD_PAUSE = 600_000;
 
 function toast(type: 'warning' | 'error', message: string) {
     window.dispatchEvent(new CustomEvent('wirechat-toast', { detail: { type, message } }));
@@ -46,25 +46,25 @@ function toast(type: 'warning' | 'error', message: string) {
 /**
  * Loads the page again, once for each reason. Where the new page is refused in the same way,
  * loading it once more would go on for ever: then the words of the refusal are all that is left.
+ * Every further refusal counts the pause anew, so that no timer loads the page again later.
  */
 function loadAgain(reason: string, text: string) {
     const key = `wc-reload:${reason}:${window.location.pathname}`;
+    let again = false;
     try {
-        if (Date.now() - Number(window.sessionStorage.getItem(key)) < RELOAD_PAUSE) {
-            if (text) toast('error', text);
-
-            return;
-        }
+        again = Date.now() - Number(window.sessionStorage.getItem(key)) < RELOAD_PAUSE;
         window.sessionStorage.setItem(key, String(Date.now()));
     } catch {
         // Storage can be refused; the page is loaded again all the same.
     }
-    window.location.reload();
+    if (!again) window.location.reload();
+    else if (text) toast('error', text);
 }
 
 /** Does what every screen does alike. The caller gets the error afterwards. */
 export function settle(owner: Owner, error: UiError, background: boolean) {
-    const reload = () => loadAgain(error.code || String(error.status), error.text);
+    // A read that nobody waits for stays without words here too.
+    const reload = () => loadAgain(error.code || String(error.status), background ? '' : error.text);
     const notice = (status: number) => reportFailure(status, { el: owner.element });
 
     if (error.status === 401) {
@@ -76,11 +76,15 @@ export function settle(owner: Owner, error: UiError, background: boolean) {
         deny(owner.panel, owner.viewer);
     } else if (error.code === 'viewer_changed') {
         purge();
+        // What the page shows goes at once, as with a peer's news: it may not be loaded again.
+        deny(owner.panel, owner.viewer, true);
         reload();
     } else if (PAGE_ANSWERS.includes(error.code) || error.status === 426) {
         if (error.redirect) window.location.assign(error.redirect);
         else reload();
     } else if (error.status === 419) {
+        // A write of a page whose sign-in was replaced is refused here, before the account is compared.
+        purge();
         if (!notice(419)) reload();
     } else if (!background && !SCREEN_ANSWERS.includes(error.status)
         && !(error.status === 422 && Object.keys(error.errors).length)) {
