@@ -32,6 +32,8 @@ interface Actor {
     name: string;
     action: string;
     timer: number;
+    /** When this page last heard of it. */
+    heard: number;
 }
 
 interface TypingPayload {
@@ -47,6 +49,8 @@ export interface TypingAnswer {
     scope: string;
     /** The chats it asked about. Of each, whoever the answer does not name has stopped. */
     asked: string[];
+    /** When that was: what the socket tells after it is newer than the answer. */
+    since: number;
     typing: Record<string, Omit<TypingPayload, 'conversation_id'>[] | undefined>;
     /** How long what it says holds: past the next question. */
     holds: number;
@@ -91,6 +95,8 @@ class Hub {
     #shares = true;
     #heartbeat = 0;
     #outbox: Promise<unknown> = Promise.resolve();
+    /** The newest signal that still waits for the one before it. */
+    #waiting: string | undefined;
 
     #config: PresenceConfig;
     readonly #scope: string;
@@ -133,10 +139,17 @@ class Hub {
     }
 
     send(conversation: string, action: string) {
-        // In order, so that a late "typing" never follows its "cancel".
         if (!this.#shares || !this.#stops.size) return;
-        this.#outbox = this.#outbox.then(() => this.#stops.size
-            ? this.#post(this.#config.typing, { conversation, action }) : undefined).catch(() => {});
+        // A slow server is not owed the same signal twice.
+        const signal = `${conversation}|${action}`;
+        if (this.#waiting === signal) return;
+        this.#waiting = signal;
+        // In order, so that a late "typing" never follows its "cancel".
+        this.#outbox = this.#outbox.then(() => {
+            if (this.#waiting === signal) this.#waiting = undefined;
+
+            return this.#stops.size ? this.#post(this.#config.typing, { conversation, action }) : undefined;
+        }).catch(() => {});
     }
 
     #start() {
@@ -147,7 +160,7 @@ class Hub {
         // The page read something new by itself, or heard of a message while hidden:
         // that it arrived is told at once.
         this.#stops.on(window, 'wirechat-news', () => this.#beatSoon());
-        this.#stops.on(window, 'wirechat-arrived', () => this.#received());
+        this.#stops.on<CustomEvent<number>>(window, 'wirechat-arrived', ({ detail }) => this.#arrived(detail));
         this.#stops.on<CustomEvent<TypingAnswer>>(window, 'wirechat-typing', ({ detail }) => {
             if (detail?.scope === this.#scope) this.#answered(detail);
         });
@@ -196,6 +209,18 @@ class Hub {
     #received() {
         if (!document.hidden) return this.#beatSoon();
         this.#post(this.#config.beat, { tab: this.#tab, state: 'received' }).catch(() => {});
+    }
+
+    /** Every tab of a browser hears of it from the message sound: one of them says so. */
+    #arrived(message: number) {
+        const key = `wirechat-arrived:${this.#scope}`;
+        try {
+            if (Number(localStorage.getItem(key)) >= message) return;
+            localStorage.setItem(key, String(message));
+        } catch {
+            // Without storage every tab says it for itself.
+        }
+        this.#received();
     }
 
     #stopListening() {
@@ -313,12 +338,12 @@ class Hub {
         this.#post(this.#config.beat, { tab: this.#tab, state: 'away' }).catch(() => {});
     }
 
-    #answered({ asked, typing, holds }: TypingAnswer) {
+    #answered({ asked, since, typing, holds }: TypingAnswer) {
         for (const conversation of asked) {
             const hints = typing[conversation] ?? [];
             const actors = this.#typing.get(conversation);
             actors?.forEach((actor, key) => {
-                if (hints.some(hint => hint.actor === key)) return;
+                if (actor.heard >= since || hints.some(hint => hint.actor === key)) return;
                 clearTimeout(actor.timer);
                 actors.delete(key);
             });
@@ -355,6 +380,7 @@ class Hub {
             actors.set(actor, {
                 name,
                 action,
+                heard: Date.now(),
                 timer: window.setTimeout(() => {
                     remove();
                     this.#paintTyping();

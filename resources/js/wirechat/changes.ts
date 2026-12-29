@@ -196,14 +196,17 @@ class Hub {
      * questions, which all ask it too, are often enough.
      */
     #typingPace(chat: boolean) {
-        // A window beside the one in use; a phone has none.
-        if (!document.hasFocus() && !window.matchMedia?.('(pointer: coarse)').matches) return Infinity;
-
+        // A window beside the one in use is looked at too, but asks less; a phone has none.
+        const aside = !document.hasFocus() && !window.matchMedia?.('(pointer: coarse)').matches;
         const quiet = Date.now() - this.#lively;
         let wait: number;
-        if (chat) wait = quiet < 120_000 ? 2_000 : quiet < 600_000 ? 4_000 : 10_000;
-        else if (quiet < 120_000) wait = 5_000;
-        else return Infinity;
+        if (!chat) {
+            if (quiet >= 120_000) return Infinity;
+            wait = 5_000;
+        } else if (quiet < 120_000) wait = aside ? 4_000 : 2_000;
+        else if (quiet < 600_000) wait = 4_000;
+        else if (aside) return Infinity;
+        else wait = 10_000;
 
         return this.#typingFailed ? Math.min(wait * 2 ** this.#typingFailed, slowest) : wait;
     }
@@ -339,7 +342,7 @@ class Hub {
         if (!answered) return;
 
         window.dispatchEvent(new CustomEvent<TypingAnswer>('wirechat-typing', { detail: {
-            scope, asked: ids, typing: typing as TypingAnswer['typing'],
+            scope, asked: ids, since: asked, typing: typing as TypingAnswer['typing'],
             holds: pace === Infinity ? 12_000 : Math.max(6_000, pace + 4_000),
         } }));
     }
