@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/** Twin of x-wirechat::glyph. The server sends the path with the name. */
 withDefaults(defineProps<{
     name: string;
     path: string;

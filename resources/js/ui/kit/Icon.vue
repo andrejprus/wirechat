@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/** Twins of the x-wirechat::icons.* that screens draw by name. */
 import Glyph from './Glyph.vue';
 
 defineProps<{ name: 'chevron-down-bold' | 'chevron-left' | 'x' }>();

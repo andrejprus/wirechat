@@ -527,7 +527,7 @@ function checkComponent(source, file) {
     assert.ok(![template, script, scriptSetup].some(block => block?.src) && !template?.lang, path + ' takes a block from elsewhere');
     const outsideCode = code.reduce((rest, block) => rest.replace(block, ''), source);
     assert.ok(!comments.length && !/<!--/.test(outsideCode) && !/^\s*(?:\/\/|\/\*)/m.test(markup),
-        path + ' contains a comment in its template. Delete it.');
+        path + ' contains a comment. Delete it.');
     for (const part of [markup, ...code]) assert.doesNotMatch(part, sinks, path + ' writes markup or code from a value');
 
     const imported = importsOf(code);

@@ -1,8 +1,4 @@
 <script setup lang="ts">
-/**
- * Twin of x-wirechat::settings-page. Its "wc-settings-page" element is the mount point, which the
- * server draws as the root of the window: the header and the body go straight into it.
- */
 import SettingsHeader from './SettingsHeader.vue';
 
 defineProps<{

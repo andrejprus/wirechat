@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/** Twin of x-wirechat::button. "plain" adds no classes of its own. */
 import { computed } from 'vue';
 import Glyph from './Glyph.vue';
 

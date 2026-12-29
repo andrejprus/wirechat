@@ -5,7 +5,6 @@ withDefaults(defineProps<{
     shape?: 'rows' | 'line' | 'grid' | 'table' | 'page' | 'settings' | 'chat' | 'panel' | 'info';
     count?: number;
     announce?: boolean;
-    /** What is read out, where the words of the screen have not arrived yet. */
     label?: string;
 }>(), { shape: 'rows', count: 3, announce: true, label: '' });
 

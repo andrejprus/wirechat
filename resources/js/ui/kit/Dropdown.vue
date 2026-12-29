@@ -1,9 +1,4 @@
 <script setup lang="ts">
-/**
- * Twin of x-wirechat::dropdown with the behaviour of wirechatDropdown, for a menu or a list of
- * choices that hangs from its trigger. A message's menu in the top layer is not one of them.
- * Attributes go to the panel. With "match-trigger" the panel is one box with its trigger.
- */
 import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
 import type { Stop } from '../../wirechat/alpine';
 import { focusInPlace } from '../../wirechat/dom';
@@ -19,7 +14,6 @@ defineSlots<{
     content(): unknown;
 }>();
 
-/** Kept from the edges of what the panel is seen in. */
 const EDGE = 5;
 
 const root = useTemplateRef<HTMLElement>('root');
@@ -29,7 +23,6 @@ const open = ref(false);
 let layer: ReturnType<typeof followLayer> | undefined;
 let unfollow: Stop | undefined;
 
-/** The viewport, cut down by every box around the element that hides or scrolls what sticks out. */
 function seen(element: Element) {
     const bounds = { top: 0, left: 0, right: document.documentElement.clientWidth, bottom: document.documentElement.clientHeight };
     for (let box = element.parentElement; box && box !== document.documentElement; box = box.parentElement) {
@@ -45,7 +38,6 @@ function seen(element: Element) {
     return bounds;
 }
 
-/** No taller than the room beside the trigger, below it unless only the room above holds more of it. */
 function place() {
     const anchor = root.value;
     const menu = panel.value;
@@ -68,7 +60,6 @@ function place() {
         left: (props.matchTrigger ? 0 : left) + 'px',
         top: (above ? -height : box.height) + 'px',
     });
-    // The joined corners follow the side.
     if (props.matchTrigger) anchor.dataset.wcSide = above ? 'top' : 'bottom';
 }
 
@@ -77,7 +68,6 @@ watch(open, async shown => {
     unfollow?.();
     unfollow = undefined;
     if (!shown) return;
-    // Once the panel is shown: a hidden one has no size to place.
     await nextTick();
     if (!open.value) return;
     place();
@@ -90,12 +80,9 @@ function focusTrigger() {
 
 function toggle() {
     open.value = !open.value;
-    // WebKit does not focus a clicked button. Escape has to start inside the dropdown,
-    // or the widget around it takes the key and closes the chat.
     if (open.value) focusTrigger();
 }
 
-/** Opens a list of choices from its trigger, on the chosen one. */
 function openChoices() {
     open.value = true;
     void nextTick(() => requestAnimationFrame(() => {
@@ -110,11 +97,6 @@ function escape(event: KeyboardEvent) {
     event.stopPropagation();
 }
 
-/*
- * Before the choice itself is told: what it starts may disable the trigger, which could then no
- * longer take the focus. A keyboard click has no detail, and the trigger is where a window that
- * the choice opens returns the focus to.
- */
 function select(event: MouseEvent) {
     open.value = false;
     if (event.detail === 0) focusTrigger();

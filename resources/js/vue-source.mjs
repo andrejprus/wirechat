@@ -1,13 +1,13 @@
 // What the checks read of a .vue file: check-views.mjs and check-classes.mjs.
 import { parseAst } from 'vite';
-import { parse } from 'vue/compiler-sfc';
+import { babelParse, parse } from 'vue/compiler-sfc';
 
 const ELEMENT = 1;
 const COMMENT = 3;
 export const ATTRIBUTE = 6;
 export const DIRECTIVE = 7;
 
-/** The blocks of a component, and the elements and comments of its template. */
+/** The blocks of a component, the elements of its template, and the comments of its template and scripts. */
 export function readComponent(source, file) {
     const { descriptor, errors } = parse(source, { filename: file });
     if (errors.length) throw new Error(`${file} does not parse. ${errors[0].message}`);
@@ -20,6 +20,10 @@ export function readComponent(source, file) {
         for (const child of node.children ?? []) visit(child);
     };
     if (descriptor.template?.ast) visit(descriptor.template.ast);
+    // Parsed, not matched: "//" also stands in an address.
+    for (const block of [descriptor.script, descriptor.scriptSetup]) {
+        if (block) comments.push(...babelParse(block.content, { sourceType: 'module', plugins: ['typescript'] }).comments);
+    }
 
     return { descriptor, elements, comments };
 }

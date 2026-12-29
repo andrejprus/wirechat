@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/** Twin of x-wirechat::settings-header. The screen's strings name "back" and "close". */
 import { emitFrom } from '../core/bridge';
 import { useStrings } from '../core/strings';
 import Icon from './Icon.vue';
@@ -9,13 +8,11 @@ const props = withDefaults(defineProps<{
     titleId: string;
     dusk?: string | undefined;
     home?: boolean;
-    /** The event that closes the window. */
     close?: string | undefined;
 }>(), { dusk: undefined, home: false, close: 'closeChatListDrawer' });
 
 const t = useStrings();
 
-/** Without "force" the window steps back, with it everything closes. */
 function send(event: Event, detail?: { force: true }) {
     emitFrom(event.currentTarget as Element, props.close, detail);
 }
