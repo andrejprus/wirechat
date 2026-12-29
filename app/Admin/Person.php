@@ -12,6 +12,7 @@ use App\Moderation\Removal;
 use App\Moderation\Restriction;
 use App\Moderation\SubjectType;
 use App\Services\Account\ProfileDetails;
+use ArrayObject;
 use Illuminate\Support\Facades\Crypt;
 
 /**
@@ -42,10 +43,33 @@ class Person
     /** What stands for an account that has no name. */
     public static function unnamed(int $id): string
     {
-        $nickname = $id > 0 && ProfileDetails::available()
-            ? (string) (new User)->profile()->getRelated()->newQuery()->where('user_id', $id)->value('username') : '';
+        self::prime([$id]);
+        $nickname = (string) (self::memo('nicknames')[$id] ?? '');
 
         return $nickname !== '' ? '@'.$nickname : __('account::records.kinds.user').($id > 0 ? ' #'.$id : '');
+    }
+
+    /**
+     * Looks up at once the nicknames that may stand for these accounts, without a
+     * name or gone, so that a list does not ask for one at a time.
+     *
+     * @param  iterable<mixed>  $ids
+     */
+    public static function prime(iterable $ids): void
+    {
+        $known = self::memo('nicknames');
+        $wanted = collect($ids)->map(static fn (mixed $id): int => (int) $id)
+            ->filter(static fn (int $id): bool => $id > 0 && ! $known->offsetExists($id))->unique()->values()->all();
+
+        if ($wanted === [] || ! ProfileDetails::available()) {
+            return;
+        }
+
+        $found = (new User)->profile()->getRelated()->newQuery()->whereIn('user_id', $wanted)->toBase()->pluck('username', 'user_id');
+
+        foreach ($wanted as $id) {
+            $known[$id] = (string) $found->get($id);
+        }
     }
 
     /** @return array{0: ?string, 1: ?string} who acted, and the address stored beside the name */
@@ -72,7 +96,8 @@ class Person
     public static function approval(Approval $approval): array
     {
         [$about, $email] = self::split((string) $approval->getAttribute('label'));
-        $account = self::approvalAccount($approval);
+        self::primeApprovals([$approval]);
+        $account = self::memo('approvals')[(int) $approval->getKey()];
         $about = (string) $about;
 
         if ($account !== null) {
@@ -118,24 +143,52 @@ class Person
         return [$words, $email];
     }
 
-    /** Only the sealed payload says which account a request is about; null when it is about a group. */
-    private static function approvalAccount(Approval $approval): ?int
+    /**
+     * Looks up at once the accounts these requests are about, which only their sealed
+     * payloads say, so that approval() asks nothing per request.
+     *
+     * @param  iterable<Approval>  $requests
+     */
+    public static function primeApprovals(iterable $requests): void
     {
-        $payload = rescue(static fn (): mixed => json_decode(Crypt::decryptString((string) $approval->getAttribute('payload')), true), null, false);
+        $known = self::memo('approvals');
+        $payloads = [];
 
-        if (! is_array($payload)) {
-            return null;
+        foreach ($requests as $request) {
+            if (! $known->offsetExists($id = (int) $request->getKey())) {
+                $payload = rescue(static fn (): mixed => json_decode(Crypt::decryptString((string) $request->getAttribute('payload')), true), null, false);
+                $payloads[$id] = [ApprovalKind::tryFrom((string) $request->getAttribute('kind')), is_array($payload) ? $payload : []];
+            }
         }
 
-        $id = match (ApprovalKind::tryFrom((string) $approval->getAttribute('kind'))) {
-            ApprovalKind::AccountRemove => $payload['user'] ?? null,
-            ApprovalKind::Restrict => ($payload['type'] ?? null) === SubjectType::User->value ? $payload['subject'] ?? null : null,
-            ApprovalKind::Appeal => Restriction::query()->where('subject_type', SubjectType::User->value)
-                ->whereKey(Appeal::query()->whereKey($payload['appeal'] ?? 0)->value('restriction_id'))->value('subject_id'),
-            default => null,
-        };
+        $appeals = array_filter(array_map(static fn (array $one): mixed => $one[0] === ApprovalKind::Appeal ? $one[1]['appeal'] ?? null : null, $payloads));
+        $cases = $appeals === [] ? collect() : Appeal::query()->whereKey($appeals)->pluck('restriction_id', 'id');
+        $subjects = $cases->isEmpty() ? collect() : Restriction::query()->where('subject_type', SubjectType::User->value)
+            ->whereKey($cases->filter()->unique()->values()->all())->pluck('subject_id', 'id');
 
-        return $id === null ? null : (int) $id;
+        foreach ($payloads as $id => [$kind, $payload]) {
+            $account = match ($kind) {
+                ApprovalKind::AccountRemove => $payload['user'] ?? null,
+                ApprovalKind::Restrict => ($payload['type'] ?? null) === SubjectType::User->value ? $payload['subject'] ?? null : null,
+                ApprovalKind::Appeal => $subjects->get($cases->get($payload['appeal'] ?? 0)),
+                default => null,
+            };
+            $known[$id] = $account === null ? null : (int) $account;
+        }
+
+        self::prime(array_map(static fn (int $id): mixed => $known[$id], array_keys($payloads)));
+    }
+
+    /**
+     * What was looked up in this request.
+     *
+     * @return ArrayObject<int, mixed>
+     */
+    private static function memo(string $name): ArrayObject
+    {
+        app()->scopedIf($key = self::class.':'.$name, static fn (): ArrayObject => new ArrayObject);
+
+        return app($key);
     }
 
     private static function plain(mixed $value): mixed

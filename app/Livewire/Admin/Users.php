@@ -32,6 +32,8 @@ use Illuminate\View\View;
 use Livewire\Component;
 use Wirechat\Wirechat\Models\Group;
 
+use function Illuminate\Support\defer;
+
 class Users extends Component
 {
     /** @use ListsRecords<User> */
@@ -92,22 +94,33 @@ class Users extends Component
         $this->endSessionsOfAccounts($ids);
     }
 
-    /** Only to addresses still waiting, to whom a card would send, and no more often than it does. @param list<int|string> $ids */
+    /**
+     * Only to addresses still waiting, to whom a card would send, and no more often than it does.
+     * The letters leave after the answer: hundreds of them would outlast the request.
+     *
+     * @param  list<int|string>  $ids
+     */
     protected function bulkResendVerification(array $ids): void
     {
         $administrator = $this->administrator('users.edit');
 
-        foreach (User::query()->whereKey($ids)->scopes(['unverified'])->get() as $user) {
-            if (Gate::forUser($administrator)->allows('edit', $user)
-                && RateLimiter::attempt('admin-mail:'.$user->getKey(), 3, static fn (): bool => true)
-                && rescue(static function () use ($user): bool {
-                    $user->sendEmailVerificationNotification();
-
-                    return true;
-                }, false)) {
-                app(Journal::class)->record($administrator, 'verification_sent', $user);
+        defer(static function () use ($administrator, $ids): void {
+            if (function_exists('set_time_limit')) {
+                set_time_limit(0);
             }
-        }
+
+            foreach (User::query()->whereKey($ids)->scopes(['unverified'])->get() as $user) {
+                if (Gate::forUser($administrator)->allows('edit', $user)
+                    && RateLimiter::attempt('admin-mail:'.$user->getKey(), 3, static fn (): bool => true)
+                    && rescue(static function () use ($user): bool {
+                        $user->sendEmailVerificationNotification();
+
+                        return true;
+                    }, false)) {
+                    app(Journal::class)->record($administrator, 'verification_sent', $user);
+                }
+            }
+        });
     }
 
     protected function filterFields(): array
@@ -153,6 +166,7 @@ class Users extends Component
     protected function listRows(Collection $records): array
     {
         $numbers = app(UserDirectory::class)->numbers($records->modelKeys());
+        Person::prime($records->modelKeys());
         $held = Removal::held('user');
         $roles = RoleAssignment::query()->scopes(['current'])->with('role')->whereIn('user_id', $records->modelKeys())->get()->groupBy('user_id');
 

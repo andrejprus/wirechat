@@ -15,6 +15,7 @@ use App\Moderation\Report;
 use App\Moderation\Restriction;
 use App\Moderation\SignIn;
 use App\Moderation\SubjectType;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Lang;
@@ -137,6 +138,11 @@ class Refs
         $by = static fn (iterable $records, callable $describe): array => collect($records)
             ->mapWithKeys(static fn (object $record): array => [$record->id => $describe($record)])->all();
 
+        // Nicknames of the nameless are asked for at once, not one record after another.
+        if ($kind === 'user') {
+            Person::prime($ids);
+        }
+
         return match ($kind) {
             'user' => $by(User::query()->whereKey($ids)->get(), static fn (User $user): array => [Person::name($user), Avatars::user($user)]),
             'group' => $by(Wirechat::groupModelClass()::query()->with('cover')->whereHas('conversation')->whereKey($ids)->get(),
@@ -158,7 +164,7 @@ class Refs
             'role' => $by(Role::query()->whereKey($ids)->get(), static fn (Role $role): array => [$role->label()]),
             'reason' => collect($ids)->filter(static fn (mixed $code): bool => Reasons::has((string) $code))
                 ->mapWithKeys(static fn (mixed $code): array => [$code => [Reasons::label((string) $code)]])->all(),
-            default => $by(Approval::query()->whereKey($ids)->get(), static fn (Approval $approval): array => [
+            default => $by(tap(Approval::query()->whereKey($ids)->get(), static fn (Collection $all) => Person::primeApprovals($all)), static fn (Approval $approval): array => [
                 (Lang::has('account::approvals.kinds.'.$approval->getAttribute('kind')) ? __('account::approvals.kinds.'.$approval->getAttribute('kind')) : $number('approval', $approval->id)).': '.Person::approval($approval)[0]]),
         };
     }

@@ -44,6 +44,8 @@ class Avatars
     public static function accounts(iterable $ids): Collection
     {
         $ids = collect($ids)->filter()->unique();
+        // One without a name, or gone, is called by its nickname.
+        Person::prime($ids);
 
         return $ids->isEmpty() ? collect() : User::query()->whereKey($ids->all())->get()->keyBy(static fn (User $user): int => (int) $user->getKey());
     }

@@ -27,6 +27,7 @@ use App\Services\Admin\GroupRemoval;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Number;
@@ -456,7 +457,11 @@ trait ManagesGroup
         $group = $this->openGroup();
         $state = $this->filterValue('member_state');
         $needle = $this->needle();
-        $query = Wirechat::participantModelClass()::query()->withoutGlobalScopes()->with('participantable', 'actions')
+        // Who removed somebody is read for the whole page at once, with the account behind a member who did.
+        $actor = static function (MorphTo $actor): void {
+            $actor->morphWith([Wirechat::participantModelClass() => ['participantable']]);
+        };
+        $query = Wirechat::participantModelClass()::query()->withoutGlobalScopes()->with(['participantable', 'actions.actor' => $actor])
             ->where('conversation_id', $group->conversation_id)
             ->when($this->filterValue('member_role') !== '', fn (Builder $members) => $members->where('role', $this->filterValue('member_role')))
             ->when($needle !== '', static fn (Builder $members) => $members->whereHasMorph('participantable', [User::class], static fn (Builder $users) => $users->scopes(['nameOrEmailContains' => [$needle]])));
@@ -482,7 +487,9 @@ trait ManagesGroup
     private function memberRows(Collection $records): array
     {
         $group = $this->openGroup();
-        $zone = ViewerZone::of($this->administrator());
+        $administrator = $this->administrator();
+        $refs = Refs::for($administrator);
+        $zone = ViewerZone::of($administrator);
         $date = ViewerZone::dates($zone, 'LL');
         $limits = GroupMemberLimit::query()->where('conversation_id', $group->conversation_id)
             ->scopes(['inForce'])->get()->keyBy('user_id');
@@ -490,13 +497,19 @@ trait ManagesGroup
         $links = InviteJoins::available() ? DB::table('group_member_invites')->whereIn('participant_id', $records->modelKeys())->get()->keyBy('participant_id') : collect();
         $person = static fn (mixed $link): mixed => $link?->invited_by_type === (new User)->getMorphClass() ? $link->invited_by_id : null;
         $adders = Avatars::accounts($adds->values()->merge($links->map($person)->values()));
-        Refs::for($this->administrator())->prime('invite', $links->pluck('invite_id'));
-        Refs::for($this->administrator())->prime('user', $links->map($person)->values());
-        $canManage = $this->administrator()->canAdminister('groups.manage');
+        $refs->prime('invite', $links->pluck('invite_id'));
+        $refs->prime('user', $links->map($person)->values());
+        $canManage = $administrator->canAdminister('groups.manage');
+        $seesAccounts = $administrator->canAdminister('users.view');
+        $removers = $records->map(static function (Model $member): mixed {
+            $actor = $member instanceof Participant ? $member->removedByAdminAction()?->getRelationValue('actor') : null;
 
-        Refs::for($this->administrator())->prime('user', $records->map(static fn (Model $member): mixed => $member->getAttribute('actions')?->first()?->getAttribute('actor_id')));
+            return $actor instanceof Participant ? $actor->getRelationValue('participantable') : $actor;
+        })->filter(static fn (mixed $account): bool => $account instanceof User)->map(static fn (User $account): mixed => $account->getKey());
+        $refs->prime('user', $removers);
+        Person::prime($records->where('participantable_type', (new User)->getMorphClass())->pluck('participantable_id')->merge($removers));
 
-        return $records->map(function (Model $record) use ($date, $limits, $adds, $adders, $links, $person, $canManage): array {
+        return $records->map(function (Model $record) use ($date, $limits, $adds, $adders, $links, $person, $canManage, $seesAccounts, $refs): array {
             abort_unless($record instanceof Participant, 404);
             $member = $record;
             $id = (int) $member->getKey();
@@ -541,11 +554,11 @@ trait ManagesGroup
             return [
                 'id' => $id,
                 'title' => Person::name($account) ?? __('account::admin.groups.deleted_account'),
-                'url' => $account === null || ! $this->administrator()->canAdminister('users.view') ? null : Refs::url('user', $account->getKey()),
+                'url' => $account === null || ! $seesAccounts ? null : Refs::url('user', $account->getKey()),
                 'links' => array_values(array_filter([
-                    $this->shows('removed_by') && $remover instanceof User ? Refs::for($this->administrator())->one('user', $remover->getKey()) : null,
-                    $this->shows('invited_by') ? Refs::for($this->administrator())->one('invite', $links->get($id)?->invite_id) : null,
-                    $this->shows('invited_by') ? Refs::for($this->administrator())->one('user', $person($links->get($id))) : null,
+                    $this->shows('removed_by') && $remover instanceof User ? $refs->one('user', $remover->getKey()) : null,
+                    $this->shows('invited_by') ? $refs->one('invite', $links->get($id)?->invite_id) : null,
+                    $this->shows('invited_by') ? $refs->one('user', $person($links->get($id))) : null,
                 ])),
                 'avatar' => Avatars::user($account),
                 'badges' => $limit === null || ! $this->shows('limit') ? [] : [['label' => __('account::restrictions.types.read_only'), 'icon' => 'lock', 'tone' => 'warning']],

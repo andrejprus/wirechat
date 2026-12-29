@@ -131,6 +131,7 @@ class Approvals extends Component
         $accounts = Avatars::accounts($people);
         $refs = Refs::for($administrator);
         $refs->prime('user', $people);
+        Person::primeApprovals($records);
         $subjects = $records->mapWithKeys(static fn (Approval $request): array => [(int) $request->getKey() => Person::approval($request)]);
         // Where no address was stored with the name, that of the account it is about, in one query.
         $addresses = User::query()->whereKey($subjects->pluck(2)->filter()->unique()->values()->all())->pluck('email', 'id');
