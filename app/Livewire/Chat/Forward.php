@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Wirechat\Wirechat\Actions\Chats\OpenPrivateChat;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Concerns\DecryptsClientValues;
@@ -242,9 +243,7 @@ class Forward extends ModalComponent
 
         // A chat opened for a person the copies may not go to is taken back again.
         return WriteTransaction::run(Wirechat::conversationModel(), function () use ($user, $person, $sources): ?Conversation {
-            $conversation = $this->panel()->hasMessageRequests()
-                ? $user->sendMessageRequestTo($person)
-                : $user->createConversationWith($person);
+            $conversation = app(OpenPrivateChat::class)->handle($user, $person, $this->panel());
 
             abort_unless($conversation === null || app(MessageForwarder::class)->allows($user, $conversation, $this->panel(), $sources), 403);
 

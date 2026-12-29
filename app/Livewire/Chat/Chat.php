@@ -22,6 +22,7 @@ use Livewire\WithPagination;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Wirechat\Wirechat\Actions\Chats\AcceptMessageRequest;
 use Wirechat\Wirechat\Actions\Chats\DismissMessageRequest;
+use Wirechat\Wirechat\Actions\Chats\OpenPrivateChat;
 use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Actions\Messages\ToggleReaction;
 use Wirechat\Wirechat\Enums\ConversationType;
@@ -1236,9 +1237,7 @@ class Chat extends Component
             return null;
         }
 
-        $conversation = $this->panel()->hasMessageRequests()
-            ? $this->auth->sendMessageRequestTo($author)
-            : $this->auth->createConversationWith($author);
+        $conversation = app(OpenPrivateChat::class)->handle($this->auth, $author, $this->panel());
 
         if (! $conversation) {
             $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: __('wirechat::chat.message_request.messages.unavailable'));

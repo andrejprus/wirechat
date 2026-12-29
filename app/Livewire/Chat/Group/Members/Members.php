@@ -8,6 +8,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
+use Wirechat\Wirechat\Actions\Chats\OpenPrivateChat;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
@@ -125,9 +126,7 @@ class Members extends ModalComponent
             return;
         }
 
-        $conversation = $this->panel()->hasMessageRequests()
-            ? auth()->user()->sendMessageRequestTo($participant->participantable)
-            : auth()->user()->createConversationWith($participant->participantable);
+        $conversation = app(OpenPrivateChat::class)->handle(auth()->user(), $participant->participantable, $this->panel());
 
         if (! $conversation) {
             $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: __('wirechat::chat.message_request.messages.unavailable'));

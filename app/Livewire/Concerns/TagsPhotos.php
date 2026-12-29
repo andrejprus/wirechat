@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Renderless;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Wirechat\Wirechat\Actions\Chats\OpenPrivateChat;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
@@ -110,9 +111,7 @@ trait TagsPhotos
             return null;
         }
 
-        $conversation = $this->panel()->hasMessageRequests()
-            ? $this->auth->sendMessageRequestTo($person)
-            : $this->auth->createConversationWith($person);
+        $conversation = app(OpenPrivateChat::class)->handle($this->auth, $person, $this->panel());
 
         if (! $conversation) {
             $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: __('wirechat::chat.message_request.messages.unavailable'));

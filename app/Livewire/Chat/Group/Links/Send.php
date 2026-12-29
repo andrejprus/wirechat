@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group\Links;
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Wirechat\Wirechat\Actions\Chats\OpenPrivateChat;
 use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -163,9 +164,7 @@ class Send extends ModalComponent
             // A chat opened for a recipient the sender may not write to is taken back again.
             try {
                 $target = WriteTransaction::run(Wirechat::conversationModel(), function () use ($member): ?Conversation {
-                    $target = $this->panel()->hasMessageRequests()
-                        ? auth()->user()->sendMessageRequestTo($member)
-                        : auth()->user()->createConversationWith($member);
+                    $target = app(OpenPrivateChat::class)->handle(auth()->user(), $member, $this->panel());
 
                     abort_unless($target === null || Access::conversation(auth()->user(), 'sendMessage', $target, null, $target->isPrivate() ? $member : null), 403);
 

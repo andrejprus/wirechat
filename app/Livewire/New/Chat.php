@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Livewire\New;
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Wirechat\Wirechat\Actions\Chats\OpenPrivateChat;
 use Wirechat\Wirechat\Http\Resources\WirechatUserResource;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
@@ -78,9 +79,7 @@ class Chat extends ModalComponent
             }
 
             try {
-                $createdConversation = $this->panel()->hasMessageRequests()
-                    ? auth()->user()->sendMessageRequestTo($model)
-                    : auth()->user()->createConversationWith($model);
+                $createdConversation = app(OpenPrivateChat::class)->handle(auth()->user(), $model, $this->panel());
             } catch (HttpException $refusal) {
                 throw_unless($refusal->getStatusCode() === 403, $refusal);
                 $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: $refusal->getMessage());
