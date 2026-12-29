@@ -1,5 +1,7 @@
 package io.wirechat.mobile;
 
+import android.content.SharedPreferences;
+
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Locale;
@@ -37,6 +39,21 @@ final class Server {
         } catch (URISyntaxException invalid) {
             return null;
         }
+    }
+
+    /**
+     * The address kept on the phone. A build for a public site cannot use what a
+     * LAN build left there, so the built-in address takes its place and is saved.
+     */
+    static String saved(SharedPreferences preferences) {
+        String address = preferences.getString("address", BuildConfig.DEFAULT_SERVER);
+        if (BuildConfig.LOCAL_SITE) return address;
+        Server kept = parse(address, false);
+        if (kept != null && !LAN_HOST.equals(URI.create(kept.origin).getHost())) return address;
+        Server built = parse(BuildConfig.DEFAULT_SERVER, false);
+        if (built == null) return address;
+        preferences.edit().putString("address", built.address).apply();
+        return built.address;
     }
 
     boolean owns(String url) {

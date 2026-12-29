@@ -151,7 +151,7 @@ public final class MainActivity extends Activity {
             }
             return false;
         });
-        address.setText(preferences.getString("address", BuildConfig.DEFAULT_SERVER));
+        address.setText(Server.saved(preferences));
         Notifier.channels(this);
         ((TextView) findViewById(R.id.version)).setText(getString(R.string.version_label, BuildConfig.VERSION_NAME));
         update = new UpdateGate(this);

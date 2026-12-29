@@ -13,7 +13,7 @@ def localSite = server ==~ /[0-9.]+/
 if (localSite && !rootProject.file('.local/res/raw/wirechat_tls.pem').isFile()) {
     throw new GradleException('Run ./build.sh --local <IP> to configure the LAN site')
 }
-// An HTTPS profile is pinned to the keys captured for its own host, never another one's.
+// An HTTPS profile carries the pins made for its own host, never another one's.
 def pinned = server.startsWith('https://')
 if (pinned) {
     def pins = rootProject.file('.local/pins/res/xml/network_security_config.xml')

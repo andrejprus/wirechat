@@ -143,7 +143,7 @@ public final class MessageService extends Service {
 
     private void configure() {
         SharedPreferences preferences = getSharedPreferences("wirechat", MODE_PRIVATE);
-        String next = preferences.getString("address", BuildConfig.DEFAULT_SERVER);
+        String next = Server.saved(preferences);
         if (site != null && !next.equals(address)) {
             disconnect();
             site.close();
