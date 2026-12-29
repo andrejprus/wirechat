@@ -47,7 +47,8 @@ final class ChatRowResource
                 'sender' => $row['senderName'],
                 'text' => $row['preview'],
                 'receipt' => $row['showsReceipt'] ? $row['receipt'] : null,
-                'sentAt' => $last->created_at?->getTimestamp(),
+                // The exact time goes only with the ticks, which alone carry it on the page.
+                'sentAt' => $row['showsReceipt'] ? $last->created_at?->getTimestamp() : null,
                 'time' => $row['previewTime'],
             ],
             'unread' => $row['showUnreadStatus'] ? [
