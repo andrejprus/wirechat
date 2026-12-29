@@ -383,8 +383,13 @@ COMMIT = ''  # what this run sends: read once, so that a commit made meanwhile c
 
 
 def pin_commit() -> None:
+    """HEAD, or the commit that deploy/auto.py has checked and names in WC_AUTO_COMMIT: one made
+    since its checks is not sent."""
     global COMMIT
-    COMMIT = git('rev-parse', 'HEAD').decode().strip()
+    checked = os.environ.pop('WC_AUTO_COMMIT', '')
+    if checked and not re.fullmatch(r'[0-9a-f]{40}', checked):
+        raise Stop('Take WC_AUTO_COMMIT out of the environment: it is for deploy/auto.py.')
+    COMMIT = git('rev-parse', '--verify', f'{checked or "HEAD"}^{{commit}}').decode().strip()
 
 
 def committed(path: str) -> bytes:

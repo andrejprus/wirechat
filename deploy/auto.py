@@ -6,16 +6,20 @@
 
 The last deploy and the address of the site come from the newest DONE line of deploy.log; before there
 is one, nothing is ever deployed. A deploy is ./deploy.command, so everything on the hosting is deleted
-and uploaded again from this Mac. Before it, no tracked file may be modified, and composer check:sqlite,
-pint --test, PHPStan and npm run check:views must pass. The retries of a site that a failed deploy left
-down wait for neither: bringing it back comes first, also with a commit made meanwhile.
+and uploaded again from this Mac. Before it, HEAD must be on main with nothing half done, the folder
+must be the commit, and composer check:sqlite, pint --test, PHPStan and npm run check:views must pass.
+Exactly the commit that passed is sent, also when another was made meanwhile.
+
+A site that a failed deploy left down comes first: it is deployed again, with the same commit, without
+waiting for new commits or a tidy folder. Each deploy is written down in auto.json before it starts, so
+that the next run finds one that a reboot or a kill cut off.
 
 Files in .deploy/, which Git does not see and deploy.py leaves alone:
 
     auto.pause    made by hand: nothing is done while it is there
     auto.failed   written when deploys went wrong, with the reason: nothing is done until it is removed
     auto.log      what this script did
-    auto.json     the last deploy seen, and how many have failed in a row since
+    auto.json     the last deploy seen, the one that is running, how many have failed in a row since
     auto.lock     one runner at a time
 
 Standard library only, for /usr/bin/python3 -I. Asks nothing, and never reads .env or deploy.command.
@@ -51,6 +55,7 @@ FAILED = WORK / 'auto.failed'
 JOURNAL = WORK / 'auto.log'
 STATE = WORK / 'auto.json'
 LOCK = WORK / 'auto.lock'
+DEPLOY_LOCK = WORK / 'lock'  # deploy.py's own, held by every deploy and --check
 
 AFTER = 5            # commits since the last deploy that set off the next one
 PATIENCE = 30        # times it waits a minute for the folder to be committed or another deploy to end
@@ -61,13 +66,16 @@ CHECK_TIMEOUT = 1800
 DEPLOY_TIMEOUT = 3 * 3600
 JOURNAL_SIZE = 1 << 20
 
+BRANCH = 'refs/heads/main'
+HALF_DONE = ('rebase-merge', 'rebase-apply', 'MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'BISECT_LOG')
+STOPPED = 'Wirechat: automatic deploys stopped'
+NOT_MADE = 'Wirechat: automatic deploy not made'
+
 # What deploy.py says at the end of a deploy that worked, as it prints it and as deploy.log holds it.
 DONE = re.compile(r'^(?:[\d-]+ [\d:]+ )?[ \t]*DONE: (https://[a-z0-9.-]+) is updated,[^\n]*?'
                   r'\bcommit ([0-9a-f]{7,40})\.', re.M)
 # The lines of a deploy that are kept: deploy.py has taken the logins out of them.
 TOLD = ('ERROR:', 'WARNING:', 'DONE:', 'Interrupted', 'The site on the hosting is down')
-# What a failed deploy said, while the site it left behind is down.
-DOWN: list = []
 
 
 # --- what is kept and told -----------------------------------------------------------------
@@ -94,11 +102,10 @@ def log(text: str) -> None:
         write(JOURNAL, ''.join(f'{stamp}{line}\n' for line in clean(text).splitlines()), append=True)
 
 
-def notify(message: str) -> None:
+def notify(message: str, title: str) -> None:
     script = 'display notification (item 1 of argv) with title (item 2 of argv)'
     with contextlib.suppress(OSError, subprocess.SubprocessError):
-        subprocess.run(['/usr/bin/osascript', '-e', 'on run argv', '-e', script, '-e', 'end run',
-                        message, 'Wirechat: automatic deploys stopped'],
+        subprocess.run(['/usr/bin/osascript', '-e', 'on run argv', '-e', script, '-e', 'end run', message, title],
                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
 
 
@@ -114,6 +121,13 @@ def write_state(**values) -> None:
     new = STATE.with_name('auto.json.new')
     write(new, json.dumps({**read_state(), **values}))
     os.replace(new, STATE)
+
+
+def pending():
+    """The deploy that was started and is not accounted for: its commit, the DONE line that was the
+    last one then, and which try of a down site it was."""
+    deploying = read_state().get('deploying')
+    return deploying if isinstance(deploying, dict) else None
 
 
 def failures(line: str) -> int:
@@ -145,7 +159,8 @@ def stopped() -> str:
 
 
 def stop(reason: str, told: list) -> None:
-    """Writes .deploy/auto.failed, which ends all automatic runs until someone removes it."""
+    """Writes .deploy/auto.failed, which ends all automatic runs until someone removes it. Told in a
+    notification also when the file cannot be written."""
     done = last_done()
     commit = 'unknown'
     with contextlib.suppress(OSError, subprocess.SubprocessError):
@@ -160,11 +175,16 @@ def stop(reason: str, told: list) -> None:
         '',
         'Read deploy.log, fix the cause (the deploy code included), commit the fix and remove this file.',
     ])
-    write(FAILED, clean(text) + '\n')
-    if done:
-        write_state(failures=0, since=done[2])  # removing the file gives three new tries
+    try:
+        write(FAILED, clean(text) + '\n')
+    except OSError:
+        reason += '; .deploy/auto.failed could not be written'
+    else:
+        # Removing the file gives three new tries.
+        with contextlib.suppress(OSError):
+            write_state(deploying=None, **({'failures': 0, 'since': done[2]} if done else {}))
     log(f'Stopped: {reason}.')
-    notify(reason)
+    notify(reason, STOPPED)
 
 
 # --- Git, deploy.py and other programs ------------------------------------------------------
@@ -202,23 +222,44 @@ def commits_since(commit: str):
 
 @functools.lru_cache(maxsize=None)
 def deploy_py():
-    """deploy.py, for what both need: the programs, the files a deploy writes itself and how a page is asked."""
+    """deploy.py, for what both need: the programs, the files a deploy sends and writes itself and how a
+    page is asked."""
     spec = importlib.util.spec_from_file_location('wirechat_deploy', ROOT / 'deploy' / 'deploy.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
+def unsettled() -> str:
+    """Why HEAD is nothing to send: only main, with no merge or rebase half done."""
+    try:
+        branch = git('symbolic-ref', '-q', 'HEAD').strip()
+    except subprocess.CalledProcessError:
+        branch = ''
+    if branch != BRANCH:
+        return 'HEAD is not on the main branch'
+    folder = Path(git('rev-parse', '--absolute-git-dir').strip())
+    if any((folder / name).exists() for name in HALF_DONE):
+        return 'a merge, rebase or the like is not finished'
+    return ''
+
+
 def modified() -> list:
-    """The tracked files that differ from the commit, but for those a deploy writes itself."""
-    entries = iter(git('status', '--porcelain=v1', '-z', '--untracked-files=no').split('\0'))
+    """What makes the folder another than the commit: tracked files that differ from it, but for those
+    a deploy writes itself, and files Git does not know yet where the server's code lies, as the checks
+    see them and they are not sent."""
+    script = deploy_py()
+    entries = iter(git('status', '--porcelain=v1', '-z', '--untracked-files=all').split('\0'))
     changed = []
     for entry in entries:
-        if entry:
-            if entry[0] in 'RC':
-                next(entries, None)  # the name it had before
-            changed.append(entry[3:])
-    return [path for path in changed if path not in deploy_py().BUILT_BY_DEPLOY]
+        if not entry:
+            continue
+        kind, path = entry[:2], entry[3:]
+        if 'R' in kind or 'C' in kind:
+            next(entries, None)  # the name it had before
+        if kind != '??' or script.shipped(path):
+            changed.append(path)
+    return [path for path in changed if path not in script.BUILT_BY_DEPLOY]
 
 
 def captured(command: list, env: dict, timeout: int) -> tuple:
@@ -268,9 +309,10 @@ def checks() -> bool:
     return True
 
 
-def run_deploy(before: str) -> SimpleNamespace:
-    """Runs ./deploy.command. It worked only if it said DONE, or deploy.log has a new DONE line."""
-    code, output = captured([ROOT / 'deploy.command'], dict(os.environ), DEPLOY_TIMEOUT)
+def run_deploy(before: str, commit: str) -> SimpleNamespace:
+    """Runs ./deploy.command, which sends this commit and no other (WC_AUTO_COMMIT, see deploy.py). It
+    worked only if it said DONE, or deploy.log has a new DONE line."""
+    code, output = captured([ROOT / 'deploy.command'], {**os.environ, 'WC_AUTO_COMMIT': commit}, DEPLOY_TIMEOUT)
     told = [line for line in output.splitlines() if line.startswith(TOLD)]
     refused = 'a deploy is already running' in output
     ok = not refused and bool(DONE.search(output) or (last_done() or ('', '', before))[2] != before)
@@ -306,16 +348,19 @@ def attend() -> str:
     looked at last, so that a later one gets a round of its own."""
     patience = PATIENCE
     commit = head()
-    checked = sent = ''  # the commit that passed the checks, and the one deployed in this round
-    attempts = 0         # deploys that failed and left the site down
-    told: list = []      # what the last of them said
+    checked = ''     # the commit that passed the checks
+    target = ''      # the commit that is sent, and sent again while the site is down
+    attempts = 0     # deploys that failed and left the site down
+    told: list = []  # what the last of them said
 
     def leave(why: str) -> None:
-        """Nothing more can be done now. A site that is down is not left quietly."""
+        """Nothing more can be done now. That is never left unsaid, least of all with the site down."""
         if attempts:
             stop(f'the site is down and {why}', told)
-        else:
-            log(f'{why[0].upper()}{why[1:]}: waiting for the next commit.')
+            return
+        said = why[0].upper() + why[1:]
+        log(f'{said}: waiting for the next commit.')
+        notify(f'{said}.', NOT_MADE)
 
     def wait(why: str) -> bool:
         nonlocal patience
@@ -328,6 +373,10 @@ def attend() -> str:
         time.sleep(MINUTE)
         return True
 
+    def mark(line: str, tries: int) -> None:
+        """Before a deploy: whatever ends this runner, the next one knows of it. No mark, no deploy."""
+        write_state(deploying={'commit': target, 'since': line, 'tries': tries})
+
     while True:
         reason = stopped()
         if reason:
@@ -339,31 +388,67 @@ def attend() -> str:
             return commit
         site, last, line = done
         commit = head()
-        count = commits_since(last)
-        if count is None:
-            log(f'Nothing done: commit {last} of the last deploy is not in this repository.')
-            return commit
-        if count < AFTER:
-            log(f'{count} of {AFTER} commits since the last deploy ({last}): nothing to do.')
-            return commit
-        if commit == sent:
-            log(f'Nothing done: {commit[:8]} was just deployed, but deploy.log does not show it.')
-            return commit
 
-        changed = modified()
+        unfinished = pending()
+        if unfinished and unfinished.get('since') != line:
+            # A deploy has worked since, by hand perhaps.
+            write_state(deploying=None)
+            unfinished, attempts = None, 0
+        if unfinished and not attempts:
+            # A runner ended while its deploy ran: a reboot, a kill. The deploy itself may live on.
+            waiting = 'its deploy is still running' if held(DEPLOY_LOCK) else \
+                '' if online(site) else 'this Mac has no network'
+            if waiting:
+                if wait(waiting):
+                    continue
+                return commit
+            in_a_row = failures(line) + 1
+            write_state(failures=in_a_row, since=line)
+            told = [f'The runner ended in the middle of a deploy of {str(unfinished.get("commit"))[:8]}.']
+            log(told[0])
+            if site_up(site):
+                if in_a_row >= FAILURES:
+                    stop(f'{in_a_row} deploys failed in a row', told)
+                    return commit
+                write_state(deploying=None)
+                continue
+            attempts, target = unfinished.get('tries', 1), unfinished.get('commit', commit)
+            if attempts >= ATTEMPTS:
+                stop(f'the site does not answer /login with 200 after {attempts} deploys', told)
+                return commit
+            log('The site does not answer /login with 200: deploying it again.')
+            continue
+
         if attempts:
-            # The site is down, and what lies modified in the folder is not sent: only deploy.py, which runs
-            # as it is, holds the next try back. No check does either: deploy.py rehearses what it sends.
-            changed = [name for name in changed if name == 'deploy/deploy.py']
+            # The site is down: no number of commits and no check holds this back, as what passed before is
+            # sent again. Only deploy.py, which runs as it lies in the folder, has to be committed.
+            changed = [name for name in modified() if name == 'deploy/deploy.py']
+        else:
+            count = commits_since(last)
+            if count is None:
+                reason = f'commit {last} of the last deploy is not in this repository'
+                log(f'Nothing done: {reason}.')
+                notify(f'Nothing is deployed: {reason}.', NOT_MADE)
+                return commit
+            if count < AFTER:
+                log(f'{count} of {AFTER} commits since the last deploy ({last}): nothing to do.')
+                return commit
+            reason = unsettled()
+            if reason:
+                if wait(reason):
+                    continue
+                return commit
+            target = commit
+            changed = modified()
         if changed:
-            if wait('tracked files are modified: ' + ', '.join(changed[:8])):
+            if wait('files differ from the commit: ' + ', '.join(changed[:8])):
                 continue
             return commit
         if not attempts and commit != checked:
             log(f'{count} commits since {last}: checking {commit[:8]}.')
             passed = checks()
             if head() != commit or modified():
-                # What was checked is no longer what would be sent.
+                # What was checked is not what lies in the folder now.
                 if not patience:
                     leave('the folder kept changing under the checks')
                     return commit
@@ -379,19 +464,43 @@ def attend() -> str:
             if wait('this Mac has no network'):
                 continue
             return commit
+        if attempts and site_up(site):
+            # Back by itself or by hand: nothing is wiped for it now.
+            write_state(deploying=None)
+            attempts = 0
+            if failures(line) >= FAILURES:
+                stop(f'{failures(line)} deploys failed in a row', told)
+                return commit
+            log('The site answers again.')
+            if head() == target:
+                return commit
+            continue
+        latest = last_done()
+        if latest and latest[2] != line:
+            continue  # a deploy by hand ended while this one was being made ready
 
-        log(f'Deploying {commit[:8]}.')
-        result = run_deploy(line)
+        mark(line, attempts + 1)
+        log(f'Deploying {target[:8]}.')
+        result = run_deploy(line, target)
         if result.told:
             log('\n'.join(result.told))
         if result.refused:
+            if attempts:
+                mark(line, attempts)
+            else:
+                write_state(deploying=None)
             if wait('another deploy, or deploy.command --check, is running'):
                 continue
             return commit
         if result.ok:
             log('Deployed.')
-            DOWN.clear()
-            sent, patience, attempts = commit, PATIENCE, 0
+            write_state(deploying=None)
+            patience, attempts = PATIENCE, 0
+            done = last_done(remember=True)
+            if not done or done[2] == line:
+                stop('a deploy worked but deploy.log does not show it, so every commit would deploy again',
+                     result.told)
+                return commit
             continue
 
         in_a_row = failures(line) + 1
@@ -404,21 +513,29 @@ def attend() -> str:
             stop('files of the application answer the public', told)
             return commit
         if not site_up(site):
-            DOWN[:] = told
             if attempts < ATTEMPTS:
                 log('The site does not answer /login with 200: deploying again in a minute.')
                 time.sleep(MINUTE)
                 continue
             stop(f'the site does not answer /login with 200 after {attempts} deploys', told)
             return commit
+        write_state(deploying=None)
+        attempts = 0
         if in_a_row >= FAILURES:
             stop(f'{in_a_row} deploys failed in a row', told)
             return commit
-        DOWN.clear()
-        attempts = 0
-        if head() == commit:
+        if head() == target:
             log('The site answers: waiting for the next commit.')
             return commit
+
+
+def broke_off(error: Exception) -> None:
+    log(traceback.format_exc())
+    name = type(error).__name__
+    if pending() and not FAILED.exists():
+        stop(f'the runner broke off during a deploy ({name}): look whether the site answers', [])
+    else:
+        notify(f'The runner broke off ({name}): see .deploy/auto.log.', NOT_MADE)
 
 
 def held(path: Path) -> bool:
@@ -437,6 +554,10 @@ def status() -> None:
     done = last_done()
     if done:
         print(f'Last deploy that worked: commit {done[1]} to {done[0]}.')
+    unfinished = pending()
+    if unfinished and done and unfinished.get('since') == done[2]:
+        print(f'A deploy of {str(unfinished.get("commit"))[:8]} is not accounted for: it is running, or its '
+              'runner ended in the middle of it and the next one looks whether the site answers.')
     count = commits_since(done[1]) if done else None
     if FAILED.exists():
         print('Would do nothing: automatic deploys are stopped. .deploy/auto.failed says:')
@@ -450,10 +571,13 @@ def status() -> None:
     elif count < AFTER:
         print(f'Would do nothing: {count} of {AFTER} commits since then.')
     else:
+        reason = unsettled()
         changed = modified()
-        if changed:
-            print(f'Would wait: {count} commits since then, but tracked files are modified: {", ".join(changed)}. '
-                  f'It looks again every minute and gives up after {PATIENCE}.')
+        if changed and not reason:
+            reason = f'files differ from the commit: {", ".join(changed)}'
+        if reason:
+            print(f'Would wait: {count} commits since then, but {reason}. It looks again every minute and gives up '
+                  f'after {PATIENCE}.')
         else:
             print(f'Would check {head()[:8]} and deploy it: {count} commits since then. A deploy or --check '
                   'that is running would be waited for.')
@@ -488,9 +612,7 @@ def main(arguments: list) -> int:
             if head() == seen:
                 return 0
     except Exception as error:
-        log(traceback.format_exc())
-        if DOWN and not FAILED.exists():
-            stop(f'the site is down and the runner broke off ({type(error).__name__})', DOWN)
+        broke_off(error)
         return 1
 
 

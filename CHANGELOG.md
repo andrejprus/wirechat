@@ -1,8 +1,40 @@
 # Changelog
 
-**Current version 15.23**
+**Current version 15.24**
 
 ## 2026-12-29
+
+### Hosting
+
+- **15.24** · Automatic updates of the web site send only checked changes, and one that was cut off is noticed and put right
+- **15.20** · When an automatic update fails and leaves the web site down, it is tried again straight away
+- **15.19** · Added a way for the online site to update itself after every five changes, once all checks pass
+- **12.53** · A logo or icon uploaded in the administration now shows on the online site
+- **12.52** · A clearing of the web hosting that was cut off half way can now be finished by the next update
+- **12.51** · An update no longer waits for a timed job that is not really running
+- **12.50** · When the web hosting account is full, the update now says so correctly and leaves nothing half made
+- **12.49** · While the web site is being updated, visitors now see a short Updating notice from the first moment
+- **12.48** · Each update now clears the web hosting and uploads everything afresh, after checking that the account really belongs to this site
+- **12.47** · A hosting account filled up by a broken update can now be freed again
+- **12.46** · The web site can now send its emails through a proper mail account
+- **12.45** · Wrong or half-filled mail settings are now noticed before the web site is updated
+- **12.44** · If an update of the web site stops before it is finished, the site now stays open
+- **12.43** · Leftovers of unfinished updates are now cleared from the web hosting
+- **12.42** · The program now runs on simple web hosting where no commands can be typed: the hosting control panel starts the timed jobs every minute
+- **12.41** · Timed jobs, such as removing disappearing messages and archiving quiet chats for people who chose that, now run on the web hosting by themselves
+- **12.40** · A daily timed job can no longer be skipped or run twice when the web hosting is slow
+- **12.39** · The site's security certificate can still be renewed on the web hosting
+- **12.38** · The program can now be put on ordinary web hosting in one step, which also offers the Android app there for download
+- **12.37** · Each new version is checked and installed in a practice run before it is sent to the web hosting
+- **12.36** · Your accounts and messages on the web hosting stay safe when an update is repeated or cut off
+- **12.35** · Putting the program online only writes where this site belongs, so other files on the hosting are protected
+- **12.34** · Existing accounts and data are taken to the web hosting as they are
+- **12.33** · For 14 days after an update, pages you already have open and the phone app can still load what they need from the previous version
+- **12.32** · Upgrade: the chat needs PHP 8.5 or newer and no longer installs on PHP 8.2, 8.3 or 8.4
+- **12.31** · Upgrade: version 4.4.14 or newer of the screen software the chat is built on is now required
+- **12.30** · Upgrade: run the new database update before the new version serves visitors, then publish the program files again, so that each send is stored only once
+- **12.29** · Upgrade: if you changed the message box or forwarding screens, copy them again so that the like button and the Enter key are protected too
+- **12.28** · Upgrade: copy your changed chat and chat list screens and the program files again, so that they update without live delivery
 
 ### Speed
 
@@ -48,37 +80,6 @@
 - **13.49** · A notice stays with you even if the page reloads or changes right after it appears
 - **13.48** · The windows for finding people now keep a steady size, so they no longer scroll just because nobody was found
 - **13.47** · The note saying that nobody was found is now centred, and becomes smaller when there is little room, for example above the on-screen keyboard
-
-### Hosting
-
-- **15.20** · When an automatic update fails and leaves the web site down, it is tried again straight away
-- **15.19** · Added a way for the online site to update itself after every five changes, once all checks pass
-- **12.53** · A logo or icon uploaded in the administration now shows on the online site
-- **12.52** · A clearing of the web hosting that was cut off half way can now be finished by the next update
-- **12.51** · An update no longer waits for a timed job that is not really running
-- **12.50** · When the web hosting account is full, the update now says so correctly and leaves nothing half made
-- **12.49** · While the web site is being updated, visitors now see a short Updating notice from the first moment
-- **12.48** · Each update now clears the web hosting and uploads everything afresh, after checking that the account really belongs to this site
-- **12.47** · A hosting account filled up by a broken update can now be freed again
-- **12.46** · The web site can now send its emails through a proper mail account
-- **12.45** · Wrong or half-filled mail settings are now noticed before the web site is updated
-- **12.44** · If an update of the web site stops before it is finished, the site now stays open
-- **12.43** · Leftovers of unfinished updates are now cleared from the web hosting
-- **12.42** · The program now runs on simple web hosting where no commands can be typed: the hosting control panel starts the timed jobs every minute
-- **12.41** · Timed jobs, such as removing disappearing messages and archiving quiet chats for people who chose that, now run on the web hosting by themselves
-- **12.40** · A daily timed job can no longer be skipped or run twice when the web hosting is slow
-- **12.39** · The site's security certificate can still be renewed on the web hosting
-- **12.38** · The program can now be put on ordinary web hosting in one step, which also offers the Android app there for download
-- **12.37** · Each new version is checked and installed in a practice run before it is sent to the web hosting
-- **12.36** · Your accounts and messages on the web hosting stay safe when an update is repeated or cut off
-- **12.35** · Putting the program online only writes where this site belongs, so other files on the hosting are protected
-- **12.34** · Existing accounts and data are taken to the web hosting as they are
-- **12.33** · For 14 days after an update, pages you already have open and the phone app can still load what they need from the previous version
-- **12.32** · Upgrade: the chat needs PHP 8.5 or newer and no longer installs on PHP 8.2, 8.3 or 8.4
-- **12.31** · Upgrade: version 4.4.14 or newer of the screen software the chat is built on is now required
-- **12.30** · Upgrade: run the new database update before the new version serves visitors, then publish the program files again, so that each send is stored only once
-- **12.29** · Upgrade: if you changed the message box or forwarding screens, copy them again so that the like button and the Enter key are protected too
-- **12.28** · Upgrade: copy your changed chat and chat list screens and the program files again, so that they update without live delivery
 
 ### Chats
 
