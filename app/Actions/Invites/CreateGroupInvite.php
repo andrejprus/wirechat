@@ -20,7 +20,7 @@ class CreateGroupInvite
      * @param  array<string, mixed>  $attributes  Everything but the token.
      * @param  Closure(QueryException): bool  $isTaken  Whether the failure is a token somebody else just took.
      */
-    public function handle(MorphMany $links, array $attributes, Closure $isTaken, int $attempts = 5): Invite
+    public function handle($links, array $attributes, Closure $isTaken, int $attempts = 5): Invite
     {
         for ($attempt = 1; $attempt <= $attempts; $attempt++) {
             try {
