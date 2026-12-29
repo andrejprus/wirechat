@@ -126,6 +126,11 @@ class Hub {
             this.#typingDue = Math.min(this.#typingDue, Date.now() + settle);
             this.#schedule();
         });
+        this.#stops.on(document, 'submit', event => {
+            // A question answered after the sign-out could bring the signed-in session back.
+            if (!event.defaultPrevented && event.target instanceof HTMLFormElement
+                && event.target.hasAttribute('data-wc-sign-out')) this.#dispose();
+        });
         const stirred = () => this.#stirred();
         for (const type of ['keydown', 'pointerdown', 'input']) {
             this.#stops.on(document, type, stirred, { capture: true, passive: true });
