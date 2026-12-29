@@ -9,9 +9,9 @@ use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Support\Access;
 
 /**
- * Clears the history of an open private chat, or of the one with oneself, or
- * deletes such a chat, each for the viewer alone. The caller has checked that the
- * viewer may view the chat and that no PIN closes it.
+ * Clears the history of a private chat, or of the one with oneself, or deletes
+ * such a chat, each for the viewer alone: the open chat or one from the list. The
+ * caller has checked that the viewer may view the chat and that no PIN closes it.
  */
 class RemoveChat
 {

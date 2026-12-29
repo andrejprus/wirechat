@@ -7,8 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 use Wirechat\Wirechat\Models\Conversation;
 
 /**
- * Takes the viewer out of the group of an open chat. The owner stays. The caller
- * has checked that the viewer may view the chat and that no PIN closes it.
+ * Takes the viewer out of a group, that of the open chat or one from the list.
+ * The owner stays. The caller has checked that the viewer may view the chat and
+ * that no PIN closes it.
  */
 class LeaveGroup
 {

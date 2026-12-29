@@ -8,7 +8,9 @@ use Illuminate\Support\Collection;
 use Wirechat\Wirechat\Actions\Chats\ArchiveChat;
 use Wirechat\Wirechat\Actions\Chats\MarkChat;
 use Wirechat\Wirechat\Actions\Chats\MuteChat;
+use Wirechat\Wirechat\Actions\Chats\RemoveChat;
 use Wirechat\Wirechat\Actions\Chats\ToggleChatList;
+use Wirechat\Wirechat\Actions\Groups\LeaveGroup;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\ChatRowMenu;
@@ -114,7 +116,7 @@ trait ChatRowActions
     public function clearChat(mixed $id): mixed
     {
         $chat = $this->chatFor($id, 'clear');
-        $chat->clearFor($this->auth);
+        app(RemoveChat::class)->clear($this->panel(), $this->auth, $chat, $chat->participant($this->auth));
         $this->refreshLoadedChats();
 
         $this->notifyDone(__('wirechat::toasts.chat_cleared'));
@@ -125,7 +127,7 @@ trait ChatRowActions
     public function deleteChat(mixed $id): mixed
     {
         $chat = $this->chatFor($id, 'delete');
-        $chat->deleteFor($this->auth);
+        app(RemoveChat::class)->delete($this->panel(), $this->auth, $chat, $chat->participant($this->auth));
         $this->chatDeleted($chat->getKey());
 
         $this->notifyDone(__('wirechat::toasts.chat_deleted'));
@@ -136,7 +138,7 @@ trait ChatRowActions
     public function leaveChat(mixed $id): mixed
     {
         $chat = $this->chatFor($id, 'leave');
-        $this->auth->exitConversation($chat);
+        app(LeaveGroup::class)->handle($this->auth, $chat);
         $this->chatDeleted($chat->getKey());
 
         $this->notifyDone(__('wirechat::toasts.chat_left'));
