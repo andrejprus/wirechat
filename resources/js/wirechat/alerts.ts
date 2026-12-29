@@ -84,7 +84,7 @@ async function chime(): Promise<boolean> {
 }
 
 /** True for the first tab that asks. IndexedDB decides it atomically across tabs. */
-function claim(entry: string): Promise<boolean> {
+export function claim(entry: string): Promise<boolean> {
     return new Promise((resolve) => {
         try {
             const request = indexedDB.open(DATABASE, 1);
@@ -121,7 +121,7 @@ function claim(entry: string): Promise<boolean> {
 }
 
 /** Whether the reader has this chat in front of them in this tab. */
-export function watching(conversation: Id, url: string): boolean {
+export function watching(conversation: Id, url?: string): boolean {
     if (document.visibilityState !== 'visible' || !document.hasFocus()) return false;
     if (url === window.location.href) return true;
 

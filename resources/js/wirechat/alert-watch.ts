@@ -1,7 +1,7 @@
-// The sound of a new message on a page that no live event tells of it. While nobody
-// looks at the page it asks the server every few seconds; the answer holds no content.
-import { prepareAlertSound, ring } from './alerts';
-import { component, type Stop } from './alpine';
+// The sound of a new message on a page that no live event tells of it. One tab of a
+// browser asks the server every few seconds; the answer holds no content.
+import { claim, prepareAlertSound, ring, watching } from './alerts';
+import { component, type Id, type Stop } from './alpine';
 import { watchConnection } from './connection';
 import { disposer } from './disposer';
 
@@ -17,7 +17,7 @@ interface Settings {
 
 interface Answer {
     channel?: unknown;
-    message?: { id: number; age: number; hidden: boolean } | null;
+    message?: { id: number; conversation: Id; age: number; hidden: boolean } | null;
 }
 
 /** Between two questions of a browser, and after ten minutes without a message. */
@@ -31,10 +31,16 @@ const patience = 15_000;
 const slack = 1_500;
 /** A focused tab says so every two seconds; older than this, nobody is there. */
 const present = 5_000;
+/** News of the page itself asks at once, but not sooner than this after the last question. */
+const soonest = 2_000;
 
 const focused = () => document.visibilityState === 'visible' && document.hasFocus();
 /** Whether `since` is less than `pause` ago; a clock that was set back counts as long ago. */
 const within = (since: number, pause: number) => Date.now() >= since && Date.now() - since < pause;
+/** What arrived before the page was opened is history, also after wire:navigate. */
+const opened = Date.now();
+/** Since when somebody looks at this page; never, while nobody does. */
+let lookingSince = Infinity;
 
 // What the tabs of a browser tell each other. Without storage each knows only itself.
 function stored(key: string): number {
@@ -62,8 +68,6 @@ function watch({ url, channel, clock, live }: Settings): Stop | undefined {
     const seenKey = 'wirechat-alerts-seen:' + channel;
     const askedKey = 'wirechat-alerts-asked:' + channel;
     const others = typeof BroadcastChannel === 'function' ? new BroadcastChannel('wirechat-alerts:' + channel) : undefined;
-    /** Since when nobody looks at this tab; never, while somebody does. */
-    let awaySince = focused() ? Infinity : Date.now();
     let lively = Date.now();
     let highest = 0;
     let failures = 0;
@@ -76,13 +80,16 @@ function watch({ url, channel, clock, live }: Settings): Stop | undefined {
     // The focused tab notes that somebody is here, and once more as they leave.
     const look = () => {
         if (focused()) {
-            awaySince = Infinity;
+            if (lookingSince === Infinity) lookingSince = lively = Date.now();
             keep(seenKey, Date.now());
-        } else if (awaySince === Infinity) {
-            awaySince = lively = Date.now();
-            keep(seenKey, awaySince);
+        } else if (lookingSince !== Infinity) {
+            lookingSince = Infinity;
+            lively = Date.now();
+            keep(seenKey, lively);
         }
     };
+    /** While somebody is at another tab, that one asks and decides for all. */
+    const elsewhere = () => !focused() && within(stored(seenKey), present);
 
     const stop = () => {
         if (stopped) return;
@@ -94,17 +101,21 @@ function watch({ url, channel, clock, live }: Settings): Stop | undefined {
 
     const hear = async ({ channel: of, message }: Answer) => {
         if (stopped || of !== channel || !message || message.id <= highest) return;
-        const seen = stored(seenKey);
-        // Somebody is at a tab right now: what to make of it is decided once nobody is.
-        if (focused() || within(seen, present)) return;
+        look();
+        if (elsewhere()) return;
         highest = message.id;
         lively = Date.now();
-        // It came while somebody was looking, here or in another tab.
-        if (Date.now() - message.age < Math.max(awaySince, seen) - slack) return;
+        // A focused tab tells of what came since it was looked at. The others tell of what came
+        // once nobody was there, or so shortly before that the focused one had not yet asked.
+        const news = focused() ? lookingSince : Math.max(opened, stored(seenKey) - calm);
+        if (Date.now() - message.age < news - slack) return;
         // A phone shows and sounds nothing of a hidden notification, as with a live event.
         if (message.hidden && window.matchMedia?.('(pointer: coarse)').matches) return;
 
-        await ring(channel + ':' + message.id);
+        const entry = channel + ':' + message.id;
+        // The reader has that chat in front of them: no tab sounds it, now or later.
+        if (watching(message.conversation)) await claim(entry);
+        else await ring(entry);
     };
 
     const ask = async () => {
@@ -117,8 +128,8 @@ function watch({ url, channel, clock, live }: Settings): Stop | undefined {
                 headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                 signal: request.signal,
             });
-            // Signed out, or no longer let in.
-            if ([401, 403, 419].includes(response.status)) return stop();
+            // Signed out. A refusal for other reasons may pass, and is asked again, ever later.
+            if ([401, 419].includes(response.status)) return stop();
             if (!response.ok) throw new Error();
 
             const answer = await response.json() as Answer;
@@ -135,18 +146,26 @@ function watch({ url, channel, clock, live }: Settings): Stop | undefined {
         }
     };
 
-    // One question serves every tab: the first tab that is due asks and passes the answer on.
-    const tick = () => {
-        look();
-        // Nothing is asked while somebody is at any tab.
-        if (stopped || asking || joined || focused() || within(stored(seenKey), present)) return;
-
-        const usual = Date.now() - lively < 600_000 ? often : calm;
-        if (within(Math.max(asked, stored(askedKey)), Math.min(usual * 2 ** failures, slowest))) return;
-
+    const askNow = () => {
         asked = Date.now();
         keep(askedKey, asked);
         void ask();
+    };
+
+    // One question serves every tab: the first tab that is due asks and passes the answer on.
+    const tick = () => {
+        look();
+        if (stopped || asking || joined || elsewhere()) return;
+
+        const usual = Date.now() - lively < 600_000 ? often : calm;
+        if (within(Math.max(asked, stored(askedKey)), Math.min(usual * 2 ** failures, slowest))) return;
+        askNow();
+    };
+
+    // The page read something new by itself (changes.ts): what it now shows is heard at once.
+    const news = () => {
+        look();
+        if (!stopped && !asking && !joined && !elsewhere() && !within(Math.max(asked, stored(askedKey)), soonest)) askNow();
     };
 
     const startClock = () => {
@@ -169,13 +188,14 @@ function watch({ url, channel, clock, live }: Settings): Stop | undefined {
     stops.on(window, 'focus', look);
     stops.on(window, 'blur', look);
     stops.on(document, 'visibilitychange', look);
+    stops.on(window, 'wirechat-news', news);
     stops.on(document, 'livewire:navigating', stop);
     if (live) {
         stops.add(watchConnection([channel], {
             joined(again) {
                 joined = true;
                 // What came while the connection was down is announced by no event.
-                if (again && !asking && !focused()) void ask();
+                if (again && !asking && !elsewhere()) askNow();
             },
             lost() {
                 joined = false;

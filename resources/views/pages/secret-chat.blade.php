@@ -2,7 +2,7 @@
 
 @section('content')
     <div x-data="wirechatSecretChat" data-config="{{ json_encode($config) }}" class="mx-auto flex h-full w-full max-w-3xl flex-col text-zinc-900 dark:text-zinc-100">
-        <header data-wc-topbar class="flex items-center gap-3 border-b border-zinc-200 px-4 py-3 dark:border-zinc-700">
+        <header data-wc-topbar data-wc-chat-header="{{ $conversationId }}" class="flex items-center gap-3 border-b border-zinc-200 px-4 py-3 dark:border-zinc-700">
             <x-wirechat::link href="{{ $backUrl }}" aria-label="{{ __('wirechat::secret.back') }}" class="rounded-full p-1 focus-visible:ring-2 focus-visible:ring-primary-500">
                 <x-wirechat::icons.chevron-left class="rtl:rotate-180" />
             </x-wirechat::link>

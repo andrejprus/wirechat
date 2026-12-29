@@ -255,7 +255,11 @@ class Hub {
             return;
         }
 
-        if (digest !== before) this.#lively = Date.now();
+        if (digest !== before) {
+            this.#lively = Date.now();
+            // For the sound of a new message (alert-watch.ts).
+            window.dispatchEvent(new Event('wirechat-news'));
+        }
         watcher.known = digest;
         watcher.owed = false;
         attempt(watcher).then(() => { watcher.unread = 0; }, () => {
