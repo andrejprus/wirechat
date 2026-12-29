@@ -2,35 +2,15 @@
 
 namespace Wirechat\Wirechat\Livewire\Chat;
 
-use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
-use Wirechat\Wirechat\Livewire\Concerns\OpensAsDrawer;
+use Wirechat\Wirechat\Livewire\Modals\Concerns\HoldsDrawerStack;
 use Wirechat\Wirechat\Livewire\Modals\Concerns\ManagesDialogStack;
 
 class Drawer extends Component
 {
+    use HoldsDrawerStack;
     use ManagesDialogStack;
-    use OpensAsDrawer;
-
-    #[Locked]
-    public ?string $panel = null;
-
-    #[Locked]
-    public bool $embedded = false;
-
-    #[Locked]
-    public ?string $activeDrawerComponent = null;
-
-    /** Only the server may fill this: every entry is mounted as a component. */
-    #[Locked]
-    public array $drawerComponents = [];
-
-    public function resetState(): void
-    {
-        $this->drawerComponents = [];
-        $this->activeDrawerComponent = null;
-    }
 
     #[On('openChatDrawer')]
     public function openChatDrawer($component, $arguments = [], $modalAttributes = []): void
@@ -41,12 +21,8 @@ class Drawer extends Component
         }
 
         [$id, $entry] = $dialog;
-        $entry['attributes'] = $entry['arguments']; // Published drawers may still read this key.
 
-        // Bring a reused child to the top without changing its Livewire key.
-        unset($this->drawerComponents[$id]);
-        $this->drawerComponents[$id] = $entry;
-        $this->activeDrawerComponent = $id;
+        $this->pushDrawer($id, $entry);
 
         $this->dispatch('activeChatDrawerComponentChanged', id: $id);
     }
@@ -55,11 +31,6 @@ class Drawer extends Component
     public function destroyChatDrawer($id): void
     {
         $this->forgetDialog($this->drawerComponents, $this->activeDrawerComponent, $id);
-    }
-
-    public function returnToDialog($id, $previous, $destroySkipped = false): void
-    {
-        $this->restoreDialog($this->drawerComponents, $this->activeDrawerComponent, $id, $previous, $destroySkipped);
     }
 
     public function render()

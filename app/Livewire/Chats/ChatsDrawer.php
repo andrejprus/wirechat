@@ -2,37 +2,17 @@
 
 namespace Wirechat\Wirechat\Livewire\Chats;
 
-use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
-use Wirechat\Wirechat\Livewire\Concerns\OpensAsDrawer;
+use Wirechat\Wirechat\Livewire\Modals\Concerns\HoldsDrawerStack;
 use Wirechat\Wirechat\Livewire\Modals\Concerns\ManagesDialogStack;
 
 class ChatsDrawer extends Component
 {
+    use HoldsDrawerStack;
     use ManagesDialogStack;
-    use OpensAsDrawer;
 
     private const SETTINGS_LIST = 'wirechat.chats.settings';
-
-    #[Locked]
-    public ?string $panel = null;
-
-    #[Locked]
-    public bool $embedded = false;
-
-    #[Locked]
-    public ?string $activeDrawerComponent = null;
-
-    /** Only the server may fill this: every entry is mounted as a component. */
-    #[Locked]
-    public array $drawerComponents = [];
-
-    public function resetState(): void
-    {
-        $this->drawerComponents = [];
-        $this->activeDrawerComponent = null;
-    }
 
     #[On('openChatListDrawer')]
     public function openChatListDrawer($component, $arguments = [], $modalAttributes = []): void
@@ -43,7 +23,6 @@ class ChatsDrawer extends Component
         }
 
         [$id, $entry] = $dialog;
-        $entry['attributes'] = $entry['arguments']; // Published drawers may still read this key.
 
         // A section asked for from outside the settings opens in their window, above the list.
         // The list is named as its own rows name it, so that both mean the same child.
@@ -58,10 +37,7 @@ class ChatsDrawer extends Component
             }
         }
 
-        // Bring a reused child to the top without changing its Livewire key.
-        unset($this->drawerComponents[$id]);
-        $this->drawerComponents[$id] = $entry;
-        $this->activeDrawerComponent = $id;
+        $this->pushDrawer($id, $entry);
 
         $this->dispatch('activeChatListDrawerComponentChanged', id: $id);
     }
@@ -70,11 +46,6 @@ class ChatsDrawer extends Component
     public function destroyChatListDrawer($id): void
     {
         $this->forgetDialog($this->drawerComponents, $this->activeDrawerComponent, $id);
-    }
-
-    public function returnToDialog($id, $previous, $destroySkipped = false): void
-    {
-        $this->restoreDialog($this->drawerComponents, $this->activeDrawerComponent, $id, $previous, $destroySkipped);
     }
 
     public function render()
