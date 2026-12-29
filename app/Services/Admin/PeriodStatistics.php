@@ -84,6 +84,17 @@ class PeriodStatistics
             ->groupBy('reason_code')->orderByDesc('total')->pluck('total', 'reason_code')->map(static fn (mixed $total): int => (int) $total)->all();
     }
 
+    /** @return list<string> every country an account names, to narrow the figures by */
+    public function countries(): array
+    {
+        if (! ProfileDetails::available()) {
+            return [];
+        }
+
+        return (new User)->profile()->getRelated()->newQuery()->toBase()->whereNotNull('country_code')->where('country_code', '!=', '')
+            ->distinct()->pluck('country_code')->map(static fn (mixed $code): string => (string) $code)->values()->all();
+    }
+
     /** @return array<string, int> code => accounts, by profile column */
     public function byProfile(string $column): array
     {

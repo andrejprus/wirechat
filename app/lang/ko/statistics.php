@@ -6,7 +6,6 @@ return [
     'private_chats' => '개인 채팅',
     'group_chats' => '그룹 채팅',
     'language' => '언어 코드',
-    'country' => '국가 코드',
     'show' => '표시',
     'figure' => '지표',
     'period' => '기간',

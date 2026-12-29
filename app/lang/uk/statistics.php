@@ -6,7 +6,6 @@ return [
     'private_chats' => 'Приватні чати',
     'group_chats' => 'Групові чати',
     'language' => 'Код мови',
-    'country' => 'Код країни',
     'show' => 'Показати',
     'figure' => 'Показник',
     'period' => 'Період',

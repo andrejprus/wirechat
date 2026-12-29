@@ -6,7 +6,6 @@ return [
     'private_chats' => 'Conversații private',
     'group_chats' => 'Conversații de grup',
     'language' => 'Codul limbii',
-    'country' => 'Codul țării',
     'show' => 'Arată',
     'figure' => 'Indicator',
     'period' => 'Perioadă',

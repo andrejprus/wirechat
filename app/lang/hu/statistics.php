@@ -6,7 +6,6 @@ return [
     'private_chats' => 'Privát csevegések',
     'group_chats' => 'Csoportos csevegések',
     'language' => 'Nyelvkód',
-    'country' => 'Országkód',
     'show' => 'Megjelenítés',
     'figure' => 'Mutató',
     'period' => 'Időszak',

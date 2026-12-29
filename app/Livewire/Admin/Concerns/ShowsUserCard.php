@@ -49,6 +49,7 @@ use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Services\Statuses;
+use Wirechat\Wirechat\Support\Countries;
 use Wirechat\Wirechat\Support\MediaOptimizer;
 
 /** One account: what is in it, its sign-ins and what may be done for its owner. */
@@ -352,6 +353,7 @@ trait ShowsUserCard
             $facts[__('account::users.profile.'.($name === 'bio' ? 'about' : $name))] = match (true) {
                 $value === '' => '',
                 $name === 'locale' => SetLocale::LOCALES[$value] ?? $value,
+                $name === 'country_code' => Countries::label($value),
                 default => ProfileOptions::label($name, $value),
             };
         }

@@ -6,7 +6,6 @@ return [
     'private_chats' => 'Özel sohbetler',
     'group_chats' => 'Grup sohbetleri',
     'language' => 'Dil kodu',
-    'country' => 'Ülke kodu',
     'show' => 'Göster',
     'figure' => 'Gösterge',
     'period' => 'Dönem',

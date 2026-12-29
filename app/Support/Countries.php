@@ -100,4 +100,40 @@ class Countries
 
         return implode(', ', $names);
     }
+
+    /** The name of a country after its flag. An unknown or empty code gets no flag. */
+    public static function label(string $code): string
+    {
+        return in_array($code, self::codes(), true) ? self::flag($code).' '.self::name($code) : self::name($code);
+    }
+
+    /**
+     * Each code with its label, in the alphabet of the names, not of the flags.
+     *
+     * @param  iterable<mixed>  $codes
+     * @return array<string, string>
+     */
+    public static function choices(iterable $codes): array
+    {
+        $names = [];
+        foreach ($codes as $code) {
+            if (is_string($code) && $code !== '') {
+                $names[$code] = self::name($code);
+            }
+        }
+        (new Collator(app()->getLocale()))->asort($names);
+
+        $labels = [];
+        foreach (array_keys($names) as $code) {
+            $labels[$code] = self::label($code);
+        }
+
+        return $labels;
+    }
+
+    /** @param  list<string>  $codes */
+    public static function labels(array $codes): string
+    {
+        return implode(', ', self::choices($codes));
+    }
 }

@@ -6,7 +6,6 @@ return [
     'private_chats' => 'निजी चैट',
     'group_chats' => 'समूह चैट',
     'language' => 'भाषा कोड',
-    'country' => 'देश कोड',
     'show' => 'दिखाएँ',
     'figure' => 'आँकड़ा',
     'period' => 'अवधि',

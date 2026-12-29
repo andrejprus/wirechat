@@ -6,7 +6,6 @@ return [
     'private_chats' => 'Private chats',
     'group_chats' => 'Gruppechats',
     'language' => 'Sprogkode',
-    'country' => 'Landekode',
     'show' => 'Vis',
     'figure' => 'Nøgletal',
     'period' => 'Periode',

@@ -2552,8 +2552,8 @@ header[dusk="header"] {
 }
 
 /*
- * The accompanying application: country flags of its profile form. Windows draws none itself. This is the
- * whole flag range of Noto Color Emoji 2.047 (OFL, public/brand/locale-flags-OFL.txt),
+ * The accompanying application: country flags of its profile form and of the administration. Windows draws none
+ * itself. This is the whole flag range of Noto Color Emoji 2.047 (OFL, public/brand/locale-flags-OFL.txt),
  * loaded only when no system emoji font is found.
  */
 @supports font-tech(color-COLRv1) {
@@ -2563,7 +2563,7 @@ header[dusk="header"] {
         unicode-range: U+1F1E6-1F1FF;
         font-display: swap;
     }
-    .app-flag {
+    .app-flag, .wc-console {
         font-family: "Wirechat Country Flags", var(--font-sans);
     }
 }

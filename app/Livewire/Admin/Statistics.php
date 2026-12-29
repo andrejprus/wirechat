@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Admin\Approval;
 use App\Admin\Chart;
 use App\Admin\Refs;
+use App\Http\Middleware\SetLocale;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Models\User;
 use App\Moderation\Appeal;
@@ -14,12 +15,14 @@ use App\Services\Admin\PeriodStatistics;
 use App\Services\Admin\Settings;
 use App\Services\Admin\SiteStatistics;
 use App\Services\Admin\SystemReport;
+use Collator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Number;
 use Illuminate\View\View;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Support\Countries;
 
 class Statistics extends Component
 {
@@ -92,14 +95,18 @@ class Statistics extends Component
 
         $days = $period->daily($from, $to, $this->language, $this->country);
         $chats = $period->chats();
+        $collator = new Collator(app()->getLocale());
+        $accounts = $period->byProfile('country_code');
+        // Ranked by count; equal counts in the alphabet of the names.
+        uksort($accounts, static fn (string $a, string $b): int => ($accounts[$b] <=> $accounts[$a]) ?: (int) $collator->compare(Countries::name($a), Countries::name($b)));
         $breakdowns = [
             'by_reason' => collect($period->byReason($from, $to, $this->language, $this->country))->map(fn (int $total, string $code): array => [
                 'name' => Reasons::has($code) ? Reasons::label($code) : $code, 'total' => $total,
                 'url' => Reasons::has($code) && $administrator->canAdminister('reasons.manage') ? Refs::url('reason', $code) : null])->values()->all(),
             'by_language' => collect($period->byProfile('locale'))->map(fn (int $total, string $code): array => [
-                'name' => $code, 'total' => $total, 'url' => $this->listed($administrator, 'users', ['language' => $code])])->values()->all(),
-            'by_country' => collect($period->byProfile('country_code'))->map(fn (int $total, string $code): array => [
-                'name' => $code, 'total' => $total, 'url' => $this->listed($administrator, 'users', ['country' => $code])])->values()->all(),
+                'name' => SetLocale::LOCALES[$code] ?? $code, 'total' => $total, 'url' => $this->listed($administrator, 'users', ['language' => $code])])->values()->all(),
+            'by_country' => collect($accounts)->map(fn (int $total, string $code): array => [
+                'name' => Countries::label($code), 'total' => $total, 'url' => $this->listed($administrator, 'users', ['country' => $code])])->values()->all(),
         ];
         $charts = [];
 
@@ -125,6 +132,7 @@ class Statistics extends Component
             'days' => array_reverse($days, true),
             'charts' => $charts,
             'breakdowns' => $breakdowns,
+            'countries' => Countries::choices($period->countries()),
         ]);
     }
 

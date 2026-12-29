@@ -6,7 +6,6 @@ return [
     'private_chats' => 'Conversas privadas',
     'group_chats' => 'Conversas de grupo',
     'language' => 'Código do idioma',
-    'country' => 'Código do país',
     'show' => 'Mostrar',
     'figure' => 'Indicador',
     'period' => 'Período',

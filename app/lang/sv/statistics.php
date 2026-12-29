@@ -6,7 +6,6 @@ return [
     'private_chats' => 'Privata chattar',
     'group_chats' => 'Gruppchattar',
     'language' => 'Språkkod',
-    'country' => 'Landskod',
     'show' => 'Visa',
     'figure' => 'Mått',
     'period' => 'Period',

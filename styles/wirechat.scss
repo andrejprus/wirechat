@@ -3379,11 +3379,11 @@ $pair-offset: calc(var(--wc-tile) + var(--wc-album-gap));
 // ----- The accompanying application: flags and form fields -------------------
 
 /*
- * The accompanying application: country flags of its profile form. Windows draws none itself. This is the
- * whole flag range of Noto Color Emoji 2.047 (OFL, public/brand/locale-flags-OFL.txt),
+ * The accompanying application: country flags of its profile form and of the administration. Windows draws none
+ * itself. This is the whole flag range of Noto Color Emoji 2.047 (OFL, public/brand/locale-flags-OFL.txt),
  * loaded only when no system emoji font is found.
  */
-@include flag-font('Wirechat Country Flags', 'country-flags', '.app-flag');
+@include flag-font('Wirechat Country Flags', 'country-flags', ('.app-flag', '.wc-console'));
 
 /* The accompanying application: text fields, pickers and select of its profile form. */
 @layer components {

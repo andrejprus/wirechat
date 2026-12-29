@@ -493,7 +493,7 @@ class Record extends Component
             'facts' => [
                 $this->fact('text', $one->body()),
                 $this->link('by', 'user', $one->created_by),
-                $this->fact('audience', __('account::announcements.audiences.'.$one->audience).($one->audience === 'group' || $one->audience_value === null ? '' : ': '.$one->audience_value)),
+                $this->fact('audience', __('account::announcements.audiences.'.$one->audience).($one->audience === 'group' || $one->audience_value === null ? '' : ': '.$one->audienceValueLabel())),
                 $this->link('group', 'group', $one->audience === 'group' ? $one->audience_value : null),
                 $this->fact('channels', implode(', ', array_map(static fn (string $channel): string => __('account::announcements.channels.'.$channel), $one->channels))),
                 $this->fact('starts', $this->time($one->starts_at)),

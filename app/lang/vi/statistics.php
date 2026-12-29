@@ -6,7 +6,6 @@ return [
     'private_chats' => 'Trò chuyện riêng',
     'group_chats' => 'Trò chuyện nhóm',
     'language' => 'Mã ngôn ngữ',
-    'country' => 'Mã quốc gia',
     'show' => 'Hiển thị',
     'figure' => 'Chỉ số',
     'period' => 'Khoảng thời gian',

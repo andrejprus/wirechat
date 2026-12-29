@@ -6,7 +6,6 @@ return [
     'private_chats' => 'Privéchats',
     'group_chats' => 'Groepschats',
     'language' => 'Taalcode',
-    'country' => 'Landcode',
     'show' => 'Tonen',
     'figure' => 'Kengetal',
     'period' => 'Periode',

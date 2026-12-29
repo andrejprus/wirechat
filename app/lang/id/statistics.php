@@ -6,7 +6,6 @@ return [
     'private_chats' => 'Obrolan pribadi',
     'group_chats' => 'Obrolan grup',
     'language' => 'Kode bahasa',
-    'country' => 'Kode negara',
     'show' => 'Tampilkan',
     'figure' => 'Angka',
     'period' => 'Periode',

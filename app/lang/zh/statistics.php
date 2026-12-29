@@ -6,7 +6,6 @@ return [
     'private_chats' => '私聊',
     'group_chats' => '群聊',
     'language' => '语言代码',
-    'country' => '国家/地区代码',
     'show' => '显示',
     'figure' => '指标',
     'period' => '时间段',

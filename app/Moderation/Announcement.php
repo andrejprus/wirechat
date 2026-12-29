@@ -2,6 +2,7 @@
 
 namespace App\Moderation;
 
+use App\Http\Middleware\SetLocale;
 use App\Models\User;
 use App\Services\Account\ProfileDetails;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,6 +12,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Setting;
+use Wirechat\Wirechat\Support\Countries;
 
 /**
  * Something told to many accounts. A draft until sent.
@@ -49,6 +51,18 @@ class Announcement extends Model
     public function body(?string $locale = null): string
     {
         return $this->translated($this->bodies, $locale);
+    }
+
+    /** The audience value as read: a language by its name, a country with its flag, a group by its number. */
+    public function audienceValueLabel(): string
+    {
+        $value = (string) $this->audience_value;
+
+        return match ($this->audience) {
+            AnnouncementAudience::Locale->value => SetLocale::LOCALES[$value] ?? $value,
+            AnnouncementAudience::Country->value => Countries::label($value),
+            default => $value,
+        };
     }
 
     /** @return Builder<User> the accounts it is meant for */

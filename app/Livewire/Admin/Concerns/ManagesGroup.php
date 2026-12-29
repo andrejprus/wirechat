@@ -722,7 +722,7 @@ trait ManagesGroup
             __('account::groups.fields.link') => ($link = $group->inviteLinks()->scopes(['unrevoked'])->latest('is_primary')->first()) === null
                 ? __('account::users.no') : route(Wirechat::getDefaultPanel()->generateRouteName('invite.show'), ['token' => $link->token]),
             __('wirechat::countries.title') => app(CountryRestrictions::class)->enabled()
-                ? (Countries::names($group->allowedCountries()) ?: __('wirechat::countries.everyone')) : null,
+                ? (Countries::labels($group->allowedCountries()) ?: __('wirechat::countries.everyone')) : null,
             __('wirechat::age.title') => app(AgeRestrictions::class)->enabled()
                 ? ($group->minimumAge() === null ? __('wirechat::age.none') : __('wirechat::age.option', ['age' => $group->minimumAge()])) : null,
         ] + ($data['canManage'] ? [] : $this->readOnlyFacts($group)), filled(...));

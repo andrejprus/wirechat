@@ -43,13 +43,29 @@
                 @error('bodies.*') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
                 <div class="grid gap-3 @lg:grid-cols-2 @4xl:grid-cols-3 @7xl:grid-cols-5">
                     <x-wirechat::field :label="__('account::announcements.columns.audience')">
-                        <x-wirechat::select glyph="users" :glyphs="$adminGlyphs" wire:model="form.audience">
+                        <x-wirechat::select glyph="users" :glyphs="$adminGlyphs" wire:model.live="form.audience" wire:loading.attr="disabled" wire:target="form.audience">
                             @foreach (['all', 'locale', 'country', 'group'] as $audience)
                                 <option value="{{ $audience }}">{{ __('account::announcements.audiences.'.$audience) }}</option>
                             @endforeach
                         </x-wirechat::select>
                     </x-wirechat::field>
-                    @include('app::admin.field', ['name' => 'form.audience_value', 'label' => __('account::announcements.audience_value'), 'long' => false])
+                    @if (($this->form['audience'] ?? null) === 'country')
+                        <div wire:key="announcement-country" class="flex min-w-0 flex-col gap-1.5">
+                            <x-wirechat::field :label="__('account::profile.country_code')">
+                                <x-wirechat::select glyph="globe" wire:model="form.audience_value">
+                                    <option value=""></option>
+                                    @foreach ($countries as $country)
+                                        <option value="{{ $country['value'] }}">{{ $country['flag'] }} {{ $country['label'] }}</option>
+                                    @endforeach
+                                </x-wirechat::select>
+                            </x-wirechat::field>
+                            @error('form.audience_value') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
+                        </div>
+                    @else
+                        <div wire:key="announcement-value" class="min-w-0">
+                            @include('app::admin.field', ['name' => 'form.audience_value', 'label' => __('account::announcements.audience_value'), 'long' => false])
+                        </div>
+                    @endif
                     <x-wirechat::field :label="__('account::announcements.importance')">
                         <x-wirechat::select glyph="megaphone" :glyphs="['1' => ['down', 'text-sky-600 dark:text-sky-400'], '2' => ['megaphone', 'text-amber-600 dark:text-amber-400'], '3' => ['warning', 'text-red-600 dark:text-red-400']]" wire:model="form.importance">
                             @foreach ([1, 2, 3] as $importance)

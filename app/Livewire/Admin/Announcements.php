@@ -28,6 +28,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
+use Wirechat\Wirechat\Support\Countries;
 use Wirechat\Wirechat\Support\Like;
 
 class Announcements extends Component
@@ -87,6 +88,15 @@ class Announcements extends Component
             'importance' => $one->importance ?? 1, 'needs_confirmation' => $one->needs_confirmation ?? false,
         ];
         $this->resetValidation();
+    }
+
+    /** Another audience takes another kind of value. */
+    public function updatedForm(mixed $value, ?string $key = null): void
+    {
+        if ($key === 'audience') {
+            $this->form['audience_value'] = '';
+            $this->resetValidation('form.audience_value');
+        }
     }
 
     public function cancel(): void
@@ -343,7 +353,7 @@ class Announcements extends Component
                     $record->importance === 3 ? ['label' => __('account::announcements.importances.3'), 'icon' => 'warning', 'tone' => 'danger'] : null,
                 ]),
                 'cells' => [
-                    'audience' => __('account::announcements.audiences.'.$record->audience).($record->audience_value === null ? '' : ': '.$record->audience_value),
+                    'audience' => __('account::announcements.audiences.'.$record->audience).($record->audience_value === null ? '' : ': '.$record->audienceValueLabel()),
                     'channels' => implode(', ', array_map(static fn (string $channel): string => __('account::announcements.channels.'.$channel), $record->channels)),
                     'starts' => $date($record->starts_at),
                     'ends' => $date($record->ends_at),
@@ -376,6 +386,9 @@ class Announcements extends Component
         return $this->listView([
             'before' => 'app::admin.announcement-form',
             'locales' => SetLocale::LOCALES,
+            // Some 250 choices, only the form for one country needs them.
+            'countries' => $this->editingId !== null && ($this->form['audience'] ?? null) === AnnouncementAudience::Country->value
+                ? Countries::options() : [],
             // Stopped or over meanwhile: there is no end left to change.
             'ending' => $ending === null || ! app(AnnouncementEnd::class)->open($ending) ? null
                 : ['id' => $ending->id, 'title' => __('account::lists.change_end').' · '.$ending->title()],

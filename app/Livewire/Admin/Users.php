@@ -20,7 +20,6 @@ use App\Moderation\Removal;
 use App\Moderation\Restriction;
 use App\Moderation\ViewerZone;
 use App\Services\Account\ProfileDetails;
-use App\Services\Account\ProfileOptions;
 use App\Services\Admin\AccountRemoval;
 use App\Services\Admin\UserDirectory;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,6 +30,7 @@ use Illuminate\Support\Number;
 use Illuminate\View\View;
 use Livewire\Component;
 use Wirechat\Wirechat\Models\Group;
+use Wirechat\Wirechat\Support\Countries;
 
 use function Illuminate\Support\defer;
 
@@ -134,8 +134,7 @@ class Users extends Component
             'status' => $this->selectFilter(__('account::users.status'), $this->translated('account::users.statuses', UserDirectory::STATUSES)),
             'role' => $this->selectFilter(__('account::users.role'), ['owner' => __('account::users.owner')] + Role::query()->oldest('id')->get()->mapWithKeys(fn (Role $role): array => [$role->id => $role->label()])->all()),
             'verified' => $this->selectFilter(__('account::users.email_confirmed'), $yes + ['no' => __('account::users.no')]),
-            'country' => $this->selectFilter(__('account::profile.country_code'), $profiles->pluck('country_code')->filter()->unique()->mapWithKeys(fn (string $code): array => [$code => ProfileOptions::country($code)])->sort()
-                ->map(fn (string $name, string $code): string => ProfileOptions::flag($code).' '.$name)->all()),
+            'country' => $this->selectFilter(__('account::profile.country_code'), Countries::choices($profiles->pluck('country_code'))),
             'language' => $this->selectFilter(__('account::profile.locale'), $profiles->pluck('locale')->filter()->unique()->mapWithKeys(fn (string $code): array => [$code => SetLocale::LOCALES[$code] ?? $code])->all()),
             ...$this->dateFilters(),
             'complaints' => $this->selectFilter(__('account::users.complaints'), ['yes' => __('account::users.has_some')]),
@@ -209,7 +208,7 @@ class Users extends Component
                     'email' => $user->email,
                     'username' => $profile?->username ? '@'.$profile->username : null,
                     'role' => $role,
-                    'country' => $profile?->country_code ? ProfileOptions::country($profile->country_code) : null,
+                    'country' => $profile?->country_code ? Countries::label($profile->country_code) : null,
                     'language' => $profile?->locale ? (SetLocale::LOCALES[$profile->locale] ?? $profile->locale) : null,
                     'groups' => $count('groups'),
                     'chats' => $count('chats'),

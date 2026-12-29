@@ -6,7 +6,6 @@ return [
     'private_chats' => 'Privātās sarunas',
     'group_chats' => 'Grupu sarunas',
     'language' => 'Valodas kods',
-    'country' => 'Valsts kods',
     'show' => 'Rādīt',
     'figure' => 'Rādītājs',
     'period' => 'Periods',

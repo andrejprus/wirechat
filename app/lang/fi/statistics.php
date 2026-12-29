@@ -6,7 +6,6 @@ return [
     'private_chats' => 'Yksityiset keskustelut',
     'group_chats' => 'Ryhmäkeskustelut',
     'language' => 'Kielikoodi',
-    'country' => 'Maakoodi',
     'show' => 'Näytä',
     'figure' => 'Luku',
     'period' => 'Ajanjakso',

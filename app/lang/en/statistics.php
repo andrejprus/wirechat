@@ -6,7 +6,6 @@ return [
     'private_chats' => 'Private chats',
     'group_chats' => 'Group chats',
     'language' => 'Language code',
-    'country' => 'Country code',
     'show' => 'Show',
     'figure' => 'Figure',
     'period' => 'Period',

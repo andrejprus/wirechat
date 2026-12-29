@@ -6,7 +6,6 @@ return [
     'private_chats' => 'Soukromé chaty',
     'group_chats' => 'Skupinové chaty',
     'language' => 'Kód jazyka',
-    'country' => 'Kód země',
     'show' => 'Zobrazit',
     'figure' => 'Ukazatel',
     'period' => 'Období',

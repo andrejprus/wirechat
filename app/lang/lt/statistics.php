@@ -6,7 +6,6 @@ return [
     'private_chats' => 'Asmeniniai pokalbiai',
     'group_chats' => 'Grupės pokalbiai',
     'language' => 'Kalbos kodas',
-    'country' => 'Šalies kodas',
     'show' => 'Rodyti',
     'figure' => 'Rodiklis',
     'period' => 'Laikotarpis',

@@ -50,7 +50,14 @@
             @include('app::admin.field', ['name' => 'from', 'label' => __('account::moderation.filters.from'), 'long' => false, 'inputType' => 'date'])
             @include('app::admin.field', ['name' => 'to', 'label' => __('account::moderation.filters.to'), 'long' => false, 'inputType' => 'date'])
             @include('app::admin.field', ['name' => 'language', 'label' => __('account::statistics.language'), 'long' => false])
-            @include('app::admin.field', ['name' => 'country', 'label' => __('account::statistics.country'), 'long' => false])
+            <x-wirechat::field :label="__('account::profile.country_code')">
+                <x-wirechat::select glyph="globe" wire:model="country">
+                    <option value="">{{ __('account::moderation.filters.all') }}</option>
+                    @foreach ($countries as $code => $label)
+                        <option value="{{ $code }}">{{ $label }}</option>
+                    @endforeach
+                </x-wirechat::select>
+            </x-wirechat::field>
             <x-wirechat::button size="sm" variant="primary" icon="search" class="min-h-10" wire:click="$refresh" wire:loading.attr="disabled">{{ __('account::statistics.show') }}</x-wirechat::button>
         </div>
         <div class="overflow-x-auto border-t border-zinc-200 dark:border-zinc-800">
