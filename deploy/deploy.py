@@ -20,7 +20,9 @@ controller of its own, the application lives above or beside it behind rules tha
 every request. Data (.env, keys/, storage/app, the database) is sent once, when the server
 has no database, and never again: .deploy/seeded.json on this Mac remembers that it was.
 Of the server's .env every run rewrites the few settings the deploy owns (owned_env) and
-leaves each other line as it is, byte for byte.
+leaves each other line as it is, byte for byte. A .env the server could not start with stops
+the run before the site is closed, and a run that fails before anything is replaced leaves the
+site open.
 A folder of the hosting that no deploy has set up is only used when nothing in it could be
 damaged. The web folder answers to the site's own name only, also where the hosting's main
 domain serves it too. The scheduled tasks run from the cron job of the hosting panel, which
@@ -573,23 +575,39 @@ def rehearse(settings: Settings, files: dict) -> None:
         request = ('$_SERVER["REQUEST_METHOD"] = "POST"; '
                    '$_POST = ["token" => $argv[1], "step" => $argv[2], "index" => $argv[3]]; require "runner.php";')
 
-        def step(name: str, index: int = 0) -> None:
+        def ask(name: str, index: int = 0) -> dict:
             # As on a host that has switched off what the script can live without.
             answer = run([TOOLS['php'], '-d', 'disable_functions=ignore_user_abort,set_time_limit', '-r', request,
                           '--', token, name, index], what, cwd=web, quiet=True)
-            if not (Reply(200, {}, answer).json() or {}).get('ok'):
+            reply = Reply(200, {}, answer).json() or {}
+            if not reply.get('ok'):
                 note(answer.decode('utf-8', 'replace')[-500:])
+            return reply
+
+        def step(name: str, index: int = 0) -> None:
+            if not ask(name, index).get('ok'):
                 raise Stop(f'Передайте разработчику deploy.log: серверный шаг «{name}» не работает.',
                            f'Give deploy.log to the developer: the server step "{name}" does not work.')
 
         for part in range(len(job['code']['members'])):
             step('code', part)
+        rehearse_check(app / '.env', ask)
+        closed = app / 'storage' / 'framework' / 'maintenance.php'
         step('idle')
+        # A run that fails here opens the site again; one that has begun to replace it does not.
+        step('maintenance')
+        step('reopen')
+        opened = not closed.exists()
         step('maintenance')
         step('swap')
-        if (app / 'storage' / 'framework' / 'sessions').stat().st_mode & 0o777 != 0o700:
-            raise Stop('Передайте разработчику: папка сессий на сервере открыта другим.',
-                       'Tell the developer: the folder of the sessions is left open to others.')
+        step('reopen')
+        if not opened or not closed.exists():
+            raise Stop('Передайте разработчику: режим обслуживания снимается не тогда, когда нужно.',
+                       'Tell the developer: the maintenance mode is lifted at the wrong moment.')
+        private = ('storage/framework/sessions', 'bootstrap/cache')
+        if any((app / folder).stat().st_mode & 0o777 != 0o700 for folder in private):
+            raise Stop('Передайте разработчику: папка сессий или настроек на сервере открыта другим.',
+                       'Tell the developer: the folder of the sessions or cached settings is left open to others.')
         rehearse_env(settings, app / '.env', step)
         # In one process, as the server's last step does it.
         compile_all = (
@@ -632,14 +650,29 @@ def rehearse(settings: Settings, files: dict) -> None:
         shutil.rmtree(folder, ignore_errors=True)
 
 
+def rehearse_check(path: Path, ask) -> None:
+    """The server step before the site is closed: an invented .env that PHP cannot read is refused
+    by the number of its line, and nothing of its value is told."""
+    path.write_bytes(b'APP_NAME="two\nlines"\nMAIL_PASSWORD=zzqq unquoted\n')
+    refusal = ask('check')
+    error = str(refusal.get('error', ''))
+    path.write_bytes(b'\xef\xbb\xbfAPP_NAME="a b"\nMAIL_PASSWORD="zzqq quoted"\n')
+    if refusal.get('ok') is not False or 'line 3' not in error or 'zzqq' in error or not ask('check').get('ok'):
+        raise Stop('Передайте разработчику: сервер не распознает нечитаемый .env.',
+                   'Tell the developer: the server does not recognise a .env that cannot be read.')
+    path.unlink()
+
+
 def rehearse_env(settings: Settings, path: Path, step) -> None:
     """The server step that rewrites the deploy's own settings, run on an invented .env: its own
     keys old, doubled, missing and hidden in a comment or in another value, and lines that are not
     its own. Twice, as a step that got no answer is sent again."""
-    before = (b'# by hand\r\nAPP_KEY=base64:rehearsal\nAPP_ENV=local\nexport APP_DEBUG=true\r\n'
+    before = (b'\xef\xbb\xbf# by hand\r\nAPP_KEY=base64:rehearsal\n"APP_ENV"=local\nAPP_ENV=local\n'
+              b'export APP_DEBUG=true\r\n'
               b'APP_URL="http://old.example"\nMAIL_PASSWORD="a #b=c"\nHAND="two\nAPP_URL=inside a value\n"\n'
               b'# CACHE_STORE=commented\nAPP_DEBUG=true\nSESSION_DRIVER=database')
-    after = (b'# by hand\r\nAPP_KEY=base64:rehearsal\nAPP_ENV=production\nexport APP_DEBUG=false\r\n'
+    after = (b'\xef\xbb\xbf# by hand\r\nAPP_KEY=base64:rehearsal\n"APP_ENV"=production\nAPP_ENV=production\n'
+             b'export APP_DEBUG=false\r\n'
              b'APP_URL=' + settings.site.encode() + b'\nMAIL_PASSWORD="a #b=c"\nHAND="two\nAPP_URL=inside a value\n"\n'
              b'# CACHE_STORE=commented\nAPP_DEBUG=false\nSESSION_DRIVER=file\nSESSION_SECURE_COOKIE=true\n'
              b'CACHE_STORE=file\nQUEUE_CONNECTION=deferred\nBROADCAST_CONNECTION=null\n')
@@ -1443,7 +1476,13 @@ def lift_maintenance() -> None:
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, timeout=120)
         except (OSError, subprocess.TimeoutExpired) as error:
             note(f'artisan up: {type(error).__name__}')
-    if (ROOT / 'storage' / 'framework' / 'down').exists():
+    framework = ROOT / 'storage' / 'framework'
+    if (framework / 'down').exists():
+        # artisan could not run, as with half-written code in the folder: what it wrote is removed.
+        for name in ('down', 'maintenance.php'):
+            with contextlib.suppress(OSError):
+                (framework / name).unlink()
+    if (framework / 'down').exists():
         report(Stop('Выполните php artisan up: сайт на этом Mac остался в режиме обслуживания.',
                     'Run php artisan up: the site on this Mac is still in maintenance mode.'))
     else:
@@ -1466,7 +1505,13 @@ def frozen_database():
     try:
         if not (ROOT / 'storage' / 'framework' / 'down').exists():
             (WORK / 'local-down').write_text('switched on by deploy.py\n', encoding='utf-8')
-            run([TOOLS['php'], 'artisan', 'down', '--retry=60'], ('режим обслуживания', 'maintenance mode'))
+            # It runs the code of the folder, committed or not, and that must never stop a deploy. The
+            # write lock below holds the database still either way.
+            try:
+                run([TOOLS['php'], 'artisan', 'down', '--retry=60'], ('режим обслуживания', 'maintenance mode'))
+            except Stop:
+                say('ВНИМАНИЕ: сайт на этом Mac не переведен в режим обслуживания; базу держит блокировка записи.',
+                    'WARNING: the site of this Mac is not in maintenance mode; the write lock holds the database.')
         connection = sqlite3.connect(DATABASE.as_uri() + '?mode=rw', uri=True, timeout=30, isolation_level=None)
         logged = connection.execute('PRAGMA journal_mode').fetchone()[0].lower() == 'wal'
         journal = Path(f'{DATABASE}-wal')
@@ -1622,6 +1667,7 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
     say('Подключаюсь к хостингу по FTPS…', 'Connecting to the hosting over FTPS…')
     remote = Remote(settings)
     sent = []
+    runner = None
     try:
         remote.connect()
         say('Ищу папку сайта и проверяю хостинг…', 'Finding the web folder and checking the host…')
@@ -1701,6 +1747,7 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
         sent.append(runner.path)
         for index in range(len(job['code']['members'])):
             runner.step('code', index)
+        runner.step('check')
         # Waited for while the site is still open; then once more, for a run that began meanwhile.
         wait_for_tasks(runner, 'idle')
         wait_for_tasks(runner, 'maintenance')
@@ -1740,6 +1787,10 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
     finally:
         # Whatever failed or interrupted, no transport file and no runner stays behind.
         if sent:
+            if runner:
+                # The server knows whether anything was replaced; if not, the site opens again.
+                with undisturbed(), contextlib.suppress(Exception):
+                    runner.step('reopen', retries=0)
             with undisturbed(), contextlib.suppress(Exception):
                 remote.connect()
                 for path in sent:
@@ -1886,12 +1937,14 @@ def keep_build(folder: Path) -> None:
     # An older build output left there would no longer match the APK.
     if (live / UNSIGNED_APK).is_file():
         names.append(UNSIGNED_APK)
-    for name in names:
-        if (folder / name).is_file():
-            (live / name).parent.mkdir(parents=True, exist_ok=True)
-            # Under another name first, outside apk/: the check of the APK wants one file there.
-            shutil.copy(folder / name, WORK / 'tmp' / 'android-new')
-            os.replace(WORK / 'tmp' / 'android-new', live / name)
+    # A signal waits for all of them: half a release is no release.
+    with undisturbed():
+        for name in names:
+            if (folder / name).is_file():
+                (live / name).parent.mkdir(parents=True, exist_ok=True)
+                # Under another name first, outside apk/: the check of the APK wants one file there.
+                shutil.copy(folder / name, WORK / 'tmp' / 'android-new')
+                os.replace(WORK / 'tmp' / 'android-new', live / name)
     (live / '.local' / 'name').unlink(missing_ok=True)
 
 
@@ -1907,6 +1960,21 @@ def check_android_sources() -> None:
                        'Tell the developer: the folder the app is built from is incomplete.')
     finally:
         clear_apk_stage()
+
+
+def outnumber_site(settings: Settings, folder: Path) -> None:
+    """A phone only takes a higher version. Where the site offers one that this Mac does not have (the
+    files of a build were lost, or saved by half), the next build counts on from the site's."""
+    reply = fetch(settings.site + '/android/release')
+    offered = reply.json() if reply.status == 200 else None
+    if not isinstance(offered, dict) or not isinstance(offered.get('code'), int):
+        return
+    version = folder / 'version'
+    code = version_number(version.read_text(encoding='utf-8'))
+    held = digest((folder / 'apk' / 'Wirechat.apk').read_bytes())
+    if offered['code'] > code or (offered['code'] == code and offered.get('sha256') != held):
+        following = offered['code'] + 1
+        version.write_text(f'{following // 100}.{following % 100:02d}\n', encoding='utf-8')
 
 
 def build_apk(settings: Settings, identity: str) -> tuple:
@@ -1925,6 +1993,7 @@ def build_apk(settings: Settings, identity: str) -> tuple:
             return False
 
     try:
+        outnumber_site(settings, folder)
         build = not current()
         if build:
             say('Собираю Android-приложение для сайта (несколько минут)…', 'Building the Android app for the site…')

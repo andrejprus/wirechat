@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use Dotenv\Dotenv;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Pdo\Sqlite;
 
 /*
@@ -132,12 +134,14 @@ function wc_write(string $target, int $offset, string $bytes): void
  */
 function wc_settings(string $contents, array $settings): string
 {
-    $result = '';
+    // Some editors put a byte order mark first; PHP's reader of the file skips it.
+    $mark = str_starts_with($contents, "\xEF\xBB\xBF") ? "\xEF\xBB\xBF" : '';
+    $result = $mark;
     $missing = $settings;
     $open = false;   // inside a quoted value
     $dropped = false;   // of a setting that has just been written anew
 
-    foreach ((array) preg_split('/(?<=\n)|(?<=\r)(?!\n)/', $contents, -1, PREG_SPLIT_NO_EMPTY) as $line) {
+    foreach ((array) preg_split('/(?<=\n)|(?<=\r)(?!\n)/', substr($contents, strlen($mark)), -1, PREG_SPLIT_NO_EMPTY) as $line) {
         $text = rtrim($line, "\r\n");
         $quotes = preg_match_all('/(?<!\\\\)"/', str_replace('\\\\', '', $text));
 
@@ -153,9 +157,10 @@ function wc_settings(string $contents, array $settings): string
         $open = $value !== false && ($comment === false || $comment > $value) && $quotes < 2;
         $dropped = false;
 
-        if (preg_match('~\A[ \t]*(?:export[ \t]+)?([A-Z][A-Z0-9_]*)[ \t]*=~', $text, $match) === 1 && isset($settings[$match[1]])) {
-            $result .= $match[0].$settings[$match[1]].substr($line, strlen($text));
-            unset($missing[$match[1]]);
+        // The name may stand in quotes: a line left as it is would win over the new one above it.
+        if (preg_match('~\A\s*(?:export\s+)?(["\']?)([A-Z][A-Z0-9_]*)\1[ \t]*=~', $text, $match) === 1 && isset($settings[$match[2]])) {
+            $result .= $match[0].$settings[$match[2]].substr($line, strlen($text));
+            unset($missing[$match[2]]);
             $dropped = $open;
         } else {
             $result .= $line;
@@ -164,7 +169,7 @@ function wc_settings(string $contents, array $settings): string
 
     wc_must(! $open, 'The .env of the server has a quoted value that is never closed.');
 
-    if ($missing !== [] && $result !== '' && ! str_ends_with($result, "\n")) {
+    if ($missing !== [] && $result !== $mark && ! str_ends_with($result, "\n")) {
         $result .= "\n";
     }
 
@@ -173,6 +178,56 @@ function wc_settings(string $contents, array $settings): string
     }
 
     return $result;
+}
+
+/**
+ * The settings of the .env that this run sent.
+ *
+ * @return array<string, string>
+ */
+function wc_sent(string $base, array $job): array
+{
+    $sent = '';
+
+    foreach ($job['env']['members'] as $member) {
+        foreach (wc_records($base.'/'.$job['env']['file'], $member) as [, , , , $bytes]) {
+            $sent .= $bytes;
+        }
+    }
+
+    $settings = json_decode($sent, true);
+    wc_must(is_array($settings) && $settings !== [], 'The settings of this deploy did not arrive.');
+
+    return $settings;
+}
+
+/**
+ * Throws where PHP could not start with this .env once the settings are in it. Only the number
+ * of a line is told: what the reader of the file says quotes its values.
+ *
+ * @param  array<string, string>  $settings
+ */
+function wc_loadable(string $contents, array $settings): void
+{
+    try {
+        Dotenv::parse(wc_settings($contents, $settings));
+
+        return;
+    } catch (Throwable) {
+        $lines = (array) preg_split('/\r\n|\n|\r/', $contents);
+    }
+
+    // The longest beginning that still reads ends just above the line at fault.
+    for ($kept = count($lines) - 1; $kept > 0; $kept--) {
+        try {
+            Dotenv::parse(implode("\n", array_slice($lines, 0, $kept)));
+
+            break;
+        } catch (Throwable) {
+        }
+    }
+
+    throw new RuntimeException('The .env of the server cannot be read: correct line '.($kept + 1).' (a quote that is not closed, or spaces in a value without quotes).');
 }
 
 /** Puts a folder in the place of the live one; what was there waits for the end. */
@@ -257,6 +312,8 @@ $base = realpath($web.'/'.$job['base']);
 $step = $_POST['step'] ?? '';
 $index = (int) ($_POST['index'] ?? 0);
 $notes = [];
+// What this deploy closes the site with, until it begins to replace it.
+$closed = "<?php\n// wc-deploy\nhttp_response_code(503);\nheader('Retry-After: 60');\nheader('Content-Type: text/plain; charset=utf-8');\nexit('Updating. Идет обновление.');\n";
 
 try {
     wc_must($base !== false, 'The application folder is not there.');
@@ -281,13 +338,29 @@ try {
                 chmod($next.'/'.$path, $mode);
             }
         }
+    } elseif ($step === 'check') {
+        // Before the site is closed: what would keep it from opening again.
+        $file = $base.'/.env';
+
+        if (is_file($file)) {
+            require $next.'/vendor/autoload.php';
+            wc_loadable((string) file_get_contents($file), wc_sent($base, $job));
+        } else {
+            wc_must(! is_file($database), 'The .env of the server is not there.');
+        }
+    } elseif ($step === 'reopen') {
+        // A run that failed before it replaced anything leaves the site as it was, and open.
+        if (is_file($maintenance) && file_get_contents($maintenance) === $closed) {
+            wc_must(unlink($maintenance), 'The maintenance file could not be removed.');
+            wc_reset_cache();
+        }
     } elseif ($step === 'idle' || $step === 'maintenance') {
         if ($step === 'maintenance') {
             wc_folder(dirname($maintenance));
 
             // A maintenance mode somebody else switched on stays as it is.
             if (! is_file($maintenance)) {
-                wc_must(file_put_contents($maintenance, "<?php\n// wc-deploy\nhttp_response_code(503);\nheader('Retry-After: 60');\nheader('Content-Type: text/plain; charset=utf-8');\nexit('Updating. Идет обновление.');\n") !== false, 'The maintenance file could not be written.');
+                wc_must(file_put_contents($maintenance, $closed) !== false, 'The maintenance file could not be written.');
             }
 
             wc_reset_cache();
@@ -306,6 +379,11 @@ try {
 
         fclose($tasks);
     } elseif ($step === 'swap') {
+        // Noted first: from here on the folders may be half old, half new, and "reopen" leaves them closed.
+        if (is_file($maintenance) && file_get_contents($maintenance) === $closed) {
+            wc_must(file_put_contents($maintenance, str_replace('// wc-deploy', '// wc-deploy swap', $closed), LOCK_EX) !== false, 'The maintenance file could not be written.');
+        }
+
         foreach (['app', 'config', 'lang', 'routes', 'resources', 'vendor', 'database/migrations', 'database/app-migrations', 'public/brand', 'public/js', 'public/vendor'] as $folder) {
             wc_swap($next.'/'.$folder, $base.'/'.$folder, $old.'/'.$folder);
         }
@@ -323,8 +401,10 @@ try {
             wc_folder($base.'/'.$folder);
         }
 
-        // Who is signed in lies here, on a host that other accounts share.
+        // Who is signed in lies here, and in the cached settings the passwords and keys of the .env,
+        // on a host that other accounts share.
         wc_must(chmod($base.'/storage/framework/sessions', 0700), 'The folder of the sessions could not be closed.');
+        wc_must(chmod($base.'/bootstrap/cache', 0700), 'The folder of the cached settings could not be closed.');
 
         foreach ((array) glob($base.'/bootstrap/cache/*.php') as $cached) {
             @unlink($cached);
@@ -419,23 +499,16 @@ try {
     } elseif ($step === 'env') {
         // The settings the deploy owns, on every run. No value is ever echoed.
         $file = $base.'/.env';
-        $sent = '';
-
-        foreach ($job['env']['members'] as $member) {
-            foreach (wc_records($base.'/'.$job['env']['file'], $member) as [, , , , $bytes]) {
-                $sent .= $bytes;
-            }
-        }
-
-        $settings = json_decode($sent, true);
-        wc_must(is_array($settings) && $settings !== [], 'The settings of this deploy did not arrive.');
+        $settings = wc_sent($base, $job);
         $before = is_file($file) ? file_get_contents($file) : false;
         wc_must($before !== false, 'The .env of the server is not there.');
         $after = wc_settings($before, $settings);
 
+        // One that a run which died here left behind holds the whole file.
+        $new = $file.'.wc-new';
+        @unlink($new);
+
         if ($after !== $before) {
-            $new = $file.'.wc-new';
-            @unlink($new);
             // Closed to others before it holds anything, and in place in one step.
             $written = touch($new) && chmod($new, 0600) && file_put_contents($new, $after) === strlen($after) && rename($new, $file);
             @unlink($new);
@@ -459,6 +532,14 @@ try {
         $laravel = require $base.'/bootstrap/app.php';
         $laravel->usePublicPath($web);
         $laravel->make(Kernel::class)->bootstrap();
+
+        // A request that was running can write an ended session back, and what says
+        // that it was ended is in the cache that is emptied below.
+        foreach ((array) glob($base.'/storage/framework/sessions/*') as $session) {
+            if (Cache::has('session-ended:'.hash('sha256', basename($session)))) {
+                @unlink($session);
+            }
+        }
 
         foreach (['migrate' => ['--force' => true], 'optimize:clear' => [], 'config:cache' => [], 'route:cache' => [], 'view:cache' => []] as $command => $options) {
             wc_must(Artisan::call($command, $options + ['--no-interaction' => true]) === 0, 'artisan '.$command.' failed.');
