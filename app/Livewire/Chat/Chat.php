@@ -22,6 +22,7 @@ use Livewire\WithPagination;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Actions\Messages\DeleteMessages;
+use Wirechat\Wirechat\Actions\Messages\ToggleReaction;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Events\MessageCreated;
@@ -715,29 +716,16 @@ class Chat extends Component
 
         $this->rateLimit();
 
-        $key = ['message_id' => $message->getKey(), 'participant_id' => $participant->getKey()];
-        $reactionModel = Wirechat::messageReactionModelClass();
-        $existing = $reactionModel::query()->useWritePdo()->where($key)->first();
+        $added = app(ToggleReaction::class)->handle($message, $participant, $emoji);
 
-        // Compared in PHP: some database collations treat different emojis as equal.
-        if ($existing?->emoji === $emoji) {
-            $changed = $existing->delete();
-        } else {
-            // Reuse the toggle lookup. A concurrent insert can win the unique
-            // pair after a miss. In that case apply the requested choice to it.
-            $reaction = $existing ?? $reactionModel::query()->createOrFirst($key, ['emoji' => $emoji]);
-            $changed = $reaction->exists
-                && ($reaction->wasRecentlyCreated || $reaction->fill(['emoji' => $emoji])->save());
-        }
-
-        if (! $changed) {
+        if ($added === null) {
             $this->notifyIncompleteAction();
 
             return;
         }
 
         $this->syncLoadedMessage($message);
-        if ($existing?->emoji !== $emoji) {
+        if ($added) {
             $this->dispatch('wc-reacted', id: $message->getKey(), emoji: $emoji);
         }
         $this->broadcastMessageChange(new MessageReactionUpdated($message, $this->panel()->getId()));
