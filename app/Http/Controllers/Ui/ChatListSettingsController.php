@@ -46,10 +46,10 @@ class ChatListSettingsController
     {
         $panel = $this->panel();
         $owner = $this->settingsOwner();
-        $saved = $this->settings->setAutoArchive($owner, $panel, $request->input('period'));
+        $saved = $this->settings->setAutoArchive($owner, $panel, $request->input('period'), $request->input('drafts'));
         $response = UiResponse::make($this->shown($panel, $saved))->toast((string) __('wirechat::toasts.archiving_saved'));
 
-        if ($this->settings->archiveInactive($owner, $saved, $request->input('drafts'))) {
+        if ($this->settings->archiveInactive($owner, $saved)) {
             $response->event('refresh-chats');
         }
 

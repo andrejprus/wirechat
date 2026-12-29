@@ -65,12 +65,12 @@ class ChatList extends SettingsPage
     public function setAutoArchive(mixed $period, mixed $drafts = []): void
     {
         $owner = $this->settingsOwner();
-        $settings = app(ChatListSettings::class)->setAutoArchive($owner, $this->panel(), $period);
+        $settings = app(ChatListSettings::class)->setAutoArchive($owner, $this->panel(), $period, $drafts);
 
         $this->showSettings($settings);
         $this->notifyDone(__('wirechat::toasts.archiving_saved'));
 
-        if (app(ChatListSettings::class)->archiveInactive($owner, $settings, $drafts)) {
+        if (app(ChatListSettings::class)->archiveInactive($owner, $settings)) {
             $this->dispatch('refresh-chats');
         }
     }

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/** The "Chat list" settings window, twin of livewire/chats/settings/chat-list. */
 import { onBeforeUnmount, reactive, shallowRef } from 'vue';
 import { draftedChats } from '../../../wirechat/draft';
 import { reportFailure } from '../../../wirechat/failures';
@@ -11,6 +10,7 @@ import { useScreen, type Source } from '../../core/mount';
 import Button from '../../kit/Button.vue';
 import Dropdown from '../../kit/Dropdown.vue';
 import DropdownItem from '../../kit/DropdownItem.vue';
+import ErrorState from '../../kit/ErrorState.vue';
 import Glyph from '../../kit/Glyph.vue';
 import Icon from '../../kit/Icon.vue';
 import SettingsPage from '../../kit/SettingsPage.vue';
@@ -31,7 +31,6 @@ interface Group {
     options: { value: string; label: string; glyph: Picture & { class: string } }[];
 }
 
-/** What the server shows of the window: its reply to every request, and the start of it. */
 interface Shown {
     strings: Source['strings'];
     check: Picture;
@@ -39,13 +38,11 @@ interface Shown {
 }
 
 const { element, state, source } = useScreen<Source & Shown>();
-// Without a source there is nothing to read from, and no window around the mount point either.
 const { id, panel, viewer, base, scope, strings } = source!;
 
 const shown = shallowRef<Shown | null>(state);
-/** A choice on its way, by group: its trigger takes no second one. */
+const failed = shallowRef(false);
 const busy = reactive<Record<Key, boolean>>({ waiting: false, archive: false });
-/** The radio that the arrow keys left the group's Tab stop on, until the next reply. */
 const roving = reactive<Partial<Record<Key, string | undefined>>>({});
 
 const api = client({ base, panel, viewer, element });
@@ -58,56 +55,36 @@ function show(reply: Shown) {
     delete roving.archive;
 }
 
-/** What the client core leaves to the screen: the window is not there any more. */
 function refused(error: unknown) {
     if (!(error instanceof UiError)) {
         if ((error as Error).name === 'AbortError') return;
         throw error;
     }
-    // Any other code is acted on already. Without one, a 403 or 404 would end in silence.
     if ((error.status !== 403 && error.status !== 404) || !['forbidden', 'gone', ''].includes(error.code)) return;
     reportFailure(error.status, { el: element });
     emitFrom(element, 'closeChatListDrawer', { force: true });
 }
 
 async function read() {
+    failed.value = false;
     try {
         show(await api.get<Shown>('', { signal: reading.signal }));
     } catch (error) {
+        failed.value = !shown.value;
         refused(error);
     }
 }
 
-/** Sends a choice and shows the reply. Returns what went wrong, if anything did. */
-async function save(path: string, body: object): Promise<unknown> {
-    try {
-        show(await api.post<Shown>(path, body));
-    } catch (error) {
-        return error;
-    }
-
-    return null;
-}
-
-/** The wanted value is sent, also when it is the one chosen already. */
 async function choose(key: Key, value: string) {
     const path = key === 'waiting' ? '/waiting-reply' : '/auto-archive';
-    // The browser adds what only it knows: where unsent text is.
     const body = key === 'waiting' ? { delay: value } : { period: value, drafts: draftedChats(scope) };
 
     busy[key] = true;
     try {
-        let error = await save(path, body);
-        // A busy database may have saved the choice before it marked where unsent text is, and
-        // the hourly run would then archive those chats. So the same choice goes once more.
-        if (key === 'archive' && value !== 'off' && error instanceof UiError && error.code === 'busy') {
-            const seconds = Math.max(1, error.retryAfter);
-            await new Promise(resolve => setTimeout(resolve, seconds * 1000));
-            error = await save(path, body);
-            // What was saved all the same.
-            if (error) await read();
-        }
-        if (error) refused(error);
+        show(await api.post<Shown>(path, body));
+    } catch (error) {
+        refused(error);
+        if (error instanceof UiError && error.code === 'busy') await read();
     } finally {
         busy[key] = false;
     }
@@ -121,7 +98,6 @@ function move(key: Key, event: KeyboardEvent) {
 const chosen = (group: Group) => group.options.find(option => option.value === group.value) ?? group.options[0]!;
 const tabStop = (group: Group) => roving[group.key] ?? group.value;
 
-// The page brought back by Back has lost what the window started from.
 if (!state) void read();
 </script>
 
@@ -129,7 +105,8 @@ if (!state) void read();
     <SettingsPage :title="shown?.strings.heading ?? strings.heading ?? ''" :title-id="'wc-title-' + id"
         heading-dusk="settings-chat-list-heading">
 
-        <Skeleton v-if="!shown" shape="rows" :count="3" class="wc-delay-in" />
+        <ErrorState v-if="failed" @retry="read" />
+        <Skeleton v-else-if="!shown" shape="rows" :count="3" class="wc-delay-in" />
         <div v-else class="wc-settings-body space-y-4" :data-wc-draft-scope="scope">
             <div v-for="group in shown.groups" :key="group.key" class="wc-settings-group">
                 <div :data-wc-setting="group.key" tabindex="-1" class="wc-settings-row flex-wrap">
