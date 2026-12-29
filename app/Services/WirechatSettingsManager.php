@@ -63,10 +63,14 @@ class WirechatSettingsManager
         return $this->saveFor($owner, $next);
     }
 
+    /**
+     * Stores all the settings. What the row holds besides them, such as the quick reaction, stays.
+     */
     public function saveFor(Model $owner, UserSettings|array $settings): UserSettings
     {
         $settings = is_array($settings) ? UserSettings::fromArray($settings) : $settings;
-        $data = $this->changedData($settings);
+        $current = collect($this->rowFor($owner)?->data)->all();
+        $data = array_merge(array_diff_key($current, $settings->toArray()), $this->changedData($settings));
 
         if ($data === []) {
             $this->queryFor($owner)->delete();
