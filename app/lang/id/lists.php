@@ -13,6 +13,7 @@ return [
     'edit_view' => 'Ubah filter tersimpan :name',
     'save_changes' => 'Simpan perubahan',
     'save_as_new' => 'Simpan sebagai baru',
+    'change_end' => 'Ubah tanggal berakhir',
     'loading' => 'Memuat…',
     'select_page' => 'Pilih halaman ini',
     'select' => 'Pilih :name',

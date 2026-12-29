@@ -23,4 +23,5 @@ return [
     'close' => 'Bezárás',
     'cancel' => 'Mégse',
     'unknown_audience' => 'Nincs ilyen nyelv, ország vagy csoport.',
+    'only_end' => 'A közlemény már el lett küldve: csak a befejezés dátuma módosítható.',
 ];

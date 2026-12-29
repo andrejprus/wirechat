@@ -23,4 +23,5 @@ return [
     'close' => 'Aizvērt',
     'cancel' => 'Atcelt',
     'unknown_audience' => 'Šādas valodas, valsts vai grupas nav.',
+    'only_end' => 'Paziņojums jau ir nosūtīts: var mainīt tikai beigu datumu.',
 ];

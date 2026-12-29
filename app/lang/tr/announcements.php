@@ -23,4 +23,5 @@ return [
     'close' => 'Kapat',
     'cancel' => 'İptal',
     'unknown_audience' => 'Böyle bir dil, ülke veya grup yok.',
+    'only_end' => 'Duyuru gönderildi: yalnızca bitiş tarihi değiştirilebilir.',
 ];

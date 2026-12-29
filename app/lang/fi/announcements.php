@@ -23,4 +23,5 @@ return [
     'close' => 'Sulje',
     'cancel' => 'Peruuta',
     'unknown_audience' => 'Tällaista kieltä, maata tai ryhmää ei ole.',
+    'only_end' => 'Tiedote on jo lähetetty: vain päättymispäivää voi muuttaa.',
 ];

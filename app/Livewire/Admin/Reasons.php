@@ -86,10 +86,12 @@ class Reasons extends Component
         abort_if($this->editing === null, 409);
         $new = $this->editing === '';
         $fallback = (string) config('app.fallback_locale', 'en');
+        // An added reason has no translation to fall back on: without a name it would be called by its code.
+        $custom = $new || (Catalogue::setting((string) $this->editing)['custom'] ?? false);
         $this->validate([
             'form.slug' => $new ? ['required', 'regex:/^[a-z][a-z0-9_]{1,40}$/'] : ['nullable'],
             'form.category' => ['required', Rule::in(Catalogue::categories())],
-            'names.'.$fallback => $new ? ['required', 'string', 'max:100'] : ['nullable', 'string', 'max:100'],
+            'names.'.$fallback => $custom ? ['required', 'string', 'max:100'] : ['nullable', 'string', 'max:100'],
             'names.*' => ['nullable', 'string', 'max:100'],
             'texts.*' => ['nullable', 'string', 'max:1000'],
             'form.keywords' => ['nullable', 'string', 'max:500'],
@@ -97,7 +99,7 @@ class Reasons extends Component
             'form.type' => ['nullable', Rule::in(self::TYPES)],
             'form.days' => ['nullable', 'integer', 'between:1,3650'],
             'form.position' => ['required', 'integer', 'between:-999,999'],
-        ]);
+        ], [], ['names.'.$fallback => __('account::reasons_admin.name').' ('.(SetLocale::LOCALES[$fallback] ?? $fallback).')'] + $this->validationAttributes());
         $code = $new ? $this->form['category'].'.'.$this->form['slug'] : (string) $this->editing;
 
         if ($new && Catalogue::has($code)) {
@@ -347,6 +349,7 @@ class Reasons extends Component
             'before' => 'app::admin.reason-form',
             'categories' => $this->categories(),
             'locales' => SetLocale::LOCALES,
+            'fallback' => (string) config('app.fallback_locale', 'en'),
             'types' => self::TYPES,
         ]);
     }

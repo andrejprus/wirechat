@@ -15,6 +15,7 @@ use App\Moderation\AnnouncementAudience;
 use App\Moderation\Journal;
 use App\Moderation\ViewerZone;
 use App\Services\Account\ProfileOptions;
+use App\Services\Admin\AnnouncementEnd;
 use App\Services\Banners;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -59,6 +60,14 @@ class Announcements extends Component
     #[FlatInput]
     public string $language = '';
 
+    /** The sent announcement whose end is being changed. */
+    #[Locked]
+    public ?int $endingId = null;
+
+    /** Its end in the viewer's zone, "" without one. */
+    #[FlatInput]
+    public string $endsAt = '';
+
     public function edit(mixed $id): void
     {
         $this->administrator();
@@ -67,6 +76,7 @@ class Announcements extends Component
         $zone = ViewerZone::of($this->administrator());
         $time = static fn (?Carbon $at): string => (string) $at?->copy()->setTimezone($zone)->format('Y-m-d\\TH:i');
         $this->editingId = $id;
+        $this->reset('endingId', 'endsAt');
         $this->language = (string) config('app.fallback_locale', 'en');
         $this->titles = $one->titles ?? [];
         $this->bodies = $one->bodies ?? [];
@@ -122,6 +132,38 @@ class Announcements extends Component
         ])->save();
         $journal->record($administrator, 'announcement_saved', $one);
         $this->editingId = null;
+        $this->notifyRecorded('announcement_saved');
+    }
+
+    public function changeEnd(mixed $id, AnnouncementEnd $end): void
+    {
+        $zone = ViewerZone::of($this->administrator());
+        $one = Announcement::query()->findOrFail($this->recordId($id));
+        abort_unless($end->open($one), 409);
+        $this->endingId = $one->id;
+        $this->endsAt = (string) $one->ends_at?->copy()->setTimezone($zone)->format('Y-m-d\\TH:i');
+        // One form at a time.
+        $this->editingId = null;
+        $this->resetValidation();
+    }
+
+    public function cancelEnd(): void
+    {
+        $this->administrator();
+        $this->reset('endingId', 'endsAt');
+        $this->resetValidation();
+    }
+
+    public function saveEnd(AnnouncementEnd $end): void
+    {
+        $administrator = $this->administrator();
+        abort_if($this->endingId === null, 409);
+        $one = Announcement::query()->findOrFail($this->endingId);
+        $this->validate(['endsAt' => ['nullable', 'date']]);
+        $this->confirmPassword($administrator, $this->password, 'password', 'announcement_saved');
+        $zone = ViewerZone::of($administrator);
+        $end->change($administrator, $one, trim($this->endsAt) === '' ? null : Carbon::parse($this->endsAt, $zone)->utc(), $zone, 'endsAt');
+        $this->reset('endingId', 'endsAt');
         $this->notifyRecorded('announcement_saved');
     }
 
@@ -265,8 +307,9 @@ class Announcements extends Component
         $refs->prime('group', $records->where('audience', AnnouncementAudience::Group->value)->pluck('audience_value')->map(static fn (mixed $id): int => (int) $id));
 
         $reads = Announcement::readNumbers(array_values($records->whereNotNull('sent_at')->modelKeys()));
+        $end = app(AnnouncementEnd::class);
 
-        return $records->map(function (Model $record) use ($date, $refs, $reads): array {
+        return $records->map(function (Model $record) use ($date, $refs, $reads, $end): array {
             abort_unless($record instanceof Announcement, 404);
             $draft = $record->sent_at === null;
             $actions = [];
@@ -274,6 +317,10 @@ class Announcements extends Component
             if ($draft) {
                 $actions[] = ['label' => __('account::roles.edit'), 'icon' => 'edit', 'click' => "edit({$record->id})"];
                 $actions[] = ['label' => __('account::announcements.send'), 'icon' => 'send', 'click' => "send({$record->id})", 'confirm' => __('account::announcements.send').'?'];
+            }
+
+            if ($end->open($record)) {
+                $actions[] = ['label' => __('account::lists.change_end'), 'icon' => 'clock', 'click' => "changeEnd({$record->id})"];
             }
 
             if ($draft || $record->ends_at === null || $record->ends_at->isFuture()) {
@@ -324,7 +371,14 @@ class Announcements extends Component
     public function render(): View
     {
         $this->administrator();
+        $ending = $this->endingId === null ? null : Announcement::query()->find($this->endingId);
 
-        return $this->listView(['before' => 'app::admin.announcement-form', 'locales' => SetLocale::LOCALES]);
+        return $this->listView([
+            'before' => 'app::admin.announcement-form',
+            'locales' => SetLocale::LOCALES,
+            // Stopped or over meanwhile: there is no end left to change.
+            'ending' => $ending === null || ! app(AnnouncementEnd::class)->open($ending) ? null
+                : ['id' => $ending->id, 'title' => __('account::lists.change_end').' · '.$ending->title()],
+        ]);
     }
 }

@@ -23,4 +23,5 @@ return [
     'close' => 'Zavřít',
     'cancel' => 'Zrušit',
     'unknown_audience' => 'Takový jazyk, země ani skupina neexistuje.',
+    'only_end' => 'Oznámení už bylo odesláno: lze změnit jen datum konce.',
 ];

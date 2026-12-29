@@ -23,4 +23,5 @@ return [
     'close' => 'Stäng',
     'cancel' => 'Avbryt',
     'unknown_audience' => 'Det finns inget sådant språk, land eller någon sådan grupp.',
+    'only_end' => 'Meddelandet har skickats: bara slutdatumet kan ändras.',
 ];

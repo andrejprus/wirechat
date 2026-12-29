@@ -23,4 +23,5 @@ return [
     'close' => 'Fermer',
     'cancel' => 'Annuler',
     'unknown_audience' => 'Cette langue, ce pays ou ce groupe n’existe pas.',
+    'only_end' => 'L’annonce est déjà envoyée : seule sa date de fin peut être modifiée.',
 ];

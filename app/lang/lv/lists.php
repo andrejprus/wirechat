@@ -13,6 +13,7 @@ return [
     'edit_view' => 'Rediģēt saglabāto filtru :name',
     'save_changes' => 'Saglabāt izmaiņas',
     'save_as_new' => 'Saglabāt kā jaunu',
+    'change_end' => 'Mainīt beigu datumu',
     'loading' => 'Ielādē…',
     'select_page' => 'Atlasīt šo lapu',
     'select' => 'Atlasīt :name',

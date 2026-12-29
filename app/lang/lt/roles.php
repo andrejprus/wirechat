@@ -33,5 +33,6 @@ return [
     'assign' => 'Suteikti vaidmenį',
     'password' => 'Jūsų slaptažodis, reikalingas bet kokiam pakeitimui čia',
     'no_account' => 'Nėra paskyros su šiuo el. paštu.',
+    'already_held' => 'Ši paskyra jau turi šį vaidmenį. Verčiau pakeiskite pabaigos datą šalia vardo.',
     'last_administrator' => 'Paskutinio administratoriaus pašalinti negalima.',
 ];

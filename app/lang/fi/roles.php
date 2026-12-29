@@ -33,5 +33,6 @@ return [
     'assign' => 'Anna rooli',
     'password' => 'Salasanasi, tarvitaan kaikkiin muutoksiin täällä',
     'no_account' => 'Millään tilillä ei ole tätä sähköpostia.',
+    'already_held' => 'Tilillä on jo tämä rooli. Muuta sen sijaan päättymispäivää nimen vierestä.',
     'last_administrator' => 'Viimeistä ylläpitäjää ei voi poistaa.',
 ];

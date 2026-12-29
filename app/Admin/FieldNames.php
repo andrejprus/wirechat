@@ -25,6 +25,8 @@ class FieldNames
         'photo' => 'account::users.new_photo', 'cover' => 'account::users.new_photo',
         'tags' => 'account::usercard.tags', 'birthDate' => 'account::birth.label',
         'viewName' => 'account::lists.view_name', 'variant' => 'account::removal.variant',
+        'heldUntil' => 'account::roles.expires', 'limitEnd' => 'account::groups.manage.read_only_until',
+        'endsAt' => 'account::announcements.columns.ends',
         'transferTo' => 'account::removal.transfer_to', 'confirmEmail' => 'account::removal.confirm_email',
         'days' => 'account::system.older_than', 'kind' => 'account::lists.kind',
         'memberEmail' => 'account::groups.manage.member_email', 'limitUntil' => 'account::groups.manage.read_only_until',

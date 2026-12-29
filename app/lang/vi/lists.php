@@ -13,6 +13,7 @@ return [
     'edit_view' => 'Sửa bộ lọc đã lưu :name',
     'save_changes' => 'Lưu thay đổi',
     'save_as_new' => 'Lưu thành bộ lọc mới',
+    'change_end' => 'Đổi ngày kết thúc',
     'loading' => 'Đang tải…',
     'select_page' => 'Chọn trang này',
     'select' => 'Chọn :name',

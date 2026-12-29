@@ -13,6 +13,7 @@ return [
     'edit_view' => 'Redigér det gemte filter :name',
     'save_changes' => 'Gem ændringer',
     'save_as_new' => 'Gem som nyt',
+    'change_end' => 'Skift slutdato',
     'loading' => 'Indlæser…',
     'select_page' => 'Vælg denne side',
     'select' => 'Vælg :name',

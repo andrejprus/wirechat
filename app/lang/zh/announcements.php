@@ -23,4 +23,5 @@ return [
     'close' => '关闭',
     'cancel' => '取消',
     'unknown_audience' => '没有这样的语言、国家/地区或群组。',
+    'only_end' => '公告已发送：只能更改结束日期。',
 ];

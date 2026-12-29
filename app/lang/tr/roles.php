@@ -33,5 +33,6 @@ return [
     'assign' => 'Rol ver',
     'password' => 'Parolanız, buradaki her değişiklik için gerekli',
     'no_account' => 'Bu e-postaya sahip hesap yok.',
+    'already_held' => 'Bu hesapta rol zaten var. Bunun yerine adın yanındaki bitiş tarihini değiştirin.',
     'last_administrator' => 'Son yönetici kaldırılamaz.',
 ];

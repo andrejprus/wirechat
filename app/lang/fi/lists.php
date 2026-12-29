@@ -13,6 +13,7 @@ return [
     'edit_view' => 'Muokkaa tallennettua suodatinta :name',
     'save_changes' => 'Tallenna muutokset',
     'save_as_new' => 'Tallenna uutena',
+    'change_end' => 'Muuta päättymispäivää',
     'loading' => 'Ladataan…',
     'select_page' => 'Valitse tämä sivu',
     'select' => 'Valitse :name',

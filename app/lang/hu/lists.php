@@ -13,6 +13,7 @@ return [
     'edit_view' => 'A(z) :name mentett szűrő szerkesztése',
     'save_changes' => 'Módosítások mentése',
     'save_as_new' => 'Mentés újként',
+    'change_end' => 'Befejezés dátumának módosítása',
     'loading' => 'Betöltés…',
     'select_page' => 'Az oldal kijelölése',
     'select' => ':name kijelölése',

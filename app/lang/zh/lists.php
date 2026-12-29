@@ -13,6 +13,7 @@ return [
     'edit_view' => '编辑已保存的筛选条件 :name',
     'save_changes' => '保存更改',
     'save_as_new' => '另存为新条件',
+    'change_end' => '更改结束日期',
     'loading' => '加载中…',
     'select_page' => '选择本页',
     'select' => '选择 :name',

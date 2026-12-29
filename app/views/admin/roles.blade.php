@@ -17,6 +17,20 @@
         @include('app::admin.field', ['name' => 'assign.expires', 'label' => __('account::roles.expires'), 'long' => false, 'inputType' => 'date'])
         <x-wirechat::button type="submit" size="sm" icon="user-plus" class="min-h-10" wire:loading.attr="disabled">{{ __('account::roles.assign') }}</x-wirechat::button>
     </form>
+    @if ($ending)
+        <form wire:submit="saveEnd" wire:key="role-end-{{ $ending['id'] }}" class="flex min-w-0 flex-col gap-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
+            <p class="truncate text-sm font-medium" title="{{ $ending['title'] }}" dir="auto">{{ $ending['title'] }}</p>
+            <div class="flex min-w-0 flex-col gap-2 @2xl:flex-row @2xl:items-end">
+                <div class="w-full min-w-0 @2xl:max-w-xs">
+                    @include('app::admin.field', ['name' => 'heldUntil', 'label' => __('account::roles.expires'), 'long' => false, 'inputType' => 'date'])
+                </div>
+                <div class="wc-bar">
+                    <x-wirechat::button type="submit" size="sm" variant="primary" icon="check" class="min-h-10" wire:loading.attr="disabled">{{ __('account::lists.save_changes') }}</x-wirechat::button>
+                    <x-wirechat::button size="sm" icon="x" class="min-h-10" wire:click="cancelEnd">{{ __('account::announcements.cancel') }}</x-wirechat::button>
+                </div>
+            </div>
+        </form>
+    @endif
 </x-wirechat::card>
 
 @if ($this->editingId === null)
@@ -36,7 +50,10 @@
                     <x-wirechat::check wire:key="ability-{{ $ability }}" value="{{ $ability }}" wire:model="rights">{{ $label }}</x-wirechat::check>
                 @endforeach
             </fieldset>
-            <x-wirechat::button type="submit" size="sm" variant="primary" icon="check" class="self-start" wire:loading.attr="disabled">{{ __('account::usercard.save') }}</x-wirechat::button>
+            <div class="wc-bar">
+                <x-wirechat::button type="submit" size="sm" variant="primary" icon="check" wire:loading.attr="disabled">{{ __('account::usercard.save') }}</x-wirechat::button>
+                <x-wirechat::button size="sm" icon="x" wire:click="cancel">{{ __('account::announcements.cancel') }}</x-wirechat::button>
+            </div>
         </x-wirechat::card>
     </form>
 @endif

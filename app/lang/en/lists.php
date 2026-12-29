@@ -13,6 +13,7 @@ return [
     'edit_view' => 'Edit the saved filter :name',
     'save_changes' => 'Save changes',
     'save_as_new' => 'Save as new',
+    'change_end' => 'Change end date',
     'loading' => 'Loading…',
     'select_page' => 'Select this page',
     'select' => 'Select :name',

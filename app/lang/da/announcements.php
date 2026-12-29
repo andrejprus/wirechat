@@ -23,4 +23,5 @@ return [
     'close' => 'Luk',
     'cancel' => 'Annuller',
     'unknown_audience' => 'Der findes ikke et sådant sprog, land eller en sådan gruppe.',
+    'only_end' => 'Meddelelsen er sendt: kun slutdatoen kan ændres.',
 ];

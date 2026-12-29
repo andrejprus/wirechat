@@ -23,4 +23,5 @@ return [
     'close' => 'Tutup',
     'cancel' => 'Batal',
     'unknown_audience' => 'Bahasa, negara, atau grup tersebut tidak ada.',
+    'only_end' => 'Pengumuman sudah dikirim: hanya tanggal berakhirnya yang dapat diubah.',
 ];

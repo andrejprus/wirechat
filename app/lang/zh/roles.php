@@ -33,5 +33,6 @@ return [
     'assign' => '授予角色',
     'password' => '您的密码（此处任何更改都需要）',
     'no_account' => '没有账号使用此邮箱。',
+    'already_held' => '此账户已拥有该角色。请改为在姓名旁更改结束日期。',
     'last_administrator' => '无法移除最后一位管理员。',
 ];

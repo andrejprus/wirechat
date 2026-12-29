@@ -23,4 +23,5 @@ return [
     'close' => 'Đóng',
     'cancel' => 'Hủy',
     'unknown_audience' => 'Không có ngôn ngữ, quốc gia hoặc nhóm nào như vậy.',
+    'only_end' => 'Thông báo đã được gửi: chỉ có thể đổi ngày kết thúc.',
 ];

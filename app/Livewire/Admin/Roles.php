@@ -16,6 +16,7 @@ use App\Livewire\Admin\Concerns\NotifiesAdmin;
 use App\Models\User;
 use App\Moderation\Journal;
 use App\Moderation\ViewerZone;
+use App\Services\Admin\RoleManagement;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
@@ -51,6 +52,14 @@ class Roles extends Component
     #[FlatInput]
     public array $rights = [];
 
+    /** The assignment whose end date is being changed. */
+    #[Locked]
+    public ?int $heldId = null;
+
+    /** Its last day, "" without an end. */
+    #[FlatInput]
+    public string $heldUntil = '';
+
     public function edit(mixed $id): void
     {
         $this->administrator();
@@ -65,7 +74,14 @@ class Roles extends Component
         $this->resetValidation();
     }
 
-    public function saveRole(Journal $journal): void
+    public function cancel(): void
+    {
+        $this->administrator();
+        $this->editingId = null;
+        $this->resetValidation();
+    }
+
+    public function saveRole(Journal $journal, RoleManagement $roles): void
     {
         $administrator = $this->administrator();
         abort_if($this->editingId === null, 409);
@@ -75,24 +91,31 @@ class Roles extends Component
             'rights' => ['array'],
             'rights.*' => [Rule::in(Abilities::ALL)],
         ]);
-        $this->confirmPassword($administrator, $this->password, 'password', 'role_saved');
         $role = $this->editingId === 0 ? new Role : Role::query()->findOrFail($this->editingId);
+        $name = trim((string) $this->form['name']);
+
+        // An unchanged name stays, even where an older role shares it.
+        if ($role->key === null && (! $role->exists || $name !== $role->name) && $roles->nameTaken($name, $role)) {
+            throw ValidationException::withMessages(['form.name' => __('validation.unique', ['attribute' => __('account::roles.name')])]);
+        }
+
+        $this->confirmPassword($administrator, $this->password, 'password', 'role_saved');
         $abilities = array_values(array_unique($this->rights));
 
         // The full role stays full, and nobody hands out what they do not hold.
         abort_if($role->key === 'administrator', 403);
-        abort_unless($this->mayGrant($administrator, array_merge($abilities, $role->abilities ?? [])), 403);
+        abort_unless($roles->mayGrant($administrator, array_merge($abilities, $role->abilities ?? [])), 403);
         abort_if($role->exists && $this->holds($administrator, (int) $role->id), 403);
 
-        DB::transaction(function () use ($journal, $administrator, $role, $abilities): void {
-            $before = $role->exists ? ['abilities' => $role->abilities] : null;
+        DB::transaction(function () use ($journal, $administrator, $role, $name, $abilities): void {
+            $before = $role->exists ? ['name' => $role->name, 'abilities' => $role->abilities] : null;
             $role->fill([
                 // A built-in role keeps its translated name.
-                'name' => $role->key === null ? trim((string) $this->form['name']) : $role->name,
+                'name' => $role->key === null ? $name : $role->name,
                 'description' => trim((string) ($this->form['description'] ?? '')) ?: null,
                 'abilities' => $abilities,
             ])->save();
-            $journal->record($administrator, 'role_saved', $role, $before, ['abilities' => $abilities]);
+            $journal->record($administrator, 'role_saved', $role, $before, ['name' => $role->name, 'abilities' => $abilities]);
         });
 
         $this->editingId = null;
@@ -104,7 +127,7 @@ class Roles extends Component
         $administrator = $this->administrator();
         $role = Role::query()->findOrFail($this->recordId($id));
         $this->confirmPassword($administrator, $this->password, 'password', 'role_removed');
-        abort_if($role->key !== null || ! $this->mayGrant($administrator, $role->abilities), 403);
+        abort_if($role->key !== null || ! app(RoleManagement::class)->mayGrant($administrator, $role->abilities), 403);
 
         DB::transaction(function () use ($journal, $administrator, $role): void {
             $holders = RoleAssignment::query()->where('role_id', $role->id)->pluck('user_id');
@@ -118,7 +141,7 @@ class Roles extends Component
         $this->notifyRecorded('role_removed');
     }
 
-    public function assignRole(Journal $journal): void
+    public function assignRole(Journal $journal, RoleManagement $roles): void
     {
         $administrator = $this->administrator();
         $this->validate([
@@ -131,15 +154,22 @@ class Roles extends Component
             ?? throw ValidationException::withMessages(['assign.email' => __('account::roles.no_account')]);
         $role = Role::query()->findOrFail((int) $this->assign['role']);
         abort_if($user->is($administrator), 403);
-        abort_unless($this->mayGrant($administrator, $role->abilities), 403);
+        abort_unless($roles->mayGrant($administrator, $role->abilities), 403);
         $expires = trim((string) ($this->assign['expires'] ?? ''));
 
-        if ($expires !== '' && $role->key === 'administrator' && $this->lastFullAdministrator((int) $role->id, (int) $user->getKey())) {
+        // Its end is changed beside the name: assigning again would write over it unseen.
+        if (RoleAssignment::query()->where('role_id', $role->id)->where('user_id', $user->getKey())->exists()) {
+            throw ValidationException::withMessages(['assign.email' => __('account::roles.already_held')]);
+        }
+
+        if ($expires !== '' && $role->key === 'administrator' && $roles->lastFullAdministrator((int) $role->id, (int) $user->getKey())) {
             throw ValidationException::withMessages(['assign.expires' => __('account::roles.last_administrator')]);
         }
 
         DB::transaction(function () use ($journal, $administrator, $user, $role, $expires): void {
-            RoleAssignment::query()->updateOrCreate(['role_id' => $role->id, 'user_id' => $user->getKey()], [
+            RoleAssignment::query()->create([
+                'role_id' => $role->id,
+                'user_id' => $user->getKey(),
                 'assigned_by' => $administrator->getKey(),
                 'expires_at' => $expires === '' ? null : Carbon::parse($expires, ViewerZone::of($administrator))->endOfDay()->utc(),
             ]);
@@ -151,16 +181,45 @@ class Roles extends Component
         $this->notifyRecorded('role_assigned');
     }
 
-    public function revoke(mixed $id, Journal $journal): void
+    public function changeEnd(mixed $id, RoleManagement $roles): void
+    {
+        $administrator = $this->administrator();
+        $held = RoleAssignment::query()->with('role')->findOrFail($this->recordId($id));
+        abort_unless($roles->mayChangeEnd($administrator, $held), 403);
+        $this->heldId = $held->id;
+        $this->heldUntil = $roles->endDay($administrator, $held);
+        $this->resetValidation();
+    }
+
+    public function cancelEnd(): void
+    {
+        $this->administrator();
+        $this->reset('heldId', 'heldUntil');
+        $this->resetValidation();
+    }
+
+    public function saveEnd(RoleManagement $roles): void
+    {
+        $administrator = $this->administrator();
+        abort_if($this->heldId === null, 409);
+        $held = RoleAssignment::query()->with('role')->findOrFail($this->heldId);
+        $this->validate(['heldUntil' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:'.today(ViewerZone::of($administrator))->toDateString()]]);
+        $this->confirmPassword($administrator, $this->password, 'password', 'role_assigned');
+        $roles->changeEnd($administrator, $held, $this->heldUntil, 'heldUntil');
+        $this->reset('heldId', 'heldUntil');
+        $this->notifyRecorded('role_assigned');
+    }
+
+    public function revoke(mixed $id, Journal $journal, RoleManagement $roles): void
     {
         $administrator = $this->administrator();
         $held = RoleAssignment::query()->with('role')->findOrFail($this->recordId($id));
         $this->confirmPassword($administrator, $this->password, 'password', 'role_revoked');
         $role = $held->role;
-        abort_if($held->user_id === (int) $administrator->getKey() || ! $this->mayGrant($administrator, $role->abilities ?? []), 403);
+        abort_if($held->user_id === (int) $administrator->getKey() || ! $roles->mayGrant($administrator, $role->abilities ?? []), 403);
 
         // Without an administrator in the environment file, the last full one stays.
-        if ($role?->key === 'administrator' && $this->lastFullAdministrator($held->role_id, $held->user_id)) {
+        if ($role?->key === 'administrator' && $roles->lastFullAdministrator($held->role_id, $held->user_id)) {
             throw ValidationException::withMessages(['password' => __('account::roles.last_administrator')]);
         }
 
@@ -209,7 +268,7 @@ class Roles extends Component
         $this->confirmPassword($administrator, $this->password, 'password', 'role_removed');
 
         foreach (Role::query()->whereNull('key')->whereKey($ids)->get() as $role) {
-            if ($this->mayGrant($administrator, $role->abilities)) {
+            if (app(RoleManagement::class)->mayGrant($administrator, $role->abilities)) {
                 $this->removeRole($role->id, app(Journal::class));
             }
         }
@@ -247,8 +306,10 @@ class Roles extends Component
         $refs = Refs::for($administrator);
         $refs->prime('role', $records->modelKeys());
         $refs->prime('user', $people);
+        $roles = app(RoleManagement::class);
 
-        return $records->map(function (Role $role) use ($held, $accounts, $refs, $date): array {
+        return $records->map(function (Role $role) use ($administrator, $held, $accounts, $refs, $date, $roles): array {
+            $mayGrant = $roles->mayGrant($administrator, $role->abilities);
             $members = $held->where('role_id', $role->id)->map(static fn (RoleAssignment $one): array => [
                 'ref' => $refs->one('user', $one->user_id),
                 'assigner' => $refs->one('user', $one->assigned_by),
@@ -258,6 +319,7 @@ class Roles extends Component
                 'at' => $date($one->created_at),
                 'until' => $date($one->expires_at),
                 'expired' => $one->expires_at?->isPast() ?? false,
+                'changeable' => $mayGrant && $one->user_id !== (int) $administrator->getKey(),
             ])->values()->all();
             $actions = [];
 
@@ -290,26 +352,18 @@ class Roles extends Component
     public function render(): View
     {
         $this->administrator();
+        $held = $this->heldId === null ? null : RoleAssignment::query()->with('role')->find($this->heldId);
 
         return $this->listView([
             'before' => 'app::admin.roles',
             'editingCustom' => $this->editingId === 0 || Role::query()->whereKey($this->editingId)->value('key') === null,
             'choices' => Role::query()->orderBy('id')->get()->mapWithKeys(static fn (Role $role): array => [$role->id => $role->label()])->all(),
             'abilities' => collect(Abilities::ALL)->mapWithKeys(static fn (string $ability): array => [$ability => __('account::roles.abilities.'.$ability)])->all(),
+            // Revoked meanwhile: there is no end left to change.
+            'ending' => $held === null ? null : ['id' => $held->id, 'title' => implode(' · ', array_filter([
+                __('account::lists.change_end'), $held->role?->label(), Person::name(User::query()->find($held->user_id)),
+            ]))],
         ]);
-    }
-
-    /** Without an administrator in the environment file, one assignment without an end must stay. */
-    private function lastFullAdministrator(int $role, int $user): bool
-    {
-        return ! User::query()->whereIn(DB::raw('lower(email)'), array_map(mb_strtolower(...), (array) config('admin.emails')))->exists()
-            && RoleAssignment::query()->where('role_id', $role)->where('user_id', '!=', $user)->scopes(['permanent'])->doesntExist();
-    }
-
-    /** @param array<int, string> $abilities */
-    private function mayGrant(User $administrator, array $abilities): bool
-    {
-        return $administrator->isAdministrator() || array_diff($abilities, $administrator->staffAbilities()) === [];
     }
 
     private function holds(User $administrator, int $role): bool

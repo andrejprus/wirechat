@@ -13,6 +13,7 @@ return [
     'edit_view' => 'सहेजा गया फ़िल्टर :name बदलें',
     'save_changes' => 'बदलाव सहेजें',
     'save_as_new' => 'नए के रूप में सहेजें',
+    'change_end' => 'समाप्ति तिथि बदलें',
     'loading' => 'लोड हो रहा है…',
     'select_page' => 'यह पृष्ठ चुनें',
     'select' => ':name चुनें',

@@ -33,5 +33,6 @@ return [
     'assign' => 'Tilldela roll',
     'password' => 'Ditt lösenord, krävs för alla ändringar här',
     'no_account' => 'Inget konto har den här e-postadressen.',
+    'already_held' => 'Kontot har redan rollen. Ändra i stället slutdatumet bredvid namnet.',
     'last_administrator' => 'Den sista administratören kan inte tas bort.',
 ];

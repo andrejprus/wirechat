@@ -88,6 +88,14 @@ trait ManagesGroup
     #[FlatInput]
     public string $limitUntil = '';
 
+    /** The member whose read-only end date is being changed. */
+    #[Locked]
+    public ?int $limitedId = null;
+
+    /** Its last day, "" for good. */
+    #[FlatInput]
+    public string $limitEnd = '';
+
     #[FlatInput]
     public string $message = '';
 
@@ -218,6 +226,10 @@ trait ManagesGroup
 
             if ($change === MemberChange::Write) {
                 $groups->writeAgain($administrator, $group, $account);
+
+                if ($this->limitedId === (int) $member->getKey()) {
+                    $this->reset('limitedId', 'limitEnd');
+                }
                 $this->notifyRecorded($change->journalAction());
 
                 return;
@@ -235,6 +247,44 @@ trait ManagesGroup
         $groups->member($administrator, $group, $member, $change, $reason);
         $this->resetConfirmation();
         $this->notifyRecorded($change->journalAction());
+    }
+
+    /** Shows the end of a member's read-only limit, to be changed. */
+    public function changeLimit(mixed $id): void
+    {
+        $administrator = $this->administrator('groups.manage');
+        [$member, , $limit] = $this->limited($this->openGroup(), $this->recordId($id));
+        $this->limitedId = (int) $member->getKey();
+        $this->limitEnd = (string) $limit->ends_at?->copy()->setTimezone(ViewerZone::of($administrator))->toDateString();
+        $this->resetValidation();
+    }
+
+    public function cancelLimit(): void
+    {
+        $this->administrator();
+        $this->reset('limitedId', 'limitEnd');
+        $this->resetValidation();
+    }
+
+    public function saveLimit(GroupManagement $groups): void
+    {
+        $administrator = $this->administrator('groups.manage');
+        abort_if($this->limitedId === null, 409);
+        $group = $this->openGroup();
+        [, $account] = $this->limited($group, $this->limitedId);
+        $zone = ViewerZone::of($administrator);
+        $this->validate(['limitEnd' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:'.today($zone)->toDateString()]]);
+        $groups->readOnly($administrator, $group, $account, $this->limitEnd === '' ? null : Carbon::parse($this->limitEnd, $zone)->endOfDay()->utc());
+        $this->reset('limitedId', 'limitEnd');
+        $this->notifyRecorded(MemberChange::ReadOnly->journalAction());
+    }
+
+    public function removeGroupPhoto(GroupManagement $groups): void
+    {
+        $administrator = $this->administrator('groups.manage');
+        $groups->removePhoto($administrator, $this->openGroup());
+        $this->cover = null;
+        $this->notifyRecorded('group_edited');
     }
 
     public function sendMessage(mixed $event, GroupManagement $groups): void
@@ -397,7 +447,7 @@ trait ManagesGroup
     private function resetListState(): void
     {
         // Saved filters belong to one list, so one being edited is left with it.
-        $this->reset('search', 'filters', 'selected', 'sort', 'hidden', 'editingViewId', 'viewName');
+        $this->reset('search', 'filters', 'selected', 'sort', 'hidden', 'editingViewId', 'viewName', 'limitedId', 'limitEnd');
         $this->page = 1;
     }
 
@@ -409,6 +459,23 @@ trait ManagesGroup
                 throw ValidationException::withMessages([$field => $restrictions->refusal($account)]);
             }
         }
+    }
+
+    /**
+     * A current member whose read-only limit is still in force.
+     *
+     * @return array{Participant, User, GroupMemberLimit}
+     */
+    private function limited(Group $group, int $id): array
+    {
+        $member = $this->member($group, $id);
+        $account = $member->getRelationValue('participantable');
+        abort_unless($account instanceof User && ! $account->isStaff(), 422);
+        abort_unless(app(GroupManagement::class)->isCurrent($member), 409);
+        $limit = GroupMemberLimit::query()->where('conversation_id', $group->conversation_id)->where('user_id', $account->getKey())
+            ->scopes(['inForce'])->first();
+
+        return [$member, $account, $limit ?? abort(409)];
     }
 
     private function openGroup(): Group
@@ -542,7 +609,12 @@ trait ManagesGroup
                     }
 
                     if ($account !== null && ! $account->isStaff()) {
-                        $actions[] = $limit === null ? $button(MemberChange::ReadOnly, 'lock') : $button(MemberChange::Write, 'unlock');
+                        if ($limit === null) {
+                            $actions[] = $button(MemberChange::ReadOnly, 'lock');
+                        } else {
+                            $actions[] = ['label' => __('account::lists.change_end'), 'icon' => 'clock', 'click' => "changeLimit({$id})"];
+                            $actions[] = $button(MemberChange::Write, 'unlock');
+                        }
                     }
                 } elseif ($banned) {
                     $actions[] = $button(MemberChange::Unban, 'unlock');
@@ -581,6 +653,7 @@ trait ManagesGroup
                     'limit' => $limit === null ? null : ($limit->ends_at === null ? __('account::restrictions.forever') : $date($limit->ends_at)),
                 ],
                 'actions' => $actions,
+                'detail' => $canManage && $current && $limit !== null && $this->limitedId === $id ? 'app::admin.member-limit' : null,
             ];
         })->all();
     }

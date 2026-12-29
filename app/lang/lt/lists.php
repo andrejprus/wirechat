@@ -13,6 +13,7 @@ return [
     'edit_view' => 'Redaguoti išsaugotą filtrą :name',
     'save_changes' => 'Išsaugoti pakeitimus',
     'save_as_new' => 'Išsaugoti kaip naują',
+    'change_end' => 'Keisti pabaigos datą',
     'loading' => 'Įkeliama…',
     'select_page' => 'Pažymėti šį puslapį',
     'select' => 'Pažymėti :name',

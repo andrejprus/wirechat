@@ -13,6 +13,7 @@ return [
     'edit_view' => '保存したフィルター「:name」を編集',
     'save_changes' => '変更を保存',
     'save_as_new' => '新規として保存',
+    'change_end' => '終了日を変更',
     'loading' => '読み込み中…',
     'select_page' => 'このページを選択',
     'select' => ':name を選択',

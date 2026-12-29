@@ -33,5 +33,6 @@ return [
     'assign' => 'Atribuir função',
     'password' => 'A sua palavra-passe, necessária para qualquer alteração aqui',
     'no_account' => 'Nenhuma conta tem este email.',
+    'already_held' => 'Esta conta já tem a função. Altere antes a data de fim junto ao nome.',
     'last_administrator' => 'O último administrador não pode ser removido.',
 ];

@@ -13,6 +13,7 @@ return [
     'edit_view' => ':name adlı kayıtlı filtreyi düzenle',
     'save_changes' => 'Değişiklikleri kaydet',
     'save_as_new' => 'Yeni olarak kaydet',
+    'change_end' => 'Bitiş tarihini değiştir',
     'loading' => 'Yükleniyor…',
     'select_page' => 'Bu sayfayı seç',
     'select' => ':name öğesini seç',

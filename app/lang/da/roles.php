@@ -33,5 +33,6 @@ return [
     'assign' => 'Tildel rolle',
     'password' => 'Din adgangskode, kræves ved enhver ændring her',
     'no_account' => 'Ingen konto har denne e-mail.',
+    'already_held' => 'Denne konto har allerede rollen. Skift i stedet slutdatoen ud for navnet.',
     'last_administrator' => 'Den sidste administrator kan ikke fjernes.',
 ];

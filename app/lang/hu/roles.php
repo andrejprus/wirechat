@@ -33,5 +33,6 @@ return [
     'assign' => 'Szerepkör kiosztása',
     'password' => 'A jelszavad (minden itteni módosításhoz szükséges)',
     'no_account' => 'Nincs fiók ezzel az e-mail-címmel.',
+    'already_held' => 'A fiók már rendelkezik ezzel a szerepkörrel. Inkább a név melletti befejezési dátumot módosítsa.',
     'last_administrator' => 'Az utolsó adminisztrátor nem távolítható el.',
 ];

@@ -23,4 +23,5 @@ return [
     'close' => 'Cerrar',
     'cancel' => 'Cancelar',
     'unknown_audience' => 'No existe ese idioma, país o grupo.',
+    'only_end' => 'El anuncio ya se envió: solo se puede cambiar la fecha de fin.',
 ];

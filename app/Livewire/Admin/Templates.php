@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -69,9 +70,17 @@ class Templates extends Component
             'bodies.*' => ['nullable', 'string', 'max:2000'],
         ]);
         $one = $this->templateId === 0 ? new Template : Template::query()->findOrFail($this->templateId);
+        $kind = (string) $this->template['kind'];
+        $title = Str::squish((string) $this->template['title']);
+
+        // An unchanged title stays, even where an older text shares it. The attribute is null on a new one.
+        if (($one->getAttribute('title') !== $title || $one->getAttribute('kind') !== $kind) && Template::titleTaken($kind, $title, $one->exists ? $one->id : null)) {
+            throw ValidationException::withMessages(['template.title' => __('validation.unique', ['attribute' => __('account::templates.title')])]);
+        }
+
         $one->fill([
-            'kind' => $this->template['kind'],
-            'title' => Str::squish((string) $this->template['title']),
+            'kind' => $kind,
+            'title' => $title,
             'texts' => array_filter(array_intersect_key(array_map(static fn (mixed $value): string => trim((string) $value), $this->bodies), SetLocale::LOCALES)),
         ])->save();
         $journal->record($administrator, 'template_saved', null, null, ['title' => $one->title]);

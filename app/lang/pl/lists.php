@@ -13,6 +13,7 @@ return [
     'edit_view' => 'Edytuj zapisany filtr :name',
     'save_changes' => 'Zapisz zmiany',
     'save_as_new' => 'Zapisz jako nowy',
+    'change_end' => 'Zmień datę zakończenia',
     'loading' => 'Wczytywanie…',
     'select_page' => 'Zaznacz tę stronę',
     'select' => 'Zaznacz :name',

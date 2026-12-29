@@ -23,4 +23,5 @@ return [
     'close' => 'Užverti',
     'cancel' => 'Atšaukti',
     'unknown_audience' => 'Tokios kalbos, šalies ar grupės nėra.',
+    'only_end' => 'Pranešimas jau išsiųstas: galima pakeisti tik pabaigos datą.',
 ];

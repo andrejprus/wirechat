@@ -13,6 +13,7 @@ return [
     'edit_view' => 'Opgeslagen filter :name bewerken',
     'save_changes' => 'Wijzigingen opslaan',
     'save_as_new' => 'Opslaan als nieuw',
+    'change_end' => 'Einddatum wijzigen',
     'loading' => 'Laden…',
     'select_page' => 'Deze pagina selecteren',
     'select' => ':name selecteren',

@@ -31,6 +31,15 @@ class Template extends Model
         return $this->texts[$locale] ?? $this->texts['en'] ?? (string) reset($this->texts);
     }
 
+    /** Another text of the same kind already goes by this title. */
+    public static function titleTaken(string $kind, string $title, ?int $except = null): bool
+    {
+        $wanted = mb_strtolower($title);
+
+        return self::query()->scopes(['ofKind' => [$kind]])->when($except !== null, static fn (Builder $others) => $others->whereKeyNot($except))
+            ->pluck('title')->contains(static fn (mixed $other): bool => mb_strtolower((string) $other) === $wanted);
+    }
+
     /** @return array<int, string> id => title */
     public static function options(string $kind): array
     {

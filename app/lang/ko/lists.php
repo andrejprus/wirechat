@@ -13,6 +13,7 @@ return [
     'edit_view' => '저장한 필터 ‘:name’ 편집',
     'save_changes' => '변경 사항 저장',
     'save_as_new' => '새로 저장',
+    'change_end' => '종료일 변경',
     'loading' => '불러오는 중…',
     'select_page' => '이 페이지 선택',
     'select' => ':name 선택',

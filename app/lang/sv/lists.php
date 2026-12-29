@@ -13,6 +13,7 @@ return [
     'edit_view' => 'Redigera det sparade filtret :name',
     'save_changes' => 'Spara ändringar',
     'save_as_new' => 'Spara som nytt',
+    'change_end' => 'Ändra slutdatum',
     'loading' => 'Läser in…',
     'select_page' => 'Markera den här sidan',
     'select' => 'Markera :name',

@@ -33,5 +33,6 @@ return [
     'assign' => 'Prideliť rolu',
     'password' => 'Vaše heslo, potrebné na každú zmenu tu',
     'no_account' => 'Žiadny účet nemá tento e-mail.',
+    'already_held' => 'Tento účet už túto rolu má. Zmeňte radšej dátum ukončenia vedľa mena.',
     'last_administrator' => 'Posledného správcu nemožno odobrať.',
 ];

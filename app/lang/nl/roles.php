@@ -33,5 +33,6 @@ return [
     'assign' => 'Rol toekennen',
     'password' => 'Je wachtwoord, nodig voor elke wijziging hier',
     'no_account' => 'Geen account heeft dit e-mailadres.',
+    'already_held' => 'Dit account heeft de rol al. Wijzig in plaats daarvan de einddatum naast de naam.',
     'last_administrator' => 'De laatste beheerder kan niet worden verwijderd.',
 ];

@@ -13,6 +13,7 @@ return [
     'edit_view' => 'Editar el filtro guardado :name',
     'save_changes' => 'Guardar cambios',
     'save_as_new' => 'Guardar como nuevo',
+    'change_end' => 'Cambiar la fecha de fin',
     'loading' => 'Cargando…',
     'select_page' => 'Seleccionar esta página',
     'select' => 'Seleccionar :name',

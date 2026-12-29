@@ -33,5 +33,6 @@ return [
     'assign' => 'Cấp vai trò',
     'password' => 'Mật khẩu của bạn, cần cho mọi thay đổi ở đây',
     'no_account' => 'Không có tài khoản nào dùng email này.',
+    'already_held' => 'Tài khoản này đã có vai trò đó. Hãy đổi ngày kết thúc bên cạnh tên.',
     'last_administrator' => 'Không thể gỡ quản trị viên cuối cùng.',
 ];

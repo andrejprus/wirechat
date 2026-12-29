@@ -27,6 +27,9 @@
                 @include('app::admin.field', ['name' => 'names.'.$this->language, 'label' => __('account::reasons_admin.name'), 'long' => false])
                 @include('app::admin.field', ['name' => 'texts.'.$this->language, 'label' => __('account::reasons_admin.text'), 'long' => true])
             </div>
+            @if ($this->language !== $fallback)
+                @error('names.'.$fallback) <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
+            @endif
             @include('app::admin.field', ['name' => 'form.keywords', 'label' => __('account::reasons_admin.keywords'), 'long' => false])
             <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] items-end gap-3">
                 @include('app::admin.field', ['name' => 'form.severity', 'label' => __('account::reasons_admin.severity'), 'long' => false, 'inputType' => 'number'])

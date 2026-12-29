@@ -33,5 +33,6 @@ return [
     'assign' => 'Atribuie rol',
     'password' => 'Parola ta, necesară pentru orice modificare aici',
     'no_account' => 'Niciun cont nu are acest e-mail.',
+    'already_held' => 'Acest cont are deja rolul. Modificați mai bine data de sfârșit de lângă nume.',
     'last_administrator' => 'Ultimul administrator nu poate fi eliminat.',
 ];

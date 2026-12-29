@@ -65,9 +65,14 @@
             <x-wirechat::card>
                 @include('app::admin.field', ['name' => 'form.name', 'label' => __('account::groups.fields.name'), 'long' => false])
                 @include('app::admin.field', ['name' => 'form.description', 'label' => __('account::groups.fields.description'), 'long' => true])
-                <x-wirechat::field :label="__('account::users.new_photo')">
-                    <x-wirechat::input type="file" wire:model="cover" accept=".jpg,.jpeg,.png,.webp" class="wc-file text-sm" />
-                </x-wirechat::field>
+                <div class="flex min-w-0 items-end gap-2">
+                    <x-wirechat::field :label="__('account::users.new_photo')" class="min-w-0 flex-1">
+                        <x-wirechat::input type="file" wire:model="cover" accept=".jpg,.jpeg,.png,.webp" class="wc-file text-sm" />
+                    </x-wirechat::field>
+                    @if ($group['avatar']['src'])
+                        <x-wirechat::button size="sm" class="shrink-0" icon="trash" wire:click="removeGroupPhoto" data-wc-danger wire:loading.attr="disabled" wire:confirm="{{ __('account::users.remove_photo') }}?">{{ __('account::users.remove_photo') }}</x-wirechat::button>
+                    @endif
+                </div>
                 @error('cover') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
 
                 <x-wirechat::field :label="__('account::groups.columns.type')">

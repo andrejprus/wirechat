@@ -23,4 +23,5 @@ return [
     'close' => 'Închide',
     'cancel' => 'Anulează',
     'unknown_audience' => 'Nu există o astfel de limbă, țară sau grup.',
+    'only_end' => 'Anunțul a fost deja trimis: se poate schimba doar data de sfârșit.',
 ];

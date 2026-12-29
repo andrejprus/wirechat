@@ -23,4 +23,5 @@ return [
     'close' => 'Sluiten',
     'cancel' => 'Annuleren',
     'unknown_audience' => 'Die taal, dat land of die groep bestaat niet.',
+    'only_end' => 'De aankondiging is al verzonden: alleen de einddatum kan worden gewijzigd.',
 ];

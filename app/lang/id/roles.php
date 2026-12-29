@@ -33,5 +33,6 @@ return [
     'assign' => 'Berikan peran',
     'password' => 'Kata sandi Anda, diperlukan untuk setiap perubahan di sini',
     'no_account' => 'Tidak ada akun dengan email ini.',
+    'already_held' => 'Akun ini sudah memiliki peran tersebut. Ubah saja tanggal berakhir di samping namanya.',
     'last_administrator' => 'Administrator terakhir tidak dapat dihapus.',
 ];

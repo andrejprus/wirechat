@@ -92,6 +92,21 @@ class GroupManagement
         });
     }
 
+    /** The group goes back to having no picture. Its file leaves the disk with it. */
+    public function removePhoto(User $administrator, Group $group): void
+    {
+        $cover = $group->cover;
+        abort_if($cover === null, 404);
+
+        DB::transaction(function () use ($administrator, $group, $cover): void {
+            // The entry first: a file that is gone does not come back with a rollback.
+            $this->journal->record($administrator, 'group_edited', $group, null, ['fields' => ['photo']]);
+            $cover->delete();
+        });
+
+        $group->unsetRelation('cover');
+    }
+
     public function add(User $administrator, Group $group, User $user): void
     {
         DB::transaction(function () use ($administrator, $group, $user): void {

@@ -33,5 +33,6 @@ return [
     'assign' => 'Piešķirt lomu',
     'password' => 'Jūsu parole, nepieciešama jebkurām izmaiņām šeit',
     'no_account' => 'Nevienam kontam nav šāda e-pasta.',
+    'already_held' => 'Šim kontam šī loma jau ir. Tā vietā mainiet beigu datumu blakus vārdam.',
     'last_administrator' => 'Pēdējo administratoru nevar noņemt.',
 ];

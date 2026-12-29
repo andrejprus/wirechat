@@ -33,5 +33,6 @@ return [
     'assign' => 'Asignar rol',
     'password' => 'Tu contraseña, necesaria para cualquier cambio aquí',
     'no_account' => 'Ninguna cuenta tiene este correo.',
+    'already_held' => 'Esta cuenta ya tiene el rol. Cambie mejor la fecha de fin junto al nombre.',
     'last_administrator' => 'No se puede quitar al último administrador.',
 ];

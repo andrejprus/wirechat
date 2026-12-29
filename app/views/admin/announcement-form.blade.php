@@ -1,5 +1,20 @@
 <x-wirechat::card>
     <div class="max-w-sm">@include('app::admin.field', ['name' => 'password', 'label' => __('account::announcements.password'), 'long' => false, 'inputType' => 'password'])</div>
+    @if ($ending)
+        <form wire:submit="saveEnd" wire:key="announcement-end-{{ $ending['id'] }}" class="flex min-w-0 flex-col gap-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
+            <p class="truncate text-sm font-medium" title="{{ $ending['title'] }}" dir="auto">{{ $ending['title'] }}</p>
+            <p class="truncate text-xs text-zinc-500 dark:text-zinc-400" title="{{ __('account::announcements.only_end') }}">{{ __('account::announcements.only_end') }}</p>
+            <div class="flex min-w-0 flex-col gap-2 @2xl:flex-row @2xl:items-end">
+                <div class="w-full min-w-0 @2xl:max-w-xs">
+                    @include('app::admin.field', ['name' => 'endsAt', 'label' => __('account::announcements.columns.ends'), 'long' => false, 'inputType' => 'datetime-local'])
+                </div>
+                <div class="wc-bar">
+                    <x-wirechat::button type="submit" size="sm" variant="primary" icon="check" class="min-h-10" wire:loading.attr="disabled">{{ __('account::lists.save_changes') }}</x-wirechat::button>
+                    <x-wirechat::button size="sm" icon="x" class="min-h-10" wire:click="cancelEnd">{{ __('account::announcements.cancel') }}</x-wirechat::button>
+                </div>
+            </div>
+        </form>
+    @endif
 </x-wirechat::card>
 
 @if ($this->editingId === null)

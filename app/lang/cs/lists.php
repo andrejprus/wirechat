@@ -13,6 +13,7 @@ return [
     'edit_view' => 'Upravit uložený filtr :name',
     'save_changes' => 'Uložit změny',
     'save_as_new' => 'Uložit jako nový',
+    'change_end' => 'Změnit datum konce',
     'loading' => 'Načítání…',
     'select_page' => 'Vybrat tuto stránku',
     'select' => 'Vybrat :name',

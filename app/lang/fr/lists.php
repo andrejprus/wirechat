@@ -13,6 +13,7 @@ return [
     'edit_view' => 'Modifier le filtre enregistré :name',
     'save_changes' => 'Enregistrer les modifications',
     'save_as_new' => 'Enregistrer comme nouveau',
+    'change_end' => 'Modifier la date de fin',
     'loading' => 'Chargement…',
     'select_page' => 'Sélectionner cette page',
     'select' => 'Sélectionner :name',

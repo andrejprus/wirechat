@@ -23,4 +23,5 @@ return [
     'close' => 'Close',
     'cancel' => 'Cancel',
     'unknown_audience' => 'There is no such language, country or group.',
+    'only_end' => 'The announcement has been sent: only its end date can be changed.',
 ];

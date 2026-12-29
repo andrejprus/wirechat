@@ -33,5 +33,6 @@ return [
     'assign' => 'Nadaj rolę',
     'password' => 'Twoje hasło, potrzebne do każdej zmiany tutaj',
     'no_account' => 'Żadne konto nie ma tego adresu e-mail.',
+    'already_held' => 'To konto ma już tę rolę. Zamiast tego zmień datę zakończenia obok nazwy.',
     'last_administrator' => 'Nie można usunąć ostatniego administratora.',
 ];

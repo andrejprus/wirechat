@@ -33,5 +33,6 @@ return [
     'assign' => 'Rolle vergeben',
     'password' => 'Dein Passwort, für jede Änderung hier nötig',
     'no_account' => 'Kein Konto hat diese E-Mail.',
+    'already_held' => 'Dieses Konto hat die Rolle bereits. Ändern Sie stattdessen das Enddatum neben dem Namen.',
     'last_administrator' => 'Der letzte Administrator kann nicht entfernt werden.',
 ];

@@ -33,5 +33,6 @@ return [
     'assign' => 'Give role',
     'password' => 'Your password, needed for any change here',
     'no_account' => 'No account has this email.',
+    'already_held' => 'This account already has the role. Change the end date beside the name instead.',
     'last_administrator' => 'The last administrator cannot be removed.',
 ];
