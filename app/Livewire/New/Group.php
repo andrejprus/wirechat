@@ -673,13 +673,19 @@ class Group extends ModalComponent
             'photoIsUpload' => $this->photo instanceof TemporaryUploadedFile,
             'selectedMemberCount' => $this->memberCountWithOwner(),
             'ownAccountSearched' => $this->searchedOwnAccount($this->users),
-            'userRows' => collect($this->users)->map(fn (array $user): array => [
-                'user' => $user,
-                'isSelected' => $selected->has($user['type'].'|'.$user['id']),
-                'needsContact' => (bool) ($user['needs_contact'] ?? false),
-                'outsideLimits' => (bool) ($user['outside_limits'] ?? false),
-                'limitLabel' => (string) ($user['limit_label'] ?? ''),
-            ])->values()->all(),
+            'userRows' => collect($this->users)->map(function (array $user) use ($selected): array {
+                $needsContact = (bool) ($user['needs_contact'] ?? false);
+                $outsideLimits = (bool) ($user['outside_limits'] ?? false);
+
+                return [
+                    'user' => $user,
+                    'isSelected' => $selected->has($user['type'].'|'.$user['id']),
+                    'needsContact' => $needsContact,
+                    'outsideLimits' => $outsideLimits,
+                    'limitLabel' => (string) ($user['limit_label'] ?? ''),
+                    'blocked' => $needsContact || $outsideLimits,
+                ];
+            })->values()->all(),
         ];
     }
 }

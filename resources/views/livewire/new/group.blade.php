@@ -261,14 +261,15 @@
                                     'needsContact' => $needsContact,
                                     'outsideLimits' => $outsideLimits,
                                     'limitLabel' => $limitLabel,
+                                    'blocked' => $blocked,
                                 ])
-                                <li wire:key="new-group-users-{{ md5((string) $user['type']) }}-{{ $user['id'] }}" @class(['flex gap-2 items-center p-2', 'group cursor-pointer' => ! $needsContact && ! $outsideLimits, 'cursor-not-allowed opacity-60' => $needsContact || $outsideLimits])>
+                                <li wire:key="new-group-users-{{ md5((string) $user['type']) }}-{{ $user['id'] }}" @class(['flex gap-2 items-center p-2', 'group cursor-pointer' => ! $blocked, 'cursor-not-allowed opacity-60' => $blocked])>
 
                                     <x-wirechat::button variant="plain"
-                                        :wire:click="! $needsContact && ! $outsideLimits ? 'toggleMember('.json_encode((string) $user['id']).', '.json_encode($user['type']).')' : null"
-                                        :aria-pressed="! $needsContact && ! $outsideLimits ? ($isSelected ? 'true' : 'false') : null"
-                                        :aria-disabled="$needsContact || $outsideLimits ? 'true' : null"
-                                        @class(['flex gap-2 items-center w-full text-start rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500', 'cursor-pointer' => ! $needsContact && ! $outsideLimits, 'cursor-not-allowed' => $needsContact || $outsideLimits])>
+                                        :wire:click="! $blocked ? 'toggleMember('.json_encode((string) $user['id']).', '.json_encode($user['type']).')' : null"
+                                        :aria-pressed="! $blocked ? ($isSelected ? 'true' : 'false') : null"
+                                        :aria-disabled="$blocked ? 'true' : null"
+                                        @class(['flex gap-2 items-center w-full text-start rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500', 'cursor-pointer' => ! $blocked, 'cursor-not-allowed' => $blocked])>
                                         <x-wirechat::avatar  :src="$user['wirechat_avatar_url']" class="w-10 h-10" />
 
                                         <div class="min-w-0 flex-1">

@@ -397,16 +397,26 @@ class AddMembers extends ModalComponent
         return [
             'countryNames' => Countries::names($countries),
             'ownAccountSearched' => $this->searchedOwnAccount($this->users),
-            'userRows' => collect($this->users)->map(fn (array $user, int|string $key): array => [
-                'key' => $key,
-                'user' => $user,
-                'isAlreadyAParticipant' => $user['belongsToConversation'],
-                'isSelected' => isset($selected[$this->participantKey($user['type'], $user['id'])]),
-                'isBanned' => (bool) ($user['isBanned'] ?? false),
-                'needsContact' => ! $user['belongsToConversation'] && (bool) ($user['needsContact'] ?? false),
-                'outsideLimits' => ! $user['belongsToConversation'] && (bool) ($user['outsideLimits'] ?? false),
-                'limitLabel' => (string) ($user['limitLabel'] ?? ''),
-            ])->values()->all(),
+            'userRows' => collect($this->users)->map(function (array $user, int|string $key) use ($selected): array {
+                $isAlreadyAParticipant = $user['belongsToConversation'];
+                $isBanned = (bool) ($user['isBanned'] ?? false);
+                $needsContact = ! $isAlreadyAParticipant && (bool) ($user['needsContact'] ?? false);
+                $outsideLimits = ! $isAlreadyAParticipant && (bool) ($user['outsideLimits'] ?? false);
+                $blocked = $isBanned || $needsContact || $outsideLimits;
+
+                return [
+                    'key' => $key,
+                    'user' => $user,
+                    'isAlreadyAParticipant' => $isAlreadyAParticipant,
+                    'isSelected' => isset($selected[$this->participantKey($user['type'], $user['id'])]),
+                    'isBanned' => $isBanned,
+                    'needsContact' => $needsContact,
+                    'outsideLimits' => $outsideLimits,
+                    'limitLabel' => (string) ($user['limitLabel'] ?? ''),
+                    'blocked' => $blocked,
+                    'selectable' => ! $isAlreadyAParticipant && ! $blocked,
+                ];
+            })->values()->all(),
         ];
     }
 

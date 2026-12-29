@@ -79,24 +79,26 @@
                     'needsContact' => $needsContact,
                     'outsideLimits' => $outsideLimits,
                     'limitLabel' => $limitLabel,
+                    'blocked' => $blocked,
+                    'selectable' => $selectable,
                 ])
                     <li
                         wire:key="users-{{ md5((string) $user['type']) }}-{{ $user['id'] }}"
                         @class([
                             'flex group gap-2 items-center p-2',
-                            'cursor-not-allowed opacity-60' => $isBanned || $needsContact || $outsideLimits,
-                            'cursor-pointer' => ! $isBanned && ! $needsContact && ! $outsideLimits,
+                            'cursor-not-allowed opacity-60' => $blocked,
+                            'cursor-pointer' => ! $blocked,
                         ])>
 
                         <x-wirechat::button variant="plain"
-                            :wire:click="! $isAlreadyAParticipant && ! $isBanned && ! $needsContact && ! $outsideLimits ? 'toggleMember('.json_encode((string) $user['id']).', '.json_encode($user['type']).')' : null"
-                            :aria-pressed="! $isAlreadyAParticipant && ! $isBanned && ! $needsContact && ! $outsideLimits ? ($isSelected ? 'true' : 'false') : null"
-                            :disabled="$isAlreadyAParticipant || $isBanned || $needsContact || $outsideLimits"
-                            :aria-disabled="$isAlreadyAParticipant || $isBanned || $needsContact || $outsideLimits ? 'true' : null"
+                            :wire:click="$selectable ? 'toggleMember('.json_encode((string) $user['id']).', '.json_encode($user['type']).')' : null"
+                            :aria-pressed="$selectable ? ($isSelected ? 'true' : 'false') : null"
+                            :disabled="! $selectable"
+                            :aria-disabled="$selectable ? null : 'true'"
                             @class([
                                 'flex gap-2 items-center w-full min-w-0 text-start rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500',
-                                'cursor-not-allowed' => $isBanned || $needsContact || $outsideLimits,
-                                'cursor-pointer' => ! $isBanned && ! $needsContact && ! $outsideLimits,
+                                'cursor-not-allowed' => $blocked,
+                                'cursor-pointer' => ! $blocked,
                             ])>
                             <x-wirechat::avatar :src="$user['wirechat_avatar_url']" class="w-10 h-10 shrink-0" />
 
