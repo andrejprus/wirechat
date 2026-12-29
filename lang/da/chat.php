@@ -147,6 +147,7 @@ return [
             'comment' => 'Tilføj en kommentar',
             'send' => 'Send',
             'sent' => 'Videresendt. Chats: :count',
+            'file_failed' => 'Ikke videresendt: denne server kunne ikke behandle en af filerne.',
             'cancel' => 'Annuller',
             'selected' => 'Valgt:',
         ],

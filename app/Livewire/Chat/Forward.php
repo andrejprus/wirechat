@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Wirechat\Wirechat\Actions\Chats\OpenPrivateChat;
@@ -185,21 +186,28 @@ class Forward extends ModalComponent
 
         $forwarder = app(MessageForwarder::class);
         [$sources, $captions] = $this->sources($this->hideCaptions);
-        $sent = 0;
+        $delivered = [];
         $copies = [];
+        // Why the files cannot be sent on, once one chat has found out.
+        $failure = null;
         // The same comment and choices make the same send; changing one makes another.
         $token = $this->sendToken === '' ? null
             : hash('sha256', serialize([$this->sendToken, trim($this->comment), $this->hideName, $this->hideCaptions]));
 
-        foreach ($this->selected as $target) {
+        foreach ($this->selected as $key => $target) {
             // Stored by a request whose answer was lost: nothing may refuse it now.
             $done = $token === null ? null : $this->existingChat($target);
             if ($done !== null && SendTokens::storedIn($done, auth()->user(), $token)) {
-                $sent++;
+                $delivered[$key] = true;
                 if ($done->is($this->conversation)) {
                     $copies = $this->latestOwnKeys($done, $sources->count() + (trim($this->comment) === '' ? 0 : 1));
                 }
 
+                continue;
+            }
+
+            // It is the files that were refused, not the chat: no further chat would get them.
+            if ($failure !== null) {
                 continue;
             }
 
@@ -208,14 +216,37 @@ class Forward extends ModalComponent
                 $messages = $conversation ? ($token === null ? $forwarder : $forwarder->once($token))
                     ->send(auth()->user(), $conversation, $this->panel(), $sources, $captions, $this->hideName, $this->comment) : null;
                 if ($messages !== null) {
-                    $sent++;
+                    $delivered[$key] = true;
                     if ($conversation->is($this->conversation)) {
                         $copies = array_map(fn (Message $message) => $message->getKey(), $messages);
                     }
                 }
             } catch (HttpException $refusal) {
                 throw_unless(in_array($refusal->getStatusCode(), [403, 404], true), $refusal);
+            } catch (ValidationException $refusal) {
+                throw_unless(isset($refusal->errors()['forward']), $refusal);
+                $failure = $refusal->errors()['forward'][0];
             }
+        }
+
+        $sent = count($delivered);
+
+        if ($failure !== null) {
+            // The window stays with what was not sent. A chat that has the messages leaves the choice.
+            $this->selected = array_diff_key($this->selected, $delivered);
+            if ($sent > 0) {
+                $this->dispatch('refresh-chats')->to(Chats::class);
+            }
+            // Announced without copies, it would still drop what is picked in the open chat.
+            if ($copies !== []) {
+                $this->dispatch('wc-forwarded', messages: $copies);
+            }
+            $this->notifyDone(implode(' ', array_filter([
+                $sent > 0 ? __('wirechat::chat.actions.forward.sent', ['count' => $sent]) : null,
+                $failure,
+            ])), type: ToastType::Warning);
+
+            return;
         }
 
         $skipped = count($this->selected) - $sent;

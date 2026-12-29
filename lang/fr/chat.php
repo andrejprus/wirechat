@@ -152,6 +152,7 @@ return [
             'comment' => 'Ajouter un commentaire',
             'send' => 'Envoyer',
             'sent' => 'Transféré. Discussions : :count',
+            'file_failed' => 'Non transféré : ce serveur n’a pas pu traiter l’un des fichiers.',
             'cancel' => 'Annuler',
             'selected' => 'Sélectionnés :',
         ],

@@ -147,6 +147,7 @@ return [
             'comment' => 'Lisää kommentti',
             'send' => 'Lähetä',
             'sent' => 'Välitetty. Keskusteluja: :count',
+            'file_failed' => 'Ei välitetty: tämä palvelin ei pystynyt käsittelemään yhtä tiedostoista.',
             'cancel' => 'Peruuta',
             'selected' => 'Valittu:',
         ],

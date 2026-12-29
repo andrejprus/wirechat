@@ -142,6 +142,7 @@ return [
             'comment' => 'Přidat komentář',
             'send' => 'Odeslat',
             'sent' => 'Přeposláno. Počet chatů: :count',
+            'file_failed' => 'Nepřeposláno: tento server nedokázal zpracovat jeden ze souborů.',
             'cancel' => 'Zrušit',
             'selected' => 'Vybráno:',
         ],

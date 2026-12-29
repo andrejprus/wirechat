@@ -153,6 +153,7 @@ return [
             'comment' => 'Yorum ekle',
             'send' => 'Gönder',
             'sent' => 'İletildi. Sohbet sayısı: :count',
+            'file_failed' => 'İletilmedi: bu sunucu dosyalardan birini işleyemedi.',
             'cancel' => 'İptal',
             'selected' => 'Seçilen:',
         ],

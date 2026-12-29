@@ -147,6 +147,7 @@ return [
             'comment' => 'Opmerking toevoegen',
             'send' => 'Versturen',
             'sent' => 'Doorgestuurd. Chats: :count',
+            'file_failed' => 'Niet doorgestuurd: deze server kon een van de bestanden niet verwerken.',
             'cancel' => 'Annuleren',
             'selected' => 'Geselecteerd:',
         ],

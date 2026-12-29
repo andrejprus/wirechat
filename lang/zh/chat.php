@@ -147,6 +147,7 @@ return [
             'comment' => '添加评论',
             'send' => '发送',
             'sent' => '已转发。聊天数：:count',
+            'file_failed' => '未转发：此服务器无法处理其中一个文件。',
             'cancel' => '取消',
             'selected' => '已选择：',
         ],

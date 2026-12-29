@@ -142,6 +142,7 @@ return [
             'comment' => 'Megjegyzés hozzáadása',
             'send' => 'Küldés',
             'sent' => 'Továbbítva. Csevegések: :count',
+            'file_failed' => 'Nem továbbítottuk: ez a szerver nem tudta feldolgozni az egyik fájlt.',
             'cancel' => 'Mégse',
             'selected' => 'Kijelölve:',
         ],

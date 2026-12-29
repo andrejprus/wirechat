@@ -142,6 +142,7 @@ return [
             'comment' => 'Pridať komentár',
             'send' => 'Odoslať',
             'sent' => 'Preposlané. Počet četov: :count',
+            'file_failed' => 'Nepreposlané: tento server nedokázal spracovať jeden zo súborov.',
             'cancel' => 'Zrušiť',
             'selected' => 'Vybrané:',
         ],

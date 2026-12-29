@@ -147,6 +147,7 @@ return [
             'comment' => 'Aggiungi un commento',
             'send' => 'Invia',
             'sent' => 'Inoltrato. Chat: :count',
+            'file_failed' => 'Non inoltrato: questo server non è riuscito a elaborare uno dei file.',
             'cancel' => 'Annulla',
             'selected' => 'Selezionati:',
         ],

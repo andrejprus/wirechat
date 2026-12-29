@@ -155,6 +155,7 @@ return [
             'comment' => 'Pridėti komentarą',
             'send' => 'Siųsti',
             'sent' => 'Persiųsta. Pokalbių: :count',
+            'file_failed' => 'Nepersiųsta: šis serveris negalėjo apdoroti vieno iš failų.',
             'cancel' => 'Atšaukti',
             'selected' => 'Pažymėta:',
         ],

@@ -147,6 +147,7 @@ return [
             'comment' => 'Tambahkan komentar',
             'send' => 'Kirim',
             'sent' => 'Diteruskan. Obrolan: :count',
+            'file_failed' => 'Tidak diteruskan: server ini tidak dapat memproses salah satu berkas.',
             'cancel' => 'Batal',
             'selected' => 'Dipilih:',
         ],

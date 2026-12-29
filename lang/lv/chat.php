@@ -142,6 +142,7 @@ return [
             'comment' => 'Pievienot komentāru',
             'send' => 'Sūtīt',
             'sent' => 'Pārsūtīts. Tērzēšanas: :count',
+            'file_failed' => 'Nav pārsūtīts: šis serveris nevarēja apstrādāt vienu no failiem.',
             'cancel' => 'Atcelt',
             'selected' => 'Atlasīts:',
         ],

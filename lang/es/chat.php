@@ -147,6 +147,7 @@ return [
             'comment' => 'Añadir un comentario',
             'send' => 'Enviar',
             'sent' => 'Reenviado. Chats: :count',
+            'file_failed' => 'No se ha reenviado: este servidor no ha podido procesar uno de los archivos.',
             'cancel' => 'Cancelar',
             'selected' => 'Seleccionados:',
         ],

@@ -147,6 +147,7 @@ return [
             'comment' => 'Adicionar um comentário',
             'send' => 'Enviar',
             'sent' => 'Encaminhado. Conversas: :count',
+            'file_failed' => 'Não encaminhado: este servidor não conseguiu processar um dos ficheiros.',
             'cancel' => 'Cancelar',
             'selected' => 'Selecionadas:',
         ],

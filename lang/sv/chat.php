@@ -147,6 +147,7 @@ return [
             'comment' => 'Lägg till en kommentar',
             'send' => 'Skicka',
             'sent' => 'Vidarebefordrat. Chattar: :count',
+            'file_failed' => 'Inte vidarebefordrat: den här servern kunde inte bearbeta en av filerna.',
             'cancel' => 'Avbryt',
             'selected' => 'Markerade:',
         ],

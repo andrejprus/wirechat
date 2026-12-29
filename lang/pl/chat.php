@@ -142,6 +142,7 @@ return [
             'comment' => 'Dodaj komentarz',
             'send' => 'Wyślij',
             'sent' => 'Przekazano. Czaty: :count',
+            'file_failed' => 'Nie przekazano: ten serwer nie mógł przetworzyć jednego z plików.',
             'cancel' => 'Anuluj',
             'selected' => 'Zaznaczone:',
         ],

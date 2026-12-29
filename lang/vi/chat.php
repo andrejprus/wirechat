@@ -147,6 +147,7 @@ return [
             'comment' => 'Thêm bình luận',
             'send' => 'Gửi',
             'sent' => 'Đã chuyển tiếp. Số cuộc trò chuyện: :count',
+            'file_failed' => 'Chưa chuyển tiếp: máy chủ này không xử lý được một trong các tệp.',
             'cancel' => 'Hủy',
             'selected' => 'Đã chọn:',
         ],

@@ -461,7 +461,7 @@ class MessageForwarder
             }
 
             if (! VideoMetadata::clean($local, $target)) {
-                throw ValidationException::withMessages(['forward' => __('wirechat::chat.labels.upload_failed')]);
+                throw ValidationException::withMessages(['forward' => __('wirechat::chat.actions.forward.file_failed')]);
             }
 
             $copy = fopen($target, 'rb');
@@ -497,7 +497,7 @@ class MessageForwarder
         $image = $stripped !== null
             ? ['bytes' => $stripped, 'mime' => (string) $source->mime_type, 'extension' => pathinfo((string) $source->file_name, PATHINFO_EXTENSION)]
             : MediaOptimizer::clean($bytes)
-                ?? throw ValidationException::withMessages(['forward' => __('wirechat::chat.labels.upload_failed')]);
+                ?? throw ValidationException::withMessages(['forward' => __('wirechat::chat.actions.forward.file_failed')]);
 
         $name = Str::random(40).'.'.$image['extension'];
         $path = trim(Wirechat::storage()->attachmentsDirectory().'/'.$name, '/');

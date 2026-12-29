@@ -155,6 +155,7 @@ return [
             'comment' => 'Add a comment',
             'send' => 'Send',
             'sent' => 'Forwarded. Chats: :count',
+            'file_failed' => 'Not forwarded: this server could not process one of the files.',
             'cancel' => 'Cancel',
             'selected' => 'Selected:',
         ],

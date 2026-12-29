@@ -155,6 +155,7 @@ return [
             'comment' => 'Kommentar hinzufügen',
             'send' => 'Senden',
             'sent' => 'Weitergeleitet. Chats: :count',
+            'file_failed' => 'Nicht weitergeleitet: Dieser Server konnte eine der Dateien nicht verarbeiten.',
             'cancel' => 'Abbrechen',
             'selected' => 'Ausgewählt:',
         ],

@@ -142,6 +142,7 @@ return [
             'comment' => 'Adaugă un comentariu',
             'send' => 'Trimite',
             'sent' => 'Redirecționat. Conversații: :count',
+            'file_failed' => 'Nu s-a redirecționat: acest server nu a putut procesa unul dintre fișiere.',
             'cancel' => 'Anulează',
             'selected' => 'Selectate:',
         ],
