@@ -7,13 +7,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Schema;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Session;
 use Livewire\Component;
-use Wirechat\Wirechat\Enums\WaitingReplyDelay;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\ChatRowActions;
@@ -26,15 +24,8 @@ use Wirechat\Wirechat\Livewire\Concerns\RemembersListDepth;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
-use Wirechat\Wirechat\Queries\ParticipantSearch;
+use Wirechat\Wirechat\Queries\ChatList;
 use Wirechat\Wirechat\Queries\RecordingPreviews;
-use Wirechat\Wirechat\Services\AwaitingReply;
-use Wirechat\Wirechat\Services\ChatArchive;
-use Wirechat\Wirechat\Services\ContactLists;
-use Wirechat\Wirechat\Services\ReplyMarks;
-use Wirechat\Wirechat\Support\Enums\UnreadIndicatorType;
-use Wirechat\Wirechat\Support\MarkedUnread;
-use Wirechat\Wirechat\Support\Mute;
 use Wirechat\Wirechat\Support\ParticipantChannel;
 use Wirechat\Wirechat\Ui\Presenters\ChatListHeaderPresenter;
 use Wirechat\Wirechat\Ui\Presenters\ChatListPresenter;
@@ -59,9 +50,6 @@ class Chats extends Component
     use HasPanel, InteractsWithUI, Widget;
     use ReceivesLiveUpdates;
     use RemembersListDepth;
-
-    /** Most rows the default order keeps: more than a tall screen shows, plus a page. */
-    private const int WINDOW = 60;
 
     /** Kept in the session: on the full page, opening a chat mounts this list again. */
     #[Session(key: 'wirechat_chats_search:{searchSessionScope}')]
@@ -431,59 +419,15 @@ class Chats extends Component
      */
     private function hydrateConversations(array $ids): EloquentCollection
     {
-        $user = $this->auth;
-        $positions = array_flip($ids);
-        $table = Wirechat::conversationModelTable();
+        return $this->chatList()->hydrate($ids, $this->waitingChats());
+    }
 
-        // Checked on every render: the user may have left a conversation since it was listed.
-        $conversationQuery = Wirechat::conversationModelClass()::query()
-            ->whereIn($table.'.id', $ids)
-            ->whereHasParticipant($user->getKey(), $user->getMorphClass())
-            ->withoutClosedSelfChats();
+    private function chatList(): ChatList
+    {
+        $viewer = $this->auth;
+        abort_if(! $viewer instanceof Model, 401);
 
-        if ($this->panel()->hasUnreadIndicator()) {
-            if ($this->panel()->getUnreadIndicatorType() === UnreadIndicatorType::Count) {
-                $conversationQuery->withUnreadCountFor($user);
-            } else {
-                $conversationQuery->withUnreadExistsFor($user);
-            }
-        }
-
-        if ($this->panel()->hasReplyMarks()) {
-            $conversationQuery->addSelect(['viewer_owes_reply' => app(ReplyMarks::class)->owedBy($user)]);
-        }
-
-        $conversations = $conversationQuery
-            ->withLastMessageId()
-            ->addSelect([
-                'viewer_muted_until' => Mute::ofViewer($user),
-                'viewer_marked_unread_at' => MarkedUnread::ofViewer($user),
-            ])
-            ->get()
-            // Preserve the exact order of loaded ids (prevents swapping)
-            ->sortBy(fn (Conversation $c) => $positions[$c->id] ?? PHP_INT_MAX)
-            ->values();
-
-        $conversations->filter(fn (Conversation $chat) => $chat->isGroup())->load([
-            'group.cover' => fn ($q) => $q->select('id', 'url', 'attachable_type', 'attachable_id', 'file_path', 'mime_type'),
-        ]);
-        Wirechat::conversationModelClass()::loadListPreviews($conversations);
-
-        // Set peer/auth participants without extra queries (participants already loaded)
-        $conversations->each(function (Conversation $conversation) use ($user) {
-            if ($conversation->isPrivate() || $conversation->isSelf()) {
-                $conversation->auth_participant = $conversation->participant($user);
-                $conversation->peer_participant = $conversation->peerParticipant($user);
-            }
-        });
-
-        foreach ($conversations as $conversation) {
-            if (isset($this->waitingChats()[$conversation->getKey()])) {
-                $conversation->setAttribute('viewer_waiting', true);
-            }
-        }
-
-        return $conversations;
+        return new ChatList($this->panel(), $viewer);
     }
 
     /**
@@ -498,46 +442,17 @@ class Chats extends Component
             return $this->waiting;
         }
 
-        $user = $this->auth;
-        $delay = $user instanceof Model ? WaitingReplyDelay::from(Wirechat::settings($user)->waiting_reply_after)->seconds() : null;
-
-        if ($delay === null) {
+        if (! $this->auth instanceof Model) {
             $this->waitingDue = null;
 
             return $this->waiting = null;
         }
 
-        $this->waitingAt ??= now()->getTimestamp();
-        $due = app(AwaitingReply::class)->due($user, $delay, now()->setTimestamp($this->waitingAt));
-        $this->waitingDue = $due['next'];
+        $waiting = $this->chatList()->waiting($this->waitingAt);
+        $this->waitingAt = $waiting['at'];
+        $this->waitingDue = $waiting['due'];
 
-        return $this->waiting = array_flip($due['ids']);
-    }
-
-    /**
-     * The sort key's first part as SQL, with its bindings.
-     *
-     * @return array{0: string, 1: list<int|string>}
-     */
-    private function waitingRank(): array
-    {
-        $ids = array_keys($this->waitingChats() ?? []);
-
-        return $ids === [] ? ['0', []] : [
-            'case when '.Wirechat::conversationModelTable().'.id in ('.implode(',', array_fill(0, count($ids), '?')).') then 1 else 0 end',
-            $ids,
-        ];
-    }
-
-    /** Puts the chats that wait for a reply before all others, or after them when reading upwards. */
-    private function orderByWaiting(Builder $query, string $direction): void
-    {
-        [$rank, $bindings] = $this->waitingRank();
-
-        // A constant would be read as a column number, and orders nothing anyway.
-        if ($bindings !== []) {
-            $query->orderByRaw($rank.' '.($direction === 'asc' ? 'asc' : 'desc'), $bindings);
-        }
+        return $this->waiting = $waiting['chats'];
     }
 
     /**
@@ -549,181 +464,51 @@ class Chats extends Component
         $auth = auth()->user();
         abort_if(! $auth instanceof Model, 401);
 
-        $table = Wirechat::conversationModelTable();
         $perPage = max(10, $this->reloadDepth);
         $this->reloadDepth = 0;
 
-        $baseQuery = $this->conversationsQuery($auth);
-        $customOrder = ! empty($baseQuery->getQuery()->orders);
-        $windowed = ! $customOrder && $this->windowed();
-        if (! $windowed) {
-            $this->windowStart = null;
-        }
+        $page = $this->chatList()->page(
+            fn (): Builder => $this->conversationsQuery(),
+            $this->waitingChats(),
+            $perPage,
+            $this->windowStart,
+            $this->cursorUpdatedAt !== null && $this->cursorCreatedAt !== null && $this->cursorId !== null
+                ? [$this->cursorUpdatedAt, $this->cursorCreatedAt, $this->cursorId, $this->cursorRank]
+                : null,
+            $this->conversationIds,
+            $this->windowed(),
+        );
 
-        // deterministic ordering for cursor paging (3-tuple: updated_at, created_at, id),
-        // led by who waits for a reply while the viewer has that on
-        if (! $customOrder) {
-            $this->orderByWaiting($baseQuery, 'desc');
-        }
-
-        $baseQuery
-            ->orderByDesc($table.'.updated_at')
-            ->orderByDesc($table.'.created_at')
-            ->orderByDesc($table.'.id');
-
-        if ($this->windowStart !== null) {
-            $this->whereSortKey($baseQuery, '<', '<=', $this->windowStart);
-        }
-
-        // A panel may order by a joined column or expression that the time
-        // cursor cannot represent. Continue in that order past the known ids.
-        // With no ids left, such a list starts again from the top.
-        if ($customOrder) {
-            $baseQuery->when($this->conversationIds !== [], fn ($query) => $query->whereNotIn($table.'.id', $this->conversationIds));
-        } elseif ($this->cursorUpdatedAt !== null && $this->cursorCreatedAt !== null && $this->cursorId !== null) {
-            $this->whereSortKey($baseQuery, '<', '<', [$this->cursorUpdatedAt, $this->cursorCreatedAt, $this->cursorId, $this->cursorRank]);
-        }
-
-        $rows = $this->conversationKeys($baseQuery, $perPage + 1);
-
-        // Every chat from the start of the window on is gone: show the newest.
-        if ($rows->isEmpty() && $this->windowStart !== null) {
-            $this->windowStart = null;
-            $this->cursorUpdatedAt = $this->cursorCreatedAt = $this->cursorId = null;
-            $this->reloadDepth = $perPage;
-            $this->loadConversationIds();
-
-            return;
-        }
-
-        $this->canLoadMore = $rows->count() > $perPage;
-
-        $rows = $rows->take($perPage)->values();
-
-        // Paging past the window lets the newest rows go. loadNewer() reads them again.
-        if ($windowed && $rows->count() > self::WINDOW) {
-            $rows = $rows->slice(-self::WINDOW)->values();
-            $this->windowStart = $this->sortKey($rows->first());
-        }
-
-        $newIds = $rows->pluck('id')->all();
+        $this->windowStart = $page['start'];
+        $this->canLoadMore = $page['more'];
 
         // Append only; stable
         $this->conversationIds = array_values(array_unique([
             ...$this->conversationIds,
-            ...$newIds,
+            ...$page['ids'],
         ]));
 
-        // Update cursor
-        $last = $rows->last();
-        if ($last) {
-            [$this->cursorUpdatedAt, $this->cursorCreatedAt, $this->cursorId] = $this->sortKey($last);
-            $this->cursorRank = $this->sortKey($last)[3] ?? 0;
-        }
-    }
-
-    /** The listed chats: membership, type and search or deleted/blank conditions. */
-    private function conversationsQuery(Model $auth): Builder
-    {
-        $baseQuery = Wirechat::conversationModel()->newQuery();
-        $baseQuery->whereHasParticipant($auth->getKey(), $auth->getMorphClass());
-        $baseQuery->withoutClosedSelfChats();
-        $baseQuery->listable();
-
-        if ($this->hasSearchTerm()) {
-            $baseQuery = $this->applySearchConditions($baseQuery);
-        } else {
-            $baseQuery->withoutDeleted()->withoutBlanksExceptNewGroups();
-        }
-
-        if ($list = $this->activeContactList()) {
-            $lists = app(ContactLists::class);
-            $baseQuery = $lists->filter($baseQuery, $lists->subtree($this->contactLists, $list->getKey()));
-        }
-
-        // A search finds archived chats too.
-        if ($this->panel()->hasChatArchive() && ! $this->hasSearchTerm()) {
-            $baseQuery = app(ChatArchive::class)->constrain($baseQuery, $auth, $this->showingArchive());
-        }
-
-        return $this->panel()->applyConversationsQueryModifier($baseQuery, $auth);
-    }
-
-    /**
-     * Discovery only reads the sort columns.
-     *
-     * @return Collection<int, \stdClass>|Collection<int, Model>
-     */
-    private function conversationKeys(Builder $query, int $limit): Collection
-    {
-        $table = Wirechat::conversationModelTable();
-
-        // A cursor row is discarded immediately. Preserve host casts,
-        // eager loads and afterQuery callbacks when a panel customizes it.
-        $query->addSelect([$table.'.id', $table.'.updated_at', $table.'.created_at'])
-            ->take($limit);
-
-        return $query->getModel()::class === Conversation::class
-            && ! $this->panel()->hasConversationsQueryModifier()
-            && $query->getEagerLoads() === []
-            ? $query->toBase()->get()
-            : $query->get()->toBase();
-    }
-
-    /**
-     * The stored values, so a comparison matches the row they came from.
-     *
-     * @return array<int, int|string>
-     */
-    private function sortKey(object $row): array
-    {
-        $value = fn (string $column) => (string) ($row instanceof Model ? $row->getRawOriginal($column) : $row->{$column});
-
-        $key = [$value('updated_at'), $value('created_at'), $row->id];
-        $waiting = $this->waitingChats();
-
-        return $waiting === null ? $key : [...$key, isset($waiting[$row->id]) ? 1 : 0];
-    }
-
-    /** @param  array<int, int|string>  $key */
-    private function whereSortKey(Builder $query, string $operator, string $idOperator, array $key): void
-    {
-        if ($this->waitingChats() === null) {
-            $this->whereTimeKey($query, $operator, $idOperator, $key);
+        if ($page['after'] === null) {
+            $this->cursorUpdatedAt = $this->cursorCreatedAt = $this->cursorId = null;
 
             return;
         }
 
-        [$rank, $bindings] = $this->waitingRank();
-        $own = $key[3] ?? 0;
-
-        $query->where(function (Builder $query) use ($operator, $idOperator, $key, $rank, $bindings, $own): void {
-            $query->whereRaw("$rank $operator ?", [...$bindings, $own])
-                ->orWhere(function (Builder $same) use ($operator, $idOperator, $key, $rank, $bindings, $own): void {
-                    $same->whereRaw("$rank = ?", [...$bindings, $own]);
-                    $this->whereTimeKey($same, $operator, $idOperator, $key);
-                });
-        });
+        [$this->cursorUpdatedAt, $this->cursorCreatedAt, $this->cursorId] = $page['after'];
+        $this->cursorRank = $page['after'][3] ?? 0;
     }
 
-    /** @param  array<int, int|string>  $key */
-    private function whereTimeKey(Builder $query, string $operator, string $idOperator, array $key): void
+    /** The listed chats: membership, type and search or deleted/blank conditions. */
+    private function conversationsQuery(): Builder
     {
-        $table = Wirechat::conversationModelTable();
-        [$updatedAt, $createdAt, $id] = $key;
+        $list = $this->activeContactList();
 
-        $query->where(function ($q) use ($table, $operator, $idOperator, $updatedAt, $createdAt, $id) {
-            $q->where($table.'.updated_at', $operator, $updatedAt)
-                ->orWhere(function ($q2) use ($table, $operator, $updatedAt, $createdAt) {
-                    $q2->where($table.'.updated_at', '=', $updatedAt)
-                        ->where($table.'.created_at', $operator, $createdAt);
-                })
-                ->orWhere(function ($q3) use ($table, $idOperator, $updatedAt, $createdAt, $id) {
-                    $q3->where($table.'.updated_at', '=', $updatedAt)
-                        ->where($table.'.created_at', '=', $createdAt)
-                        ->where($table.'.id', $idOperator, $id);
-                });
-        });
+        return $this->chatList()->conversations(
+            $this->hasSearchTerm() ? fn (Builder $query): Builder => $this->applySearchConditions($query) : null,
+            $list,
+            $list !== null ? $this->contactLists : collect(),
+            $this->panel()->hasChatArchive() && ! $this->hasSearchTerm() && $this->showingArchive(),
+        );
     }
 
     /** Custom orders, subclasses and published list views keep every loaded row. */
@@ -753,7 +538,7 @@ class Chats extends Component
 
         $loaded = count($this->conversationIds);
         $nextDepth = $loaded + 10;
-        if ($this->windowStart !== null || ($nextDepth > self::WINDOW && $this->windowed())) {
+        if ($this->windowStart !== null || ($nextDepth > ChatList::WINDOW && $this->windowed())) {
             // Read the window again from its start: the whole of it renders.
             $this->reloadFrom($this->windowStart, $nextDepth);
         } else {
@@ -779,20 +564,8 @@ class Chats extends Component
             return;
         }
 
-        $table = Wirechat::conversationModelTable();
-        $query = $this->conversationsQuery($auth);
-        $this->orderByWaiting($query, 'asc');
-        $query->orderBy($table.'.updated_at')
-            ->orderBy($table.'.created_at')
-            ->orderBy($table.'.id');
-        $this->whereSortKey($query, '>', '>', $this->windowStart);
-        $newer = $this->conversationKeys($query, 11);
-
-        // With a page or less above the window, the list starts at the top again.
-        $this->reloadFrom(
-            $newer->count() > 10 ? $this->sortKey($newer[9]) : null,
-            min(self::WINDOW, count($this->conversationIds) + 10),
-        );
+        $start = $this->chatList()->newerStart($this->conversationsQuery(), $this->waitingChats(), $this->windowStart);
+        $this->reloadFrom($start, min(ChatList::WINDOW, count($this->conversationIds) + 10));
         $this->refreshResults('loadNewer');
     }
 
@@ -1105,41 +878,12 @@ class Chats extends Component
 
     protected function applySearchConditions($query): Builder
     {
-        $auth = $this->auth;
-        $search = new ParticipantSearch($this->panel()->getSearchableAttributes(), (string) $this->search, $this->columnExists(...));
-
-        return $query->withDeleted()->where(function ($query) use ($auth, $search) {
-            $query->whereHas('participants', function ($participants) use ($auth, $search) {
-                if ($auth instanceof Model) {
-                    $participants->withoutParticipantable($auth);
-                }
-
-                $participants->whereHas('participantable', $search->apply(...));
-            });
-
-            if ($auth instanceof Model) {
-                $query->orWhere(function ($self) use ($auth, $search) {
-                    $self->selfChats()
-                        ->whereHas('participants', function ($participants) use ($auth, $search) {
-                            // The account type is known here. Only the peer branch
-                            // needs Laravel to discover the possible morph types.
-                            $participants->whereParticipantable($auth)
-                                ->whereHasMorph('participantable', [$auth::class], $search->apply(...));
-                        });
-                });
-            }
-
-            $query->orWhereHas('group', function ($group) {
-                $group->matchingText((string) $this->search);
-            });
-        });
+        return $this->chatList()->matching($query, (string) $this->search, $this->columnExists(...));
     }
 
     protected function columnExists($table, $field, &$columnCache): bool
     {
-        $columnCache[$table] ??= Schema::getColumnListing($table);
-
-        return in_array($field, $columnCache[$table], true);
+        return ChatList::columnExists($table, $field, $columnCache);
     }
 
     public function render()
