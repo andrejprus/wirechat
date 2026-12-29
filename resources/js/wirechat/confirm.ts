@@ -83,7 +83,7 @@ export function wirechatConfirm() {
             // Every button of the administration has a picture, so the answer keeps that of the one pressed.
             const again = question.owner?.closest('.wc-console') ? icon?.cloneNode(true) as Element | undefined : undefined;
             again?.classList.remove('wc-glyph-flush');
-            this.$refs.again!.replaceChildren(...(again ? [again] : []));
+            this.$refs.again?.replaceChildren(...(again ? [again] : []));
             const owner = question.owner?.isConnected ? question.owner : this.$root;
             layer.open(() => this.dialog(), owner, () => this.close(), () => this.cover());
         },

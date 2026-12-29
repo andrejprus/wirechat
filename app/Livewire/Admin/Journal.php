@@ -210,7 +210,7 @@ class Journal extends Component
                 'avatar' => $this->shows('actor') ? Avatars::user($actor instanceof User ? $actor : null) : null,
                 'badges' => array_filter([
                     $this->shows('result') ? ['label' => $result, 'icon' => Icons::value($refused ? 'refused' : 'success'), 'tone' => $refused ? 'danger' : 'muted'] : null,
-                    isset($undone[(int) $entry->id]) ? ['label' => __('account::extras.undone'), 'icon' => 'reply', 'tone' => 'muted'] : null,
+                    isset($undone[(int) $entry->id]) ? ['label' => __('account::extras.undone'), 'icon' => Icons::value('undone'), 'tone' => 'muted'] : null,
                 ]),
                 'actions' => ! isset($undone[(int) $entry->id]) && $undo->offered($administrator, $entry)
                     ? [['label' => __('account::extras.undo'), 'icon' => 'reply', 'click' => 'askUndo('.(int) $entry->id.')']]

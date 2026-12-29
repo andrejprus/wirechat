@@ -58,8 +58,7 @@ class Statistics extends Component
         $tiles = [];
 
         foreach ($statistics->totals() as $name => $total) {
-            $icon = ['users' => 'user', 'blocked' => 'ban', 'conversations' => 'chat', 'groups' => 'users', 'messages' => 'send', 'attachments' => 'file'][$name];
-            $tiles[$name] = ['label' => __('account::admin.statistics.'.$name), 'value' => number_format($total, 0, '.', ' '), 'icon' => $icon,
+            $tiles[$name] = ['label' => __('account::admin.statistics.'.$name), 'value' => number_format($total, 0, '.', ' '), 'icon' => Icons::section($name),
                 // What was written is never listed.
                 'url' => match ($name) {
                     'users' => $this->listed($administrator, 'users'),
@@ -153,30 +152,30 @@ class Statistics extends Component
     private function attention(User $administrator, SystemReport $system): array
     {
         $items = [];
-        $add = static function (string $name, int $count, string $icon, string $page) use (&$items): void {
+        $add = static function (string $name, int $count, string $page) use (&$items): void {
             if ($count > 0) {
-                $items[] = ['label' => __('account::statistics.attention.'.$name), 'count' => $count, 'icon' => $icon, 'url' => route('admin.'.$page)];
+                $items[] = ['label' => __('account::statistics.attention.'.$name), 'count' => $count, 'icon' => Icons::section($name), 'url' => route('admin.'.$page)];
             }
         };
 
         if ($administrator->canAdminister('reports.view')) {
-            $add('reports', Report::query()->scopes(['unhandled'])->count(), 'flag', 'reports');
+            $add('reports', Report::query()->scopes(['unhandled'])->count(), 'reports');
         }
 
         if ($administrator->canAdminister('appeals.handle')) {
-            $add('appeals', Appeal::query()->whereNull('reviewed_at')->count(), 'reply', 'appeals');
+            $add('appeals', Appeal::query()->whereNull('reviewed_at')->count(), 'appeals');
         }
 
         if ($administrator->canAdminister('users.restrict') && Schema::hasTable('admin_approvals')) {
-            $add('approvals', Approval::query()->scopes(['pending'])->count(), 'check', 'approvals');
+            $add('approvals', Approval::query()->scopes(['pending'])->count(), 'approvals');
         }
 
         if ($administrator->canAdminister('jobs.manage')) {
-            $add('jobs', $system->failedJobCount(), 'warning', 'jobs');
+            $add('jobs', $system->failedJobCount(), 'jobs');
         }
 
         if ($administrator->canAdminister('storage.manage') && ($used = $system->usedPercent()) >= (int) app(Settings::class)->get('storage.warn_disk_percent', 90)) {
-            $add('disk', $used, 'database', 'system');
+            $add('disk', $used, 'system');
         }
 
         return $items;

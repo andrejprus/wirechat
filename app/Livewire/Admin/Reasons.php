@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Admin\Icons;
 use App\Admin\Refs;
 use App\Http\Middleware\SetLocale;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
@@ -332,7 +333,7 @@ class Reasons extends Component
                 'title' => $title,
                 'url' => $refs->one('reason', $code)['url'] ?? null,
                 'icon' => 'list',
-                'badges' => $enabled || ! $shows('state') ? [] : [['label' => __('account::reasons_admin.off'), 'icon' => 'ban', 'tone' => 'muted']],
+                'badges' => $enabled || ! $shows('state') ? [] : [['label' => __('account::reasons_admin.off'), 'icon' => Icons::value('off'), 'tone' => 'muted']],
                 'cells' => [
                     'code' => $code,
                     'category' => $categories[explode('.', $code, 2)[0]] ?? null,

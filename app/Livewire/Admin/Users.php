@@ -187,9 +187,9 @@ class Users extends Component
                 default => 'active',
             });
             $states = [
-                $user->isBlocked() ? ['label' => __('account::admin.users.blocked'), 'icon' => 'ban', 'tone' => 'danger'] : null,
+                $user->isBlocked() ? ['label' => __('account::admin.users.blocked'), 'icon' => Icons::value('blocked'), 'tone' => 'danger'] : null,
                 ! $user->isBlocked() && $user->cases()->isNotEmpty() ? ['label' => __('account::users.statuses.limited'), 'icon' => Icons::value('limited'), 'tone' => 'warning'] : null,
-                in_array($id, $held, true) ? ['label' => __('account::users.statuses.binned'), 'icon' => 'trash', 'tone' => 'danger'] : null,
+                in_array($id, $held, true) ? ['label' => __('account::users.statuses.binned'), 'icon' => Icons::value('binned'), 'tone' => 'danger'] : null,
                 $user->hasVerifiedEmail() ? null : ['label' => __('account::admin.users.unverified'), 'icon' => Icons::value('unverified'), 'tone' => 'muted'],
             ];
             $badges = array_values(array_filter([

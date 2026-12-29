@@ -177,8 +177,8 @@ class Groups extends Component
             $badges = array_values(array_filter([
                 $restriction === null || ! $this->shows('status') ? null : ['label' => __('account::restrictions.types.'.$restriction), 'icon' => Icons::value($restriction), 'tone' => 'danger'],
                 $settings?->archived ? ['label' => __('account::groups.fields.archived'), 'icon' => Icons::value('archived'), 'tone' => 'warning'] : null,
-                $settings?->hidden ? ['label' => __('account::groups.fields.hidden'), 'icon' => 'shield-off', 'tone' => 'muted'] : null,
-                $settings?->verified ? ['label' => __('account::groups.fields.verified'), 'icon' => 'shield', 'tone' => 'accent'] : null,
+                $settings?->hidden ? ['label' => __('account::groups.fields.hidden'), 'icon' => Icons::value('hidden'), 'tone' => 'muted'] : null,
+                $settings?->verified ? ['label' => __('account::groups.fields.verified'), 'icon' => Icons::value('verified'), 'tone' => 'accent'] : null,
                 $owner === null && $this->shows('owner') ? ['label' => __('account::groups.states.ownerless'), 'icon' => Icons::value('ownerless'), 'tone' => 'warning'] : null,
             ]));
 

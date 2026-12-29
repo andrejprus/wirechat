@@ -140,6 +140,8 @@ class Icons
         'workplaces' => 'wrench', 'social_links' => 'link', 'sign_in_locks' => 'lock', 'active_members' => 'users',
         // What a search finds.
         'users' => 'user', 'reports' => 'flag', 'cases' => 'ban',
+        // The figures at the head of the statistics, and what there needs attention.
+        'blocked' => 'ban', 'attachments' => 'file', 'approvals' => 'check', 'jobs' => 'warning', 'disk' => 'database',
         // The figures of the statistics, and their charts.
         'new_users' => 'user-plus', 'active_day' => 'clock', 'active_month' => 'calendar', 'messages' => 'send', 'files' => 'file',
         'bytes' => 'database', 'response_hours' => 'clock', 'restrictions' => 'ban', 'appeals' => 'reply', 'private_chats' => 'user',

@@ -108,7 +108,7 @@ class SignIns extends Component
                 'avatar' => Avatars::user($account),
                 'badges' => [$attempt->succeeded
                     ? ['label' => __('account::moderation.signins.success'), 'icon' => Icons::value('success'), 'tone' => 'muted']
-                    : ['label' => __('account::moderation.signins.failed'), 'icon' => 'warning', 'tone' => 'danger']],
+                    : ['label' => __('account::moderation.signins.failed'), 'icon' => Icons::value('failed'), 'tone' => 'danger']],
                 'cells' => [
                     'email' => $attempt->email,
                     'time' => $attempt->created_at->copy()->setTimezone($zone)->isoFormat('LL LTS'),

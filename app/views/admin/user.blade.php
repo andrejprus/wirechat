@@ -35,7 +35,7 @@
 
                 <x-wirechat::card :title="__('account::usercard.security')" icon="lock">
                     <div class="wc-bar">
-                        <x-wirechat::badge :tone="$verified ? 'success' : 'warning'" :icon="$verified ? 'check' : 'warning'">{{ $verified ? __('account::users.email_confirmed').': '.$verifiedAt : __('account::admin.users.unverified') }}</x-wirechat::badge>
+                        <x-wirechat::badge :tone="$verified ? 'success' : 'warning'" :icon="$verifiedGlyph ?? 'info'">{{ $verified ? __('account::users.email_confirmed').': '.$verifiedAt : __('account::admin.users.unverified') }}</x-wirechat::badge>
                         <x-wirechat::badge icon="shield">{{ __('account::users.two_factor') }}: {{ __($twoFactor ? 'account::users.yes' : 'account::users.no') }}</x-wirechat::badge>
                     </div>
                     @if ($canEdit)

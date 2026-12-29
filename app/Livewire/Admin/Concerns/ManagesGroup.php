@@ -641,7 +641,7 @@ trait ManagesGroup
                     $this->shows('invited_by') ? $refs->one('user', $person($links->get($id))) : null,
                 ])),
                 'avatar' => Avatars::user($account),
-                'badges' => $limit === null || ! $this->shows('limit') ? [] : [['label' => __('account::restrictions.types.read_only'), 'icon' => 'lock', 'tone' => 'warning']],
+                'badges' => $limit === null || ! $this->shows('limit') ? [] : [['label' => __('account::restrictions.types.read_only'), 'icon' => Icons::value('read_only'), 'tone' => 'warning']],
                 'cells' => [
                     'email' => $account?->email,
                     'role' => $role,

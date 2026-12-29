@@ -472,6 +472,7 @@ trait ShowsUserCard
             'statusGlyph' => Icons::value($state),
             'factGlyphs' => $this->factGlyphs(),
             'verified' => $verified,
+            'verifiedGlyph' => Icons::value($verified ? 'yes' : 'unverified'),
             'verifiedAt' => $date($user->email_verified_at),
             'countries' => $choices('countries'),
             'occupations' => $choices('occupations'),
