@@ -355,7 +355,7 @@ function controller(root: HTMLElement) {
         return element;
     }
 
-    function row(item: Shown, byUuid: Map<string, Shown>): HTMLLIElement {
+    function row(item: Shown, byUuid: Map<string, Shown>, stamp: (at: Date) => string): HTMLLIElement {
         const own = item.message.sender === config.me;
         const element = document.createElement('li');
         element.className = own ? 'flex flex-col items-end' : 'flex flex-col items-start';
@@ -374,7 +374,7 @@ function controller(root: HTMLElement) {
         const actions = document.createElement('div');
         actions.className = 'flex gap-2 text-xs text-zinc-500 dark:text-zinc-400';
         const time = document.createElement('time');
-        time.textContent = item.message.at ? dateTimeFormat({ dateStyle: 'short', timeStyle: 'short' })(new Date(item.message.at)) : '';
+        time.textContent = item.message.at ? stamp(new Date(item.message.at)) : '';
         actions.append(time);
         if (item.message.edited) actions.append(text('edited'));
         if (item.payload) {
@@ -406,7 +406,9 @@ function controller(root: HTMLElement) {
         const list = part('list');
         const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
         const byUuid = new Map(items.filter(item => item.uuid).map(item => [item.uuid!, item]));
-        list.replaceChildren(...items.map(item => row(item, byUuid)));
+        // One formatter for all rows of a redraw, so that a changed preference still applies to the next.
+        const stamp = dateTimeFormat({ dateStyle: 'short', timeStyle: 'short' });
+        list.replaceChildren(...items.map(item => row(item, byUuid, stamp)));
         if (atEnd) list.scrollTop = list.scrollHeight;
     }
 
