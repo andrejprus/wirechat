@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.52**
+**Current version 15.53**
 
 ## 2026-12-30
 
 ### Behind the scenes
 
+- **15.53** · Move the adding of a listed chat to a list into an action
 - **15.52** · Move the archiving of a listed chat into an action
 - **15.51** · Move the marking of a listed chat into an action
 - **15.50** · Mute a listed chat through the mute action

@@ -8,10 +8,10 @@ use Illuminate\Support\Collection;
 use Wirechat\Wirechat\Actions\Chats\ArchiveChat;
 use Wirechat\Wirechat\Actions\Chats\MarkChat;
 use Wirechat\Wirechat\Actions\Chats\MuteChat;
+use Wirechat\Wirechat\Actions\Chats\ToggleChatList;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\ChatRowMenu;
-use Wirechat\Wirechat\Services\ContactLists;
 
 /**
  * What the menu of a listed chat offers and does. Ids come from the browser, so
@@ -38,9 +38,7 @@ trait ChatRowActions
     /** Puts the chat into one of the viewer's lists, or takes it out. */
     public function toggleChatList(mixed $id, mixed $list): void
     {
-        $chat = $this->chatFor($id, 'lists');
-        $lists = app(ContactLists::class);
-        $lists->toggleChat($this->viewer(), $lists->find($this->viewer(), $list), $chat);
+        app(ToggleChatList::class)->handle($this->viewer(), $list, $this->offeredChat($id));
         $this->contactListsChanged();
         $this->notifyDone(__('wirechat::toasts.chat_listed'));
     }
