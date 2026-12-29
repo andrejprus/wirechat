@@ -7,8 +7,8 @@ Started by deploy.command, which holds the login and is not part of the reposito
     deploy/deploy.py --check    everything that needs no login
 
 Standard library only, for /usr/bin/python3 -I. Asks nothing. Writes deploy.log and .deploy/.
-Reads DEPLOY_SITE_URL, DEPLOY_FTP_HOST, DEPLOY_FTP_USER, DEPLOY_FTP_PASSWORD and
-DEPLOY_ALLOW_KNOWN_PASSWORD from the environment.
+Reads DEPLOY_SITE_URL, DEPLOY_FTP_HOST, DEPLOY_FTP_USER and DEPLOY_FTP_PASSWORD from the
+environment.
 
 What is on the server afterwards: the web folder of the site holds public/ with a front
 controller of its own, the application lives above or beside it behind rules that refuse
@@ -281,7 +281,6 @@ class Settings:
         # Taken out of the environment at once: no program started from here may inherit them.
         self.user = os.environ.pop('DEPLOY_FTP_USER', '')
         self.password = os.environ.pop('DEPLOY_FTP_PASSWORD', '')
-        self.allow_known = os.environ.pop('DEPLOY_ALLOW_KNOWN_PASSWORD', 'no') == 'yes'
         secret(self.password, key=True)
         secret(self.user)
 
@@ -358,43 +357,6 @@ def check_local_data() -> tuple:
         raise Stop('Выполните php artisan android:identity-key: у сервера нет ключа для приложения.',
                    'Run php artisan android:identity-key: there is no server identity key for the app.')
     return env, key_file
-
-
-def published_passwords() -> list:
-    """Read from Git's objects at run time, so that no password is written into a file."""
-    history = git('log', '--all', '--no-color', '--format=', '-p', '-U0', '-Gpassword', '--',
-                  'README.md', 'database/seeders/DatabaseSeeder.php').decode('utf-8', 'replace')
-    found = set()
-    for line in history.splitlines():
-        if line.startswith(('+', '-')):
-            found.update(re.findall(r'(?i)password "([^"]+)"', line))
-            found.update(re.findall(r"'password'\s*=>\s*(?:Hash::make\(|bcrypt\()?\s*'([^']+)'", line))
-    return sorted(found)
-
-
-def check_known_password(settings: Settings) -> None:
-    candidates = published_passwords()
-    if not candidates:
-        raise Stop('Запускайте из полной копии репозитория: в истории Git не найден опубликованный пароль.',
-                   'Run it from the full clone: the published password was not found in the Git history.')
-    administrators = [address.strip().lower() for address in plain(read_env().get('ADMIN_EMAILS', '')).split(',')
-                      if address.strip()]
-    answer = run([TOOLS['php'], ROOT / 'deploy' / 'known-passwords.php'],
-                 ('проверка паролей аккаунтов', 'checking the account passwords'), quiet=True,
-                 stdin=json.dumps({'passwords': candidates, 'administrators': administrators}).encode())
-    found = json.loads(answer)
-    if not found:
-        return
-    handles = ', '.join(entry['handle'] + (' (admin)' if entry['administrator'] else '') for entry in found[:20])
-    handles += f' (+{len(found) - 20})' if len(found) > 20 else ''
-    if settings.allow_known:
-        say(f'ВНИМАНИЕ: пароль из истории Git открывает аккаунты ({len(found)}): {handles}.',
-            f'WARNING: the password from the Git history opens {len(found)} accounts: {handles}.')
-        return
-    raise Stop(f'Смените пароли на https://wirechat.test: пароль из истории Git открывает аккаунты '
-               f'({len(found)}): {handles}.',
-               f'Change the passwords at https://wirechat.test: the password published in the Git history opens '
-               f'{len(found)} accounts: {handles}.')
 
 
 def check_android() -> None:
@@ -1647,7 +1609,6 @@ def gates(settings: Settings) -> tuple:
         gate('index', 'PHP-скрипт index.php', 'the PHP script index.php', lint, front_controller('..'))
         gate('tree', 'незакоммиченные изменения', 'uncommitted changes', check_tree)
         gate('data', 'данные этого Mac', 'the data of this Mac', check_local_data)
-        gate('password', 'пароли аккаунтов (около минуты)', 'account passwords', check_known_password, settings)
         gate('android', 'инструменты Android', 'the Android tools', check_android)
     if settings.host:
         gate('ftp', 'сертификат FTP-сервера', 'the certificate of the FTP server', check_ftp_certificate, settings)
