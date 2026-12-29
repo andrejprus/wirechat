@@ -45,7 +45,7 @@ final class SendTokens
      * @param  ?string  $text  the composer's text, null for a send that is known by its token alone
      * @param  list<string>  $uploads  temporary names of the files sent with it
      *
-     * @throws AlreadySent
+     * @throws AlreadySent when it is stored: for a send of the composer only if the stored one holds all of it
      */
     public static function claim(Model $participant, string $token, ?string $text = null, array $uploads = [], mixed $reply = null): void
     {
@@ -58,8 +58,22 @@ final class SendTokens
                 'reply_id' => $reply,
                 'created_at' => now(),
             ]);
-        } catch (UniqueConstraintViolationException) {
-            throw new AlreadySent;
+        } catch (UniqueConstraintViolationException $taken) {
+            if ($text === null) {
+                throw new AlreadySent;
+            }
+
+            // Another send may have committed since the token was looked up,
+            // holding something else. The refused insert has the write lock,
+            // so what is read now stays so.
+            [$next, $stored] = self::resolve($participant, $token, $text, $uploads, $reply);
+
+            if ($stored) {
+                throw new AlreadySent;
+            }
+
+            throw_if($next === $token, $taken);
+            self::claim($participant, $next, $text, $uploads, $reply);
         }
     }
 
