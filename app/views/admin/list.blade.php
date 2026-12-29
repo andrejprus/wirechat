@@ -52,7 +52,7 @@
                 <fieldset class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] gap-x-4 gap-y-1 [&_label>span]:truncate">
                     <legend class="mb-2 text-sm text-zinc-500 dark:text-zinc-400">{{ __('account::lists.hide_columns') }}</legend>
                     @foreach ($columns as $column => $label)
-                        <x-wirechat::check value="{{ $column }}" wire:model.live="hidden">{{ $label }}</x-wirechat::check>
+                        <div class="min-w-0" title="{{ $label }}"><x-wirechat::check value="{{ $column }}" wire:model.live="hidden">{{ $label }}</x-wirechat::check></div>
                     @endforeach
                 </fieldset>
             @endif
@@ -79,7 +79,7 @@
         @if (($bulkActions && $rows) || $narrowed)
             <div class="wc-bar m-0 min-h-14 border-b border-zinc-200 px-4 py-2 text-sm dark:border-zinc-800">
                 @if ($bulkActions && $rows)
-                    <x-wirechat::button size="sm" variant="subtle" icon="select" wire:click="selectPage">{{ __('account::lists.select_page') }}</x-wirechat::button>
+                    <x-wirechat::button size="sm" variant="subtle" icon="select" class="-ms-2 px-2!" wire:click="selectPage">{{ __('account::lists.select_page') }}</x-wirechat::button>
                 @endif
                 @if ($bulkActions && $this->selected)
                     <span role="status" class="font-semibold">{{ __('account::lists.selected', ['count' => count($this->selected)]) }}</span>

@@ -609,6 +609,7 @@
         .wc-table th,
         .wc-table td,
         .wc-table td[data-label],
+        .wc-table td[data-label]:has(> .wc-cut-long),
         .wc-table td[data-empty],
         .wc-table td.wc-table-main,
         .wc-table td.wc-table-actions {
@@ -621,6 +622,7 @@
         .wc-table th:first-child,
         .wc-table td:first-child,
         .wc-table td[data-label]:first-child,
+        .wc-table td[data-label]:has(> .wc-cut-long):first-child,
         .wc-table td[data-empty]:first-child,
         .wc-table td.wc-table-main:first-child,
         .wc-table td.wc-table-actions:first-child {
@@ -629,6 +631,7 @@
         .wc-table th:last-child,
         .wc-table td:last-child,
         .wc-table td[data-label]:last-child,
+        .wc-table td[data-label]:has(> .wc-cut-long):last-child,
         .wc-table td[data-empty]:last-child,
         .wc-table td.wc-table-main:last-child,
         .wc-table td.wc-table-actions:last-child {

@@ -6,7 +6,7 @@
     @include('app::admin.loading', ['target' => 'cancelRemoval'])
     <x-wirechat::subject-header :title="$name">
         <x-slot:back>
-            <x-wirechat::button size="sm" variant="subtle" icon="previous" wire:click="cancelRemoval">{{ __('account::restrictions.back') }}</x-wirechat::button>
+            <x-wirechat::button size="sm" variant="subtle" icon="previous" class="-ms-2 px-2!" wire:click="cancelRemoval">{{ __('account::restrictions.back') }}</x-wirechat::button>
         </x-slot:back>
         <x-slot:picture>
             <x-wirechat::avatar :src="$avatar['src']" class="size-14" />

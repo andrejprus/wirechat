@@ -1,7 +1,7 @@
 <div hidden x-data="wirechatBackStep" wire:key="admin-group-step"></div>
 <x-wirechat::subject-header :title="$group['name']">
     <x-slot:back>
-        <x-wirechat::button size="sm" variant="subtle" icon="previous" wire:click="back" wire:loading.attr="disabled">{{ __('account::admin.groups.back') }}</x-wirechat::button>
+        <x-wirechat::button size="sm" variant="subtle" icon="previous" class="-ms-2 px-2!" wire:click="back" wire:loading.attr="disabled">{{ __('account::admin.groups.back') }}</x-wirechat::button>
     </x-slot:back>
     <x-slot:picture>
         <x-wirechat::avatar :src="$group['avatar']['src']" group class="size-16" />

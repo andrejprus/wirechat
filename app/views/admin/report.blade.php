@@ -3,7 +3,7 @@
     <div wire:loading.delay.remove wire:target="back, show" class="flex min-w-0 flex-col gap-4">
         <x-wirechat::subject-header :title="__('account::reports.number', ['number' => $report->id])">
             <x-slot:back>
-                <x-wirechat::button size="sm" variant="subtle" icon="previous" wire:click="back" wire:loading.attr="disabled">{{ __('account::reports.back') }}</x-wirechat::button>
+                <x-wirechat::button size="sm" variant="subtle" icon="previous" class="-ms-2 px-2!" wire:click="back" wire:loading.attr="disabled">{{ __('account::reports.back') }}</x-wirechat::button>
             </x-slot:back>
         </x-wirechat::subject-header>
 

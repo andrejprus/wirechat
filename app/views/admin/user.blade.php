@@ -4,7 +4,7 @@
     <div wire:loading.delay.remove wire:target="closeCard, manage, startRemoval" class="flex min-w-0 flex-col gap-4">
         <x-wirechat::subject-header :title="$name">
             <x-slot:back>
-                <x-wirechat::button size="sm" variant="subtle" icon="previous" wire:click="closeCard">{{ __('account::restrictions.back') }}</x-wirechat::button>
+                <x-wirechat::button size="sm" variant="subtle" icon="previous" class="-ms-2 px-2!" wire:click="closeCard">{{ __('account::restrictions.back') }}</x-wirechat::button>
             </x-slot:back>
             <x-slot:picture>
                 <x-wirechat::avatar :src="$avatar['src']" class="size-16" />
