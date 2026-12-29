@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Moderation\GroupNotice;
 use App\Moderation\GroupSettings;
 use App\Moderation\Journal;
+use App\Moderation\MemberChange;
 use App\Moderation\RecipientLocale;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -93,14 +94,14 @@ class GroupManagement
         });
     }
 
-    /** @param  string  $change  "remove", "ban", "unban", "promote", "demote" or "owner" */
-    public function member(User $administrator, Group $group, Participant $member, string $change, ?string $reason = null): void
+    /** A change to the membership itself; limits on writing have methods of their own. */
+    public function member(User $administrator, Group $group, Participant $member, MemberChange $change, ?string $reason = null): void
     {
         abort_if($member->conversation_id !== $group->conversation_id, 404);
-        abort_if(in_array($change, ['remove', 'ban', 'promote', 'demote'], true) && $member->role === ParticipantRole::OWNER, 422, __('account::groups.manage.owner_first'));
-        abort_unless($change === 'unban' ? $member->isBannedByAdmin() : $this->isCurrent($member), 409);
+        abort_if($change->isRefusedForOwner() && $member->role === ParticipantRole::OWNER, 422, __('account::groups.manage.owner_first'));
+        abort_unless($change === MemberChange::Unban ? $member->isBannedByAdmin() : $this->isCurrent($member), 409);
 
-        abort_if($change === 'owner' && ! $this->meetsAge($group, $member), 422,
+        abort_if($change === MemberChange::Owner && ! $this->meetsAge($group, $member), 422,
             __('wirechat::age.owner_refused', ['member' => data_get($member->getRelationValue('participantable'), 'wirechat_name', __('wirechat::chat.labels.user'))]));
 
         // Removing makes an admin a plain member: noted, so that taking it back can restore it.
@@ -108,15 +109,15 @@ class GroupManagement
 
         DB::transaction(function () use ($administrator, $group, $member, $change, $reason, $role): void {
             match ($change) {
-                'remove' => $this->exclude($group, $member, Actions::REMOVED_BY_ADMIN),
-                'ban' => $this->ban($group, $member),
-                'unban' => $member->liftBanByAdmin(),
-                'promote' => $member->forceFill(['role' => ParticipantRole::ADMIN])->save(),
-                'demote' => $member->forceFill(['role' => ParticipantRole::PARTICIPANT])->save(),
-                'owner' => $this->handOver($group, $member),
+                MemberChange::Remove => $this->exclude($group, $member, Actions::REMOVED_BY_ADMIN),
+                MemberChange::Ban => $this->ban($group, $member),
+                MemberChange::Unban => $member->liftBanByAdmin(),
+                MemberChange::Promote => $member->forceFill(['role' => ParticipantRole::ADMIN])->save(),
+                MemberChange::Demote => $member->forceFill(['role' => ParticipantRole::PARTICIPANT])->save(),
+                MemberChange::Owner => $this->handOver($group, $member),
                 default => abort(422),
             };
-            $this->journal->record($administrator, 'member_'.$change, $group, $change === 'remove' ? ['role' => $role->value] : null, ['member' => $member->getKey(), 'account' => $member->participantable_id], $reason);
+            $this->journal->record($administrator, $change->journalAction(), $group, $change === MemberChange::Remove ? ['role' => $role->value] : null, ['member' => $member->getKey(), 'account' => $member->participantable_id], $reason);
         });
     }
 

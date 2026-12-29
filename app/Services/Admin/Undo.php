@@ -9,6 +9,7 @@ use App\Moderation\AccountRequestStatus;
 use App\Moderation\GroupSettings;
 use App\Moderation\Journal;
 use App\Moderation\JournalEntry;
+use App\Moderation\MemberChange;
 use App\Moderation\Removal;
 use App\Moderation\Restriction;
 use App\Moderation\Restrictions;
@@ -213,7 +214,7 @@ class Undo
             $management->add($administrator, $group, $account);
 
             if (($entry->before['role'] ?? null) === ParticipantRole::ADMIN->value) {
-                $management->member($administrator, $group, $member->refresh(), 'promote');
+                $management->member($administrator, $group, $member->refresh(), MemberChange::Promote);
             }
 
             return true;
@@ -225,7 +226,7 @@ class Undo
             return false;
         }
 
-        $management->member($administrator, $group, $member, $admin ? 'demote' : 'promote');
+        $management->member($administrator, $group, $member, $admin ? MemberChange::Demote : MemberChange::Promote);
 
         return true;
     }

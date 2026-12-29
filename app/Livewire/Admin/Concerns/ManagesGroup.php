@@ -13,6 +13,7 @@ use App\Moderation\GroupSettings;
 use App\Moderation\InviteJoins;
 use App\Moderation\Journal;
 use App\Moderation\JournalEntry;
+use App\Moderation\MemberChange;
 use App\Moderation\Reasons;
 use App\Moderation\Removal;
 use App\Moderation\Report;
@@ -207,15 +208,16 @@ trait ManagesGroup
         abort_unless(is_string($change), 422);
         $group = $this->openGroup();
         $member = $this->member($group, $this->recordId($id));
+        $change = MemberChange::tryFrom($change) ?? abort($groups->isCurrent($member) ? 422 : 409);
 
-        if (in_array($change, ['read_only', 'write'], true)) {
+        if ($change->isWritingLimit()) {
             $account = $member->getRelationValue('participantable');
             abort_unless($account instanceof User && ! $account->isStaff(), 422);
-            abort_unless($change === 'write' || $groups->isCurrent($member), 409);
+            abort_unless($change === MemberChange::Write || $groups->isCurrent($member), 409);
 
-            if ($change === 'write') {
+            if ($change === MemberChange::Write) {
                 $groups->writeAgain($administrator, $group, $account);
-                $this->notifyRecorded('member_writes_again');
+                $this->notifyRecorded($change->journalAction());
 
                 return;
             }
@@ -223,15 +225,15 @@ trait ManagesGroup
             $this->validate(['limitUntil' => ['nullable', 'date_format:Y-m-d', 'after:'.today()->toDateString()]]);
             $groups->readOnly($administrator, $group, $account,
                 $this->limitUntil === '' ? null : Carbon::parse($this->limitUntil, ViewerZone::of($administrator))->endOfDay()->utc());
-            $this->notifyRecorded('member_read_only');
+            $this->notifyRecorded($change->journalAction());
 
             return;
         }
 
-        $reason = in_array($change, ['remove', 'ban', 'owner'], true) ? $this->confirmed($administrator, 'member_'.$change)['reason'] : null;
+        $reason = $change->needsReason() ? $this->confirmed($administrator, $change->journalAction())['reason'] : null;
         $groups->member($administrator, $group, $member, $change, $reason);
         $this->resetConfirmation();
-        $this->notifyRecorded('member_'.$change);
+        $this->notifyRecorded($change->journalAction());
     }
 
     public function sendMessage(mixed $event, GroupManagement $groups): void
@@ -525,25 +527,25 @@ trait ManagesGroup
             $role = __('account::admin.roles.'.$member->role->value);
             $current = ! $banned && $removal === null && $member->exited_at === null;
             $remover = $removal?->getRelationValue('actor');
-            $button = static fn (string $change, string $icon, bool $danger = false): array => ['label' => __('account::groups.member_actions.'.$change), 'icon' => $icon, 'click' => "changeMember({$id}, '{$change}')", 'danger' => $danger,
-                'confirm' => $danger || $change === 'owner' ? __('account::groups.member_actions.'.$change).'?' : null];
+            $button = static fn (MemberChange $change, string $icon): array => ['label' => __('account::groups.member_actions.'.$change->value), 'icon' => $icon, 'click' => "changeMember({$id}, '{$change->value}')", 'danger' => $change->isDanger(),
+                'confirm' => $change->needsReason() ? __('account::groups.member_actions.'.$change->value).'?' : null];
 
             $actions = [];
 
             if ($canManage) {
                 if ($current) {
-                    if ($member->role->value !== 'owner') {
-                        $actions[] = $button($member->role->value === 'admin' ? 'demote' : 'promote', 'shield');
-                        $actions[] = $button('owner', 'user');
-                        $actions[] = $button('remove', 'user-minus', true);
-                        $actions[] = $button('ban', 'ban', true);
+                    if ($member->role !== ParticipantRole::OWNER) {
+                        $actions[] = $button($member->role === ParticipantRole::ADMIN ? MemberChange::Demote : MemberChange::Promote, 'shield');
+                        $actions[] = $button(MemberChange::Owner, 'user');
+                        $actions[] = $button(MemberChange::Remove, 'user-minus');
+                        $actions[] = $button(MemberChange::Ban, 'ban');
                     }
 
                     if ($account !== null && ! $account->isStaff()) {
-                        $actions[] = $limit === null ? $button('read_only', 'lock') : $button('write', 'unlock');
+                        $actions[] = $limit === null ? $button(MemberChange::ReadOnly, 'lock') : $button(MemberChange::Write, 'unlock');
                     }
                 } elseif ($banned) {
-                    $actions[] = $button('unban', 'unlock');
+                    $actions[] = $button(MemberChange::Unban, 'unlock');
                 }
             }
 
@@ -572,7 +574,7 @@ trait ManagesGroup
                     // Joins from before this was remembered cannot be told apart.
                     'invited_by' => match (true) {
                         $links->has($id) => $adders->get((int) $person($links->get($id)))->name ?? __('account::system.unknown'),
-                        $adds->has($id) || $member->role->value === 'owner' => null,
+                        $adds->has($id) || $member->role === ParticipantRole::OWNER => null,
                         default => __('account::system.unknown'),
                     },
                     'left' => $date($member->exited_at ?? $removal?->created_at),
