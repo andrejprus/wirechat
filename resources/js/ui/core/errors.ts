@@ -36,9 +36,35 @@ const PAGE_ANSWERS = ['warning_unread', 'two_factor', 'unverified', 'screen_off'
 /** A screen shows these itself: it knows what the request was about. */
 const SCREEN_ANSWERS = [403, 404, 409, 423];
 
+/** How long a page counts as just loaded again. */
+const RELOAD_PAUSE = 30_000;
+
+function toast(type: 'warning' | 'error', message: string) {
+    window.dispatchEvent(new CustomEvent('wirechat-toast', { detail: { type, message } }));
+}
+
+/**
+ * Loads the page again, once for each reason. Where the new page is refused in the same way,
+ * loading it once more would go on for ever: then the words of the refusal are all that is left.
+ */
+function loadAgain(reason: string, text: string) {
+    const key = `wc-reload:${reason}:${window.location.pathname}`;
+    try {
+        if (Date.now() - Number(window.sessionStorage.getItem(key)) < RELOAD_PAUSE) {
+            if (text) toast('error', text);
+
+            return;
+        }
+        window.sessionStorage.setItem(key, String(Date.now()));
+    } catch {
+        // Storage can be refused; the page is loaded again all the same.
+    }
+    window.location.reload();
+}
+
 /** Does what every screen does alike. The caller gets the error afterwards. */
 export function settle(owner: Owner, error: UiError, background: boolean) {
-    const reload = () => window.location.reload();
+    const reload = () => loadAgain(error.code || String(error.status), error.text);
     const notice = (status: number) => reportFailure(status, { el: owner.element });
 
     if (error.status === 401) {
@@ -60,7 +86,7 @@ export function settle(owner: Owner, error: UiError, background: boolean) {
         && !(error.status === 422 && Object.keys(error.errors).length)) {
         const busy = error.status === 429 || error.status === 503;
         if (error.text) {
-            window.dispatchEvent(new CustomEvent('wirechat-toast', { detail: { type: busy ? 'warning' : 'error', message: error.text } }));
+            toast(busy ? 'warning' : 'error', error.text);
         } else {
             // The notice has one sentence for a busy server.
             notice(busy ? 429 : error.status);

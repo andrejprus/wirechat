@@ -61,9 +61,15 @@ function pause(seconds: number, signal?: AbortSignal) {
 }
 
 async function request<Data>(owner: Owner, method: Method, path: string, body: object | undefined, options: ReadOptions): Promise<Data> {
+    // Said to the server as well, which does not take such a read for the use of a session.
+    const address = owner.base + path
+        + (method === 'GET' && options.background ? `${path.includes('?') ? '&' : '?'}background=1` : '');
+
     for (let attempt = 1; ; attempt++) {
         const headers = new Headers({
             Accept: 'application/json',
+            // Named as a script's request, so that it never becomes the session's previous page.
+            'X-Requested-With': 'XMLHttpRequest',
             'X-Wirechat-Ui': String(UI_REVISION),
             'X-Wirechat-Viewer': owner.viewer,
             'X-CSRF-TOKEN': csrfToken(),
@@ -74,7 +80,7 @@ async function request<Data>(owner: Owner, method: Method, path: string, body: o
 
         let response: Response | undefined;
         try {
-            response = await fetch(owner.base + path, {
+            response = await fetch(address, {
                 method,
                 headers,
                 body: body === undefined ? null : JSON.stringify(body),
