@@ -6,6 +6,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Queries\RecordingPreviews;
@@ -23,6 +24,11 @@ use Wirechat\Wirechat\Support\Mute;
  *
  * The chats are given as the list loads them: with their last message, the viewer's
  * unread count or mark, mute and reply state, and the participants of a private chat.
+ *
+ * `title`, `avatarUrl` and `preview` are what a row says. `prefix` names the writer of
+ * the preview: 'you', 'sender' (then `senderName`), 'none' where the line speaks for
+ * itself (a chat with a PIN, a membership line), or null for the other person of a
+ * private chat. All four are null for a chat without a message.
  */
 class ChatListRowsPresenter
 {
@@ -70,20 +76,30 @@ class ChatListRowsPresenter
             $chatRoute = $panel->chatRouteIfRegistered($conversation->id);
             // The row of a chat with a PIN says nothing of what is in it, open or not.
             $locked = app(ChatLocks::class)->has($conversation->getKey(), $viewer);
+            $group = $isGroup ? $conversation->group : null;
+            $receiver = match (true) {
+                $isGroup => null,
+                $conversation->isPrivate() => $conversation->peer_participant?->participantable,
+                default => $viewer,
+            };
+            $membershipLine = $lastMessage ? app(MembershipMessages::class)->describe($lastMessage, $viewer) : null;
+            $label = $locked ? null : $labels[$conversation->getKey()] ?? null;
+            $receipt = in_array($conversation->getKey(), $own, true)
+                ? MessageReceipts::state($marks[(string) $conversation->getKey()] ?? null, $lastMessage->created_at)
+                : null;
+            $prefix = $lastMessage ? $this->prefix($lastMessage, $locked, $isGroup && $group !== null) : null;
 
             $rows[] = [
                 'key' => $key,
                 'conversation' => $conversation,
                 'status' => $statuses[$conversation->getKey()] ?? null,
                 'secret' => app(SecretChats::class)->isSecret($conversation->getKey()),
-                'group' => $isGroup ? $conversation->group : null,
-                'receiver' => match (true) {
-                    $isGroup => null,
-                    $conversation->isPrivate() => $conversation->peer_participant?->participantable,
-                    default => $viewer,
-                },
+                'group' => $group,
+                'receiver' => $receiver,
+                'title' => $group ? $group->name : $receiver?->wirechat_name,
+                'avatarUrl' => $group ? $group->coverImageUrl('small', $panel) : $receiver->wirechat_avatar_url ?? null,
                 'lastMessage' => $lastMessage,
-                'membershipLine' => $lastMessage ? app(MembershipMessages::class)->describe($lastMessage, $viewer) : null,
+                'membershipLine' => $membershipLine,
                 'muted' => Mute::active($conversation->getAttribute('viewer_muted_until')),
                 // Selected only where the panel has reply marks.
                 'owesReply' => isset($conversation->getAttributes()['viewer_owes_reply']),
@@ -91,11 +107,14 @@ class ChatListRowsPresenter
                 'showOnline' => $presence && $conversation->isPrivate(),
                 'showTyping' => $typing && ! $locked && ! $conversation->isSelfConversation(),
                 'locked' => $locked,
-                'attachmentLabel' => $locked ? null : $labels[$conversation->getKey()] ?? null,
+                'attachmentLabel' => $label,
                 'belongsToAuth' => $lastMessage?->belongsToAuth(),
-                'receipt' => in_array($conversation->getKey(), $own, true)
-                    ? MessageReceipts::state($marks[(string) $conversation->getKey()] ?? null, $lastMessage->created_at)
-                    : null,
+                'prefix' => $prefix,
+                'senderName' => $prefix === 'sender' ? $lastMessage->sendable?->wirechat_name : null,
+                'preview' => $lastMessage ? $this->preview($lastMessage, $locked, $label, $membershipLine) : null,
+                'receipt' => $receipt,
+                // A membership line has no ticks.
+                'showsReceipt' => $receipt !== null && ! $lastMessage->isMembershipMessage(),
                 'unreadIndicatorType' => $type,
                 // A marked chat with nothing new has no number to show, only the dot.
                 'showsUnreadCount' => $type === UnreadIndicatorType::Count && ! ($marked && $count === 0),
@@ -138,6 +157,30 @@ class ChatListRowsPresenter
         $found = app(Statuses::class)->forPeople($viewer, $peers);
 
         return array_filter(array_map(static fn (Model $peer): ?array => $found[PresenceAudience::key($peer)] ?? null, $peers));
+    }
+
+    /** @return 'you'|'sender'|'none'|null */
+    private function prefix(Message $message, bool $locked, bool $inGroup): ?string
+    {
+        return match (true) {
+            $locked || $message->isMembershipMessage() => 'none',
+            (bool) $message->belongsToAuth() => 'you',
+            $inGroup => 'sender',
+            default => null,
+        };
+    }
+
+    /** The line under the title. That of a chat with a PIN says nothing of the message. */
+    private function preview(Message $message, bool $locked, ?string $label, ?string $membershipLine): string
+    {
+        return (string) match (true) {
+            $locked => __('wirechat::chat_lock.locked'),
+            $message->body != '' => $message->body,
+            $message->isAttachment() => $label ?: '📎 '.__('wirechat::chats.labels.attachment'),
+            $message->isMembershipMessage() => $membershipLine,
+            isset($message->meta['service']) => '📌 '.__('wirechat::chat.pins.line'),
+            default => '',
+        };
     }
 
     /** When the last message was written, as short as the row has room for. */

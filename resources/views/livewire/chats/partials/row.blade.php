@@ -18,7 +18,7 @@
  <div class="relative shrink-0">
   <x-wirechat::avatar wire:key="chatslist-key-{{ $row['conversation']->id }}" disappearing="{{ $row['conversation']->hasDisappearingTurnedOn() }}"
    group="{{ $row['conversation']->isGroup() }}"
-   :src="$row['group'] ? $row['group']->coverImageUrl('small', $this->panel()) : $row['receiver']?->wirechat_avatar_url ?? null" class="w-12 h-12" />
+   :src="$row['avatarUrl']" class="w-12 h-12" />
   @if ($row['showOnline'])
    <span class="wc-online-dot" data-wc-online="{{ $row['conversation']->id }}" wire:ignore hidden></span>
   @endif
@@ -27,7 +27,7 @@
  <div class="flex min-w-0 flex-1 items-center gap-2">
   <div class="relative min-w-0 flex-1 overflow-hidden leading-5">
    <div class="flex gap-1 mb-0.5 w-full items-center">
-    <span class="truncate text-[15px] font-semibold text-zinc-900 dark:text-zinc-50">{{ $row['group'] ? $row['group']?->name : $row['receiver']?->wirechat_name }}</span>
+    <span class="truncate text-[15px] font-semibold text-zinc-900 dark:text-zinc-50">{{ $row['title'] }}</span>
     @if ($row['conversation']->isSelfConversation())
      <span class="text-[15px] font-medium dark:text-white">({{ __('wirechat::chats.labels.you') }})</span>
     @endif
