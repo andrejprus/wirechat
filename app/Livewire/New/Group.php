@@ -3,14 +3,13 @@
 namespace Wirechat\Wirechat\Livewire\New;
 
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use League\Flysystem\FilesystemException;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
-use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Actions\Groups\CreateGroup;
 use Wirechat\Wirechat\Http\Resources\WirechatUserResource;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
@@ -29,6 +28,8 @@ use Wirechat\Wirechat\Livewire\Concerns\ShowsPresence;
 use Wirechat\Wirechat\Livewire\Concerns\ValidatesGroupDetails;
 use Wirechat\Wirechat\Livewire\Concerns\ValidatesGroupPassword;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
+use Wirechat\Wirechat\Models\Group as ConversationGroup;
+use Wirechat\Wirechat\Models\Invite;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Rules\GroupDetails;
@@ -484,48 +485,24 @@ class Group extends ModalComponent
         $password = $this->sealedPassword !== null && $this->offersPassword()
             ? Crypt::decryptString($this->sealedPassword)
             : null;
-        $invite = null;
 
         // create group
-        $conversation = DB::connection(Wirechat::conversationModel()->getConnectionName())->transaction(function () use ($password, &$invite) {
-            $conversation = auth()->user()->createGroup($this->name, $this->description, $this->photo);
-
-            if ($this->encrypted) {
-                app(SecretChats::class)->markGroup($conversation->getKey());
-            }
-
-            if ($this->panel()->hasGroupRules() && app(GroupRules::class)->normalize($this->groupRules) !== null) {
-                $conversation->group->setRules($this->groupRules);
-            }
-
-            if ($this->allowedCountries !== []) {
-                $conversation->group->restrictToCountries($this->allowedCountries);
-            }
-
-            if ($this->chosenAge() !== null) {
-                $conversation->group->restrictToAge($this->chosenAge());
-            }
-
-            if ($password !== null) {
-                $conversation->group->setPassword($password);
-                $invite = $this->createInviteWithUniqueToken($conversation->group->inviteLinks(), $this->inviteAttributes([
-                    'created_by_id' => auth()->id(),
-                    'is_primary' => true,
-                ]));
-            }
-
-            // Add participants
-            foreach ($this->selectedMembers as $participant) {
-                // make sure user does not belong to conversation already
-                // mostly this is the auth user
-                $alreadyExists = $conversation->participants()->whereParticipantable($participant)->exists();
-                if (! $alreadyExists) {
-                    $conversation->addParticipant($participant);
-                }
-            }
-
-            return $conversation;
-        });
+        [$conversation, $invite] = app(CreateGroup::class)->handle(
+            auth()->user(),
+            $this->name,
+            $this->description,
+            $this->photo,
+            $this->selectedMembers,
+            encrypted: $this->encrypted,
+            rules: $this->panel()->hasGroupRules() ? $this->groupRules : null,
+            countries: $this->allowedCountries,
+            minimumAge: $this->chosenAge(),
+            password: $password,
+            invite: fn (ConversationGroup $group): Invite => $this->createInviteWithUniqueToken($group->inviteLinks(), $this->inviteAttributes([
+                'created_by_id' => auth()->id(),
+                'is_primary' => true,
+            ])),
+        );
 
         $this->notifyDone(__('wirechat::toasts.group_created'));
         $this->sealedPassword = null;
