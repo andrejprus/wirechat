@@ -83,9 +83,8 @@ $control-colors: (
 );
 
 $text-fields: ('.wc-input', '.wc-textarea');
-$boxed-controls: $text-fields;
 $toggles: ('.wc-checkbox', '.wc-radio');
-$controls: list.join($boxed-controls, $toggles, comma);
+$controls: list.join($text-fields, $toggles, comma);
 
 // Named media queries of on().
 $media: (
@@ -93,10 +92,7 @@ $media: (
     'hover': '(hover: hover)',
     'motion': '(prefers-reduced-motion: no-preference)',
     'reduced-motion': '(prefers-reduced-motion: reduce)',
-    'tablet': '(width >= #{$tablet})',
     'below-tablet': '(width < #{$tablet})',
-    'phone': '(max-width: #{$phone})',
-    'short': '(max-height: 32rem)',
 );
 
 // The package's own roots: the chat and its dialogs.
@@ -776,7 +772,7 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
     }
 
     /* Base styles for inputs, textareas, selects */
-    #{$boxed-controls} {
+    #{$text-fields} {
         @apply appearance-none p-0;
         background-color: var(--_wc-control-bg);
         border: 1px solid var(--_wc-control-border);
@@ -1544,11 +1540,8 @@ $gutter: 'max(1rem, (100% - var(--wc-settings-content-width, 42rem)) / 2)';
             width: $list-width !important;
             translate: none !important;
             opacity: 1 !important;
-            @apply border-e border-zinc-200 dark:border-zinc-800;
-        }
-
-        > div:first-child {
             z-index: 1;
+            @apply border-e border-zinc-200 dark:border-zinc-800;
         }
 
         > div:not(:first-child) {

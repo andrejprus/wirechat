@@ -971,10 +971,8 @@
         width: var(--wc-settings-list-width, 20rem) !important;
         translate: none !important;
         opacity: 1 !important;
-        @apply border-e border-zinc-200 dark:border-zinc-800;
-    }
-    [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]) > div:first-child {
         z-index: 1;
+        @apply border-e border-zinc-200 dark:border-zinc-800;
     }
     [data-wc-settings-window] :is(#chatsdrawer-container, [id^="chatsdrawer-container-"]):has(> div:first-child [data-wc-settings-index]) > div:not(:first-child) {
         inset-inline-start: var(--wc-settings-list-width, 20rem);
