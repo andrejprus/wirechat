@@ -144,6 +144,7 @@ class Announcements extends Component
     {
         $administrator = $this->administrator();
         $one = Announcement::query()->scopes(['draft'])->findOrFail($this->recordId($id));
+        $this->keepsTheStart($one);
         $this->confirmPassword($administrator, $this->password, 'password', 'announcement_sent');
         $one->forceFill(['sent_at' => now(), 'recipients' => $one->audienceQuery()->count()])->save();
         $journal->record($administrator, 'announcement_sent', $one, null, ['recipients' => $one->recipients, 'channels' => $one->channels]);
@@ -153,6 +154,21 @@ class Announcements extends Component
             DeliverAnnouncement::dispatch($one, $administrator)->delay($one->starts_at?->isFuture() ? $one->starts_at : null);
         }
         $this->notifyRecorded('announcement_sent');
+    }
+
+    /**
+     * A queue that works right after the response ignores a delay: a chat message or
+     * a letter meant for later would go out at once. Such a start is refused there.
+     */
+    private function keepsTheStart(Announcement $one): void
+    {
+        $driver = config('queue.connections.'.config('queue.default').'.driver');
+
+        if (in_array($driver, ['sync', 'deferred', 'background'], true)
+            && $one->starts_at?->isFuture()
+            && array_intersect($one->channels, ['chat', 'mail']) !== []) {
+            throw ValidationException::withMessages(['password' => __('validation.prohibited', ['attribute' => __('account::announcements.columns.starts')])]);
+        }
     }
 
     /** Ends a banner, or throws a draft away. */
