@@ -94,7 +94,7 @@ class SettingsCatalogue
             'journal.retention_days' => $int('moderation', 0, 0, 36500),
             'journal.mail_dangerous' => $bool('moderation', false),
 
-            'security.two_factor' => $choice('security', 'off', ['off', 'optional', 'staff']),
+            'security.two_factor' => $choice('security', TwoFactorPolicy::Off->value, array_column(TwoFactorPolicy::cases(), 'value')),
             'security.idle_minutes' => $int('security', 0, 0, 1440),
             'security.admin_ips' => $text('security', 'list', []),
             'security.second_approval' => $bool('security', false),

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Admin\SessionRegistry;
 use App\Admin\TwoFactor;
+use App\Admin\TwoFactorPolicy;
 use App\Auth\SignInLocks;
 use App\Moderation\SecurityNotice;
 use App\Services\Admin\Settings;
@@ -23,7 +24,7 @@ class TwoFactorController extends AuthController
 
     public function show(Request $request): View|RedirectResponse
     {
-        abort_if($this->settings->get('security.two_factor', 'off') === 'off', 404);
+        abort_if(TwoFactorPolicy::current($this->settings) === TwoFactorPolicy::Off, 404);
         $user = $request->user();
         $enabled = $this->twoFactor->enabled($user);
         $passed = $request->session()->get('two_factor_passed') === $user->getKey();
@@ -51,7 +52,7 @@ class TwoFactorController extends AuthController
 
     public function store(Request $request, SignInLocks $locks, SessionRegistry $sessions): RedirectResponse
     {
-        abort_if($this->settings->get('security.two_factor', 'off') === 'off', 404);
+        abort_if(TwoFactorPolicy::current($this->settings) === TwoFactorPolicy::Off, 404);
         $user = $request->user();
         $enabled = $this->twoFactor->enabled($user);
         abort_unless($enabled || $user->hasVerifiedEmail(), 403);

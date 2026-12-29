@@ -2,6 +2,7 @@
 
 namespace App\View\Composers;
 
+use App\Admin\TwoFactorPolicy;
 use App\Android\Release;
 use App\Models\User;
 use App\Services\Admin\Settings;
@@ -26,7 +27,7 @@ class AuthProfileEntry
             'preferencesView' => 'app::settings.preferences',
             'footerView' => 'app::settings.logout',
             'footnoteView' => 'app::settings.version',
-            'twoFactorOn' => app(Settings::class)->get('security.two_factor', 'off') !== 'off',
+            'twoFactorOn' => TwoFactorPolicy::current(app(Settings::class)) !== TwoFactorPolicy::Off,
         ]);
     }
 }

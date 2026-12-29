@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Admin\SettingsCatalogue;
 use App\Admin\TwoFactor;
+use App\Admin\TwoFactorPolicy;
 use App\Http\Middleware\SetLocale;
 use App\Livewire\Admin\Concerns\AuthorizesAdministrator;
 use App\Livewire\Admin\Concerns\ConfirmsPassword;
@@ -323,7 +324,7 @@ class Settings extends Component
             throw ValidationException::withMessages(['form.security__admin_ips' => __('account::settings.own_ip', ['ip' => request()->ip()])]);
         }
 
-        if (($changes['security.two_factor'] ?? null) === 'staff' && ! app(TwoFactor::class)->enabled($administrator)) {
+        if (($changes['security.two_factor'] ?? null) === TwoFactorPolicy::Staff->value && ! app(TwoFactor::class)->enabled($administrator)) {
             throw ValidationException::withMessages(['form.security__two_factor' => __('account::settings.own_two_factor')]);
         }
     }

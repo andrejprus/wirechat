@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Admin\TwoFactor;
+use App\Admin\TwoFactorPolicy;
 use App\Models\User;
 use App\Services\Admin\Settings;
 use Closure;
@@ -71,9 +72,9 @@ class EnforceSiteSettings
     /** Off by default, and then costs nothing: an account with it on enters a code once per session. */
     private function secondFactor(Request $request, User $user): ?Response
     {
-        $mode = $this->settings->get('security.two_factor', 'off');
+        $policy = TwoFactorPolicy::current($this->settings);
 
-        if ($mode === 'off' || ! $request->hasSession() || $request->is('two-factor', 'logout', 'locale*')
+        if ($policy === TwoFactorPolicy::Off || ! $request->hasSession() || $request->is('two-factor', 'logout', 'locale*')
             || $request->session()->get('two_factor_passed') === $user->getKey()) {
             return null;
         }
@@ -83,7 +84,7 @@ class EnforceSiteSettings
         }
 
         // Staff set it up before they reach the administration.
-        if ($mode === 'staff' && $user->isStaff() && $request->is('admin', 'admin/*')) {
+        if ($policy === TwoFactorPolicy::Staff && $user->isStaff() && $request->is('admin', 'admin/*')) {
             return redirect()->guest(route('two-factor'));
         }
 
