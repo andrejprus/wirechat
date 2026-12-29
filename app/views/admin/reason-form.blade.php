@@ -1,5 +1,5 @@
 @if ($this->editing === null)
-    <x-wirechat::button size="sm" variant="primary" icon="plus" class="self-start" wire:click="edit('')">{{ __('account::reasons_admin.create') }}</x-wirechat::button>
+    <x-wirechat::button size="sm" variant="primary" icon="plus" class="mx-4 self-start" wire:click="edit('')">{{ __('account::reasons_admin.create') }}</x-wirechat::button>
 @endif
 @if ($this->editing !== null)
     <form wire:submit="save" wire:key="reason-form-{{ $this->editing }}">
@@ -23,7 +23,7 @@
                     </x-wirechat::select>
                 </x-wirechat::field>
             </div>
-            <div wire:key="reason-texts-{{ $this->language }}" class="flex max-w-3xl flex-col gap-3">
+            <div wire:key="reason-texts-{{ $this->language }}" class="flex min-w-0 flex-col gap-3">
                 @include('app::admin.field', ['name' => 'names.'.$this->language, 'label' => __('account::reasons_admin.name'), 'long' => false])
                 @include('app::admin.field', ['name' => 'texts.'.$this->language, 'label' => __('account::reasons_admin.text'), 'long' => true])
             </div>
@@ -46,7 +46,7 @@
                     <x-wirechat::check wire:key="flag-{{ $flag }}" wire:model="form.{{ $flag }}">{{ __('account::reasons_admin.'.$flag) }}</x-wirechat::check>
                 @endforeach
             </div>
-            <div class="flex flex-wrap gap-2">
+            <div class="wc-bar">
                 <x-wirechat::button type="submit" size="sm" variant="primary" icon="check" wire:loading.attr="disabled">{{ __('account::usercard.save') }}</x-wirechat::button>
                 <x-wirechat::button size="sm" icon="x" wire:click="cancel">{{ __('account::announcements.cancel') }}</x-wirechat::button>
             </div>

@@ -979,9 +979,18 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
     td.wc-table-main,
     td.wc-table-actions {
         display: table-cell;
-        padding: 0.625rem 0.4rem;
-        vertical-align: top;
+        padding: 0.25rem 0.5rem;
+        vertical-align: middle;
         text-align: start;
+        white-space: nowrap;
+
+        &:first-child {
+            padding-inline-start: 1rem;
+        }
+
+        &:last-child {
+            padding-inline-end: 1rem;
+        }
     }
 
     td[data-label]::before {
@@ -989,6 +998,7 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
     }
 
     th {
+        padding-block: 0.5rem;
         font-size: var(--text-xs);
         font-weight: 500;
         color: var(--color-zinc-500);
@@ -1008,22 +1018,63 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         }
     }
 
-    .wc-table-main {
-        width: 16rem;
-        min-width: 11.5rem;
-    }
-
+    // The buttons stay in reach while the other columns scroll under them.
     .wc-table-actions {
+        position: sticky;
+        inset-inline-end: 0;
+        z-index: 1;
         width: 1%;
+        background: var(--color-white);
+        border-inline-start: 1px solid var(--color-zinc-200);
+
+        @include dark {
+            background: var(--color-zinc-900);
+            border-color: var(--color-zinc-800);
+        }
     }
 
     td.wc-table-actions > div {
         justify-content: flex-end;
-        white-space: nowrap;
     }
 
-    .wc-table-value {
-        overflow-wrap: break-word;
+    tr.wc-table-detail > td {
+        padding-block: 0.5rem 1rem;
+        white-space: normal;
+    }
+
+    // The whole record on one line: name, what it is, whom it names, its states.
+    .wc-table-about {
+        flex-direction: row;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .wc-table-links {
+        width: auto;
+        flex-direction: row;
+        align-items: center;
+        gap: 0.75rem;
+
+        > * {
+            min-width: min-content !important;
+        }
+    }
+
+    // A long text gives way before the table scrolls, but never below a readable start.
+    // A date stays whole: without its time it says too little.
+    .wc-cut-long:not(.wc-cut-time) {
+        display: grid;
+        grid-template-columns: minmax(8rem, max-content);
+
+        > span {
+            max-width: max(26rem, 40cqw);
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+
+    .wc-table-links .wc-cut-long:not(.wc-cut-time) {
+        grid-template-columns: minmax(5rem, max-content);
     }
 }
 
@@ -1053,6 +1104,65 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
             min-width: 6rem;
             font-size: var(--text-sm);
             font-weight: 400;
+        }
+
+        [data-wc-button] {
+            white-space: nowrap;
+        }
+    }
+
+    // A value on one line. What does not fit ends in an ellipsis; the title has all of it.
+    .wc-cut {
+        display: block;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    // Buttons and short texts side by side. A bar too long for its box scrolls in itself;
+    // the padding leaves room for the focus ring.
+    .wc-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 0;
+        margin: -0.25rem;
+        padding: 0.25rem;
+        overflow-x: auto;
+        scrollbar-width: thin;
+
+        > * {
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+    }
+
+    // One entry of a list inside a card.
+    .wc-entry {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem 0.75rem;
+        min-width: 0;
+        min-height: 2.75rem;
+        padding-block: 0.25rem;
+        white-space: nowrap;
+    }
+
+    // Blocks side by side with one hairline between them.
+    .wc-columns {
+        display: grid;
+        gap: 1px;
+        min-width: 0;
+        overflow: clip;
+
+        > * {
+            min-width: 0;
+            box-shadow: 0 0 0 1px var(--color-zinc-200);
+
+            @include dark {
+                box-shadow: 0 0 0 1px var(--color-zinc-800);
+            }
         }
     }
 
@@ -1089,7 +1199,7 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             column-gap: 1rem;
-            padding: 0.75rem;
+            padding: 0.75rem 1rem;
         }
 
         tbody > tr + tr:not(.wc-table-detail) {
@@ -1119,6 +1229,11 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
             }
         }
 
+        // Too long for half a phone.
+        td:has(> .wc-cut-long) {
+            grid-column: 1 / -1;
+        }
+
         td[data-empty] {
             display: none;
         }
@@ -1137,45 +1252,130 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
             grid-column: 1 / -1;
         }
 
-        td.wc-table-actions > div {
-            flex-wrap: wrap;
+        .wc-table-about {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            gap: 0.25rem;
+            min-width: 0;
+        }
+
+        .wc-table-links {
+            display: flex;
+            flex-direction: column;
+            align-items: start;
+            gap: 0.25rem;
+            width: 100%;
         }
 
         .wc-table-value {
-            display: block;
-            min-width: 0;
-            white-space: pre-line;
-            overflow-wrap: anywhere;
             font-variant-numeric: tabular-nums;
         }
     }
 
-    @container (min-width: 48rem) {
-        .wc-table:not(:has(thead th:nth-child(10))) {
+    @container (min-width: 44rem) {
+        .wc-table {
             @include wc-table-rows;
         }
-    }
 
-    // Ten columns and more need a wide screen. Below it such a record stays a
-    // card, with as many facts abreast as the box takes.
-    @container (min-width: 48rem) and (max-width: 87.99rem) {
-        .wc-table:has(thead th:nth-child(10)) > tbody > tr {
-            grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-        }
-    }
-
-    @container (min-width: 88rem) {
-        .wc-table:has(thead th:nth-child(10)) {
-            @include wc-table-rows;
-        }
-    }
-
-    @container (min-width: 48rem) {
         // What opens under a row is as wide as the box, not as the table.
         .wc-table-pane {
             position: sticky;
-            left: 0.75rem;
-            width: calc(100cqw - 1.5rem);
+            left: 1rem;
+            width: calc(100cqw - 2rem);
+        }
+    }
+
+    // On a phone an entry of a list stacks its parts, each of them on one line.
+    @container (max-width: 36rem) {
+        .wc-entry {
+            flex-wrap: wrap;
+
+            > * {
+                max-width: 100%;
+            }
+
+            > .flex-1 {
+                flex-basis: auto !important;
+            }
+        }
+    }
+}
+
+/* The administration pages reach from the menu to the edge of the window: their blocks have
+   no sides of their own, and what stands outside a block keeps the inner padding of one.
+   The sheet that looks at one record keeps its cards. */
+[data-wc-content] {
+    .wc-block:not(.wc-sheet *, .wc-block *) {
+        border-inline: 0;
+        border-radius: 0;
+
+        > summary {
+            border-radius: 0;
+        }
+    }
+
+    .wc-columns > .wc-block {
+        border: 0;
+    }
+
+    .wc-gutter:not(.wc-sheet *, .wc-block *) {
+        padding-inline: 1rem;
+    }
+
+    [data-wc-skeleton="page"] > div > div {
+        max-width: none;
+    }
+}
+
+// The buttons of a row as pictures alone. Their names stay in the titles and for readers.
+@mixin wc-table-pictures {
+    .wc-table-action {
+        width: 2.25rem;
+        height: 2.25rem;
+        padding: 0;
+
+        .wc-glyph {
+            margin: 0;
+        }
+    }
+
+    .wc-table-action-name {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}
+
+.wc-table:has(thead th:nth-child(9)) {
+    @include wc-table-pictures;
+}
+
+@container (max-width: 87.99rem) {
+    .wc-table:has(td.wc-table-actions > div > :nth-child(4)) {
+        @include wc-table-pictures;
+    }
+}
+
+/* A setting on a wide screen: its name, its control and what it is now, on one line. */
+@container (min-width: 72rem) {
+    .wc-setting > :is(label, div):not(:has(> input[type="checkbox"])) {
+        flex-direction: row;
+        align-items: center;
+        gap: 1rem;
+
+        > :first-child {
+            flex: none;
+            width: 40%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        > :nth-child(2) {
+            flex: 1;
         }
     }
 }

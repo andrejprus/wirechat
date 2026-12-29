@@ -3,12 +3,12 @@
 </x-wirechat::card>
 
 @if ($this->editingId === null)
-    <x-wirechat::button size="sm" variant="primary" icon="plus" class="self-start" wire:click="edit(0)">{{ __('account::announcements.create') }}</x-wirechat::button>
+    <x-wirechat::button size="sm" variant="primary" icon="plus" class="mx-4 self-start" wire:click="edit(0)">{{ __('account::announcements.create') }}</x-wirechat::button>
 @else
     <form wire:submit="save" class="text-sm">
         <x-wirechat::card :title="$this->editingId === 0 ? __('account::announcements.create') : __('account::roles.edit')" icon="megaphone">
-            <div class="flex max-w-3xl flex-col gap-3">
-                <div class="max-w-xs">
+            <div class="flex min-w-0 flex-col gap-3">
+                <div class="w-full max-w-xs">
                     <x-wirechat::field :label="__('account::announcements.language')">
                         <x-wirechat::select glyph="globe" wire:model.live="language">
                             @foreach ($locales as $code => $label)
@@ -23,7 +23,7 @@
                 </div>
                 @error('titles.*') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
                 @error('bodies.*') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
-                <div class="grid gap-3 @lg:grid-cols-2">
+                <div class="grid gap-3 @lg:grid-cols-2 @4xl:grid-cols-3 @7xl:grid-cols-5">
                     <x-wirechat::field :label="__('account::announcements.columns.audience')">
                         <x-wirechat::select glyph="users" :glyphs="$adminGlyphs" wire:model="form.audience">
                             @foreach (['all', 'locale', 'country', 'group'] as $audience)
@@ -42,7 +42,7 @@
                     @include('app::admin.field', ['name' => 'form.starts', 'label' => __('account::announcements.columns.starts'), 'long' => false, 'inputType' => 'datetime-local'])
                     @include('app::admin.field', ['name' => 'form.ends', 'label' => __('account::announcements.columns.ends'), 'long' => false, 'inputType' => 'datetime-local'])
                 </div>
-                <fieldset class="flex flex-wrap gap-x-4 gap-y-2">
+                <fieldset class="flex gap-x-4">
                     <legend class="mb-2 font-medium">{{ __('account::announcements.columns.channels') }}</legend>
                     @foreach (['banner', 'chat', 'mail'] as $channel)
                         <x-wirechat::check value="{{ $channel }}" wire:model="channels">{{ __('account::announcements.channels.'.$channel) }}</x-wirechat::check>
@@ -50,7 +50,7 @@
                 </fieldset>
                 @error('channels') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
                 <x-wirechat::check wire:model="form.needs_confirmation">{{ __('account::announcements.needs_confirmation') }}</x-wirechat::check>
-                <div class="flex flex-wrap gap-2">
+                <div class="wc-bar">
                     <x-wirechat::button type="submit" size="sm" variant="primary" icon="check" wire:loading.attr="disabled">{{ __('account::usercard.save') }}</x-wirechat::button>
                     <x-wirechat::button size="sm" icon="x" wire:click="cancel">{{ __('account::announcements.cancel') }}</x-wirechat::button>
                 </div>

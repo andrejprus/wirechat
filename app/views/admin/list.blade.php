@@ -4,29 +4,31 @@
     @endisset
 
     <div class="flex min-w-0 flex-col gap-3">
-        <div class="flex flex-wrap items-end gap-2">
-            <div class="min-w-56 flex-1">
+        <div class="flex min-w-0 flex-col gap-2 px-4 @2xl:flex-row @2xl:items-center">
+            <div class="min-w-0 @2xl:flex-1">
                 @include('app::admin.search', ['label' => $searchLabel])
             </div>
-            <x-wirechat::field :label="__('account::usercard.sort')" class="flex-row items-center [&>span]:whitespace-nowrap">
-                <x-wirechat::select glyph="sliders" wire:model.live="sort">
-                    @foreach ($sorts as $value => $option)
-                        <option value="{{ $value }}">{{ $option }}</option>
-                    @endforeach
-                </x-wirechat::select>
-            </x-wirechat::field>
-            <x-wirechat::field :label="__('account::usercard.per_page')" class="flex-row items-center [&>span]:whitespace-nowrap">
-                <x-wirechat::select glyph="list" wire:model.live.number="perPage">
-                    @foreach ($sizes as $value)
-                        <option value="{{ $value }}">{{ $value }}</option>
-                    @endforeach
-                </x-wirechat::select>
-            </x-wirechat::field>
+            <div class="flex min-w-0 items-center gap-2">
+                <x-wirechat::field :label="__('account::usercard.sort')" class="min-w-0 flex-1 flex-row items-center @2xl:flex-none [&>span]:whitespace-nowrap @max-md:[&>span]:sr-only">
+                    <x-wirechat::select glyph="sliders" wire:model.live="sort">
+                        @foreach ($sorts as $value => $option)
+                            <option value="{{ $value }}">{{ $option }}</option>
+                        @endforeach
+                    </x-wirechat::select>
+                </x-wirechat::field>
+                <x-wirechat::field :label="__('account::usercard.per_page')" class="shrink-0 flex-row items-center [&>span]:whitespace-nowrap @max-md:[&>span]:sr-only">
+                    <x-wirechat::select glyph="list" wire:model.live.number="perPage">
+                        @foreach ($sizes as $value)
+                            <option value="{{ $value }}">{{ $value }}</option>
+                        @endforeach
+                    </x-wirechat::select>
+                </x-wirechat::field>
+            </div>
         </div>
 
         @if ($fields)
             <x-wirechat::disclosure :title="__('account::lists.filters')" icon="sliders" :count="$applied" :open="$applied > 0" wire:key="list-filters">
-                <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-3">
+                <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-3 [&_label>span]:truncate">
                     @foreach ($fields as $name => $field)
                         <x-wirechat::field :label="$field['label']" wire:key="filter-{{ $name }}">
                             @if ($field['type'] === 'select')
@@ -47,7 +49,7 @@
 
         <x-wirechat::disclosure :title="__('account::lists.views')" icon="list" wire:key="list-views">
             @if ($columns)
-                <fieldset class="flex flex-wrap gap-x-4 gap-y-2">
+                <fieldset class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] gap-x-4 gap-y-1 [&_label>span]:truncate">
                     <legend class="mb-2 text-sm text-zinc-500 dark:text-zinc-400">{{ __('account::lists.hide_columns') }}</legend>
                     @foreach ($columns as $column => $label)
                         <x-wirechat::check value="{{ $column }}" wire:model.live="hidden">{{ $label }}</x-wirechat::check>
@@ -55,7 +57,7 @@
                 </fieldset>
             @endif
             @if ($views)
-                <ul class="flex flex-wrap gap-2">
+                <ul class="wc-bar">
                     @foreach ($views as $id => $name)
                         <li wire:key="view-{{ $id }}" class="flex items-center gap-1">
                             <x-wirechat::button size="sm" icon="list" wire:click="applyView({{ $id }})" dir="auto">{{ $name }}</x-wirechat::button>
@@ -64,8 +66,8 @@
                     @endforeach
                 </ul>
             @endif
-            <form wire:submit="saveView" class="flex flex-wrap items-end gap-2">
-                <div class="w-full max-w-xs">
+            <form wire:submit="saveView" class="flex items-end gap-2">
+                <div class="w-full max-w-xs min-w-0">
                     @include('app::admin.field', ['name' => 'viewName', 'label' => __('account::lists.view_name'), 'long' => false])
                 </div>
                 <x-wirechat::button type="submit" size="sm" icon="check" wire:loading.attr="disabled" class="min-h-10">{{ __('account::lists.save_view') }}</x-wirechat::button>
@@ -75,7 +77,7 @@
 
     <x-wirechat::card flush class="overflow-clip">
         @if (($bulkActions && $rows) || $narrowed)
-            <div class="flex min-h-14 flex-wrap items-center gap-2 border-b border-zinc-200 px-3 py-2 text-sm dark:border-zinc-800">
+            <div class="wc-bar m-0 min-h-14 border-b border-zinc-200 px-4 py-2 text-sm dark:border-zinc-800">
                 @if ($bulkActions && $rows)
                     <x-wirechat::button size="sm" variant="subtle" icon="select" wire:click="selectPage">{{ __('account::lists.select_page') }}</x-wirechat::button>
                 @endif
@@ -113,29 +115,28 @@
                         @foreach ($rows as $row)
                             <tr role="row" wire:key="row-{{ $row['id'] }}" dusk="admin-row-{{ $row['id'] }}">
                                 <td role="cell" class="wc-table-main">
-                                    <div class="flex items-start gap-3">
+                                    <div class="flex min-w-0 items-center gap-3">
                                         @if ($bulkActions)
-                                            <x-wirechat::checkbox value="{{ $row['id'] }}" wire:model.live="selected" aria-label="{{ __('account::lists.select', ['name' => $row['title']]) }}"
-                                                class="mt-2" />
+                                            <x-wirechat::checkbox value="{{ $row['id'] }}" wire:model.live="selected" aria-label="{{ __('account::lists.select', ['name' => $row['title']]) }}" />
                                         @endif
                                         @isset($row['avatar'])
                                             <x-wirechat::avatar :src="$row['avatar']['src']" :group="$row['avatar']['group']" class="size-9" />
                                         @else
                                             <x-wirechat::icon-box :icon="$row['icon'] ?? 'file'" class="size-9" />
                                         @endisset
-                                        <div class="flex min-w-0 flex-1 flex-col items-start gap-1 wrap-anywhere">
-                                            <p class="font-semibold" dir="auto">
+                                        <div class="wc-table-about">
+                                            <p class="max-w-full font-semibold" dir="auto">
                                                 @if ($row['url'] ?? null)
-                                                    <x-wirechat::link :href="$row['url']" class="rounded underline-offset-2 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-primary-500">{{ $row['title'] }}</x-wirechat::link>
+                                                    <x-wirechat::link :href="$row['url']" class="block rounded underline-offset-2 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-primary-500"><x-wirechat::line :value="$row['title']" /></x-wirechat::link>
                                                 @else
-                                                    {{ $row['title'] }}
+                                                    <x-wirechat::line :value="$row['title']" />
                                                 @endif
                                             </p>
                                             @if ($row['showSubtitle'])
-                                                <p class="text-zinc-500 dark:text-zinc-400" dir="auto">{{ $row['subtitle'] }}</p>
+                                                <p class="max-w-full text-zinc-500 dark:text-zinc-400" dir="auto"><x-wirechat::line :value="$row['subtitle']" /></p>
                                             @endif
                                             @if ($row['links'] ?? [])
-                                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                                                <div class="wc-table-links">
                                                     @foreach ($row['links'] as $ref)
                                                         @unless ($ref && $ref['label'] === $row['title'] && ($row['actions'] ?? []))
                                                             @include('app::admin.ref')
@@ -144,7 +145,7 @@
                                                 </div>
                                             @endif
                                             @if ($row['badges'] ?? [])
-                                                <p class="flex flex-wrap gap-1">
+                                                <p class="flex max-w-full gap-1">
                                                     @foreach ($row['badges'] as $badge)
                                                         <x-wirechat::badge :tone="$badge['tone']" :icon="$badge['icon']">{{ $badge['label'] }}</x-wirechat::badge>
                                                     @endforeach
@@ -155,22 +156,22 @@
                                 </td>
                                 @foreach ($shown as $column => $label)
                                     <td role="cell" wire:key="cell-{{ $column }}" data-label="{{ $label }}" @if (blank($row['cells'][$column] ?? null)) data-empty @endif>
-                                        <span class="wc-table-value" dir="auto">{{ filled($row['cells'][$column] ?? null) ? $row['cells'][$column] : '—' }}</span>
+                                        <x-wirechat::line :value="filled($row['cells'][$column] ?? null) ? $row['cells'][$column] : '—'" class="wc-table-value" dir="auto" />
                                     </td>
                                 @endforeach
                                 <td role="cell" class="wc-table-actions">
                                     <div class="flex items-center gap-1.5">
                                         @if ($peekKind)
                                             <x-wirechat::button variant="icon" icon="info" wire:click="$dispatch('admin-peek', { kind: '{{ $peekKind }}', record: '{{ $row['id'] }}' })"
-                                                aria-label="{{ __('account::extras.peek') }}: {{ $row['title'] }}" title="{{ __('account::extras.peek') }}"></x-wirechat::button>
+                                                aria-label="{{ __('account::extras.peek') }}: {{ $row['title'] }}" title="{{ __('account::extras.peek') }}" class="size-9! pointer-coarse:size-11!"></x-wirechat::button>
                                         @endif
                                         @foreach ($row['actions'] ?? [] as $action)
                                             @if ($action['href'] ?? null)
-                                                <x-wirechat::link :href="$action['href']" class="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700 dark:hover:bg-zinc-800">
-                                                    <x-wirechat::glyph :name="$action['icon']" />{{ $action['label'] }}
+                                                <x-wirechat::link :href="$action['href']" title="{{ $action['label'] }}" class="wc-table-action relative inline-flex min-w-0 items-center justify-center gap-1 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-zinc-700 dark:hover:bg-zinc-800">
+                                                    <x-wirechat::glyph :name="$action['icon']" /><span class="wc-table-action-name truncate">{{ $action['label'] }}</span>
                                                 </x-wirechat::link>
                                             @else
-                                                <x-wirechat::button size="sm" :variant="($action['danger'] ?? false) ? 'danger' : 'default'" :icon="$action['icon']" wire:click="{{ $action['click'] }}" wire:loading.attr="disabled" :wire:confirm="$action['confirm'] ?? null" :data-wc-danger="($action['danger'] ?? false) ?: null">{{ $action['label'] }}</x-wirechat::button>
+                                                <x-wirechat::button size="sm" :variant="($action['danger'] ?? false) ? 'danger' : 'default'" :icon="$action['icon']" wire:click="{{ $action['click'] }}" wire:loading.attr="disabled" :wire:confirm="$action['confirm'] ?? null" title="{{ $action['label'] }}" class="wc-table-action min-w-0" :data-wc-danger="($action['danger'] ?? false) ?: null"><span class="wc-table-action-name truncate">{{ $action['label'] }}</span></x-wirechat::button>
                                             @endif
                                         @endforeach
                                     </div>

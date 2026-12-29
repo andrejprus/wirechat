@@ -1,4 +1,4 @@
-<div class="flex min-w-0 flex-col gap-4 text-sm wrap-anywhere">
+<div class="flex min-w-0 flex-col gap-4 text-sm">
     @include('app::admin.loading', ['target' => 'back, show', 'except' => 'back, show'])
     <div wire:loading.delay.remove wire:target="back, show" class="flex min-w-0 flex-col gap-4">
         <x-wirechat::subject-header :title="__('account::reports.number', ['number' => $report->id])">
@@ -11,7 +11,7 @@
             @include('app::admin.busy')
         @endif
 
-        <div @class(['grid min-w-0 items-start gap-4', '@5xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]' => $canHandle])>
+        <div @class(['wc-columns', '@5xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]' => $canHandle])>
             <div class="flex min-w-0 flex-col gap-4">
                 <x-wirechat::card>
                     <x-wirechat::facts>
@@ -21,15 +21,15 @@
                         @foreach ($people as $label => $ref)
                             <x-wirechat::fact :label="$label" wire:key="person-{{ $loop->index }}">@include('app::admin.ref')</x-wirechat::fact>
                         @endforeach
-                        <x-wirechat::fact :label="__('account::lists.kind')">{{ __('account::reports.targets.'.$report->target_type) }}</x-wirechat::fact>
+                        <x-wirechat::fact :label="__('account::lists.kind')" :value="__('account::reports.targets.'.$report->target_type)" />
                         @foreach ($outcome as $label => $value)
-                            <x-wirechat::fact :label="$label" wire:key="outcome-{{ $loop->index }}">{{ $value }}</x-wirechat::fact>
+                            <x-wirechat::fact :label="$label" wire:key="outcome-{{ $loop->index }}" :value="$value" />
                         @endforeach
                         @unless (isset($people[__('account::restrictions.reason')]))
-                            <x-wirechat::fact :label="__('account::restrictions.reason')">{{ $reason }}</x-wirechat::fact>
+                            <x-wirechat::fact :label="__('account::restrictions.reason')" :value="$reason" />
                         @endunless
-                        <x-wirechat::fact :label="__('account::reports.columns.created')">{{ $created }}</x-wirechat::fact>
-                        <x-wirechat::fact :label="__('account::reports.unfounded_count')">{{ $unfoundedCount }}</x-wirechat::fact>
+                        <x-wirechat::fact :label="__('account::reports.columns.created')" :value="$created" />
+                        <x-wirechat::fact :label="__('account::reports.unfounded_count')" :value="$unfoundedCount" />
                     </x-wirechat::facts>
                     @if ($report->reported_group_id)
                         <x-wirechat::link :href="route('admin.groups', ['open' => $report->reported_group_id])" class="inline-flex items-center gap-1 self-start underline"><x-wirechat::glyph name="users" />{{ __('account::reports.targets.group') }}</x-wirechat::link>
@@ -38,10 +38,10 @@
 
                 <x-wirechat::card :title="__('account::reports.attached')" icon="file">
                     @if ($report->comment)
-                        <p class="whitespace-pre-line" dir="auto">{{ $report->comment }}</p>
+                        <p class="wrap-anywhere whitespace-pre-line" dir="auto">{{ $report->comment }}</p>
                     @endif
                     @if ($report->excerpt)
-                        <blockquote class="whitespace-pre-line rounded-lg bg-zinc-100 px-3 py-2 dark:bg-zinc-800" dir="auto">{{ $report->excerpt }}</blockquote>
+                        <blockquote class="wrap-anywhere whitespace-pre-line rounded-lg bg-zinc-100 px-3 py-2 dark:bg-zinc-800" dir="auto">{{ $report->excerpt }}</blockquote>
                     @endif
                     @if ($report->screenshot_path)
                         <x-wirechat::link :href="route('admin.report-file', $report->id)" class="inline-flex items-center gap-1 self-start underline"><x-wirechat::glyph name="download" />{{ __('account::reports.screenshot') }}</x-wirechat::link>
@@ -52,10 +52,10 @@
                 </x-wirechat::card>
 
                 <x-wirechat::card :title="__('account::reports.similar')" icon="list">
-                    <ul class="flex flex-col items-start gap-2">
+                    <ul class="flex min-w-0 flex-col gap-2">
                         @forelse ($similar as $other)
-                            <li wire:key="similar-{{ $other['id'] }}">
-                                <x-wirechat::button size="sm" icon="flag" wire:click="show({{ $other['id'] }})">#{{ $other['id'] }}, {{ $other['reason'] }}, {{ __('account::reports.statuses.'.$other['status']) }}, {{ $other['at'] }}</x-wirechat::button>
+                            <li wire:key="similar-{{ $other['id'] }}" class="flex min-w-0">
+                                <x-wirechat::button size="sm" icon="flag" class="min-w-0" wire:click="show({{ $other['id'] }})" title="#{{ $other['id'] }}, {{ $other['reason'] }}, {{ __('account::reports.statuses.'.$other['status']) }}, {{ $other['at'] }}"><span class="truncate">#{{ $other['id'] }}, {{ $other['reason'] }}, {{ __('account::reports.statuses.'.$other['status']) }}, {{ $other['at'] }}</span></x-wirechat::button>
                             </li>
                         @empty
                             <li class="text-zinc-500 dark:text-zinc-400">{{ __('account::admin.empty') }}</li>
@@ -66,9 +66,9 @@
                 <x-wirechat::card :title="__('account::reports.history')" icon="shield">
                     <ul class="divide-y divide-zinc-200 dark:divide-zinc-800">
                         @forelse ($history as $case)
-                            <li class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+                            <li class="wc-entry">
                                 @include('app::admin.ref', ['ref' => $case['ref']])
-                                <span>{{ __('account::restrictions.types.'.$case['type']) }}, {{ $case['reason'] }}, {{ $case['at'] }}</span>
+                                <span class="flex-1 truncate" title="{{ __('account::restrictions.types.'.$case['type']) }}, {{ $case['reason'] }}, {{ $case['at'] }}">{{ __('account::restrictions.types.'.$case['type']) }}, {{ $case['reason'] }}, {{ $case['at'] }}</span>
                             </li>
                         @empty
                             <li class="py-2 text-zinc-500 dark:text-zinc-400">{{ __('account::admin.empty') }}</li>

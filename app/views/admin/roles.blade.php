@@ -20,11 +20,11 @@
 </x-wirechat::card>
 
 @if ($this->editingId === null)
-    <x-wirechat::button size="sm" variant="primary" icon="plus" class="self-start" wire:click="edit(0)">{{ __('account::roles.create') }}</x-wirechat::button>
+    <x-wirechat::button size="sm" variant="primary" icon="plus" class="mx-4 self-start" wire:click="edit(0)">{{ __('account::roles.create') }}</x-wirechat::button>
 @else
     <form wire:submit="saveRole">
         <x-wirechat::card :title="$this->editingId === 0 ? __('account::roles.create') : __('account::roles.edit')" icon="shield">
-            <div class="flex max-w-2xl flex-col gap-3">
+            <div class="grid min-w-0 items-start gap-3 @4xl:grid-cols-2">
                 @if ($editingCustom)
                     @include('app::admin.field', ['name' => 'form.name', 'label' => __('account::roles.name'), 'long' => false])
                 @endif

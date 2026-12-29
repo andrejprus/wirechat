@@ -20,7 +20,7 @@
 @if ($this->removingId === $group['id'])
     @include('app::admin.remove-group')
 @endif
-<div class="flex gap-1 overflow-x-auto border-b border-zinc-200 pb-2 text-sm dark:border-zinc-800">
+<div class="wc-bar m-0 gap-1 border-b border-zinc-200 px-1 pb-2 text-sm dark:border-zinc-800">
     @foreach ($tabs as $name => [$icon, $label])
         <x-wirechat::button wire:key="tab-{{ $name }}" variant="plain" :icon="$icon" wire:click="showTab('{{ $name }}')" :aria-pressed="$tab === $name ? 'true' : 'false'"
             @class(['inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium whitespace-nowrap outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500',

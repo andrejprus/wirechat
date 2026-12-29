@@ -1,21 +1,21 @@
 <form wire:submit="saveCard">
     <x-wirechat::card :title="__('account::profile.heading')" icon="edit">
         @if ($canPhoto)
-            <div class="flex flex-wrap items-end gap-2">
-                <x-wirechat::field :label="__('account::users.new_photo')">
+            <div class="flex min-w-0 items-end gap-2">
+                <x-wirechat::field :label="__('account::users.new_photo')" class="flex-1">
                     <x-wirechat::input type="file" wire:model="photo" accept=".jpg,.jpeg,.png,.webp" class="wc-file text-sm" />
                 </x-wirechat::field>
                 @if ($hasPhoto)
-                    <x-wirechat::button size="sm" icon="trash" wire:click="removePhoto" data-wc-danger wire:loading.attr="disabled" wire:confirm="{{ __('account::users.remove_photo') }}?">{{ __('account::users.remove_photo') }}</x-wirechat::button>
+                    <x-wirechat::button size="sm" class="shrink-0" icon="trash" wire:click="removePhoto" data-wc-danger wire:loading.attr="disabled" wire:confirm="{{ __('account::users.remove_photo') }}?">{{ __('account::users.remove_photo') }}</x-wirechat::button>
                 @endif
             </div>
             @error('photo') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
         @endif
 
         @if ($textStatus !== '')
-            <div class="flex flex-wrap items-center gap-2">
-                <span class="min-w-0 flex-1 wrap-anywhere" dir="auto">{{ __('wirechat::status.title') }}: {{ $textStatus }}</span>
-                <x-wirechat::button size="sm" icon="trash" wire:click="removeStatus" data-wc-danger wire:loading.attr="disabled"
+            <div class="flex min-w-0 items-center gap-2">
+                <span class="min-w-0 flex-1 truncate" dir="auto" title="{{ __('wirechat::status.title') }}: {{ $textStatus }}">{{ __('wirechat::status.title') }}: {{ $textStatus }}</span>
+                <x-wirechat::button size="sm" class="shrink-0" icon="trash" wire:click="removeStatus" data-wc-danger wire:loading.attr="disabled"
                     wire:confirm="{{ __('wirechat::status.clear') }}?">{{ __('wirechat::status.clear') }}</x-wirechat::button>
             </div>
         @endif
@@ -54,9 +54,9 @@
             <div wire:key="card-{{ $list }}" class="flex flex-col gap-1">
                 <p class="font-semibold">{{ __('account::background.'.$list) }}</p>
                 @forelse ($rows as $index => $row)
-                    <div wire:key="card-{{ $list }}-{{ $index }}" class="flex flex-wrap items-center gap-2">
-                        <span class="min-w-0 flex-1 wrap-anywhere whitespace-pre-line">{{ $row['label'] }}: {{ $row['url'] ?? $row['value'] }}</span>
-                        <x-wirechat::button size="sm" icon="trash" wire:click="removeCardEntry('{{ $list }}', {{ $index }})" data-wc-danger wire:loading.attr="disabled"
+                    <div wire:key="card-{{ $list }}-{{ $index }}" class="flex min-w-0 items-center gap-2">
+                        <span class="min-w-0 flex-1 truncate" title="{{ $row['label'] }}: {{ $row['url'] ?? $row['value'] }}">{{ $row['label'] }}: {{ $row['url'] ?? $row['value'] }}</span>
+                        <x-wirechat::button size="sm" class="shrink-0" icon="trash" wire:click="removeCardEntry('{{ $list }}', {{ $index }})" data-wc-danger wire:loading.attr="disabled"
                             wire:confirm="{{ __('account::background.remove_question') }}">{{ __('account::background.remove') }}</x-wirechat::button>
                     </div>
                 @empty

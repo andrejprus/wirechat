@@ -11,18 +11,18 @@
         <x-slot:picture>
             <x-wirechat::avatar :src="$avatar['src']" class="size-14" />
         </x-slot:picture>
-        <p class="text-zinc-500 wrap-anywhere dark:text-zinc-400">{{ $email }}</p>
+        <p class="truncate text-zinc-500 dark:text-zinc-400">{{ $email }}</p>
     </x-wirechat::subject-header>
 
     <x-wirechat::card>
         <x-wirechat::facts>
             @foreach ($numbers as $label => $value)
-                <x-wirechat::fact :label="$label">{{ $value }}</x-wirechat::fact>
+                <x-wirechat::fact :label="$label" :value="$value" />
             @endforeach
         </x-wirechat::facts>
     </x-wirechat::card>
 
-    <form wire:submit="removeAccount" class="max-w-2xl">
+    <form wire:submit="removeAccount" class="min-w-0">
         <x-wirechat::card :title="__('account::removal.title')" icon="trash" tone="danger">
             <x-wirechat::field :label="__('account::removal.variant')">
                 <x-wirechat::select glyph="trash" :glyphs="$adminGlyphs" wire:model.live="variant">

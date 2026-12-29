@@ -1,4 +1,4 @@
-<div class="flex max-w-2xl flex-col gap-3 text-sm">
+<div class="flex min-w-0 flex-col gap-3 text-sm">
     @include('app::admin.templates', ['method' => 'useTemplate'])
     @include('app::admin.field', ['name' => 'answer', 'label' => __('account::restrictions.answer'), 'long' => true])
     <div class="grid gap-3 @lg:grid-cols-2">
@@ -13,7 +13,7 @@
         </x-wirechat::field>
     </div>
     @error('newType') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
-    <div class="flex flex-wrap gap-2">
+    <div class="wc-bar">
         <x-wirechat::button size="sm" icon="check" wire:click="decide('upheld')" wire:loading.attr="disabled">{{ __('account::restrictions.uphold') }}</x-wirechat::button>
         <x-wirechat::button size="sm" icon="clock" wire:click="decide('shortened')" wire:loading.attr="disabled">{{ __('account::restrictions.shorten') }}</x-wirechat::button>
         <x-wirechat::button size="sm" icon="reset" wire:click="decide('replaced')" wire:loading.attr="disabled">{{ __('account::appeals.replace') }}</x-wirechat::button>

@@ -1,9 +1,9 @@
 @if ($this->templateId === null)
-    <x-wirechat::button size="sm" variant="primary" icon="plus" class="self-start" wire:click="editTemplate(0)">{{ __('account::templates.add') }}</x-wirechat::button>
+    <x-wirechat::button size="sm" variant="primary" icon="plus" class="mx-4 self-start" wire:click="editTemplate(0)">{{ __('account::templates.add') }}</x-wirechat::button>
 @else
     <form wire:submit="saveTemplate">
         <x-wirechat::card :title="$this->templateId === 0 ? __('account::templates.add') : __('account::roles.edit')" icon="copy">
-            <div class="flex max-w-3xl flex-col gap-3">
+            <div class="flex min-w-0 flex-col gap-3">
                 <div class="grid gap-3 @lg:grid-cols-2">
                     <x-wirechat::field :label="__('account::templates.kind')">
                         <x-wirechat::select glyph="file" :glyphs="$adminGlyphs" wire:model="template.kind">
@@ -25,7 +25,7 @@
                     @include('app::admin.field', ['name' => 'bodies.'.$this->language, 'label' => __('account::templates.body'), 'long' => true])
                 </div>
                 @error('bodies.'.config('app.fallback_locale', 'en')) <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
-                <div class="flex flex-wrap gap-2">
+                <div class="wc-bar">
                     <x-wirechat::button type="submit" size="sm" variant="primary" icon="check" wire:loading.attr="disabled">{{ __('account::templates.save') }}</x-wirechat::button>
                     <x-wirechat::button size="sm" icon="x" wire:click="cancel">{{ __('account::announcements.cancel') }}</x-wirechat::button>
                 </div>

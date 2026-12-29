@@ -1,14 +1,14 @@
-<div class="grid min-w-0 items-start gap-4 @5xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
+<div class="wc-columns @5xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
     <div class="flex min-w-0 flex-col gap-4">
         <x-wirechat::card>
             <x-wirechat::facts>
                 @foreach ($facts as $label => $value)
-                    <x-wirechat::fact :label="$label">{{ $value }}</x-wirechat::fact>
+                    <x-wirechat::fact :label="$label" :value="$value" />
                 @endforeach
             </x-wirechat::facts>
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div class="wc-entry">
                 @if ($owner)
-                    <span class="inline-flex items-center gap-1">{{ __('account::admin.roles.owner') }}: @include('app::admin.ref', ['ref' => $owner])</span>
+                    <span class="inline-flex min-w-0 items-center gap-1">{{ __('account::admin.roles.owner') }}: @include('app::admin.ref', ['ref' => $owner])</span>
                 @endif
                 @include('app::admin.ref', ['ref' => $conversation])
             </div>
@@ -19,7 +19,7 @@
         @if ($canManage)
             <x-wirechat::card :title="__('account::groups.manage.message')" icon="megaphone">
                 @include('app::admin.field', ['name' => 'message', 'label' => __('account::groups.manage.text'), 'long' => true])
-                <div class="flex flex-wrap gap-2">
+                <div class="wc-bar">
                     <x-wirechat::button size="sm" icon="warning" wire:click="sendMessage('warning')" wire:loading.attr="disabled" wire:confirm="{{ __('account::groups.manage.warn') }}?">{{ __('account::groups.manage.warn') }}</x-wirechat::button>
                     <x-wirechat::button size="sm" icon="megaphone" wire:click="sendMessage('announcement')" wire:loading.attr="disabled" wire:confirm="{{ __('account::groups.manage.announce') }}?">{{ __('account::groups.manage.announce') }}</x-wirechat::button>
                 </div>
@@ -30,10 +30,10 @@
             <x-wirechat::card :title="__('account::moderation.nav.journal')" icon="list">
                 <ul class="divide-y divide-zinc-200 dark:divide-zinc-800">
                     @foreach ($history as $entry)
-                        <li class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+                        <li class="wc-entry">
                             <span class="text-zinc-500 tabular-nums dark:text-zinc-400">{{ $entry['time'] }}</span>
                             @include('app::admin.ref', ['ref' => $entry['ref']])
-                            @if ($entry['by']) @include('app::admin.ref', ['ref' => $entry['by']]) @else <span>{{ $entry['actor'] }}</span> @endif
+                            @if ($entry['by']) @include('app::admin.ref', ['ref' => $entry['by']]) @else <x-wirechat::line :value="$entry['actor']" /> @endif
                         </li>
                     @endforeach
                 </ul>

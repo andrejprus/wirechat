@@ -12,11 +12,11 @@
             <x-wirechat::avatar :src="$avatar['src']" :group="$avatar['group']" class="size-14" />
         </x-slot:picture>
         @if ($email)
-            <p class="text-zinc-500 wrap-anywhere dark:text-zinc-400">{{ $email }}</p>
+            <p class="truncate text-zinc-500 dark:text-zinc-400" title="{{ $email }}">{{ $email }}</p>
         @endif
     </x-wirechat::subject-header>
 
-    <div @class(['grid min-w-0 items-start gap-4', '@5xl:grid-cols-2' => $restrictable])>
+    <div @class(['wc-columns', '@5xl:grid-cols-2' => $restrictable])>
         @if ($restrictable)
             <form wire:submit="restrict" class="min-w-0">
                 <x-wirechat::card :title="__('account::restrictions.restrict')" icon="shield">
@@ -25,9 +25,9 @@
                     @endif
 
                     @if ($step)
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span>{{ __('account::restrictions.next_step') }}: {{ __('account::restrictions.types.'.$step[0]) }} {{ $step[1] ? __('account::restrictions.durations.'.$step[1]) : '' }}</span>
-                            <x-wirechat::button size="sm" icon="check" wire:click="applyStep">{{ __('account::restrictions.apply') }}</x-wirechat::button>
+                        <div class="flex min-w-0 items-center gap-2">
+                            <span class="min-w-0 truncate" title="{{ __('account::restrictions.next_step') }}: {{ __('account::restrictions.types.'.$step[0]) }} {{ $step[1] ? __('account::restrictions.durations.'.$step[1]) : '' }}">{{ __('account::restrictions.next_step') }}: {{ __('account::restrictions.types.'.$step[0]) }} {{ $step[1] ? __('account::restrictions.durations.'.$step[1]) : '' }}</span>
+                            <x-wirechat::button size="sm" icon="check" class="shrink-0" wire:click="applyStep">{{ __('account::restrictions.apply') }}</x-wirechat::button>
                         </div>
                     @endif
 
@@ -92,7 +92,7 @@
                     @error('type') <x-wirechat::field-error>{{ $message }}</x-wirechat::field-error> @enderror
 
                     @if ($selected === 'partial')
-                        <fieldset class="flex flex-wrap gap-x-4 gap-y-2">
+                        <fieldset class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-x-4 gap-y-1">
                             <legend class="mb-2 font-medium">{{ __('account::restrictions.forbidden_actions') }}</legend>
                             @foreach ($forbiddable as $action)
                                 <x-wirechat::check wire:model="forbidden" value="{{ $action }}">{{ __('account::restrictions.actions.'.$action) }}</x-wirechat::check>
@@ -141,18 +141,18 @@
             @endif
             <ul class="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
                 @forelse ($cases as $case)
-                    <li wire:key="case-{{ $case['id'] }}" class="flex flex-col gap-1.5 py-3 wrap-anywhere">
-                        <p class="flex flex-wrap items-center justify-between gap-2 font-semibold">
-                            <span>{{ __('account::restrictions.case', ['number' => $case['id']]) }}, {{ __('account::restrictions.types.'.$case['type']) }}</span>
-                            <x-wirechat::badge :tone="$case['state'] === 'active' ? 'danger' : 'muted'" :icon="$case['state'] === 'active' ? 'ban' : 'clock'">{{ __('account::restrictions.states.'.$case['state']) }}</x-wirechat::badge>
+                    <li wire:key="case-{{ $case['id'] }}" class="flex min-w-0 flex-col gap-1.5 py-3 wrap-anywhere">
+                        <p class="flex min-w-0 items-center justify-between gap-2 font-semibold">
+                            <span class="truncate" title="{{ __('account::restrictions.case', ['number' => $case['id']]) }}, {{ __('account::restrictions.types.'.$case['type']) }}">{{ __('account::restrictions.case', ['number' => $case['id']]) }}, {{ __('account::restrictions.types.'.$case['type']) }}</span>
+                            <x-wirechat::badge :tone="$case['state'] === 'active' ? 'danger' : 'muted'" class="shrink-0" :icon="$case['state'] === 'active' ? 'ban' : 'clock'">{{ __('account::restrictions.states.'.$case['state']) }}</x-wirechat::badge>
                         </p>
-                        <p dir="auto">{{ $case['reason'] }}</p>
+                        <p class="truncate" dir="auto" title="{{ $case['reason'] }}">{{ $case['reason'] }}</p>
                         @if ($case['actions'])
                             <p>{{ __('account::restrictions.forbidden_actions') }}: {{ $case['actionsText'] }}</p>
                         @endif
-                        <p class="text-zinc-500 dark:text-zinc-400">{{ $case['starts'] }} – {{ $case['ends'] ?? __('account::restrictions.forever') }}</p>
-                        <p class="text-zinc-500 dark:text-zinc-400">{{ __('account::restrictions.imposed', ['name' => $case['by']['label'] ?? '—', 'time' => $case['at']]) }}{{ $case['language'] ? ', '.$case['language'] : '' }}</p>
-                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                        <p class="truncate text-zinc-500 dark:text-zinc-400" title="{{ $case['starts'] }} – {{ $case['ends'] ?? __('account::restrictions.forever') }}">{{ $case['starts'] }} – {{ $case['ends'] ?? __('account::restrictions.forever') }}</p>
+                        <p class="truncate text-zinc-500 dark:text-zinc-400" title="{{ __('account::restrictions.imposed', ['name' => $case['by']['label'] ?? '—', 'time' => $case['at']]) }}{{ $case['language'] ? ', '.$case['language'] : '' }}">{{ __('account::restrictions.imposed', ['name' => $case['by']['label'] ?? '—', 'time' => $case['at']]) }}{{ $case['language'] ? ', '.$case['language'] : '' }}</p>
+                        <div class="flex min-w-0 items-center gap-x-4">
                             @include('app::admin.ref', ['ref' => $case['ref']])
                             @include('app::admin.ref', ['ref' => $case['by']])
                         </div>
@@ -166,7 +166,7 @@
                             <p class="text-zinc-500 dark:text-zinc-400" dir="auto">{{ __('account::restrictions.note') }}: {{ $case['note'] }}</p>
                         @endif
                         @if ($case['evidence'])
-                            <p><x-wirechat::link class="inline-flex items-center gap-1 underline" :href="$case['evidence']"><x-wirechat::glyph name="download" />{{ __('account::restrictions.evidence') }}: {{ $case['evidenceName'] }}</x-wirechat::link></p>
+                            <p class="flex min-w-0"><x-wirechat::link class="inline-flex min-w-0 items-center gap-1 underline" :href="$case['evidence']"><x-wirechat::glyph name="download" /><x-wirechat::line :value="__('account::restrictions.evidence').': '.$case['evidenceName']" /></x-wirechat::link></p>
                         @endif
                         @if ($case['seen'])
                             <p class="text-zinc-500 dark:text-zinc-400">{{ __('account::restrictions.seen') }}: {{ $case['seen'] }}</p>

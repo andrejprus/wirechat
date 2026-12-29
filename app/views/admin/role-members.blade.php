@@ -1,15 +1,11 @@
-<ul class="flex max-w-2xl flex-col divide-y divide-zinc-200 text-sm dark:divide-zinc-800">
+<ul class="flex flex-col divide-y divide-zinc-200 text-sm dark:divide-zinc-800">
     @foreach ($row['members'] as $member)
-        <li wire:key="held-{{ $member['id'] }}" class="flex flex-wrap items-center gap-2 py-2">
-            <span class="flex min-w-0 flex-1 flex-col">
-                @include('app::admin.ref', ['ref' => $member['ref']])
-                <span class="block text-xs text-zinc-500 dark:text-zinc-400">
-                    {{ __('account::roles.assigned', ['name' => $member['by'] ?? '—', 'date' => $member['at']]) }}
-                    @include('app::admin.ref', ['ref' => $member['assigner']])
-                    {{ $member['until'] ? ', '.__('account::roles.until', ['date' => $member['until']]) : '' }}{{ $member['expired'] ? ', '.__('account::roles.expired') : '' }}
-                </span>
-            </span>
-            <x-wirechat::button size="sm" icon="user-minus" wire:click="revoke({{ $member['id'] }})" wire:loading.attr="disabled">{{ __('account::roles.revoke') }}</x-wirechat::button>
+        <li wire:key="held-{{ $member['id'] }}" class="wc-entry">
+            @include('app::admin.ref', ['ref' => $member['ref']])
+            <span class="truncate text-zinc-500 dark:text-zinc-400" title="{{ __('account::roles.assigned', ['name' => $member['by'] ?? '—', 'date' => $member['at']]) }}">{{ __('account::roles.assigned', ['name' => $member['by'] ?? '—', 'date' => $member['at']]) }}</span>
+            @include('app::admin.ref', ['ref' => $member['assigner']])
+            <span class="flex-1 truncate text-zinc-500 dark:text-zinc-400">{{ $member['until'] ? __('account::roles.until', ['date' => $member['until']]) : '' }}{{ $member['expired'] ? ', '.__('account::roles.expired') : '' }}</span>
+            <x-wirechat::button size="sm" class="shrink-0" icon="user-minus" wire:click="revoke({{ $member['id'] }})" wire:loading.attr="disabled">{{ __('account::roles.revoke') }}</x-wirechat::button>
         </li>
     @endforeach
 </ul>

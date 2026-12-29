@@ -1,4 +1,4 @@
-<div class="flex min-w-0 flex-col gap-4 text-sm wrap-anywhere">
+<div class="flex min-w-0 flex-col gap-4 text-sm">
     <x-wirechat::subject-header :title="$title">
         <x-slot:picture>
             @if ($avatar)
@@ -13,7 +13,7 @@
         <x-wirechat::facts>
             @foreach ($facts as $fact)
                 @if ($fact['value'] !== null || $fact['refs'])
-                    <x-wirechat::fact :label="$fact['label']" wire:key="fact-{{ $loop->index }}">{{ $fact['value'] }}@foreach ($fact['refs'] as $ref)<span class="flex">@include('app::admin.ref')</span>@endforeach</x-wirechat::fact>
+                    <x-wirechat::fact :label="$fact['label']" wire:key="fact-{{ $loop->index }}" :value="$fact['value']">@foreach ($fact['refs'] as $ref)<span class="flex">@include('app::admin.ref')</span>@endforeach</x-wirechat::fact>
                 @endif
             @endforeach
         </x-wirechat::facts>
