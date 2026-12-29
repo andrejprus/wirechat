@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Wirechat\Wirechat\Actions\Messages\DeleteMessages;
 use Wirechat\Wirechat\Casts\AsTypedColumn;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Enums\MessageType;
@@ -745,14 +746,7 @@ class Message extends Model
         abort_unless($message->ownedBy($user)
             || ($conversation->isGroup() ? (bool) $participant?->isAdmin() : $conversation->allowsDeletingPeerMessages($user)), 403, __('wirechat::errors.cannot_delete_message'));
 
-        // if message has reply then only-soft delete it
-        if ($message->hasReply()) {
-            $message->delete();
-        } else {
-
-            $message->forceDelete();
-        }
-
+        app(DeleteMessages::class)->handle($conversation, collect([$message]), $user, true);
     }
 
     /** As long as Telegram's quotes may be. */

@@ -21,6 +21,7 @@ use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
+use Wirechat\Wirechat\Actions\Messages\DeleteMessages;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Events\MessageCreated;
@@ -605,19 +606,6 @@ class Chat extends Component
         $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: __('wirechat::errors.action_incomplete'));
     }
 
-    /** Whether the message is gone as asked: a host may veto it. */
-    private function purge(Message $message, bool $forEveryone): bool
-    {
-        if ($forEveryone) {
-            // A quoted parent remains available through the existing reply relation.
-            return (bool) ($message->hasReply() ? $message->delete() : $message->forceDelete());
-        }
-
-        // A host can veto the final purge after both participants have already hidden the message.
-        return $message->deleteFor($this->auth) !== false
-            || ! $this->conversation->messages()->useWritePdo()->whereKey($message->getKey())->exists();
-    }
-
     /**
      * Deletes messages that were already authorized.
      *
@@ -625,22 +613,7 @@ class Chat extends Component
      */
     private function deleteAuthorized(Collection $messages, bool $forEveryone): void
     {
-        // Newest first: a reply goes before the message it quotes, which then has none.
-        $removed = collect();
-        foreach ($messages->sortBy([['created_at', 'desc'], ['id', 'desc']]) as $message) {
-            try {
-                if ($this->purge($message, $forEveryone)) {
-                    $removed->push($message);
-                }
-            } catch (\Throwable $failure) {
-                // Nothing is gone yet: fail the request. Otherwise what is gone
-                // must still leave the screen and be announced.
-                if ($removed->isEmpty()) {
-                    throw $failure;
-                }
-                MessageDelivery::reportFailure(MessageDeleted::class, $failure);
-            }
-        }
+        $removed = app(DeleteMessages::class)->handle($this->conversation, $messages, $this->auth, $forEveryone);
 
         if ($removed->count() < $messages->count()) {
             $this->notifyIncompleteAction();
