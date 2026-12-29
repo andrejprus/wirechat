@@ -6,6 +6,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\OpensGroupSettingsDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
@@ -19,6 +20,7 @@ use Wirechat\Wirechat\View\Composers\ComponentViewData;
 class AgeLimit extends ModalComponent
 {
     use HasPanel;
+    use OpensGroupSettingsDialog;
     use ReauthorizesDialog;
     use RefusesLockedChat;
     use SendsToasts;
@@ -29,18 +31,9 @@ class AgeLimit extends ModalComponent
     /** The value of the age select; empty means no limit. */
     public $minimumAge = '';
 
-    /** It takes the whole window, as the settings do. */
-    #[\Override]
-    public static function modalAttributes(): array
-    {
-        return ['settingsWindow' => true] + parent::modalAttributes();
-    }
-
     public function mount(): void
     {
-        abort_unless(auth()->check(), 401);
-        $this->initializePanel($this->panel);
-        $this->authorizeDialog();
+        $this->openSettingsDialog();
         $this->minimumAge = (string) $this->conversation->group->minimumAge();
     }
 
@@ -63,16 +56,7 @@ class AgeLimit extends ModalComponent
             $this->conversation->group->restrictToAge($age);
         });
 
-        $this->notifyDone(__('wirechat::age.saved'));
-        $this->dispatch('refreshGroupInfo')->to(Info::class);
-        $this->closeChatDrawer();
-    }
-
-    #[\Override]
-    protected function authorizeDialog(): void
-    {
-        abort_unless($this->conversation->isGroup(), 403, __('wirechat::errors.groups_only'));
-        self::authorizeDialogAccess($this->panel(), ['conversation' => $this->conversation]);
+        $this->announceSettingChange(__('wirechat::age.saved'));
     }
 
     #[\Override]

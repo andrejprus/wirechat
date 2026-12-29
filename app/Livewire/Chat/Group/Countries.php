@@ -8,6 +8,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\OpensGroupSettingsDialog;
 use Wirechat\Wirechat\Livewire\Concerns\PicksCountries;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
@@ -22,6 +23,7 @@ use Wirechat\Wirechat\View\Composers\ComponentViewData;
 class Countries extends ModalComponent
 {
     use HasPanel;
+    use OpensGroupSettingsDialog;
     use PicksCountries;
     use ReauthorizesDialog;
     use RefusesLockedChat;
@@ -30,18 +32,9 @@ class Countries extends ModalComponent
     #[Locked]
     public Conversation $conversation;
 
-    /** It takes the whole window, as the settings do. */
-    #[\Override]
-    public static function modalAttributes(): array
-    {
-        return ['settingsWindow' => true] + parent::modalAttributes();
-    }
-
     public function mount(): void
     {
-        abort_unless(auth()->check(), 401);
-        $this->initializePanel($this->panel);
-        $this->authorizeDialog();
+        $this->openSettingsDialog();
         $this->allowedCountries = $this->conversation->group->allowedCountries();
     }
 
@@ -68,21 +61,12 @@ class Countries extends ModalComponent
             $this->conversation->group->restrictToCountries($this->allowedCountries);
         });
 
-        $this->notifyDone(__('wirechat::countries.saved'));
-        $this->dispatch('refreshGroupInfo')->to(Info::class);
-        $this->closeChatDrawer();
+        $this->announceSettingChange(__('wirechat::countries.saved'));
     }
 
     private function isOwner(Authenticatable $user): bool
     {
         return (bool) $this->conversation->participant($user)?->isOwner();
-    }
-
-    #[\Override]
-    protected function authorizeDialog(): void
-    {
-        abort_unless($this->conversation->isGroup(), 403, __('wirechat::errors.groups_only'));
-        self::authorizeDialogAccess($this->panel(), ['conversation' => $this->conversation]);
     }
 
     #[\Override]

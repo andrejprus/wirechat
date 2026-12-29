@@ -7,6 +7,7 @@ use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\NormalizesSearch;
+use Wirechat\Wirechat\Livewire\Concerns\OpensGroupSettingsDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
@@ -22,6 +23,7 @@ class Ownership extends ModalComponent
 {
     use HasPanel;
     use NormalizesSearch;
+    use OpensGroupSettingsDialog;
     use ReauthorizesDialog;
     use RefusesLockedChat;
     use SendsToasts;
@@ -34,18 +36,9 @@ class Ownership extends ModalComponent
 
     public $search;
 
-    /** It takes the whole window, as the settings do. */
-    #[\Override]
-    public static function modalAttributes(): array
-    {
-        return ['settingsWindow' => true] + parent::modalAttributes();
-    }
-
     public function mount(): void
     {
-        abort_unless(auth()->check(), 401);
-        $this->initializePanel($this->panel);
-        $this->authorizeDialog();
+        $this->openSettingsDialog();
     }
 
     public function makeOwner(mixed $member): void
@@ -56,16 +49,7 @@ class Ownership extends ModalComponent
 
         app(GroupOwnership::class)->transfer($this->conversation, $actor, $member);
 
-        $this->notifyDone(__('wirechat::ownership.done'));
-        $this->dispatch('refreshGroupInfo')->to(Info::class);
-        $this->closeChatDrawer();
-    }
-
-    #[\Override]
-    protected function authorizeDialog(): void
-    {
-        abort_unless($this->conversation->isGroup(), 403, __('wirechat::errors.groups_only'));
-        self::authorizeDialogAccess($this->panel(), ['conversation' => $this->conversation]);
+        $this->announceSettingChange(__('wirechat::ownership.done'));
     }
 
     #[\Override]

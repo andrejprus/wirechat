@@ -6,6 +6,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\OpensGroupSettingsDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
@@ -20,6 +21,7 @@ use Wirechat\Wirechat\View\Composers\ComponentViewData;
 class Rules extends ModalComponent
 {
     use HasPanel;
+    use OpensGroupSettingsDialog;
     use ReauthorizesDialog;
     use RefusesLockedChat;
     use SendsToasts;
@@ -30,18 +32,9 @@ class Rules extends ModalComponent
     /** Not `$rules`, which Livewire reads as validation rules. */
     public mixed $text = '';
 
-    /** It takes the whole window, as the settings do. */
-    #[\Override]
-    public static function modalAttributes(): array
-    {
-        return ['settingsWindow' => true] + parent::modalAttributes();
-    }
-
     public function mount(): void
     {
-        abort_unless(auth()->check(), 401);
-        $this->initializePanel($this->panel);
-        $this->authorizeDialog();
+        $this->openSettingsDialog();
 
         if ($this->canManage()) {
             $this->text = (string) $this->conversation->group->rules;
@@ -70,20 +63,12 @@ class Rules extends ModalComponent
         });
 
         $this->text = (string) $rules;
-        $this->notifyDone(__('wirechat::group_rules.saved'));
-        $this->dispatch('refreshGroupInfo')->to(Info::class);
+        $this->announceSettingChange(__('wirechat::group_rules.saved'), close: false);
     }
 
     private function canManage(): bool
     {
         return Access::group(auth()->user(), 'manageRules', $this->conversation->group);
-    }
-
-    #[\Override]
-    protected function authorizeDialog(): void
-    {
-        abort_unless($this->conversation->isGroup(), 403, __('wirechat::errors.groups_only'));
-        self::authorizeDialogAccess($this->panel(), ['conversation' => $this->conversation]);
     }
 
     #[\Override]
