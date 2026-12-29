@@ -7,6 +7,7 @@ use Livewire\Attributes\Locked;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\NotifyParticipant;
+use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Livewire\Chat\Group\ChecksInviteContext;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
@@ -29,6 +30,7 @@ use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\MessageDelivery;
+use Wirechat\Wirechat\Support\WriteTransaction;
 
 class Send extends ModalComponent
 {
@@ -157,10 +159,17 @@ class Send extends ModalComponent
 
             // First contact goes through a message request, like the other entry points.
             // Someone who only hears from contacts is skipped like the others.
+            // A chat opened for a recipient the sender may not write to is taken back again.
             try {
-                $target = $this->panel()->hasMessageRequests()
-                    ? auth()->user()->sendMessageRequestTo($member)
-                    : auth()->user()->createConversationWith($member);
+                $target = WriteTransaction::run(Wirechat::conversationModel(), function () use ($member): ?Conversation {
+                    $target = $this->panel()->hasMessageRequests()
+                        ? auth()->user()->sendMessageRequestTo($member)
+                        : auth()->user()->createConversationWith($member);
+
+                    abort_unless($target === null || Access::conversation(auth()->user(), 'sendMessage', $target), 403);
+
+                    return $target;
+                });
             } catch (HttpException $refusal) {
                 throw_unless($refusal->getStatusCode() === 403, $refusal);
 
