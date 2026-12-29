@@ -23,6 +23,7 @@
 /app/Support/ChatBackgrounds.php export-ignore
 /app/Support/GeoIp.php export-ignore
 /app/Support/GeoIpImport.php export-ignore
+/app/View/Composers/AdminOptionGlyphs.php export-ignore
 /app/View/Composers/AdminTitle.php export-ignore
 /app/View/Composers/Brand.php export-ignore
 /app/View/Composers/SignIn*.php export-ignore
@@ -46,6 +47,7 @@
 /app/View/Composers/AppearanceLabels.php export-ignore
 /app/View/Composers/Auth*.php export-ignore
 /app/View/Composers/LocaleSelector.php export-ignore
+/app/View/Composers/LockNotice.php export-ignore
 /app/View/Composers/RulesPage.php export-ignore
 /app/views export-ignore
 /artisan export-ignore

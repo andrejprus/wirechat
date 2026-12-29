@@ -24,6 +24,7 @@
             "/app/Support/ChatBackgrounds.php",
             "/app/Support/GeoIp.php",
             "/app/Support/GeoIpImport.php",
+            "/app/View/Composers/AdminOptionGlyphs.php",
             "/app/View/Composers/AdminTitle.php",
             "/app/View/Composers/Brand.php",
             "/app/View/Composers/SignIn*.php",
@@ -49,6 +50,7 @@
             "/app/View/Composers/AppearanceLabels.php",
             "/app/View/Composers/Auth*.php",
             "/app/View/Composers/LocaleSelector.php",
+            "/app/View/Composers/LockNotice.php",
             "/app/View/Composers/RulesPage.php",
             "/app/views/"
         ]
