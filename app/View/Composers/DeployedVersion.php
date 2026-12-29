@@ -18,10 +18,11 @@ class DeployedVersion
 
     public function compose(View $view): void
     {
-        $view->with('deployedAt', $this->deployedAt());
+        $view->with('deployedLine', $this->line());
     }
 
-    private function deployedAt(): ?string
+    /** The line as it is shown, or null where the upload date is not known. */
+    public function line(): ?string
     {
         $value = config('release.deployed_at');
 
@@ -40,6 +41,6 @@ class DeployedVersion
         $user = auth()->user();
         $zone = ViewerZone::detected($user instanceof User ? $user : null) ?? self::ZONE;
 
-        return app(DateFormats::class)->current()->dateTime($at->setTimezone($zone), 'LL LT');
+        return (string) __('Version of :date', ['date' => app(DateFormats::class)->current()->dateTime($at->setTimezone($zone), 'LL LT')]);
     }
 }

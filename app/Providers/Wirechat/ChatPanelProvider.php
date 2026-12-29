@@ -14,6 +14,7 @@ use App\Services\Account\BirthDate;
 use App\Services\Account\Discovery;
 use App\Services\Account\Occasions;
 use App\Services\Account\ProfileDetails;
+use App\View\Composers\DeployedVersion;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +24,8 @@ use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelProvider;
 use Wirechat\Wirechat\Settings\UserSettings;
 use Wirechat\Wirechat\Support\Like;
+use Wirechat\Wirechat\Ui\ActionEntry;
+use Wirechat\Wirechat\Ui\Slot;
 
 /** The application's chat panel. */
 class ChatPanelProvider extends PanelProvider
@@ -36,6 +39,18 @@ class ChatPanelProvider extends PanelProvider
             ->default()
             // Vue screens that are not open to everybody yet, while they replace Livewire's.
             ->vuePreview(static fn (Model $account): bool => $account instanceof User && $account->mayAdminister())
+            // What the application puts inside the Vue list and chat. The Livewire screens take the
+            // same from app/views/overrides.
+            ->uiSlot(Slot::ListHeader, 'app.account-menu')
+            ->uiSlot(Slot::ChatHeader, 'app.account-menu')
+            ->uiSlot(Slot::WelcomePane, 'app.account-menu')
+            ->uiSlot(Slot::ListNotice, 'app.occasion-cards')
+            ->uiSlot(Slot::ChatNotice, 'app.occasion-cards',
+                static fn (Conversation $conversation): ?array => $conversation->isPrivate() ? [] : null)
+            ->uiSlot(Slot::ListFooter, 'app.deployed-version',
+                static fn (): ?array => ($line = app(DeployedVersion::class)->line()) === null ? null : ['text' => $line])
+            ->messageMenuEntry(ActionEntry::modal('report', 'account::reports.report', 'flag', 'app.report', ['kind' => 'message'])
+                ->when(static fn (bool $mine): bool => ! $mine))
             ->settings()
             // A first contact waits in the recipient's Requests drawer until accepted.
             ->messageRequests()
