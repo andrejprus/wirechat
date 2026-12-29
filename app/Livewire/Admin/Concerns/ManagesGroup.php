@@ -38,6 +38,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Rules\GroupDetails;
 use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Services\CountryRestrictions;
 use Wirechat\Wirechat\Support\Countries;
@@ -133,7 +134,7 @@ trait ManagesGroup
     {
         $administrator = $this->administrator('groups.manage');
         $this->validate([
-            'create.name' => ['required', 'string', 'max:120'],
+            'create.name' => GroupDetails::NAME,
             'create.owner' => ['required', 'email', 'max:255'],
             'create.type' => ['required', Rule::enum(GroupType::class)],
         ]);
@@ -154,8 +155,8 @@ trait ManagesGroup
         $administrator = $this->administrator('groups.manage');
         $group = $this->openGroup();
         $this->validate([
-            'form.name' => ['required', 'string', 'max:120'],
-            'form.description' => ['nullable', 'string', 'max:500'],
+            'form.name' => GroupDetails::NAME,
+            'form.description' => GroupDetails::DESCRIPTION,
             'form.type' => ['required', Rule::enum(GroupType::class)],
             'form.member_limit' => ['nullable', 'integer', 'min:2', 'max:'.Wirechat::getDefaultPanel()->getMaxGroupMembers()],
             'form.slow_mode' => ['required', Rule::in(GroupSettings::SLOW_MODES)],

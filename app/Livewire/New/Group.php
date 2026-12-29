@@ -26,10 +26,12 @@ use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\RestoresSelectedMembers;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Livewire\Concerns\ShowsPresence;
+use Wirechat\Wirechat\Livewire\Concerns\ValidatesGroupDetails;
 use Wirechat\Wirechat\Livewire\Concerns\ValidatesGroupPassword;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\PresenceAudience;
+use Wirechat\Wirechat\Rules\GroupDetails;
 use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Services\ContactLists;
 use Wirechat\Wirechat\Services\CountryRestrictions;
@@ -53,6 +55,7 @@ class Group extends ModalComponent
     use RestoresSelectedMembers;
     use SendsToasts;
     use ShowsPresence;
+    use ValidatesGroupDetails;
     use ValidatesGroupPassword;
     use Widget;
     use WithFileUploads;
@@ -70,21 +73,17 @@ class Group extends ModalComponent
 
     public $search;
 
-    #[Validate('required')]
-    #[Validate('string')]
-    #[Validate('max:120')]
+    #[Validate(GroupDetails::NAME)]
     #[FlatInput]
     public $name;
 
-    #[Validate('nullable')]
-    #[Validate('string')]
-    #[Validate('max:500')]
+    #[Validate(GroupDetails::DESCRIPTION)]
     #[FlatInput]
     public $description;
 
     public mixed $groupRules = '';
 
-    #[Validate('image|max:12024|nullable|mimes:png,jpg,jpeg,webp')]
+    #[Validate(GroupDetails::PHOTO)]
     public $photo = null;
 
     /** As typed; moved out of the snapshot's plain text once the details are accepted. */
@@ -119,14 +118,7 @@ class Group extends ModalComponent
 
     public function messages(): array
     {
-        return [
-            'name.required' => __('wirechat::validation.required', ['attribute' => __('wirechat::chat.group.info.inputs.name.label')]),
-            'name.max' => __('wirechat::validation.max.string', ['attribute' => __('wirechat::chat.group.info.inputs.name.label')]),
-            'description.max' => __('wirechat::validation.max.string', ['attribute' => __('wirechat::chat.group.info.inputs.description.label')]),
-            'photo.max' => __('wirechat::validation.max.file', ['attribute' => __('wirechat::chat.group.info.inputs.photo.label')]),
-            'photo.image' => __('wirechat::validation.image', ['attribute' => __('wirechat::chat.group.info.inputs.photo.label')]),
-            'photo.mimes' => __('wirechat::validation.mimes', ['attribute' => __('wirechat::chat.group.info.inputs.photo.label')]),
-        ];
+        return $this->groupDetailMessages('name');
     }
 
     public function deletePhoto()

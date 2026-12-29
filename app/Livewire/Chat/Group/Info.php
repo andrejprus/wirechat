@@ -16,9 +16,11 @@ use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
+use Wirechat\Wirechat\Livewire\Concerns\ValidatesGroupDetails;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Rules\GroupDetails;
 use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\CountryRestrictions;
@@ -37,6 +39,7 @@ class Info extends ModalComponent
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
     use SendsToasts;
+    use ValidatesGroupDetails;
     use Widget;
     use WithFileUploads;
 
@@ -131,14 +134,7 @@ class Info extends ModalComponent
 
     public function messages(): array
     {
-        return [
-            'groupName.required' => __('wirechat::validation.required', ['attribute' => __('wirechat::chat.group.info.inputs.name.label')]),
-            'groupName.max' => __('wirechat::validation.max.string', ['attribute' => __('wirechat::chat.group.info.inputs.name.label')]),
-            'description.max' => __('wirechat::validation.max.string', ['attribute' => __('wirechat::chat.group.info.inputs.description.label')]),
-            'photo.max' => __('wirechat::validation.max.file', ['attribute' => __('wirechat::chat.group.info.inputs.photo.label')]),
-            'photo.image' => __('wirechat::validation.image', ['attribute' => __('wirechat::chat.group.info.inputs.photo.label')]),
-            'photo.mimes' => __('wirechat::validation.mimes', ['attribute' => __('wirechat::chat.group.info.inputs.photo.label')]),
-        ];
+        return $this->groupDetailMessages('groupName');
     }
 
     public static function closeModalOnEscapeIsForceful(): bool
@@ -160,7 +156,7 @@ class Info extends ModalComponent
         }
 
         $this->validate(
-            ['description' => 'nullable|string|max:500']
+            ['description' => GroupDetails::DESCRIPTION]
         );
 
         try {
@@ -197,7 +193,7 @@ class Info extends ModalComponent
         }
 
         $this->validate(
-            ['groupName' => 'required|string|max:120']
+            ['groupName' => GroupDetails::NAME]
         );
 
         $this->conversation->group?->updateOrCreate(['conversation_id' => $this->conversation->id], ['name' => $this->groupName]);
@@ -236,7 +232,7 @@ class Info extends ModalComponent
 
         // validate
         $this->validate([
-            'photo' => 'image|max:12024|nullable|mimes:png,jpg,jpeg,webp',
+            'photo' => GroupDetails::PHOTO,
         ]);
 
         if (! $photo) {
