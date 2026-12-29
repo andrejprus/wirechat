@@ -22,9 +22,9 @@ controller of its own, the application lives above or beside it behind rules tha
 every request. Data (.env, keys/, storage/app, the database) is sent once, when the server
 has no database, and never again: .deploy/seeded.json on this Mac remembers that it was.
 Of the server's .env every run rewrites the few settings the deploy owns (owned_env), leaving
-each of them there once, and leaves each other line as it is, byte for byte. A .env the server could not start with stops
-the run before the site is closed, and a run that fails before anything is replaced leaves the
-site open.
+each of them there once, and leaves each other line as it is, byte for byte. A .env the server
+could not start with stops the run before the site is closed, and a run that fails before anything
+is replaced leaves the site open.
 A folder of the hosting that no deploy has set up is only used when nothing in it could be
 damaged. The web folder answers to the site's own name only, also where the hosting's main
 domain serves it too. The scheduled tasks run from the cron job of the hosting panel, which
@@ -373,10 +373,10 @@ class Settings:
             secret(form, key=True)
         for form in written_forms(local.get('DEPLOY_MAIL_USERNAME', '')):
             secret(form)
-        # Each value exactly as .env writes it, None where it has no line. Empty without
-        # DEPLOY_MAIL_HOST: the server's mail is then left to the server.
-        self.mail = {name: local.get(f'DEPLOY_MAIL_{name}') for name in MAIL_SETTINGS} \
-            if plain(local.get('DEPLOY_MAIL_HOST', '')) else {}
+        # Each value exactly as .env writes it, None where it has no line. Empty without a
+        # DEPLOY_MAIL_HOST line or with all of them blank: the server's mail is then left to the server.
+        mail = {name: local.get(f'DEPLOY_MAIL_{name}') for name in MAIL_SETTINGS}
+        self.mail = mail if mail['HOST'] is not None and any(plain(raw or '') for raw in mail.values()) else {}
 
 
 def check_settings(settings: Settings) -> None:
