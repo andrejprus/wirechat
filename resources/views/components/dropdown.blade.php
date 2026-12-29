@@ -12,7 +12,7 @@
 
     <div x-cloak x-show="$data.open === true"
             @if ($attributes->has('data-wc-message-menu'))
-                tabindex="-1" @wc-open-message-menu="openMessageMenu($event)"
+                tabindex="-1" wire:ignore.self @wc-open-message-menu="openMessageMenu($event)"
             @endif
             @if ($matchTrigger)
                 data-wc-attached x-anchor.bottom-start="$refs.button" x-effect="markSide"
