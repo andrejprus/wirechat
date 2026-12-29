@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Auth;
 
+use App\Auth\Concerns\DecryptsColumns;
 use App\Models\User;
 use App\Moderation\SecurityNotice;
-use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -29,6 +29,8 @@ use function Illuminate\Support\defer;
  */
 final class SignInLocks
 {
+    use DecryptsColumns;
+
     /** Failures between one lock and the next. */
     private const int ROUND = 5;
 
@@ -256,18 +258,5 @@ final class SignInLocks
     private function key(string ...$parts): string
     {
         return hash_hmac('sha256', implode('|', $parts), (string) config('app.key'));
-    }
-
-    private function clear(?string $value): ?string
-    {
-        if ($value === null) {
-            return null;
-        }
-
-        try {
-            return Crypt::decryptString($value);
-        } catch (DecryptException) {
-            return null;
-        }
     }
 }

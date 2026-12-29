@@ -6,10 +6,10 @@ namespace App\Auth;
 
 use App\Admin\Device;
 use App\Admin\SessionRegistry;
+use App\Auth\Concerns\DecryptsColumns;
 use App\Models\User;
 use App\Moderation\RecipientLocale;
 use App\Moderation\ViewerZone;
-use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,6 +28,8 @@ use function Illuminate\Support\defer;
  */
 final class TrustedDevices
 {
+    use DecryptsColumns;
+
     private const string CREDENTIAL = 'device.';
 
     private const int MINUTES = 576000;
@@ -443,18 +445,5 @@ final class TrustedDevices
 
         // A mail server that is slow or down never holds up a sign-in.
         defer(static fn () => rescue(static fn () => $user->notify($notice)))->always();
-    }
-
-    private function clear(?string $value): ?string
-    {
-        if ($value === null) {
-            return null;
-        }
-
-        try {
-            return Crypt::decryptString($value);
-        } catch (DecryptException) {
-            return null;
-        }
     }
 }

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Auth;
 
+use App\Auth\Concerns\DecryptsColumns;
 use App\Models\User;
-use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -23,6 +23,8 @@ use function Illuminate\Support\defer;
  */
 final class SignInAlerts
 {
+    use DecryptsColumns;
+
     /** How long an unanswered alert is shown, and a browser from before the devices is expected back. */
     private const int DAYS = 30;
 
@@ -174,18 +176,5 @@ final class SignInAlerts
     {
         return $this->of($user)->whereNull('answer')->where('created_at', '>=', now()->subDays(self::DAYS))
             ->whereIn('device_id', DB::table('trusted_devices')->select('id')->where('user_id', $user->getKey()));
-    }
-
-    private function clear(?string $value): ?string
-    {
-        if ($value === null) {
-            return null;
-        }
-
-        try {
-            return Crypt::decryptString($value);
-        } catch (DecryptException) {
-            return null;
-        }
     }
 }

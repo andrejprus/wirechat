@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Account;
 
-use App\Models\User;
+use App\Livewire\Account\Concerns\ResolvesAccount;
 use App\Services\Account\Occasions;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
@@ -14,6 +14,7 @@ use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 /** The switches of the reminders, on the two settings screens they belong to. */
 class OccasionSwitches extends Component
 {
+    use ResolvesAccount;
     use SendsToasts;
 
     /** Which screen: "privacy" or "notifications". */
@@ -41,13 +42,5 @@ class OccasionSwitches extends Component
     private function offered(): array
     {
         return $this->screen === 'privacy' ? ['show_birthday'] : ['birthday_reminders', 'anniversary_reminders'];
-    }
-
-    private function account(): User
-    {
-        $account = auth()->user();
-        abort_unless($account instanceof User, 401);
-
-        return $account;
     }
 }

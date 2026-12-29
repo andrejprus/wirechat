@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Account;
 
-use App\Models\User;
+use App\Livewire\Account\Concerns\ResolvesAccount;
 use App\Services\Account\Occasions;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
@@ -17,6 +17,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 class OccasionCards extends Component
 {
     use HasPanel;
+    use ResolvesAccount;
 
     /** The chat the card sits in; null above the list. */
     #[Locked]
@@ -93,13 +94,5 @@ class OccasionCards extends Component
         }
 
         return view('app::occasion-cards', ['items' => $items, 'announces' => $this->conversation === null]);
-    }
-
-    private function account(): User
-    {
-        $account = auth()->user();
-        abort_unless($account instanceof User, 401);
-
-        return $account;
     }
 }

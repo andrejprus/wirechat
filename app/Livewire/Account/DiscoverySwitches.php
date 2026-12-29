@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Account;
 
-use App\Models\User;
+use App\Livewire\Account\Concerns\ResolvesAccount;
 use App\Services\Account\Discovery;
 use Illuminate\View\View;
 use Livewire\Component;
@@ -13,6 +13,7 @@ use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 /** "Don't let others find me by my ..." on the privacy settings. */
 class DiscoverySwitches extends Component
 {
+    use ResolvesAccount;
     use SendsToasts;
 
     public function toggle(mixed $setting): void
@@ -29,13 +30,5 @@ class DiscoverySwitches extends Component
         return view('app::discovery-switches', [
             'switches' => Discovery::available() ? app(Discovery::class)->settings($this->account()) : [],
         ]);
-    }
-
-    private function account(): User
-    {
-        $account = auth()->user();
-        abort_unless($account instanceof User, 401);
-
-        return $account;
     }
 }
