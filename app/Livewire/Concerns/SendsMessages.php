@@ -701,18 +701,8 @@ trait SendsMessages
         foreach ($textMessages as $index => $message) {
             MessageDelivery::afterCommit($message, fn () => $index === 0
                 ? $this->dispatchMessageCreatedEvent($message)
-                : $this->broadcastFurtherPart($message));
+                : app(AnnounceMessage::class)->furtherPart($this->conversation, $message, $this->panel()->getId()));
         }
-    }
-
-    /** The further parts reach the open chats; the first one has already notified. */
-    private function broadcastFurtherPart(Message $message): void
-    {
-        if ($this->conversation->isSelf()) {
-            return;
-        }
-
-        app(AnnounceMessage::class)->handle($this->conversation, $message, $this->panel()->getId(), notify: false);
     }
 
     /** @param list<string> $paths */

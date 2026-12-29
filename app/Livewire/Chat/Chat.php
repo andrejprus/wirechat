@@ -6,7 +6,6 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
@@ -27,7 +26,6 @@ use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\MessageDeleted;
 use Wirechat\Wirechat\Events\MessageReactionUpdated;
 use Wirechat\Wirechat\Events\MessageUpdated;
-use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
@@ -1095,56 +1093,9 @@ class Chat extends Component
         return MessageHistory::relations($this->panel()?->hasMessageReactions() ?? false);
     }
 
-    /** A pending recipient has no participant row for the notification job to find. */
-    private function notifyPendingRecipient(Message $message): bool
-    {
-        $conversation = $this->conversation;
-        if (! $conversation->isPrivate()) {
-            return false;
-        }
-
-        // Preserve host overrides and a previously loaded request collection.
-        $knownActive = $conversation::class !== Conversation::class || $conversation->relationLoaded('messageRequests')
-            ? $conversation->hasActiveMessageRequest()
-            : null;
-        if ($knownActive === false) {
-            return false;
-        }
-
-        $request = $conversation->pendingMessageRequests()->with('recipient')->first();
-        if ($recipient = $request?->recipient) {
-            broadcast(new NotifyParticipant($recipient, $message, $this->panel()->getId()));
-        }
-
-        return $knownActive ?? ($request !== null);
-    }
-
     protected function dispatchMessageCreatedEvent(Message $message): void
     {
-        if ($this->conversation->isSelf()) {
-            // Nobody else to tell: only the person's other tabs and devices.
-            app(AnnounceMessage::class)->toOwnDevices($message);
-
-            return;
-        }
-
-        app(AnnounceMessage::class)->handle($this->conversation, $message, $this->panel()->getId(), pending: function () use ($message): bool {
-            if ($this->notifyPendingRecipient($message)) {
-                return true;
-            }
-
-            // Share the freshly authorized sender across a multi-file send.
-            // Keep any relationship provided by a host model or observer.
-            $sender = $this->authParticipant;
-            if ($message::class === Message::class && ! $message->relationLoaded('participant')
-                && $sender instanceof Participant && $sender::class === Participant::class
-                && $sender->getKey() === $message->participant_id
-                && $sender->conversation_id === $message->conversation_id) {
-                $message->setRelation('participant', $sender);
-            }
-
-            return false;
-        });
+        app(AnnounceMessage::class)->ownMessage($this->conversation, $message, $this->panel()->getId(), $this->authParticipant);
     }
 
     /**

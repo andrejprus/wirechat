@@ -3,11 +3,14 @@
 namespace Wirechat\Wirechat\Actions\Messages;
 
 use Closure;
+use Illuminate\Database\Eloquent\Model;
 use Throwable;
 use Wirechat\Wirechat\Events\MessageCreated;
+use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\MessageDelivery;
 
@@ -45,6 +48,78 @@ class AnnounceMessage
         } catch (Throwable $failure) {
             MessageDelivery::reportFailure(MessageCreated::class, $failure);
         }
+    }
+
+    /**
+     * Announces a message that its sender has just stored: to the open chats, then
+     * to a recipient who has not accepted the chat yet, else to the participants,
+     * and to the sender's other devices. A chat with oneself hears only the last.
+     *
+     * @param  ?Model  $sender  the sender's participant, as the caller has read it
+     */
+    public function ownMessage(Conversation $conversation, Message $message, ?string $panelId, ?Model $sender): void
+    {
+        if ($conversation->isSelf()) {
+            // Nobody else to tell: only the person's other tabs and devices.
+            $this->toOwnDevices($message);
+
+            return;
+        }
+
+        $this->handle($conversation, $message, $panelId, pending: function () use ($conversation, $message, $panelId, $sender): bool {
+            if ($this->toPendingRecipient($conversation, $message, $panelId)) {
+                return true;
+            }
+
+            // Share the freshly authorized sender across a multi-file send.
+            // Keep any relationship provided by a host model or observer.
+            if ($message::class === Message::class && ! $message->relationLoaded('participant')
+                && $sender instanceof Participant && $sender::class === Participant::class
+                && $sender->getKey() === $message->participant_id
+                && $sender->conversation_id === $message->conversation_id) {
+                $message->setRelation('participant', $sender);
+            }
+
+            return false;
+        });
+    }
+
+    /** A further part of a long text reaches the open chats; the first one has already notified. */
+    public function furtherPart(Conversation $conversation, Message $message, ?string $panelId): void
+    {
+        if ($conversation->isSelf()) {
+            return;
+        }
+
+        $this->handle($conversation, $message, $panelId, notify: false);
+    }
+
+    /**
+     * Tells the recipient of a waiting message request about a change in the chat: they
+     * have no participant row for the notification job to find.
+     *
+     * @return bool whether the chat is waiting for them, so that there is nobody else to notify
+     */
+    public function toPendingRecipient(Conversation $conversation, Message $message, ?string $panelId): bool
+    {
+        if (! $conversation->isPrivate()) {
+            return false;
+        }
+
+        // Preserve host overrides and a previously loaded request collection.
+        $knownActive = $conversation::class !== Conversation::class || $conversation->relationLoaded('messageRequests')
+            ? $conversation->hasActiveMessageRequest()
+            : null;
+        if ($knownActive === false) {
+            return false;
+        }
+
+        $request = $conversation->pendingMessageRequests()->with('recipient')->first();
+        if ($recipient = $request?->recipient) {
+            broadcast(new NotifyParticipant($recipient, $message, $panelId));
+        }
+
+        return $knownActive ?? ($request !== null);
     }
 
     /**

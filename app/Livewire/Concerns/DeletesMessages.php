@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Illuminate\Support\Collection;
+use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Actions\Messages\DeleteMessages;
 use Wirechat\Wirechat\Events\MessageDeleted;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -74,7 +75,7 @@ trait DeletesMessages
             MessageDelivery::afterCommit($message, function () use ($message) {
                 try {
                     MessageDeleted::dispatch($message, $this->panel);
-                    $this->notifyPendingRecipient($message);
+                    app(AnnounceMessage::class)->toPendingRecipient($this->conversation, $message, $this->panel()->getId());
                 } catch (\Throwable $failure) {
                     MessageDelivery::reportFailure(MessageDeleted::class, $failure);
                 }
