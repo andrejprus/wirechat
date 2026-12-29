@@ -1,6 +1,12 @@
 # Changelog
 
-**Current version 15.30**
+**Current version 15.31**
+
+## 2026-12-30
+
+### Behind the scenes
+
+- **15.31** · Move message splitting and the draft questions out of the composer
 
 ## 2026-12-29
 

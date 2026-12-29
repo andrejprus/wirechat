@@ -16,6 +16,8 @@ use Livewire\Attributes\Renderless;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use RuntimeException;
 use Wirechat\Wirechat\Actions\Chats\MarkDraft;
+use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
+use Wirechat\Wirechat\Actions\Messages\SplitMessage;
 use Wirechat\Wirechat\Enums\MessageType;
 use Wirechat\Wirechat\Exceptions\AlreadySent;
 use Wirechat\Wirechat\Exceptions\MessageWriteCancelled;
@@ -26,6 +28,7 @@ use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Queries\SentDraft;
 use Wirechat\Wirechat\Services\Posting;
 use Wirechat\Wirechat\Support\AttachmentMeta;
 use Wirechat\Wirechat\Support\Enums\ToastType;
@@ -39,8 +42,6 @@ use Wirechat\Wirechat\Support\VideoMetadata;
 /** Sending what is in the composer: text, attachments and the heart. */
 trait SendsMessages
 {
-    use SplitsMessages;
-
     /**
      * The browser's token for the send of the composer, kept with its draft. It
      * is stored with the message, so that a repeat stores nothing twice.
@@ -66,10 +67,7 @@ trait SendsMessages
     #[Renderless]
     public function wasDelivered(mixed $token, mixed $text): bool
     {
-        $token = SendTokens::clean($token);
-
-        return $token !== null && is_string($text) && $this->authParticipant && $this->canStillRead()
-            && SendTokens::delivered($this->authParticipant, $token, $text);
+        return app(SentDraft::class)->delivered($this->authParticipant, $token, $text, fn (): bool => $this->canStillRead());
     }
 
     private function finishStoredSend(): bool
@@ -167,16 +165,7 @@ trait SendsMessages
     #[Renderless]
     public function wasSent(mixed $text, mixed $seconds): bool
     {
-        if (! is_string($text) || ! is_int($seconds) || $seconds < 0 || ! $this->authParticipant || ! $this->canStillRead()) {
-            return false;
-        }
-
-        // Bodies may be encrypted, so they are compared after reading.
-        return $this->conversation->messages()
-            ->where('participant_id', $this->authParticipant->getKey())
-            ->where('created_at', '>=', now()->subSeconds(min($seconds, 31_536_000) + 60))
-            ->latest('id')->limit(20)->get()
-            ->contains(fn (Message $message): bool => trim((string) $message->body) === trim($text) || $this->isFirstPartOf($message, $text));
+        return app(SentDraft::class)->sent($this->conversation, $this->authParticipant, $text, $seconds, fn (): bool => $this->canStillRead());
     }
 
     /**
@@ -186,7 +175,7 @@ trait SendsMessages
      */
     public function canSendAgain(mixed $text, mixed $seconds): bool
     {
-        $allowed = is_string($text) && is_int($seconds) && $seconds >= 0 && $this->authParticipant && $this->canStillRead();
+        $allowed = app(SentDraft::class)->mayRepeat($this->authParticipant, $text, $seconds, fn (): bool => $this->canStillRead());
 
         // The one case that renders: the composer empties.
         if ($allowed && $this->deliveredSends !== [] && $this->finishStoredSend()) {
@@ -195,7 +184,7 @@ trait SendsMessages
 
         $this->skipRender();
 
-        return (bool) $allowed;
+        return $allowed;
     }
 
     /**
@@ -280,10 +269,11 @@ trait SendsMessages
     {
         $this->rateLimit();
 
-        $maxLength = $this->composedMaxLength();
+        $splitting = app(SplitMessage::class);
+        $maxLength = $splitting->maxLength($this->panel());
 
         if ($attachments === []) {
-            $this->validateOnly('body', ['body' => "required|string|max:$maxLength"], $this->splittingValidationMessages());
+            $this->validateOnly('body', ['body' => "required|string|max:$maxLength"], $splitting->validationMessages($this->panel()));
         } else {
             $panel = $this->panel();
             $maxUploads = $panel->getMaxUploads();
@@ -319,12 +309,12 @@ trait SendsMessages
             }
         }
 
-        $texts = filled($this->body) ? $this->textsToSend() : [];
+        $texts = filled($this->body) ? $splitting->handle($this->panel(), $this->conversation, (string) $this->body, $this->mentionIds) : [];
 
         if ($texts === null) {
-            $this->addError('body', $this->tooLongMessage());
+            $this->addError('body', $splitting->tooLong($this->panel()));
 
-            return $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: $this->tooLongMessage());
+            return $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: $splitting->tooLong($this->panel()));
         }
 
         // Each further message of a long text counts against the rate limit too.
@@ -383,7 +373,7 @@ trait SendsMessages
     {
         $messages = [
             'body.max' => __('wirechat::validation.max.string', ['attribute' => __('wirechat::chat.accessibility.message'), 'max' => $maxLength]),
-            ...$this->splittingValidationMessages(),
+            ...app(SplitMessage::class)->validationMessages($this->panel()),
         ];
 
         foreach (['files' => 'upload_file', 'media' => 'upload_media'] as $field => $label) {
@@ -641,7 +631,7 @@ trait SendsMessages
                 foreach ($texts as $index => $text) {
                     $first = $index === 0;
                     $meta = ($first ? $quote : [])
-                        + $this->textMeta($texts, $index, $mentions)
+                        + app(SplitMessage::class)->meta($texts, $index, $mentions, (string) $this->body)
                         + ($first && $files !== [] ? ['caption_of' => $files] : []);
                     $message = $messageModel::create($attributes + [
                         'reply_id' => $first ? $this->replyMessage?->id : null,
@@ -713,6 +703,16 @@ trait SendsMessages
                 ? $this->dispatchMessageCreatedEvent($message)
                 : $this->broadcastFurtherPart($message));
         }
+    }
+
+    /** The further parts reach the open chats; the first one has already notified. */
+    private function broadcastFurtherPart(Message $message): void
+    {
+        if ($this->conversation->isSelf()) {
+            return;
+        }
+
+        app(AnnounceMessage::class)->handle($this->conversation, $message, $this->panel()->getId(), notify: false);
     }
 
     /** @param list<string> $paths */
