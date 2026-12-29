@@ -83,8 +83,8 @@ class Create extends ModalComponent
 
         $this->validate([
             'name' => ['nullable', 'string', 'max:120'],
-            'expiryPreset' => ['required', Rule::in(array_column(InviteExpiryPreset::cases(), 'value'))],
-            'usagePreset' => ['required', Rule::in(array_column(InviteUsagePreset::cases(), 'value'))],
+            'expiryPreset' => ['required', Rule::enum(InviteExpiryPreset::class)],
+            'usagePreset' => ['required', Rule::enum(InviteUsagePreset::class)],
         ]);
 
         if (! $this->withinRateLimit('invite_links')) {
