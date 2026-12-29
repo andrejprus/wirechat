@@ -75,12 +75,7 @@
 
                     </ul>
                 @else
-                    @if ($ownAccountSearched)
-                        <x-wirechat::empty-state icon="user" dusk="own_account_search">{{ __('wirechat::search.own_account') }}</x-wirechat::empty-state>
-                    @elseif (!empty($search))
-
-                        <x-wirechat::empty-state icon="users" dusk="people_search_empty" :title="__('wirechat::lists.none_found')" :hint="__('wirechat::search.people_hint')" />
-                    @endif
+                    <x-wirechat::people-results :own="$ownAccountSearched" :none="!empty($search)" />
                 @endif
 
             </section>

@@ -25,10 +25,8 @@
     <div class="wc-people-body relative w-full p-2">
         <div wire:loading.delay wire:target="search" class="w-full"><x-wirechat::skeleton shape="rows" :count="4" /></div>
         <section wire:loading.delay.remove wire:target="search" class="wc-people-results my-2">
-            @if ($ownAccountSearched)
-                <x-wirechat::empty-state icon="user" dusk="own_account_search">{{ __('wirechat::search.own_account') }}</x-wirechat::empty-state>
-            @elseif (filled($search) && collect($users)->isEmpty())
-                <x-wirechat::empty-state icon="users" dusk="people_search_empty" :title="__('wirechat::lists.none_found')" :hint="__('wirechat::search.people_hint')" />
+            @if ($ownAccountSearched || (filled($search) && collect($users)->isEmpty()))
+                <x-wirechat::people-results :own="$ownAccountSearched" :none="true" />
             @elseif ($users)
                 <ul class="overflow-auto flex flex-col">
                     @foreach ($userRows as ['user' => $user, 'isSelected' => $isSelected])

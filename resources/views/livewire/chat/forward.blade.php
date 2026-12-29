@@ -17,11 +17,7 @@
     <ul wire:loading.delay.remove wire:target="search" class="wc-people-results wc-people-scroll overflow-y-auto overscroll-contain p-2">
         @if ($targets->isEmpty())
             <li>
-                @if ($ownAccountSearched)
-                    <x-wirechat::empty-state icon="user" dusk="own_account_search">{{ __('wirechat::search.own_account') }}</x-wirechat::empty-state>
-                @else
-                    <x-wirechat::empty-state icon="users" dusk="people_search_empty" :title="__('wirechat::lists.none_found')" :hint="__('wirechat::search.people_hint')" />
-                @endif
+                <x-wirechat::people-results :own="$ownAccountSearched" :none="true" />
             </li>
         @endif
         @foreach ($targets as $key => $target)
