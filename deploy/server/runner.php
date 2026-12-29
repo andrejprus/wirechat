@@ -64,6 +64,15 @@ function wc_folder(string $path, int $mode = 0755): void
     wc_must(is_dir($path) || @mkdir($path, $mode, true) || is_dir($path), 'A folder could not be created.');
 }
 
+/** Writes a small file under another name first: a full disk must not leave it empty or cut short. */
+function wc_replace(string $target, string $contents, string $what): void
+{
+    $new = $target.'.wc-new';
+    $written = file_put_contents($new, $contents) === strlen($contents) && rename($new, $target);
+    @unlink($new);
+    wc_must($written, $what);
+}
+
 /** Deletes a file, a link or a folder with what is in it. Links are never followed. */
 function wc_remove(string $path): void
 {
@@ -330,6 +339,16 @@ try {
     $database = $base.'/database/database.sqlite';
 
     if ($step === 'code') {
+        // What runs that did not finish have unpacked or set aside is never used again, and a
+        // full copy of the code each time would fill the space of the account.
+        if ($index === 0) {
+            foreach ([...(array) glob($base.'/.deploy/next-*'), ...(array) glob($base.'/.deploy/old-*')] as $leftover) {
+                if (! in_array($leftover, [$next, $old], true)) {
+                    wc_remove($leftover);
+                }
+            }
+        }
+
         foreach (wc_records($base.'/'.$job['code']['file'], $job['code']['members'][$index]) as [$path, $offset, $total, $mode, $bytes]) {
             wc_folder(dirname($next.'/'.$path));
             wc_write($next.'/'.$path, $offset, $bytes);
@@ -360,7 +379,7 @@ try {
 
             // A maintenance mode somebody else switched on stays as it is.
             if (! is_file($maintenance)) {
-                wc_must(file_put_contents($maintenance, $closed) !== false, 'The maintenance file could not be written.');
+                wc_replace($maintenance, $closed, 'The maintenance file could not be written.');
             }
 
             wc_reset_cache();
@@ -381,7 +400,7 @@ try {
     } elseif ($step === 'swap') {
         // Noted first: from here on the folders may be half old, half new, and "reopen" leaves them closed.
         if (is_file($maintenance) && file_get_contents($maintenance) === $closed) {
-            wc_must(file_put_contents($maintenance, str_replace('// wc-deploy', '// wc-deploy swap', $closed), LOCK_EX) !== false, 'The maintenance file could not be written.');
+            wc_replace($maintenance, str_replace('// wc-deploy', '// wc-deploy swap', $closed), 'The maintenance file could not be written.');
         }
 
         foreach (['app', 'config', 'lang', 'routes', 'resources', 'vendor', 'database/migrations', 'database/app-migrations', 'public/brand', 'public/js', 'public/vendor'] as $folder) {

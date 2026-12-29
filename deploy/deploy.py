@@ -589,8 +589,14 @@ def rehearse(settings: Settings, files: dict) -> None:
                 raise Stop(f'Передайте разработчику deploy.log: серверный шаг «{name}» не работает.',
                            f'Give deploy.log to the developer: the server step "{name}" does not work.')
 
+        # What a run that did not finish left behind goes with the first part.
+        for leftover in ('next-dead', 'old-dead'):
+            (app / '.deploy' / leftover / 'app').mkdir(parents=True)
         for part in range(len(job['code']['members'])):
             step('code', part)
+        if list((app / '.deploy').glob('*-dead')):
+            raise Stop('Передайте разработчику: остатки прерванного запуска не убираются.',
+                       'Tell the developer: what an interrupted run left behind is not removed.')
         rehearse_check(app / '.env', ask)
         closed = app / 'storage' / 'framework' / 'maintenance.php'
         step('idle')
