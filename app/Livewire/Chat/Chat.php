@@ -21,7 +21,7 @@ use Livewire\WithPagination;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Wirechat\Wirechat\Actions\Chats\MarkChatOpened;
 use Wirechat\Wirechat\Actions\Chats\MuteChat;
-use Wirechat\Wirechat\Actions\Chats\OpenPrivateChat;
+use Wirechat\Wirechat\Actions\Chats\OpenChatFromMessage;
 use Wirechat\Wirechat\Actions\Chats\RemoveChat;
 use Wirechat\Wirechat\Actions\Groups\LeaveGroup;
 use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
@@ -66,7 +66,6 @@ use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Queries\MessageHistory;
 use Wirechat\Wirechat\Services\ChatLocks;
-use Wirechat\Wirechat\Services\MessageForwarder;
 use Wirechat\Wirechat\Services\OpenChat;
 use Wirechat\Wirechat\Services\Posting;
 use Wirechat\Wirechat\Support\Access;
@@ -1076,31 +1075,13 @@ class Chat extends Component
      */
     public function openForwardAuthor(string $id): mixed
     {
-        $message = $this->resolveActionableMessage($id);
-        $origin = $message->isTampered() ? null : data_get($message->meta, 'forwarded');
-        $author = is_array($origin) ? app(MessageForwarder::class)->author($origin) : null;
+        $conversation = app(OpenChatFromMessage::class)->forwardAuthor(
+            $this->panel(), $this->auth, $this->conversation, $id,
+            fn (): bool => $this->withinRateLimit('chats'),
+            fn (string $warning) => $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: $warning),
+        );
 
-        abort_unless($author !== null && $this->panel()->hasMessageForwarding(), 404);
-
-        if ($this->auth instanceof Model && $author->is($this->auth)) {
-            return null;
-        }
-
-        abort_unless(Access::createChats($this->auth) && $this->auth->canSendMessageTo($author), 403, __('wirechat::errors.cannot_message_user'));
-
-        if (! $this->withinRateLimit('chats')) {
-            return null;
-        }
-
-        $conversation = app(OpenPrivateChat::class)->handle($this->auth, $author, $this->panel());
-
-        if (! $conversation) {
-            $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: __('wirechat::chat.message_request.messages.unavailable'));
-
-            return null;
-        }
-
-        return $this->navigateToChat($conversation->getKey());
+        return $conversation ? $this->navigateToChat($conversation->getKey()) : null;
     }
 
     #[On('open-attachment')]

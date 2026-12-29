@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.47**
+**Current version 15.48**
 
 ## 2026-12-30
 
 ### Behind the scenes
 
+- **15.48** · Move the opening of a chat from a message into an action
 - **15.47** · Move the answering of a message request into an action
 - **15.46** · Move what opening a chat writes into an action
 - **15.45** · Move the leaving of a group from the open chat into an action

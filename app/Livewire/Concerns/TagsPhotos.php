@@ -2,13 +2,10 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
-use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Renderless;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
-use Wirechat\Wirechat\Actions\Chats\OpenPrivateChat;
-use Wirechat\Wirechat\Models\Participant;
-use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Actions\Chats\OpenChatFromMessage;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\Mentions;
 
@@ -88,38 +85,13 @@ trait TagsPhotos
     /** The chat with a person named on a sent photo. Who that is comes from the stored message. */
     public function openTaggedPerson(string $id, int $index): mixed
     {
-        $message = $this->resolveActionableMessage($id);
-        $tag = data_get($message->meta, "mentions.$index");
-        abort_unless($message->isAttachment() && is_array($tag), 404);
-
-        $member = $this->conversation->participants()->with('participantable')->get()->first(
-            fn (Participant $participant): bool => $participant->participantable_type === ($tag['type'] ?? null)
-                && (string) $participant->participantable_id === (string) ($tag['id'] ?? ''),
+        $conversation = app(OpenChatFromMessage::class)->taggedPerson(
+            $this->panel(), $this->auth, $this->conversation, $id, $index,
+            fn (): bool => $this->withinRateLimit('chats'),
+            fn (string $warning) => $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: $warning),
         );
-        $person = $member?->participantable;
-        if (! $person instanceof Model || ! $this->auth instanceof Model || $person->is($this->auth)) {
-            return null;
-        }
 
-        if (! Access::createChats($this->auth) || ! $this->auth->canSendMessageTo($person)) {
-            $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: __('wirechat::errors.cannot_message_user'));
-
-            return null;
-        }
-
-        if (! $this->withinRateLimit('chats')) {
-            return null;
-        }
-
-        $conversation = app(OpenPrivateChat::class)->handle($this->auth, $person, $this->panel());
-
-        if (! $conversation) {
-            $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: __('wirechat::chat.message_request.messages.unavailable'));
-
-            return null;
-        }
-
-        return $this->navigateToChat($conversation->getKey());
+        return $conversation ? $this->navigateToChat($conversation->getKey()) : null;
     }
 
     private function canTagPhotos(): bool
