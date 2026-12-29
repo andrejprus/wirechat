@@ -64,7 +64,8 @@ function refused(error: unknown) {
         if ((error as Error).name === 'AbortError') return;
         throw error;
     }
-    if (error.code !== 'forbidden' && error.code !== 'gone') return;
+    // Any other code is acted on already. Without one, a 403 or 404 would end in silence.
+    if ((error.status !== 403 && error.status !== 404) || !['forbidden', 'gone', ''].includes(error.code)) return;
     reportFailure(error.status, { el: element });
     emitFrom(element, 'closeChatListDrawer', { force: true });
 }
