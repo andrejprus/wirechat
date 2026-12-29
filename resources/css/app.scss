@@ -3749,7 +3749,7 @@ body:has(#admin-menu:popover-open) [popovertarget="admin-menu"]:not([popovertarg
 }
 
 /* A field-like trigger or a whole row has no room around it. */
-:is(.wc-choice-trigger, .wc-settings-row, li, [data-wc-member-row])[aria-expanded="true"] {
+:is(.wc-choice-trigger, .wc-settings-row, li)[aria-expanded="true"] {
     outline-offset: -2px;
 }
 
