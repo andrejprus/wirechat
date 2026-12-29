@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
 use PDOException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use Wirechat\Wirechat\Enums\JoinRequestStatus;
+use Wirechat\Wirechat\Actions\Groups\ApproveJoinRequest;
+use Wirechat\Wirechat\Actions\Groups\DismissAllJoinRequests;
+use Wirechat\Wirechat\Actions\Groups\DismissJoinRequest;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Info;
 use Wirechat\Wirechat\Livewire\Concerns\AnnouncesMemberCount;
@@ -27,8 +29,6 @@ use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Services\CountryRestrictions;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
-use Wirechat\Wirechat\Support\LiveUpdates;
-use Wirechat\Wirechat\Support\WriteTransaction;
 
 class Requests extends ModalComponent
 {
@@ -123,15 +123,7 @@ class Requests extends ModalComponent
         $reviewedBy = $this->authorizeAdmin();
         $request = $this->pendingRequestsQuery()->findOrFail($requestId);
 
-        WriteTransaction::run($this->conversation, function () use ($request, $reviewedBy): void {
-            $pending = $this->lockPendingRequest($request->getKey());
-
-            if ($request->requester instanceof Model) {
-                $this->group->dismissPendingJoinRequest($request->requester, $reviewedBy);
-            } else {
-                $pending->dismiss($reviewedBy);
-            }
-        });
+        app(DismissJoinRequest::class)->handle($this->conversation, $this->group, $request, $reviewedBy, $this->lockPendingRequest(...));
 
         $this->syncLoadedRequests();
         $this->refreshSurfaces();
@@ -195,23 +187,7 @@ class Requests extends ModalComponent
     {
         $reviewedBy = $this->authorizeAdmin();
         // Only rows that are still pending change, and only those are counted.
-        $dismissedCount = WriteTransaction::run($this->conversation, function () use ($reviewedBy): int {
-            $requesters = $this->group->pendingJoinRequests()->get(['id', 'requester_type', 'requester_id']);
-
-            $count = $this->group->pendingJoinRequests()->update([
-                'status' => JoinRequestStatus::DISMISSED,
-                'reviewed_by_id' => $reviewedBy->getKey(),
-                'reviewed_by_type' => $reviewedBy->getMorphClass(),
-                'reviewed_at' => now(),
-            ]);
-
-            // A bulk update fires no model events.
-            foreach ($requesters as $request) {
-                app(LiveUpdates::class)->joinRequest($request, $this->conversation->getKey(), (string) $request->requester_type, $request->requester_id);
-            }
-
-            return $count;
-        });
+        $dismissedCount = app(DismissAllJoinRequests::class)->handle($this->conversation, $this->group, $reviewedBy);
 
         $this->syncLoadedRequests();
         $this->refreshSurfaces();
@@ -285,34 +261,7 @@ class Requests extends ModalComponent
 
     protected function reviewRequest($request, Model|Authenticatable $reviewedBy): void
     {
-        $requester = $request->requester;
-
-        WriteTransaction::run($this->conversation, function () use ($request, $requester, $reviewedBy): void {
-            $pending = $this->lockPendingRequest($request->getKey());
-
-            if (! $requester instanceof Model) {
-                $pending->dismiss($reviewedBy);
-
-                return;
-            }
-
-            $this->conversation->unsetRelation('participants');
-
-            if ($requester->belongsToConversation($this->conversation)) {
-                $this->group->acceptPendingJoinRequest($requester, $reviewedBy);
-
-                return;
-            }
-
-            // A request made through a link dies with the link.
-            if ($pending->invite_id !== null) {
-                $invite = $this->group->inviteLinks()->whereKey($pending->invite_id)->useWritePdo()->first();
-
-                abort_unless((bool) $invite?->isActive(), 410, __('wirechat::chat.group.join.requests.messages.invite_inactive'));
-            }
-
-            $this->conversation->join($requester, $reviewedBy);
-        });
+        app(ApproveJoinRequest::class)->handle($this->conversation, $this->group, $request, $reviewedBy, $this->lockPendingRequest(...));
     }
 
     /** Aborts when the request was approved or dismissed in the meantime. */
