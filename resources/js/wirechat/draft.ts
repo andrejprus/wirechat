@@ -160,11 +160,12 @@ export function keepDraft(key: string, input: HTMLTextAreaElement, wire: Wire, n
             const next = wire.body ?? '';
             store(draft(next === submitted ? '' : next));
         },
-        /** The server emptied the composer by itself: what it held was stored already. */
+        /** The server emptied the composer by itself: what it held was stored already. What was typed since is kept. */
         delivered() {
-            if (pending !== undefined || input.value) return;
+            if (pending !== undefined) return;
             given = null;
-            store({ text: '' });
+            // Under a new name, since the old one is spent.
+            store(draft(input.value));
         },
         stop() {
             flush();

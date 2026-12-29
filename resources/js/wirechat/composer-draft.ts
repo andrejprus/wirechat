@@ -14,6 +14,7 @@ const heartRepeat = 5 * 60_000;
 
 export function wirechatDraft(body?: string | null) {
     let stopMorph: Stop | undefined;
+    let stopKeeping: Stop | undefined;
     let stop: Stop | undefined;
     let sizes: ResizeObserver | undefined;
     let frame: number | undefined;
@@ -27,6 +28,21 @@ export function wirechatDraft(body?: string | null) {
         body,
         hearting: false,
         init() {
+            // An accepted send empties the composer in the answer to its own request, and one the
+            // server finds stored in the answer to any. What was typed since stays.
+            stopKeeping = this.$wire.interceptMessage(({ onSend, onSuccess }) => {
+                let submitted: string | undefined;
+                onSend(() => { submitted = this.$refs.body?.value });
+                onSuccess(({ onSync }) => {
+                    // In the same Alpine transaction as the answer, before the next queued update.
+                    const input = this.$refs.body;
+                    const next = input?.value;
+                    if (submitted === undefined || !input?.isConnected || !next || next === submitted) return;
+                    onSync(() => {
+                        if (this.$wire.body === null) this.$wire.body = next;
+                    });
+                });
+            });
             // Only an accepted send changes the attempt, also one found already stored.
             this.$watch('$wire.sendAttempt', () => {
                 heart = undefined;
@@ -86,6 +102,7 @@ export function wirechatDraft(body?: string | null) {
         destroy() {
             kept?.stop();
             retry?.stop();
+            stopKeeping?.();
             stopMorph?.();
             stop?.();
             sizes?.disconnect();
@@ -161,21 +178,10 @@ export function wirechatDraft(body?: string | null) {
                 let sent: string | undefined;
                 const started = Date.now();
                 retry?.disarm();
-                const stop = this.$wire.interceptMessage('sendMessage', ({ onSend, onSuccess, onCancel, onFailure, onError }) => {
-                    let submitted: string;
+                const stop = this.$wire.interceptMessage('sendMessage', ({ onCancel, onFailure, onError }) => {
                     onCancel(markRejected);
                     onFailure(() => { lost = true; markRejected(); });
                     onError(markRejected);
-                    onSend(() => { submitted = input.value });
-                    onSuccess(({ onSync }) => {
-                        // A successful send clears the submitted text. Keep later typing
-                        // in the same Alpine transaction, before the next queued update.
-                        const next = input.value;
-                        if (!input.isConnected || next === submitted) return;
-                        onSync(() => {
-                            if (this.$wire.body === null) this.$wire.body = next;
-                        });
-                    });
                     sent = retry?.mark();
                 });
                 const wire = this.$wire;
