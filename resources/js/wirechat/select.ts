@@ -42,6 +42,7 @@ function define() {
         private observer?: MutationObserver;
         private queued = false;
         private typed = { text: '', time: 0 };
+        private unfollow?: (() => void) | undefined;
 
         connectedCallback() {
             // Met while the page is still being read, the element has no parts yet.
@@ -96,6 +97,8 @@ function define() {
 
         disconnectedCallback() {
             this.observer?.disconnect();
+            // Removing closes the list without "beforetoggle". A list still open was only moved.
+            if (!this.list?.matches(':popover-open')) this.unfollow?.();
         }
 
         private queue() {
@@ -203,11 +206,15 @@ function define() {
 
         private opened(event: ToggleEvent) {
             if (event.newState !== 'open') return;
+            this.unfollow?.();
             const stop = followViewport(() => this.place(), this.trigger, this.wanted());
             const release = (closing: Event) => {
-                if ((closing as ToggleEvent).newState !== 'closed') return;
+                if ((closing as ToggleEvent).newState === 'closed') this.unfollow?.();
+            };
+            this.unfollow = () => {
                 stop();
                 this.list.removeEventListener('beforetoggle', release);
+                this.unfollow = undefined;
             };
             this.list.addEventListener('beforetoggle', release);
             this.place();
