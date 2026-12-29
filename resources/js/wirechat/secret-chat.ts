@@ -19,6 +19,7 @@ interface Config {
     peer: string;
     urls: { state: string; keys: string; messages: string; identity: string; devices: string; history: string };
     text: Record<string, string>;
+    replies: boolean;
     maxLength: number;
 }
 interface Directory { identities: Record<string, PublicIdentity>; devices: PublicDevice[] }
@@ -376,7 +377,7 @@ function controller(root: HTMLElement) {
         actions.append(time);
         if (item.message.edited) actions.append(text('edited'));
         if (item.payload) {
-            actions.append(button(text('reply'), () => compose(item, undefined)));
+            if (config.replies) actions.append(button(text('reply'), () => compose(item, undefined)));
             if (own && !config.group) actions.append(button(text('edit'), () => compose(undefined, item)));
         }
         if (own) actions.append(button(text('delete'), () => void remove(item)));

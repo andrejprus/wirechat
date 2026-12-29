@@ -19,6 +19,7 @@ use Wirechat\Wirechat\Facades\WirechatEncryption;
 use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\SecretChats;
@@ -79,6 +80,7 @@ class SecretChatController extends Controller
                     'history' => $url('history'),
                 ],
                 'text' => trans('wirechat::secret'),
+                'replies' => $panel->hasMessageReplyAction(),
                 'maxLength' => min(4000, $panel->getMaxMessageLength()),
             ],
         ]);
@@ -352,7 +354,14 @@ class SecretChatController extends Controller
                 // Membership and the key are checked under the write lock the message is stored with.
                 abort_unless($user->belongsToConversation($chat) && $this->canSend($chat, $peer), 403, __('wirechat::errors.cannot_message_user'));
                 $envelope = $this->accept($chat, $peer, $input['body']);
-                abort_if($reply !== null && ! $chat->messages()->whereKey($reply)->exists(), 422);
+
+                if ($reply !== null) {
+                    $replied = $chat->messages()->whereKey($reply)->first();
+                    abort_if($replied === null, 422);
+                    // The same rules as a reply written on the chat screen.
+                    abort_unless($this->panel()->hasMessageReplyAction() && ! isset($replied->meta['service'])
+                        && Access::message($user, 'reply', $replied, $chat, $participant), 403);
+                }
 
                 $message = Wirechat::messageModelClass()::create([
                     'conversation_id' => $chat->getKey(), 'participant_id' => $participant->getKey(),
@@ -398,7 +407,11 @@ class SecretChatController extends Controller
     {
         [$chat, $participant] = $this->chat($conversation);
         abort_unless($this->panel()->hasDeleteMessageActions(), 403);
-        $this->own($chat, $participant, $message)->deleteForEveryone($this->user());
+        $model = $this->own($chat, $participant, $message);
+        // "X pinned a message" and its like are not messages to act on.
+        abort_if(isset($model->meta['service']), 403);
+        abort_unless(Access::message($this->user(), 'deleteForEveryone', $model, $chat, $participant), 403);
+        $model->deleteForEveryone($this->user());
 
         return $this->json(['deleted' => true]);
     }
@@ -432,7 +445,7 @@ class SecretChatController extends Controller
     /**
      * The other side of a secret chat, or null for a group.
      *
-     * @return array{0: Conversation, 1: Model, 2: ?Model}
+     * @return array{0: Conversation, 1: Participant, 2: ?Model}
      */
     private function chat(string $conversation, bool $closed = false): array
     {
