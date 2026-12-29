@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Concerns;
 
 use App\Admin\SavedView;
+use App\Moderation\RecipientLocale;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -248,7 +249,7 @@ trait ListsRecords
 
             $label = $this->bulkActions()[$action]['label'];
             $rest = array_slice($ids, self::BULK_LIMIT);
-            $this->{'bulk'.Str::studly($action)}(array_slice($ids, 0, self::BULK_LIMIT));
+            RecipientLocale::sendingLater(fn () => $this->{'bulk'.Str::studly($action)}(array_slice($ids, 0, self::BULK_LIMIT)));
             $this->selected = $rest;
             $this->notifyDone($label.': '.__('account::usercard.done').($rest === [] ? '' : ' · '.__('account::lists.selected', ['count' => count($rest)])), key: 'admin');
         }
