@@ -557,13 +557,6 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         color: #18181b;
     }
 
-    @include on('coarse') {
-        [data-wc-message-content] {
-            -webkit-user-select: none;
-            @apply select-none;
-        }
-    }
-
     /* x-anchor still owns the ordinary three-dot dropdown. */
     /* A long press opens the chat's own menu, not the link preview of the browser. */
     [data-wc-chat] {
@@ -607,15 +600,6 @@ $doodles: "<g transform='translate(22 23) rotate(-17)'><rect x='-12' y='-8' widt
         -webkit-touch-callout: none;
         -webkit-user-select: none;
         @apply select-none;
-    }
-
-    /* A long press on the header or the background of a chat opens the chat's menu. */
-    @include on('coarse') {
-        :is([data-wc-chat-header], [data-wc-chat-body]) {
-            -webkit-touch-callout: none;
-            -webkit-user-select: none;
-            @apply select-none;
-        }
     }
 
     :is([data-wc-message-menu], [data-wc-chat-menu])[data-wc-context-open] {
