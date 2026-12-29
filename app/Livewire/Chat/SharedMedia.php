@@ -11,7 +11,6 @@ use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
-use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\SharedMedia as Kinds;
 
 /**
