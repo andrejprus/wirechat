@@ -52,6 +52,18 @@ interface Answer {
 const hubs = new Map<string, Hub>();
 const unavailable = [403, 404, 423];
 
+/**
+ * The read of one component. It may throw, or give no promise when the component
+ * is on its way out: either is a failed read, and the others are asked all the same.
+ */
+function attempt(watcher: Watched): Promise<unknown> {
+    return new Promise((resolve, reject) => {
+        const read = watcher.changed() as Promise<unknown> | undefined;
+        if (read) read.then(resolve, reject);
+        else reject();
+    });
+}
+
 /** The watchers of one panel, which share its requests. */
 class Hub {
     readonly #key: string;
@@ -147,6 +159,8 @@ class Hub {
         if (this.#asking || !this.#watchers.size || document.visibilityState !== 'visible') return;
 
         const next = Math.min(...Array.from(this.#watchers, watcher => watcher.due));
+        // Without end for one whose question was given up: it is named again when the page shows.
+        if (next === Infinity) return;
         this.#timer = window.setTimeout(() => void this.#ask(), Math.max(next - Date.now(), 0));
     }
 
@@ -160,16 +174,22 @@ class Hub {
             if (!visible && watcher.due <= now) watcher.due = now + watcher.every;
             return visible;
         });
-        // What is due within half its pace goes along, so that two of the same pace soon share one request.
-        const due = seen.filter(watcher => watcher.due <= now + this.#pace(watcher) / 2);
-        if (!due.some(watcher => watcher.due <= now)) return this.#schedule();
+        const overdue = seen.filter(watcher => watcher.due <= now);
+        if (!overdue.length) return this.#schedule();
 
+        // One that would come soon anyway goes along, so that two of the same pace share one request.
+        // Soon is measured by the quickest too: a slower one is not asked at its pace.
+        const quickest = Math.min(...overdue.map(watcher => this.#pace(watcher)));
+        const due = seen.filter(watcher => watcher.due <= now + Math.min(this.#pace(watcher), quickest) / 2);
         const chat = due.find(watcher => watcher.chat && watcher.due <= now) ?? due.find(watcher => watcher.chat);
         const served = due.filter(watcher => !watcher.chat || watcher.url === chat?.url);
         const lists = served.some(watcher => !watcher.chat);
         const url = chat ? chat.url + (lists ? '?list=1' : '') : served[0]!.url;
 
         const request = this.#asking = new AbortController();
+        // What hurries one of them while the answer is on its way still counts after it: the answer
+        // may be older than a channel that was joined meanwhile.
+        for (const watcher of served) watcher.due = Infinity;
         const given = window.setTimeout(() => request.abort(), patience);
         let status = 0;
         let answer: Answer = {};
@@ -210,10 +230,10 @@ class Hub {
                 // Removed, or locked behind its PIN: one read shows what is left.
                 if (!watcher.refused && unavailable.includes(refusal)) {
                     watcher.refused = true;
-                    watcher.changed().catch(() => {});
+                    attempt(watcher).catch(() => {});
                 }
             }
-            watcher.due = Date.now() + this.#pace(watcher);
+            watcher.due = Math.min(watcher.due, Date.now() + this.#pace(watcher));
         }
 
         this.#schedule();
@@ -229,7 +249,7 @@ class Hub {
         if (digest !== before) this.#lively = Date.now();
         watcher.known = digest;
         watcher.owed = false;
-        watcher.changed().then(() => { watcher.unread = 0; }, () => {
+        attempt(watcher).then(() => { watcher.unread = 0; }, () => {
             // Still owed: the next answer reads again.
             watcher.known = before;
             watcher.owed = owed;
@@ -295,9 +315,11 @@ export function watchChanges(root: HTMLElement, watched: Watched): Stop | undefi
 export function wirechatListChanges(event: string) {
     let stop: Stop | undefined;
 
-    return component<{ $dispatchSelf(name: string): void }>()({
+    return component<{ $call(method: string, ...params: unknown[]): Promise<unknown> }>()({
         init() {
-            stop = watchChanges(this.$el, { every: 8000, changed: async () => this.$wire.$dispatchSelf(event) });
+            // The call Livewire makes for an event, sent by hand: its promise tells a failed read,
+            // which is then owed, and the server knows it by the event's name.
+            stop = watchChanges(this.$el, { every: 8000, changed: () => this.$wire.$call('__dispatch', event, {}) });
         },
         destroy() {
             stop?.();

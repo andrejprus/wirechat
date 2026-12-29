@@ -57,7 +57,9 @@ export function wirechatLive(config: LiveConfig) {
             }
 
             // Events sent before a channel was joined, or while the connection was down, are lost.
-            if (config.reconnect !== false) {
+            // A component whose root asks for changes reads them that way; an earlier published
+            // view of it has no address to ask, and reads them here.
+            if (config.reconnect !== false || this.$wire.$el.dataset?.wcChanges === undefined) {
                 const joined = () => {
                     config.scopes.forEach((scope) => this.pending.add(scope));
                     this.resume();

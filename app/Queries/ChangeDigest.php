@@ -75,8 +75,8 @@ final readonly class ChangeDigest
             $conversation->getRawOriginal('disappearing_started_at'),
             $conversation->isGroup() ? $conversation->group()->toBase()->value('updated_at') : null,
             $recent->all(),
-            // A message deleted further up leaves the newest ones as they are.
-            (new MessageHistory($conversation))->visibleCount(),
+            // A message deleted or edited further up leaves the newest ones as they are.
+            (new MessageHistory($conversation))->visibleState(),
             $others,
             $ticks,
             $mine,

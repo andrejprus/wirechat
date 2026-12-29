@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Queries;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Action;
@@ -43,13 +44,38 @@ final readonly class MessageHistory
     /** Count the complete history. Recent participant IDs only guide the query plan. */
     public function visibleCount(array $recentAuthors = []): int
     {
+        return $this->counted($recentAuthors)->count();
+    }
+
+    /**
+     * The count, and when one of the counted messages was last changed, so
+     * that an edit anywhere in the history shows. One read for both.
+     *
+     * @return array{total: int, changed: ?string}
+     */
+    public function visibleState(): array
+    {
+        $row = $this->counted()->reorder()->toBase()
+            ->selectRaw('count(*) as total, max(updated_at) as changed')->first();
+
+        return ['total' => (int) ($row->total ?? 0), 'changed' => $row->changed ?? null];
+    }
+
+    /**
+     * The complete visible history, scoped for counting.
+     *
+     * @param  array<array-key, mixed>  $recentAuthors
+     * @return HasMany<Message, Conversation>
+     */
+    private function counted(array $recentAuthors = []): HasMany
+    {
         $messages = $this->conversation->messages();
         if ($this->usesDefaultVisibility()) {
             $scope = WithoutRemovedMessages::forCountWithAuthors($this->conversation, $recentAuthors);
             $messages->getQuery()->withGlobalScope(WithoutRemovedMessages::class, $scope);
         }
 
-        return $messages->count();
+        return $messages;
     }
 
     /**
