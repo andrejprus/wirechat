@@ -25,6 +25,28 @@ class OpenChat
         abort_unless(Access::viewChat($viewer, $conversation), 403);
     }
 
+    /**
+     * A chat that the panel keeps off this viewer's lists, as a closed group, is not
+     * read by the endpoints either.
+     */
+    public function mustBeListed(Panel $panel, Model|Authenticatable|null $viewer, Conversation $conversation): void
+    {
+        $listed = $panel->applyConversationsQueryModifier(
+            Wirechat::conversationModel()->newQuery()->whereKey($conversation->getKey()),
+            $viewer instanceof Model ? $viewer : null,
+        );
+
+        abort_unless($listed->exists(), 403);
+    }
+
+    /** The page on which a secret chat is read and written instead, or null for any other chat. */
+    public function secretPage(?Panel $panel, mixed $conversationId, bool $absolute = true): ?string
+    {
+        return $panel?->hasSecretChats() && app(SecretChats::class)->isSecret($conversationId)
+            ? route("wirechat.secret.{$panel->getId()}.show", ['conversation' => $conversationId], $absolute)
+            : null;
+    }
+
     /** Pages and the widget show the PIN screen instead of a chat that is closed. */
     public function mustBeUnlocked(Model|Authenticatable|null $viewer, Conversation $conversation): void
     {

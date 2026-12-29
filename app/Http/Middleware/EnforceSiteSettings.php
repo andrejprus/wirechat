@@ -113,6 +113,11 @@ class EnforceSiteSettings
             return true;
         }
 
+        // A Vue screen asks by itself for what changed, and whether an open chat has closed meanwhile.
+        if ($request->routeIs('wirechat.ui.*.chats.sync', 'wirechat.ui.*.chats.check')) {
+            return true;
+        }
+
         // A secret chat asks for news every few seconds, and says when its reader did something.
         if ($request->routeIs('wirechat.secret.*.state')) {
             return ! $request->boolean('active');

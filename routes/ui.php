@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Wirechat\Wirechat\Http\Controllers\Ui\ChatController;
+use Wirechat\Wirechat\Http\Controllers\Ui\ChatListController;
 use Wirechat\Wirechat\Http\Controllers\Ui\ChatListSettingsController;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Ui\Screen;
@@ -21,7 +23,17 @@ foreach (app(PanelRegistry::class)->all() as $panel) {
             $panel->getMiddleware(),
             ["wirechat.ui.panelAccess:{$id}"],
         ))
-        ->group(static function (): void {
+        ->group(static function () use ($panel): void {
+            $chat = ['throttle:wirechat-ui-read', ...$panel->getChatMiddleware()];
+
+            Route::get('chats/{conversation}/menu', [ChatListController::class, 'menu'])
+                ->middleware(['wirechat.ui.screen:'.Screen::ChatList->value.','.Screen::Chat->value, ...$chat])
+                ->name('chats.menu');
+
+            Route::middleware(['wirechat.ui.screen:'.Screen::Chat->value, ...$chat])->group(static function (): void {
+                Route::get('chats/{conversation}/check', [ChatController::class, 'check'])->name('chats.check');
+            });
+
             Route::middleware('wirechat.ui.screen:'.Screen::ChatListSettings->value)->group(static function (): void {
                 Route::get('settings/chat-list', [ChatListSettingsController::class, 'show'])
                     ->middleware('throttle:wirechat-ui-read')
