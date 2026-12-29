@@ -10,6 +10,7 @@ use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Models\User;
 use App\Moderation\Restriction;
 use App\Moderation\Restrictions;
+use App\Moderation\SubjectType;
 use App\Moderation\ViewerZone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -50,7 +51,7 @@ class Cases extends Component
         $this->confirmPassword($administrator, $this->password, 'password', 'user_unblocked');
 
         foreach (Restriction::query()->scopes(['unfinished'])->whereKey($ids)->get() as $case) {
-            $group = $case->subject_type === 'group';
+            $group = $case->isOf(SubjectType::Group);
             $subject = $group ? Wirechat::groupModelClass()::query()->find($case->subject_id) : User::query()->find($case->subject_id);
 
             if ($subject !== null && $administrator->canAdminister($group ? 'groups.manage' : 'users.restrict')
@@ -95,7 +96,7 @@ class Cases extends Component
 
         // A group's case is only for whoever may see groups.
         if (! $this->administrator()->canAdminister('groups.view')) {
-            $query->where('subject_type', 'user');
+            $query->scopes(['ofSubjectType' => [SubjectType::User]]);
         }
 
         return $this->sorting() === 'oldest' ? $query->oldest('id') : $query->latest('id');
@@ -106,14 +107,14 @@ class Cases extends Component
     {
         $refs = Refs::for($this->administrator());
         $zone = ViewerZone::of($this->administrator());
-        $users = $refs->many('user', $records->where('subject_type', 'user')->pluck('subject_id')->merge($records->pluck('created_by')));
-        $groups = $refs->many('group', $records->where('subject_type', 'group')->pluck('subject_id'));
+        $users = $refs->many('user', $records->where('subject_type', SubjectType::User->value)->pluck('subject_id')->merge($records->pluck('created_by')));
+        $groups = $refs->many('group', $records->where('subject_type', SubjectType::Group->value)->pluck('subject_id'));
         $refs->prime('report', $records->pluck('report_id'));
         $time = ViewerZone::dates($zone);
 
         return $records->map(function (Model $record) use ($refs, $users, $groups, $time): array {
             abort_unless($record instanceof Restriction, 404);
-            $subject = ($record->subject_type === 'user' ? $users : $groups)[$record->subject_id];
+            $subject = ($record->isOf(SubjectType::User) ? $users : $groups)[$record->subject_id];
 
             return [
                 'id' => $record->id,

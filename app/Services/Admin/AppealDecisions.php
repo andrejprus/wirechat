@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Moderation\Appeal;
 use App\Moderation\AppealNotice;
 use App\Moderation\AppealStatus;
+use App\Moderation\ApprovalKind;
 use App\Moderation\Journal;
 use App\Moderation\RecipientLocale;
 use App\Moderation\RegistrationBan;
@@ -13,6 +14,7 @@ use App\Moderation\Restriction;
 use App\Moderation\RestrictionAction;
 use App\Moderation\Restrictions;
 use App\Moderation\RestrictionType;
+use App\Moderation\SubjectType;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -25,12 +27,12 @@ class AppealDecisions
     {
         $appeal = Appeal::query()->scopes(['withStatus' => [AppealStatus::New->value]])->with('restriction')->findOrFail($id);
         $case = $appeal->restriction;
-        $user = $case?->subject_type === 'user' ? User::query()->find($case->subject_id) : null;
+        $user = $case?->isOf(SubjectType::User) ? User::query()->find($case->subject_id) : null;
         abort_if($case === null || $user === null, 404);
 
         // Asked before the transaction, so the request stays when the decision stops here.
         if ($decision === AppealStatus::Replaced->value && $type === RestrictionType::Permanent->value) {
-            app(Approvals::class)->hold($administrator, 'appeal', 'users.restrict', $user->name.': appeal '.$appeal->id,
+            app(Approvals::class)->hold($administrator, ApprovalKind::Appeal->value, 'users.restrict', $user->name.': appeal '.$appeal->id,
                 ['appeal' => $appeal->id, 'decision' => $decision, 'answer' => $answer, 'type' => $type]);
         }
 

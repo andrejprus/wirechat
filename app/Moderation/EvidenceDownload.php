@@ -14,7 +14,7 @@ class EvidenceDownload
     public function __invoke(Request $request, int $case): StreamedResponse
     {
         $restriction = Restriction::query()->findOrFail($case);
-        $right = $restriction->subject_type === 'group' ? 'groups.view' : 'users.view';
+        $right = $restriction->isOf(SubjectType::Group) ? 'groups.view' : 'users.view';
         abort_unless($request->user() instanceof User && $request->user()->canAdminister($right), 403);
         abort_unless($restriction->evidence_path !== null && Storage::disk('local')->exists($restriction->evidence_path), 404);
 

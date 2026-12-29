@@ -22,6 +22,7 @@ use App\Moderation\Removal;
 use App\Moderation\Report;
 use App\Moderation\Restriction;
 use App\Moderation\SignIn;
+use App\Moderation\SubjectType;
 use App\Moderation\ViewerZone;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -78,7 +79,7 @@ class Record extends Component
     /** A group's case is for whoever may see the group. */
     private function right(): string
     {
-        if ($this->kind === 'case' && Restriction::query()->whereKey($this->record)->value('subject_type') === 'group') {
+        if ($this->kind === 'case' && Restriction::query()->whereKey($this->record)->value('subject_type') === SubjectType::Group->value) {
             return 'groups.view';
         }
 
@@ -158,7 +159,7 @@ class Record extends Component
                 $this->fact('created', $this->time($user->created_at)),
             ],
             'related' => [
-                $this->section('cases', 'case', Restriction::query()->where('subject_type', 'user')->where('subject_id', $id)->latest('id')->limit(5)->pluck('id')),
+                $this->section('cases', 'case', Restriction::query()->scopes(['about' => [SubjectType::User, $id]])->latest('id')->limit(5)->pluck('id')),
                 $this->section('reports', 'report', Report::query()->where('reported_user_id', $id)->latest('id')->limit(5)->pluck('id')),
             ],
         ];
@@ -181,7 +182,7 @@ class Record extends Component
                 $this->fact('text', $group->description),
             ],
             'related' => [
-                $this->section('cases', 'case', Restriction::query()->where('subject_type', 'group')->where('subject_id', $group->getKey())->latest('id')->limit(5)->pluck('id')),
+                $this->section('cases', 'case', Restriction::query()->scopes(['about' => [SubjectType::Group, $group->getKey()]])->latest('id')->limit(5)->pluck('id')),
                 $this->section('reports', 'report', Report::query()->where('reported_group_id', $group->getKey())->latest('id')->limit(5)->pluck('id')),
             ],
         ];
@@ -252,7 +253,7 @@ class Record extends Component
             'title' => __('account::records.kinds.appeal').' #'.$appeal->id,
             'facts' => [
                 $this->link('case', 'case', $appeal->restriction_id),
-                $this->link('subject', $case->subject_type ?? 'user', $case?->subject_id),
+                $this->link('subject', $case->subject_type ?? SubjectType::User->value, $case?->subject_id),
                 $this->fact('state', __('account::restrictions.appeal_states.'.$appeal->status)),
                 $this->fact('sent', $this->time($appeal->created_at)),
                 $this->fact('text', $appeal->body),

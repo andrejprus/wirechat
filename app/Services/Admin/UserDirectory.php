@@ -9,6 +9,7 @@ use App\Moderation\Report;
 use App\Moderation\Restriction;
 use App\Moderation\RestrictionType;
 use App\Moderation\SignIn;
+use App\Moderation\SubjectType;
 use App\Services\Account\ProfileDetails;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -26,7 +27,7 @@ class UserDirectory
     /** @param array<string, string> $filters only values the caller has checked */
     public function query(string $needle, array $filters, string $sort): Builder
     {
-        $cases = static fn (?bool $blocking) => Restriction::query()->scopes(['active'])->where('subject_type', 'user')
+        $cases = static fn (?bool $blocking) => Restriction::query()->scopes(['active', 'ofSubjectType' => [SubjectType::User]])
             ->when($blocking !== null, static fn (Builder $query) => $query->whereIn('type', $blocking ? Restriction::BLOCKING : array_diff(Restriction::TYPES, Restriction::BLOCKING)))
             ->select('subject_id');
         $value = static fn (string $name): string => $filters[$name] ?? '';
@@ -121,7 +122,7 @@ class UserDirectory
             'bytes' => $sent()->join($attachment->getTable().' as file', static fn ($join) => $join->on('file.attachable_id', '=', 'message.id')->where('file.attachable_type', $message->getMorphClass()))
                 ->selectRaw("{$members}.participantable_id as id, sum(json_extract(file.meta, '$.size')) as total")->pluck('total', 'id'),
             'complaints' => Report::query()->whereIn('reported_user_id', $ids)->toBase()->groupBy('reported_user_id')->selectRaw('reported_user_id as id, count(*) as total')->pluck('total', 'id'),
-            'violations' => Restriction::query()->where('subject_type', 'user')->whereIn('subject_id', $ids)->whereNotIn('type', [RestrictionType::Password->value, RestrictionType::Email->value])
+            'violations' => Restriction::query()->scopes(['about' => [SubjectType::User, $ids]])->whereNotIn('type', [RestrictionType::Password->value, RestrictionType::Email->value])
                 ->toBase()->groupBy('subject_id')->selectRaw('subject_id as id, count(*) as total')->pluck('total', 'id'),
         ];
     }

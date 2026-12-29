@@ -31,7 +31,7 @@ class Restrictions
 
         if ($case['type'] === RestrictionType::Permanent->value && ! $approved) {
             app(Approvals::class)->hold($administrator, ApprovalKind::Restrict->value, 'users.restrict', (string) $subject->getAttribute('name').': permanent',
-                ['type' => $subject instanceof User ? 'user' : 'group', 'subject' => $subject->getKey(), 'notify' => $notify, 'bans' => $bans,
+                ['type' => $this->typeOf($subject)->value, 'subject' => $subject->getKey(), 'notify' => $notify, 'bans' => $bans,
                     'banDays' => $banDays, 'endSessions' => $endSessions,
                     'case' => ['starts_at' => ($case['starts_at'] ?? null)?->toIso8601String()] + $case]);
         }
@@ -70,7 +70,7 @@ class Restrictions
             }
 
             $restriction = Restriction::query()->create($case + [
-                'subject_type' => $this->typeOf($subject),
+                'subject_type' => $this->typeOf($subject)->value,
                 'subject_id' => $subject->getKey(),
                 'starts_at' => now(),
                 'created_by' => $administrator->getKey(),
@@ -190,7 +190,7 @@ class Restrictions
     private function action(User|Group $subject, string $type, bool $lifted): string
     {
         if ($subject instanceof Group || in_array($type, Restriction::BLOCKING, true)) {
-            return $this->typeOf($subject).($lifted ? '_unblocked' : '_blocked');
+            return $this->typeOf($subject)->value.($lifted ? '_unblocked' : '_blocked');
         }
 
         return $lifted ? 'user_unrestricted' : 'user_restricted';
@@ -199,8 +199,7 @@ class Restrictions
     /** @return Builder<Restriction> */
     private function unfinished(User|Group $subject): Builder
     {
-        return Restriction::query()->scopes(['unfinished'])
-            ->where('subject_type', $this->typeOf($subject))->where('subject_id', $subject->getKey());
+        return Restriction::query()->scopes(['unfinished', 'about' => [$this->typeOf($subject), $subject->getKey()]]);
     }
 
     /** @param Builder<Restriction> $cases */
@@ -219,9 +218,9 @@ class Restrictions
         }
     }
 
-    private function typeOf(Model $subject): string
+    private function typeOf(Model $subject): SubjectType
     {
-        return $subject instanceof Group ? 'group' : 'user';
+        return $subject instanceof Group ? SubjectType::Group : SubjectType::User;
     }
 
     /** @return array<string, mixed> */

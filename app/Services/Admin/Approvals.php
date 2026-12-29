@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Moderation\ApprovalKind;
 use App\Moderation\Journal;
 use App\Moderation\Restrictions;
+use App\Moderation\SubjectType;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -112,7 +113,7 @@ class Approvals
                 app(GroupRemoval::class)->start($approver, $group($payload['group']), $payload['reason'], $payload['comment'], false),
             ],
             ApprovalKind::Restrict->value => app(Restrictions::class)->restrict($approver,
-                $payload['type'] === 'group' ? $group($payload['subject']) : User::query()->findOrFail($payload['subject']),
+                $payload['type'] === SubjectType::Group->value ? $group($payload['subject']) : User::query()->findOrFail($payload['subject']),
                 $this->scheduled($payload['case']), $payload['notify'], $payload['bans'],
                 banDays: $payload['banDays'] ?? null, endSessions: $payload['endSessions'] ?? false),
             ApprovalKind::Appeal->value => app(AppealDecisions::class)->decide($approver, $payload['appeal'], $payload['decision'], $payload['answer'], null, $payload['type']),

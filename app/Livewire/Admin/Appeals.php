@@ -12,6 +12,7 @@ use App\Moderation\Appeal;
 use App\Moderation\AppealStatus;
 use App\Moderation\RecipientLocale;
 use App\Moderation\Restriction;
+use App\Moderation\SubjectType;
 use App\Moderation\Template;
 use App\Moderation\ViewerZone;
 use App\Services\Admin\AppealDecisions;
@@ -66,7 +67,7 @@ class Appeals extends Component
         $this->validate(['bulkAnswer' => ['required', 'string', 'max:2000']]);
 
         foreach (Appeal::query()->scopes(['withStatus' => [AppealStatus::New->value]])->with('restriction')->whereKey($ids)->get() as $appeal) {
-            if ($appeal->restriction?->subject_type === 'user' && User::query()->whereKey($appeal->restriction->subject_id)->exists()) {
+            if ($appeal->restriction?->isOf(SubjectType::User) && User::query()->whereKey($appeal->restriction->subject_id)->exists()) {
                 app(AppealDecisions::class)->decide($administrator, $appeal->id, AppealStatus::Upheld->value, trim($this->bulkAnswer), null, '');
             }
         }
@@ -166,8 +167,8 @@ class Appeals extends Component
         $refs = Refs::for($this->administrator());
 
         $cases = $records->pluck('restriction')->filter();
-        $refs->prime('user', $records->pluck('reviewed_by')->merge($cases->where('subject_type', 'user')->pluck('subject_id')));
-        $refs->prime('group', $cases->where('subject_type', 'group')->pluck('subject_id'));
+        $refs->prime('user', $records->pluck('reviewed_by')->merge($cases->where('subject_type', SubjectType::User->value)->pluck('subject_id')));
+        $refs->prime('group', $cases->where('subject_type', SubjectType::Group->value)->pluck('subject_id'));
         $refs->prime('case', $cases->pluck('id'));
 
         return $records->map(function (Appeal $appeal) use ($zone, $users, $refs): array {
@@ -181,7 +182,7 @@ class Appeals extends Component
                 'subtitle' => $case === null ? null : __('account::restrictions.case', ['number' => $case->id]),
                 'url' => Refs::url('appeal', $appeal->id),
                 'links' => array_values(array_filter([
-                    $refs->one($case->subject_type ?? 'user', $case?->subject_id),
+                    $refs->one($case->subject_type ?? SubjectType::User->value, $case?->subject_id),
                     $refs->one('case', $case?->id),
                     $refs->one('user', $appeal->reviewed_by),
                 ])),

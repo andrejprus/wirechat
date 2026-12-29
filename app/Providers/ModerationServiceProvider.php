@@ -13,6 +13,7 @@ use App\Moderation\Restriction;
 use App\Moderation\RestrictionAction;
 use App\Moderation\Restrictions;
 use App\Moderation\RestrictionType;
+use App\Moderation\SubjectType;
 use App\Services\Admin\Alerts;
 use App\Services\Admin\CreationRights;
 use App\Services\Admin\GroupManagement;
@@ -183,7 +184,7 @@ class ModerationServiceProvider extends ServiceProvider
         $this->on('created', Restriction::class, static function (Restriction $case): void {
             $administrator = Auth::user();
 
-            if ($case->subject_type === 'user' && in_array($case->type, Restriction::BLOCKING, true) && $administrator instanceof User
+            if ($case->isOf(SubjectType::User) && in_array($case->type, Restriction::BLOCKING, true) && $administrator instanceof User
                 && app(Settings::class)->get('groups.reassign_blocked_owner', false)) {
                 app(GroupManagement::class)->reassignFrom($administrator, (int) $case->subject_id);
             }

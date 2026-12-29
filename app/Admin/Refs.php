@@ -14,6 +14,7 @@ use App\Moderation\Removal;
 use App\Moderation\Report;
 use App\Moderation\Restriction;
 use App\Moderation\SignIn;
+use App\Moderation\SubjectType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Lang;
@@ -142,7 +143,7 @@ class Refs
                 static fn (Model $group): array => [(string) $group->getAttribute('name'), $group instanceof Group ? Avatars::group($group) : null]),
             'report' => $by(Report::query()->whereKey($ids)->get(), static fn (Report $report): array => [__('account::reports.number', ['number' => $report->id])]),
             'case' => $by(Restriction::query()->whereKey($ids)->get(), static fn (Restriction $case): array => [
-                __('account::restrictions.case', ['number' => $case->id]), null, $case->subject_type === 'group' ? 'groups.view' : 'users.view']),
+                __('account::restrictions.case', ['number' => $case->id]), null, $case->isOf(SubjectType::Group) ? 'groups.view' : 'users.view']),
             'appeal' => $by(Appeal::query()->whereKey($ids)->get(), static fn (Appeal $appeal): array => [$number('appeal', $appeal->id)]),
             'entry' => $by(JournalEntry::query()->whereKey($ids)->get(), static fn (JournalEntry $entry): array => [JournalEntry::label($entry->action).' #'.$entry->id]),
             'signin' => $by(SignIn::query()->whereKey($ids)->get(), static fn (SignIn $attempt): array => [$number('signin', $attempt->id)]),

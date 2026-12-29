@@ -7,6 +7,7 @@ use App\Moderation\GroupSettings;
 use App\Moderation\Removal;
 use App\Moderation\Report;
 use App\Moderation\Restriction;
+use App\Moderation\SubjectType;
 use App\Services\Account\ProfileDetails;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -57,7 +58,7 @@ class GroupDirectory
             'crowded' => $query->whereRaw('('.($count = $members()->selectRaw('count(*)')->toBase())->toSql().') >= coalesce((select member_limit from group_settings where group_settings.group_id = '.$query->getQuery()->getGrammar()->wrap("{$table}.id").'), ?)',
                 [...$count->getBindings(), Wirechat::getDefaultPanel()->getMaxGroupMembers()]),
             'reported' => $query->whereIn("{$table}.id", Report::query()->whereNotNull('reported_group_id')->select('reported_group_id')),
-            'restricted' => $query->whereIn("{$table}.id", Restriction::query()->scopes(['active'])->where('subject_type', 'group')->select('subject_id')),
+            'restricted' => $query->whereIn("{$table}.id", Restriction::query()->scopes(['active', 'ofSubjectType' => [SubjectType::Group]])->select('subject_id')),
             default => null,
         };
 
@@ -105,7 +106,7 @@ class GroupDirectory
             'activity' => $this->messages()->whereIn('conversation_id', $ids)->toBase()->groupBy('conversation_id')->selectRaw('conversation_id, max(created_at) as at')->pluck('at', 'conversation_id'),
             'bytes' => $this->files($ids)->groupBy('message.conversation_id')->selectRaw("message.conversation_id as id, sum(json_extract(file.meta, '$.size')) as total")->pluck('total', 'id'),
             'complaints' => Report::query()->whereIn('reported_group_id', $groups->modelKeys())->toBase()->groupBy('reported_group_id')->selectRaw('reported_group_id as id, count(*) as total')->pluck('total', 'id'),
-            'restrictions' => Restriction::query()->scopes(['active'])->where('subject_type', 'group')->whereIn('subject_id', $groups->modelKeys())->orderBy('id')->pluck('type', 'subject_id'),
+            'restrictions' => Restriction::query()->scopes(['active', 'about' => [SubjectType::Group, $groups->modelKeys()]])->orderBy('id')->pluck('type', 'subject_id'),
             'settings' => GroupSettings::query()->whereIn('group_id', $groups->modelKeys())->get()->keyBy('group_id'),
         ];
     }
@@ -177,8 +178,8 @@ class GroupDirectory
             'files' => $files->mapWithKeys(static fn (object $row): array => [$row->kind => [(int) $row->total, (int) $row->bytes]])->all(),
             'risks' => [
                 'reports' => Report::query()->where('reported_group_id', $group->getKey())->where('created_at', '>=', now()->subDays(30))->count(),
-                'restrictions' => Restriction::query()->where('subject_type', 'group')->where('subject_id', $group->getKey())->count(),
-                'restricted_members' => Restriction::query()->scopes(['active'])->where('subject_type', 'user')->whereIn('subject_id', $memberIds)->distinct()->count('subject_id'),
+                'restrictions' => Restriction::query()->scopes(['about' => [SubjectType::Group, $group->getKey()]])->count(),
+                'restricted_members' => Restriction::query()->scopes(['active', 'about' => [SubjectType::User, $memberIds]])->distinct()->count('subject_id'),
                 'new_accounts' => User::query()->whereKey($memberIds->all())->where('created_at', '>=', now()->subDays(7))->count(),
             ],
         ];

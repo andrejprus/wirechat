@@ -165,7 +165,7 @@ class Enforcement
             $this->groups = [];
 
             if (Restriction::available()) {
-                $types = Restriction::query()->scopes(['active'])->where('subject_type', 'group')->orderBy('id')->pluck('type', 'subject_id')->all();
+                $types = Restriction::query()->scopes(['active', 'ofSubjectType' => [SubjectType::Group]])->orderBy('id')->pluck('type', 'subject_id')->all();
 
                 foreach ($types === [] ? [] : Group::query()->withoutGlobalScopes()->whereKey(array_keys($types))->pluck('conversation_id', 'id') as $id => $conversation) {
                     $this->groups[(int) $conversation] = $types[$id];

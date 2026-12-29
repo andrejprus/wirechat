@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Moderation\Reasons;
 use App\Moderation\Report;
 use App\Moderation\Restriction;
+use App\Moderation\SubjectType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 use Livewire\Attributes\Url;
@@ -71,7 +72,7 @@ class Search extends Component
             }
 
             if ($number !== null) {
-                $sections['cases'] = Restriction::query()->whereKey($number)->whereIn('subject_type', ['user', 'group'])->get()->map(static fn (Restriction $case): array => [
+                $sections['cases'] = Restriction::query()->whereKey($number)->whereIn('subject_type', array_column(SubjectType::cases(), 'value'))->get()->map(static fn (Restriction $case): array => [
                     'label' => __('account::restrictions.case', ['number' => $case->id]), 'detail' => $case->reason(), 'avatar' => null,
                     'url' => Refs::url('case', $case->id),
                 ])->all();

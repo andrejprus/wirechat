@@ -17,6 +17,7 @@ use App\Moderation\Reasons;
 use App\Moderation\Removal;
 use App\Moderation\Report;
 use App\Moderation\Restriction;
+use App\Moderation\SubjectType;
 use App\Moderation\ViewerZone;
 use App\Services\Admin\Approvals;
 use App\Services\Admin\GroupDirectory;
@@ -651,7 +652,7 @@ trait ManagesGroup
         $data['owner'] = $refs->one('user', $owner instanceof User ? $owner->getKey() : null);
         $data['conversation'] = $refs->one('conversation', $group->conversation_id);
         $data['records'] = array_filter([
-            __('account::records.related.cases') => array_values($refs->many('case', Restriction::query()->where('subject_type', 'group')->where('subject_id', $group->getKey())->latest('id')->limit(15)->pluck('id'))),
+            __('account::records.related.cases') => array_values($refs->many('case', Restriction::query()->scopes(['about' => [SubjectType::Group, $group->getKey()]])->latest('id')->limit(15)->pluck('id'))),
             __('account::records.related.reports') => array_values($refs->many('report', Report::query()->where('reported_group_id', $group->getKey())->latest('id')->limit(15)->pluck('id'))),
             __('account::removal.nav') => $administrator->canAdminister('users.view')
                 ? array_values($refs->many('removal', Removal::query()->scopes(['ofKind' => ['group']])->where('subject_id', $group->getKey())->latest('id')->limit(5)->pluck('id'))) : [],

@@ -74,7 +74,7 @@ class Restriction extends Model
     {
         // Marks the account, so that the others are never looked up (Restrictable::cases).
         static::created(static function (self $case): void {
-            if ($case->subject_type === 'user') {
+            if ($case->isOf(SubjectType::User)) {
                 User::query()->whereKey($case->subject_id)->toBase()->update(['has_cases' => true]);
             }
         });

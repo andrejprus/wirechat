@@ -23,8 +23,10 @@ use App\Moderation\Removal;
 use App\Moderation\Report;
 use App\Moderation\Restriction;
 use App\Moderation\Restrictions;
+use App\Moderation\RestrictionType;
 use App\Moderation\SecurityNotice;
 use App\Moderation\SignIn;
+use App\Moderation\SubjectType;
 use App\Moderation\ViewerZone;
 use App\Services\Account\BirthDate;
 use App\Services\Account\MaritalStatus;
@@ -351,7 +353,7 @@ trait ShowsUserCard
             $user->markEmailAsVerified();
             // No Verified event here: a case waiting for the address ends now.
             if (Restriction::available()) {
-                $restrictions->fulfilled($user, 'email');
+                $restrictions->fulfilled($user, RestrictionType::Email->value);
             }
 
             $journal->record($administrator, 'user_verified', $user);
@@ -477,7 +479,7 @@ trait ShowsUserCard
         $groups = Wirechat::groupModelClass()::query()->with('cover')->whereIn('conversation_id', $memberships->pluck('conversation_id'))->get();
         $roles = $memberships->keyBy('conversation_id');
         $reports = Report::query()->where(static fn (Builder $query) => $query->where('reporter_id', $id)->orWhere('reported_user_id', $id))->latest('id')->limit(20)->get();
-        $cases = Restriction::query()->where('subject_type', 'user')->where('subject_id', $id)->with('appeals')->latest('id')->limit(20)->get();
+        $cases = Restriction::query()->scopes(['about' => [SubjectType::User, $id]])->with('appeals')->latest('id')->limit(20)->get();
         $verified = $user->hasVerifiedEmail();
 
         $sessions = app(SessionRegistry::class)->of($user);

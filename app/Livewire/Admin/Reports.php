@@ -16,6 +16,7 @@ use App\Moderation\Report;
 use App\Moderation\ReportNotice;
 use App\Moderation\ReportStatus;
 use App\Moderation\Restriction;
+use App\Moderation\SubjectType;
 use App\Moderation\Template;
 use App\Moderation\ViewerZone;
 use App\Services\Admin\Alerts;
@@ -287,10 +288,10 @@ class Reports extends Component
                 $same->orWhere('reported_user_id', $report->reported_user_id);
             }
         })->latest('id')->limit(20)->get();
-        $subjects = array_filter(['user' => $report->reported_user_id, 'group' => $report->reported_group_id]);
+        $subjects = array_filter([SubjectType::User->value => $report->reported_user_id, SubjectType::Group->value => $report->reported_group_id]);
         $history = $subjects === [] ? collect() : Restriction::query()->where(static function (Builder $any) use ($subjects): void {
             foreach ($subjects as $type => $id) {
-                $any->orWhere(static fn (Builder $one) => $one->where('subject_type', $type)->where('subject_id', $id));
+                $any->orWhere(static fn (Builder $one) => $one->scopes(['about' => [SubjectType::from($type), $id]]));
             }
         })->latest('id')->limit(20)->get();
 

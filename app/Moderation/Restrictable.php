@@ -23,7 +23,7 @@ trait Restrictable
      */
     public function liveRestrictions(): HasMany
     {
-        return $this->hasMany(Restriction::class, 'subject_id')->where('subject_type', 'user')->scopes(['active'])->latest('id');
+        return $this->hasMany(Restriction::class, 'subject_id')->scopes(['ofSubjectType' => [SubjectType::User], 'active'])->latest('id');
     }
 
     /**

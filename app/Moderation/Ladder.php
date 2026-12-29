@@ -16,7 +16,7 @@ class Ladder
     /** @return array{string, ?string} type and duration */
     public static function next(User $user): array
     {
-        $count = Restriction::query()->where('subject_type', 'user')->where('subject_id', $user->getKey())
+        $count = Restriction::query()->scopes(['about' => [SubjectType::User, $user->getKey()]])
             ->scopes(['counted'])->where('created_at', '>', now()->subDays((int) app(Settings::class)->get('moderation.violation_days', 180)))
             ->whereNotIn('type', [RestrictionType::Password->value, RestrictionType::Email->value])->count();
 

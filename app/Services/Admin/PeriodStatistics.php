@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Moderation\Appeal;
 use App\Moderation\Report;
 use App\Moderation\Restriction;
+use App\Moderation\SubjectType;
 use App\Services\Account\ProfileDetails;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -171,7 +172,7 @@ class PeriodStatistics
         $cases = Restriction::query();
 
         if ($language.$country !== '') {
-            $cases->where('subject_type', 'user')->whereIn('subject_id', $this->users($language, $country)->select('id'));
+            $cases->scopes(['about' => [SubjectType::User, $this->users($language, $country)->select('id')]]);
         }
 
         return $cases;

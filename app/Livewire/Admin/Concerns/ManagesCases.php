@@ -15,6 +15,7 @@ use App\Moderation\Restriction;
 use App\Moderation\Restrictions;
 use App\Moderation\RestrictionType;
 use App\Moderation\SignIn;
+use App\Moderation\SubjectType;
 use App\Moderation\Template;
 use App\Moderation\ViewerZone;
 use Illuminate\Support\Carbon;
@@ -339,7 +340,7 @@ trait ManagesCases
 
         $isUser = $subject instanceof User;
         $type = $this->type !== '' ? $this->type : $this->caseTypes()[0];
-        $cases = Restriction::query()->where('subject_type', $isUser ? 'user' : 'group')->where('subject_id', $subject->getKey())
+        $cases = Restriction::query()->scopes(['about' => [$isUser ? SubjectType::User : SubjectType::Group, $subject->getKey()]])
             ->with('appeals')->latest('id')->limit(50)->get();
         $date = ViewerZone::dates($zone);
         $refs = Refs::for($this->administrator());
