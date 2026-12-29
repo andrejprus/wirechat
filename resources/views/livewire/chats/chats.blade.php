@@ -20,7 +20,7 @@
         @include('wirechat::livewire.chats.partials.message-search', $this->messageSearchData())
     @endif
     @includeWhen($this->showsListHeader, 'wirechat::livewire.chats.partials.header')
-    @includeWhen($this->contactLists->isNotEmpty() || $this->hasArchivedChats || $this->showingArchive(), 'wirechat::livewire.chats.partials.list-chips')
+    @includeWhen($this->offersListChips(), 'wirechat::livewire.chats.partials.list-chips')
     @includeIf('wirechat::livewire.chats.partials.notice')
 
     <div x-ref="chatList" data-wc-chat-list
