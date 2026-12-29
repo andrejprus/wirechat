@@ -21,6 +21,7 @@ use Livewire\WithPagination;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Wirechat\Wirechat\Actions\Chats\MuteChat;
 use Wirechat\Wirechat\Actions\Chats\OpenPrivateChat;
+use Wirechat\Wirechat\Actions\Chats\RemoveChat;
 use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Actions\Messages\ToggleReaction;
 use Wirechat\Wirechat\Enums\WriteState;
@@ -452,14 +453,7 @@ class Chat extends Component
      * Delete conversation  */
     public function deleteConversation()
     {
-        abort_unless(auth()->check(), 401);
-        abort_unless($this->panel()->hasDeleteChatAction(), 403);
-        abort_unless($this->authParticipant !== null, 403, __('wirechat::chat.message_request.messages.accept_required'));
-        abort_unless($this->conversation->isSelf() || $this->conversation->isPrivate(), 403, __('wirechat::errors.not_for_groups'));
-        abort_unless(Access::removableChat($this->conversation), 403);
-
-        // delete conversation
-        $this->conversation->deleteFor($this->auth);
+        app(RemoveChat::class)->delete($this->panel(), $this->auth, $this->conversation, $this->authParticipant);
 
         $this->handleComponentTermination(
             redirectRoute: $this->panel()->chatsUrl(),
@@ -501,14 +495,7 @@ class Chat extends Component
      * Delete conversation  */
     public function clearConversation()
     {
-        abort_unless(auth()->check(), 401);
-        abort_unless($this->panel()->hasClearChatAction(), 403);
-        abort_unless($this->authParticipant !== null, 403, __('wirechat::chat.message_request.messages.accept_required'));
-        abort_unless($this->conversation->isSelf() || $this->conversation->isPrivate(), 403, __('wirechat::errors.not_for_groups'));
-        abort_unless(Access::removableChat($this->conversation), 403);
-
-        // delete conversation
-        $this->conversation->clearFor($this->auth);
+        app(RemoveChat::class)->clear($this->panel(), $this->auth, $this->conversation, $this->authParticipant);
 
         $this->reset('media', 'files', 'recording', 'body', 'replyMessage', 'anchorId');
         $this->cancelEditingMessage();

@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.43**
+**Current version 15.44**
 
 ## 2026-12-30
 
 ### Behind the scenes
 
+- **15.44** · Move the clearing and deleting of the open chat into an action
 - **15.43** · Move the muting of the open chat into an action
 - **15.42** · Move the saving of the quick reaction into an action
 - **15.41** · Move the marking of messages that need a reply into an action
