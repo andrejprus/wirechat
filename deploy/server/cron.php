@@ -13,6 +13,7 @@ use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Defer\DeferredCallbackCollection;
 use Illuminate\Support\Str;
 
@@ -98,9 +99,14 @@ register_shutdown_function(static function () use (&$holding): void {
     $holding?->mutex->forget($holding);
 });
 
+// What is due is asked of the minute this run took. Loading the application may cross into
+// the next one, whose own request runs that: a task of this minute would be left out.
+Carbon::setTestNow(Carbon::createFromTimestamp((int) $minute * 60, date_default_timezone_get()));
+$due = $app->make(Schedule::class)->dueEvents($app);
+Carbon::setTestNow();
+
 // The long one last: the monthly GeoIP download and import take minutes.
-$due = $app->make(Schedule::class)->dueEvents($app)
-    ->sortBy(static fn (Event $event): int => str_contains((string) $event->command, ' geoip:update') ? 1 : 0);
+$due = $due->sortBy(static fn (Event $event): int => str_contains((string) $event->command, ' geoip:update') ? 1 : 0);
 
 foreach ($due as $event) {
     // A deploy has begun: what is left waits for a later run.
