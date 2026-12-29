@@ -12,6 +12,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Chat\Group\Info;
 use Wirechat\Wirechat\Livewire\Concerns\AnnouncesMemberCount;
 use Wirechat\Wirechat\Livewire\Concerns\BoundsPageSize;
+use Wirechat\Wirechat\Livewire\Concerns\ExplainsAdmissionRefusal;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
@@ -33,6 +34,7 @@ class Requests extends ModalComponent
 {
     use AnnouncesMemberCount;
     use BoundsPageSize;
+    use ExplainsAdmissionRefusal;
     use HasPanel;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
@@ -96,21 +98,11 @@ class Requests extends ModalComponent
     {
         $reviewedBy = $this->authorizeAdmin();
         $request = $this->pendingRequestsQuery()->findOrFail($requestId);
-        $restrictions = app(CountryRestrictions::class);
 
         // The request stays, so that it can be approved if the list or the country changes.
         if ($request->requester instanceof Model && ! $request->requester->belongsToConversation($this->conversation)
-            && ! $restrictions->admits($this->conversation->group, $request->requester)) {
-            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: $restrictions->refusal($request->requester));
-
-            return;
-        }
-
-        $ages = app(AgeRestrictions::class);
-
-        if ($request->requester instanceof Model && ! $request->requester->belongsToConversation($this->conversation)
-            && ! $ages->admits($this->conversation->group, $request->requester)) {
-            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: $ages->refusal($request->requester));
+            && ($refusal = $this->admissionRefusal($this->conversation->group, $request->requester)) !== null) {
+            $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: $refusal);
 
             return;
         }

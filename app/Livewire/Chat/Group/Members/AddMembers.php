@@ -9,6 +9,7 @@ use Livewire\WithFileUploads;
 use ReflectionMethod;
 use Wirechat\Wirechat\Livewire\Concerns\AnnouncesMemberCount;
 use Wirechat\Wirechat\Livewire\Concerns\CreatesGroupInvites;
+use Wirechat\Wirechat\Livewire\Concerns\ExplainsAdmissionRefusal;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InspectsRequest;
 use Wirechat\Wirechat\Livewire\Concerns\LoadsSearchParticipants;
@@ -25,7 +26,6 @@ use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\GroupMembership;
 use Wirechat\Wirechat\Queries\PresenceAudience;
-use Wirechat\Wirechat\Services\AgeRestrictions;
 use Wirechat\Wirechat\Services\CountryRestrictions;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Countries;
@@ -37,6 +37,7 @@ class AddMembers extends ModalComponent
 {
     use AnnouncesMemberCount;
     use CreatesGroupInvites;
+    use ExplainsAdmissionRefusal;
     use HasPanel;
     use InspectsRequest;
     use LoadsSearchParticipants;
@@ -157,7 +158,7 @@ class AddMembers extends ModalComponent
             'belongsToConversation' => $model->belongsToConversation($membership),
             'isBanned' => (bool) $participant?->isBannedByAdmin(),
             'needsContact' => $this->needsContactBeforeGroupAdd($model),
-            'outsideLimits' => $this->limitRefusal($model) !== null,
+            'outsideLimits' => $this->admissionRefusal($this->conversation->group, $model) !== null,
             'limitLabel' => app(CountryRestrictions::class)->admits($this->conversation->group, $model)
                 ? __('wirechat::age.member_label') : __('wirechat::countries.member_label'),
         ];
@@ -199,7 +200,7 @@ class AddMembers extends ModalComponent
             }
             abort_if($participant?->hasExited(), 403, __('wirechat::errors.add_left', ['member' => $model->wirechat_name]));
 
-            if (($refusal = $this->limitRefusal($model)) !== null) {
+            if (($refusal = $this->admissionRefusal($this->conversation->group, $model)) !== null) {
                 $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: $refusal);
 
                 return;
@@ -439,18 +440,6 @@ class AddMembers extends ModalComponent
         self::refuseLockedChat($arguments['conversation']);
     }
 
-    /** Why the countries or the minimum age of the group keep a person out, or null. */
-    private function limitRefusal(Model $member): ?string
-    {
-        foreach ([app(CountryRestrictions::class), app(AgeRestrictions::class)] as $restrictions) {
-            if (! $restrictions->admits($this->conversation->group, $member)) {
-                return $restrictions->refusal($member);
-            }
-        }
-
-        return null;
-    }
-
     protected function canAddSelectedMember(Model $member): bool
     {
         if ($this->needsContactBeforeGroupAdd($member)) {
@@ -495,7 +484,7 @@ class AddMembers extends ModalComponent
             return false;
         }
 
-        if (($refusal = $this->limitRefusal($member)) !== null) {
+        if (($refusal = $this->admissionRefusal($this->conversation->group, $member)) !== null) {
             $this->dispatch('wirechat-toast', type: ToastType::Error->value, message: $refusal);
 
             return false;
