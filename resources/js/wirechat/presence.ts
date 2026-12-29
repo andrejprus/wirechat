@@ -258,6 +258,11 @@ class Hub {
                 watch,
                 timezone: timeZone(),
             });
+            // Signed out, here or elsewhere: no further beat of this page can be accepted.
+            if (response.status === 401 || response.status === 419) {
+                if (request === this.#heartbeat) this.#stop(false);
+                return;
+            }
             const result = response.ok
                 ? await response.json() as { statuses: Record<string, Status>; receipts?: Record<string, Receipt>; typing?: boolean } : null;
             if (request !== this.#heartbeat) return;

@@ -557,9 +557,9 @@ function controller(root: HTMLElement) {
         if (gone) return;
         timer = window.setTimeout(async () => {
             if (document.visibilityState === 'visible') {
-                // A chat behind a PIN that closed leaves the screen: the page asks for the PIN.
+                // A closed PIN or an ended session takes the chat off the screen: the page asks again.
                 await serially(refresh).catch(error => {
-                    if (error instanceof Refused && error.status === 423) window.location.reload();
+                    if (error instanceof Refused && (error.status === 401 || error.status === 423)) window.location.reload();
                 });
             }
             schedule();

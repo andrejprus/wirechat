@@ -15,6 +15,12 @@ use Symfony\Component\HttpFoundation\Response;
 /** Maintenance mode, the sign-in settings and the closing of idle sessions. */
 class EnforceSiteSettings
 {
+    /** What a chat page calls by itself: after a change it was told of, or on a timer. */
+    private const array UNATTENDED_CALLS = ['resyncConversation', 'refreshComponent', 'refreshLoadedChats', 'syncLiveState', 'claimNotifications'];
+
+    /** Events that only ask a component to read again; after somebody's own action, that one has counted. */
+    private const array UNATTENDED_EVENTS = ['refresh', 'refresh-chats', 'refresh-requests'];
+
     public function __construct(private readonly Settings $settings) {}
 
     public function handle(Request $request, Closure $next): Response
@@ -53,11 +59,13 @@ class EnforceSiteSettings
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
 
-                return redirect()->route('login');
+                // A script reads the status: a redirect would hand it the sign-in page as an answer.
+                return $request->expectsJson()
+                    ? response()->json(['message' => 'Unauthenticated.'], 401)
+                    : redirect()->route('login');
             }
 
-            // A tab left open reports presence by itself: that is nobody at work.
-            if ($seen === 0 || ! $request->is('wirechat/presence/*')) {
+            if ($seen === 0 || ! $this->unattended($request)) {
                 $request->session()->put('seen_at', now()->timestamp);
             }
         }
@@ -67,6 +75,49 @@ class EnforceSiteSettings
         }
 
         return $next($request);
+    }
+
+    /** What an open page or the phone app asks with nobody there: it is no use of the session. */
+    private function unattended(Request $request): bool
+    {
+        // A tab left open reports presence and asks for changes; the app's background service reads its feed.
+        if ($request->is('wirechat/presence/*', 'wirechat/changes/*', 'wirechat/device/*')) {
+            return true;
+        }
+
+        // A secret chat asks for news every few seconds, and says when its reader did something.
+        if ($request->routeIs('wirechat.secret.*.state')) {
+            return ! $request->boolean('active');
+        }
+
+        return $request->hasHeader('X-Livewire') && $this->onlyRefreshes($request->input('components'));
+    }
+
+    /** A Livewire update for which nobody typed or pressed anything. */
+    private function onlyRefreshes(mixed $components): bool
+    {
+        $found = false;
+
+        foreach (is_array($components) ? $components : [null] as $component) {
+            if (! is_array($component) || ($component['updates'] ?? null) !== [] || ! is_array($component['calls'] ?? null)) {
+                return false;
+            }
+
+            foreach ($component['calls'] as $call) {
+                $method = $call['method'] ?? null;
+                $event = $method === '__dispatch' ? ($call['params'][0] ?? null) : null;
+
+                if (($call['metadata']['type'] ?? null) === 'poll' || in_array($method, self::UNATTENDED_CALLS, true)
+                    || (is_string($event) && (str_starts_with($event, 'echo') || in_array($event, self::UNATTENDED_EVENTS, true)))) {
+                    $found = true;
+                } elseif ($method !== '$commit') {
+                    // A bare $commit only goes along for the components inside a refreshed one.
+                    return false;
+                }
+            }
+        }
+
+        return $found;
     }
 
     /** Off by default, and then costs nothing: an account with it on enters a code once per session. */
