@@ -1629,12 +1629,19 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
             say('ВНИМАНИЕ: почту хостинга PHP использовать не может; впишите SMTP в .env на сервере и запустите '
                 'deploy еще раз.',
                 'WARNING: PHP cannot send mail on this host; put SMTP into the server .env and deploy again.')
+        if not host['ffmpeg']:
+            say('ВНИМАНИЕ: PHP на хостинге не находит ffmpeg, который может запустить: видеофайлы, голосовые и '
+                'видеосообщения будут отклоняться.',
+                'WARNING: PHP finds no ffmpeg it may start on this host: video files, voice and video messages are '
+                'going to be refused.')
 
         say('Проверяю сайт…', 'Checking the site…')
         check_health(settings)
         check_real_files_closed(settings, web, app, remote.home, second)
         check_cron(remote, settings, app)
         publish_app(remote, settings, app)
+        # Last: the runs that check_cron asked for itself have long ended.
+        check_panel_cron(remote, settings, app)
     finally:
         # Whatever failed or interrupted, no transport file and no runner stays behind.
         if sent:
@@ -1673,13 +1680,37 @@ def check_cron(remote: Remote, settings: Settings, app: str) -> None:
                 f'Look into storage/logs on the server: /cron/run answers {reply.status} instead of an empty 204.')
         time.sleep(5)
         if (remote.get(stamp) or b'').isdigit():
-            say(f'Задачи по расписанию идут: cron в панели хостинга каждую минуту открывает {address}, '
-                f'настраивать ничего не нужно.',
-                f'Scheduled tasks run: the cron job of the hosting panel asks {address} every minute, '
-                f'nothing has to be set up.')
             return
     say('ВНИМАНИЕ: задачи по расписанию на сервере не дошли до конца; посмотрите storage/logs на сервере.',
         'WARNING: the scheduled tasks on the server did not come to an end; look into storage/logs there.')
+
+
+def check_panel_cron(remote: Remote, settings: Settings, app: str) -> None:
+    """Whether the panel's cron job asks for the tasks by itself: nothing is requested from here, and
+    the run of a later minute leaves a later stamp."""
+    address = f'{settings.site}/cron/run'
+    stamp = posixpath.join(app, '.deploy/cron.done')
+
+    def read():
+        # Read while it is being written, the file comes short.
+        with contextlib.suppress(Stop):
+            return remote.get(stamp)
+        return None
+
+    say('Жду до 3 минут, что задание cron из панели хостинга само запустит задачи…',
+        'Waiting up to 3 minutes for the cron job of the hosting panel to run the tasks by itself…')
+    before = read()
+    for _ in range(19):
+        time.sleep(10)
+        latest = read()
+        if latest and latest.isdigit() and latest != before:
+            say('Задачи по расписанию идут: их запускает cron из панели хостинга.',
+                'Scheduled tasks run: the cron job of the hosting panel starts them.')
+            return
+    say(f'ВНИМАНИЕ: за 3 минуты задачи сами не запустились. Проверьте в панели хостинга задание cron, которое '
+        f'каждую минуту открывает {address}.',
+        f'WARNING: the tasks did not start by themselves within 3 minutes. Check in the hosting panel that a cron '
+        f'job asks {address} every minute.')
 
 
 # --- the Android app -----------------------------------------------------------------------

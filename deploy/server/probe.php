@@ -69,6 +69,8 @@ echo json_encode([
     'application_writable' => @is_dir($application) && @is_writable($application),
     'missing' => $missing,
     'proc_open' => $usable('proc_open'),
+    // Without it, video files, voice and video messages are refused.
+    'ffmpeg' => $usable('proc_open') && (@is_executable('/usr/bin/ffmpeg') || @is_executable('/usr/local/bin/ffmpeg')),
     'symlink' => $usable('symlink'),
     'sendmail' => $binary !== '' && @is_executable($binary) ? $binary : null,
     'https' => ! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
