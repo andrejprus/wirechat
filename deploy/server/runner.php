@@ -247,6 +247,9 @@ try {
 
         if (! flock($tasks, LOCK_EX | LOCK_NB)) {
             $notes[] = 'busy';
+        } elseif ($step === 'maintenance') {
+            // From here on the stamp of a whole run can only come from the files of this deploy.
+            @unlink($base.'/.deploy/cron.done');
         }
 
         fclose($tasks);

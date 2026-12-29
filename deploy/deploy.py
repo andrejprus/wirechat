@@ -1633,7 +1633,7 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
         say('Проверяю сайт…', 'Checking the site…')
         check_health(settings)
         check_real_files_closed(settings, web, app, remote.home, second)
-        check_cron(remote, settings, app, skew)
+        check_cron(remote, settings, app)
         publish_app(remote, settings, app)
     finally:
         # Whatever failed or interrupted, no transport file and no runner stays behind.
@@ -1659,24 +1659,25 @@ def check_health(settings: Settings) -> str:
     return key
 
 
-def check_cron(remote: Remote, settings: Settings, app: str, skew: float) -> None:
+def check_cron(remote: Remote, settings: Settings, app: str) -> None:
     """The address the panel's cron job asks every minute: it answers nothing, and its tasks end."""
     address = f'{settings.site}/cron/run'
-    reply = fetch(address)
-    if reply.status != 204 or reply.body:
-        raise Stop(f'Посмотрите storage/logs на сервере: /cron/run отвечает {reply.status} вместо пустого 204.',
-                   f'Look into storage/logs on the server: /cron/run answers {reply.status} instead of an empty 204.')
-    # The answer comes before the work: the script leaves the minute of its last whole run behind.
+    # The answer comes before the work: a whole run leaves a stamp behind, and the maintenance step
+    # of this deploy removed the old one. Asked again, as this minute may have been taken before it.
     stamp = posixpath.join(app, '.deploy/cron.done')
     for _ in range(18):
-        done = remote.get(stamp)
-        if done and done.isdigit() and int(done) >= (time.time() + skew) // 60 - 2:
+        reply = fetch(address)
+        if reply.status != 204 or reply.body:
+            raise Stop(
+                f'Посмотрите storage/logs на сервере: /cron/run отвечает {reply.status} вместо пустого 204.',
+                f'Look into storage/logs on the server: /cron/run answers {reply.status} instead of an empty 204.')
+        time.sleep(5)
+        if (remote.get(stamp) or b'').isdigit():
             say(f'Задачи по расписанию идут: cron в панели хостинга каждую минуту открывает {address}, '
                 f'настраивать ничего не нужно.',
                 f'Scheduled tasks run: the cron job of the hosting panel asks {address} every minute, '
                 f'nothing has to be set up.')
             return
-        time.sleep(5)
     say('ВНИМАНИЕ: задачи по расписанию на сервере не дошли до конца; посмотрите storage/logs на сервере.',
         'WARNING: the scheduled tasks on the server did not come to an end; look into storage/logs there.')
 
