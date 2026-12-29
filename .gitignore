@@ -45,5 +45,6 @@ yarn-error.log
 # Folders that start with a dot stay on this Mac.
 .*/
 
-# The one document of the root that is in the repository.
+# The changelog is the one document in the repository.
+*.md
 !/CHANGELOG.md
