@@ -415,33 +415,7 @@ class Conversation extends Model
             __('wirechat::errors.join_banned')
         );
 
-        if ($participant->isRemovedByAdmin() && ! $participant->hasExited()) {
-            $this->ensureGroupAdmits($user);
-            $this->ensureGroupHasRoom();
-
-            $participant->forceFill([
-                'role' => ParticipantRole::PARTICIPANT,
-            ])->save();
-
-            $participant->actions()
-                ->removedByAdmin()
-                ->delete();
-
-            app(LiveUpdates::class)->membership($participant);
-
-            $this->group?->acceptPendingJoinRequest($user, $reviewedBy, true);
-            $this->joining = true;
-
-            try {
-                $this->announceArrival($participant, $user, $reviewedBy, requested: false, returning: true);
-            } finally {
-                $this->joining = false;
-            }
-
-            return $participant->refresh();
-        }
-
-        if ($participant->hasExited()) {
+        if ($participant->hasExited() || $participant->isRemovedByAdmin()) {
             $this->ensureGroupAdmits($user);
             $this->ensureGroupHasRoom();
 
