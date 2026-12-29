@@ -1,0 +1,79 @@
+<?php
+
+namespace Wirechat\Wirechat\Services;
+
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Model;
+use Wirechat\Wirechat\Enums\ConversationType;
+use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Support\Access;
+
+/**
+ * What a chat needs before anything of it is read: the guards of its window and
+ * who is in it. Nothing here writes.
+ */
+class OpenChat
+{
+    /** Whether the viewer may view the chat at all, which every read of it asks first. */
+    public function mustBeViewable(Model|Authenticatable|null $viewer, Conversation $conversation): void
+    {
+        abort_unless(Access::viewChat($viewer, $conversation), 403);
+    }
+
+    /** Pages and the widget show the PIN screen instead of a chat that is closed. */
+    public function mustBeUnlocked(Model|Authenticatable|null $viewer, Conversation $conversation): void
+    {
+        abort_if(app(ChatLocks::class)->isClosed($conversation->getKey(), $viewer), 423, __('wirechat::chat_lock.is_locked'));
+    }
+
+    /**
+     * The viewer's side of the chat and, in a private chat or one with oneself,
+     * the other side. The people of those chats are loaded onto the conversation.
+     *
+     * @param  bool  $shipped  read with the shipped classes, so that the two sides can name the senders
+     * @return array{participant: Participant|null, receiverParticipant: Participant|null, receiver: mixed, direct: EloquentCollection<int, Participant>|null}
+     */
+    public function members(Panel $panel, Model|Authenticatable|null $viewer, Conversation $conversation, bool $shipped): array
+    {
+        if (! in_array($conversation->type, [ConversationType::PRIVATE, ConversationType::SELF])) {
+            return [
+                'participant' => Wirechat::participantModelClass()::where('conversation_id', $conversation->id)->whereParticipantable($viewer)->first(),
+                'receiverParticipant' => null,
+                'receiver' => null,
+                'direct' => null,
+            ];
+        }
+
+        $relations = ['participants.participantable'];
+
+        if ($panel->hasMessageRequests()) {
+            $relations[] = 'messageRequests.sender';
+            $relations[] = 'messageRequests.recipient';
+        }
+
+        $conversation->load($relations);
+        $direct = $shipped && $conversation::class === Conversation::class
+            && Wirechat::participantModelClass() === Participant::class && Wirechat::messageModelClass() === Message::class
+            ? $conversation->getRelation('participants')
+            : null;
+        $participant = $conversation->participant($viewer);
+        $receiverParticipant = $conversation->peerParticipant($viewer);
+
+        // If conversation is self then receiver is auth;
+        if ($conversation->type == ConversationType::SELF) {
+            $receiverParticipant = $participant;
+        }
+
+        return [
+            'participant' => $participant,
+            'receiverParticipant' => $receiverParticipant,
+            'receiver' => $conversation->displayPeer($viewer),
+            'direct' => $direct,
+        ];
+    }
+}

@@ -7,6 +7,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Helpers\Helper;
 use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
@@ -404,6 +405,12 @@ class ChatMessagesPresenter
         }
 
         return null;
+    }
+
+    /** The day a message is listed under. */
+    public static function day(Message $message): string
+    {
+        return $message->created_at === null ? '—' : Helper::formatChatDate($message->created_at);
     }
 
     /**

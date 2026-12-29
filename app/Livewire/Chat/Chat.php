@@ -23,14 +23,12 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Wirechat\Wirechat\Actions\Chats\OpenPrivateChat;
 use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Actions\Messages\ToggleReaction;
-use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\MessageDeleted;
 use Wirechat\Wirechat\Events\MessageReactionUpdated;
 use Wirechat\Wirechat\Events\MessageUpdated;
 use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Facades\Wirechat;
-use Wirechat\Wirechat\Helpers\Helper;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Concerns\AnnouncesMemberCount;
@@ -68,6 +66,7 @@ use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Queries\MessageHistory;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\MessageForwarder;
+use Wirechat\Wirechat\Services\OpenChat;
 use Wirechat\Wirechat\Services\Posting;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\BrowserId;
@@ -402,7 +401,7 @@ class Chat extends Component
 
         // One of the viewer's own comes from another tab or device: this one has loaded what it sent.
         if (! $newMessage instanceof Message
-            || ($this->olderId !== null && $this->historyCursor($newMessage) < [$this->olderCreatedAt, $this->olderId])) {
+            || ($this->olderId !== null && MessageHistory::cursor($newMessage) < [$this->olderCreatedAt, $this->olderId])) {
             $this->skipRenderForIgnoredEvent();
 
             return;
@@ -782,7 +781,7 @@ class Chat extends Component
 
     private function messageGroupKey(Message $message): string
     {
-        return $message->created_at === null ? '—' : Helper::formatChatDate($message->created_at);
+        return ChatMessagesPresenter::day($message);
     }
 
     /** @param list<Message> $messages */
@@ -799,18 +798,8 @@ class Chat extends Component
         $this->anchorId = null;
         // Local sends and delayed events can arrive out of order.
         $this->setLoadedMessagesFromFlat($this->flattenLoadedMessages()->concat($messages)
-            ->uniqueStrict('id')->sortBy($this->historyCursor(...)));
+            ->uniqueStrict('id')->sortBy(MessageHistory::cursor(...)));
         $this->syncCanLoadFlags();
-    }
-
-    /** @return array{?string, int} */
-    private function historyCursor(Message $message): array
-    {
-        // SQLite compares the stored timestamp, including trailing zeros.
-        // A Carbon binding would truncate imported fractions to seconds.
-        $at = $message->getRawOriginal('created_at');
-
-        return [is_string($at) ? $at : $message->created_at?->toDateTimeString(), (int) $message->id];
     }
 
     private function historyQuery(): MessageHistory
@@ -931,8 +920,8 @@ class Chat extends Component
 
         $from = $this->evictedOlderFrom ?? [$this->olderCreatedAt, $this->olderId];
         $through = $this->evictedNewerThrough ?? [$this->newerCreatedAt, $this->newerId];
-        $left = $this->historyCursor($first);
-        $right = $this->historyCursor($last);
+        $left = MessageHistory::cursor($first);
+        $right = MessageHistory::cursor($last);
 
         // A pre-upgrade window can have paging cursors only. Trimming
         // its newest rows does not turn them into new deliveries.
@@ -974,8 +963,8 @@ class Chat extends Component
             return;
         }
 
-        [$this->olderCreatedAt, $this->olderId] = $this->historyCursor($oldest);
-        [$this->newerCreatedAt, $this->newerId] = $this->historyCursor($newest);
+        [$this->olderCreatedAt, $this->olderId] = MessageHistory::cursor($oldest);
+        [$this->newerCreatedAt, $this->newerId] = MessageHistory::cursor($newest);
     }
 
     private function syncCanLoadFlags(?bool $older = null, ?bool $newer = null): void
@@ -1035,11 +1024,7 @@ class Chat extends Component
             return;
         }
 
-        $page = $this->conversation->messages()
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
-            ->take($this->chunk + 1)
-            ->get();
+        $page = $this->historyQuery()->latestPage($this->chunk + 1);
 
         // On mount a missing extra row proves this fresh page is complete.
         // A later reload must not overwrite an existing total.
@@ -1260,15 +1245,10 @@ class Chat extends Component
 
         /** @var Message $anchor */
         $anchor = $this->conversation->messages()->whereKey($messageId)->firstOrFail();
-        $history = $this->historyQuery();
-        [$at, $id] = $this->historyCursor($anchor);
-        $before = $history->olderPage($at, $id, $this->chunk + 1);
-        $after = $history->newerPage($at, $id, $this->chunk + 1);
-
-        $messages = $before->take($this->chunk)->reverse()->concat([$anchor])->concat($after->take($this->chunk));
+        $around = $this->historyQuery()->around($anchor, $this->chunk);
         $this->anchorId = $anchor->id;
-        $this->setLoadedMessagesFromFlat($messages, replacing: true);
-        $this->syncCanLoadFlags(older: $before->count() > $this->chunk, newer: $after->count() > $this->chunk);
+        $this->setLoadedMessagesFromFlat($around['messages'], replacing: true);
+        $this->syncCanLoadFlags(older: $around['older'], newer: $around['newer']);
 
         $this->dispatch('scroll-to-message', id: $anchor->id);
     }
@@ -1457,14 +1437,7 @@ class Chat extends Component
         }
 
         [$since, $until] = $this->unreadSpan;
-        $unread = $this->conversation->messages()
-            ->fromOthers($this->authParticipant?->getKey())
-            ->notMembership()
-            ->where('created_at', '<=', $until);
-        if ($since !== '') {
-            $unread->where('created_at', '>', $since);
-        }
-        $first = $unread->orderBy('created_at')->orderBy('id')->first(['id']);
+        $first = $this->historyQuery()->firstUnread($this->authParticipant?->getKey(), $since, $until);
         $this->unreadAbove = false;
 
         if ($first === null) {
@@ -1496,9 +1469,8 @@ class Chat extends Component
             abort(422, __('wirechat::chat.messages.invalid_conversation_input'));
         }
 
-        abort_unless(Access::viewChat($this->auth, $this->conversation), 403);
-        // Pages and the widget show the PIN screen instead of a chat that is closed.
-        abort_if(app(ChatLocks::class)->isClosed($this->conversation->getKey(), $this->auth), 423, __('wirechat::chat_lock.is_locked'));
+        app(OpenChat::class)->mustBeViewable($this->auth, $this->conversation);
+        app(OpenChat::class)->mustBeUnlocked($this->auth, $this->conversation);
         $this->conversationId = $this->conversation->getKey();
     }
 
@@ -1515,34 +1487,15 @@ class Chat extends Component
 
     private function initializeParticipants(): void
     {
-        if (in_array($this->conversation->type, [ConversationType::PRIVATE, ConversationType::SELF])) {
-            $relations = ['participants.participantable'];
+        $members = app(OpenChat::class)->members($this->panel(), $this->auth, $this->conversation, static::class === self::class);
 
-            if ($this->panel()->hasMessageRequests()) {
-                $relations[] = 'messageRequests.sender';
-                $relations[] = 'messageRequests.recipient';
-            }
-
-            $this->conversation->load($relations);
-            if (static::class === self::class && $this->conversation::class === Conversation::class
-                && Wirechat::participantModelClass() === Participant::class && Wirechat::messageModelClass() === Message::class) {
-                $this->directParticipants = $this->conversation->getRelation('participants');
-            }
-            $this->authParticipant = $this->conversation->participant($this->auth);
-
-            $this->receiverParticipant = $this->conversation->peerParticipant($this->auth);
-
-            // If conversation is self then receiver is auth;
-            if ($this->conversation->type == ConversationType::SELF) {
-                $this->receiverParticipant = $this->authParticipant;
-            }
-
-            $this->receiver = $this->conversation->displayPeer($this->auth);
-
-        } else {
-            $this->authParticipant = Wirechat::participantModelClass()::where('conversation_id', $this->conversation->id)->whereParticipantable($this->auth)->first();
-            $this->receiver = null;
+        if ($members['direct'] !== null) {
+            $this->directParticipants = $members['direct'];
         }
+
+        $this->authParticipant = $members['participant'];
+        $this->receiverParticipant = $members['receiverParticipant'];
+        $this->receiver = $members['receiver'];
     }
 
     public function finalizeConversationState()

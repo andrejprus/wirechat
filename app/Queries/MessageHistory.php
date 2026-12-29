@@ -22,6 +22,20 @@ final readonly class MessageHistory
 
     public function __construct(private Conversation $conversation, private bool $splitTies = false) {}
 
+    /**
+     * Where a message stands in the history.
+     *
+     * @return array{?string, int}
+     */
+    public static function cursor(Message $message): array
+    {
+        // SQLite compares the stored timestamp, including trailing zeros.
+        // A Carbon binding would truncate imported fractions to seconds.
+        $at = $message->getRawOriginal('created_at');
+
+        return [is_string($at) ? $at : $message->created_at?->toDateTimeString(), (int) $message->id];
+    }
+
     /** A host can constrain its relation, replace a scope or add a new one. */
     public function usesDefaultVisibility(): bool
     {
@@ -102,6 +116,61 @@ final readonly class MessageHistory
         }
 
         return $messages->orderBy('created_at')->orderBy('id')->get();
+    }
+
+    /**
+     * The newest messages, newest first.
+     *
+     * @return Collection<int, Message>
+     */
+    public function latestPage(int $limit): Collection
+    {
+        return $this->conversation->messages()
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->take($limit)
+            ->get();
+    }
+
+    /**
+     * A message with a page on each side of it, oldest first, and whether the
+     * history goes on beyond them.
+     *
+     * @return array{messages: \Illuminate\Support\Collection<int, Message>, older: bool, newer: bool}
+     */
+    public function around(Message $anchor, int $size): array
+    {
+        [$at, $id] = self::cursor($anchor);
+        $before = $this->olderPage($at, $id, $size + 1);
+        $after = $this->newerPage($at, $id, $size + 1);
+
+        return [
+            'messages' => $before->take($size)->reverse()->concat([$anchor])->concat($after->take($size))->toBase(),
+            'older' => $before->count() > $size,
+            'newer' => $after->count() > $size,
+        ];
+    }
+
+    /**
+     * The first message from somebody else written in the given span, with its id only.
+     *
+     * @param  string  $since  empty for a span without a start
+     */
+    public function firstUnread(int|string|null $participantId, string $since, string $until): ?Message
+    {
+        $unread = $this->conversation->messages()
+            ->fromOthers($participantId)
+            ->notMembership()
+            ->where('created_at', '<=', $until);
+
+        if ($since !== '') {
+            $unread->where('created_at', '>', $since);
+        }
+
+        /** @var Message|null $first */
+        $first = $unread->orderBy('created_at')->orderBy('id')->first(['id']);
+
+        return $first;
     }
 
     /** @return Builder<Message> */
