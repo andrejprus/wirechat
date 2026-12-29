@@ -11,6 +11,7 @@ use App\Livewire\Admin\Concerns\ConfirmsPassword;
 use App\Livewire\Admin\Concerns\HoldsPassword;
 use App\Livewire\Admin\Concerns\ListsRecords;
 use App\Livewire\Admin\Concerns\NotifiesAdmin;
+use App\Models\User;
 use App\Moderation\ApprovalKind;
 use App\Moderation\ViewerZone;
 use App\Services\Admin\Approvals as Queue;
@@ -130,15 +131,19 @@ class Approvals extends Component
         $accounts = Avatars::accounts($people);
         $refs = Refs::for($administrator);
         $refs->prime('user', $people);
+        $subjects = $records->mapWithKeys(static fn (Approval $request): array => [(int) $request->getKey() => Person::approval($request)]);
+        // Where no address was stored with the name, that of the account it is about, in one query.
+        $addresses = User::query()->whereKey($subjects->pluck(2)->filter()->unique()->values()->all())->pluck('email', 'id');
 
-        return $records->map(function (Approval $request) use ($administrator, $zone, $accounts, $refs): array {
+        return $records->map(function (Approval $request) use ($administrator, $zone, $accounts, $refs, $subjects, $addresses): array {
             $id = (int) $request->getKey();
             $open = $request->getAttribute('decided_at') === null;
             $by = (int) $request->getAttribute('requested_by');
             $own = $by === (int) $administrator->getKey();
             $allowed = $administrator->canAdminister((string) $request->getAttribute('ability'));
             $kind = (string) $request->getAttribute('kind');
-            [$about, $email] = Person::approval($request);
+            [$about, $stored, $account] = $subjects->get($id);
+            $email = $stored ?? $addresses->get((int) $account);
             $state = $open ? __('account::extras.waiting') : __($request->getAttribute('approved') ? 'account::approvals.approved' : 'account::approvals.refused');
             $actions = [];
 

@@ -11,7 +11,6 @@
         <x-slot:picture>
             <x-wirechat::avatar :src="$avatar['src']" class="size-14" />
         </x-slot:picture>
-        <p class="truncate text-zinc-500 dark:text-zinc-400" title="{{ __('account::records.fields.email') }}: {{ $email }}">{{ __('account::records.fields.email') }}: {{ $email }}</p>
     </x-wirechat::subject-header>
 
     <x-wirechat::card>

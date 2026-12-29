@@ -538,11 +538,12 @@ class Record extends Component
     {
         $approval = Approval::query()->findOrFail($this->record);
         $approved = $approval->getAttribute('approved');
+        [, $stored, $account] = Person::approval($approval);
 
         return [
             'title' => $this->refs->one('approval', $approval->getKey())['label'] ?? '',
             'facts' => [
-                $this->fact('email', Person::approval($approval)[1]),
+                $this->fact('email', $stored ?? User::query()->whereKey($account)->value('email')),
                 $this->link('by', 'user', $approval->getAttribute('requested_by')),
                 $this->fact('created', $this->time($approval->getAttribute('created_at'))),
                 $this->link('reviewed_by', 'user', $approval->getAttribute('decided_by')),

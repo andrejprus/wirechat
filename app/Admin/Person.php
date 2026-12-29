@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace App\Admin;
 
 use App\Models\User;
+use App\Moderation\Appeal;
+use App\Moderation\ApprovalKind;
 use App\Moderation\JournalEntry;
 use App\Moderation\Removal;
+use App\Moderation\Restriction;
+use App\Moderation\SubjectType;
 use App\Services\Account\ProfileDetails;
 use Illuminate\Support\Facades\Crypt;
 
@@ -64,19 +68,20 @@ class Person
         return [(string) $name, $email];
     }
 
-    /** @return array{0: string, 1: ?string} what waits for approval, and the address stored beside the name */
+    /** @return array{0: string, 1: ?string, 2: ?int} what waits for approval, the address stored beside the name, and the account it is about */
     public static function approval(Approval $approval): array
     {
         [$about, $email] = self::split((string) $approval->getAttribute('label'));
-        // What is not about a group is about an account, by its name.
-        $about = str_starts_with((string) $approval->getAttribute('kind'), 'group_') ? (string) $about : self::withoutAddress((string) $about);
+        $account = self::approvalAccount($approval);
+        $about = (string) $about;
 
-        // Without a name, only the sealed payload still says which account it is.
-        if ($email !== null && ($about === '' || str_starts_with($about, ':'))) {
-            $about = self::unnamed((int) rescue(static fn (): mixed => json_decode(Crypt::decryptString((string) $approval->getAttribute('payload')), true)['user'] ?? 0, 0, false)).$about;
+        if ($account !== null) {
+            $about = self::withoutAddress($about);
+            // Without a name the label starts with what is asked, or is empty.
+            $about = $about === '' || str_starts_with($about, ':') ? self::unnamed($account).$about : $about;
         }
 
-        return [$about, $email];
+        return [$about, $email, $account];
     }
 
     /**
@@ -111,6 +116,26 @@ class Person
         }
 
         return [$words, $email];
+    }
+
+    /** Only the sealed payload says which account a request is about; null when it is about a group. */
+    private static function approvalAccount(Approval $approval): ?int
+    {
+        $payload = rescue(static fn (): mixed => json_decode(Crypt::decryptString((string) $approval->getAttribute('payload')), true), null, false);
+
+        if (! is_array($payload)) {
+            return null;
+        }
+
+        $id = match (ApprovalKind::tryFrom((string) $approval->getAttribute('kind'))) {
+            ApprovalKind::AccountRemove => $payload['user'] ?? null,
+            ApprovalKind::Restrict => ($payload['type'] ?? null) === SubjectType::User->value ? $payload['subject'] ?? null : null,
+            ApprovalKind::Appeal => Restriction::query()->where('subject_type', SubjectType::User->value)
+                ->whereKey(Appeal::query()->whereKey($payload['appeal'] ?? 0)->value('restriction_id'))->value('subject_id'),
+            default => null,
+        };
+
+        return $id === null ? null : (int) $id;
     }
 
     private static function plain(mixed $value): mixed

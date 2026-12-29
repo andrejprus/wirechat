@@ -5,8 +5,7 @@
                 <li wire:key="lock-{{ $lock['id'] }}" class="wc-entry">
                     @if ($lock['title'])
                         <x-wirechat::line :value="$lock['title']" class="font-semibold" dir="auto" />
-                    @endif
-                    @if ($lock['email'])
+                    @elseif ($lock['email'])
                         <x-wirechat::line :value="__('account::records.fields.email').': '.$lock['email']" dir="auto" />
                     @endif
                     <span class="flex-1 truncate text-zinc-500 dark:text-zinc-400" title="{{ __('account::signins.locks.scope.'.$lock['scope']) }} · {{ $lock['ip'] }} · {{ __('account::signins.locks.failures', ['count' => $lock['failures']]) }} · {{ __('account::signins.locks.until', ['time' => $lock['until']]) }}">{{ __('account::signins.locks.scope.'.$lock['scope']) }} · {{ $lock['ip'] }} · {{ __('account::signins.locks.failures', ['count' => $lock['failures']]) }} · {{ __('account::signins.locks.until', ['time' => $lock['until']]) }}</span>

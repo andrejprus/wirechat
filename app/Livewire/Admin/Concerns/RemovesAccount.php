@@ -105,11 +105,11 @@ trait RemovesAccount
         return view('app::admin.remove-user', [
             'name' => Person::name($user),
             'avatar' => Avatars::user($user),
-            'email' => $user->email,
             'variants' => AccountRemoval::VARIANTS,
             'full' => $variant?->removesEverything() === true,
             'keepsData' => $variant === RemovalVariant::Deactivate,
             'numbers' => [
+                __('account::records.fields.email') => $user->email,
                 __('account::admin.statistics.conversations') => $numbers['chats'],
                 __('account::admin.nav.groups') => $numbers['groups'],
                 __('account::removal.owned_groups') => $numbers['owned'],

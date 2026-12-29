@@ -11,10 +11,15 @@
         <x-slot:picture>
             <x-wirechat::avatar :src="$avatar['src']" :group="$avatar['group']" class="size-14" />
         </x-slot:picture>
-        @if ($email)
-            <p class="truncate text-zinc-500 dark:text-zinc-400" title="{{ __('account::records.fields.email') }}: {{ $email }}">{{ __('account::records.fields.email') }}: {{ $email }}</p>
-        @endif
     </x-wirechat::subject-header>
+
+    @if ($email)
+        <x-wirechat::card>
+            <x-wirechat::facts>
+                <x-wirechat::fact :label="__('account::records.fields.email')" :value="$email" />
+            </x-wirechat::facts>
+        </x-wirechat::card>
+    @endif
 
     <div @class(['wc-columns', '@5xl:grid-cols-2' => $restrictable])>
         @if ($restrictable)
