@@ -67,7 +67,8 @@ function controller(root: HTMLElement) {
     let read_up_to = 0;
     let seen = 0;
     let used = false;
-    let pending: { text: string; uuid: string } | undefined;
+    /** The new message not yet known to be stored: sending it again under its identifier stores it once. */
+    let pending: { text: string; reply: number | undefined; uuid: string } | undefined;
     let replying: Shown | undefined;
     let editing: Shown | undefined;
     let code = '';
@@ -417,7 +418,6 @@ function controller(root: HTMLElement) {
         if (editing && !edit) input.value = '';
         replying = reply;
         editing = edit;
-        pending = undefined;
         if (edit) input.value = edit.payload!.t;
         part('context').hidden = !reply && !edit;
         part('context-text').textContent = (reply ?? edit)?.payload?.t ?? '';
@@ -502,8 +502,11 @@ function controller(root: HTMLElement) {
         if (value === '' || value.length > config.maxLength) return;
         const edit = editing;
         const reply = replying;
-        if (pending?.text !== value) pending = { text: value, uuid: uuid() };
-        const id = edit?.uuid ?? pending.uuid;
+        // Cancelling a reply leaves it the same message; a reply to another one makes it a new one.
+        if (!edit?.uuid && (pending?.text !== value || (reply && reply.message.id !== pending.reply))) {
+            pending = { text: value, reply: reply?.message.id, uuid: uuid() };
+        }
+        const id = edit?.uuid ?? pending!.uuid;
         const quoted = edit ? edit.payload?.r : reply?.uuid ?? undefined;
         part('failed').hidden = true;
 
@@ -523,6 +526,7 @@ function controller(root: HTMLElement) {
                 return;
             }
         }
+        if (!edit) pending = undefined;
         // What was typed or chosen while this was on its way stays.
         const next = input.value;
         const changed = next.trim() !== value;
@@ -588,6 +592,10 @@ function controller(root: HTMLElement) {
                 event.preventDefault();
                 part<HTMLFormElement>('form').requestSubmit();
             }
+        }, { signal: listeners.signal });
+        // An emptied composer gives up the identifier: the same text typed again is a new message.
+        part('input').addEventListener('input', () => {
+            if (!part<HTMLTextAreaElement>('input').value.trim()) pending = undefined;
         }, { signal: listeners.signal });
 
         const { identity } = await call<{ identity: StoredIdentity | null }>('GET', config.urls.identity);
