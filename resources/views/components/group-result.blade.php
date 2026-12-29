@@ -9,6 +9,10 @@
     @endif
 </span>
 
+@if ($group['locked'] ?? false)
+    <span role="img" aria-label="{{ __('wirechat::chat_lock.locked') }}" title="{{ __('wirechat::chat_lock.locked') }}" class="shrink-0 text-zinc-500 dark:text-zinc-400"><x-wirechat::glyph name="lock" bare class="size-3.5" /></span>
+@endif
+
 @unless ($group['member'])
     <x-wirechat::badge>{{ __('wirechat::new.chat.groups.public') }}</x-wirechat::badge>
 @endunless

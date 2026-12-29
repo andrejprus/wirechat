@@ -9,6 +9,7 @@ use Wirechat\Wirechat\Enums\GroupType;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\Like;
 
@@ -29,8 +30,10 @@ final class GroupSearch
     /**
      * Own groups first. A public group with a password keeps everything but its
      * name from those outside: no search of its description and no member count.
+     * One behind the viewer's PIN is listed as in the chat list: marked, and with
+     * nothing of what is in it.
      *
-     * @return list<array{id: int|string, conversation: int|string, name: string, cover: string|null, member: bool, members: int|null}>
+     * @return list<array{id: int|string, conversation: int|string, name: string, cover: string|null, member: bool, locked: bool, members: int|null}>
      */
     public function rows(string $needle): array
     {
@@ -75,6 +78,7 @@ final class GroupSearch
 
         return $query->get()->map(function (Group $group): array {
             $member = (bool) $group->getAttribute('is_member');
+            $locked = $member && app(ChatLocks::class)->has($group->conversation_id, $this->viewer);
 
             return [
                 'id' => $group->getKey(),
@@ -82,7 +86,8 @@ final class GroupSearch
                 'name' => (string) $group->name,
                 'cover' => $member ? $group->coverImageUrl('small', $this->panel) : $group->cover_url,
                 'member' => $member,
-                'members' => $member || ! $group->hasPassword() ? (int) $group->getAttribute('members_count') : null,
+                'locked' => $locked,
+                'members' => ! $locked && ($member || ! $group->hasPassword()) ? (int) $group->getAttribute('members_count') : null,
             ];
         })->values()->all();
     }
