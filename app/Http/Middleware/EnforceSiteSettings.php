@@ -15,11 +15,17 @@ use Symfony\Component\HttpFoundation\Response;
 /** Maintenance mode, the sign-in settings and the closing of idle sessions. */
 class EnforceSiteSettings
 {
-    /** What a chat page calls by itself: after a change it was told of, or on a timer. */
-    private const array UNATTENDED_CALLS = ['resyncConversation', 'refreshComponent', 'refreshLoadedChats', 'syncLiveState', 'claimNotifications'];
+    /** What a chat page calls by itself: after a change it was told of, when one shows, or on a timer. */
+    private const array UNATTENDED_CALLS = [
+        '$refresh', 'resyncConversation', 'refreshComponent', 'refreshLoadedChats', 'syncLiveState',
+        'acknowledgeVisibleTail', 'checkChatLock', 'canSendAgain', 'claimNotifications',
+    ];
 
     /** Events that only ask a component to read again; after somebody's own action, that one has counted. */
-    private const array UNATTENDED_EVENTS = ['refresh', 'refresh-chats', 'refresh-requests'];
+    private const array UNATTENDED_EVENTS = ['refresh', 'refresh-chats', 'refresh-requests', 'refreshGroupInvites'];
+
+    /** What a script notes by itself and sends along with its next call. */
+    private const array UNATTENDED_UPDATES = ['readingHistory'];
 
     public function __construct(private readonly Settings $settings) {}
 
@@ -81,7 +87,8 @@ class EnforceSiteSettings
     private function unattended(Request $request): bool
     {
         // A tab left open reports presence and asks for changes; the app's background service reads its feed.
-        if ($request->is('wirechat/presence/*', 'wirechat/changes/*', 'wirechat/device/*')) {
+        // Typing is somebody at work, and has a path of its own.
+        if ($request->is('wirechat/presence/*/beat', 'wirechat/changes/*', 'wirechat/device/*')) {
             return true;
         }
 
@@ -99,7 +106,8 @@ class EnforceSiteSettings
         $found = false;
 
         foreach (is_array($components) ? $components : [null] as $component) {
-            if (! is_array($component) || ($component['updates'] ?? null) !== [] || ! is_array($component['calls'] ?? null)) {
+            if (! is_array($component) || ! is_array($component['updates'] ?? null) || ! is_array($component['calls'] ?? null)
+                || array_diff(array_keys($component['updates']), self::UNATTENDED_UPDATES) !== []) {
                 return false;
             }
 
