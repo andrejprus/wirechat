@@ -110,6 +110,8 @@ final class MessageRowResource
                 'open' => (bool) $row['opensAttachment'],
             ],
             'deleteDialog' => $row['usesDeleteDialog'],
+            // The host's entries, which stand in the menu where there is one.
+            'entries' => $row['hasDropdownMessageActions'] ? $this->panel->messageMenuKeys($message, $mine) : [],
             'menu' => match (true) {
                 ! $row['hasDropdownMessageActions'] => null,
                 (bool) $row['hasSingleMessageAction'] => 'single',

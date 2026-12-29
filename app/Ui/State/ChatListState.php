@@ -21,6 +21,7 @@ use Wirechat\Wirechat\Ui\Presenters\ChatListChipsPresenter;
 use Wirechat\Wirechat\Ui\Presenters\ChatListHeaderPresenter;
 use Wirechat\Wirechat\Ui\Presenters\ChatListPresenter;
 use Wirechat\Wirechat\Ui\Presenters\ChatListRowsPresenter;
+use Wirechat\Wirechat\Ui\Slot;
 use Wirechat\Wirechat\Ui\UiErrors;
 
 /**
@@ -101,7 +102,16 @@ class ChatListState
                 : null,
         ];
 
-        return $paging ? $data : $data + [
+        if ($paging) {
+            return $data;
+        }
+
+        // A reload of the rows the page holds: a host's parts are not drawn anew with it.
+        if ($input['window'] === null) {
+            $data['slots'] = $panel->uiSlotEntries([Slot::ListHeader, Slot::ListNotice, Slot::ListFooter, Slot::WelcomePane], $viewer);
+        }
+
+        return $data + [
             'search' => $input['search'],
             'list' => $shown,
             'header' => $this->header($panel, $viewer),

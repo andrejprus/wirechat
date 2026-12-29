@@ -50,6 +50,7 @@ use Wirechat\Wirechat\Panel\Concerns\HasSearchableAttributes;
 use Wirechat\Wirechat\Panel\Concerns\HasSecretChats;
 use Wirechat\Wirechat\Panel\Concerns\HasSettings;
 use Wirechat\Wirechat\Panel\Concerns\HasStatuses;
+use Wirechat\Wirechat\Panel\Concerns\HasUiExtensions;
 use Wirechat\Wirechat\Panel\Concerns\HasUnreadIndicator;
 use Wirechat\Wirechat\Panel\Concerns\HasUsersSearch;
 use Wirechat\Wirechat\Panel\Concerns\HasVuePreview;
@@ -106,6 +107,7 @@ class Panel
     use HasSecretChats;
     use HasSettings;
     use HasStatuses;
+    use HasUiExtensions;
     use HasUnreadIndicator;
     use HasUsersSearch;
     use HasVuePreview;

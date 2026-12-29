@@ -26,6 +26,7 @@ use Wirechat\Wirechat\Ui\Presenters\ChatHeaderPresenter;
 use Wirechat\Wirechat\Ui\Presenters\ChatMessagesPresenter;
 use Wirechat\Wirechat\Ui\Presenters\MessageTextPresenter;
 use Wirechat\Wirechat\Ui\Presenters\PinnedMessagesPresenter;
+use Wirechat\Wirechat\Ui\Slot;
 use Wirechat\Wirechat\Ui\UiErrors;
 
 /**
@@ -252,7 +253,7 @@ class ChatState
             static fn (): bool => $canPost,
         );
 
-        return [
+        $answer = [
             'days' => $shown,
             // Sent back as it is, to read this window again or one step more.
             'window' => $messages->isEmpty() ? null : Cursor::seal('messages', $viewer, $scope, [
@@ -289,6 +290,8 @@ class ChatState
                 ] : null,
                 'pins' => $this->pinned($panel, $conversation, $pinState, $hidden),
                 'media' => $this->attachments->mediaViewer($panel, $conversation, $hidden),
+                // What a row's `entries` names.
+                'messageEntries' => $panel->messageMenuDefinitions(),
             ],
             'changes' => [
                 'url' => $this->changes->url($panel, $conversation),
@@ -296,6 +299,13 @@ class ChatState
                 'channels' => $this->changes->channels($panel, $viewer, $conversation),
             ],
         ];
+
+        // A fresh opening: a host's parts are not drawn anew with each later read of the window.
+        if (! $sync && $input['window'] === null && $input['unread'] === null) {
+            $answer['slots'] = $panel->uiSlotEntries([Slot::ChatHeader, Slot::ChatNotice], $viewer, $conversation);
+        }
+
+        return $answer;
     }
 
     /** @return Members */
