@@ -18,6 +18,7 @@ use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\PanelProvider;
 use Wirechat\Wirechat\Settings\UserSettings;
@@ -105,6 +106,8 @@ class ChatPanelProvider extends PanelProvider
             // Nobody writes to themselves: there is no chat with oneself at all.
             ->selfMessaging(false)
             ->createGroupAction()
+            // An administrator may give one group a smaller limit of members.
+            ->maxGroupMembersUsing(static fn (Conversation $conversation): ?int => app(Enforcement::class)->memberLimit((int) $conversation->getKey()))
             // "Anna added Ben" and its like in a group's history.
             ->membershipMessages()
             // Each group can write its own rules, on a page of its own.

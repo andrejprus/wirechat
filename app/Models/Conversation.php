@@ -251,7 +251,7 @@ class Conversation extends Model
         }
 
         // Only what encryption can hold counts for a member whose place is given back.
-        $limit = $this->restoring ? null : app(PanelRegistry::class)->getCurrent()?->getMaxGroupMembers();
+        $limit = $this->restoring ? null : app(PanelRegistry::class)->getCurrent()?->getMaxGroupMembersFor($this);
 
         if (app(SecretChats::class)->isSecret($this->getKey())) {
             $limit = min($limit ?? SecretChats::MAX_MEMBERS, SecretChats::MAX_MEMBERS);

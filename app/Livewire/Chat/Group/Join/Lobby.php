@@ -179,6 +179,12 @@ class Lobby extends ModalComponent
         if ($this->limitNotice === null && ! $this->isMember && ! $ages->admits($this->group, $auth)) {
             $this->limitNotice = $ages->refusal($auth).' '.__('wirechat::age.only', ['age' => $this->group->minimumAge()]);
         }
+
+        // A full group says so instead of offering a join that would be refused. A
+        // request for approval may still wait there for a place.
+        if ($this->limitNotice === null && ! $this->isMember && ! $this->joinBlocked && ! $this->requiresApproval && $this->conversation->isGroupFull()) {
+            $this->limitNotice = __('wirechat::new.chat.groups.full');
+        }
     }
 
     public function proceed()

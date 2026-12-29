@@ -61,20 +61,6 @@ class PublicLobby extends Lobby
         $this->conversation = $conversation;
     }
 
-    /**
-     * A full group says so instead of offering a join that would be refused. A
-     * request for approval may still wait there for a place.
-     */
-    #[\Override]
-    protected function syncState(): void
-    {
-        parent::syncState();
-
-        if ($this->limitNotice === null && ! $this->isMember && ! $this->joinBlocked && ! $this->requiresApproval && $this->conversation->isGroupFull()) {
-            $this->limitNotice = __('wirechat::new.chat.groups.full');
-        }
-    }
-
     #[\Override]
     protected function isStillOpen(): bool
     {

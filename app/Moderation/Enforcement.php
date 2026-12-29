@@ -137,8 +137,21 @@ class Enforcement
         }
 
         abort_if($own && ($settings->hidden || $settings->archived), 403, __('account::groups.rules.no_joining'));
-        abort_if($settings->member_limit !== null && Wirechat::participantModelClass()::query()->where('conversation_id', $conversationId)->count() >= $settings->member_limit,
-            422, __('wirechat::chat.group.add_members.messages.members_limit_error', ['count' => $settings->member_limit]));
+        $limit = $this->memberLimit($conversationId);
+        abort_if($limit !== null && Wirechat::participantModelClass()::query()->where('conversation_id', $conversationId)->count() >= $limit,
+            422, __('wirechat::chat.group.add_members.messages.members_limit_error', ['count' => $limit]));
+    }
+
+    /** The limit of members an administrator gave one group; null where none binds the person acting. */
+    public function memberLimit(int $conversationId): ?int
+    {
+        $user = Auth::user();
+
+        if (! $user instanceof User || $user->isStaff() || ! GroupSettings::available()) {
+            return null;
+        }
+
+        return GroupSettings::query()->where('conversation_id', $conversationId)->first()?->member_limit;
     }
 
     /** Nobody joins a closed group, whichever way they try. */
