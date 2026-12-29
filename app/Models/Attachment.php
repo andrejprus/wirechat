@@ -15,7 +15,6 @@ use Illuminate\Support\Str;
 use Symfony\Component\Mime\MimeTypes;
 use Throwable;
 use Wirechat\Wirechat\Casts\AsTypedColumn;
-use Wirechat\Wirechat\Database\Factories\AttachmentFactory;
 use Wirechat\Wirechat\Enums\StorageVisibility;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Concerns\HasTypedColumns;
@@ -203,16 +202,6 @@ class Attachment extends Model
     protected function typedColumns(): array
     {
         return ['typed_meta' => AsTypedColumn::class.':'.AttachmentMeta::class.',meta'];
-    }
-
-    /**
-     * since you have a non-standard namespace;
-     * the resolver cannot guess the correct namespace for your Factory class.
-     * so we exlicilty tell it the correct namespace
-     */
-    protected static function newFactory()
-    {
-        return AttachmentFactory::new();
     }
 
     #[\Override]

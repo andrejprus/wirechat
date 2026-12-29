@@ -57,9 +57,7 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Wirechat\\Wirechat\\Database\\Factories\\": "database/package-factories/",
             "App\\": "app/",
-            "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
         },
         "files": [

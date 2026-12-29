@@ -14,7 +14,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Wirechat\Wirechat\Database\Factories\ParticipantFactory;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Events\ConversationAccessRevoked;
@@ -177,18 +176,6 @@ class Participant extends Model
                 $participant->actions()->delete();
             });
         });
-    }
-
-    /**
-     * since you have a non-standard namespace;
-     * the resolver cannot guess the correct namespace for your Factory class.
-     * so we exlicilty tell it the correct namespace
-     *
-     * @return ParticipantFactory
-     */
-    protected static function newFactory()
-    {
-        return ParticipantFactory::new();
     }
 
     /**

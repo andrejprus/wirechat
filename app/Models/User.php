@@ -8,7 +8,6 @@ use App\Services\Account\Discovery;
 use App\Services\Account\Nicknames;
 use App\Services\Account\ProfileDetails;
 use App\Services\Account\ProfilePhoto;
-use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -76,16 +75,6 @@ class User extends Authenticatable implements MustVerifyEmail, WirechatUser
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
-
-    /**
-     * since you have a non-standard namespace;
-     * the resolver cannot guess the correct namespace for your Factory class.
-     * so we exlicilty tell it the correct namespace
-     */
-    protected static function newFactory()
-    {
-        return UserFactory::new();
-    }
 
     #[\Override]
     protected static function booted(): void

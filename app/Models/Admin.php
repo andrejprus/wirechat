@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Database\Factories\AdminFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -49,16 +48,6 @@ class Admin extends Authenticatable implements WirechatUser
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
-
-    /**
-     * since you have a non-standard namespace;
-     * the resolver cannot guess the correct namespace for your Factory class.
-     * so we exlicilty tell it the correct namespace
-     */
-    protected static function newFactory()
-    {
-        return AdminFactory::new();
-    }
 
     public function getCoverUrlAttribute(): ?string
     {

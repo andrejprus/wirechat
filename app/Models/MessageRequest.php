@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
 use Wirechat\Wirechat\Casts\AsTypedColumn;
-use Wirechat\Wirechat\Database\Factories\MessageRequestFactory;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Events\ConversationAccessRevoked;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -77,11 +76,6 @@ class MessageRequest extends Model
     protected function typedColumns(): array
     {
         return ['typed_data' => AsTypedColumn::class.':'.MessageRequestData::class.',data'];
-    }
-
-    protected static function newFactory()
-    {
-        return MessageRequestFactory::new();
     }
 
     /** @return BelongsTo<Conversation, $this> */

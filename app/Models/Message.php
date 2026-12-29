@@ -15,7 +15,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Wirechat\Wirechat\Casts\AsTypedColumn;
-use Wirechat\Wirechat\Database\Factories\MessageFactory;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Enums\MessageType;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -210,16 +209,6 @@ class Message extends Model
     public function getUserAttribute()
     {
         return $this->participant?->participantable;
-    }
-
-    /**
-     * since you have a non-standard namespace;
-     * the resolver cannot guess the correct namespace for your Factory class.
-     * so we exlicilty tell it the correct namespace
-     */
-    protected static function newFactory()
-    {
-        return MessageFactory::new();
     }
 
     #[\Override]

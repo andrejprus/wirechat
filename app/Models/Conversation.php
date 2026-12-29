@@ -13,7 +13,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Wirechat\Wirechat\Database\Factories\ConversationFactory;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
@@ -147,16 +146,6 @@ class Conversation extends Model
                 $conversation->group()->first()?->delete();
             });
         });
-    }
-
-    /**
-     * since you have a non-standard namespace;
-     * the resolver cannot guess the correct namespace for your Factory class.
-     * so we explicitly tell it the correct namespace
-     */
-    protected static function newFactory()
-    {
-        return ConversationFactory::new();
     }
 
     /**

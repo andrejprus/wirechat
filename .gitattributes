@@ -63,9 +63,6 @@
 /config/view.php export-ignore
 /database/app-migrations export-ignore
 /database/check-sqlite.php export-ignore
-/database/factories/AdminFactory.php export-ignore
-/database/factories/UserFactory.php export-ignore
-/database/package-factories export-ignore
 /database/seeders/AdminDataSeeder.php export-ignore
 /database/seeders/DatabaseSeeder.php export-ignore
 /database/seeders/WirechatDemoSeeder.php export-ignore

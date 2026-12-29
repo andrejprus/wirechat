@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
-use Wirechat\Wirechat\Database\Factories\ActionFactory;
 use Wirechat\Wirechat\Enums\Actions;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Support\MorphPairs;
@@ -68,16 +67,6 @@ class Action extends Model
     protected $casts = [
         'type' => Actions::class,
     ];
-
-    /**
-     * since you have a non-standard namespace;
-     * the resolver cannot guess the correct namespace for your Factory class.
-     * so we exlicilty tell it the correct namespace
-     */
-    protected static function newFactory()
-    {
-        return ActionFactory::new();
-    }
 
     // Polymorphic relationship to the entity being acted upon (message, conversation, etc.)
     /** @return MorphTo<Model, $this> */

@@ -19,7 +19,6 @@ use Illuminate\Validation\ValidationException;
 use League\Flysystem\FilesystemException;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use RuntimeException;
-use Wirechat\Wirechat\Database\Factories\GroupFactory;
 use Wirechat\Wirechat\Enums\GroupType;
 use Wirechat\Wirechat\Events\ConversationAccessRevoked;
 use Wirechat\Wirechat\Facades\Wirechat;
@@ -150,16 +149,6 @@ class Group extends Model
             $group->joinRequests()->delete();
             $group->inviteLinks()->delete();
         });
-    }
-
-    /**
-     * since you have a non-standard namespace;
-     * the resolver cannot guess the correct namespace for your Factory class.
-     * so we exlicilty tell it the correct namespace
-     */
-    protected static function newFactory()
-    {
-        return GroupFactory::new();
     }
 
     /** @return BelongsTo<Conversation, $this> */
