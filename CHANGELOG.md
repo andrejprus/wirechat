@@ -1,8 +1,28 @@
 # Changelog
 
-**Current version 15.22**
+**Current version 15.23**
 
 ## 2026-12-29
+
+### Speed
+
+- **15.23** · Read waiting requests and their messages in one statement
+- **13.12** · Without a live connection, new messages now arrive sooner: in the first ten quiet minutes an open chat checks at least every 8 seconds and the chat list every 16
+- **13.11** · Sending a message is quicker on a server without a live connection
+- **13.10** · Your online status is saved far less often, so many open pages put much less load on the server
+- **13.09** · Large administration lists load faster
+- **13.08** · Actions on many entries finish without waiting for all their emails, which are sent right afterwards
+- **13.07** · Messages are now on screen the moment a chat opens, without the short wait and fade-in
+- **13.06** · Showing who is online, statuses and the secret chat list now asks less of the server
+- **13.05** · Creating a group and opening the details of a private chat now take less work too
+- **13.04** · When a new message arrives while you are reading older ones, the messages on your screen are no longer redrawn
+- **13.03** · Chats are now drawn faster, because messages already shown are reused and the repeated parts of message menus are prepared only once
+- **13.02** · After a message is sent, received, edited or deleted, only the rows of the chat list are refreshed, which uses less data
+- **13.01** · The search bar and message search are now loaded once instead of with every update, so updates are smaller
+- **13.00** · Sending a message to a group now takes far less work when members are not connected
+- **12.99** · The Android app now asks much less of the server each time it checks for new messages
+- **12.98** · Updates that arrive while you use the chat are now sent in a smaller, packed form, which saves mobile data
+- **12.97** · After an update of the program, parts that did not change stay saved in your browser instead of being downloaded again
 
 ### Interface
 
@@ -290,25 +310,6 @@
 - **13.15** · Turkish wording is corrected for skin tones, the emoji picker help and sentences that include a name or number
 - **13.14** · German now addresses you the same informal way everywhere instead of mixing two styles
 - **13.13** · The names of emoji groups are corrected in Russian and French
-
-### Speed
-
-- **13.12** · Without a live connection, new messages now arrive sooner: in the first ten quiet minutes an open chat checks at least every 8 seconds and the chat list every 16
-- **13.11** · Sending a message is quicker on a server without a live connection
-- **13.10** · Your online status is saved far less often, so many open pages put much less load on the server
-- **13.09** · Large administration lists load faster
-- **13.08** · Actions on many entries finish without waiting for all their emails, which are sent right afterwards
-- **13.07** · Messages are now on screen the moment a chat opens, without the short wait and fade-in
-- **13.06** · Showing who is online, statuses and the secret chat list now asks less of the server
-- **13.05** · Creating a group and opening the details of a private chat now take less work too
-- **13.04** · When a new message arrives while you are reading older ones, the messages on your screen are no longer redrawn
-- **13.03** · Chats are now drawn faster, because messages already shown are reused and the repeated parts of message menus are prepared only once
-- **13.02** · After a message is sent, received, edited or deleted, only the rows of the chat list are refreshed, which uses less data
-- **13.01** · The search bar and message search are now loaded once instead of with every update, so updates are smaller
-- **13.00** · Sending a message to a group now takes far less work when members are not connected
-- **12.99** · The Android app now asks much less of the server each time it checks for new messages
-- **12.98** · Updates that arrive while you use the chat are now sent in a smaller, packed form, which saves mobile data
-- **12.97** · After an update of the program, parts that did not change stay saved in your browser instead of being downloaded again
 
 ### Administration
 

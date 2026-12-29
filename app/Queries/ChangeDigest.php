@@ -170,28 +170,25 @@ final readonly class ChangeDigest
 
     /**
      * The waiting requests, and the messages of those the viewer was sent. Who
-     * is asked is no member yet, so no listed chat holds them.
+     * is asked is no member yet, so no listed chat holds them. One statement,
+     * as the list asks for this every few seconds.
      *
-     * @return list<array<array-key, mixed>>
+     * @return array<array-key, mixed>
      */
     private function requests(): array
     {
         $request = Wirechat::messageRequestModelClass();
         $message = Wirechat::messageModel();
+        // Named apart: both halves are one row.
+        $columns = static fn (string $of): string => "count(*) as {$of}_total, max(id) as {$of}_newest, max(updated_at) as {$of}_changed";
 
-        return [
-            $this->totals(
-                $request::query()->pendingInvolving($this->viewer),
-                'count(*) as total, max(id) as newest, max(updated_at) as changed',
-            ),
-            $this->totals(
-                $message->newQuery()->whereIn(
-                    $message->qualifyColumn('conversation_id'),
-                    $request::query()->pending()->whereRecipient($this->viewer)->select('conversation_id'),
-                ),
-                'count(*) as total, max(id) as newest, max(updated_at) as changed',
-            ),
-        ];
+        $waiting = $request::query()->pendingInvolving($this->viewer)->toBase()->selectRaw($columns('waiting'));
+        $sent = $message->newQuery()->whereIn(
+            $message->qualifyColumn('conversation_id'),
+            $request::query()->pending()->whereRecipient($this->viewer)->select('conversation_id'),
+        )->toBase()->selectRaw($columns('sent'));
+
+        return (array) $waiting->newQuery()->fromSub($waiting, 'waiting')->crossJoinSub($sent, 'sent')->first();
     }
 
     /**
