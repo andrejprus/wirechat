@@ -1791,9 +1791,14 @@ class Chat extends Component
             $this->totalMessageCount = $this->historyQuery()->visibleCount($this->recentAuthorIds());
             $this->catchUpWindow();
 
+            // The list may have been rendered, in this same request, before this writes the read marker.
+            // What else is new it reads by itself, so it is not rendered twice for it.
+            $marks = $this->tailNeedsReceipt();
             $this->markLoadedTailRead();
 
-            $this->refreshConversationList(Chats::class);
+            if ($marks) {
+                $this->refreshConversationList(Chats::class);
+            }
         } else {
             $this->syncCanLoadFlags();
         }
