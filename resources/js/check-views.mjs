@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { build, parseAst } from 'vite';
+import { ATTRIBUTE, DIRECTIVE, classesOf, expressionOf, readComponent } from './vue-source.mjs';
 
 // Use the current entries, even on a clean checkout with no built assets.
 // Inspect the providers without mounting them or evaluating Blade expressions.
@@ -250,9 +251,11 @@ test('every window is one of the shared ones', () => {
         }
     }
     // The phone's Back closes a dialog only when whoever opens it says so.
-    for (const file of readdirSync('resources/js', { recursive: true }).filter(name => name.endsWith('.ts'))) {
+    for (const file of readdirSync('resources/js', { recursive: true }).filter(name => /\.(?:ts|vue)$/.test(name))) {
         const source = readFileSync(join('resources/js', file), 'utf8');
-        if (source.includes('.showModal(')) assert.match(source, /from '\.\/(?:layers|dialog-layer)'/, file + ' opens a dialog that Back cannot close');
+        if (source.includes('.showModal(')) {
+            assert.match(source, /from '(?:\.\.?\/)+(?:[\w-]+\/)*(?:layers|dialog-layer)'/, file + ' opens a dialog that Back cannot close');
+        }
     }
 });
 
@@ -456,6 +459,128 @@ test('checks named Alpine providers against the TypeScript entries', async t => 
         for (const file of files) {
             const path = join(root, file);
             checkView(readFileSync(path, 'utf8'), path, providers);
+        }
+    }
+});
+
+/*
+ * Vue components keep the rules of the views. They also take no markup, code or attribute name from
+ * data: Alpine still runs on the body, under a policy that allows eval, so an x- attribute would run.
+ */
+const rawControl = /^(?:a|button|input|label|select|svg|textarea)$/;
+// The kit's twins of x-wirechat::native-dialog and side-sheet.
+const windowComponent = /resources\/js\/ui\/kit\/(?:NativeDialog|SideSheet)\.vue$/;
+const sinks = /\b(?:innerHTML|outerHTML|insertAdjacentHTML|createContextualFragment)\b|\bdocument\.write\b|\beval\s*\(|\bnew\s+Function\b/;
+const runsAsCode = /^(?:x-|wire:)|^(?:inner|outer)-?html$|^srcdoc$/i;
+
+const pascal = tag => /[A-Z-]/.test(tag) ? tag.replace(/(?:^|-)(\w)/g, (_, letter) => letter.toUpperCase()) : tag;
+const has = (element, name) => element.props.some(prop => prop.type === ATTRIBUTE
+    ? prop.name === name : prop.name === 'bind' && prop.arg?.content === name);
+const below = element => element.children.flatMap(child => child.tag ? [child, ...below(child)] : []);
+const isPicture = element => /^(?:Icon\w*|SettingsIcon|UserStatus|ListMark)$/.test(pascal(element.tag))
+    || (pascal(element.tag) === 'Glyph' && !classesOf(element).includes('text-wc-brand'));
+
+// Only names and imported components written in the template: then no value can choose the element.
+function isWritten(node, imported) {
+    if (node.type === 'Literal') return typeof node.value === 'string';
+    if (node.type === 'Identifier') return imported.has(node.name);
+    return node.type === 'ConditionalExpression' && isWritten(node.consequent, imported) && isWritten(node.alternate, imported);
+}
+
+function importsOf(code) {
+    return new Set(code.flatMap(block => parseAst(block, { lang: 'ts' }).body)
+        .filter(statement => statement.type === 'ImportDeclaration')
+        .flatMap(statement => statement.specifiers.map(specifier => specifier.local.name)));
+}
+
+function checkProps(element, path, imported) {
+    // A component takes "on..." as a listener, an element runs it.
+    const native = !/[A-Z]/.test(element.tag);
+    const refused = name => runsAsCode.test(name) || (native && /^on[a-z]/i.test(name));
+
+    for (const prop of element.props) {
+        if (prop.type === ATTRIBUTE) {
+            assert.ok(!refused(prop.name), path + ' writes ' + prop.name + ', which runs as code');
+            assert.doesNotMatch(prop.value?.content ?? '', /^\s*javascript:/i, path + ' contains inline JavaScript');
+            continue;
+        }
+        assert.notEqual(prop.name, 'html', path + ' uses v-html');
+        if (prop.name !== 'bind' && prop.name !== 'on') continue;
+        assert.ok(!prop.arg || prop.arg.isStatic, path + ' takes an attribute or event name from a value');
+        if (prop.name === 'on') continue;
+        if (!prop.arg) assert.equal(prop.exp?.content.trim(), '$attrs', path + ' spreads an object over an element');
+        else if (prop.arg.content === 'is') {
+            assert.ok(isWritten(expressionOf(prop.exp.content), imported), path + ' takes :is from a value. Name the elements in the template.');
+        } else assert.ok(!refused(prop.arg.content), path + ' binds ' + prop.arg.content + ', which runs as code');
+    }
+}
+
+function checkComponent(source, file) {
+    const path = file.replaceAll('\\', '/');
+    const inKit = path.includes('resources/js/ui/kit/');
+    const { descriptor, elements, comments } = readComponent(source, path);
+    const { template, script, scriptSetup, styles } = descriptor;
+    const markup = template?.content ?? '';
+    const code = [script?.content, scriptSetup?.content].filter(Boolean);
+
+    assert.equal(styles.length, 0, path + ' has a style block. Move it to styles/wirechat.scss.');
+    assert.ok(![template, script, scriptSetup].some(block => block?.src) && !template?.lang, path + ' takes a block from elsewhere');
+    const outsideCode = code.reduce((rest, block) => rest.replace(block, ''), source);
+    assert.ok(!comments.length && !/<!--/.test(outsideCode) && !/^\s*(?:\/\/|\/\*)/m.test(markup),
+        path + ' contains a comment in its template. Delete it.');
+    for (const part of [markup, ...code]) assert.doesNotMatch(part, sinks, path + ' writes markup or code from a value');
+
+    const imported = importsOf(code);
+
+    for (const element of elements) {
+        const { tag } = element;
+        const name = pascal(tag);
+        const classes = classesOf(element);
+        const type = element.props.find(prop => prop.type === ATTRIBUTE && prop.name === 'type')?.value?.content;
+
+        checkProps(element, path, imported);
+        assert.ok(tag !== 'script' && tag !== 'style', path + ' has a ' + tag + ' element in its template');
+        assert.ok(inKit || !rawControl.test(tag), path + ' writes <' + tag + '> itself. Use the component of the kit.');
+
+        if (!windowComponent.test(path)) {
+            assert.notEqual(tag, 'dialog', path + ': use the NativeDialog of the kit');
+            assert.ok(!has(element, 'aria-modal') && !element.props.some(prop => (prop.type === ATTRIBUTE
+                ? prop.name === 'role' && /^(?:alert)?dialog$/.test(prop.value?.content ?? '')
+                : prop.name === 'bind' && prop.arg?.content === 'role' && /dialog/.test(prop.exp?.content ?? ''))),
+            path + ': open a window with the NativeDialog or SideSheet of the kit');
+            if (classes.includes('fixed') && classes.some(entry => entry === 'inset-0' || entry === 'inset-y-0')) {
+                assert.ok(classes.includes('pointer-events-none') || classes.includes('wc-side-menu'),
+                    path + ': an overlay over the screen belongs to a window component');
+            }
+        }
+
+        if (type === 'checkbox') assert.match(path, /ui\/kit\/Checkbox(?:Switch)?\.vue$/, path + ': use the checkbox of the kit');
+        if (type === 'radio') {
+            assert.ok(classes.includes('sr-only') || classes.includes('wc-radio'), path + ': a radio button is sr-only or wc-radio');
+        }
+        if (tag === 'select' || tag === 'datalist') assert.match(path, /ui\/kit\/Select\.vue$/, path + ': use the Select of the kit');
+
+        if (name === 'Select') assert.ok(has(element, 'glyph') || has(element, 'glyphs'), path + ' has a dropdown without pictures');
+        // The dropdown's own row gets its picture from the script.
+        if (/^Dropdown(?:Item|Link|Button)$/.test(name) && !path.endsWith('ui/kit/Select.vue')) {
+            assert.ok(has(element, 'icon') || below(element).some(isPicture), path + ' has a menu entry without a picture');
+        }
+        if (name === 'Dropdown') {
+            const trigger = element.children.find(child => child.tag === 'template'
+                && child.props.some(prop => prop.type === DIRECTIVE && prop.name === 'slot' && prop.arg?.content === 'trigger'));
+            if (trigger) assert.ok(below(trigger).some(child => has(child, 'aria-expanded')), path + ' has a trigger without aria-expanded');
+        }
+    }
+}
+
+test('Vue components keep the rules of the views and take no markup or names from data', () => {
+    const files = readdirSync('resources/js', { recursive: true }).map(name => name.replaceAll('\\', '/'));
+    assert.ok(files.some(name => name.endsWith('.vue')));
+    for (const name of files) {
+        const path = 'resources/js/' + name;
+        if (name.endsWith('.vue')) checkComponent(readFileSync(path, 'utf8'), path);
+        else if (/^(?:app-)?ui\/.*\.ts$/.test(name)) {
+            assert.doesNotMatch(readFileSync(path, 'utf8'), sinks, path + ' writes markup or code from a value');
         }
     }
 });

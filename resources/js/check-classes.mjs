@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { build } from 'vite';
+import { classesOf, readComponent } from './vue-source.mjs';
 
 // Tailwind makes no rule for a name it does not know, so two class names that an
 // edit glued together ("border-bborder-zinc-200") would silently lose both styles.
@@ -65,6 +66,12 @@ test('every class of a view is styled or a known hook', async () => {
             for (const token of staticClasses(readFileSync(path, 'utf8'))) {
                 if (!styled.has(token) && !hooks.has(token)) (unknown[token] ??= new Set()).add(path);
             }
+        }
+    }
+    for (const file of readdirSync('resources/js', { recursive: true }).filter(name => name.endsWith('.vue'))) {
+        const path = join('resources/js', file);
+        for (const token of readComponent(readFileSync(path, 'utf8'), path).elements.flatMap(classesOf)) {
+            if (!styled.has(token) && !hooks.has(token)) (unknown[token] ??= new Set()).add(path);
         }
     }
     assert.deepEqual(Object.entries(unknown).map(([token, files]) => token + ' in ' + [...files].join(', ')), []);
