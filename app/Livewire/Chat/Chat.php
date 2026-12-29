@@ -67,6 +67,7 @@ use Wirechat\Wirechat\Queries\MessageHistory;
 use Wirechat\Wirechat\Queries\PresenceAudience;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\MessageForwarder;
+use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Services\Statuses;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Enums\ToastType;
@@ -858,6 +859,11 @@ class Chat extends Component
         if ((string) $participant->conversation_id !== (string) $this->conversation->getKey()
             || (string) $participant->participantable_id !== (string) $this->auth?->getKey()
             || $participant->participantable_type !== $this->auth->getMorphClass()) {
+            return false;
+        }
+
+        // A secret chat is written on its own page, which checks its keys and envelope.
+        if (app(SecretChats::class)->isSecret($this->conversation->getKey())) {
             return false;
         }
 
