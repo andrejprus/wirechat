@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.40**
+**Current version 15.41**
 
 ## 2026-12-30
 
 ### Behind the scenes
 
+- **15.41** · Move the marking of messages that need a reply into an action
 - **15.40** · Move the marking of important messages into an action
 - **15.39** · Move pinning and unpinning into an action
 - **15.38** · Move the reacting to a message into its action
