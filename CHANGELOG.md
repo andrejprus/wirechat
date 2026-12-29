@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.39**
+**Current version 15.40**
 
 ## 2026-12-30
 
 ### Behind the scenes
 
+- **15.40** · Move the marking of important messages into an action
 - **15.39** · Move pinning and unpinning into an action
 - **15.38** · Move the reacting to a message into its action
 - **15.37** · Move the guards and the announcing of a delete into its action
