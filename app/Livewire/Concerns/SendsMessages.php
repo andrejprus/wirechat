@@ -2,26 +2,19 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Renderless;
 use Wirechat\Wirechat\Actions\Chats\MarkDraft;
 use Wirechat\Wirechat\Actions\Messages\Composition;
+use Wirechat\Wirechat\Actions\Messages\SendLike;
 use Wirechat\Wirechat\Actions\Messages\SendMessage;
-use Wirechat\Wirechat\Enums\MessageType;
 use Wirechat\Wirechat\Enums\WriteState;
-use Wirechat\Wirechat\Exceptions\AlreadySent;
-use Wirechat\Wirechat\Exceptions\MessageWriteCancelled;
-use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Models\Message;
-use Wirechat\Wirechat\Models\MessageRequest;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Queries\SentDraft;
 use Wirechat\Wirechat\Services\Posting;
 use Wirechat\Wirechat\Support\Enums\ToastType;
-use Wirechat\Wirechat\Support\MessageDelivery;
-use Wirechat\Wirechat\Support\SendTokens;
 
 /** Sending what is in the composer: text, attachments and the heart. */
 trait SendsMessages
@@ -213,30 +206,6 @@ trait SendsMessages
         );
     }
 
-    private function handleSendFailure(\Throwable $failure, ?MessageRequest $request, int $count): void
-    {
-        $request?->releasePendingMessages($count);
-
-        if (! $failure instanceof MessageWriteCancelled) {
-            throw $failure;
-        }
-
-        $this->notifyIncompleteAction();
-    }
-
-    private function reservePendingSlots(MessageRequest $request, int $count): bool
-    {
-        $refusal = app(Posting::class)->reservePending($this->panel(), $this->conversation, $request, $count);
-
-        if ($refusal === null) {
-            return true;
-        }
-
-        $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: $refusal);
-
-        return false;
-    }
-
     private function finishSend(): void
     {
         $this->resetSentDraft();
@@ -286,80 +255,46 @@ trait SendsMessages
     /** Send Like as  message */
     public function sendLike()
     {
-        abort_unless($this->panel()->hasHeart(), 403);
-        abort_unless($this->authParticipant !== null, 403, __('wirechat::chat.message_request.messages.accept_required'));
+        $like = app(SendLike::class);
+        $like->mustBeOffered($this->panel(), $this->authParticipant);
 
-        $token = SendTokens::clean($this->likeToken);
+        $token = $this->likeToken;
         $this->likeToken = null;
 
-        if ($token !== null && $this->canStillRead() && SendTokens::has($this->authParticipant, $token)) {
+        if ($like->isStored($this->authParticipant, $token, fn (): bool => $this->canStillRead())) {
             $this->showStoredLike();
 
             return;
         }
 
-        if ($this->conversation->isPrivate() && $this->receiver instanceof Model) {
-            abort_unless($this->canSendMessage(), 403, __('wirechat::errors.cannot_message_user'));
+        $this->authParticipant = $like->authorize(
+            $this->auth, $this->conversation, $this->receiver,
+            fn (): bool => $this->canSendMessage(),
+            fn (Participant $participant): bool => $this->canPostMessages($participant),
+        );
+
+        $written = $like->handle(
+            $this->panel(), $this->auth, $this->conversation, $this->authParticipant, $token,
+            limit: fn () => $this->rateLimit(),
+            announce: fn (Message $message) => $this->dispatchMessageCreatedEvent($message),
+            stored: function (Message $message): void {
+                $this->pushMessages([$message]);
+                $this->refreshConversationList(rowsOnly: true);
+                $this->dispatch('scroll-bottom');
+            },
+        );
+
+        switch ($written->state) {
+            case WriteState::Repeated:
+                $this->showStoredLike();
+                break;
+            case WriteState::Full:
+                $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: $written->warning);
+                break;
+            case WriteState::Incomplete:
+                $this->notifyIncompleteAction();
+                break;
         }
-
-        $this->authParticipant = $this->resolvePostingParticipant();
-
-        // rate limit
-        $this->rateLimit();
-
-        $request = $this->conversation->pendingRequestLimiting($this->auth, $this->panel());
-
-        if ($request && ! $this->reservePendingSlots($request, 1)) {
-            return;
-        }
-
-        $messageModel = Wirechat::messageModelClass();
-        $connection = (new $messageModel)->getConnection();
-
-        try {
-            $message = $connection->transaction(function () use ($messageModel, $token) {
-                if ($token !== null) {
-                    SendTokens::claim($this->authParticipant, $token);
-                }
-
-                $message = $messageModel::create([
-                    'conversation_id' => $this->conversation->id,
-                    'participant_id' => $this->authParticipant->getKey(),
-                    'body' => '❤️',
-                    'type' => MessageType::TEXT,
-                ]);
-
-                if (! $message->exists) {
-                    throw new MessageWriteCancelled;
-                }
-
-                // update the conversation model - for sorting in chatlist
-                $this->conversation->updated_at = now();
-                $this->conversation->save();
-
-                return $message;
-            });
-        } catch (AlreadySent) {
-            $request?->releasePendingMessages(1);
-            $this->showStoredLike();
-
-            return;
-        } catch (\Throwable $failure) {
-            $this->handleSendFailure($failure, $request, 1);
-
-            return;
-        }
-
-        // push the message
-        $this->pushMessages([$message]);
-
-        // dispatch event 'refresh ' to chatlist
-        $this->refreshConversationList(rowsOnly: true);
-
-        // scroll to bottom
-        $this->dispatch('scroll-bottom');
-
-        MessageDelivery::afterCommit($message, fn () => $this->dispatchMessageCreatedEvent($message));
     }
 
     private function showStoredLike(): void
