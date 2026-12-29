@@ -5,10 +5,9 @@ namespace Wirechat\Wirechat\Livewire\Chat\Group\Links;
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use Wirechat\Wirechat\Events\MessageCreated;
+use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Facades\Wirechat;
-use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Livewire\Chat\Group\ChecksInviteContext;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
@@ -207,19 +206,20 @@ class Send extends ModalComponent
 
             $sent++;
 
-            MessageDelivery::afterCommit($message, function () use ($member, $message): void {
-                try {
-                    broadcast(new MessageCreated($message, $this->panel()->getId()))->toOthers();
+            MessageDelivery::afterCommit($message, function () use ($member, $message, $target): void {
+                $panelId = $this->panel()->getId();
 
+                // The job gets the bare chat: the message loads its own only after it has been announced.
+                app(AnnounceMessage::class)->handle($target->withoutRelations(), $message, $panelId, pending: static function () use ($member, $message, $panelId): bool {
                     if ($message->conversation->isPrivate() && $message->conversation->hasActiveMessageRequest()) {
                         // The recipient is not a participant yet, so the job would find nobody.
-                        broadcast(new NotifyParticipant($member, $message, $this->panel()->getId()));
-                    } elseif (! $message->conversation->isSelf()) {
-                        NotifyParticipants::dispatch($message->conversation, $message, $this->panel);
+                        broadcast(new NotifyParticipant($member, $message, $panelId));
+
+                        return true;
                     }
-                } catch (\Throwable $failure) {
-                    MessageDelivery::reportFailure(MessageCreated::class, $failure);
-                }
+
+                    return $message->conversation->isSelf();
+                });
             });
         }
 

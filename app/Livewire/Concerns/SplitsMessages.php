@@ -2,10 +2,9 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
-use Wirechat\Wirechat\Events\MessageCreated;
+use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Support\Mentions;
-use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Support\MessageSplitter;
 
 /**
@@ -96,10 +95,6 @@ trait SplitsMessages
             return;
         }
 
-        try {
-            broadcast(new MessageCreated($message, $this->panel()->getId()))->toOthers();
-        } catch (\Throwable $failure) {
-            MessageDelivery::reportFailure(MessageCreated::class, $failure);
-        }
+        app(AnnounceMessage::class)->handle($this->conversation, $message, $this->panel()->getId(), notify: false);
     }
 }

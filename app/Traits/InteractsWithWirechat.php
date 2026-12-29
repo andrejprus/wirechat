@@ -9,15 +9,14 @@ use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Throwable;
+use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Enums\ParticipantRole;
 use Wirechat\Wirechat\Enums\PrivacySetting;
-use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\MessageRequestUpdated;
 use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Facades\Wirechat;
-use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
@@ -410,24 +409,19 @@ trait InteractsWithWirechat
 
         $panelId = app(PanelRegistry::class)->getCurrent()?->getId();
 
-        try {
-            broadcast(new MessageCreated($message, $panelId))->toOthers();
-
-            if ($conversation->isPrivate() && $conversation->hasActiveMessageRequest()) {
-                $messageRequest = $conversation->pendingMessageRequests()->first();
-                $recipient = $messageRequest?->recipient;
-
-                if ($recipient) {
-                    broadcast(new NotifyParticipant($recipient, $message, $panelId));
-                }
-
-                return;
+        app(AnnounceMessage::class)->handle($conversation, $message, $panelId, pending: static function () use ($conversation, $message, $panelId): bool {
+            if (! $conversation->isPrivate() || ! $conversation->hasActiveMessageRequest()) {
+                return false;
             }
 
-            NotifyParticipants::dispatch($conversation, $message, $panelId);
-        } catch (Throwable $failure) {
-            MessageDelivery::reportFailure(MessageCreated::class, $failure);
-        }
+            $recipient = $conversation->pendingMessageRequests()->first()?->recipient;
+
+            if ($recipient) {
+                broadcast(new NotifyParticipant($recipient, $message, $panelId));
+            }
+
+            return true;
+        });
     }
 
     /**

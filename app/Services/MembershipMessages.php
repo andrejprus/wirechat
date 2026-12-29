@@ -4,10 +4,8 @@ namespace Wirechat\Wirechat\Services;
 
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
-use Throwable;
-use Wirechat\Wirechat\Events\MessageCreated;
+use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Facades\Wirechat;
-use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
@@ -75,14 +73,7 @@ class MembershipMessages
         }
 
         // Also to the sender's own connection: the chat that added somebody shows the line too.
-        MessageDelivery::afterCommit($message, static function () use ($conversation, $message, $panel): void {
-            try {
-                broadcast(new MessageCreated($message, $panel->getId()));
-                NotifyParticipants::dispatch($conversation, $message, $panel->getId());
-            } catch (Throwable $failure) {
-                MessageDelivery::reportFailure(MessageCreated::class, $failure);
-            }
-        });
+        MessageDelivery::afterCommit($message, static fn () => app(AnnounceMessage::class)->handle($conversation, $message, $panel->getId(), toOthers: false));
     }
 
     /** The line as this reader sees it, or null when the message is not one. */

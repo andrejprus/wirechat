@@ -12,12 +12,11 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
+use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Enums\MessageType;
 use Wirechat\Wirechat\Enums\PrivacySetting;
-use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Facades\Wirechat;
-use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Jobs\OptimizeVideo;
 use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Conversation;
@@ -494,21 +493,21 @@ class MessageForwarder
             return;
         }
 
-        try {
-            broadcast(new MessageCreated($message, $panel->getId()))->toOthers();
+        $panelId = $panel->getId();
 
+        app(AnnounceMessage::class)->handle($conversation, $message, $panelId, pending: static function () use ($conversation, $message, $panelId): bool {
             $request = $conversation->isPrivate()
                 ? $conversation->pendingMessageRequests()->with('recipient')->first()
                 : null;
 
             // A pending recipient is not a participant yet, so the job would find nobody.
-            if ($request?->recipient) {
-                broadcast(new NotifyParticipant($request->recipient, $message, $panel->getId()));
-            } else {
-                NotifyParticipants::dispatch($conversation, $message, $panel->getId());
+            if (! $request?->recipient) {
+                return false;
             }
-        } catch (\Throwable $failure) {
-            MessageDelivery::reportFailure(MessageCreated::class, $failure);
-        }
+
+            broadcast(new NotifyParticipant($request->recipient, $message, $panelId));
+
+            return true;
+        });
     }
 }

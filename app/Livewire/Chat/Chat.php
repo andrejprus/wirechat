@@ -20,6 +20,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Events\MessageCreated;
@@ -31,7 +32,6 @@ use Wirechat\Wirechat\Events\NotifyParticipant;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Helpers\Helper;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
-use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Concerns\AnnouncesMemberCount;
@@ -1354,11 +1354,9 @@ class Chat extends Component
             return;
         }
 
-        try {
-            broadcast(new MessageCreated($message, $this->panel()->getId()))->toOthers();
-
+        app(AnnounceMessage::class)->handle($this->conversation, $message, $this->panel()->getId(), pending: function () use ($message): bool {
             if ($this->notifyPendingRecipient($message)) {
-                return;
+                return true;
             }
 
             // Share the freshly authorized sender across a multi-file send.
@@ -1371,10 +1369,8 @@ class Chat extends Component
                 $message->setRelation('participant', $sender);
             }
 
-            NotifyParticipants::dispatch($this->conversation, $message, $this->panel);
-        } catch (\Throwable $failure) {
-            MessageDelivery::reportFailure(MessageCreated::class, $failure);
-        }
+            return false;
+        });
     }
 
     /**

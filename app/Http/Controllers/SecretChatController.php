@@ -11,12 +11,11 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Enums\ConversationType;
 use Wirechat\Wirechat\Enums\ParticipantRole;
-use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Facades\WirechatEncryption;
-use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
@@ -521,15 +520,8 @@ class SecretChatController extends Controller
     {
         $panel = $this->panel()->getId();
 
-        MessageDelivery::afterCommit($message, static function () use ($chat, $message, $panel): void {
-            try {
-                // Listeners read the body as "Encrypted message".
-                broadcast(new MessageCreated($message, $panel))->toOthers();
-                NotifyParticipants::dispatch($chat, $message, $panel);
-            } catch (\Throwable $failure) {
-                MessageDelivery::reportFailure(MessageCreated::class, $failure);
-            }
-        });
+        // Listeners read the body as "Encrypted message".
+        MessageDelivery::afterCommit($message, static fn () => app(AnnounceMessage::class)->handle($chat, $message, $panel));
     }
 
     /**

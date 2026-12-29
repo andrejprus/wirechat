@@ -5,11 +5,10 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
+use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Enums\MessageType;
-use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\PinsUpdated;
 use Wirechat\Wirechat\Facades\Wirechat;
-use Wirechat\Wirechat\Jobs\NotifyParticipants;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Services\Pins;
@@ -197,15 +196,8 @@ trait PinsMessages
         $this->pushMessages([$line]);
 
         if ($this->panel()->hasBroadcasting()) {
-            MessageDelivery::afterCommit($line, function () use ($line): void {
-                try {
-                    broadcast(new MessageCreated($line, $this->panel()->getId()))->toOthers();
-                    // Updates the chat lists of people who have the chat closed.
-                    NotifyParticipants::dispatch($this->conversation, $line, $this->panel()->getId());
-                } catch (\Throwable $failure) {
-                    MessageDelivery::reportFailure(MessageCreated::class, $failure);
-                }
-            });
+            // The job updates the chat lists of people who have the chat closed.
+            MessageDelivery::afterCommit($line, fn () => app(AnnounceMessage::class)->handle($this->conversation, $line, $this->panel()->getId()));
         }
     }
 }
