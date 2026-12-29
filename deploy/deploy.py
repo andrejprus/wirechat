@@ -490,17 +490,6 @@ def build_package(settings: Settings, commit: str) -> dict:
         run([TOOLS['node'], 'node_modules/vite/bin/vite.js', 'build'], build, cwd=STAGE, env=environment)
     finally:
         link.unlink()
-    # The production package starts without the development one and compiles everything.
-    environment = child_env(
-        APP_ENV='production', APP_KEY='base64:' + base64.b64encode(os.urandom(32)).decode(), APP_URL=settings.site,
-        CACHE_STORE='array', SESSION_DRIVER='array', QUEUE_CONNECTION='sync', BROADCAST_CONNECTION='null')
-    for command in ('route:cache', 'view:cache', 'config:cache'):
-        run([TOOLS['php'], 'artisan', command], ('проверка серверного пакета', 'checking the server package'),
-            cwd=STAGE, env=environment)
-    if (STAGE / 'database' / 'database.sqlite').exists():
-        raise Stop('Удалите .deploy/ и сообщите разработчику: при сборке появилась вторая база.',
-                   'Delete .deploy/ and tell the developer: a second database appeared while building.')
-
     files = {path: (STAGE / path, mode) for path, _, mode in wanted if shipped(path)}
     for folder in ('vendor', 'public/vendor'):
         for base, _, names in os.walk(STAGE / folder):
@@ -516,7 +505,57 @@ def build_package(settings: Settings, commit: str) -> dict:
     for name in named:
         files[f'public/build/{name}'] = (STAGE / 'public' / 'build' / name, 0o644)
     verify_package(files)
+    rehearse(settings, files)
     return files
+
+
+def rehearse(settings: Settings, files: dict) -> None:
+    """The server's part, done here first: the very script the server runs unpacks and swaps the very
+    package that is sent, and the result compiles on its own. No data and no database take part."""
+    what = ('проверка серверного пакета', 'checking the server package')
+    folder = WORK / 'rehearsal'
+    web, app = folder / 'web', folder / 'web' / 'wirechat-app'
+    shutil.rmtree(folder, ignore_errors=True)
+    (app / '.deploy').mkdir(parents=True)
+    try:
+        pack = Pack(code_entries(files, front_controller('wirechat-app')))
+        with open(app / '.deploy' / 'code.pack', 'wb') as archive:
+            for chunk in iter(lambda: pack.read(MIB), b''):
+                archive.write(chunk)
+        token = secrets.token_hex(16)
+        job = {'id': 'rehearsal', 'base': 'wirechat-app', 'token': digest(token.encode()),
+               'expires': int(time.time()) + 900, 'code': {'file': '.deploy/code.pack', 'members': pack.members}}
+        (web / 'runner.php').write_bytes(render('runner.php', job))
+        request = ('$_SERVER["REQUEST_METHOD"] = "POST"; '
+                   '$_POST = ["token" => $argv[1], "step" => $argv[2], "index" => $argv[3]]; require "runner.php";')
+        steps = [('code', part) for part in range(len(pack.members))] + [('maintenance', 0), ('swap', 0)]
+        for step, index in steps:
+            answer = run([TOOLS['php'], '-r', request, '--', token, step, index], what, cwd=web, quiet=True)
+            if not (Reply(200, {}, answer).json() or {}).get('ok'):
+                note(answer.decode('utf-8', 'replace')[-500:])
+                raise Stop(f'Передайте разработчику deploy.log: серверный шаг «{step}» не работает.',
+                           f'Give deploy.log to the developer: the server step "{step}" does not work.')
+        # In one process, as the server's last step does it.
+        compile_all = (
+            'require "vendor/autoload.php"; $app = require getcwd()."/bootstrap/app.php"; '
+            '$app->usePublicPath(dirname(getcwd())); '
+            '$app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap(); '
+            'foreach (["optimize:clear", "config:cache", "route:cache", "view:cache"] as $command) { '
+            'if (Illuminate\\Support\\Facades\\Artisan::call($command) !== 0) { exit(1); } }')
+        environment = child_env(
+            APP_ENV='production', APP_KEY='base64:' + base64.b64encode(os.urandom(32)).decode(),
+            APP_URL=settings.site, CACHE_STORE='array', SESSION_DRIVER='array', QUEUE_CONNECTION='sync',
+            BROADCAST_CONNECTION='null')
+        run([TOOLS['php'], '-r', compile_all], what, cwd=app, env=environment)
+        for required in ('index.php', 'build/manifest.json', 'vendor/wirechat/wirechat.min.js', 'brand/favicon.svg'):
+            if not (web / required).is_file():
+                raise Stop(f'Передайте разработчику: после установки в папке сайта нет {required}.',
+                           f'Tell the developer: {required} is missing from the web folder after installing.')
+        if list(folder.rglob('*.sqlite')):
+            raise Stop('Сообщите разработчику: при проверке пакета появилась вторая база.',
+                       'Tell the developer: a second database appeared while checking the package.')
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
 
 
 def verify_package(files: dict) -> None:
@@ -591,6 +630,14 @@ class SessionFTP(ftplib.FTP_TLS):
         connection, size = ftplib.FTP.ntransfercmd(self, cmd, rest)
         if self._prot_p:
             connection = self.context.wrap_socket(connection, server_hostname=self.host, session=self.sock.session)
+            goodbye = connection.unwrap
+
+            def unwrap():
+                # The server may close without saying goodbye; its reply and the sizes decide.
+                with contextlib.suppress(OSError, ValueError):
+                    goodbye()
+
+            connection.unwrap = unwrap
         return connection, size
 
 
@@ -680,9 +727,7 @@ class Remote:
                 connection.sendall(chunk)
                 sent += len(chunk)
             if isinstance(connection, ssl.SSLSocket):
-                # The server may close without saying goodbye; the reply and the size decide.
-                with contextlib.suppress(OSError, ValueError):
-                    connection.unwrap()
+                connection.unwrap()
         ftp.voidresp()
         if self.size(path) != sent:
             raise Stop('Проверьте место на хостинге: файл дошел не полностью, запустите deploy.command снова.',
@@ -713,8 +758,7 @@ class Remote:
                     break
                 buffer.write(chunk)
             if isinstance(connection, ssl.SSLSocket):
-                with contextlib.suppress(OSError, ValueError):
-                    connection.unwrap()
+                connection.unwrap()
         ftp.voidresp()
         if buffer.tell() != size:
             raise Stop('Запустите deploy.command снова: файл с хостинга пришел не полностью.',
@@ -791,27 +835,29 @@ def choose_application_folder(remote: Remote, web: str) -> str:
     return installed[0] if installed else chosen
 
 
-def panel_lines(htaccess: str) -> tuple:
-    """The lines a hosting panel wrote (the choice of PHP), and whatever else somebody wrote."""
-    kept, other, inside = [], [], False
-    for line in htaccess.splitlines():
-        text = line.strip()
-        if re.match(r'#.*BEGIN.*cPanel', text, re.I):
-            inside = True
-        if inside or re.match(r'(AddHandler|AddType|SetHandler)\b', text, re.I):
-            kept.append(line)
-        elif text and not text.startswith('#'):
-            other.append(text)
-        if re.match(r'#.*END.*cPanel', text, re.I):
-            inside = False
-    return kept, other
+def outside_own_block(htaccess: str) -> str:
+    """What the hosting panel or somebody else wrote: kept word for word."""
+    return re.sub(r'# wc-deploy begin.*?# wc-deploy end[^\n]*\n?', '', htaccess, flags=re.S).strip('\n')
+
+
+def foreign_rules(htaccess: str) -> list:
+    """The rules that are more than a hosting panel's choice of PHP and its limits."""
+    harmless = r'(AddHandler|AddType|SetHandler|AddDefaultCharset|php_value|php_flag|suPHP_ConfigPath)\b'
+    lines = [line.strip() for line in htaccess.splitlines()]
+    text = '\n'.join(line for line in lines
+                     if line and not line.startswith('#') and not re.match(harmless, line, re.I))
+    removed = 1
+    while removed:
+        # A block that held nothing else is empty now.
+        text, removed = re.subn(r'<(FilesMatch|Files|IfModule|IfDefine)\b[^\n]*>\n</\1>\n?', '', text, flags=re.I)
+    return text.split()
 
 
 def guard_web_folder(remote: Remote, web: str) -> None:
     index = remote.get(posixpath.join(web, 'index.php'))
     rules = (remote.get(posixpath.join(web, '.htaccess')) or b'').decode('utf-8', 'replace')
     foreign = index is not None and b'wc-deploy' not in index and b'Front controller of the application' not in index
-    foreign = foreign or ('wc-deploy' not in rules and bool(panel_lines(rules)[1]))
+    foreign = foreign or ('wc-deploy' not in rules and bool(foreign_rules(rules)))
     if foreign or remote.size(posixpath.join(web, 'wp-config.php')) is not None:
         raise Stop(f'Освободите папку сайта {web}: в ней файлы другого сайта (index.php или .htaccess).',
                    f'Empty the web folder {web}: it holds another site\'s files (index.php or .htaccess).')
@@ -837,7 +883,7 @@ def php_limits(host: dict) -> dict:
 
 def write_web_rules(remote: Remote, web: str, app: str, host=None) -> None:
     path = posixpath.join(web, '.htaccess')
-    kept = panel_lines((remote.get(path) or b'').decode('utf-8', 'replace'))[0]
+    kept = outside_own_block((remote.get(path) or b'').decode('utf-8', 'replace'))
     rule = ''
     if app.startswith(web.rstrip('/') + '/'):
         inside = re.escape(app[len(web.rstrip('/')) + 1:])
@@ -852,8 +898,8 @@ def write_web_rules(remote: Remote, web: str, app: str, host=None) -> None:
         block = ''.join(f'{k}={v}\n' for k, v in limits.items())
         remote.put(ini_path, f'{ini}; wc-deploy begin\n{block}; wc-deploy end\n'.encode())
     text = (TEMPLATES / 'web.htaccess').read_text(encoding='utf-8')
-    text = text.replace('__APPLICATION_RULE__', rule).replace('__PHP_VALUES__', '\n'.join(values + kept))
-    remote.put(path, text.encode())
+    text = text.replace('__APPLICATION_RULE__', rule).replace('__PHP_VALUES__', '\n'.join(values))
+    remote.put(path, (text + (kept + '\n' if kept else '')).encode())
 
 
 def addresses(settings: Settings, web: str, app: str, home: str, files: list, elsewhere: bool) -> list:
@@ -935,6 +981,22 @@ def check_real_files_closed(settings: Settings, web: str, app: str, home: str) -
             raise exposed(url)
 
 
+def check_rules_accepted(remote: Remote, settings: Settings, web: str) -> None:
+    token = secrets.token_hex(12)
+    path = posixpath.join(web, f'wc-canary-{token}.txt')
+    try:
+        remote.send(path, io.BytesIO(token.encode()))
+        remote.chmod(path, 0o644)
+        reply = fetch(f'{settings.site}/wc-canary-{token}.txt')
+    finally:
+        remote.delete(path)
+    if reply.status != 200 or reply.body.strip() != token.encode():
+        raise Stop(f'Разрешите на хостинге .htaccess (AllowOverride All): с его правилами сайт отвечает '
+                   f'{reply.status} на обычный файл.',
+                   f'Allow .htaccess on the hosting (AllowOverride All): with its rules the site answers '
+                   f'{reply.status} for an ordinary file.')
+
+
 def ask_host(remote: Remote, settings: Settings, web: str, base: str, skew: float) -> dict:
     token = secrets.token_urlsafe(32)
     name = f'wc-run-{secrets.token_hex(16)}.php'
@@ -978,6 +1040,9 @@ def judge_host(host: dict, needed: set, space: int) -> None:
     if missing:
         names = ', '.join(missing)
         problem(f'включите расширения PHP {names}', f'enable the PHP extensions {names}')
+    if not host['https']:
+        problem('настройте, чтобы PHP видел HTTPS (сейчас нет: мешает прокси перед сервером)',
+                'let PHP see HTTPS (it does not: a proxy sits in front of the server)')
     if not host['webp']:
         problem('включите в gd поддержку WebP', 'enable WebP in gd')
     if not host['same_user']:
@@ -1008,7 +1073,8 @@ def server_env(settings: Settings, local: dict, host: dict) -> bytes:
     }
     if mail:
         generated['MAIL_SENDMAIL_PATH'] = f'"{mail} -t -i"'
-    if host['free'] is not None and host['free'] < 4096 * MIB:
+    # None: disk_free_space is switched off, so the application must not call it either.
+    if host['free'] is None or host['free'] < 4096 * MIB:
         generated['WIRECHAT_MIN_FREE_MB'] = '0'
     secret(generated['REVERB_APP_SECRET'])
     lines += [f'{key}={value}' for key, value in generated.items()]
@@ -1182,11 +1248,10 @@ def database_chunks(descriptor: int, size: int, checksum):
         yield chunk
 
 
-def send_database(remote: Remote, path: str) -> dict:
-    with frozen_database() as (descriptor, size):
-        checksum = hashlib.sha256()
-        pack = Pack([('database/database.sqlite', 0o600, size, database_chunks(descriptor, size, checksum))])
-        remote.send(path, pack)
+def send_database(remote: Remote, path: str, descriptor: int, size: int) -> dict:
+    checksum = hashlib.sha256()
+    pack = Pack([('database/database.sqlite', 0o600, size, database_chunks(descriptor, size, checksum))])
+    remote.send(path, pack)
     return {'members': pack.members, 'size': size, 'sha256': checksum.hexdigest()}
 
 
@@ -1261,6 +1326,7 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
         # The access rules first: the web folder's, then the application's own refusal.
         write_web_rules(remote, web, app)
         remote.put(posixpath.join(app, '.htaccess'), (TEMPLATES / 'app.htaccess').read_bytes())
+        check_rules_accepted(remote, settings, web)
         host = ask_host(remote, settings, web, base, skew)
         space = 200 * MIB
         if not seeded:
@@ -1293,10 +1359,13 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
         if not seeded:
             say('Первый раз: отправляю настройки, ключ, файлы и базу. Это несколько минут.',
                 'First time: sending settings, key, files and database. This takes some minutes.')
-            upload('files', data_entries(server_env(settings, local, host), key_file))
             path = f'.deploy/{run_id}-database.pack'
             sent.append(posixpath.join(app, path))
-            job['database'] = {'file': path, **send_database(remote, posixpath.join(app, path))}
+            # One frozen moment for both: a file saved between them would have a row and no file.
+            with frozen_database() as (descriptor, size):
+                upload('files', data_entries(server_env(settings, local, host), key_file))
+                sent_database = send_database(remote, posixpath.join(app, path), descriptor, size)
+            job['database'] = {'file': path, **sent_database}
             remote.chmod(posixpath.join(app, path), 0o600)
 
         say('Устанавливаю на сервере…', 'Installing on the server…')
@@ -1477,13 +1546,17 @@ def check(settings: Settings) -> int:
 
 
 def deploy(settings: Settings) -> int:
+    # First of all: a run that was killed must not leave the site here closed. Missing tools are
+    # reported by the gates below.
+    with contextlib.suppress(Stop):
+        find_tools()
+        lift_maintenance()
     problems, results = gates(settings)
     if problems:
         show(f'\nНичего не отправлено. Нужно исправить / Nothing was sent. To fix: {len(problems)}')
         for problem in problems:
             report(problem)
         return 1
-    lift_maintenance()
     local, key_file = results['data']
     commit = git('rev-parse', 'HEAD').decode().strip()
     say('Собираю серверный пакет…', 'Building the server package…')

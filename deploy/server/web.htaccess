@@ -1,4 +1,4 @@
-# wc-deploy: written by deploy/deploy.py. Blocks of the hosting panel below are kept.
+# wc-deploy begin: written by deploy/deploy.py. What stands outside this block is kept.
 <IfModule mod_dir.c>
     DirectoryIndex index.php
 </IfModule>
@@ -39,3 +39,4 @@ __APPLICATION_RULE__
     RewriteRule ^ index.php [L]
 </IfModule>
 __PHP_VALUES__
+# wc-deploy end
