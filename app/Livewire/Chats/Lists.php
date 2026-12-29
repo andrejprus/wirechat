@@ -424,12 +424,17 @@ class Lists extends ModalComponent
         $foundGroups = $groupSearch === '' ? $groups : $groups->filter(fn (array $group): bool => Str::contains($group['name'], $groupSearch, ignoreCase: true));
         $pickedGroups = $this->strings($this->pickedGroups);
         $pickedIn = $groups->only($held->all())->keys()->filter(fn (int|string $id): bool => in_array((string) $id, $pickedGroups, true))->count();
+        $hasInner = $current !== null && $lists->contains('parent_id', $current->getKey());
 
         return view('wirechat::livewire.chats.lists', [
             'rows' => array_values(array_filter($this->lists()->tree($lists), fn (array $row): bool => in_array($row['list']->getKey(), $matching, true))),
             'matches' => count($matching),
             'parents' => $this->lists()->parentsFor($lists, $current),
-            'hasInner' => $current !== null && $lists->contains('parent_id', $current->getKey()),
+            'hasInner' => $hasInner,
+            'confirmAll' => __('wirechat::lists.confirm_all').($hasInner ? ' '.__('wirechat::lists.inner_too') : ''),
+            'chosenCount' => count((array) $this->chosen),
+            'pickedCount' => count((array) $this->picked),
+            'addingCount' => count((array) $this->adding),
             'groups' => $foundGroups->only($held->all()),
             'otherGroups' => $foundGroups->except($held->all())->take(self::GROUPS_OFFERED),
             'groupCount' => $groups->count(),
