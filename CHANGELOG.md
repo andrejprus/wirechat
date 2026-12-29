@@ -14,7 +14,7 @@
 - **12.51** · An update no longer waits for a timed job that is not really running
 - **12.50** · When the web hosting account is full, the update now says so correctly and leaves nothing half made
 - **12.49** · While the web site is being updated, visitors now see a short Updating notice from the first moment
-- **12.48** · Each online update now clears the web hosting and uploads everything afresh from the owner's computer, so accounts, messages and files added on the online site since the last update are not kept
+- **12.48** · Each online update now clears the web hosting and uploads everything afresh from the owner's computer, so nothing added or changed on the online site since the last update is kept, such as accounts, messages, files or a new password
 - **12.47** · A hosting account filled up by a broken update can now be freed again
 - **12.46** · The web site can now send its emails through a proper mail account
 - **12.45** · Wrong or half-filled mail settings are now noticed before the web site is updated
@@ -168,7 +168,7 @@
 
 - **14.20** · After you sign out, you stay signed out even if an open page was still checking for news
 - **14.19** · The sign-in details of the mail account are hidden in the messages shown during an update
-- **14.18** · Sign-ins that had been ended stay ended after the web site is updated
+- **14.18** · An online update no longer brings back a sign-in that was ended while that same update was running
 - **14.17** · Searches in New chat are limited in how often they can be repeated, which protects against misuse
 - **14.16** · The site now opens only at its own web address
 - **14.15** · On the web hosting, files that people upload can never be run as programs
@@ -770,7 +770,7 @@
 - **08.76** · When somebody is typing, only the typing line is redrawn
 - **08.75** · Photos you have sent or removed no longer stay in the memory of your device
 - **08.74** · Time zone lists and lookups in the profile are quicker
-- **08.73** · Lists, account and group cards, reports and downloads in administration open faster
+- **08.73** · Lists, account and group cards and reports in administration open faster
 - **08.72** · The chat list does less work each time somebody types or comes online
 
 ### Administration
