@@ -5,11 +5,13 @@ namespace Wirechat\Wirechat\Livewire\Chats;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Wirechat\Wirechat\Livewire\Concerns\OpensAsDrawer;
 use Wirechat\Wirechat\Livewire\Modals\Concerns\ManagesDialogStack;
 
 class ChatsDrawer extends Component
 {
     use ManagesDialogStack;
+    use OpensAsDrawer;
 
     private const SETTINGS_LIST = 'wirechat.chats.settings';
 
@@ -30,16 +32,6 @@ class ChatsDrawer extends Component
     {
         $this->drawerComponents = [];
         $this->activeDrawerComponent = null;
-    }
-
-    public static function modalAttributes(): array
-    {
-        return [
-            'closeOnEscape' => true,
-            'closeOnEscapeIsForceful' => false,
-            'dispatchCloseEvent' => true,
-            'destroyOnClose' => true,
-        ];
     }
 
     #[On('openChatListDrawer')]

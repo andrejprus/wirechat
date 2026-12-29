@@ -13,6 +13,7 @@ use Wirechat\Wirechat\Livewire\Chats\Chats;
 use Wirechat\Wirechat\Livewire\Concerns\DecryptsClientValues;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\OpensAsStickyDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesPanelSearchResults;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
@@ -30,6 +31,7 @@ class Forward extends ModalComponent
 {
     use DecryptsClientValues;
     use HasPanel;
+    use OpensAsStickyDialog;
     use ReauthorizesDialog;
     use ResolvesPanelSearchResults;
     use SendsToasts;
@@ -57,17 +59,6 @@ class Forward extends ModalComponent
     public bool $hideName = false;
 
     public bool $hideCaptions = false;
-
-    #[\Override]
-    public static function modalAttributes(): array
-    {
-        return [
-            'closeOnEscape' => true,
-            'closeOnEscapeIsForceful' => false,
-            'destroyOnClose' => true,
-            'closeOnClickAway' => false,
-        ];
-    }
 
     public function mount(): void
     {

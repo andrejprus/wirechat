@@ -13,6 +13,7 @@ use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\OffersEmojiCatalog;
+use Wirechat\Wirechat\Livewire\Concerns\OpensAsSettingsWindow;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
@@ -29,6 +30,7 @@ class Status extends ModalComponent
 {
     use HasPanel;
     use OffersEmojiCatalog;
+    use OpensAsSettingsWindow;
     use RateLimitsActions;
     use ReauthorizesDialog;
     use SendsToasts;
@@ -63,18 +65,6 @@ class Status extends ModalComponent
     /** @var array{string, string}|null the duration and end taken over from the status in force */
     #[Locked]
     public ?array $copied = null;
-
-    #[\Override]
-    public static function modalAttributes(): array
-    {
-        return [
-            'settingsWindow' => true,
-            'closeOnEscape' => true,
-            'closeOnEscapeIsForceful' => false,
-            'destroyOnClose' => true,
-            'closeOnClickAway' => true,
-        ];
-    }
 
     public function mount(): void
     {

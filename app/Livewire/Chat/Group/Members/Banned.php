@@ -8,6 +8,7 @@ use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\NormalizesSearch;
+use Wirechat\Wirechat\Livewire\Concerns\OpensAsStickyDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
@@ -21,6 +22,7 @@ class Banned extends ModalComponent
 {
     use HasPanel;
     use NormalizesSearch;
+    use OpensAsStickyDialog;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
     use RefusesLockedChat;
@@ -39,17 +41,6 @@ class Banned extends ModalComponent
     public $bannedMembers;
 
     protected ?Participant $authParticipant = null;
-
-    #[\Override]
-    public static function modalAttributes(): array
-    {
-        return [
-            'closeOnEscape' => true,
-            'closeOnEscapeIsForceful' => false,
-            'destroyOnClose' => true,
-            'closeOnClickAway' => false,
-        ];
-    }
 
     public function mount(): void
     {

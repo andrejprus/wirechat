@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Livewire\Chats\Settings;
 
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\OpensAsSettingsWindow;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Panel;
@@ -11,6 +12,7 @@ use Wirechat\Wirechat\Panel;
 abstract class SettingsPage extends ModalComponent
 {
     use HasPanel;
+    use OpensAsSettingsWindow;
     use ReauthorizesDialog;
     use Widget;
 
@@ -38,17 +40,5 @@ abstract class SettingsPage extends ModalComponent
     public static function authorizeDialogAccess(Panel $panel, array $arguments): void
     {
         abort_unless($panel->hasSettings(), 404);
-    }
-
-    #[\Override]
-    public static function modalAttributes(): array
-    {
-        return [
-            'settingsWindow' => true,
-            'closeOnEscape' => true,
-            'closeOnEscapeIsForceful' => false,
-            'destroyOnClose' => true,
-            'closeOnClickAway' => true,
-        ];
     }
 }

@@ -17,6 +17,7 @@ use Wirechat\Wirechat\Livewire\Concerns\BoundsPageSize;
 use Wirechat\Wirechat\Livewire\Concerns\ExplainsAdmissionRefusal;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\OpensAsDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
 use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
@@ -36,6 +37,7 @@ class Requests extends ModalComponent
     use BoundsPageSize;
     use ExplainsAdmissionRefusal;
     use HasPanel;
+    use OpensAsDialog;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
     use RefusesLockedChat;
@@ -61,16 +63,6 @@ class Requests extends ModalComponent
     protected int $perPageStep = 5;
 
     protected int $bulkActionChunkSize = 100;
-
-    #[\Override]
-    public static function modalAttributes(): array
-    {
-        return [
-            'closeOnEscape' => true,
-            'closeOnEscapeIsForceful' => false,
-            'destroyOnClose' => true,
-        ];
-    }
 
     public function mount(): void
     {

@@ -10,6 +10,7 @@ use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\InspectsRequest;
 use Wirechat\Wirechat\Livewire\Concerns\InteractsWithUI;
+use Wirechat\Wirechat\Livewire\Concerns\OpensAsDrawer;
 use Wirechat\Wirechat\Livewire\Concerns\ResolvesComponentArguments;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Services\ChatLocks;
@@ -20,6 +21,7 @@ class Wirechat extends Component
     use HasPanel;
     use InspectsRequest;
     use InteractsWithUI;
+    use OpensAsDrawer;
     use ResolvesComponentArguments;
 
     #[Locked]
@@ -83,16 +85,6 @@ class Wirechat extends Component
     public function hydrateActiveWirechatWidgetComponent(?string $value): void
     {
         $this->mountedChatKey = $value;
-    }
-
-    public static function modalAttributes(): array
-    {
-        return [
-            'closeOnEscape' => true,
-            'closeOnEscapeIsForceful' => false,
-            'dispatchCloseEvent' => true,
-            'destroyOnClose' => true,
-        ];
     }
 
     #[On('openChatWidget')]

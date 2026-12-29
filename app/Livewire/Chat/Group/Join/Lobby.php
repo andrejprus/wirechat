@@ -11,6 +11,7 @@ use Wirechat\Wirechat\Livewire\Chat\Group\ChecksInviteContext;
 use Wirechat\Wirechat\Livewire\Concerns\ChecksGroupPassword;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\OpensAsDialog;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReceivesLiveUpdates;
@@ -33,6 +34,7 @@ class Lobby extends ModalComponent
     use ChecksGroupPassword;
     use ChecksInviteContext;
     use HasPanel;
+    use OpensAsDialog;
     use RateLimitsActions;
     use ReauthorizesDialog;
     use ReceivesLiveUpdates;
@@ -67,16 +69,6 @@ class Lobby extends ModalComponent
     /** Why the countries or the minimum age of the group keep the viewer out, if they do. */
     #[Locked]
     public ?string $limitNotice = null;
-
-    #[\Override]
-    public static function modalAttributes(): array
-    {
-        return [
-            'closeOnEscape' => true,
-            'closeOnEscapeIsForceful' => false,
-            'destroyOnClose' => true,
-        ];
-    }
 
     /**
      * Empty, for subclasses that call parent::hydrate(). Untyped, so theirs may

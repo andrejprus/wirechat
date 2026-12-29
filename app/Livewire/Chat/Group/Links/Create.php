@@ -12,6 +12,7 @@ use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Concerns\CreatesGroupInvites;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\OpensAsStickyDialog;
 use Wirechat\Wirechat\Livewire\Concerns\RateLimitsActions;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
@@ -26,6 +27,7 @@ class Create extends ModalComponent
 {
     use CreatesGroupInvites;
     use HasPanel;
+    use OpensAsStickyDialog;
     use RateLimitsActions;
     use ReauthorizesDialog;
     use RefusesLockedChat;
@@ -47,17 +49,6 @@ class Create extends ModalComponent
 
     #[FlatInput]
     public string $usagePreset = 'unlimited';
-
-    #[\Override]
-    public static function modalAttributes(): array
-    {
-        return [
-            'closeOnEscape' => true,
-            'closeOnEscapeIsForceful' => false,
-            'destroyOnClose' => true,
-            'closeOnClickAway' => false,
-        ];
-    }
 
     public function mount(): void
     {

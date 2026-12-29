@@ -7,6 +7,7 @@ use Livewire\Attributes\Locked;
 use Wirechat\Wirechat\Livewire\Chat\Group\ChecksInviteContext;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
+use Wirechat\Wirechat\Livewire\Concerns\OpensAsDialog;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
 use Wirechat\Wirechat\Livewire\Concerns\RefusesLockedChat;
 use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
@@ -22,6 +23,7 @@ class Show extends ModalComponent
 {
     use ChecksInviteContext;
     use HasPanel;
+    use OpensAsDialog;
     use ReauthorizesDialog;
     use RefusesLockedChat;
     use SendsToasts;
@@ -36,16 +38,6 @@ class Show extends ModalComponent
     public $group;
 
     protected ?Participant $authParticipant = null;
-
-    #[\Override]
-    public static function modalAttributes(): array
-    {
-        return [
-            'closeOnEscape' => true,
-            'closeOnEscapeIsForceful' => false,
-            'destroyOnClose' => true,
-        ];
-    }
 
     public function mount(): void
     {
