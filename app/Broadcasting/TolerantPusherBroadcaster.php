@@ -2,10 +2,6 @@
 
 namespace App\Broadcasting;
 
-use GuzzleHttp\Exception\GuzzleException;
-use Illuminate\Broadcasting\BroadcastException;
-use Pusher\PusherException;
-
 /**
  * The web application and synchronous jobs can still send or delete a
  * message while Reverb is unavailable. Queue workers retry failed jobs.
@@ -32,7 +28,9 @@ class TolerantPusherBroadcaster extends ReverbBroadcaster
 
         try {
             parent::broadcast($channels, $event, $payload);
-        } catch (BroadcastException|GuzzleException|PusherException $e) {
+        } catch (\Exception $e) {
+            // Not only BroadcastException: the client lets a timeout or an
+            // answer it cannot read through as its own exceptions.
             $ended = microtime(true);
 
             if ($ended - $began >= self::SLOW_SECONDS) {
