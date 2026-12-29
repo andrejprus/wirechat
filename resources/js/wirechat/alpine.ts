@@ -23,14 +23,58 @@ export function onWire<Detail>(
 type Provider = (...args: never[]) => object;
 type Magic = () => unknown;
 
+export interface LivewireComponent {
+    el: HTMLElement;
+    name?: string;
+    parent?: LivewireComponent;
+}
+
+/** What Livewire hands an interceptor of messages, as far as the package uses it. */
+export interface MessageHooks {
+    message: {
+        component: LivewireComponent;
+        actions: ReadonlySet<{ name: string; params: readonly unknown[] }>;
+    };
+    cancel(): void;
+    onSend(handler: (request: { payload: { updates: Record<string, unknown> } }) => void): void;
+    onCancel(handler: Stop): void;
+    onFailure(handler: Stop): void;
+    onError(handler: (error: { response: Response; preventDefault: Stop }) => void): void;
+    onSuccess(handler: (response: {
+        payload: {
+            effects: {
+                html?: string;
+                islandFragments?: string[];
+                redirect?: string;
+                redirectUsingNavigate?: boolean;
+                dispatches?: { name: string; params?: { type?: string } }[];
+            };
+        };
+        onSync(handler: Stop): void;
+        onMorphed(handler: Stop): void;
+    }) => void): void;
+    onFinish(handler: Stop): void;
+}
+
+/** The same for one request, which may carry the messages of several components. */
+export interface RequestHooks {
+    request: { messages: Iterable<{ component: LivewireComponent }> };
+    onFailure(handler: Stop): void;
+    onError(handler: (error: { response: { status: number }; preventDefault: Stop }) => void): void;
+    onRedirect(handler: (redirect: { url: string; preventDefault: Stop }) => void): void;
+}
+
+/** The same for one action, before its message is built. */
+export interface ActionHooks {
+    action: { name: string; mergeMetadata?(data: object): void };
+    onFinish(handler: Stop): void;
+}
+
 interface LivewireChild {
     $el: HTMLElement;
     panel?: string;
     $dispatchSelf(name: string, detail: object): void;
-    interceptMessage(callback: (hooks: {
-        onSuccess(handler: (response: { payload: { effects: { redirect?: string } } }) => void): void;
-        onFinish(handler: Stop): void;
-    }) => void): Stop;
+    interceptMessage(callback: (hooks: MessageHooks) => void): Stop;
 }
 
 declare global {
@@ -44,12 +88,9 @@ declare global {
             find(id: string): LivewireChild | undefined;
             dispatch(name: string, detail?: object): void;
             navigate(url: URL | string): void;
-            interceptMessage(callback: (hooks: {
-                onSuccess(handler: (response: { payload: { effects: { redirectUsingNavigate?: boolean } } }) => void): void;
-            }) => void): Stop;
-            interceptRequest?(callback: (hooks: {
-                onRedirect(handler: (redirect: { url: string; preventDefault(): void }) => void): void;
-            }) => void): Stop;
+            hook(name: 'morphed', callback: Stop): void;
+            interceptMessage(callback: (hooks: MessageHooks) => void): Stop;
+            interceptRequest?(callback: (hooks: RequestHooks) => void): Stop;
         };
     }
 }

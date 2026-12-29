@@ -1,4 +1,4 @@
-import { component, type Stop } from './alpine';
+import { component, type ActionHooks, type MessageHooks, type Stop } from './alpine';
 import { purgeOtherViewers, purgePrivate } from './private-storage';
 
 export interface AccessWire {
@@ -6,18 +6,8 @@ export interface AccessWire {
     panel: string;
     wirechatViewer: string;
     $refresh(): Promise<void>;
-    $interceptAction?(callback: (hooks: { onFinish(handler: Stop): void }) => void): Stop;
-    interceptMessage(callback: (hooks: {
-        message: { actions: ReadonlySet<{ name: string; params: readonly unknown[] }> };
-        cancel(): void;
-        onSend(handler: (request: { payload: { updates: Record<string, unknown> } }) => void): void;
-        onSuccess(handler: (response: {
-            payload: { effects: { html?: string; islandFragments?: string[] } };
-            onMorphed(handler: Stop): void;
-        }) => void): void;
-        onFinish(handler: Stop): void;
-        onError(handler: (error: { response: Response; preventDefault: Stop }) => void): void;
-    }) => void): Stop;
+    $interceptAction?(callback: (hooks: ActionHooks) => void): Stop;
+    interceptMessage(callback: (hooks: MessageHooks) => void): Stop;
 }
 
 export function panelAccess() {

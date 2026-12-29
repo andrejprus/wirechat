@@ -116,8 +116,7 @@ if (typeof document !== 'undefined' && targets().length) {
     document.addEventListener('livewire:navigated', apply);
     // A morph of a widget drops the attributes the server did not send.
     document.addEventListener('livewire:init', () => {
-        (window as unknown as { Livewire?: { hook(name: string, run: () => void): void } }).Livewire
-            ?.hook('morphed', () => paint());
+        window.Livewire?.hook('morphed', () => paint());
     });
     window.addEventListener('storage', event => {
         if (event.key === key || event.key === null) load();

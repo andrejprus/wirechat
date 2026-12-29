@@ -2,17 +2,6 @@
 // that is not there yet. Only the events that open something count, so polls, live
 // updates and saves never bring one up.
 
-interface Message {
-    component: { el: HTMLElement };
-    actions: Iterable<{ name: string; params?: unknown[] }>;
-}
-
-type Interceptor = (hooks: {
-    message: Message;
-    onSend(handler: () => void): void;
-    onFinish(handler: () => void): void;
-}) => void;
-
 /** The event that opens something, and the cover that stands in for it. */
 const OPENS: Record<string, string> = {
     openWirechatModal: 'dialog',
@@ -33,7 +22,7 @@ function shapeOf(component: string) {
 }
 
 function watchDialogs() {
-    const livewire = window.Livewire as unknown as { interceptMessage?(callback: Interceptor): void };
+    const livewire = window.Livewire;
     livewire.interceptMessage?.(({ message, onSend, onFinish }) => {
         const covers: HTMLElement[] = [];
         onSend(() => {

@@ -1,11 +1,9 @@
-import { component, type Id, type Stop } from './alpine';
+import { component, type Id, type MessageHooks, type Stop } from './alpine';
 import type { AccessWire } from './access';
 import { followLayer } from './layers';
 
 interface GroupActions {
-    interceptMessage(name: 'updateGroupName', callback: (hooks: {
-        onSuccess(handler: (hooks: { onMorphed(handler: Stop): void }) => void): void;
-    }) => void): Stop;
+    interceptMessage(name: 'updateGroupName', callback: (hooks: MessageHooks) => void): Stop;
 }
 
 export function wirechatGroupField() {

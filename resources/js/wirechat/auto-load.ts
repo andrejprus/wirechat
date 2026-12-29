@@ -1,4 +1,4 @@
-import { component } from './alpine';
+import { component, type MessageHooks, type Stop } from './alpine';
 import { disposer } from './disposer';
 
 /** Waits before another try at a page that failed. After the last one the reader's next scroll asks again. */
@@ -10,7 +10,8 @@ function mayRecover(error: unknown): boolean {
     return status == null || status === 408 || status === 429 || status >= 500;
 }
 
-type Scope = Record<string, unknown> & { $wire: Record<string, () => Promise<unknown>> };
+type Wire = Record<string, () => Promise<unknown>> & { interceptMessage(callback: (hooks: MessageHooks) => void): Stop };
+type Scope = Record<string, unknown> & { $wire: Wire };
 
 /**
  * The end of a paged list: asks for the next page while it is in view.
@@ -29,7 +30,7 @@ export function wirechatAutoLoad() {
     let stuck = false;
     let gone = false;
 
-    return component<Scope['$wire']>()({
+    return component<Wire>()({
         loading: false,
 
         init() {
@@ -47,8 +48,7 @@ export function wirechatAutoLoad() {
             progress.observe(end, { attributeFilter: ['data-wc-progress'], attributeOldValue: true });
             stops.add(() => progress.disconnect());
             // Another request may have held the list's lock. Look again once it is done.
-            stops.add((this.$wire as unknown as { interceptMessage(callback: (hooks: { onFinish(handler: () => void): void }) => void): () => void })
-                .interceptMessage(({ onFinish }) => onFinish(() => this.look())));
+            stops.add(this.$wire.interceptMessage(({ onFinish }) => onFinish(() => this.look())));
 
             // A list that does not overflow sends no scroll events, only the gesture.
             const again = (event: Event) => {

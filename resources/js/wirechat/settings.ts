@@ -1,17 +1,9 @@
-import { component, type Stop } from './alpine';
+import { component, type MessageHooks, type Stop } from './alpine';
 import { draftKey } from './draft';
 import { moveChoice } from './menus';
 
 interface PrivacyWire {
-    interceptMessage(callback: (hooks: {
-        message: { actions: Iterable<{ name: string }> };
-        onSuccess(handler: (response: {
-            payload: { effects: { dispatches?: { name: string; params?: { type?: string } }[] } };
-            onMorphed(handler: Stop): void;
-        }) => void): void;
-        onError(handler: (error: { response: Response; preventDefault: Stop }) => void): void;
-        onFailure(handler: Stop): void;
-    }) => void): Stop;
+    interceptMessage(callback: (hooks: MessageHooks) => void): Stop;
 }
 
 const privacyWrites = /^(toggle(GroupsCanAddMe|ReadReceipts|TypingIndicator)|set(LastSeenVisibility|PrivacyAudience)|(add|remove)(LastSeen|Privacy)Exception)$/;

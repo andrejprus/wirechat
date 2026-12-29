@@ -64,13 +64,7 @@ function offerReload(status: number): boolean {
 export function showFailedRequests() {
     if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
     const install = () => {
-        const livewire = window.Livewire as unknown as {
-            interceptRequest?(callback: (hooks: {
-                request: { messages: Iterable<{ component: Owner }> };
-                onError(handler: (error: { response: { status: number }; preventDefault(): void }) => void): void;
-                onFailure(handler: () => void): void;
-            }) => void): void;
-        };
+        const livewire = window.Livewire;
         livewire.interceptRequest?.(({ request, onError, onFailure }) => {
             const owners = () => {
                 const all = Array.from(request.messages, message => message.component);

@@ -1,5 +1,5 @@
 import { focusInPlace } from './dom';
-import type { Id, Stop } from './alpine';
+import type { ActionHooks, Id, Stop } from './alpine';
 import { localizeChatTimes } from './local-time';
 import { fromEnd } from './scroll';
 
@@ -33,10 +33,7 @@ export interface MorphWire {
     $hook(name: 'morph', callback: (event: { toEl: HTMLElement }) => void): Stop;
     $hook(name: 'morph.updating', callback: (event: { el: Element; toEl: Element; skip: Stop }) => void): Stop;
     $hook(name: 'morphed', callback: Stop): Stop;
-    $interceptAction?(callback: (event: {
-        action: { name: string; mergeMetadata?(data: object): void };
-        onFinish(handler: Stop): void;
-    }) => void): Stop;
+    $interceptAction?(callback: (hooks: ActionHooks) => void): Stop;
     $refresh(): Promise<void>;
     resyncConversation(): Promise<void>;
     $set(field: 'readingHistory', value: boolean, live: false): void;

@@ -1,5 +1,6 @@
 // Sends a message again after its request got no answer. Kept in memory only:
 // neither a reload nor another tab ever sends by itself.
+import type { ActionHooks, MessageHooks, Stop } from './alpine';
 import { disposer } from './disposer';
 import { quietFailures } from './failures';
 import { privateEvent } from './private-storage';
@@ -26,9 +27,9 @@ export interface RetryWire {
     mentionIds?: number[];
     canSendAgain(text: string, seconds: number): Promise<boolean>;
     $hook?(name: 'morphed', callback: () => void): (() => void) | undefined;
-    $interceptAction?(callback: (hooks: { action: { name: string } }) => void): (() => void) | undefined;
-    interceptMessage(name: 'canSendAgain', callback: (hooks: { onError(handler: () => void): void }) => void): () => void;
-    interceptMessage(callback: (hooks: { message: object; onFinish(handler: () => void): void }) => void): () => void;
+    $interceptAction?(callback: (hooks: ActionHooks) => void): Stop | undefined;
+    interceptMessage(name: 'canSendAgain', callback: (hooks: MessageHooks) => void): Stop;
+    interceptMessage(callback: (hooks: MessageHooks) => void): Stop;
 }
 
 interface Composer {

@@ -1,5 +1,5 @@
 // What the parts of the composer use of the chat component, and their shared state.
-import type { Stop } from './alpine';
+import type { MessageHooks, Stop } from './alpine';
 
 export type Field = 'files' | 'media';
 export type Progress = (event: CustomEvent<{ progress: number }>) => void;
@@ -76,13 +76,7 @@ export interface Composer {
     $set(field: 'body', value: string, live: false): void;
     mentionIds?: number[];
     $set(field: 'mentionIds', value: number[], live: false): void;
-    interceptMessage(name: 'sendMessage', callback: (hooks: {
-        onSend(handler: Stop): void;
-        onCancel(handler: Stop): void;
-        onFailure(handler: Stop): void;
-        onError(handler: Stop): void;
-        onSuccess(handler: (hooks: { onSync(handler: Stop): void }) => void): void;
-    }) => void): Stop;
+    interceptMessage(name: 'sendMessage', callback: (hooks: MessageHooks) => void): Stop;
     upload(field: Field, file: File, done: Stop, failed: Stop, progress: Progress, cancel: Stop): void;
     uploadMultiple(field: Field, files: File[], done: Stop, failed: Stop, progress: Progress, cancel: Stop): void;
     cancelUpload(field: Field): void;
