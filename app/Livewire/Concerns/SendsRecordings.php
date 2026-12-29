@@ -8,6 +8,7 @@ use Wirechat\Wirechat\Enums\PrivacySetting;
 use Wirechat\Wirechat\Exceptions\AlreadySent;
 use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\Support\SendRetry;
 use Wirechat\Wirechat\Support\SendTokens;
 
 /** Voice and video messages, sent apart from the draft. */
@@ -56,7 +57,7 @@ trait SendsRecordings
             'recording', $kind, $stored, $this->conversation->getKey(), $this->authParticipant->getKey(),
         ]));
 
-        return (bool) $this->sendWithRetryProtection(
+        return (bool) app(SendRetry::class)->protect(
             $key,
             fn (?\Closure $remember = null) => $this->sendNewRecording($kind, $seconds, $stored, $remember),
             fn (): bool => $this->showStoredRecording(),
