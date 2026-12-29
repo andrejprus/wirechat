@@ -4,29 +4,15 @@
 
 ## 2026-12-29
 
-### Interface
+### Behind the scenes
 
 - **15.25** · The explanatory files for developers are no longer published, only this list of changes
-- **13.66** · Sign-in, registration, password and rules pages, Settings and the administration now show at the bottom when the running version was uploaded, in your own time zone
-- **13.65** · Icons on buttons without text, and in the small picture boxes beside list entries, now sit exactly in the middle instead of slightly to one side
-- **13.64** · The emoji picker now follows the light or dark look of the page instead of your device's setting
-- **13.63** · The list of skin tones now covers the emoji behind it instead of mixing with them
-- **13.62** · On short screens the list of skin tones now fits inside the emoji picker
-- **13.61** · Status, chat PIN, group password, age limit, countries, rules, ownership, important messages, shared media and secret chat details now open in windows that use the whole screen
-- **13.60** · Back now closes one thing at a time: a question, the photo viewer or the emoji picker lying over a window goes first, and only then the window itself
-- **13.59** · The back arrow on group member pages is now clearly visible in the dark theme
-- **13.58** · Turning notifications back on, or unarchiving, for all chats of a contact list now says that the whole list changed, not just one chat
-- **13.57** · Saving, changing or removing something is now confirmed by a short notice, in settings, profile, privacy, chats, contact lists, messages, groups, devices, language, appearance and administration. It replaces the small lines that used to appear inside the page
-- **13.56** · Short notices now appear in one tidy stack at the top of the screen, on top of any open window
-- **13.55** · A notice can show a small picture, such as your status emoji
-- **13.54** · A thin line on each notice shows how much longer it will stay
-- **13.53** · You can swipe a notice away to close it
-- **13.52** · A notice waits while you hold or point at it, so you have time to read it
-- **13.51** · No more than three notices are on screen at once
-- **13.50** · Warnings and errors now stay on screen longer than ordinary notices
-- **13.49** · A notice stays with you even if the page reloads or changes right after it appears
-- **13.48** · The windows for finding people now keep a steady size, so they no longer scroll just because nobody was found
-- **13.47** · The note saying that nobody was found is now centred, and becomes smaller when there is little room, for example above the on-screen keyboard
+- **15.23** · The chat list does a little less work each time it checks for new messages
+- **15.22** · The new chat screen, not yet switched on, has more room to keep a busy chat up to date
+- **15.21** · The new chat list, not yet switched on, now keeps the exact times of messages as private as the current list does
+- **12.27** · Updates of the web site became more reliable and better checked, and private settings and working folders are kept out of the published code
+- **12.26** · The inner workings of messages, groups, invite links, secret chats, sign-in and administration were reorganised so that each rule lives in one place, without changing how you use them
+- **12.25** · Unused leftovers and stray notes were removed, fixed choices and visual styles were tidied, and files needed only by the makers are kept out of the released program
 
 ### Hosting
 
@@ -59,15 +45,6 @@
 - **12.30** · Upgrade: run the new database update before the new version serves visitors, then publish the program files again, so that each send is stored only once
 - **12.29** · Upgrade: if you changed the message box or forwarding screens, copy them again so that the like button and the Enter key are protected too
 - **12.28** · Upgrade: copy your changed chat and chat list screens and the program files again, so that they update without live delivery
-
-### Behind the scenes
-
-- **15.23** · The chat list does a little less work each time it checks for new messages
-- **15.22** · The new chat screen, not yet switched on, has more room to keep a busy chat up to date
-- **15.21** · The new chat list, not yet switched on, now keeps the exact times of messages as private as the current list does
-- **12.27** · Updates of the web site became more reliable and better checked, and private settings and working folders are kept out of the published code
-- **12.26** · The inner workings of messages, groups, invite links, secret chats, sign-in and administration were reorganised so that each rule lives in one place, without changing how you use them
-- **12.25** · Unused leftovers and stray notes were removed, fixed choices and visual styles were tidied, and files needed only by the makers are kept out of the released program
 
 ### Chats
 
@@ -253,6 +230,29 @@
 
 - **13.68** · Changing another setting no longer resets your quick reaction
 - **13.67** · Renaming a device in Settings now has a Cancel button
+
+### Interface
+
+- **13.66** · Sign-in, registration, password and rules pages, Settings and the administration now show at the bottom when the running version was uploaded, in your own time zone
+- **13.65** · Icons on buttons without text, and in the small picture boxes beside list entries, now sit exactly in the middle instead of slightly to one side
+- **13.64** · The emoji picker now follows the light or dark look of the page instead of your device's setting
+- **13.63** · The list of skin tones now covers the emoji behind it instead of mixing with them
+- **13.62** · On short screens the list of skin tones now fits inside the emoji picker
+- **13.61** · Status, chat PIN, group password, age limit, countries, rules, ownership, important messages, shared media and secret chat details now open in windows that use the whole screen
+- **13.60** · Back now closes one thing at a time: a question, the photo viewer or the emoji picker lying over a window goes first, and only then the window itself
+- **13.59** · The back arrow on group member pages is now clearly visible in the dark theme
+- **13.58** · Turning notifications back on, or unarchiving, for all chats of a contact list now says that the whole list changed, not just one chat
+- **13.57** · Saving, changing or removing something is now confirmed by a short notice, in settings, profile, privacy, chats, contact lists, messages, groups, devices, language, appearance and administration. It replaces the small lines that used to appear inside the page
+- **13.56** · Short notices now appear in one tidy stack at the top of the screen, on top of any open window
+- **13.55** · A notice can show a small picture, such as your status emoji
+- **13.54** · A thin line on each notice shows how much longer it will stay
+- **13.53** · You can swipe a notice away to close it
+- **13.52** · A notice waits while you hold or point at it, so you have time to read it
+- **13.51** · No more than three notices are on screen at once
+- **13.50** · Warnings and errors now stay on screen longer than ordinary notices
+- **13.49** · A notice stays with you even if the page reloads or changes right after it appears
+- **13.48** · The windows for finding people now keep a steady size, so they no longer scroll just because nobody was found
+- **13.47** · The note saying that nobody was found is now centred, and becomes smaller when there is little room, for example above the on-screen keyboard
 
 ### Phones
 
