@@ -6,9 +6,14 @@ use Closure;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Database\Connectors\ConnectionFactory;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Exceptions\Handler;
+use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
+use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
@@ -75,8 +80,11 @@ use Wirechat\Wirechat\Livewire\Pages\Chat as View;
 use Wirechat\Wirechat\Livewire\Pages\Chats as Index;
 use Wirechat\Wirechat\Livewire\Widgets\Wirechat;
 use Wirechat\Wirechat\Middleware\BelongsToConversation;
+use Wirechat\Wirechat\Middleware\EnsureUiPanelAccess;
+use Wirechat\Wirechat\Middleware\EnsureUiScreen;
 use Wirechat\Wirechat\Middleware\EnsureWirechatPanelAccess;
 use Wirechat\Wirechat\Middleware\PersistPanelMiddleware;
+use Wirechat\Wirechat\Middleware\PinUiViewer;
 use Wirechat\Wirechat\Middleware\SetCurrentPanel;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
@@ -99,6 +107,9 @@ use Wirechat\Wirechat\Support\PanelContext;
 use Wirechat\Wirechat\Support\ParticipantChannel;
 use Wirechat\Wirechat\Support\SQLiteConnectionFactory;
 use Wirechat\Wirechat\Support\SQLiteDatabaseManager;
+use Wirechat\Wirechat\Ui\Screens;
+use Wirechat\Wirechat\Ui\UiErrors;
+use Wirechat\Wirechat\Ui\UiRequest;
 use Wirechat\Wirechat\View\Composers\AppLayout;
 use Wirechat\Wirechat\View\Composers\AssetUrls;
 use Wirechat\Wirechat\View\Composers\AttachmentAccept;
@@ -433,6 +444,43 @@ class WirechatServiceProvider extends ServiceProvider
         Livewire::listen('call', $arguments);
         before('call', $arguments->event(...));
         Livewire::listen('update', new Support\RefusesUnreachableKeys);
+
+        $this->registerUi($router);
+    }
+
+    /**
+     * What the endpoints of the Vue screens have where Livewire gave its components
+     * the same: middleware, routes, input left as it was typed and refusals in one shape.
+     */
+    protected function registerUi(Router $router): void
+    {
+        // One per request: every part of a page hears the same.
+        $this->app->scoped(Screens::class);
+
+        $router->aliasMiddleware('wirechat.ui.viewer', PinUiViewer::class);
+        $router->aliasMiddleware('wirechat.ui.panelAccess', EnsureUiPanelAccess::class);
+        $router->aliasMiddleware('wirechat.ui.screen', EnsureUiScreen::class);
+
+        // Message bodies and passwords must arrive unchanged, as they do in a Livewire update.
+        $verbatim = static fn (Request $request): bool => UiRequest::matches($request);
+        TrimStrings::skipWhen($verbatim);
+        ConvertEmptyStringsToNull::skipWhen($verbatim);
+
+        // Written by the browser itself, so not encrypted: see Ui\Screens.
+        EncryptCookies::except(Screens::COOKIE);
+
+        $this->callAfterResolving(
+            ExceptionHandler::class,
+            static function (ExceptionHandler $handler): void {
+                if ($handler instanceof Handler) {
+                    $handler->renderable(static fn (\Throwable $e, Request $request) => UiRequest::matches($request)
+                        ? UiErrors::render($e, $request)
+                        : null);
+                }
+            },
+        );
+
+        $this->loadRoutesFrom(__DIR__.'/../routes/ui.php');
     }
 
     /**

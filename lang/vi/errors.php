@@ -10,6 +10,7 @@ return [
     'action_incomplete' => 'Không thể hoàn tất thao tác này.',
     'busy' => 'Hệ thống trò chuyện đang bận. Vui lòng thử lại.',
     'unexpected' => 'Đã xảy ra lỗi. Vui lòng thử lại.',
+    'no_room' => 'Hiện không đủ dung lượng để tải tệp lên. Vui lòng thử lại sau.',
     'invite_link_inactive' => 'Liên kết mời không còn hiệu lực.',
     'not_for_groups' => 'Không thể thực hiện thao tác này trong nhóm.',
     'cannot_message_user' => 'Bạn không được phép gửi tin nhắn cho người dùng này.',

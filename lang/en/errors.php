@@ -10,6 +10,7 @@ return [
     'action_incomplete' => 'This action cannot be completed.',
     'busy' => 'The chat is busy right now. Please try again.',
     'unexpected' => 'Something went wrong. Please try again.',
+    'no_room' => 'There is not enough room to upload files right now. Please try again later.',
     'invite_link_inactive' => 'Invite link is no longer active.',
     'not_for_groups' => 'This operation is not available for Groups.',
     'cannot_message_user' => 'You are not allowed to send messages to this user.',

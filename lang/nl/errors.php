@@ -10,6 +10,7 @@ return [
     'action_incomplete' => 'Deze actie kan niet worden voltooid.',
     'busy' => 'De chat is momenteel bezet. Probeer het zo opnieuw.',
     'unexpected' => 'Er is iets misgegaan. Probeer het opnieuw.',
+    'no_room' => 'Er is op dit moment niet genoeg ruimte om bestanden te uploaden. Probeer het later opnieuw.',
     'invite_link_inactive' => 'De uitnodigingslink is niet meer actief.',
     'not_for_groups' => 'Deze actie is niet beschikbaar voor groepen.',
     'cannot_message_user' => 'Je hebt geen toestemming om deze gebruiker berichten te sturen.',

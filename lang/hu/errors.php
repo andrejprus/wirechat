@@ -10,6 +10,7 @@ return [
     'action_incomplete' => 'A műveletet nem lehet befejezni.',
     'busy' => 'A beszélgetés jelenleg foglalt. Próbáld újra.',
     'unexpected' => 'Hiba történt. Próbáld újra.',
+    'no_room' => 'Most nincs elég hely a fájlok feltöltéséhez. Próbáld újra később.',
     'invite_link_inactive' => 'Ez a meghívólink már nem aktív.',
     'not_for_groups' => 'Ez a művelet csoportoknál nem érhető el.',
     'cannot_message_user' => 'Ennek a felhasználónak nem küldhetsz üzenetet.',

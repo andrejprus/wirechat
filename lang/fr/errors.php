@@ -10,6 +10,7 @@ return [
     'action_incomplete' => 'Cette action ne peut pas être effectuée.',
     'busy' => 'Le chat est momentanément occupé. Veuillez réessayer.',
     'unexpected' => 'Une erreur s’est produite. Veuillez réessayer.',
+    'no_room' => 'Il n’y a pas assez d’espace pour envoyer des fichiers pour le moment. Veuillez réessayer plus tard.',
     'invite_link_inactive' => 'Le lien d’invitation n’est plus actif.',
     'not_for_groups' => 'Cette opération n’est pas disponible pour les groupes.',
     'cannot_message_user' => 'Vous n’êtes pas autorisé à envoyer des messages à cet utilisateur.',

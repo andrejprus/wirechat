@@ -10,6 +10,7 @@ return [
     'action_incomplete' => 'Šio veiksmo užbaigti negalima.',
     'busy' => 'Šiuo metu pokalbis užimtas. Bandykite dar kartą.',
     'unexpected' => 'Įvyko klaida. Bandykite dar kartą.',
+    'no_room' => 'Šiuo metu nepakanka vietos failams įkelti. Bandykite vėliau.',
     'invite_link_inactive' => 'Kvietimo nuoroda nebegalioja.',
     'not_for_groups' => 'Šis veiksmas grupėms negalimas.',
     'cannot_message_user' => 'Jums neleidžiama siųsti žinučių šiam naudotojui.',

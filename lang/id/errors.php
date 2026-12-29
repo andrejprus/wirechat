@@ -10,6 +10,7 @@ return [
     'action_incomplete' => 'Tindakan ini tidak bisa diselesaikan.',
     'busy' => 'Layanan obrolan sedang sibuk. Coba lagi.',
     'unexpected' => 'Terjadi kesalahan. Coba lagi.',
+    'no_room' => 'Saat ini ruang tidak cukup untuk mengunggah file. Coba lagi nanti.',
     'invite_link_inactive' => 'Tautan undangan sudah tidak aktif.',
     'not_for_groups' => 'Tindakan ini tidak tersedia untuk grup.',
     'cannot_message_user' => 'Anda tidak diizinkan mengirim pesan kepada pengguna ini.',

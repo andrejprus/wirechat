@@ -10,6 +10,7 @@ return [
     'action_incomplete' => 'Handlingen kan ikke gennemføres.',
     'busy' => 'Chatten er optaget lige nu. Prøv igen om lidt.',
     'unexpected' => 'Der gik noget galt. Prøv igen.',
+    'no_room' => 'Der er ikke plads nok til at uploade filer lige nu. Prøv igen senere.',
     'invite_link_inactive' => 'Invitationslinket er ikke længere aktivt.',
     'not_for_groups' => 'Denne handling er ikke tilgængelig for grupper.',
     'cannot_message_user' => 'Du har ikke tilladelse til at sende beskeder til denne bruger.',

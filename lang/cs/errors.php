@@ -10,6 +10,7 @@ return [
     'action_incomplete' => 'Tuto akci nelze dokončit.',
     'busy' => 'Chat je dočasně nedostupný. Zkuste to znovu za chvíli.',
     'unexpected' => 'Něco se pokazilo. Zkuste to znovu.',
+    'no_room' => 'Momentálně není dost místa pro nahrání souborů. Zkuste to prosím později.',
     'invite_link_inactive' => 'Tento odkaz s pozvánkou už neplatí.',
     'not_for_groups' => 'Tato akce není pro skupiny dostupná.',
     'cannot_message_user' => 'Tomuto uživateli nesmíte posílat zprávy.',

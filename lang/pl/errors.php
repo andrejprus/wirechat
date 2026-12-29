@@ -10,6 +10,7 @@ return [
     'action_incomplete' => 'Nie można wykonać tej czynności.',
     'busy' => 'Czat jest chwilowo niedostępny. Spróbuj ponownie za chwilę.',
     'unexpected' => 'Coś poszło nie tak. Spróbuj ponownie.',
+    'no_room' => 'W tej chwili brakuje miejsca na przesłanie plików. Spróbuj ponownie później.',
     'invite_link_inactive' => 'Ten link z zaproszeniem jest już nieaktywny.',
     'not_for_groups' => 'Ta czynność nie jest dostępna w grupach.',
     'cannot_message_user' => 'Nie możesz wysyłać wiadomości do tego użytkownika.',

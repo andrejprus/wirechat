@@ -10,6 +10,7 @@ return [
     'action_incomplete' => 'Bu işlem tamamlanamıyor.',
     'busy' => 'Sohbet şu anda meşgul. Lütfen tekrar deneyin.',
     'unexpected' => 'Bir şeyler ters gitti. Lütfen tekrar deneyin.',
+    'no_room' => 'Şu anda dosya yüklemek için yeterli alan yok. Lütfen daha sonra tekrar deneyin.',
     'invite_link_inactive' => 'Davet bağlantısı artık etkin değil.',
     'not_for_groups' => 'Bu işlem gruplar için kullanılamaz.',
     'cannot_message_user' => 'Bu kullanıcıya mesaj göndermenize izin verilmiyor.',

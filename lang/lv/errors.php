@@ -10,6 +10,7 @@ return [
     'action_incomplete' => 'Šo darbību nevar pabeigt.',
     'busy' => 'Saruna īslaicīgi nav pieejama. Pēc brīža mēģini vēlreiz.',
     'unexpected' => 'Radās kļūda. Mēģini vēlreiz.',
+    'no_room' => 'Pašlaik nepietiek vietas failu augšupielādei. Mēģini vēlāk.',
     'invite_link_inactive' => 'Šī uzaicinājuma saite vairs nav aktīva.',
     'not_for_groups' => 'Šī darbība grupām nav pieejama.',
     'cannot_message_user' => 'Tev nav atļauts sūtīt ziņas šim lietotājam.',

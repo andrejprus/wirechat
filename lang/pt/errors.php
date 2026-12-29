@@ -10,6 +10,7 @@ return [
     'action_incomplete' => 'Não é possível concluir esta ação.',
     'busy' => 'A conversa está ocupada. Volta a tentar dentro de instantes.',
     'unexpected' => 'Algo correu mal. Volta a tentar.',
+    'no_room' => 'Neste momento não há espaço suficiente para carregar ficheiros. Volta a tentar mais tarde.',
     'invite_link_inactive' => 'A ligação de convite já não está ativa.',
     'not_for_groups' => 'Esta operação não está disponível para grupos.',
     'cannot_message_user' => 'Não tens permissão para enviar mensagens a este utilizador.',

@@ -10,6 +10,7 @@ return [
     'action_incomplete' => '无法完成此操作。',
     'busy' => '聊天服务正忙，请重试。',
     'unexpected' => '出错了，请重试。',
+    'no_room' => '当前空间不足，无法上传文件。请稍后重试。',
     'invite_link_inactive' => '邀请链接已失效。',
     'not_for_groups' => '群聊不支持此操作。',
     'cannot_message_user' => '你无权向此用户发送消息。',

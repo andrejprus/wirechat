@@ -10,6 +10,7 @@ return [
     'action_incomplete' => 'Acțiunea nu poate fi finalizată.',
     'busy' => 'Conversația este momentan indisponibilă. Încearcă din nou în câteva clipe.',
     'unexpected' => 'A apărut o problemă. Încearcă din nou.',
+    'no_room' => 'Momentan nu există suficient spațiu pentru a încărca fișiere. Încearcă din nou mai târziu.',
     'invite_link_inactive' => 'Acest link de invitație nu mai este activ.',
     'not_for_groups' => 'Această acțiune nu este disponibilă pentru grupuri.',
     'cannot_message_user' => 'Nu ai voie să îi trimiți mesaje acestui utilizator.',

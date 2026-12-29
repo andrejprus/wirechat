@@ -10,6 +10,7 @@ return [
     'action_incomplete' => 'Diese Aktion kann nicht abgeschlossen werden.',
     'busy' => 'Der Chat ist gerade ausgelastet. Bitte versuche es erneut.',
     'unexpected' => 'Etwas ist schiefgelaufen. Bitte versuche es erneut.',
+    'no_room' => 'Zurzeit ist nicht genug Speicherplatz zum Hochladen von Dateien frei. Bitte versuche es später erneut.',
     'invite_link_inactive' => 'Der Einladungslink ist nicht mehr aktiv.',
     'not_for_groups' => 'Dieser Vorgang ist für Gruppen nicht verfügbar.',
     'cannot_message_user' => 'Du darfst diesem Benutzer keine Nachrichten senden.',

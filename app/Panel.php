@@ -52,6 +52,7 @@ use Wirechat\Wirechat\Panel\Concerns\HasSettings;
 use Wirechat\Wirechat\Panel\Concerns\HasStatuses;
 use Wirechat\Wirechat\Panel\Concerns\HasUnreadIndicator;
 use Wirechat\Wirechat\Panel\Concerns\HasUsersSearch;
+use Wirechat\Wirechat\Panel\Concerns\HasVuePreview;
 use Wirechat\Wirechat\Panel\Concerns\HasWebPushNotifications;
 use Wirechat\Wirechat\Support\EvaluatesClosures;
 
@@ -107,6 +108,7 @@ class Panel
     use HasStatuses;
     use HasUnreadIndicator;
     use HasUsersSearch;
+    use HasVuePreview;
     use HasWebPushNotifications;
 
     protected bool|Closure $isDefault = false;

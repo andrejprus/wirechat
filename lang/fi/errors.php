@@ -10,6 +10,7 @@ return [
     'action_incomplete' => 'Toimintoa ei voi suorittaa loppuun.',
     'busy' => 'Keskustelu on juuri nyt varattu. Yritä hetken kuluttua uudelleen.',
     'unexpected' => 'Jokin meni pieleen. Yritä uudelleen.',
+    'no_room' => 'Tiedostojen lataamiseen ei ole juuri nyt tarpeeksi tilaa. Yritä myöhemmin uudelleen.',
     'invite_link_inactive' => 'Kutsulinkki ei ole enää voimassa.',
     'not_for_groups' => 'Tämä toiminto ei ole käytettävissä ryhmissä.',
     'cannot_message_user' => 'Sinulla ei ole oikeutta lähettää viestejä tälle käyttäjälle.',

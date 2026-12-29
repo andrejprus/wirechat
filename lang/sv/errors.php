@@ -10,6 +10,7 @@ return [
     'action_incomplete' => 'Det går inte att slutföra åtgärden.',
     'busy' => 'Chatten är upptagen just nu. Försök igen om en stund.',
     'unexpected' => 'Något gick fel. Försök igen.',
+    'no_room' => 'Det finns inte tillräckligt med utrymme för att ladda upp filer just nu. Försök igen senare.',
     'invite_link_inactive' => 'Inbjudningslänken är inte längre aktiv.',
     'not_for_groups' => 'Den här åtgärden är inte tillgänglig för grupper.',
     'cannot_message_user' => 'Du har inte behörighet att skicka meddelanden till den här användaren.',
