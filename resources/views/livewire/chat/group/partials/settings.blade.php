@@ -44,10 +44,7 @@
             conversation="{{ $conversation?->id }}" :panel="$this->panel" :widget="$this->isWidget()">
             <x-wirechat::info.row dusk="info-password">
                 <x-wirechat::glyph name="lock" bare class="size-5 shrink-0" />
-                <span class="min-w-0 flex-1">
-                    <span class="block truncate">{{ __('wirechat::group_password.title') }}</span>
-                    <span class="block text-sm wrap-anywhere text-zinc-500 dark:text-zinc-400">{{ $hasPassword ? __('wirechat::group_password.on') : __('wirechat::group_password.off') }}</span>
-                </span>
+                <x-wirechat::info.value :title="__('wirechat::group_password.title')" :value="$hasPassword ? __('wirechat::group_password.on') : __('wirechat::group_password.off')" />
             </x-wirechat::info.row>
         </x-wirechat::actions.open-chat-drawer>
     @endif
@@ -57,19 +54,13 @@
             conversation="{{ $conversation?->id }}" :panel="$this->panel" :widget="$this->isWidget()">
             <x-wirechat::info.row dusk="info-age-limit">
                 <x-wirechat::glyph name="lock" bare class="size-5 shrink-0" />
-                <span class="min-w-0 flex-1">
-                    <span class="block truncate">{{ __('wirechat::age.title') }}</span>
-                    <span class="block text-sm wrap-anywhere text-zinc-500 dark:text-zinc-400">{{ $minimumAge !== null ? __('wirechat::age.option', ['age' => $minimumAge]) : __('wirechat::age.none') }}</span>
-                </span>
+                <x-wirechat::info.value :title="__('wirechat::age.title')" :value="$minimumAge !== null ? __('wirechat::age.option', ['age' => $minimumAge]) : __('wirechat::age.none')" />
             </x-wirechat::info.row>
         </x-wirechat::actions.open-chat-drawer>
     @elseif ($minimumAge !== null)
         <div dusk="info-age-limit" class="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-zinc-900 dark:text-white">
             <x-wirechat::glyph name="lock" bare class="size-5 shrink-0" />
-            <span class="min-w-0 flex-1">
-                <span class="block truncate">{{ __('wirechat::age.title') }}</span>
-                <span class="block text-sm wrap-anywhere text-zinc-500 dark:text-zinc-400">{{ __('wirechat::age.option', ['age' => $minimumAge]) }}</span>
-            </span>
+            <x-wirechat::info.value :title="__('wirechat::age.title')" :value="__('wirechat::age.option', ['age' => $minimumAge])" />
         </div>
     @endif
 
@@ -98,19 +89,13 @@
             conversation="{{ $conversation?->id }}" :panel="$this->panel" :widget="$this->isWidget()">
             <x-wirechat::info.row dusk="info-countries">
                 <x-wirechat::glyph name="globe" bare class="size-5 shrink-0" />
-                <span class="min-w-0 flex-1">
-                    <span class="block truncate">{{ __('wirechat::countries.title') }}</span>
-                    <span class="block text-sm wrap-anywhere text-zinc-500 dark:text-zinc-400">{{ $countryNames !== '' ? $countryNames : __('wirechat::countries.everyone') }}</span>
-                </span>
+                <x-wirechat::info.value :title="__('wirechat::countries.title')" :value="$countryNames !== '' ? $countryNames : __('wirechat::countries.everyone')" />
             </x-wirechat::info.row>
         </x-wirechat::actions.open-chat-drawer>
     @elseif ($countryNames !== '')
         <div dusk="info-countries" class="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-zinc-900 dark:text-white">
             <x-wirechat::glyph name="globe" bare class="size-5 shrink-0" />
-            <span class="min-w-0 flex-1">
-                <span class="block truncate">{{ __('wirechat::countries.title') }}</span>
-                <span class="block text-sm wrap-anywhere text-zinc-500 dark:text-zinc-400">{{ $countryNames }}</span>
-            </span>
+            <x-wirechat::info.value :title="__('wirechat::countries.title')" :value="$countryNames" />
         </div>
     @endif
 
