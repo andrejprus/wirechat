@@ -5,14 +5,10 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
-use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
-use Wirechat\Wirechat\Enums\MessageType;
-use Wirechat\Wirechat\Events\PinsUpdated;
-use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Actions\Messages\PinMessages;
+use Wirechat\Wirechat\Enums\WriteState;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\Participant;
-use Wirechat\Wirechat\Services\Pins;
-use Wirechat\Wirechat\Support\MessageDelivery;
 use Wirechat\Wirechat\Ui\Presenters\PinnedMessagesPresenter;
 
 /**
@@ -90,106 +86,45 @@ trait PinsMessages
 
     public function pinMessage(string $id, bool $forAll = true): void
     {
-        [$message, $participant] = $this->resolvePinnable($id);
+        $written = app(PinMessages::class)->pin(
+            $this->panel(), $this->auth, $this->conversation, $id, $forAll,
+            fn (Participant $participant): bool => $this->canPostMessages($participant),
+            fn () => $this->rateLimit(),
+            fn () => $this->forgetPins(),
+            fn (Message $line) => $this->pushMessages([$line]),
+        );
 
-        abort_if($this->isServiceMessage($message), 403);
-
-        $pins = app(Pins::class);
-        if ($forAll) {
-            abort_unless($pins->mayPinForAll($this->auth, $this->conversation, $participant), 403);
-        } else {
-            abort_if($this->conversation->isGroup(), 403);
+        if ($written->state === WriteState::Done) {
+            $this->notifyDone(__('wirechat::toasts.message_pinned'), key: 'pin');
         }
-
-        $this->rateLimit();
-
-        if (! $pins->pin($this->conversation, $message, $forAll ? null : (int) $participant->getKey())) {
-            return;
-        }
-
-        unset($this->pinState, $this->pinnedMessages);
-        $this->pinIndex = 0;
-
-        if ($forAll) {
-            $this->announcePins();
-            // The line is a message in their name: whoever may not write pins without one.
-            if (! $this->conversation->isSelf() && $this->canPostMessages($participant)) {
-                $this->sendPinnedLine($participant, $message);
-            }
-        }
-        $this->notifyDone(__('wirechat::toasts.message_pinned'), key: 'pin');
     }
 
     public function unpinMessage(string $id): void
     {
-        [$message, $participant] = $this->resolvePinnable($id);
-        $this->removePins($participant, [(int) $message->getKey()]);
+        $written = app(PinMessages::class)->unpin(
+            $this->panel(), $this->auth, $this->conversation, $id, fn () => $this->rateLimit(), fn () => $this->forgetPins(),
+        );
+
+        if ($written->state === WriteState::Done) {
+            $this->notifyDone(__('wirechat::toasts.message_unpinned'), key: 'pin');
+        }
     }
 
     public function unpinAllMessages(): void
     {
-        abort_unless($this->panel()->hasMessagePinning(), 403);
-        $participant = $this->conversation->participant($this->auth);
-        abort_unless($participant !== null, 403);
-        $this->removePins($participant, null);
-    }
+        $written = app(PinMessages::class)->unpinAll(
+            $this->panel(), $this->auth, $this->conversation, fn () => $this->rateLimit(), fn () => $this->forgetPins(),
+        );
 
-    /** @param list<int>|null $messages */
-    private function removePins(Participant $participant, ?array $messages): void
-    {
-        $pins = app(Pins::class);
-        $forAll = $pins->mayPinForAll($this->auth, $this->conversation, $participant);
-        $this->rateLimit();
-
-        if ($pins->unpin($this->conversation, $participant, $messages, $forAll) > 0) {
-            unset($this->pinState, $this->pinnedMessages);
-            $this->pinIndex = 0;
-            $this->announcePins();
-            $this->notifyDone(__($messages === null ? 'wirechat::toasts.messages_unpinned' : 'wirechat::toasts.message_unpinned'), key: 'pin');
+        if ($written->state === WriteState::Done) {
+            $this->notifyDone(__('wirechat::toasts.messages_unpinned'), key: 'pin');
         }
     }
 
-    /** @return array{0: Message, 1: Participant} */
-    private function resolvePinnable(string $id): array
+    /** The bar is read again and starts at its newest pin. */
+    private function forgetPins(): void
     {
-        abort_unless($this->panel()->hasMessagePinning(), 403);
-        $message = $this->resolveActionableMessage($id);
-        $participant = $this->conversation->participant($this->auth);
-        abort_unless($participant !== null, 403);
-
-        return [$message, $participant];
-    }
-
-    private function isServiceMessage(Message $message): bool
-    {
-        return isset($message->meta['service']);
-    }
-
-    private function announcePins(): void
-    {
-        if (! $this->panel()->hasBroadcasting() || $this->conversation->isSelf()) {
-            return;
-        }
-
-        MessageDelivery::toOthers($this->conversation, new PinsUpdated($this->conversation->getKey(), $this->panel()->getId()));
-    }
-
-    /** "X pinned a message", in the history. */
-    private function sendPinnedLine(Participant $participant, Message $message): void
-    {
-        $line = Wirechat::messageModelClass()::create([
-            'conversation_id' => $this->conversation->getKey(),
-            'participant_id' => $participant->getKey(),
-            'type' => MessageType::TEXT,
-            'meta' => ['service' => ['pinned' => (int) $message->getKey()]],
-        ]);
-
-        $this->conversation->touch();
-        $this->pushMessages([$line]);
-
-        if ($this->panel()->hasBroadcasting()) {
-            // The job updates the chat lists of people who have the chat closed.
-            MessageDelivery::afterCommit($line, fn () => app(AnnounceMessage::class)->handle($this->conversation, $line, $this->panel()->getId()));
-        }
+        unset($this->pinState, $this->pinnedMessages);
+        $this->pinIndex = 0;
     }
 }
