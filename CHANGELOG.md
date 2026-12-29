@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.36**
+**Current version 15.37**
 
 ## 2026-12-30
 
 ### Behind the scenes
 
+- **15.37** · Move the guards and the announcing of a delete into its action
 - **15.36** · Move the heart into its own action
 - **15.35** · Move the sending of recordings into an action
 - **15.34** · Move the sending of the composer into an action

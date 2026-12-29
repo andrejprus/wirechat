@@ -3,15 +3,8 @@
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Illuminate\Support\Collection;
-use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Actions\Messages\DeleteMessages;
-use Wirechat\Wirechat\Events\MessageDeleted;
-use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Message;
-use Wirechat\Wirechat\Models\Participant;
-use Wirechat\Wirechat\Services\MessageForwarder;
-use Wirechat\Wirechat\Support\Access;
-use Wirechat\Wirechat\Support\MessageDelivery;
 
 /** Deleting messages in the open chat, for the viewer or for everyone, and dropping them from its window. */
 trait DeletesMessages
@@ -21,26 +14,27 @@ trait DeletesMessages
     /** @var list<int> Withdrawals already reported to this chat during the current request. */
     private array $reportedWithdrawals = [];
 
-    private function resolveDeletionTarget(string $id): Message
+    public function deleteForMe(string $id): void
     {
-        abort_unless($this->panel()->hasDeleteMessageActions(), 403);
-        abort_unless(auth()->check(), 401);
+        $message = app(DeleteMessages::class)->message($this->panel(), $this->auth, $this->conversation, $id, false, $this->authParticipant);
 
-        $query = Wirechat::messageModelClass()::query();
-        $message = $query->whereKey($this->decryptRecordKey($id, $query->getModel()))->firstOrFail();
-        abort_unless((string) $message->conversation_id === (string) $this->conversation->getKey(), 403);
-        abort_unless($message->conversation && $this->auth->belongsToConversation($message->conversation), 403);
-        // "X pinned a message" and its like are not messages to act on.
-        abort_if(isset($message->meta['service']), 403);
-
-        return $message;
+        $this->withdraw(collect([$message]), false);
     }
 
-    private function authorizeDeletion(Message $message, bool $forEveryone, ?Participant $participant): void
+    public function deleteForEveryone(string $id): void
     {
-        $ability = $forEveryone ? 'deleteForEveryone' : 'deleteForMe';
+        $message = app(DeleteMessages::class)->message($this->panel(), $this->auth, $this->conversation, $id, true, $this->authParticipant);
 
-        abort_unless(Access::message($this->auth, $ability, $message, $this->conversation, $participant), 403);
+        $this->withdraw(collect([$message]), true);
+    }
+
+    /** Deletes the messages picked in the history: every one of them may be deleted, or none is. */
+    public function deleteMessages(mixed $tokens, mixed $forEveryone = false): void
+    {
+        $forEveryone = $forEveryone === true;
+        $messages = app(DeleteMessages::class)->chosen($this->panel(), $this->auth, $this->conversation, $tokens, $forEveryone, $this->authParticipant);
+
+        $this->withdraw($messages, $forEveryone);
     }
 
     /**
@@ -48,76 +42,25 @@ trait DeletesMessages
      *
      * @param  Collection<int, Message>  $messages
      */
-    private function deleteAuthorized(Collection $messages, bool $forEveryone): void
+    private function withdraw(Collection $messages, bool $forEveryone): void
     {
-        $removed = app(DeleteMessages::class)->handle($this->conversation, $messages, $this->auth, $forEveryone);
+        app(DeleteMessages::class)->withdraw($this->panel(), $this->conversation, $messages, $this->auth, $forEveryone,
+            function (Collection $removed) use ($messages): void {
+                if ($removed->count() < $messages->count()) {
+                    $this->notifyIncompleteAction();
+                }
 
-        if ($removed->count() < $messages->count()) {
-            $this->notifyIncompleteAction();
-        }
+                if ($removed->isEmpty()) {
+                    return;
+                }
 
-        if ($removed->isEmpty()) {
-            return;
-        }
+                $this->removeMessages($removed);
+                $this->refreshConversationList(rowsOnly: true);
 
-        $this->removeMessages($removed);
-        $this->refreshConversationList(rowsOnly: true);
-
-        if ($removed->count() === $messages->count()) {
-            $this->notifyDone(__($removed->count() > 1 ? 'wirechat::toasts.messages_deleted' : 'wirechat::toasts.message_deleted'));
-        }
-
-        if (! $forEveryone) {
-            return;
-        }
-
-        foreach ($removed as $message) {
-            MessageDelivery::afterCommit($message, function () use ($message) {
-                try {
-                    MessageDeleted::dispatch($message, $this->panel);
-                    app(AnnounceMessage::class)->toPendingRecipient($this->conversation, $message, $this->panel()->getId());
-                } catch (\Throwable $failure) {
-                    MessageDelivery::reportFailure(MessageDeleted::class, $failure);
+                if ($removed->count() === $messages->count()) {
+                    $this->notifyDone(__($removed->count() > 1 ? 'wirechat::toasts.messages_deleted' : 'wirechat::toasts.message_deleted'));
                 }
             });
-        }
-    }
-
-    public function deleteForMe(string $id): void
-    {
-        $message = $this->resolveDeletionTarget($id);
-        $this->authorizeDeletion($message, false, $this->authParticipant);
-
-        $this->deleteAuthorized(collect([$message]), false);
-    }
-
-    public function deleteForEveryone(string $id): void
-    {
-        $message = $this->resolveDeletionTarget($id);
-        $this->authorizeDeletion($message, true, $this->conversation->participant($this->auth));
-
-        $this->deleteAuthorized(collect([$message]), true);
-    }
-
-    /** Deletes the messages picked in the history: every one of them may be deleted, or none is. */
-    public function deleteMessages(mixed $tokens, mixed $forEveryone = false): void
-    {
-        abort_unless(is_array($tokens) && $tokens !== [] && count($tokens) <= MessageForwarder::LIMIT
-            && array_all($tokens, fn (mixed $token): bool => is_string($token)), 422);
-
-        $forEveryone = $forEveryone === true;
-        // Tokens differ on every render, so only the decrypted messages tell duplicates.
-        $messages = collect(array_values($tokens))
-            ->map(fn (string $token): Message => $this->resolveDeletionTarget($token))
-            ->unique(fn (Message $message): mixed => $message->getKey());
-
-        // Groups have no "delete for me".
-        abort_if(! $forEveryone && $this->conversation->isGroup(), 403);
-
-        $participant = $forEveryone ? $this->conversation->participant($this->auth) : $this->authParticipant;
-        $messages->each(fn (Message $message) => $this->authorizeDeletion($message, $forEveryone, $participant));
-
-        $this->deleteAuthorized($messages, $forEveryone);
     }
 
     /** @param  array<int, int>  $ids */
