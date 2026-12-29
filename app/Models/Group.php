@@ -421,7 +421,7 @@ class Group extends Model
     /** One of AgeRestrictions::AGES, or null to lift the limit. Members below it lose access until they meet it. */
     public function restrictToAge(?int $age): void
     {
-        abort_unless($age === null || in_array($age, AgeRestrictions::AGES, true), 422);
+        app(AgeRestrictions::class)->choice($age);
 
         WriteTransaction::run($this->conversation ?? $this, function () use ($age): void {
             $before = $this->minimumAge();

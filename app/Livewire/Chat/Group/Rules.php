@@ -56,11 +56,11 @@ class Rules extends ModalComponent
             $this->text = '';
         }
 
-        $rules = app(GroupRules::class)->normalize($this->text);
-
-        if (mb_strlen((string) $rules) > GroupRules::MAX_LENGTH) {
-            throw ValidationException::withMessages(['text' => __('wirechat::validation.max.string', ['attribute' => __('wirechat::group_rules.title'), 'max' => GroupRules::MAX_LENGTH])]);
+        if (($problem = app(GroupRules::class)->lengthProblem($this->text)) !== null) {
+            throw ValidationException::withMessages(['text' => $problem]);
         }
+
+        $rules = app(GroupRules::class)->normalize($this->text);
 
         WriteTransaction::run($this->conversation, function () use ($rules): void {
             $this->conversation->unsetRelation('group');

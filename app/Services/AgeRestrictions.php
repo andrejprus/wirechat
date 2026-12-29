@@ -47,6 +47,18 @@ class AgeRestrictions
         return $this->panel() !== null;
     }
 
+    /** The limit a select or a caller chose: null for none, and 422 for anything that is not offered. */
+    public function choice(mixed $value): ?int
+    {
+        if ($value === '' || $value === null) {
+            return null;
+        }
+
+        abort_unless(is_numeric($value) && in_array((int) $value, self::AGES, true), 422);
+
+        return (int) $value;
+    }
+
     /** Full years on a day. Someone born on 29 February has a birthday on 1 March in other years. */
     public static function years(DateTimeInterface $born, DateTimeInterface $on): int
     {

@@ -259,13 +259,7 @@ class Group extends ModalComponent
 
     private function chosenAge(): ?int
     {
-        if ($this->minimumAge === '' || $this->minimumAge === null) {
-            return null;
-        }
-
-        abort_unless(is_numeric($this->minimumAge) && in_array((int) $this->minimumAge, AgeRestrictions::AGES, true), 422);
-
-        return (int) $this->minimumAge;
+        return app(AgeRestrictions::class)->choice($this->minimumAge);
     }
 
     private function ageSuitsCreator(): bool
@@ -339,13 +333,13 @@ class Group extends ModalComponent
             $this->groupRules = '';
         }
 
-        if (mb_strlen((string) app(GroupRules::class)->normalize($this->groupRules)) <= GroupRules::MAX_LENGTH) {
-            return true;
+        $problem = app(GroupRules::class)->lengthProblem($this->groupRules);
+
+        if ($problem !== null) {
+            $this->addError('groupRules', $problem);
         }
 
-        $this->addError('groupRules', __('wirechat::validation.max.string', ['attribute' => __('wirechat::group_rules.title'), 'max' => GroupRules::MAX_LENGTH]));
-
-        return false;
+        return $problem === null;
     }
 
     private function offersEncryption(): bool

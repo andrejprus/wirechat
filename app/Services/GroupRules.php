@@ -34,6 +34,16 @@ class GroupRules
         return $text === '' ? null : $text;
     }
 
+    /** Why the text cannot be saved as rules, or null. */
+    public function lengthProblem(string $text): ?string
+    {
+        if (mb_strlen((string) $this->normalize($text)) <= self::MAX_LENGTH) {
+            return null;
+        }
+
+        return __('wirechat::validation.max.string', ['attribute' => __('wirechat::group_rules.title'), 'max' => self::MAX_LENGTH]);
+    }
+
     /**
      * Pieces of text and links, for the view to escape one by one.
      *

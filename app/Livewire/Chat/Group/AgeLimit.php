@@ -51,9 +51,7 @@ class AgeLimit extends ModalComponent
         abort_unless($user !== null, 401);
         $this->resetValidation('minimumAge');
 
-        $age = $this->minimumAge === '' || $this->minimumAge === null ? null : $this->minimumAge;
-        abort_unless($age === null || (is_numeric($age) && in_array((int) $age, AgeRestrictions::AGES, true)), 422);
-        $age = $age === null ? null : (int) $age;
+        $age = app(AgeRestrictions::class)->choice($this->minimumAge);
 
         WriteTransaction::run($this->conversation, function () use ($user, $age): void {
             $this->conversation->unsetRelation('group');
