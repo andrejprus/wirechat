@@ -8,9 +8,10 @@ Started by deploy.command, which is not part of the repository:
 
 Standard library only, for /usr/bin/python3 -I. Asks nothing. Writes deploy.log and .deploy/.
 Reads DEPLOY_SITE_URL, DEPLOY_FTP_HOST, DEPLOY_FTP_USER and DEPLOY_FTP_PASSWORD from the
-environment, and from .env those that are not set there. With DEPLOY_MAIL_HOST in .env every run
-also writes the SMTP settings (DEPLOY_MAIL_*) into the server's .env, and the server then signs in
-to the mail server, sending no letter. No DEPLOY_* line itself leaves this Mac.
+environment, and from .env those that are not set there; a warning names each one of the
+environment that .env writes differently. With the SMTP settings (DEPLOY_MAIL_*) filled in .env
+every run also writes them into the server's .env, and the server then signs in to the mail
+server, sending no letter. No DEPLOY_* line itself leaves this Mac.
 
 What is sent comes from the commit that is checked out: the PHP package, the front-end build,
 the Android app and the server's own scripts (deploy/server/). Uncommitted changes stop
@@ -111,9 +112,11 @@ COPIED_SETTINGS = (
 MAIL_SETTINGS = ('SCHEME', 'HOST', 'PORT', 'USERNAME', 'PASSWORD', 'FROM_ADDRESS')
 # What Laravel reads as no value at all.
 NO_VALUE = ('', 'null', '(null)', 'empty', '(empty)')
-# One line of .env that PHP reads as it stands: quotes closed, spaces and # only inside them, and
-# no ${...}, which would name a setting the server does not have.
-READABLE = re.compile(r'''(?:'[^']*'|"(?:[^"\\$]|\$(?!\{)|\\["\\$fnrtv])*"|(?!['"])(?:[^\s#$]|\$(?!\{))*)\s*(?:#.*)?''')
+# One line of .env that PHP reads as it stands: quotes closed, a space or # of the value only inside
+# them, and no ${...}, which would name a setting the server does not have. Without quotes, a comment
+# needs a space before it. runs_on() tells the one case more.
+READABLE = re.compile(r'''(?:'[^']*'|"(?:[^"\\$]|\$(?!\{)|\\["\\$fnrtv])*")\s*(?:#.*)?'''
+                      r'''|(?!['"])(?:[^\s#$]|\$(?!\{))+(?:\s+#.*)?|(?:#.*)?''')
 # What the rehearsal puts in the place of the mail settings: invented, at a port of this Mac where
 # nothing listens.
 INVENTED_MAIL = {'SCHEME': 'smtp', 'HOST': '127.0.0.1', 'PORT': '1', 'USERNAME': 'rehearsal@example.invalid',
@@ -359,9 +362,16 @@ class Settings:
         with contextlib.suppress(Stop, OSError, UnicodeError):
             local = read_env()
 
+        self.sources: dict = {}
+        self.overridden: list = []  # of the environment, where .env has a line that says otherwise
+
         def setting(name: str) -> str:
             # Taken out of the environment at once: no program started from here may inherit the login.
-            return os.environ.pop(name, '') or plain(local.get(name, ''))
+            given = os.environ.pop(name, '')
+            self.sources[name] = 'the environment (it wins over .env)' if given else '.env'
+            if given and name in local and given != plain(local[name]):
+                self.overridden.append(name)
+            return given or plain(local.get(name, ''))
 
         self.site = setting('DEPLOY_SITE_URL').rstrip('/')
         self.host = setting('DEPLOY_FTP_HOST')
@@ -373,10 +383,14 @@ class Settings:
             secret(form, key=True)
         for form in written_forms(local.get('DEPLOY_MAIL_USERNAME', '')):
             secret(form)
-        # Each value exactly as .env writes it, None where it has no line. Empty without a
-        # DEPLOY_MAIL_HOST line or with all of them blank: the server's mail is then left to the server.
+        # Each value exactly as .env writes it, None where it has no line. Empty with all of them
+        # missing or blank: the server's mail is then left to the server.
         mail = {name: local.get(f'DEPLOY_MAIL_{name}') for name in MAIL_SETTINGS}
-        self.mail = mail if mail['HOST'] is not None and any(plain(raw or '') for raw in mail.values()) else {}
+        self.mail = {} if all(map(blank, mail.values())) else mail
+
+    def where(self, *names: str) -> str:
+        """Each of the names with the place its value was read from."""
+        return ', '.join(f'{name} in {self.sources[name]}' for name in names)
 
 
 def check_settings(settings: Settings) -> None:
@@ -386,8 +400,11 @@ def check_settings(settings: Settings) -> None:
     if missing:
         names = ', '.join(missing)
         raise Stop(f'Set {names} in .env.')
+    if settings.overridden:
+        names = ', '.join(settings.overridden)
+        say(f'WARNING: taken from the environment, not from .env, which differs: {names}.')
     if not re.fullmatch(r'https://[a-z0-9.-]+', settings.site):
-        raise Stop('Fix DEPLOY_SITE_URL in .env: it must be https://name without a path.')
+        raise Stop(f'Fix {settings.where("DEPLOY_SITE_URL")}: it must be https://name without a path.')
 
 
 def check_mail(settings: Settings) -> None:
@@ -396,14 +413,22 @@ def check_mail(settings: Settings) -> None:
         return
     # An empty scheme is an answer: the port then decides.
     empty = [f'DEPLOY_MAIL_{name}' for name, raw in settings.mail.items()
-             if raw is None or (name != 'SCHEME' and (raw.startswith('#') or plain(raw).lower() in NO_VALUE))]
+             if raw is None or (name != 'SCHEME' and blank(raw))]
     if empty:
         names = ', '.join(empty)
-        raise Stop(f'Fill in {names} in .env, or take DEPLOY_MAIL_HOST out: SMTP needs the whole set.')
-    unreadable = [f'DEPLOY_MAIL_{name}' for name, raw in settings.mail.items() if not READABLE.fullmatch(raw)]
+        raise Stop(f'Fill in {names} in .env, or take every DEPLOY_MAIL_ line out: SMTP needs the whole set.')
+    unreadable = [f'DEPLOY_MAIL_{name}' for name, raw in settings.mail.items()
+                  if not READABLE.fullmatch(raw) or runs_on(raw)]
     if unreadable:
         names = ', '.join(unreadable)
-        raise Stop(f'Correct {names} in .env: one line, quotes closed, spaces and # only inside them, no ${{...}}.')
+        raise Stop(f'Correct {names} in .env: one line, quotes closed, a space or # of the value only inside them, '
+                   f'no ${{...}}; a value with =" goes in double quotes, its " written as \\".')
+    # What Symfony's mailer takes; anything else would only fail on the server.
+    scheme, port = settings.mail['SCHEME'], plain(settings.mail['PORT'])
+    if not blank(scheme) and plain(scheme) not in ('smtp', 'smtps'):
+        raise Stop('Fix DEPLOY_MAIL_SCHEME in .env: smtp, smtps or nothing.')
+    if not re.fullmatch(r'[0-9]{1,5}', port) or not 0 < int(port) < 65536:
+        raise Stop('Fix DEPLOY_MAIL_PORT in .env: a port number from 1 to 65535.')
 
 
 def uncommitted() -> list:
@@ -454,7 +479,22 @@ def plain(raw: str) -> str:
         return re.sub(r'\\(.)', lambda match: controls.get(match[1], match[1]), quoted[1])
     if raw[:1] in ('"', "'"):
         return raw[1:].split(raw[0])[0]
-    return raw.split(' #')[0].strip()
+    return re.split(r'\s+#', raw)[0].strip()
+
+
+def blank(raw: str | None) -> bool:
+    """A setting of .env that has no line, or a line that sets nothing."""
+    return raw is None or raw.startswith('#') or plain(raw).lower() in NO_VALUE
+
+
+def runs_on(raw: str) -> bool:
+    """Whether PHP's reader of .env takes the lines that follow into this value: a =" outside a
+    comment opens a value that only a second " on the line closes."""
+    line = '=' + raw
+    start, comment = line.find('="'), line.find('#')
+    if start < 0 or 0 <= comment < start:
+        return False
+    return len(re.findall(r'(?<!\\)"', line.replace('\\\\', ''))) < 2
 
 
 def check_local_data() -> tuple:
@@ -836,7 +876,8 @@ class Remote:
             ftp.login(self.settings.user, self.settings.password)
         except ftplib.error_perm:
             ftp.close()
-            raise Stop('Check the FTP account in the hosting panel: the login in .env was refused.')
+            login = self.settings.where('DEPLOY_FTP_USER', 'DEPLOY_FTP_PASSWORD')
+            raise Stop(f'Check the FTP account in the hosting panel, its login was refused: {login}.')
         ftp.prot_p()
         ftp.voidcmd('TYPE I')
         self.ftp = ftp

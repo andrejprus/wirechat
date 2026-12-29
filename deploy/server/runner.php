@@ -241,6 +241,33 @@ function wc_loadable(string $contents, array $settings): void
     throw new RuntimeException('The .env of the server cannot be read: correct line '.($kept + 1).' (a quote that is not closed, or spaces in a value without quotes).');
 }
 
+/**
+ * What a mail server said, without the login. It may quote the command it refused, and those of
+ * signing in hold the name and the password in base64, some of them inside one word.
+ *
+ * @param  list<string>  $private
+ */
+function wc_hide(string $said, array $private): string
+{
+    $said = (string) preg_replace_callback('~[A-Za-z0-9+/]{4,}={0,2}~', static function (array $word) use ($private): string {
+        $decoded = (string) base64_decode($word[0]);
+
+        foreach ($private as $value) {
+            if (str_contains($decoded, $value)) {
+                return '***';
+            }
+        }
+
+        return $word[0];
+    }, $said);
+
+    foreach ($private as $value) {
+        $said = str_replace([$value, base64_encode($value)], '***', $said);
+    }
+
+    return $said;
+}
+
 /** Puts a folder in the place of the live one; what was there waits for the end. */
 function wc_swap(string $from, string $to, string $aside): void
 {
@@ -612,11 +639,7 @@ try {
             $transport->stop();
             $notes[] = $signedIn ? 'mail-works' : 'The mail server offered no sign-in on this connection.';
         } catch (Throwable $error) {
-            $said = $error->getMessage();
-
-            foreach ($private as $value) {
-                $said = str_replace([$value, base64_encode($value)], '***', $said);
-            }
+            $said = wc_hide($error->getMessage(), array_values($private));
 
             $notes[] = substr((string) preg_replace('/\s+/', ' ', $said), 0, 300);
         }
