@@ -65,7 +65,7 @@ class Icons
         'status' => 'sliders', 'state' => 'sliders', 'member_status' => 'sliders', 'member_state' => 'sliders', 'link_state' => 'sliders',
         'result' => 'check', 'outcome' => 'check', 'confirmed' => 'check', 'needs_confirmation' => 'check', 'enabled' => 'check',
         'type' => 'list', 'kind' => 'list', 'category' => 'list', 'audience_value' => 'list', 'position' => 'list', 'per_page' => 'list',
-        'sort' => 'sliders', 'hidden_columns' => 'sliders', 'selected' => 'select',
+        'sort' => 'sliders', 'hidden_columns' => 'sliders', 'selected' => 'select', 'row_actions' => 'dots',
         // What people send and belong to.
         'group' => 'users', 'groups' => 'users', 'members' => 'users', 'participants' => 'users', 'audience' => 'users', 'recipients' => 'users',
         'min_members' => 'users', 'member_limit' => 'users', 'chats' => 'chat', 'conversations' => 'chat', 'conversation' => 'chat',

@@ -481,6 +481,7 @@ trait ListsRecords
             'columnGlyphs' => array_combine(array_keys($columns), array_map($of, array_keys($columns))),
             'recordGlyph' => Icons::list($list),
             'columnPictures' => $cards,
+            'actionsGlyph' => $of('row_actions'),
         ];
     }
 

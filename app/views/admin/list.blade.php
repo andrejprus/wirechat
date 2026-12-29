@@ -108,7 +108,7 @@
                             @foreach ($shown as $column => $label)
                                 <th role="columnheader" scope="col" wire:key="head-{{ $column }}"><span class="inline-flex items-center gap-1.5"><x-wirechat::glyph :name="$columnGlyphs[$column] ?? 'info'" flush />{{ $label }}</span></th>
                             @endforeach
-                            <th role="columnheader" scope="col" class="wc-table-actions"><span class="sr-only">{{ __('account::lists.actions') }}</span></th>
+                            <th role="columnheader" scope="col" class="wc-table-actions" title="{{ __('account::lists.actions') }}"><span class="flex justify-center"><x-wirechat::glyph :name="$actionsGlyph" flush /><span class="sr-only">{{ __('account::lists.actions') }}</span></span></th>
                         </tr>
                     </thead>
                     <tbody role="rowgroup">
