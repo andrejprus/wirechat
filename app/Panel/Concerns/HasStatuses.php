@@ -3,9 +3,9 @@
 namespace Wirechat\Wirechat\Panel\Concerns;
 
 use Closure;
-use DateTimeZone;
 use Illuminate\Database\Eloquent\Model;
 use Wirechat\Wirechat\Services\Presence;
+use Wirechat\Wirechat\Support\ViewerTime;
 
 /**
  * A text status with an optional expiry, shown beside a person's name to those
@@ -44,8 +44,7 @@ trait HasStatuses
     {
         $zone = $this->statusTimezone ? ($this->statusTimezone)($person) : session(Presence::TIMEZONE_KEY);
 
-        return is_string($zone) && in_array($zone, timezone_identifiers_list(DateTimeZone::ALL_WITH_BC), true)
-            ? $zone : (string) config('app.timezone', 'UTC');
+        return ViewerTime::known($zone) ?? (string) config('app.timezone', 'UTC');
     }
 
     public function allowsStatusOf(Model $person): bool

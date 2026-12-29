@@ -4,10 +4,10 @@ namespace App\Moderation;
 
 use App\Models\User;
 use Closure;
-use DateTimeZone;
 use Illuminate\Support\Carbon;
 use Wirechat\Wirechat\Services\DateFormats;
 use Wirechat\Wirechat\Services\Presence;
+use Wirechat\Wirechat\Support\ViewerTime;
 
 /** The time zone dates are written and read in for someone. */
 class ViewerZone
@@ -19,8 +19,8 @@ class ViewerZone
     public static function of(User $user): string
     {
         return self::profile($user)
-            ?? self::known(request()->cookie(self::COOKIE))
-            ?? self::known(session(Presence::TIMEZONE_KEY))
+            ?? ViewerTime::known(request()->cookie(self::COOKIE))
+            ?? ViewerTime::known(session(Presence::TIMEZONE_KEY))
             ?? (string) config('app.timezone');
     }
 
@@ -35,13 +35,7 @@ class ViewerZone
 
     private static function profile(User $user): ?string
     {
-        return self::known(rescue(static fn (): mixed => $user->profile()->toBase()->value('timezone'), null, false));
-    }
-
-    /** Browsers still send old names such as Europe/Kiev. */
-    private static function known(mixed $zone): ?string
-    {
-        return is_string($zone) && in_array($zone, timezone_identifiers_list(DateTimeZone::ALL_WITH_BC), true) ? $zone : null;
+        return ViewerTime::known(rescue(static fn (): mixed => $user->profile()->toBase()->value('timezone'), null, false));
     }
 
     /**

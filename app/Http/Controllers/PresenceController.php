@@ -2,7 +2,6 @@
 
 namespace Wirechat\Wirechat\Http\Controllers;
 
-use DateTimeZone;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -12,6 +11,7 @@ use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Services\ChatActivity;
 use Wirechat\Wirechat\Services\MessageReceipts;
 use Wirechat\Wirechat\Services\Presence;
+use Wirechat\Wirechat\Support\ViewerTime;
 
 /** The routes run the panel's guards and middleware before this. */
 class PresenceController
@@ -48,8 +48,8 @@ class PresenceController
 
         app(MessageReceipts::class)->nudgeSenders($user, $before);
 
-        $timezone = $input['timezone'] ?? null;
-        if ($timezone === null || ! in_array($timezone, DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC), true)) {
+        $timezone = ViewerTime::known($input['timezone'] ?? null);
+        if ($timezone === null) {
             $timezone = (string) config('app.timezone', 'UTC');
         } elseif ($request->hasSession() && $request->session()->get(Presence::TIMEZONE_KEY) !== $timezone) {
             $request->session()->put(Presence::TIMEZONE_KEY, $timezone);

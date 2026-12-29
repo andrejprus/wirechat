@@ -2,7 +2,6 @@
 
 namespace Wirechat\Wirechat\Http\Controllers;
 
-use DateTimeZone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -27,6 +26,7 @@ use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Like;
 use Wirechat\Wirechat\Support\MediaDuration;
 use Wirechat\Wirechat\Support\SharedMedia;
+use Wirechat\Wirechat\Support\ViewerTime;
 use Wirechat\Wirechat\Traits\InteractsWithWirechat;
 
 /**
@@ -164,8 +164,7 @@ class SearchController
 
     private function timezone(?string $zone): string
     {
-        return $zone !== null && in_array($zone, DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC), true)
-            ? $zone : (string) config('app.timezone', 'UTC');
+        return ViewerTime::known($zone) ?? (string) config('app.timezone', 'UTC');
     }
 
     /**
