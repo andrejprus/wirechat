@@ -5,12 +5,14 @@ declare(strict_types=1);
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Artisan;
+use Pdo\Sqlite;
 
 /*
  * The server side of one deploy. deploy/deploy.py uploads it under a random name,
  * calls it one bounded step at a time and it deletes itself at the end. The job is
  * written into the file: a request only names a step, so nothing else can be asked
- * of it. Every step can be repeated.
+ * of it. Every step can be repeated, also while an earlier request for it is still
+ * at work: a request that got no answer is sent again.
  */
 $job = json_decode((string) base64_decode('__JOB__'), true);
 $token = $_POST['token'] ?? null;
@@ -27,8 +29,15 @@ if (time() > $job['expires']) {
     exit;
 }
 
-ignore_user_abort(true);
-@set_time_limit(0);
+// A host may switch these two off; each step is short enough to live without them.
+if (function_exists('ignore_user_abort')) {
+    ignore_user_abort(true);
+}
+
+if (function_exists('set_time_limit')) {
+    @set_time_limit(0);
+}
+
 ini_set('display_errors', '0');
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
@@ -199,6 +208,13 @@ $notes = [];
 
 try {
     wc_must($base !== false, 'The application folder is not there.');
+
+    // One step at a time, over all runs: a repeated request waits for the one still
+    // at work and then finds what it has done. The file stays for good.
+    $lock = fopen($base.'/.deploy/lock', 'c');
+    wc_must($lock !== false && flock($lock, LOCK_EX), 'The lock of the deploy could not be taken.');
+    clearstatcache(true);
+
     $next = $base.'/.deploy/next-'.$job['id'];
     $old = $base.'/.deploy/old-'.$job['id'];
     $maintenance = $base.'/storage/framework/maintenance.php';
@@ -310,7 +326,8 @@ try {
             $part = $database.'.wc-part';
             clearstatcache(true);
             wc_must(is_file($part) && filesize($part) === $job['database']['size'] && hash_file('sha256', $part) === $job['database']['sha256'], 'The database did not arrive unchanged.');
-            $connection = new PDO('sqlite:'.$part);
+            // Never with the flag that creates: a file that is gone must not come back empty.
+            $connection = new PDO('sqlite:'.$part, options: [Sqlite::ATTR_OPEN_FLAGS => Sqlite::OPEN_READWRITE]);
             $verdict = $connection->query('PRAGMA quick_check')->fetchColumn();
             $connection = null;
             wc_must($verdict === 'ok', 'The database failed its integrity check.');
@@ -321,6 +338,9 @@ try {
                 @unlink($database.$suffix);
             }
 
+            clearstatcache(true);
+            wc_must(filesize($part) === $job['database']['size'], 'The database changed while it was checked.');
+
             // The last act: from here on the server has data, and none is ever sent again.
             wc_must(rename($part, $database), 'The database could not be moved into place.');
         }
@@ -329,7 +349,7 @@ try {
     } elseif ($step === 'finish') {
         // Migrating a missing database would create an empty one, which would then pass for the data.
         wc_must(is_file($database), 'The database is not there.');
-        $tables = (new PDO('sqlite:'.$database))->query("select count(*) from sqlite_master where type = 'table' and name = 'users'")->fetchColumn();
+        $tables = (new PDO('sqlite:'.$database, options: [Sqlite::ATTR_OPEN_FLAGS => Sqlite::OPEN_READWRITE]))->query("select count(*) from sqlite_master where type = 'table' and name = 'users'")->fetchColumn();
         wc_must((int) $tables === 1, 'The database has no accounts table.');
 
         $_ENV['APP_RUNNING_IN_CONSOLE'] = $_SERVER['APP_RUNNING_IN_CONSOLE'] = 'true';

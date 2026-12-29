@@ -39,6 +39,13 @@ if (@file_put_contents($own, 'x') !== false) {
 $command = trim((string) ini_get('sendmail_path'));
 $binary = $command === '' ? '' : (string) strtok($command, ' ');
 $application = __DIR__.'/'.$job['base'];
+// What the front controller and the server steps cannot do without.
+$needed = ['chmod', 'clearstatcache', 'copy', 'file_get_contents', 'file_put_contents', 'filemtime', 'filesize', 'flock',
+    'fopen', 'fwrite', 'fseek', 'glob', 'gzdecode', 'hash_file', 'header_remove', 'ini_set', 'mkdir', 'realpath', 'rename', 'rmdir',
+    'scandir', 'touch', 'unlink'];
+$missing = array_values(array_filter($needed, function ($name) use ($usable) {
+    return ! $usable($name);
+}));
 $sqlite = class_exists('SQLite3') ? SQLite3::version() : null;
 $free = $usable('disk_free_space') ? @disk_free_space(__DIR__) : false;
 
@@ -57,7 +64,10 @@ echo json_encode([
     'max_execution_time' => ini_get('max_execution_time'),
     'free' => $free === false ? null : $free,
     'same_user' => $sameUser,
+    // The folder was just created over FTP: unseen here means open_basedir keeps PHP out.
+    'visible' => @is_dir($application),
     'application_writable' => @is_dir($application) && @is_writable($application),
+    'missing' => $missing,
     'proc_open' => $usable('proc_open'),
     'symlink' => $usable('symlink'),
     'sendmail' => $binary !== '' && @is_executable($binary) ? $binary : null,

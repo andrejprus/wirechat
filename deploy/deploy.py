@@ -13,7 +13,9 @@ DEPLOY_ALLOW_KNOWN_PASSWORD from the environment.
 What is on the server afterwards: the web folder of the site holds public/ with a front
 controller of its own, the application lives above or beside it behind rules that refuse
 every request. Data (.env, keys/, storage/app, the database) is sent once, when the server
-has no database, and never again.
+has no database, and never again: .deploy/seeded.json on this Mac remembers that it was.
+A folder of the hosting that no deploy has set up is only used when nothing in it could be
+damaged.
 """
 from __future__ import annotations
 
@@ -52,7 +54,15 @@ TEMPLATES = ROOT / 'deploy' / 'server'
 DATABASE = ROOT / 'database' / 'database.sqlite'
 IDENTITY = ROOT / 'storage' / 'app' / 'private' / 'android' / 'identity.key'
 ENVKIT = Path.home() / 'Library' / 'Application Support' / 'envkit'
+SEEDED = WORK / 'seeded.json'
 MIB = 1 << 20
+
+# Stands in the .htaccess of every application folder a deploy has set up.
+APPLICATION_MARKER = b'wc-deploy: nothing in the application folder is served'
+# What a folder that no deploy has set up may hold and still be taken: our own, or the hosting's.
+APPLICATION_LEFTOVERS = {'.deploy', '.ftpquota'}
+WEB_DEFAULTS = {'.DS_Store', '.ftpquota', '.htaccess', '.user.ini', '.well-known', 'cgi-bin', 'error_log', 'php.ini',
+                'wirechat-app'}
 
 # The files a deploy writes itself. They do not make the tree "unfinished".
 BUILT_BY_DEPLOY = {'android/version', 'android/release.json', 'android/apk/Wirechat.apk'}
@@ -144,7 +154,7 @@ def report(problem: Stop) -> None:
     show(f'ОШИБКА: {problem.ru}\nERROR:  {problem.en}')
 
 
-SIGNALS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
+SIGNALS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT)
 
 
 def interrupt(signum, frame):
@@ -530,7 +540,9 @@ def rehearse(settings: Settings, files: dict) -> None:
                    '$_POST = ["token" => $argv[1], "step" => $argv[2], "index" => $argv[3]]; require "runner.php";')
         steps = [('code', part) for part in range(len(pack.members))] + [('maintenance', 0), ('swap', 0)]
         for step, index in steps:
-            answer = run([TOOLS['php'], '-r', request, '--', token, step, index], what, cwd=web, quiet=True)
+            # As on a host that has switched off what the script can live without.
+            answer = run([TOOLS['php'], '-d', 'disable_functions=ignore_user_abort,set_time_limit', '-r', request,
+                          '--', token, step, index], what, cwd=web, quiet=True)
             if not (Reply(200, {}, answer).json() or {}).get('ok'):
                 note(answer.decode('utf-8', 'replace')[-500:])
                 raise Stop(f'Передайте разработчику deploy.log: серверный шаг «{step}» не работает.',
@@ -716,6 +728,14 @@ class Remote:
     def folders(self, path: str) -> list:
         return sorted(name for name, kind in self.entries(path).items() if kind == 'dir')
 
+    def listing(self, path: str):
+        """Every name in a folder, or None where the server will not list it: unseen is not empty."""
+        try:
+            return sorted(name for name, facts in self.live().mlsd(path)
+                          if name not in ('.', '..') and facts.get('type') not in ('cdir', 'pdir'))
+        except ftplib.error_perm:
+            return None
+
     def send(self, path: str, reader) -> int:
         ftp = self.live()
         sent = 0
@@ -769,9 +789,13 @@ class Remote:
         with contextlib.suppress(ftplib.error_perm):
             self.live().delete(path)
 
-    def chmod(self, path: str, mode: int) -> None:
-        with contextlib.suppress(ftplib.error_perm, ftplib.error_temp):
+    def chmod(self, path: str, mode: int, required: bool = False) -> None:
+        try:
             self.live().sendcmd(f'SITE CHMOD {mode:o} {path}')
+        except (ftplib.error_perm, ftplib.error_temp):
+            if required:
+                raise Stop(f'Разрешите на FTP смену прав (SITE CHMOD): не удалось закрыть от других {path}.',
+                           f'Allow changing permissions over FTP (SITE CHMOD): {path} could not be closed to others.')
 
 
 # --- the server ----------------------------------------------------------------------------
@@ -813,26 +837,49 @@ def find_web_folder(remote: Remote, settings: Settings) -> tuple:
     return web, parsedate_to_datetime(date).timestamp() - time.time() if date else 0.0
 
 
+def set_up_by_deploy(remote: Remote, folder: str) -> bool:
+    """An application folder of an earlier run. A database alone does not count: other sites have one."""
+    rules = remote.get(posixpath.join(folder, '.htaccess'))
+    return (rules is not None and APPLICATION_MARKER in rules) \
+        or remote.size(posixpath.join(folder, '.deploy/data-seeded')) is not None
+
+
+def free_to_take(remote: Remote, folder: str, expected: set) -> bool:
+    """Nothing in it that a deploy could write over: it is absent, or holds only what is expected."""
+    if not remote.is_folder(folder):
+        return True
+    # Asked for by name too: a listing may leave out the files that begin with a dot.
+    if remote.size(posixpath.join(folder, '.htaccess')) is not None:
+        return False
+    names = remote.listing(folder)
+    return names is not None and all(name in expected or name.endswith('.wc-up') for name in names)
+
+
 def choose_application_folder(remote: Remote, web: str) -> str:
+    """Only reads. An installation stays where it is; otherwise the first folder that may be taken."""
     home = remote.home
     parent = posixpath.dirname(web)
     public = posixpath.basename(web) == 'public' and web != home
     others = {'public_html', 'www', 'htdocs', 'httpdocs', 'domains'}
-    if public and not (parent == home and others & set(remote.folders(home))):
-        chosen = parent
-    else:
-        chosen = posixpath.join(home if web != home else web, 'wirechat-app')
-    # An installation that already holds data stays where it is.
-    places = {chosen, posixpath.join(home, 'wirechat-app'), posixpath.join(web, 'wirechat-app')}
-    if public:
-        places.add(parent)
-    installed = [place for place in sorted(places)
+    wanted = [parent] if public and not (parent == home and others & set(remote.folders(home))) else []
+    wanted += [posixpath.join(home if web != home else web, 'wirechat-app'), posixpath.join(web, 'wirechat-app')]
+    wanted = list(dict.fromkeys(wanted))
+    ours = [place for place in dict.fromkeys(wanted + ([parent] if public else [])) if set_up_by_deploy(remote, place)]
+    installed = [place for place in ours
                  if remote.size(posixpath.join(place, 'database/database.sqlite')) is not None]
     if len(installed) > 1:
         names = ', '.join(installed)
         raise Stop(f'Оставьте на сервере одну установку: базы найдены в нескольких папках ({names}).',
                    f'Keep one installation on the server: databases were found in several folders ({names}).')
-    return installed[0] if installed else chosen
+    if installed or ours:
+        return (installed or ours)[0]
+    for folder in wanted:
+        expected = APPLICATION_LEFTOVERS | ({posixpath.basename(web)} if folder == parent else set())
+        if free_to_take(remote, folder, expected):
+            return folder
+    names = ', '.join(wanted)
+    raise Stop(f'Освободите на хостинге папку для приложения ({names}): в них чужие файлы.',
+               f'Empty a folder for the application on the hosting ({names}): they hold other files.')
 
 
 def outside_own_block(htaccess: str) -> str:
@@ -856,11 +903,26 @@ def foreign_rules(htaccess: str) -> list:
 def guard_web_folder(remote: Remote, web: str) -> None:
     index = remote.get(posixpath.join(web, 'index.php'))
     rules = (remote.get(posixpath.join(web, '.htaccess')) or b'').decode('utf-8', 'replace')
-    foreign = index is not None and b'wc-deploy' not in index and b'Front controller of the application' not in index
+    front = index is not None and (b'wc-deploy' in index or b'Front controller of the application' in index)
+    foreign = index is not None and not front
     foreign = foreign or ('wc-deploy' not in rules and bool(foreign_rules(rules)))
     if foreign or remote.size(posixpath.join(web, 'wp-config.php')) is not None:
         raise Stop(f'Освободите папку сайта {web}: в ней файлы другого сайта (index.php или .htaccess).',
                    f'Empty the web folder {web}: it holds another site\'s files (index.php or .htaccess).')
+    if front or 'wc-deploy' in rules:
+        return
+    # Never deployed to: its js/, vendor/ and brand/ would be replaced, so a static site must not be there.
+    names = remote.listing(web)
+    if names is None:
+        raise Stop(f'Разрешите FTP-аккаунту читать список файлов папки сайта {web}.',
+                   f'Allow the FTP account to list the files of the web folder {web}.')
+    others = [name for name in names
+              if name not in WEB_DEFAULTS and not name.startswith(('wc-run-', 'wc-canary-'))
+              and not name.endswith('.wc-up')]
+    if others:
+        found = ', '.join(others[:8]) + (f' (+{len(others) - 8})' if len(others) > 8 else '')
+        raise Stop(f'Очистите в панели хостинга папку сайта {web}: в ней уже есть файлы ({found}).',
+                   f'Empty the web folder {web} in the hosting panel: it already holds files ({found}).')
 
 
 def php_bytes(value: str) -> int:
@@ -1045,9 +1107,15 @@ def judge_host(host: dict, needed: set, space: int) -> None:
                 'let PHP see HTTPS (it does not: a proxy sits in front of the server)')
     if not host['webp']:
         problem('включите в gd поддержку WebP', 'enable WebP in gd')
+    if host['missing']:
+        names = ', '.join(host['missing'])
+        problem(f'включите функции PHP {names}', f'enable the PHP functions {names}')
     if not host['same_user']:
         problem('настройте PHP на запуск от имени вашего аккаунта', 'make PHP run as your account')
-    elif not host['application_writable']:
+    if not host['visible']:
+        problem('разрешите PHP видеть папку приложения (open_basedir)',
+                'let PHP see the application folder (open_basedir)')
+    elif host['same_user'] and not host['application_writable']:
         problem('разрешите PHP писать в папку приложения', 'let PHP write into the application folder')
     if host['free'] is not None and host['free'] < space:
         problem(f'освободите место: нужно {space // MIB} МБ', f'free some space: {space // MIB} MB are needed')
@@ -1055,12 +1123,17 @@ def judge_host(host: dict, needed: set, space: int) -> None:
         raise Stop('На хостинге ' + '; '.join(ru) + '.', 'On the hosting ' + '; '.join(en) + '.')
 
 
+def server_mailer(host: dict):
+    """The sendmail program of the host, where PHP may start it; without one, mail goes to the log."""
+    return host['sendmail'] if host['proc_open'] else None
+
+
 def server_env(settings: Settings, local: dict, host: dict) -> bytes:
     """The settings of the server, written on the first deploy only. Kept in memory until sent."""
     name = urlsplit(settings.site).netloc
     lines = ['# Written by deploy/deploy.py on the first deploy. Later deploys never change it.']
     lines += [f'{key}={local[key]}' for key in COPIED_SETTINGS if key in local]
-    mail = host['sendmail'] if host['proc_open'] else None
+    mail = server_mailer(host)
     generated = {
         'APP_ENV': 'production', 'APP_DEBUG': 'false', 'APP_URL': settings.site,
         'SESSION_DRIVER': 'database', 'SESSION_SECURE_COOKIE': 'true', 'CACHE_STORE': 'file',
@@ -1187,13 +1260,25 @@ def lift_maintenance() -> None:
     marker = WORK / 'local-down'
     if not marker.exists():
         return
-    subprocess.run([TOOLS['php'], 'artisan', 'up'], cwd=str(ROOT), env=child_env(), stdin=subprocess.DEVNULL,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, timeout=120)
+    if 'php' in TOOLS:
+        try:
+            subprocess.run([TOOLS['php'], 'artisan', 'up'], cwd=str(ROOT), env=child_env(), stdin=subprocess.DEVNULL,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, timeout=120)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            note(f'artisan up: {type(error).__name__}')
     if (ROOT / 'storage' / 'framework' / 'down').exists():
         report(Stop('Выполните php artisan up: сайт на этом Mac остался в режиме обслуживания.',
                     'Run php artisan up: the site on this Mac is still in maintenance mode.'))
     else:
         marker.unlink()
+
+
+def reopen_this_mac() -> None:
+    """Before anything else: a run that was killed must not leave the site here closed."""
+    # A tool that is missing is reported by the gates; PHP alone is enough to reopen.
+    with contextlib.suppress(Stop):
+        find_tools()
+    lift_maintenance()
 
 
 @contextlib.contextmanager
@@ -1227,13 +1312,20 @@ def frozen_database():
         with undisturbed():
             # The order matters: SQLite's locks belong to the process, and closing the plain
             # descriptor first would drop them while the connection still counts on them.
-            if connection is not None:
-                if connection.in_transaction:
-                    connection.execute('ROLLBACK')
-                connection.close()
-            if descriptor is not None:
-                os.close(descriptor)
-            lift_maintenance()
+            # Each step happens even when the one before it fails.
+            try:
+                if connection is not None:
+                    try:
+                        if connection.in_transaction:
+                            connection.execute('ROLLBACK')
+                    finally:
+                        connection.close()
+            finally:
+                try:
+                    if descriptor is not None:
+                        os.close(descriptor)
+                finally:
+                    lift_maintenance()
 
 
 def database_chunks(descriptor: int, size: int, checksum):
@@ -1301,6 +1393,38 @@ def clear_leftovers(remote: Remote, web: str, app: str) -> None:
             remote.delete(posixpath.join(app, '.deploy', name))
 
 
+def seeded_before(settings: Settings):
+    """The folder an earlier run of this Mac filled with data for this site, or None."""
+    if not SEEDED.is_file():
+        return None
+    try:
+        record = json.loads(SEEDED.read_text(encoding='utf-8'))
+        return record['application'] if record['site'] == settings.site else None
+    except (ValueError, KeyError, TypeError):
+        return '?'
+
+
+def record_seeding(settings: Settings, app: str) -> None:
+    record = {'site': settings.site, 'application': app, 'date': time.strftime('%Y-%m-%d')}
+    SEEDED.write_text(json.dumps(record), encoding='utf-8')
+
+
+def prepare_host(remote: Remote, settings: Settings, web: str, app: str, skew: float) -> tuple:
+    """The application folder, its access rules and what the host says about them."""
+    base = posixpath.relpath(app, web)
+    if app == web or not re.fullmatch(r'[A-Za-z0-9._/-]+', base):
+        raise Stop('Переименуйте папки на хостинге: в пути есть пробелы или особые знаки.',
+                   'Rename the folders on the hosting: the path has spaces or unusual characters.')
+    note(f'web folder {web}, application folder {app}')
+    remote.make_folders(posixpath.join(app, '.deploy'))
+    clear_leftovers(remote, web, app)
+    # The access rules first: the web folder's, then the application's own refusal.
+    write_web_rules(remote, web, app)
+    remote.put(posixpath.join(app, '.htaccess'), (TEMPLATES / 'app.htaccess').read_bytes())
+    check_rules_accepted(remote, settings, web)
+    return base, ask_host(remote, settings, web, base, skew)
+
+
 def upload_application(settings: Settings, files: dict, local: dict, key_file: str) -> None:
     say('Подключаюсь к хостингу по FTPS…', 'Connecting to the hosting over FTPS…')
     remote = Remote(settings)
@@ -1309,25 +1433,28 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
         remote.connect()
         say('Ищу папку сайта и проверяю хостинг…', 'Finding the web folder and checking the host…')
         web, skew = find_web_folder(remote, settings)
+        # Both only read: nothing is written before the two folders are known to be free.
         app = choose_application_folder(remote, web)
-        base = posixpath.relpath(app, web)
-        if app == web or not re.fullmatch(r'[A-Za-z0-9._/-]+', base):
-            raise Stop('Переименуйте папки на хостинге: в пути есть пробелы или особые знаки.',
-                       'Rename the folders on the hosting: the path has spaces or unusual characters.')
-        note(f'web folder {web}, application folder {app}')
         guard_web_folder(remote, web)
-        remote.make_folders(posixpath.join(app, '.deploy'))
-        clear_leftovers(remote, web, app)
         seeded = remote.size(posixpath.join(app, 'database/database.sqlite')) is not None
-        if not seeded and remote.size(posixpath.join(app, '.deploy/data-seeded')) is not None:
+        if seeded:
+            record_seeding(settings, app)
+        elif remote.size(posixpath.join(app, '.deploy/data-seeded')) is not None:
             raise Stop(f'Верните базу на сервере ({app}/database): она была отправлена раньше и пропала.',
                        f'Restore the database on the server ({app}/database): it was sent before and is gone.')
+        elif (before := seeded_before(settings)) is not None:
+            raise Stop(f'Верните на хостинге установку в папке {before}: данные туда уже отправлены. Если их там '
+                       f'действительно больше нет, удалите .deploy/seeded.json и запустите снова.',
+                       f'Restore the installation in {before} on the hosting: the data was sent there already. If it '
+                       f'is really gone, delete .deploy/seeded.json and run it again.')
 
-        # The access rules first: the web folder's, then the application's own refusal.
-        write_web_rules(remote, web, app)
-        remote.put(posixpath.join(app, '.htaccess'), (TEMPLATES / 'app.htaccess').read_bytes())
-        check_rules_accepted(remote, settings, web)
-        host = ask_host(remote, settings, web, base, skew)
+        base, host = prepare_host(remote, settings, web, app, skew)
+        inside = posixpath.join(web, 'wirechat-app')
+        # PHP kept to the web folder (open_basedir) sees an application only inside it.
+        if not host['visible'] and not seeded and app != inside \
+                and (set_up_by_deploy(remote, inside) or free_to_take(remote, inside, APPLICATION_LEFTOVERS)):
+            app = inside
+            base, host = prepare_host(remote, settings, web, app, skew)
         space = 200 * MIB
         if not seeded:
             # The transport archives and what is unpacked from them lie side by side for a while.
@@ -1336,6 +1463,9 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
         write_web_rules(remote, web, app, host)
         say('Проверяю, что секреты будут закрыты от интернета…', 'Proving that secrets will be out of reach…')
         prove_closed(remote, settings, web, app)
+        # The archives hold secrets and keep the server's own mode until each has arrived: nobody else
+        # may even enter their folder. After the proof above, which the rules alone must pass.
+        remote.chmod(posixpath.join(app, '.deploy'), 0o700, required=not seeded)
 
         if not seeded and key_file:
             existing = remote.get(posixpath.join(app, key_file))
@@ -1383,14 +1513,16 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
             for index in range(len(job['database']['members'])):
                 runner.step('database', index)
             runner.step('database-finish')
+            record_seeding(settings, app)
         answer = runner.step('finish', retries=0)
         sent.clear()
         if 'storage-link' in answer.get('notes', []):
             say('ВНИМАНИЕ: хостинг не дает создать ссылку storage, картинки оформления не откроются.',
                 'WARNING: the host refuses the storage link, branding pictures will not open.')
-        if job['files'] and host['sendmail'] is None:
-            say('ВНИМАНИЕ: почты на хостинге нет; впишите SMTP в .env на сервере и запустите deploy еще раз.',
-                'WARNING: no mail on the host; put SMTP into the server .env and deploy again.')
+        if job['files'] and not server_mailer(host):
+            say('ВНИМАНИЕ: почту хостинга PHP использовать не может; впишите SMTP в .env на сервере и запустите '
+                'deploy еще раз.',
+                'WARNING: PHP cannot send mail on this host; put SMTP into the server .env and deploy again.')
 
         say('Проверяю сайт…', 'Checking the site…')
         check_health(settings)
@@ -1525,6 +1657,7 @@ def gates(settings: Settings) -> tuple:
 
 
 def check(settings: Settings) -> int:
+    reopen_this_mac()
     problems, _ = gates(settings)
     if {'git', 'php', 'node', 'composer'} <= set(TOOLS):
         say('Собираю серверный пакет в .deploy/…', 'Building the server package in .deploy/…')
@@ -1546,11 +1679,7 @@ def check(settings: Settings) -> int:
 
 
 def deploy(settings: Settings) -> int:
-    # First of all: a run that was killed must not leave the site here closed. Missing tools are
-    # reported by the gates below.
-    with contextlib.suppress(Stop):
-        find_tools()
-        lift_maintenance()
+    reopen_this_mac()
     problems, results = gates(settings)
     if problems:
         show(f'\nНичего не отправлено. Нужно исправить / Nothing was sent. To fix: {len(problems)}')
