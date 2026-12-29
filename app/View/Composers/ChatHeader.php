@@ -48,6 +48,8 @@ class ChatHeader extends Composer
                 : $conversation->withoutRelations()->setRelation('participants', new Collection([$participant]))),
             'hasMessageRequests' => $hasMessageRequests,
             'hasActiveMessageRequest' => $hasActiveMessageRequest,
+            // Clear and Delete are offered only where the chat would accept them.
+            'removableChat' => Access::removableChat($conversation),
             'conversationActionId' => (string) $conversation->id,
             'chatsRoute' => $panel->chatsRouteIfRegistered(),
             'muteDurations' => Mute::DURATIONS,

@@ -158,7 +158,8 @@ class Info extends ModalComponent
     /** @return list<array{action: string, label: string, confirm: string, helper: ?string, icon: mixed, iconAttributes: mixed}> */
     protected function dangerActions(): array
     {
-        if (! $this->panel()->hasDeleteChatAction()) {
+        // A request can be waiting on a panel that shows none: no button that only refuses.
+        if (! $this->panel()->hasDeleteChatAction() || ! Access::removableChat($this->conversation)) {
             return [];
         }
 

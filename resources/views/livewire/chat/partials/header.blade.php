@@ -188,7 +188,7 @@
                         @endif
 
 
-                        @if (!$conversation->isGroup() && ! $hasActiveMessageRequest)
+                        @if ($removableChat)
                             @if($this->panel()->hasClearChatAction())
                             <x-wirechat::dropdown-item dusk="clear-chat-action" wire:click="clearConversation" data-wc-danger wire:confirm="{{ __('wirechat::chat.actions.clear_chat.confirmation_message') }}">
                                 <x-wirechat::glyph name="broom" />
