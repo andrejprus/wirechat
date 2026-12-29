@@ -117,6 +117,7 @@ use Wirechat\Wirechat\View\Composers\AttachmentBubble;
 use Wirechat\Wirechat\View\Composers\AudioPlayer;
 use Wirechat\Wirechat\View\Composers\ChatFooter;
 use Wirechat\Wirechat\View\Composers\ChatHeader;
+use Wirechat\Wirechat\View\Composers\ChatListResults;
 use Wirechat\Wirechat\View\Composers\ChatMenu;
 use Wirechat\Wirechat\View\Composers\ChatsHeader;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
@@ -513,6 +514,7 @@ class WirechatServiceProvider extends ServiceProvider
             'chats.partials.header' => ChatsHeader::class,
             'chats.partials.chat-menu' => ChatMenu::class,
             'chats.partials.list' => ConversationList::class,
+            'chats.partials.results' => ChatListResults::class,
             'chats.partials.rows' => ConversationList::class,
             'presence' => PresenceConfig::class,
             'scripts' => AssetUrls::class,

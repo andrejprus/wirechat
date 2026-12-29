@@ -37,6 +37,7 @@ use Wirechat\Wirechat\Support\MarkedUnread;
 use Wirechat\Wirechat\Support\Mute;
 use Wirechat\Wirechat\Support\ParticipantChannel;
 use Wirechat\Wirechat\Ui\Presenters\ChatListHeaderPresenter;
+use Wirechat\Wirechat\Ui\Presenters\ChatListPresenter;
 use Wirechat\Wirechat\View\Composers\ChatsHeader;
 use Wirechat\Wirechat\View\Composers\ConversationList;
 
@@ -1158,11 +1159,7 @@ class Chats extends Component
     /** @return array{searchUrl: string, chatUrl: string, isWidget: bool} */
     protected function messageSearchData(): array
     {
-        return [
-            'searchUrl' => route('wirechat.search.'.$this->panel()->getId(), [], false),
-            'chatUrl' => $this->panel()->chatUrl('__chat__', false),
-            'isWidget' => $this->isWidget(),
-        ];
+        return app(ChatListPresenter::class)->messageSearch($this->panel(), $this->isWidget());
     }
 
     protected function liveScopes(): array
