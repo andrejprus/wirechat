@@ -3,15 +3,13 @@
 namespace Wirechat\Wirechat\Events;
 
 use Illuminate\Broadcasting\InteractsWithSockets;
-use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\Attributes\Backoff;
 use Illuminate\Queue\Attributes\Tries;
 use Illuminate\Queue\InteractsWithQueue;
-use Throwable;
-use Wirechat\Wirechat\Jobs\Support\QueueFailure;
+use Wirechat\Wirechat\Events\Concerns\BroadcastsToConversation;
 use Wirechat\Wirechat\Traits\InteractsWithPanel;
 
 /**
@@ -21,6 +19,7 @@ use Wirechat\Wirechat\Traits\InteractsWithPanel;
 #[Backoff(2, 5)]
 class PinsUpdated implements ShouldBroadcast
 {
+    use BroadcastsToConversation;
     use Dispatchable, InteractsWithQueue, InteractsWithSockets, Queueable;
     use InteractsWithPanel;
 
@@ -29,27 +28,6 @@ class PinsUpdated implements ShouldBroadcast
         $this->resolvePanel($panel);
 
         $this->onQueue($this->getPanel()->getMessagesQueue());
-    }
-
-    /**
-     * Get the channels the event should broadcast on.
-     *
-     * @return array<int, PrivateChannel>
-     */
-    #[\Override]
-    public function broadcastOn(): array
-    {
-        $panelId = $this->getPanel()->getId();
-
-        return [new PrivateChannel("{$panelId}.conversation.{$this->conversationId}")];
-    }
-
-    /**
-     * The name of the queue on which to place the broadcasting job.
-     */
-    public function broadcastQueue(): string
-    {
-        return $this->getPanel()->getMessagesQueue();
     }
 
     /**
@@ -64,14 +42,15 @@ class PinsUpdated implements ShouldBroadcast
         ];
     }
 
-    /**
-     * @return void
-     */
-    public function failed(?Throwable $exception)
+    private function broadcastConversationId(): int|string
     {
-        QueueFailure::log($this, $exception, [
+        return $this->conversationId;
+    }
+
+    private function failureContext(): array
+    {
+        return [
             'conversation_id' => $this->conversationId,
-            'panel' => $this->panel,
-        ]);
+        ];
     }
 }

@@ -7,12 +7,14 @@ use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
+use Wirechat\Wirechat\Events\Concerns\BroadcastsOnMessagesQueue;
 use Wirechat\Wirechat\Helpers\MorphClassResolver;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Traits\InteractsWithPanel;
 
 class MessageDeleted implements ShouldBroadcastNow
 {
+    use BroadcastsOnMessagesQueue;
     use Dispatchable, InteractsWithSockets, SerializesModels;
     use InteractsWithPanel;
 
@@ -50,14 +52,6 @@ class MessageDeleted implements ShouldBroadcastNow
         return array_map(function ($channelName) {
             return new PrivateChannel($channelName);
         }, $channels);
-    }
-
-    /**
-     * The name of the queue on which to place the broadcasting job.
-     */
-    public function broadcastQueue(): string
-    {
-        return $this->getPanel()->getMessagesQueue();
     }
 
     /**

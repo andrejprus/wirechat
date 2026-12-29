@@ -4,7 +4,6 @@ namespace Wirechat\Wirechat\Events;
 
 use Carbon\Carbon;
 use Illuminate\Broadcasting\InteractsWithSockets;
-use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
@@ -12,8 +11,7 @@ use Illuminate\Queue\Attributes\Backoff;
 use Illuminate\Queue\Attributes\Tries;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Throwable;
-use Wirechat\Wirechat\Jobs\Support\QueueFailure;
+use Wirechat\Wirechat\Events\Concerns\BroadcastsToConversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Traits\InteractsWithPanel;
 
@@ -21,6 +19,7 @@ use Wirechat\Wirechat\Traits\InteractsWithPanel;
 #[Backoff(2, 5)]
 class MessageCreated implements ShouldBroadcast
 {
+    use BroadcastsToConversation;
     use Dispatchable, InteractsWithQueue,InteractsWithSockets, Queueable ,SerializesModels;
     use InteractsWithPanel;
 
@@ -35,38 +34,12 @@ class MessageCreated implements ShouldBroadcast
         $this->onQueue($this->getPanel()->getMessagesQueue());
     }
 
-    /**
-     * Get the channels the event should broadcast on.
-     *
-     * @return array<int, PrivateChannel>
-     */
-    #[\Override]
-    public function broadcastOn(): array
-    {
-        $channels = [];
-
-        $panelId = $this->getPanel()->getId();
-        $channels[] = "$panelId.conversation.{$this->message->conversation_id}";
-
-        return array_map(function ($channelName) {
-            return new PrivateChannel($channelName);
-        }, $channels);
-    }
-
     public function broadcastWhen(): bool
     {
         // Check if the message is not older than 1 minutes
         $isNotExpired = Carbon::parse($this->message->created_at)->gt(Carbon::now()->subMinute());
 
         return $isNotExpired;
-    }
-
-    /**
-     * The name of the queue on which to place the broadcasting job.
-     */
-    public function broadcastQueue(): string
-    {
-        return $this->getPanel()->getMessagesQueue();
     }
 
     /**
@@ -85,15 +58,16 @@ class MessageCreated implements ShouldBroadcast
         ];
     }
 
-    /**
-     * @return void
-     */
-    public function failed(?Throwable $exception)
+    private function broadcastConversationId(): int|string|null
     {
-        QueueFailure::log($this, $exception, [
+        return $this->message->conversation_id;
+    }
+
+    private function failureContext(): array
+    {
+        return [
             'message_id' => $this->message->getKey(),
             'conversation_id' => $this->message->conversation_id,
-            'panel' => $this->panel,
-        ]);
+        ];
     }
 }
