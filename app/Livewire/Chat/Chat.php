@@ -22,6 +22,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Wirechat\Wirechat\Actions\Chats\MuteChat;
 use Wirechat\Wirechat\Actions\Chats\OpenPrivateChat;
 use Wirechat\Wirechat\Actions\Chats\RemoveChat;
+use Wirechat\Wirechat\Actions\Groups\LeaveGroup;
 use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Actions\Messages\ToggleReaction;
 use Wirechat\Wirechat\Enums\WriteState;
@@ -533,19 +534,7 @@ class Chat extends Component
 
     public function exitConversation()
     {
-        abort_unless(auth()->check(), 401);
-
-        $auth = $this->auth;
-
-        // make sure conversation is neigher self nor private
-
-        abort_unless($this->conversation->isGroup(), 403, __('wirechat::chat.messages.cannot_exit_self_or_private_conversation'));
-
-        // make sure owner if group cannot be removed from chat
-        abort_if($auth->isOwnerOf($this->conversation), 403, __('wirechat::chat.messages.owner_cannot_exit_conversation'));
-
-        // delete conversation
-        $auth->exitConversation($this->conversation);
+        app(LeaveGroup::class)->handle($this->auth, $this->conversation);
 
         $this->notifyDone(__('wirechat::toasts.chat_left'));
 
