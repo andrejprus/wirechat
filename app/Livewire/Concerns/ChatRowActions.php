@@ -3,12 +3,12 @@
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
 use Illuminate\Database\Eloquent\Model;
-use Wirechat\Wirechat\Enums\WaitingReplyDelay;
-use Wirechat\Wirechat\Facades\Wirechat;
+use Illuminate\Support\Collection;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Services\AwaitingReply;
 use Wirechat\Wirechat\Services\ChatArchive;
 use Wirechat\Wirechat\Services\ChatLocks;
+use Wirechat\Wirechat\Services\ChatRowMenu;
 use Wirechat\Wirechat\Services\ContactLists;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Mute;
@@ -56,16 +56,7 @@ trait ChatRowActions
     /** @return list<array{id: int, icon: string, name: string, depth: int, in: bool}> */
     private function chatMenuLists(Conversation $chat): array
     {
-        $lists = app(ContactLists::class);
-        $holding = $lists->holding($this->viewer(), $this->contactLists, $chat);
-
-        return array_map(fn (array $row): array => [
-            'id' => $row['list']->getKey(),
-            'icon' => (string) $row['list']->icon,
-            'name' => $row['list']->name,
-            'depth' => $row['depth'],
-            'in' => in_array($row['list']->getKey(), $holding, true),
-        ], $lists->tree($this->contactLists));
+        return app(ChatRowMenu::class)->lists($this->viewer(), $this->contactLists, $chat);
     }
 
     public function markChatRead(mixed $id): void
@@ -142,13 +133,6 @@ trait ChatRowActions
         $this->notifyDone(__('wirechat::toasts.reply_dismissed'));
     }
 
-    private function waitsForReply(Conversation $chat): bool
-    {
-        $delay = WaitingReplyDelay::from(Wirechat::settings($this->viewer())->waiting_reply_after)->seconds();
-
-        return $delay !== null && app(AwaitingReply::class)->due($this->viewer(), $delay, now(), $chat->getKey())['ids'] !== [];
-    }
-
     public function clearChat(mixed $id): mixed
     {
         $chat = $this->chatFor($id, 'clear');
@@ -197,51 +181,13 @@ trait ChatRowActions
         abort_unless(auth()->check(), 401);
         abort_unless(Access::panel($this->auth, $this->panel()), 403);
 
-        if (! is_int($id) && ! is_string($id)) {
-            return null;
-        }
-
-        $chat = Wirechat::conversationModelClass()::query()->find($id);
-
-        return $chat && $this->auth->belongsToConversation($chat) && Access::conversation($this->auth, 'viewChat', $chat) ? $chat : null;
+        return app(ChatRowMenu::class)->find($this->viewer(), $id);
     }
 
     /** @return list<string> */
     protected function chatMenuActions(Conversation $chat): array
     {
-        $panel = $this->panel();
-        $own = Access::removableChat($chat);
-        $participant = $chat->participant($this->auth);
-        // Nothing to mute in a chat with oneself or while a request waits.
-        $member = $chat->isSelf() || ($chat->isPrivate() && $chat->hasActiveMessageRequest()) ? null : $participant;
-        $muted = $member !== null && Mute::active($member->muted_until);
-        $unread = $panel->hasUnreadIndicator()
-            && ($participant?->marked_unread_at !== null || $this->auth->getUnreadCount($chat) > 0);
-        $locks = app(ChatLocks::class);
-        $locked = $locks->has($chat->getKey(), $this->auth);
-        // Nothing reads or destroys a chat behind a PIN that was not entered.
-        $open = ! $locks->isClosed($chat->getKey(), $this->auth);
-
-        return array_keys(array_filter([
-            'open' => true,
-            'noreply' => $participant !== null && $this->waitsForReply($chat),
-            'read' => $open && $unread,
-            'unread' => $panel->hasUnreadIndicator() && $participant !== null && ! $unread,
-            'search' => $open && $panel->hasMessageSearch(),
-            'info' => $open && ($chat->isGroup() || ! $chat->hasActiveMessageRequest()),
-            'pin' => $participant !== null && ($locked || ($panel->hasChatLocks() && $locks->ready())),
-            'lock' => $locked && $open,
-            'mute' => $member !== null && ! $muted,
-            'unmute' => $muted,
-            // Only a group has mentions to say something about.
-            'mentions' => $chat->isGroup() && $member !== null && ! $muted,
-            'lists' => $participant !== null && $panel->hasContactLists() && $this->contactLists->isNotEmpty(),
-            'archive' => $participant !== null && $panel->hasChatArchive() && $participant->archived_at === null,
-            'unarchive' => $participant !== null && $panel->hasChatArchive() && $participant->archived_at !== null,
-            'clear' => $open && $own && $panel->hasClearChatAction(),
-            'delete' => $open && $own && $panel->hasDeleteChatAction(),
-            'leave' => $open && $chat->isGroup() && ! $this->auth->isOwnerOf($chat),
-        ]));
+        return app(ChatRowMenu::class)->actions($this->panel(), $this->viewer(), $chat, fn (): Collection => $this->contactLists);
     }
 
     private function chatFor(mixed $id, string $action): Conversation
