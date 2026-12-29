@@ -25,7 +25,8 @@ use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Models\Attachment;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Models\MessageRequest;
-use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Services\Posting;
 use Wirechat\Wirechat\Support\AttachmentMeta;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\MediaOptimizer;
@@ -227,20 +228,11 @@ trait SendsMessages
 
     private function authorizeSend(): void
     {
-        abort_unless(auth()->check(), 401);
-        abort_unless($this->authParticipant !== null, 403, __('wirechat::chat.message_request.messages.accept_required'));
-
-        if ($this->conversation->isPrivate() && $this->receiver instanceof Model) {
-            abort_unless($this->canSendMessage(), 403, __('wirechat::errors.cannot_message_user'));
-        }
-
-        // Membership, role and group settings may have changed since the chat was opened.
-        $this->authParticipant = $this->resolvePostingParticipant();
-
-        if ($this->replyMessage !== null) {
-            abort_unless($this->panel()->hasMessageReplyAction()
-                && Access::message($this->auth, 'reply', $this->replyMessage, $this->conversation, $this->authParticipant), 403);
-        }
+        $this->authParticipant = app(Posting::class)->authorizeSend(
+            $this->panel(), $this->auth, $this->conversation, $this->authParticipant, $this->receiver, $this->replyMessage,
+            fn (): bool => $this->canSendMessage(),
+            fn (Participant $participant): bool => $this->canPostMessages($participant),
+        );
     }
 
     /**
@@ -407,16 +399,13 @@ trait SendsMessages
 
     private function reservePendingSlots(MessageRequest $request, int $count): bool
     {
-        $limit = $this->conversation->pendingMessageLimit($this->panel());
+        $refusal = app(Posting::class)->reservePending($this->panel(), $this->conversation, $request, $count);
 
-        if ($request->reservePendingMessages($count, $limit)) {
+        if ($refusal === null) {
             return true;
         }
 
-        $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: __('wirechat::chat.message_request.messages.pending_limit', [
-            'limit' => $limit,
-            'remaining' => max(0, $limit - $request->usedPendingMessages()),
-        ]));
+        $this->dispatch('wirechat-toast', type: ToastType::Warning->value, message: $refusal);
 
         return false;
     }

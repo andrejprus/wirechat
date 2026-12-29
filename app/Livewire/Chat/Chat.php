@@ -575,16 +575,7 @@ class Chat extends Component
 
     protected function rateLimit()
     {
-        $perMinute = max(1, (int) config('wirechat.messages_per_minute', 60));
-        // Ids repeat across participant models, so the type is part of the key.
-        $key = 'send-message:'.auth()->user()?->getMorphClass().':'.auth()->id();
-
-        if (RateLimiter::tooManyAttempts($key, $perMinute)) {
-
-            return abort(429, __('wirechat::chat.messages.rate_limit'));
-        }
-
-        RateLimiter::increment($key);
+        app(Posting::class)->countAgainstLimit(auth()->user());
     }
 
     private function notifyIncompleteAction(): void
@@ -722,14 +713,10 @@ class Chat extends Component
 
     private function resolvePostingParticipant(): Participant
     {
-        $participant = $this->conversation->participant($this->auth);
-
-        abort_unless($participant !== null && $this->canPostMessages($participant), 403);
-
-        // Honour a host policy that stops this user from writing here.
-        abort_unless(Access::conversation($this->auth, 'sendMessage', $this->conversation, $participant, $this->receiver instanceof Model ? $this->receiver : null), 403);
-
-        return $participant;
+        return app(Posting::class)->participant(
+            $this->auth, $this->conversation, $this->receiver,
+            fn (Participant $participant): bool => $this->canPostMessages($participant),
+        );
     }
 
     /**

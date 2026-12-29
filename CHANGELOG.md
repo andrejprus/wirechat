@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.28**
+**Current version 15.29**
 
 ## 2026-12-29
 
 ### Behind the scenes
 
+- **15.29** · Move the guards of a write into the posting service
 - **15.28** · Move the choice of a reply and its quote into an action
 - **15.27** · Move the note of an unsent draft into an action
 - **15.26** · Send ids in a chat row only where the the software underneath row has them
