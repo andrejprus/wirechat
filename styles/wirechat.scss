@@ -3297,9 +3297,10 @@ html[data-wc-chat-background]#{$chosen},
     }
 }
 
-/* Names declared on :root keep the root's colours below it. A widget says them again. */
+/* Names declared on :root keep the root's colours below it. A widget says again those that
+   a rule inside it reads: the tint of picked messages and the chips. */
 #{$themed-widget} {
-    @include utility-colors;
+    --color-primary-500: var(--wc-primary-500);
     @include chip-colors('light', $edge: false);
 }
 

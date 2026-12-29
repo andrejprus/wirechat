@@ -2866,29 +2866,10 @@ html[data-wc-chat-background]:not([data-wc-chat-background="default"]),
     --color-gray-950: oklch(0.141 calc(0.018 * var(--app-chroma)) var(--app-hue));
 }
 
-/* Names declared on :root keep the root's colours below it. A widget says them again. */
+/* Names declared on :root keep the root's colours below it. A widget says again those that
+     a rule inside it reads: the tint of picked messages and the chips. */
 [data-wc-widget][data-wc-chat-background]:not([data-wc-chat-background="default"]) {
-    --color-primary-50: var(--wc-primary-50);
-    --color-primary-100: var(--wc-primary-100);
-    --color-primary-200: var(--wc-primary-200);
-    --color-primary-300: var(--wc-primary-300);
-    --color-primary-400: var(--wc-primary-400);
     --color-primary-500: var(--wc-primary-500);
-    --color-primary-600: var(--wc-primary-600);
-    --color-primary-700: var(--wc-primary-700);
-    --color-primary-800: var(--wc-primary-800);
-    --color-primary-900: var(--wc-primary-900);
-    --color-primary-950: var(--wc-primary-950);
-    /* The panel colours of @wirechatStyles as utilities: bg-wc-light-primary and so on. */
-    --color-wc-brand: var(--wc-brand-primary);
-    --color-wc-light-primary: var(--wc-light-primary);
-    --color-wc-light-secondary: var(--wc-light-secondary);
-    --color-wc-light-accent: var(--wc-light-accent);
-    --color-wc-light-border: var(--wc-light-border);
-    --color-wc-dark-primary: var(--wc-dark-primary);
-    --color-wc-dark-secondary: var(--wc-dark-secondary);
-    --color-wc-dark-accent: var(--wc-dark-accent);
-    --color-wc-dark-border: var(--wc-dark-border);
     --wc-chip-surface: var(--wc-light-primary);
     --wc-chip-text: var(--color-zinc-700);
     --wc-chip-mark: var(--wc-primary-600);
