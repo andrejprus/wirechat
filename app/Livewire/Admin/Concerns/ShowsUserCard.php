@@ -7,14 +7,12 @@ use App\Admin\Device;
 use App\Admin\Refs;
 use App\Admin\RoleAssignment;
 use App\Admin\SessionRegistry;
-use App\Admin\TwoFactor;
 use App\Admin\TwoFactorSecret;
 use App\Auth\AccountName;
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
 use App\Models\UserProfile;
 use App\Moderation\AccountRequest;
-use App\Moderation\AdminNote;
 use App\Moderation\Journal;
 use App\Moderation\JournalEntry;
 use App\Moderation\Reasons;
@@ -24,7 +22,6 @@ use App\Moderation\Report;
 use App\Moderation\Restriction;
 use App\Moderation\Restrictions;
 use App\Moderation\RestrictionType;
-use App\Moderation\SecurityNotice;
 use App\Moderation\SignIn;
 use App\Moderation\SubjectType;
 use App\Moderation\ViewerZone;
@@ -34,11 +31,12 @@ use App\Services\Account\ProfileBackground;
 use App\Services\Account\ProfileDetails;
 use App\Services\Account\ProfileOptions;
 use App\Services\Account\ProfilePhoto;
+use App\Services\Admin\AccountSessions;
+use App\Services\Admin\UserCardEditor;
 use App\Services\Admin\UserDirectory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
@@ -94,7 +92,7 @@ trait ShowsUserCard
         $user = User::query()->findOrFail($this->recordId($id));
         $this->cardId = (int) $user->getKey();
         $this->failed = false;
-        $this->fill($this->cardFields($user));
+        $this->fill(app(UserCardEditor::class)->fields($user));
         $this->photo = null;
         $this->resetValidation();
     }
@@ -112,7 +110,7 @@ trait ShowsUserCard
         $this->cardId = null;
     }
 
-    public function saveCard(Journal $journal, SessionRegistry $sessions): void
+    public function saveCard(UserCardEditor $editor): void
     {
         $administrator = $this->administrator('users.edit');
         $user = $this->carded();
@@ -128,8 +126,7 @@ trait ShowsUserCard
             'tags' => ['string', 'max:300'],
         ]);
 
-        $previous = $user->email;
-        $moved = $email !== mb_strtolower($previous);
+        $moved = $email !== mb_strtolower($user->email);
 
         if ($moved) {
             // An address listed in ADMIN_EMAILS can neither be given nor taken away here.
@@ -144,59 +141,13 @@ trait ShowsUserCard
         $details = ProfileDetails::available()
             ? ProfileDetails::validate($user, array_map(static fn (mixed $value): ?string => is_string($value) ? $value : null, Arr::only($this->card, UserProfile::FIELDS)))
             : [];
-        $before = $this->cardFields($user);
 
         // Outside the transaction: a refusal stays in the journal.
         if ($moved) {
             $this->confirmPassword($administrator, $this->emailSecret, 'emailSecret', 'user_edited');
         }
 
-        $user->getConnection()->transaction(function () use ($user, $administrator, $journal, $before, $name, $email, $details, $moved): void {
-            if ($moved) {
-                // A reset link sent to the old address dies with it.
-                Password::deleteToken($user);
-                $user->forceFill(['email' => $email, 'email_verified_at' => null]);
-            }
-
-            $user->forceFill(['name' => $name])->save();
-
-            if ($details !== []) {
-                $profile = $user->profile()->first() ?? $user->profile()->make();
-                $profile->fill($details);
-
-                if ($profile->exists || array_filter($details)) {
-                    $profile->save();
-                }
-            }
-
-            AdminNote::query()->updateOrCreate(['user_id' => $user->getKey()], ['notes' => trim($this->notes) ?: null, 'tags' => trim($this->tags) ?: null]);
-
-            $after = $this->cardFields($user->unsetRelation('profile'));
-            $changed = array_keys(array_diff_assoc($after['card'], $before['card']));
-
-            foreach (['notes', 'tags'] as $field) {
-                if ($after[$field] !== $before[$field]) {
-                    $changed[] = $field;
-                }
-            }
-
-            // Only which fields: the journal cannot be corrected or erased later.
-            if ($changed !== []) {
-                $journal->record($administrator, 'user_edited', $user, null, ['fields' => $changed]);
-            }
-        });
-
-        if ($moved) {
-            SecurityNotice::send($user, $previous, 'email_changed');
-
-            if (! $user->is($administrator)) {
-                $sessions->end($user);
-                $journal->record($administrator, 'sessions_ended', $user, null, ['all' => true]);
-            }
-
-            rescue(static fn () => $user->sendEmailVerificationNotification());
-        }
-
+        $editor->save($administrator, $user, $name, $moved ? $email : null, $details, $this->notes, $this->tags);
         $this->notifyRecorded('user_edited');
     }
 
@@ -228,7 +179,7 @@ trait ShowsUserCard
     }
 
     /** A new photo is cropped to the middle square, as the owner's own editor does. */
-    public function updatedPhoto(Journal $journal): void
+    public function updatedPhoto(UserCardEditor $editor): void
     {
         $administrator = $this->administrator('users.edit');
         $user = $this->carded();
@@ -244,46 +195,43 @@ trait ShowsUserCard
         abort_unless(Storage::disk('local')->put($path, $webp), 500);
         // The upload as it arrived is not kept.
         rescue(fn () => $this->photo->delete(), report: false);
-        $this->replacePhoto($journal, $administrator, $user, $path);
+        $this->replacePhoto($editor, $administrator, $user, $path);
         $this->photo = null;
     }
 
-    public function removePhoto(Journal $journal): void
+    public function removePhoto(UserCardEditor $editor): void
     {
         $administrator = $this->administrator('users.edit');
         $user = $this->carded();
         $this->guardAccount($administrator, $user);
         abort_unless(ProfilePhoto::path($user) !== null, 404);
-        $this->replacePhoto($journal, $administrator, $user, null);
+        $this->replacePhoto($editor, $administrator, $user, null);
     }
 
     /** A status is profile text too: whoever moderates the account may take it down. */
-    public function removeStatus(Journal $journal): void
+    public function removeStatus(UserCardEditor $editor): void
     {
         $administrator = $this->administrator('users.edit');
         $user = $this->carded();
         $this->guardAccount($administrator, $user);
         abort_unless(app(Statuses::class)->of($user) !== null, 404);
 
-        $user->getConnection()->transaction(static function () use ($administrator, $user, $journal): void {
-            app(Statuses::class)->clear($user);
-            $journal->record($administrator, 'status_removed', $user);
-        });
+        $editor->removeStatus($administrator, $user);
         $this->notifyRecorded('status_removed');
     }
 
-    public function endSession(mixed $id, SessionRegistry $sessions, Journal $journal): void
+    public function endSession(mixed $id, AccountSessions $sessions): void
     {
-        $this->endSessionsOf($this->recordId($id), $sessions, $journal);
+        $this->endSessionsOf($this->recordId($id), $sessions);
     }
 
-    public function endAllSessions(SessionRegistry $sessions, Journal $journal): void
+    public function endAllSessions(AccountSessions $sessions): void
     {
-        $this->endSessionsOf(null, $sessions, $journal);
+        $this->endSessionsOf(null, $sessions);
     }
 
     /** For an owner who lost the second step. */
-    public function resetTwoFactor(Journal $journal, SessionRegistry $sessions): void
+    public function resetTwoFactor(UserCardEditor $editor): void
     {
         $administrator = $this->administrator('users.edit');
         $user = $this->carded();
@@ -291,36 +239,16 @@ trait ShowsUserCard
 
         $this->confirmPassword($administrator, $this->resetSecret, 'resetSecret', 'two_factor_reset');
 
-        $reset = $user->getConnection()->transaction(static function () use ($administrator, $user, $journal): bool {
-            if (DB::table('two_factor')->where('user_id', $user->getKey())->delete() === 0) {
-                return false;
-            }
-
-            $journal->record($administrator, 'two_factor_reset', $user);
-
-            return true;
-        });
-
-        if ($reset) {
-            RateLimiter::clear(TwoFactor::failuresKey($user));
-            SecurityNotice::send($user, $user->email, 'two_factor_reset');
-
-            if (! $user->is($administrator)) {
-                $sessions->end($user);
-                $journal->record($administrator, 'sessions_ended', $user, null, ['all' => true]);
-            }
-        }
-
+        $editor->resetTwoFactor($administrator, $user);
         $this->notifyRecorded('two_factor_reset');
     }
 
-    private function endSessionsOf(?int $id, SessionRegistry $sessions, Journal $journal): void
+    private function endSessionsOf(?int $id, AccountSessions $sessions): void
     {
         $administrator = $this->administrator('users.edit');
         $user = $this->carded();
         $this->guardAccount($administrator, $user);
-        $sessions->end($user, $id);
-        $journal->record($administrator, 'sessions_ended', $user, null, ['all' => $id === null]);
+        $sessions->end($administrator, $user, $id);
         $this->notifyRecorded('sessions_ended');
     }
 
@@ -330,16 +258,9 @@ trait ShowsUserCard
         abort_if(Gate::forUser($administrator)->denies('edit', $user), 403);
     }
 
-    private function replacePhoto(Journal $journal, User $administrator, User $user, ?string $path): void
+    private function replacePhoto(UserCardEditor $editor, User $administrator, User $user, ?string $path): void
     {
-        $old = ProfilePhoto::path($user);
-        $user->forceFill(['avatar_url' => $path])->save();
-
-        if ($old !== null && $old !== $path) {
-            ProfilePhoto::delete($old);
-        }
-
-        $journal->record($administrator, 'user_edited', $user, null, ['fields' => ['photo']]);
+        $editor->replacePhoto($administrator, $user, $path);
         $this->notifyRecorded('user_edited');
     }
 
@@ -415,20 +336,6 @@ trait ShowsUserCard
         return User::query()->findOrFail($this->cardId);
     }
 
-    /** @return array{card: array<string, string>, notes: string, tags: string} */
-    private function cardFields(User $user): array
-    {
-        $profile = ProfileDetails::available() ? $user->profile()->first() : null;
-        $note = AdminNote::query()->find($user->getKey());
-
-        return [
-            'card' => ['name' => (string) $user->name, 'email' => (string) $user->email]
-                + array_map(static fn (mixed $value): string => (string) $value, ProfileDetails::form($profile)),
-            'notes' => (string) $note?->notes,
-            'tags' => (string) $note?->tags,
-        ];
-    }
-
     /**
      * What the edit form holds, for whoever may only look.
      *
@@ -436,7 +343,7 @@ trait ShowsUserCard
      */
     private function profileFacts(User $user): array
     {
-        $fields = $this->cardFields($user);
+        $fields = app(UserCardEditor::class)->fields($user);
         $facts = [];
 
         foreach (['username', 'bio', 'occupation', 'interests', 'country_code', 'city', 'timezone', 'locale'] as $name) {

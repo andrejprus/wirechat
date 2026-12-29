@@ -2,9 +2,8 @@
 
 namespace App\Livewire\Admin\Concerns;
 
-use App\Admin\SessionRegistry;
 use App\Models\User;
-use App\Moderation\Journal;
+use App\Services\Admin\AccountSessions;
 use Illuminate\Support\Facades\Gate;
 
 /** Signs several accounts out at once, from a list. */
@@ -25,8 +24,7 @@ trait EndsAccountSessions
                 continue;
             }
 
-            app(SessionRegistry::class)->end($user);
-            app(Journal::class)->record($administrator, 'sessions_ended', $user, null, ['all' => true]);
+            app(AccountSessions::class)->end($administrator, $user);
         }
     }
 }
