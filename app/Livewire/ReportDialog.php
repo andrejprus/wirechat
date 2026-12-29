@@ -96,7 +96,7 @@ class ReportDialog extends ModalComponent
         abort_unless(in_array($this->kind, Report::TARGETS, true) && is_numeric($this->conversation), 422);
 
         $conversation = Wirechat::conversationModelClass()::query()->findOrFail((int) $this->conversation);
-        abort_unless($viewer->canAccessWirechatPanel($this->panel()) && Access::conversation($viewer, 'viewChat', $conversation), 403);
+        abort_unless(Access::panel($viewer, $this->panel()) && Access::conversation($viewer, 'viewChat', $conversation), 403);
         abort_if(app(ChatLocks::class)->isClosed($conversation->getKey(), $viewer), 403, __('wirechat::chat_lock.is_locked'));
 
         if ($this->kind === 'group') {

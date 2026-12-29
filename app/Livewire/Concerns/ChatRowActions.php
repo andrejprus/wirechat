@@ -195,7 +195,7 @@ trait ChatRowActions
     protected function menuChat(mixed $id): ?Conversation
     {
         abort_unless(auth()->check(), 401);
-        abort_unless($this->auth->canAccessWirechatPanel($this->panel()), 403);
+        abort_unless(Access::panel($this->auth, $this->panel()), 403);
 
         if (! is_int($id) && ! is_string($id)) {
             return null;
