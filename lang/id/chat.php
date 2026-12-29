@@ -832,6 +832,7 @@ return [
         'failed' => 'Rekaman tidak dapat dikirim. Coba lagi.',
         'too_large' => 'Video lebih besar dari :size MB.',
         'too_long' => 'Video lebih panjang dari :seconds detik.',
+        'unavailable' => 'Server ini tidak dapat menerima pesan suara atau video.',
     ],
 
     'drop' => [

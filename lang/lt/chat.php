@@ -863,6 +863,7 @@ return [
         'failed' => 'Įrašo išsiųsti nepavyko. Bandykite dar kartą.',
         'too_large' => 'Vaizdo įrašas didesnis nei :size MB.',
         'too_long' => 'Vaizdo įrašas ilgesnis nei :seconds s.',
+        'unavailable' => 'Šis serveris negali priimti balso ar vaizdo žinučių.',
     ],
 
     'drop' => [

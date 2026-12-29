@@ -863,6 +863,7 @@ return [
         'failed' => 'Die Aufnahme konnte nicht gesendet werden. Versuche es erneut.',
         'too_large' => 'Das Video ist größer als :size MB.',
         'too_long' => 'Das Video ist länger als :seconds Sekunden.',
+        'unavailable' => 'Dieser Server kann keine Sprach- oder Videonachrichten annehmen.',
     ],
 
     'drop' => [

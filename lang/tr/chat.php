@@ -849,6 +849,7 @@ return [
         'failed' => 'Kayıt gönderilemedi. Tekrar deneyin.',
         'too_large' => 'Video :size MB sınırından büyük.',
         'too_long' => 'Video :seconds saniyeden uzun.',
+        'unavailable' => 'Bu sunucu sesli veya görüntülü mesaj kabul edemiyor.',
     ],
 
     'drop' => [

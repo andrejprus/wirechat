@@ -832,6 +832,7 @@ return [
         'failed' => '녹화를 보내지 못했습니다. 다시 시도하세요.',
         'too_large' => '영상이 :size MB보다 큽니다.',
         'too_long' => '영상이 :seconds초보다 깁니다.',
+        'unavailable' => '이 서버는 음성 또는 영상 메시지를 받을 수 없습니다.',
     ],
 
     'drop' => [

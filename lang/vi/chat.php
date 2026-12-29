@@ -832,6 +832,7 @@ return [
         'failed' => 'Không gửi được bản ghi. Hãy thử lại.',
         'too_large' => 'Video lớn hơn :size MB.',
         'too_long' => 'Video dài hơn :seconds giây.',
+        'unavailable' => 'Máy chủ này không thể nhận tin nhắn thoại hoặc video.',
     ],
 
     'drop' => [

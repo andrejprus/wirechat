@@ -813,6 +813,7 @@ return [
         'failed' => 'Nie udało się wysłać nagrania. Spróbuj ponownie.',
         'too_large' => 'Film jest większy niż :size MB.',
         'too_long' => 'Film jest dłuższy niż :seconds s.',
+        'unavailable' => 'Ten serwer nie może przyjmować wiadomości głosowych ani wideo.',
     ],
 
     'drop' => [

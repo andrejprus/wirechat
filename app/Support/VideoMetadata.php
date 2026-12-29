@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\Support;
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -31,6 +32,43 @@ class VideoMetadata
     private const array STREAM_TAGS = ['language', 'handler_name', 'vendor_id', 'encoder', 'duration', 'alpha_mode'];
 
     private const array HANDLER_NAMES = ['', 'VideoHandler', 'SoundHandler', 'DataHandler'];
+
+    /** Names of what clean() copies with ffmpeg. */
+    private const array FFMPEG_EXTENSIONS = ['mp4', 'm4v', 'mov', 'qt', '3gp', '3g2', 'm4a', 'm4b', 'f4v', 'ogg', 'oga', 'ogv', 'opus', 'spx'];
+
+    /** Names of what clean() copies with ffmpeg and only ffprobe can check. */
+    private const array FFPROBE_EXTENSIONS = ['webm', 'weba', 'mkv', 'mka', 'avi'];
+
+    /**
+     * The extensions of video and sound that this server refuses for want of
+     * ffmpeg or ffprobe: empty where it may start both. A browser records into
+     * these kinds too. Remembered for a few minutes: the composer asks on every
+     * render, and looking for a missing program can start a shell.
+     *
+     * @return list<string>
+     */
+    public static function refusedExtensions(): array
+    {
+        // The web server and the command line need not be allowed the same.
+        return Cache::memo()->remember('wirechat:refused-media:'.PHP_SAPI, now()->addMinutes(5), static fn (): array => match (true) {
+            MediaOptimizer::binary('ffmpeg') === null => [...self::FFMPEG_EXTENSIONS, ...self::FFPROBE_EXTENSIONS],
+            MediaOptimizer::binary('ffprobe') === null => self::FFPROBE_EXTENSIONS,
+            default => [],
+        });
+    }
+
+    /**
+     * What a file chooser may offer of these extensions.
+     *
+     * @param  array<int|string, string>  $extensions
+     * @return list<string>
+     */
+    public static function acceptedExtensions(array $extensions): array
+    {
+        $refused = self::refusedExtensions();
+
+        return array_values(array_filter($extensions, static fn (string $extension): bool => ! in_array(strtolower($extension), $refused, true)));
+    }
 
     /**
      * How this file is written again: one of MUXERS or SOUND, '' for video or

@@ -813,6 +813,7 @@ return [
         'failed' => 'Nahrávku sa nepodarilo odoslať. Skúste to znova.',
         'too_large' => 'Video je väčšie ako :size MB.',
         'too_long' => 'Video je dlhšie ako :seconds sekúnd.',
+        'unavailable' => 'Tento server nemôže prijímať hlasové ani video správy.',
     ],
 
     'drop' => [

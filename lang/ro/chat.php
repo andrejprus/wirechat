@@ -813,6 +813,7 @@ return [
         'failed' => 'Înregistrarea nu a putut fi trimisă. Încearcă din nou.',
         'too_large' => 'Videoclipul depășește :size MB.',
         'too_long' => 'Videoclipul depășește :seconds secunde.',
+        'unavailable' => 'Acest server nu poate primi mesaje vocale sau video.',
     ],
 
     'drop' => [

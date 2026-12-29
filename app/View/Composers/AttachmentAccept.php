@@ -4,10 +4,12 @@ namespace Wirechat\Wirechat\View\Composers;
 
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Chat\Chat;
+use Wirechat\Wirechat\Support\VideoMetadata;
 
 /**
  * livewire.chat.partials.attach-menu and livewire.chat.partials.previews: what
- * their file inputs accept.
+ * their file inputs accept, without what this server would refuse. An empty
+ * list closes the input, as accept="" would allow everything.
  */
 class AttachmentAccept extends Composer
 {
@@ -25,6 +27,6 @@ class AttachmentAccept extends Composer
     /** @param  array<int|string, string>|null  $extensions */
     private function accept(?array $extensions): string
     {
-        return collect($extensions)->map(fn (string $extension): string => '.'.$extension)->implode(',');
+        return collect(VideoMetadata::acceptedExtensions($extensions ?? []))->map(fn (string $extension): string => '.'.$extension)->implode(',');
     }
 }

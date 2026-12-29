@@ -12,6 +12,7 @@ use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\Enums\EmojiPickerPosition;
+use Wirechat\Wirechat\Support\VideoMetadata;
 
 /**
  * livewire.chat.partials.footer.
@@ -77,6 +78,8 @@ class ChatFooter extends Composer
             'uploadOptions' => $this->uploadOptions($panel),
             'recorderOptions' => $recorder = $this->recorderOptions($panel),
             'voiceRefused' => $recorder !== null && $this->voiceRefused($component),
+            // A recording this server could not clean would be refused.
+            'recordingUnavailable' => $recorder !== null && VideoMetadata::refusedExtensions() !== [],
             // A secret chat is written on its own page only.
             'canCompose' => ! $component->canRespondToMessageRequest && $component->postingAllowed
                 && ! app(SecretChats::class)->isSecret($component->conversation->getKey()),
@@ -108,16 +111,17 @@ class ChatFooter extends Composer
 
         foreach (['media', 'files'] as $field) {
             $max = $field === 'media' ? $panel->getMediaUploadMaxSize() : $panel->getFileMaxUploadSize();
-            $extensions = $field === 'media'
+            // Dropped and pasted files are checked against this list too.
+            $extensions = VideoMetadata::acceptedExtensions(($field === 'media'
                 ? $panel->getMediaUploadMimes()
-                : ($panel->hasFileAttachments() ? $panel->getFileMimes() : []);
+                : ($panel->hasFileAttachments() ? $panel->getFileMimes() : [])) ?? []);
             $label = __("wirechat::chat.inputs.{$field}.label");
             $options[$field] = [
                 'maxBytes' => $max * 1024,
-                'extensions' => array_map('strtolower', array_values($extensions ?? [])),
+                'extensions' => array_map('strtolower', $extensions),
                 'tooMany' => __('wirechat::validation.max.array', ['attribute' => $label, 'max' => $maxUploads]),
                 'tooLarge' => __('wirechat::validation.max.file', ['attribute' => $label, 'max' => $max]),
-                'invalidType' => __('wirechat::validation.mimes', ['attribute' => $label, 'values' => implode(', ', $extensions ?? [])]),
+                'invalidType' => __('wirechat::validation.mimes', ['attribute' => $label, 'values' => implode(', ', $extensions)]),
             ];
         }
 

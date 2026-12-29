@@ -823,6 +823,7 @@ return [
         'failed' => 'Tallennetta ei voitu lähettää. Yritä uudelleen.',
         'too_large' => 'Video on suurempi kuin :size Mt.',
         'too_long' => 'Video on pidempi kuin :seconds sekuntia.',
+        'unavailable' => 'Tämä palvelin ei voi vastaanottaa ääni- eikä videoviestejä.',
     ],
 
     'drop' => [

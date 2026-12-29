@@ -64,12 +64,12 @@
     @if ($recorderOptions)
         <div class="wc-compose-recorders flex shrink-0 items-center gap-1">
             @if ($recorderOptions['voice'])
-                <x-wirechat::record-button class="wc-compose-action" kind="voice" :refused="$voiceRefused ?? false">
+                <x-wirechat::record-button class="wc-compose-action" kind="voice" :refused="$voiceRefused ?? false" :unavailable="$recordingUnavailable ?? false">
                     <x-wirechat::icons.microphone class="size-6" />
                 </x-wirechat::record-button>
             @endif
             @if ($recorderOptions['video'])
-                <x-wirechat::record-button class="wc-compose-action" kind="video" :refused="$voiceRefused ?? false">
+                <x-wirechat::record-button class="wc-compose-action" kind="video" :refused="$voiceRefused ?? false" :unavailable="$recordingUnavailable ?? false">
                     <x-wirechat::icons.video-camera class="size-6" />
                 </x-wirechat::record-button>
             @endif

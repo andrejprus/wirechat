@@ -823,6 +823,7 @@ return [
         'failed' => 'No se pudo enviar la grabación. Inténtalo de nuevo.',
         'too_large' => 'El video supera los :size MB.',
         'too_long' => 'El video dura más de :seconds segundos.',
+        'unavailable' => 'Este servidor no puede recibir mensajes de voz ni de video.',
     ],
 
     'drop' => [

@@ -841,6 +841,7 @@ return [
         'failed' => 'L’enregistrement n’a pas pu être envoyé. Réessayez.',
         'too_large' => 'La vidéo dépasse :size Mo.',
         'too_long' => 'La vidéo dépasse :seconds secondes.',
+        'unavailable' => 'Ce serveur ne peut pas recevoir de messages vocaux ou vidéo.',
     ],
 
     'drop' => [

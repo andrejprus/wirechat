@@ -823,6 +823,7 @@ return [
         'failed' => 'Inspelningen kunde inte skickas. Försök igen.',
         'too_large' => 'Videon är större än :size MB.',
         'too_long' => 'Videon är längre än :seconds sekunder.',
+        'unavailable' => 'Den här servern kan inte ta emot röst- eller videomeddelanden.',
     ],
 
     'drop' => [

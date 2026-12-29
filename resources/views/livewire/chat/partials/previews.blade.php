@@ -43,16 +43,18 @@
 
         <span data-wc-moved role="status" wire:ignore class="sr-only"></span>
 
-        <x-wirechat::label wire:loading.class="cursor-progress" wire:target="sendMessage,_finishUpload,_removeUpload"
-            class="shrink-0 cursor-pointer relative w-16 h-14 rounded-lg has-focus-visible:ring-2 has-focus-visible:ring-primary-500 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)] hover:bg-[var(--wc-light-primary)] dark:hover:bg-[var(--wc-dark-primary)] border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)] flex text-center justify-center">
-            <x-wirechat::input wire:loading.attr="disabled" wire:target="sendMessage,_finishUpload,_removeUpload"
-                ::disabled="!!transfer.field || sending" @change="handleFileSelect($event)" type="file" multiple aria-label="{{ __('wirechat::chat.accessibility.add_media') }}"
-                accept="{{ $mediaAccept }}"
-                class="sr-only" />
-            <span class="m-auto">
-                <x-wirechat::icons.photo-solid class="w-7 h-7 text-gray-600 dark:text-gray-100" />
-            </span>
-        </x-wirechat::label>
+        @if ($mediaAccept !== '')
+            <x-wirechat::label wire:loading.class="cursor-progress" wire:target="sendMessage,_finishUpload,_removeUpload"
+                class="shrink-0 cursor-pointer relative w-16 h-14 rounded-lg has-focus-visible:ring-2 has-focus-visible:ring-primary-500 bg-[var(--wc-light-secondary)] dark:bg-[var(--wc-dark-primary)] hover:bg-[var(--wc-light-primary)] dark:hover:bg-[var(--wc-dark-primary)] border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)] flex text-center justify-center">
+                <x-wirechat::input wire:loading.attr="disabled" wire:target="sendMessage,_finishUpload,_removeUpload"
+                    ::disabled="!!transfer.field || sending" @change="handleFileSelect($event)" type="file" multiple aria-label="{{ __('wirechat::chat.accessibility.add_media') }}"
+                    accept="{{ $mediaAccept }}"
+                    class="sr-only" />
+                <span class="m-auto">
+                    <x-wirechat::icons.photo-solid class="w-7 h-7 text-gray-600 dark:text-gray-100" />
+                </span>
+            </x-wirechat::label>
+        @endif
     </section>
 @elseif ($media)
     @include('wirechat::livewire.chat.partials.unavailable-uploads', ['field' => 'media', 'uploads' => $media])
@@ -90,16 +92,18 @@
 
         <span data-wc-moved role="status" wire:ignore class="sr-only"></span>
 
-        <x-wirechat::label wire:loading.class="cursor-progress" wire:target="sendMessage,_finishUpload,_removeUpload"
-            class="cursor-pointer shrink-0 relative w-16 self-stretch rounded-lg has-focus-visible:ring-2 has-focus-visible:ring-primary-500 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] hover:border-[var(--wc-light-primary)] dark:hover:border-[var(--wc-dark-primary)] border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)] transition-colors flex text-center justify-center">
-            <x-wirechat::input wire:loading.attr="disabled" wire:target="sendMessage,_finishUpload,_removeUpload"
-                ::disabled="!!transfer.field || sending" @change="handleFileSelect($event)" type="file" multiple aria-label="{{ __('wirechat::chat.accessibility.add_files') }}"
-                accept="{{ $fileAccept }}"
-                class="sr-only" />
-            <span class="m-auto">
-                <x-wirechat::glyph name="plus" bare class="w-6 h-6 dark:text-gray-50" stroke="1.5" />
-            </span>
-        </x-wirechat::label>
+        @if ($fileAccept !== '')
+            <x-wirechat::label wire:loading.class="cursor-progress" wire:target="sendMessage,_finishUpload,_removeUpload"
+                class="cursor-pointer shrink-0 relative w-16 self-stretch rounded-lg has-focus-visible:ring-2 has-focus-visible:ring-primary-500 bg-[var(--wc-light-primary)] dark:bg-[var(--wc-dark-primary)] hover:border-[var(--wc-light-primary)] dark:hover:border-[var(--wc-dark-primary)] border border-[var(--wc-light-secondary)] dark:border-[var(--wc-dark-secondary)] transition-colors flex text-center justify-center">
+                <x-wirechat::input wire:loading.attr="disabled" wire:target="sendMessage,_finishUpload,_removeUpload"
+                    ::disabled="!!transfer.field || sending" @change="handleFileSelect($event)" type="file" multiple aria-label="{{ __('wirechat::chat.accessibility.add_files') }}"
+                    accept="{{ $fileAccept }}"
+                    class="sr-only" />
+                <span class="m-auto">
+                    <x-wirechat::glyph name="plus" bare class="w-6 h-6 dark:text-gray-50" stroke="1.5" />
+                </span>
+            </x-wirechat::label>
+        @endif
     </section>
 @elseif ($files)
     @include('wirechat::livewire.chat.partials.unavailable-uploads', ['field' => 'files', 'uploads' => $files])

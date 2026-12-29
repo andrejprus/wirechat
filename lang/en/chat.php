@@ -863,6 +863,7 @@ return [
         'failed' => 'The recording could not be sent. Try again.',
         'too_large' => 'The video is larger than :size MB.',
         'too_long' => 'The video is longer than :seconds seconds.',
+        'unavailable' => 'This server cannot accept voice or video messages.',
     ],
 
     'drop' => [

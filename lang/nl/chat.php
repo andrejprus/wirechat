@@ -823,6 +823,7 @@ return [
         'failed' => 'De opname kon niet worden verzonden. Probeer opnieuw.',
         'too_large' => 'De video is groter dan :size MB.',
         'too_long' => 'De video is langer dan :seconds seconden.',
+        'unavailable' => 'Deze server kan geen spraak- of videoberichten ontvangen.',
     ],
 
     'drop' => [

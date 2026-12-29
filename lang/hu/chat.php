@@ -813,6 +813,7 @@ return [
         'failed' => 'A felvételt nem sikerült elküldeni. Próbálja újra.',
         'too_large' => 'A videó nagyobb, mint :size MB.',
         'too_long' => 'A videó hosszabb, mint :seconds másodperc.',
+        'unavailable' => 'Ez a szerver nem tud hang- vagy videóüzeneteket fogadni.',
     ],
 
     'drop' => [

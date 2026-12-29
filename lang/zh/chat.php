@@ -832,6 +832,7 @@ return [
         'failed' => '录制内容发送失败，请重试。',
         'too_large' => '视频超过 :size MB。',
         'too_long' => '视频超过 :seconds 秒。',
+        'unavailable' => '此服务器无法接收语音或视频消息。',
     ],
 
     'drop' => [

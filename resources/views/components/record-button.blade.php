@@ -1,6 +1,12 @@
-@props(['kind', 'refused' => false])
+@props(['kind', 'refused' => false, 'unavailable' => false])
 
-@if ($refused)
+@if ($unavailable)
+    <x-wirechat::button variant="plain" dusk="record-{{ $kind }}-button"
+        disabled aria-label="{{ __('wirechat::chat.recording.unavailable') }}" title="{{ __('wirechat::chat.recording.unavailable') }}"
+        {{ $attributes->class('grid size-9 cursor-pointer place-items-center rounded-full text-zinc-600 outline-hidden hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-default disabled:opacity-40 aria-disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800') }}>
+        {{ $slot }}
+    </x-wirechat::button>
+@elseif ($refused)
     <x-wirechat::button variant="plain" dusk="record-{{ $kind }}-button"
         aria-disabled="true" data-message="{{ __('wirechat::privacy.voice_refused') }}" x-on:click="$dispatch('wirechat-toast', { type: 'warning', message: $el.dataset.message })"
         aria-label="{{ __('wirechat::privacy.voice_refused') }}" title="{{ __('wirechat::privacy.voice_refused') }}"

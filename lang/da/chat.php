@@ -823,6 +823,7 @@ return [
         'failed' => 'Optagelsen kunne ikke sendes. Prøv igen.',
         'too_large' => 'Videoen er større end :size MB.',
         'too_long' => 'Videoen er længere end :seconds sekunder.',
+        'unavailable' => 'Denne server kan ikke modtage tale- eller videobeskeder.',
     ],
 
     'drop' => [

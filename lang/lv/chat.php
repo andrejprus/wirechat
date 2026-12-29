@@ -813,6 +813,7 @@ return [
         'failed' => 'Ierakstu neizdevās nosūtīt. Mēģiniet vēlreiz.',
         'too_large' => 'Video ir lielāks par :size MB.',
         'too_long' => 'Video ir garāks par :seconds sekundēm.',
+        'unavailable' => 'Šis serveris nevar pieņemt balss vai video ziņas.',
     ],
 
     'drop' => [
