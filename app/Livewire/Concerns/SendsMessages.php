@@ -15,6 +15,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Renderless;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use RuntimeException;
+use Wirechat\Wirechat\Actions\Chats\MarkDraft;
 use Wirechat\Wirechat\Enums\MessageType;
 use Wirechat\Wirechat\Exceptions\AlreadySent;
 use Wirechat\Wirechat\Exceptions\MessageWriteCancelled;
@@ -150,20 +151,11 @@ trait SendsMessages
         $this->deliveredSends = [];
     }
 
-    /**
-     * Notes that this member has unsent text here, never what it says: the text
-     * stays in the browser. Such a chat is not archived for being inactive.
-     */
+    /** Whether the composer of this chat holds unsent text. */
     #[Renderless]
     public function markDraft(mixed $drafted): void
     {
-        if (! is_bool($drafted) || ! $this->authParticipant || ! $this->panel()->hasChatArchive()) {
-            return;
-        }
-
-        // Past the model: a draft is no change that others have to hear of.
-        Wirechat::participantModelClass()::query()->whereKey($this->authParticipant->getKey())
-            ->toBase()->update(['drafted_at' => $drafted ? now() : null]);
+        app(MarkDraft::class)->handle($this->panel(), $this->authParticipant, $drafted);
     }
 
     /**

@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.26**
+**Current version 15.27**
 
 ## 2026-12-29
 
 ### Behind the scenes
 
+- **15.27** · Move the note of an unsent draft into an action
 - **15.26** · Send ids in a chat row only where the the software underneath row has them
 - **15.25** · The explanatory files for developers are no longer published, only this list of changes
 - **15.23** · The chat list does a little less work each time it checks for new messages
