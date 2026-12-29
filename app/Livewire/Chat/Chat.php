@@ -19,6 +19,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Wirechat\Wirechat\Actions\Chats\LockChat;
 use Wirechat\Wirechat\Actions\Chats\MarkChatOpened;
 use Wirechat\Wirechat\Actions\Chats\MuteChat;
 use Wirechat\Wirechat\Actions\Chats\OpenChatFromMessage;
@@ -1605,11 +1606,7 @@ class Chat extends Component
 
     public function lockChatNow(): void
     {
-        $locks = app(ChatLocks::class);
-        $lock = $locks->find($this->conversationId, $this->auth);
-
-        if ($lock !== null) {
-            $locks->lock($lock);
+        if (app(LockChat::class)->handle($this->auth, $this->conversationId)) {
             $this->closeUnavailableConversation();
         }
     }

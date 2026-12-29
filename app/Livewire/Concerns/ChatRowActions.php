@@ -6,13 +6,13 @@ use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Wirechat\Wirechat\Actions\Chats\ArchiveChat;
+use Wirechat\Wirechat\Actions\Chats\LockChat;
 use Wirechat\Wirechat\Actions\Chats\MarkChat;
 use Wirechat\Wirechat\Actions\Chats\MuteChat;
 use Wirechat\Wirechat\Actions\Chats\RemoveChat;
 use Wirechat\Wirechat\Actions\Chats\ToggleChatList;
 use Wirechat\Wirechat\Actions\Groups\LeaveGroup;
 use Wirechat\Wirechat\Models\Conversation;
-use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Services\ChatRowMenu;
 
 /**
@@ -149,9 +149,7 @@ trait ChatRowActions
     public function lockChat(mixed $id): mixed
     {
         $chat = $this->chatFor($id, 'lock');
-        $locks = app(ChatLocks::class);
-        $lock = $locks->find($chat->getKey(), $this->auth) ?? abort(404);
-        $locks->lock($lock);
+        abort_unless(app(LockChat::class)->handle($this->auth, $chat->getKey()), 404);
 
         return $this->leaveOpenChat($chat);
     }
