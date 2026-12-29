@@ -77,6 +77,7 @@ use Wirechat\Wirechat\Support\MessageWindow;
 use Wirechat\Wirechat\Support\Mute;
 use Wirechat\Wirechat\Support\ParticipantChannel;
 use Wirechat\Wirechat\Ui\Presenters\ChatHeaderPresenter;
+use Wirechat\Wirechat\Ui\Presenters\ChatMessagesPresenter;
 use Wirechat\Wirechat\View\Composers\ChatFooter;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
@@ -1485,15 +1486,11 @@ class Chat extends Component
 
     private function mayHaveOlderUnread(): bool
     {
-        if ($this->unreadSpan === null || ! $this->canLoadOlder) {
-            return false;
-        }
-
         $oldest = $this->flattenLoadedMessages()->first();
 
-        // The oldest loaded one is itself newer than what was read last.
-        return $oldest instanceof Message && ($this->unreadSpan[0] === ''
-            || (string) $oldest->created_at?->format('Y-m-d H:i:s.u') > $this->unreadSpan[0]);
+        return app(ChatMessagesPresenter::class)->mayHaveOlderUnread(
+            $this->unreadSpan, $this->canLoadOlder, $oldest instanceof Message ? $oldest : null,
+        );
     }
 
     /** Goes to the first message that was unread when the chat was opened. The browser names no message. */
@@ -1525,14 +1522,7 @@ class Chat extends Component
     /** @return array{string, string}|null */
     private function unreadSpan(): ?array
     {
-        if (! $this->authParticipant) {
-            return null;
-        }
-
-        return [
-            (string) $this->authParticipant->conversation_read_at?->format('Y-m-d H:i:s.u'),
-            now()->format('Y-m-d H:i:s.u'),
-        ];
+        return app(ChatMessagesPresenter::class)->unreadSpan($this->authParticipant);
     }
 
     private function initializeConversation($conversation): void
