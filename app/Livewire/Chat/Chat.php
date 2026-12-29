@@ -19,6 +19,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Wirechat\Wirechat\Actions\Chats\MarkChatOpened;
 use Wirechat\Wirechat\Actions\Chats\MuteChat;
 use Wirechat\Wirechat\Actions\Chats\OpenPrivateChat;
 use Wirechat\Wirechat\Actions\Chats\RemoveChat;
@@ -1383,24 +1384,12 @@ class Chat extends Component
 
     public function finalizeConversationState()
     {
-        $marked = $this->authParticipant?->marked_unread_at !== null;
-
-        $this->conversation->markAsRead();
-
-        // A widget keeps its list: opening the chat took the mark away there.
-        if ($marked) {
-            $this->refreshConversationList();
-        }
-
-        if ($this->authParticipant) {
-
-            $this->authParticipant->update(['last_active_at' => now()]);
-
-            // If has deletd Conversation and Deletion has expired
-            if ($this->authParticipant->hasDeletedConversation(true) == false) {
-                $this->authParticipant->update(['conversation_deleted_at' => null]);
-            }
-        }
+        app(MarkChatOpened::class)->handle(
+            $this->conversation,
+            $this->authParticipant,
+            // A widget keeps its list: opening the chat took the mark away there.
+            fn () => $this->refreshConversationList(),
+        );
     }
 
     /**

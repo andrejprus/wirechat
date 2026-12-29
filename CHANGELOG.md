@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.45**
+**Current version 15.46**
 
 ## 2026-12-30
 
 ### Behind the scenes
 
+- **15.46** · Move what opening a chat writes into an action
 - **15.45** · Move the leaving of a group from the open chat into an action
 - **15.44** · Move the clearing and deleting of the open chat into an action
 - **15.43** · Move the muting of the open chat into an action
