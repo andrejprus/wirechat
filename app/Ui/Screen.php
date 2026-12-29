@@ -10,7 +10,7 @@ enum Screen: string implements SwitchableScreen
 
     public function stage(): ScreenStage
     {
-        return ScreenStage::All;
+        return ScreenStage::Staff;
     }
 
     public function revision(): int
