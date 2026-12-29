@@ -229,21 +229,33 @@ try {
                 chmod($next.'/'.$path, $mode);
             }
         }
-    } elseif ($step === 'maintenance') {
-        wc_folder(dirname($maintenance));
+    } elseif ($step === 'idle' || $step === 'maintenance') {
+        if ($step === 'maintenance') {
+            wc_folder(dirname($maintenance));
 
-        // A maintenance mode somebody else switched on stays as it is.
-        if (! is_file($maintenance)) {
-            wc_must(file_put_contents($maintenance, "<?php\n// wc-deploy\nhttp_response_code(503);\nheader('Retry-After: 60');\nheader('Content-Type: text/plain; charset=utf-8');\nexit('Updating. Идет обновление.');\n") !== false, 'The maintenance file could not be written.');
+            // A maintenance mode somebody else switched on stays as it is.
+            if (! is_file($maintenance)) {
+                wc_must(file_put_contents($maintenance, "<?php\n// wc-deploy\nhttp_response_code(503);\nheader('Retry-After: 60');\nheader('Content-Type: text/plain; charset=utf-8');\nexit('Updating. Идет обновление.');\n") !== false, 'The maintenance file could not be written.');
+            }
+
+            wc_reset_cache();
         }
 
-        wc_reset_cache();
+        // A run of the scheduled tasks holds this while it works (cron.php). None starts in maintenance.
+        $tasks = fopen($base.'/.deploy/cron.lock', 'c');
+        wc_must($tasks !== false, 'The lock of the scheduled tasks could not be opened.');
+
+        if (! flock($tasks, LOCK_EX | LOCK_NB)) {
+            $notes[] = 'busy';
+        }
+
+        fclose($tasks);
     } elseif ($step === 'swap') {
         foreach (['app', 'config', 'lang', 'routes', 'resources', 'vendor', 'database/migrations', 'database/app-migrations', 'public/brand', 'public/js', 'public/vendor'] as $folder) {
             wc_swap($next.'/'.$folder, $base.'/'.$folder, $old.'/'.$folder);
         }
 
-        foreach (['bootstrap/app.php', 'bootstrap/autoload.php', 'bootstrap/providers.php', 'artisan', 'composer.json', 'composer.lock', 'public/index.php', 'public/sw.js', 'public/manifest.json', 'public/favicon.ico'] as $file) {
+        foreach (['bootstrap/app.php', 'bootstrap/autoload.php', 'bootstrap/providers.php', 'artisan', 'composer.json', 'composer.lock', 'public/index.php', 'public/wc-cron.php', 'public/sw.js', 'public/manifest.json', 'public/favicon.ico'] as $file) {
             if (is_file($next.'/'.$file)) {
                 wc_folder(dirname($base.'/'.$file));
                 wc_must(rename($next.'/'.$file, $base.'/'.$file), 'A new file could not be moved into place.');
@@ -272,7 +284,7 @@ try {
                 wc_swap($web.'/'.$folder.'.wc-new', $web.'/'.$folder, $old.'/web-'.$folder);
             }
 
-            foreach (['index.php', 'sw.js', 'manifest.json', 'favicon.ico'] as $file) {
+            foreach (['index.php', 'wc-cron.php', 'sw.js', 'manifest.json', 'favicon.ico'] as $file) {
                 wc_publish($base.'/public/'.$file, $web.'/'.$file);
             }
 

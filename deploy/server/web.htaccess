@@ -21,8 +21,15 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # The site's own name only: the hosting's main domain serves this folder too.
+    RewriteCond %{HTTP_HOST} !^__HOST__\.?(:[0-9]+)?$ [NC]
+    RewriteRule ^ - [F,L]
+
     RewriteRule (^|/)\.(?!well-known/) - [F,L]
 __APPLICATION_RULE__
+
+    # The scheduled tasks, asked every minute by the cron job of the hosting panel.
+    RewriteRule ^cron/run$ wc-cron.php [L]
 
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

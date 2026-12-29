@@ -15,7 +15,11 @@ controller of its own, the application lives above or beside it behind rules tha
 every request. Data (.env, keys/, storage/app, the database) is sent once, when the server
 has no database, and never again: .deploy/seeded.json on this Mac remembers that it was.
 A folder of the hosting that no deploy has set up is only used when nothing in it could be
-damaged.
+damaged. The web folder answers to the site's own name only, also where the hosting's main
+domain serves it too. The scheduled tasks run from the cron job of the hosting panel, which
+asks <site>/cron/run every minute (server/cron.php).
+
+The hosting runs PHP 8.5, so the package is built and rehearsed here with PHP 8.5.
 """
 from __future__ import annotations
 
@@ -94,6 +98,30 @@ EXTENSIONS = (
     'openssl', 'pcre', 'pdo', 'pdo_sqlite', 'session', 'tokenizer', 'zlib',
 )
 WEB_FOLDERS = ('public_html', 'public', 'www', 'htdocs', 'httpdocs', 'web', 'wwwroot')
+# The PHP of the hosting, as PHP_VERSION_ID. This Mac builds and checks the package with the same one.
+SERVER_PHP = 80500
+# What the hosting panel puts into the folder of a new subdomain, byte for byte; {host} is its name.
+PLACEHOLDER = '''<html>
+<head>
+<title>
+{host}</title>
+<style>
+* { font-family: verdana; font-size: 10pt; COLOR: gray; }
+b { font-weight: bold; }
+table { border: 1px solid gray;}
+td { text-align: center; padding: 25;}
+</style>
+</head>
+<body>
+<center>
+<br><br><br><br>
+<table>
+<tr><td>This is a placeholder for the subdomain <b>{host}</b></td></tr>
+</table>
+<br><br>
+</center>
+</body>
+</html>'''
 
 
 class Stop(Exception):
@@ -233,8 +261,11 @@ def find_tools() -> None:
     nodes = sorted(ENVKIT.glob('services/nodejs/*/bin/node'),
                    key=lambda path: [int(n) for n in re.findall(r'\d+', path.parent.parent.name)], reverse=True)
     wanted = {
-        'php': ([shutil.which('php'), ENVKIT / 'bin' / 'php', *(f'{b}/php' for b in brew)],
-                lambda p: probe_tool([p, '-r', 'echo PHP_VERSION_ID;'], r'(\d+)') >= 80600),
+        # Exactly the hosting's version: a newer one would let through what the server cannot run.
+        'php': ([shutil.which('php8.5'), ENVKIT / 'bin' / 'php85',
+                 *(f'{Path(b).parent}/opt/php@8.5/bin/php' for b in brew),
+                 shutil.which('php'), ENVKIT / 'bin' / 'php', *(f'{b}/php' for b in brew)],
+                lambda p: probe_tool([p, '-r', 'echo PHP_VERSION_ID;'], r'(\d+)') // 100 == SERVER_PHP // 100),
         'node': ([shutil.which('node'), *nodes, *(f'{b}/node' for b in brew)],
                  lambda p: probe_tool([p, '-v'], r'v(\d+)') >= 22),
         'composer': ([shutil.which('composer'), ENVKIT / 'tools' / 'composer' / 'composer',
@@ -250,8 +281,8 @@ def find_tools() -> None:
             missing.append(name)
     if missing:
         names = ', '.join(missing)
-        raise Stop(f'Установите на этом Mac: {names} (PHP 8.6, Node 22 или новее).',
-                   f'Install on this Mac: {names} (PHP 8.6, Node 22 or newer).')
+        raise Stop(f'Установите на этом Mac: {names} (PHP 8.5, Node 22 или новее).',
+                   f'Install on this Mac: {names} (PHP 8.5, Node 22 or newer).')
 
 
 def composer_command() -> list:
@@ -490,7 +521,7 @@ def rehearse(settings: Settings, files: dict) -> None:
     shutil.rmtree(folder, ignore_errors=True)
     (app / '.deploy').mkdir(parents=True)
     try:
-        pack = Pack(code_entries(files, front_controller('wirechat-app')))
+        pack = Pack(code_entries(files, 'wirechat-app'))
         with open(app / '.deploy' / 'code.pack', 'wb') as archive:
             for chunk in iter(lambda: pack.read(MIB), b''):
                 archive.write(chunk)
@@ -500,7 +531,8 @@ def rehearse(settings: Settings, files: dict) -> None:
         (web / 'runner.php').write_bytes(render('runner.php', job))
         request = ('$_SERVER["REQUEST_METHOD"] = "POST"; '
                    '$_POST = ["token" => $argv[1], "step" => $argv[2], "index" => $argv[3]]; require "runner.php";')
-        steps = [('code', part) for part in range(len(pack.members))] + [('maintenance', 0), ('swap', 0)]
+        steps = [('code', part) for part in range(len(pack.members))]
+        steps += [('idle', 0), ('maintenance', 0), ('swap', 0)]
         for step, index in steps:
             # As on a host that has switched off what the script can live without.
             answer = run([TOOLS['php'], '-d', 'disable_functions=ignore_user_abort,set_time_limit', '-r', request,
@@ -515,13 +547,31 @@ def rehearse(settings: Settings, files: dict) -> None:
             '$app->usePublicPath(dirname(getcwd())); '
             '$app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap(); '
             'foreach (["optimize:clear", "config:cache", "route:cache", "view:cache"] as $command) { '
-            'if (Illuminate\\Support\\Facades\\Artisan::call($command) !== 0) { exit(1); } }')
+            'if (Illuminate\\Support\\Facades\\Artisan::call($command) !== 0) { exit(1); } } '
+            # cron.php calls each scheduled command by the name in its command line.
+            '$known = Illuminate\\Support\\Facades\\Artisan::all(); '
+            '$tasks = $app->make(Illuminate\\Console\\Scheduling\\Schedule::class)->events(); '
+            '$artisan = Illuminate\\Console\\Application::artisanBinary()." "; '
+            'foreach ($tasks as $task) { if (! $task instanceof Illuminate\\Console\\Scheduling\\CallbackEvent '
+            '&& ! isset($known[explode(" ", Illuminate\\Support\\Str::after($task->command, $artisan))[0]])) '
+            '{ fwrite(STDERR, "unknown scheduled command: ".$task->command); exit(1); } } '
+            'if ($tasks === []) { fwrite(STDERR, "no scheduled tasks"); exit(1); } '
+            # Syntax this PHP does not know would only show when the server loads the file.
+            'foreach (["app", "bootstrap", "config", "database", "lang", "routes", "storage/framework/views"] '
+            'as $folder) { foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, '
+            'FilesystemIterator::SKIP_DOTS)) as $file) { if (str_ends_with($file, ".php") '
+            '&& ! str_ends_with($file, ".blade.php")) { token_get_all(file_get_contents($file), TOKEN_PARSE); } } }')
         environment = child_env(
             APP_ENV='production', APP_KEY='base64:' + base64.b64encode(os.urandom(32)).decode(),
             APP_URL=settings.site, CACHE_STORE='array', SESSION_DRIVER='array', QUEUE_CONNECTION='sync',
             BROADCAST_CONNECTION='null')
         run([TOOLS['php'], '-r', compile_all], what, cwd=app, env=environment)
-        for required in ('index.php', 'build/manifest.json', 'vendor/wirechat/wirechat.min.js', 'brand/favicon.svg'):
+        # The cron's script stays silent and changes nothing while there is no data.
+        if run([TOOLS['php'], 'wc-cron.php'], what, cwd=web, quiet=True):
+            raise Stop('Передайте разработчику deploy.log: скрипт cron отвечает не пустотой.',
+                       'Give deploy.log to the developer: the cron script does not answer with nothing.')
+        for required in ('index.php', 'wc-cron.php', 'build/manifest.json', 'vendor/wirechat/wirechat.min.js',
+                         'brand/favicon.svg'):
             if not (web / required).is_file():
                 raise Stop(f'Передайте разработчику: после установки в папке сайта нет {required}.',
                            f'Tell the developer: {required} is missing from the web folder after installing.')
@@ -780,6 +830,7 @@ def find_web_folder(remote: Remote, settings: Settings) -> tuple:
 
     name = f'wc-canary-{secrets.token_hex(12)}.txt'
     placed = {}
+    second = []
     try:
         for folder in candidates[:80]:
             mark = secrets.token_hex(16)
@@ -787,7 +838,11 @@ def find_web_folder(remote: Remote, settings: Settings) -> tuple:
                 remote.send(posixpath.join(folder, name), io.BytesIO(mark.encode()))
                 placed[mark] = folder
         reply = fetch(f'{settings.site}/{name}')
-        web = placed.get(reply.body.decode('ascii', 'replace').strip()) if reply.status == 200 else None
+        mark = reply.body.decode('ascii', 'replace').strip()
+        web = placed.get(mark) if reply.status == 200 else None
+        # While the harmless file lies there: under which other names is the same folder served?
+        if web is not None:
+            second = [base for base in other_addresses(settings, web, home) if answers_with(f'{base}/{name}', mark)]
     finally:
         for folder in placed.values():
             remote.delete(posixpath.join(folder, name))
@@ -796,7 +851,28 @@ def find_web_folder(remote: Remote, settings: Settings) -> tuple:
         raise Stop(f'Направьте корень {host} в панели хостинга в папку, доступную этому FTP-аккаунту.',
                    f'Point the document root of {host} in the hosting panel at a folder of this FTP account.')
     date = reply.headers.get('date')
-    return web, parsedate_to_datetime(date).timestamp() - time.time() if date else 0.0
+    return web, parsedate_to_datetime(date).timestamp() - time.time() if date else 0.0, second
+
+
+def other_addresses(settings: Settings, web: str, home: str) -> list:
+    """Where else the web folder may be served: a hosting's main domain serves the folders of its
+    subdomains too, as https://domain/name/. Guesses from the FTP host, the site's name and the folder."""
+    label, _, parent = urlsplit(settings.site).netloc.partition('.')
+    hosts = [settings.host, settings.host.removeprefix('ftp.')]
+    # Only a real domain: the name after the first dot of example.com is not one.
+    hosts += [parent, f'www.{parent}'] if '.' in parent else []
+    parts = [part for part in posixpath.relpath(web, home).split('/') if part not in ('.', '..')]
+    folders = [''] + [''.join(f'/{part}' for part in parts[start:]) for start in range(len(parts))] + [f'/{label}']
+    bases = (f'https://{host}{quote(folder)}' for host in hosts for folder in folders)
+    return [base for base in dict.fromkeys(bases) if base != settings.site]
+
+
+def answers_with(url: str, mark: str) -> bool:
+    try:
+        reply = fetch(url, follow=5, timeout=20)
+    except (Unreachable, ssl.SSLCertVerificationError):
+        return False
+    return reply.status == 200 and reply.body.strip() == mark.encode()
 
 
 def set_up_by_deploy(remote: Remote, folder: str) -> bool:
@@ -862,7 +938,15 @@ def foreign_rules(htaccess: str) -> list:
     return text.split()
 
 
-def guard_web_folder(remote: Remote, web: str) -> None:
+def holds_placeholder(remote: Remote, settings: Settings, web: str) -> bool:
+    """Whether index.html is the hosting panel's own page of a new subdomain, and nothing else."""
+    page = PLACEHOLDER.replace('{host}', urlsplit(settings.site).netloc).encode()
+    path = posixpath.join(web, 'index.html')
+    # The size first: somebody's large page is not downloaded to be compared.
+    return remote.size(path) == len(page) and remote.get(path) == page
+
+
+def guard_web_folder(remote: Remote, settings: Settings, web: str) -> None:
     index = remote.get(posixpath.join(web, 'index.php'))
     rules = (remote.get(posixpath.join(web, '.htaccess')) or b'').decode('utf-8', 'replace')
     front = index is not None and (b'wc-deploy' in index or b'Front controller of the application' in index)
@@ -881,6 +965,8 @@ def guard_web_folder(remote: Remote, web: str) -> None:
     others = [name for name in names
               if name not in WEB_DEFAULTS and not name.startswith(('wc-run-', 'wc-canary-'))
               and not name.endswith('.wc-up')]
+    if 'index.html' in others and holds_placeholder(remote, settings, web):
+        others.remove('index.html')
     if others:
         found = ', '.join(others[:8]) + (f' (+{len(others) - 8})' if len(others) > 8 else '')
         raise Stop(f'Очистите в панели хостинга папку сайта {web}: в ней уже есть файлы ({found}).',
@@ -905,7 +991,7 @@ def php_limits(host: dict) -> dict:
     return limits
 
 
-def write_web_rules(remote: Remote, web: str, app: str, host=None) -> None:
+def write_web_rules(remote: Remote, settings: Settings, web: str, app: str, host=None) -> None:
     path = posixpath.join(web, '.htaccess')
     kept = outside_own_block((remote.get(path) or b'').decode('utf-8', 'replace'))
     rule = ''
@@ -922,16 +1008,23 @@ def write_web_rules(remote: Remote, web: str, app: str, host=None) -> None:
         block = ''.join(f'{k}={v}\n' for k, v in limits.items())
         remote.put(ini_path, f'{ini}; wc-deploy begin\n{block}; wc-deploy end\n'.encode())
     text = (TEMPLATES / 'web.htaccess').read_text(encoding='utf-8')
+    text = text.replace('__HOST__', re.escape(urlsplit(settings.site).netloc))
     text = text.replace('__APPLICATION_RULE__', rule).replace('__PHP_VALUES__', '\n'.join(values))
     remote.put(path, (text + (kept + '\n' if kept else '')).encode())
 
 
-def addresses(settings: Settings, web: str, app: str, home: str, files: list, elsewhere: bool) -> list:
-    """Every address that could reach a file of the application: (url, whether it must say 403 or 404)."""
+def paths_of(web: str, app: str, files: list) -> list:
+    """Under which paths of the web folder's address these files of the application could be asked."""
     paths = ['/' + name for name in files]
     prefix = web.rstrip('/') + '/'
     if app.startswith(prefix):
         paths += [f'/{app[len(prefix):]}/{name}' for name in files]
+    return paths
+
+
+def addresses(settings: Settings, web: str, app: str, home: str, files: list, elsewhere: bool) -> list:
+    """Every address that could reach a file of the application: (url, whether it must say 403 or 404)."""
+    paths = paths_of(web, app, files)
     urls = [(settings.site + quote(path), True) for path in paths]
     if not elsewhere:
         return urls
@@ -953,8 +1046,14 @@ def exposed(url: str) -> Stop:
                 f'files of the application answer at {address}.')
 
 
-def prove_closed(remote: Remote, settings: Settings, web: str, app: str) -> None:
-    """Canary files stand where the secrets will, and must be out of reach before any secret is sent."""
+def refused(reply: Reply) -> bool:
+    # 503 with our own words: the site still shows the notice of an update that did not end.
+    return reply.status in (403, 404) or (reply.status == 503 and reply.body.startswith(b'Updating'))
+
+
+def prove_closed(remote: Remote, settings: Settings, web: str, app: str, second: list) -> None:
+    """Canary files stand where the secrets will, and must be out of reach before any secret is sent:
+    at the site's address, and at every other one, where not even a public file may be handed out."""
     token = secrets.token_hex(12)
     private = [
         f'wc-canary-{token}.txt', f'.env.wc-canary-{token}', f'keys/wc-canary-{token}.key',
@@ -963,6 +1062,7 @@ def prove_closed(remote: Remote, settings: Settings, web: str, app: str) -> None
     ]
     marker = f'wc-private-{token}'.encode()
     control = f'wc-canary-control-{token}.txt'
+    public = f'wc-public-{token}'.encode()
     placed = []
     try:
         for name in private:
@@ -971,12 +1071,12 @@ def prove_closed(remote: Remote, settings: Settings, web: str, app: str) -> None
             remote.send(path, io.BytesIO(marker))
             placed.append(path)
             remote.chmod(path, 0o644)
-        remote.send(posixpath.join(web, control), io.BytesIO(token.encode()))
+        remote.send(posixpath.join(web, control), io.BytesIO(public))
         placed.append(posixpath.join(web, control))
         remote.chmod(posixpath.join(web, control), 0o644)
         # The positive control: without it a wrong address would "prove" everything closed.
         reply = fetch(f'{settings.site}/{control}')
-        if reply.status != 200 or reply.body.strip() != token.encode():
+        if reply.status != 200 or reply.body.strip() != public:
             raise Stop(f'Разрешите в .htaccess директивы Require: сайт отвечает {reply.status} на обычный файл.',
                        f'Allow Require in .htaccess: the site answers {reply.status} for an ordinary file.')
         for url, strict in addresses(settings, web, app, remote.home, private, True):
@@ -986,22 +1086,42 @@ def prove_closed(remote: Remote, settings: Settings, web: str, app: str) -> None
                 if strict:
                     raise
                 continue
-            # 503 with our own words: the site still shows the notice of an update that did not end.
-            closed = reply.status in (403, 404) or (reply.status == 503 and reply.body.startswith(b'Updating'))
-            if marker in reply.body or (strict and not closed):
+            if marker in reply.body or (strict and not refused(reply)):
                 raise exposed(url)
+        for base in other_addresses(settings, web, remote.home):
+            for address in (base, 'http://' + base.removeprefix('https://')):
+                # Known to serve this folder: it has to answer, and with a refusal.
+                known = base in second and address == base
+                for number, path in enumerate(['/' + control, *paths_of(web, app, private)]):
+                    try:
+                        reply = fetch(address + quote(path), follow=5, timeout=30)
+                    except (Unreachable, ssl.SSLCertVerificationError):
+                        # A guessed name that leads nowhere is not asked for every file. One
+                        # that has answered once must answer for all of them.
+                        if known or number:
+                            raise
+                        break
+                    if marker in reply.body or public in reply.body or (known and not refused(reply)):
+                        raise exposed(address + path)
+                    # Not found: this name does not lead to the web folder, whose rules would
+                    # refuse instead. A host may also shut out who keeps asking for secrets.
+                    if not number and not known and reply.status == 404:
+                        break
     finally:
         for path in placed:
             remote.delete(path)
 
 
-def check_real_files_closed(settings: Settings, web: str, app: str, home: str) -> None:
+def check_real_files_closed(settings: Settings, web: str, app: str, home: str, second: list) -> None:
     files = ['.env', 'keys/app.key', 'database/database.sqlite', 'storage/app/private/android/identity.key',
              'composer.json', 'vendor/composer/installed.json']
-    for url, _ in addresses(settings, web, app, home, files, False):
+    urls = [(url, 0) for url, _ in addresses(settings, web, app, home, files, False)]
+    # Another name of the web folder hands out nothing: no file and no page.
+    urls += [(base + quote(path), 5) for base in second for path in ['/', *paths_of(web, app, files)]]
+    for url, follow in urls:
         # HEAD: an exposed file must not be downloaded on top of it.
         # 503: maintenance mode answered, so the web server found no file to hand out.
-        if fetch(url, method='HEAD', timeout=30).status not in (403, 404, 503):
+        if fetch(url, method='HEAD', timeout=30, follow=follow).status not in (403, 404, 503):
             raise exposed(url)
 
 
@@ -1036,8 +1156,8 @@ def ask_host(remote: Remote, settings: Settings, web: str, base: str, skew: floa
                    'Enable PHP for the subdomain in the hosting panel: the server sends PHP files as text.')
     answer = reply.json()
     if reply.status != 200 or not isinstance(answer, dict):
-        raise Stop(f'Выберите в панели хостинга PHP 8.6 для поддомена: проверочный скрипт ответил {reply.status}.',
-                   f'Select PHP 8.6 for the subdomain in the hosting panel: the probe answered {reply.status}.')
+        raise Stop(f'Выберите в панели хостинга PHP 8.5 для поддомена: проверочный скрипт ответил {reply.status}.',
+                   f'Select PHP 8.5 for the subdomain in the hosting panel: the probe answered {reply.status}.')
     note('host: ' + json.dumps({k: v for k, v in answer.items() if k != 'extensions'}))
     return answer
 
@@ -1058,8 +1178,8 @@ def judge_host(host: dict, needed: set, space: int) -> None:
         ru.append(in_russian)
         en.append(in_english)
 
-    if host['id'] < 80600:
-        problem(f'выберите PHP 8.6 (сейчас {host["php"]})', f'select PHP 8.6 (it is {host["php"]} now)')
+    if host['id'] < SERVER_PHP:
+        problem(f'выберите PHP 8.5 (сейчас {host["php"]})', f'select PHP 8.5 (it is {host["php"]} now)')
     missing = sorted(needed - {name.lower() for name in host['extensions']})
     if missing:
         names = ', '.join(missing)
@@ -1126,8 +1246,9 @@ def render(template: str, job: dict) -> bytes:
     return (TEMPLATES / template).read_bytes().replace(b'__JOB__', base64.b64encode(json.dumps(job).encode()))
 
 
-def front_controller(base: str) -> bytes:
-    return (TEMPLATES / 'index.php').read_bytes().replace(b'__BASE__', base.encode())
+def public_script(template: str, base: str) -> bytes:
+    """A script of the web folder, told where the application lies."""
+    return (TEMPLATES / template).read_bytes().replace(b'__BASE__', base.encode())
 
 
 class Pack:
@@ -1187,10 +1308,12 @@ def file_chunks(path: Path):
             yield chunk
 
 
-def code_entries(files: dict, index: bytes):
+def code_entries(files: dict, base: str):
     for path, (source, mode) in sorted(files.items()):
         yield path, mode, source.stat().st_size, file_chunks(source)
-    yield 'public/index.php', 0o644, len(index), [index]
+    for path, template in (('public/index.php', 'index.php'), ('public/wc-cron.php', 'cron.php')):
+        script = public_script(template, base)
+        yield path, 0o644, len(script), [script]
 
 
 def storage_files():
@@ -1345,6 +1468,19 @@ class Runner:
                    f'Run deploy.command again: the server did not finish step "{step}" (status {status}).')
 
 
+def wait_for_tasks(runner: Runner, step: str) -> None:
+    """Until no scheduled task is at work on the server: its files are not replaced under it."""
+    for attempt in range(90):
+        if 'busy' not in runner.step(step).get('notes', []):
+            return
+        if not attempt:
+            say('Жду, пока на сервере закончится задача по расписанию…',
+                'Waiting for a scheduled task on the server to end…')
+        time.sleep(10)
+    raise Stop('Запустите deploy.command позже: на сервере все еще идет задача по расписанию.',
+               'Run deploy.command later: a scheduled task is still at work on the server.')
+
+
 def clear_leftovers(remote: Remote, web: str, app: str) -> None:
     """What an interrupted run may have left behind."""
     for name in remote.entries(web):
@@ -1381,9 +1517,12 @@ def prepare_host(remote: Remote, settings: Settings, web: str, app: str, skew: f
     remote.make_folders(posixpath.join(app, '.deploy'))
     clear_leftovers(remote, web, app)
     # The access rules first: the web folder's, then the application's own refusal.
-    write_web_rules(remote, web, app)
+    write_web_rules(remote, settings, web, app)
     remote.put(posixpath.join(app, '.htaccess'), (TEMPLATES / 'app.htaccess').read_bytes())
     check_rules_accepted(remote, settings, web)
+    # The panel's page of a new subdomain gives way to the application.
+    if holds_placeholder(remote, settings, web):
+        remote.delete(posixpath.join(web, 'index.html'))
     return base, ask_host(remote, settings, web, base, skew)
 
 
@@ -1394,10 +1533,13 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
     try:
         remote.connect()
         say('Ищу папку сайта и проверяю хостинг…', 'Finding the web folder and checking the host…')
-        web, skew = find_web_folder(remote, settings)
+        web, skew, second = find_web_folder(remote, settings)
+        for base in second:
+            say(f'Папка сайта открывается и по адресу {base}: там она будет закрыта.',
+                f'The web folder is also served at {base}: it is going to be closed there.')
         # Both only read: nothing is written before the two folders are known to be free.
         app = choose_application_folder(remote, web)
-        guard_web_folder(remote, web)
+        guard_web_folder(remote, settings, web)
         seeded = remote.size(posixpath.join(app, 'database/database.sqlite')) is not None
         if seeded:
             record_seeding(settings, app)
@@ -1422,9 +1564,9 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
             # The transport archives and what is unpacked from them lie side by side for a while.
             space += DATABASE.stat().st_size * 3 // 2 + 2 * sum(path.stat().st_size for path in storage_files())
         judge_host(host, needed_extensions(), space)
-        write_web_rules(remote, web, app, host)
+        write_web_rules(remote, settings, web, app, host)
         say('Проверяю, что секреты будут закрыты от интернета…', 'Proving that secrets will be out of reach…')
-        prove_closed(remote, settings, web, app)
+        prove_closed(remote, settings, web, app, second)
         # The archives hold secrets and keep the server's own mode until each has arrived: nobody else
         # may even enter their folder. After the proof above, which the rules alone must pass.
         remote.chmod(posixpath.join(app, '.deploy'), 0o700, required=not seeded)
@@ -1447,7 +1589,7 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
             job[kind] = {'file': path, 'members': pack.members}
 
         say('Отправляю код…', 'Sending the code…')
-        upload('code', code_entries(files, front_controller(base)))
+        upload('code', code_entries(files, base))
         if not seeded:
             say('Первый раз: отправляю настройки, ключ, файлы и базу. Это несколько минут.',
                 'First time: sending settings, key, files and database. This takes some minutes.')
@@ -1466,7 +1608,9 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
         sent.append(runner.path)
         for index in range(len(job['code']['members'])):
             runner.step('code', index)
-        runner.step('maintenance')
+        # Waited for while the site is still open; then once more, for a run that began meanwhile.
+        wait_for_tasks(runner, 'idle')
+        wait_for_tasks(runner, 'maintenance')
         runner.step('swap')
         if job['files']:
             for index in range(len(job['files']['members'])):
@@ -1488,7 +1632,8 @@ def upload_application(settings: Settings, files: dict, local: dict, key_file: s
 
         say('Проверяю сайт…', 'Checking the site…')
         check_health(settings)
-        check_real_files_closed(settings, web, app, remote.home)
+        check_real_files_closed(settings, web, app, remote.home, second)
+        check_cron(remote, settings, app, skew)
         publish_app(remote, settings, app)
     finally:
         # Whatever failed or interrupted, no transport file and no runner stays behind.
@@ -1512,6 +1657,28 @@ def check_health(settings: Settings) -> str:
         raise Stop('Проверьте на сервере storage/app/private/android/identity.key: ключ не отдается.',
                    'Check storage/app/private/android/identity.key on the server: no key is given out.')
     return key
+
+
+def check_cron(remote: Remote, settings: Settings, app: str, skew: float) -> None:
+    """The address the panel's cron job asks every minute: it answers nothing, and its tasks end."""
+    address = f'{settings.site}/cron/run'
+    reply = fetch(address)
+    if reply.status != 204 or reply.body:
+        raise Stop(f'Посмотрите storage/logs на сервере: /cron/run отвечает {reply.status} вместо пустого 204.',
+                   f'Look into storage/logs on the server: /cron/run answers {reply.status} instead of an empty 204.')
+    # The answer comes before the work: the script leaves the minute of its last whole run behind.
+    stamp = posixpath.join(app, '.deploy/cron.done')
+    for _ in range(18):
+        done = remote.get(stamp)
+        if done and done.isdigit() and int(done) >= (time.time() + skew) // 60 - 2:
+            say(f'Задачи по расписанию идут: cron в панели хостинга каждую минуту открывает {address}, '
+                f'настраивать ничего не нужно.',
+                f'Scheduled tasks run: the cron job of the hosting panel asks {address} every minute, '
+                f'nothing has to be set up.')
+            return
+        time.sleep(5)
+    say('ВНИМАНИЕ: задачи по расписанию на сервере не дошли до конца; посмотрите storage/logs на сервере.',
+        'WARNING: the scheduled tasks on the server did not come to an end; look into storage/logs there.')
 
 
 # --- the Android app -----------------------------------------------------------------------
@@ -1606,7 +1773,8 @@ def gates(settings: Settings) -> tuple:
     if gate('tools', 'программы на этом Mac', 'the programs on this Mac', find_tools):
         for template in ('probe.php', 'runner.php'):
             gate(template, f'PHP-скрипт {template}', f'the PHP script {template}', lint, render(template, {}))
-        gate('index', 'PHP-скрипт index.php', 'the PHP script index.php', lint, front_controller('..'))
+        for template in ('index.php', 'cron.php'):
+            gate(template, f'PHP-скрипт {template}', f'the PHP script {template}', lint, public_script(template, '..'))
         gate('tree', 'незакоммиченные изменения', 'uncommitted changes', check_tree)
         gate('data', 'данные этого Mac', 'the data of this Mac', check_local_data)
         gate('android', 'инструменты Android', 'the Android tools', check_android)
