@@ -781,15 +781,20 @@
         gap: 1rem;
     }
     .wc-setting > :is(label, div):not(:has(> input[type="checkbox"])) > :first-child {
-        flex: 0 1 auto;
-        min-width: 40%;
+        flex: none;
+        width: 64%;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
     .wc-setting > :is(label, div):not(:has(> input[type="checkbox"])) > :nth-child(2) {
-        flex: 1 1 12rem;
-        min-width: 12rem;
+        flex: 1;
+        min-width: 0;
+    }
+}
+@container (min-width: 72rem) and (max-width: 95.99rem) {
+    .wc-setting > :is(label, div):not(:has(> input[type="checkbox"])):has(> textarea) > :first-child {
+        width: 40%;
     }
 }
 @layer utilities {
