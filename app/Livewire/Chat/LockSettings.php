@@ -4,7 +4,7 @@ namespace Wirechat\Wirechat\Livewire\Chat;
 
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
-use Wirechat\Wirechat\Livewire\Concerns\ChecksChatPin;
+use Wirechat\Wirechat\Actions\Chats\SetChatPin;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\ModalComponent;
 use Wirechat\Wirechat\Livewire\Concerns\ReauthorizesDialog;
@@ -12,12 +12,10 @@ use Wirechat\Wirechat\Livewire\Concerns\SendsToasts;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Services\ChatLocks;
-use Wirechat\Wirechat\Support\Access;
 
 /** Sets, changes and removes the viewer's own PIN on one chat. */
 class LockSettings extends ModalComponent
 {
-    use ChecksChatPin;
     use HasPanel;
     use ReauthorizesDialog;
     use SendsToasts;
@@ -39,46 +37,28 @@ class LockSettings extends ModalComponent
         $this->authorizeDialog();
     }
 
-    public function setPin(mixed $pin, mixed $repeat): void
+    public function setPin(#[\SensitiveParameter] mixed $pin, #[\SensitiveParameter] mixed $repeat): void
     {
-        $locks = app(ChatLocks::class);
-        abort_unless($this->panel()->hasChatLocks() && $locks->ready(), 404);
-        $participant = $this->conversation->participant($this->viewer()) ?? abort(403);
-
-        if ($locks->has($this->conversation->getKey(), $this->viewer()) || ! $this->validNewPin($pin, $repeat)) {
-            return;
+        if (app(SetChatPin::class)->set($this->panel(), auth()->user(), $this->conversation, $pin, $repeat, $this->addError(...))) {
+            $this->finish('saved');
         }
-
-        $locks->set($participant, $pin);
-        $this->keepOpen($locks);
-        $this->finish('saved');
     }
 
-    public function changePin(mixed $current, mixed $pin, mixed $repeat): void
-    {
-        $locks = app(ChatLocks::class);
-        $lock = $locks->find($this->conversation->getKey(), $this->viewer()) ?? abort(404);
-
-        if (! $this->validNewPin($pin, $repeat) || ! $this->passesPin($lock, $current, 'current')) {
-            return;
+    public function changePin(
+        #[\SensitiveParameter] mixed $current,
+        #[\SensitiveParameter] mixed $pin,
+        #[\SensitiveParameter] mixed $repeat,
+    ): void {
+        if (app(SetChatPin::class)->change($this->panel(), auth()->user(), $this->conversation, $current, $pin, $repeat, $this->addError(...))) {
+            $this->finish('saved');
         }
-
-        $locks->change($lock, $pin);
-        $this->keepOpen($locks);
-        $this->finish('saved');
     }
 
-    public function removePin(mixed $current): void
+    public function removePin(#[\SensitiveParameter] mixed $current): void
     {
-        $locks = app(ChatLocks::class);
-        $lock = $locks->find($this->conversation->getKey(), $this->viewer()) ?? abort(404);
-
-        if (! $this->passesPin($lock, $current, 'remove')) {
-            return;
+        if (app(SetChatPin::class)->remove($this->panel(), auth()->user(), $this->conversation, $current, $this->addError(...))) {
+            $this->finish('removed');
         }
-
-        $locks->remove($lock);
-        $this->finish('removed');
     }
 
     public function render()
@@ -91,10 +71,7 @@ class LockSettings extends ModalComponent
     #[\Override]
     protected function authorizeDialog(): void
     {
-        $user = $this->viewer();
-        abort_unless(Access::conversation($user, 'viewChat', $this->conversation) && $user->belongsToConversation($this->conversation),
-            403, __('wirechat::errors.resource_forbidden'));
-        abort_unless($this->panel()->hasChatLocks() || app(ChatLocks::class)->has($this->conversation->getKey(), $user), 404);
+        app(SetChatPin::class)->authorize($this->panel(), auth()->user(), $this->conversation);
     }
 
     private function viewer(): Model
@@ -103,31 +80,6 @@ class LockSettings extends ModalComponent
         abort_unless($user instanceof Model, 401);
 
         return $user;
-    }
-
-    private function validNewPin(mixed $pin, mixed $repeat): bool
-    {
-        if (! $this->wellFormedPin($pin, 'pin')) {
-            return false;
-        }
-
-        if ($pin !== $repeat) {
-            $this->addError('pin', __('wirechat::chat_lock.mismatch'));
-
-            return false;
-        }
-
-        return true;
-    }
-
-    /** Whoever has just chosen the PIN is not asked for it at once. */
-    private function keepOpen(ChatLocks $locks): void
-    {
-        $lock = $locks->find($this->conversation->getKey(), $this->viewer());
-
-        if ($lock !== null) {
-            $locks->unlock($lock);
-        }
     }
 
     private function finish(string $message): void

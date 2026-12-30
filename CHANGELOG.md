@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.57**
+**Current version 15.58**
 
 ## 2026-12-30
 
 ### Behind the scenes
 
+- **15.58** · Move the setting, changing and removing of a chat PIN into an action
 - **15.57** · Wait out a busy database or a missing log instead of stopping
 - **15.56** · Move the opening of a chat behind its PIN into an action
 - **15.55** · Move the locking of a chat into an action
