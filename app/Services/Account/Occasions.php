@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Wirechat\Wirechat\Enums\PrivacySetting;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\Friends;
 use Wirechat\Wirechat\Services\Privacy;
 use Wirechat\Wirechat\Settings\UserSettings;
@@ -149,6 +150,38 @@ final class Occasions
                 $this->mark($viewer, $item, 'dismissed_at');
             }
         }
+    }
+
+    /** The Android app notifies from its own feed, so its web view is told nothing. */
+    public static function announcesInBrowser(string $userAgent): bool
+    {
+        return ! str_contains($userAgent, '; wv)');
+    }
+
+    /**
+     * What a browser should announce now. Each occasion is handed out once.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function browserNotifications(User $viewer, Panel $panel): array
+    {
+        $settings = Wirechat::settings($viewer);
+
+        return array_map(function (array $item) use ($viewer, $settings, $panel): array {
+            $notice = $this->notice($viewer, $item, $settings);
+
+            return [
+                'entry' => 'occasion-'.$item['kind'].'-'.$item['peer']->getKey().'-'.$item['year'],
+                'conversation' => $item['conversation'],
+                'url' => $panel->chatUrl($item['conversation']),
+                'panel' => $panel->getId(),
+                'title' => $notice['title'],
+                'body' => $notice['body'],
+                'icon' => $notice['avatar'],
+                'content' => $notice['content'],
+                'sound' => $settings->sound_enabled,
+            ];
+        }, $this->claim($viewer));
     }
 
     /**

@@ -10,7 +10,6 @@ use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Renderless;
 use Livewire\Component;
-use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 
 /** The reminder card above the chat list, and above the chat it is about. */
@@ -47,30 +46,11 @@ class OccasionCards extends Component
     #[Renderless]
     public function claimNotifications(): array
     {
-        // The Android app notifies from its own feed.
-        if (str_contains((string) request()->userAgent(), '; wv)')) {
+        if (! Occasions::announcesInBrowser((string) request()->userAgent())) {
             return [];
         }
 
-        $account = $this->account();
-        $occasions = app(Occasions::class);
-        $settings = Wirechat::settings($account);
-
-        return array_map(function (array $item) use ($account, $occasions, $settings): array {
-            $notice = $occasions->notice($account, $item, $settings);
-
-            return [
-                'entry' => 'occasion-'.$item['kind'].'-'.$item['peer']->getKey().'-'.$item['year'],
-                'conversation' => $item['conversation'],
-                'url' => $this->panel()->chatUrl($item['conversation']),
-                'panel' => $this->panel()->getId(),
-                'title' => $notice['title'],
-                'body' => $notice['body'],
-                'icon' => $notice['avatar'],
-                'content' => $notice['content'],
-                'sound' => $settings->sound_enabled,
-            ];
-        }, $occasions->claim($account));
+        return app(Occasions::class)->browserNotifications($this->account(), $this->panel());
     }
 
     public function render(): View
