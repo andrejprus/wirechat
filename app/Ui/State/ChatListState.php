@@ -12,6 +12,7 @@ use Wirechat\Wirechat\Models\ContactList;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ChangeDigest;
 use Wirechat\Wirechat\Queries\ChatList;
+use Wirechat\Wirechat\Services\ChatListMemory;
 use Wirechat\Wirechat\Services\ChatRowMenu;
 use Wirechat\Wirechat\Services\OpenChat;
 use Wirechat\Wirechat\Support\Access;
@@ -135,8 +136,9 @@ class ChatListState
     {
         $guard = $panel->authenticatedGuard();
         $kept = ChatList::sessionScope($panel->getId(), $guard, $guard === null ? null : auth($guard)->user(), widget: false);
-        $search = session("wirechat_chats_search:{$kept}");
-        $list = session("wirechat_chats_list:{$kept}");
+        $memory = app(ChatListMemory::class);
+        $search = $memory->search($kept);
+        $list = $memory->list($kept);
 
         try {
             return ['data' => $this->rows($panel, $viewer, array_filter([

@@ -26,6 +26,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ChatList;
 use Wirechat\Wirechat\Queries\RecordingPreviews;
+use Wirechat\Wirechat\Services\ChatListMemory;
 use Wirechat\Wirechat\Support\ParticipantChannel;
 use Wirechat\Wirechat\Ui\Presenters\ChatListHeaderPresenter;
 use Wirechat\Wirechat\Ui\Presenters\ChatListPresenter;
@@ -52,7 +53,7 @@ class Chats extends Component
     use RemembersListDepth;
 
     /** Kept in the session: on the full page, opening a chat mounts this list again. */
-    #[Session(key: 'wirechat_chats_search:{searchSessionScope}')]
+    #[Session(key: ChatListMemory::SEARCH_KEY.'{searchSessionScope}')]
     #[FlatInput]
     public $search;
 

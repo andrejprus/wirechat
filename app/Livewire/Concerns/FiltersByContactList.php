@@ -8,6 +8,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Session;
 use Wirechat\Wirechat\Models\ContactList;
+use Wirechat\Wirechat\Services\ChatListMemory;
 use Wirechat\Wirechat\Ui\Presenters\ChatListChipsPresenter;
 
 /**
@@ -20,7 +21,7 @@ trait FiltersByContactList
 {
     /** Kept in the session, as the search is. Looked up among the owner's lists on every request. */
     #[Locked]
-    #[Session(key: 'wirechat_chats_list:{searchSessionScope}')]
+    #[Session(key: ChatListMemory::LIST_KEY.'{searchSessionScope}')]
     public $activeList;
 
     /** @return Collection<int, ContactList> */
@@ -49,7 +50,7 @@ trait FiltersByContactList
 
     public function showContactList(mixed $list): void
     {
-        $this->activeList = is_int($list) && $this->contactLists->contains(fn (ContactList $own): bool => $own->getKey() === $list) ? $list : 0;
+        $this->activeList = app(ChatListMemory::class)->chosenList($this->contactLists, $list);
         $this->hardRefresh();
     }
 
@@ -60,8 +61,7 @@ trait FiltersByContactList
 
     public function showArchive(): void
     {
-        abort_unless($this->panel()?->hasChatArchive(), 404);
-        $this->activeList = 'archive';
+        $this->activeList = app(ChatListMemory::class)->chosenArchive($this->panel());
         $this->hardRefresh();
     }
 

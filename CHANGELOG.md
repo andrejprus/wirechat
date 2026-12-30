@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.58**
+**Current version 15.59**
 
 ## 2026-12-30
 
 ### Behind the scenes
 
+- **15.59** · Keep the list's search, chosen list and depth through one service
 - **15.58** · Move the setting, changing and removing of a chat PIN into an action
 - **15.57** · Wait out a busy database or a missing log instead of stopping
 - **15.56** · Move the opening of a chat behind its PIN into an action

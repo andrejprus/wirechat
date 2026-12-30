@@ -2,6 +2,8 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
+use Wirechat\Wirechat\Services\ChatListMemory;
+
 /**
  * On the full page, opening a chat mounts the chat list again. A wire:navigate
  * visit renders as many rows as the list it replaces, so the reader stays where
@@ -19,7 +21,7 @@ trait RemembersListDepth
             return;
         }
 
-        $kept = session($this->listDepthKey());
+        $kept = app(ChatListMemory::class)->depth($this->searchSessionScope());
 
         if (is_array($kept)) {
             $this->reloadDepth = $kept['depth'];
@@ -35,14 +37,6 @@ trait RemembersListDepth
             return;
         }
 
-        session()->put($this->listDepthKey(), [
-            'depth' => count($this->conversationIds),
-            'start' => $this->windowStart,
-        ]);
-    }
-
-    private function listDepthKey(): string
-    {
-        return 'wirechat_chats_depth:'.$this->searchSessionScope();
+        app(ChatListMemory::class)->keepDepth($this->searchSessionScope(), count($this->conversationIds), $this->windowStart);
     }
 }
