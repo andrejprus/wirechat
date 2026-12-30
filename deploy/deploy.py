@@ -126,6 +126,9 @@ CRON_WAIT = 5  # seconds between two requests for the scheduled tasks of the ins
 ATTEMPTS = 3  # uploads of one run, each onto an emptied account
 RETRY_WAIT = 20  # seconds before the next of them, times the number of the one that broke off
 PARTS_PER_FILE = 4  # parts of the database in one file on the way
+DATABASE_WAIT = 300  # seconds a busy database, or one whose log is being made anew or recovered, is waited for,
+DATABASE_PAUSE = 2  # seconds between two tries,
+DATABASE_LOCK_WAIT = 5  # and seconds SQLite waits for a lock within one: a signal gets through in between
 # How a hosting says that an account has no room left.
 FULL = re.compile(r'(?<!\.ftp)quota|no space|disk (?:is )?full|space left|insufficient (?:disk )?(?:space|storage)'
                   r'|storage allocation', re.I)
@@ -600,15 +603,54 @@ PUBLIC_IDENTITY = ('$key = openssl_pkey_get_private((string) file_get_contents($
                    'echo preg_replace("/-----[^-]+-----|\\s/", "", openssl_pkey_get_details($key)["key"]);')
 
 
+def log_size() -> int:
+    """The bytes in the write-ahead log beside the database; 0 also while there is none."""
+    try:
+        return os.stat(f'{DATABASE}-wal').st_size
+    except FileNotFoundError:
+        return 0
+
+
+def waited_out(attempt, problem: str):
+    """What attempt() returns. While SQLite says that the database is busy, cannot be opened or has a log to
+    recover, it is tried again; after DATABASE_WAIT seconds, or at once where waiting cannot help, Stop tells
+    the problem in SQLite's own words. These name a state of the database, never what is in it."""
+    deadline = time.monotonic() + DATABASE_WAIT
+    while True:
+        try:
+            return attempt()
+        except sqlite3.Error as error:
+            note(f'database: {error}')
+            if not isinstance(error, sqlite3.OperationalError) or time.monotonic() >= deadline:
+                raise Stop(f'{problem} ({error}).')
+        time.sleep(DATABASE_PAUSE)
+
+
+def ask_database(mode: str) -> tuple:
+    """Whether the database is sound and how many accounts tables it has, asked without writing to it."""
+    with contextlib.closing(sqlite3.connect(f'{DATABASE.as_uri()}?mode={mode}', uri=True,
+                                            timeout=DATABASE_LOCK_WAIT)) as connection:
+        connection.execute('PRAGMA query_only = ON')
+        sound = connection.execute('PRAGMA quick_check').fetchone()[0] == 'ok'
+        accounts = connection.execute(
+            "select count(*) from sqlite_master where type = 'table' and name = 'users'").fetchone()[0]
+    return sound, accounts
+
+
 def check_database() -> None:
     """The database as the server is going to ask of it, read where it lies."""
-    try:
-        with contextlib.closing(sqlite3.connect(DATABASE.as_uri() + '?mode=ro', uri=True, timeout=30)) as connection:
-            sound = connection.execute('PRAGMA quick_check').fetchone()[0] == 'ok'
-            accounts = connection.execute(
-                "select count(*) from sqlite_master where type = 'table' and name = 'users'").fetchone()[0]
-    except sqlite3.Error as error:
-        raise Stop(f'database/database.sqlite cannot be read ({type(error).__name__}).')
+    def attempt() -> tuple:
+        try:
+            return ask_database('ro')
+        except sqlite3.OperationalError as error:
+            # The last connection to close removes the log, and this Mac's SQLite may not make a new one for a
+            # reader that opens read-only. With nothing in a log, closing moves nothing into the file either.
+            if log_size():
+                raise
+            note(f'database: {error}; there is nothing in a log, so it is opened as the application opens it')
+            return ask_database('rw')
+
+    sound, accounts = waited_out(attempt, 'database/database.sqlite cannot be read')
     if not sound or accounts != 1:
         raise Stop('database/database.sqlite fails its integrity check or has no accounts table.')
 
@@ -2103,6 +2145,17 @@ def reopen_this_mac() -> None:
     lift_maintenance()
 
 
+def hold_still(connection) -> None:
+    """One try at the write lock with an empty log: the file is then the whole database and stays so."""
+    logged = connection.execute('PRAGMA journal_mode').fetchone()[0].lower() == 'wal'
+    if logged and connection.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone()[0]:
+        raise sqlite3.OperationalError('the log is in use')
+    connection.execute('BEGIN IMMEDIATE')
+    if logged and log_size():
+        connection.execute('ROLLBACK')
+        raise sqlite3.OperationalError('the log was written again before the lock was taken')
+
+
 @contextlib.contextmanager
 def frozen_database():
     """The working database, held still while its file is read. No copy is made."""
@@ -2117,21 +2170,10 @@ def frozen_database():
                 run([TOOLS['php'], 'artisan', 'down', '--retry=60'], 'maintenance mode')
             except Stop:
                 say('WARNING: the site of this Mac is not in maintenance mode; the write lock holds the database.')
-        connection = sqlite3.connect(DATABASE.as_uri() + '?mode=rw', uri=True, timeout=30, isolation_level=None)
-        logged = connection.execute('PRAGMA journal_mode').fetchone()[0].lower() == 'wal'
-        journal = Path(f'{DATABASE}-wal')
-        for _ in range(60):
-            if logged and connection.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone()[0]:
-                time.sleep(1)
-                continue
-            connection.execute('BEGIN IMMEDIATE')
-            # With the write lock held and an empty log, the file is the whole database and stays so.
-            if not logged or not journal.exists() or journal.stat().st_size == 0:
-                break
-            connection.execute('ROLLBACK')
-            time.sleep(1)
-        else:
-            raise Stop('Stop what writes to the database on this Mac (queues, Reverb) and run it again.')
+        connection = sqlite3.connect(DATABASE.as_uri() + '?mode=rw', uri=True, timeout=DATABASE_LOCK_WAIT,
+                                     isolation_level=None)
+        waited_out(lambda: hold_still(connection), 'Stop what writes to the database on this Mac (queues, Reverb, '
+                   'scripts) and run it again: it could not be held still')
         descriptor = os.open(DATABASE, os.O_RDONLY)
         yield descriptor, os.fstat(descriptor).st_size
     finally:
