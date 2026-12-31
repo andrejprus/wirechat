@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.63**
+**Current version 15.64**
 
 ## 2026-12-31
 
 ### Behind the scenes
 
+- **15.64** · Take the writes about a chat and its list row from the new screens
 - **15.63** · Send, react, pin, mark, edit and delete messages from the new chat
 - **15.62** · Take the files of the new composer through an upload endpoint
 - **15.61** · Move the read mark, hand-offs, action limits and repeatable toggles out of the components

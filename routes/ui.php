@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use Wirechat\Wirechat\Http\Controllers\Ui\ChatController;
 use Wirechat\Wirechat\Http\Controllers\Ui\ChatListController;
 use Wirechat\Wirechat\Http\Controllers\Ui\ChatListSettingsController;
+use Wirechat\Wirechat\Http\Controllers\Ui\ChatRowController;
+use Wirechat\Wirechat\Http\Controllers\Ui\ChatWriteController;
 use Wirechat\Wirechat\Http\Controllers\Ui\MessageController;
 use Wirechat\Wirechat\Http\Controllers\Ui\SendController;
 use Wirechat\Wirechat\Http\Controllers\Ui\UploadController;
@@ -73,6 +75,37 @@ foreach (app(PanelRegistry::class)->all() as $panel) {
                     Route::post('chats/{conversation}/messages/open-author', 'openAuthor')->name('chats.open-author');
                     Route::post('chats/{conversation}/messages/open-tagged', 'openTagged')->name('chats.open-tagged');
                 });
+            });
+
+            // Writes about the open chat itself.
+            Route::middleware(['wirechat.ui.screen:'.Screen::Chat->value, ...$write])->controller(ChatWriteController::class)->group(static function (): void {
+                Route::post('chats/{conversation}/opened', 'opened')->name('chats.opened');
+                Route::post('chats/{conversation}/read', 'read')->name('chats.read');
+                Route::post('chats/{conversation}/draft', 'draft')->name('chats.draft');
+                Route::post('chats/{conversation}/mute', 'mute')->name('chats.mute');
+                Route::post('chats/{conversation}/unmute', 'unmute')->name('chats.unmute');
+                Route::post('chats/{conversation}/clear', 'clear')->name('chats.clear');
+                Route::post('chats/{conversation}/delete', 'delete')->name('chats.delete');
+                Route::post('chats/{conversation}/leave', 'leave')->name('chats.leave');
+                Route::post('chats/{conversation}/lock', 'lock')->name('chats.lock');
+                Route::post('chats/{conversation}/request/accept', 'acceptRequest')->name('chats.request-accept');
+                Route::post('chats/{conversation}/request/dismiss', 'dismissRequest')->name('chats.request-dismiss');
+            });
+
+            // What the menu of a listed chat does.
+            Route::middleware(['wirechat.ui.screen:'.Screen::ChatList->value.','.Screen::Chat->value, ...$write])->controller(ChatRowController::class)->group(static function (): void {
+                Route::post('chats/{conversation}/row/read', 'read')->name('chats.row.read');
+                Route::post('chats/{conversation}/row/unread', 'unread')->name('chats.row.unread');
+                Route::post('chats/{conversation}/row/noreply', 'dismissReply')->name('chats.row.noreply');
+                Route::post('chats/{conversation}/row/mute', 'mute')->name('chats.row.mute');
+                Route::post('chats/{conversation}/row/unmute', 'unmute')->name('chats.row.unmute');
+                Route::post('chats/{conversation}/row/archive', 'archive')->name('chats.row.archive');
+                Route::post('chats/{conversation}/row/unarchive', 'unarchive')->name('chats.row.unarchive');
+                Route::post('chats/{conversation}/row/lists', 'lists')->name('chats.row.lists');
+                Route::post('chats/{conversation}/row/clear', 'clear')->name('chats.row.clear');
+                Route::post('chats/{conversation}/row/delete', 'delete')->name('chats.row.delete');
+                Route::post('chats/{conversation}/row/leave', 'leave')->name('chats.row.leave');
+                Route::post('chats/{conversation}/row/lock', 'lock')->name('chats.row.lock');
             });
 
             // The budget and the disk room check of Livewire's own upload route.
