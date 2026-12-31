@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\View\Composers;
 
 use Livewire\Component;
+use Wirechat\Wirechat\Services\Statuses;
 
 /** components.user-status: how long the shown status has left, at the moment it renders. */
 class UserStatus extends Composer
@@ -11,8 +12,7 @@ class UserStatus extends Composer
     protected function data(array $data, ?Component $component): array
     {
         $status = $this->prop($data, 'status');
-        $ends = $status['ends'] ?? null;
-        $left = $ends === null ? null : max(0, $ends - now()->getTimestamp()) * 1000;
+        $left = Statuses::millisecondsLeft($status['ends'] ?? null);
 
         return [
             // One that ran out since it was read is not shown.

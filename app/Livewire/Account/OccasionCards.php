@@ -55,24 +55,9 @@ class OccasionCards extends Component
 
     public function render(): View
     {
-        $account = $this->account();
-        $occasions = app(Occasions::class);
-        $items = [];
-
-        foreach ($occasions->for($account, $this->conversation) as $item) {
-            $items[] = [
-                'kind' => $item['kind'],
-                'peer' => (int) $item['peer']->getKey(),
-                'today' => $item['today'],
-                'conversation' => $item['conversation'],
-                'url' => $this->panel()->chatUrl($item['conversation']),
-                'avatar' => $item['peer']->wirechat_avatar_url,
-                'text' => $occasions->sentence($item),
-                'action' => $item['kind'] === Occasions::BIRTHDAY ? 'congratulate' : 'write',
-                'glyph' => $item['kind'] === Occasions::BIRTHDAY ? 'cake' : 'heart',
-            ];
-        }
-
-        return view('app::occasion-cards', ['items' => $items, 'announces' => $this->conversation === null]);
+        return view('app::occasion-cards', [
+            'items' => app(Occasions::class)->card($this->account(), $this->panel(), $this->conversation),
+            'announces' => $this->conversation === null,
+        ]);
     }
 }

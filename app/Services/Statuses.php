@@ -34,6 +34,12 @@ class Statuses
         return $end?->setTimezone((string) config('app.timezone', 'UTC'));
     }
 
+    /** How long a shown status still has, in milliseconds; null for one without an end. */
+    public static function millisecondsLeft(?int $ends): ?int
+    {
+        return $ends === null ? null : max(0, $ends - now()->getTimestamp()) * 1000;
+    }
+
     /** The owner's status, while it lasts. */
     public function of(Model $owner): ?Status
     {

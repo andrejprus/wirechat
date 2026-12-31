@@ -2,11 +2,11 @@
 
 namespace App\Livewire\Account;
 
+use App\Services\Account\AccountMenu;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
-use Wirechat\Wirechat\Services\Statuses;
 
 /** The signed-in account in the top corner of the chat window: its photo and menu. */
 class Menu extends Component
@@ -23,12 +23,6 @@ class Menu extends Component
 
     public function render(): View
     {
-        $user = auth()->user();
-        $hasStatuses = $user !== null && $this->panel()->hasStatuses();
-
-        return view('app::account-menu', [
-            'hasStatuses' => $hasStatuses,
-            'ownStatus' => $hasStatuses ? app(Statuses::class)->shownTo($user, $user) : null,
-        ]);
+        return view('app::account-menu', app(AccountMenu::class)->status($this->panel(), auth()->user()));
     }
 }

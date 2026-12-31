@@ -142,6 +142,32 @@ final class Occasions
         return $items;
     }
 
+    /**
+     * The card above the chat list, or above one chat: what a screen shows of each occasion.
+     *
+     * @return list<array{kind: string, peer: int, today: bool, conversation: int|string, url: ?string, avatar: mixed, text: string, action: string, glyph: string}>
+     */
+    public function card(User $viewer, Panel $panel, int|string|null $conversation = null): array
+    {
+        $items = [];
+
+        foreach ($this->for($viewer, $conversation) as $item) {
+            $items[] = [
+                'kind' => $item['kind'],
+                'peer' => (int) $item['peer']->getKey(),
+                'today' => $item['today'],
+                'conversation' => $item['conversation'],
+                'url' => $panel->chatUrl($item['conversation']),
+                'avatar' => $item['peer']->wirechat_avatar_url,
+                'text' => $this->sentence($item),
+                'action' => $item['kind'] === self::BIRTHDAY ? 'congratulate' : 'write',
+                'glyph' => $item['kind'] === self::BIRTHDAY ? 'cake' : 'heart',
+            ];
+        }
+
+        return $items;
+    }
+
     public function dismiss(User $viewer, string $kind, int $peer): void
     {
         // Only what is on the account's own card: the browser names it, so it is looked up.

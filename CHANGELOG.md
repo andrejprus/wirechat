@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.67**
+**Current version 15.68**
 
 ## 2026-12-31
 
 ### Behind the scenes
 
+- **15.68** · Move the account menu's and the occasion card's reads into services
 - **15.67** · Keep repeated reactions and list choices from turning back, and two smaller points
 - **15.65** · Enter a chat PIN, keep the chat open and keep the list's choice from the new screens
 - **15.64** · Take the writes about a chat and its list row from the new screens
