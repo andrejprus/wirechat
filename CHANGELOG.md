@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.61**
+**Current version 15.62**
 
 ## 2026-12-31
 
 ### Behind the scenes
 
+- **15.62** · Take the files of the new composer through an upload endpoint
 - **15.61** · Move the read mark, hand-offs, action limits and repeatable toggles out of the components
 
 ## 2026-12-30

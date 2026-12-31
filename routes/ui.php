@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use Wirechat\Wirechat\Http\Controllers\Ui\ChatController;
 use Wirechat\Wirechat\Http\Controllers\Ui\ChatListController;
 use Wirechat\Wirechat\Http\Controllers\Ui\ChatListSettingsController;
+use Wirechat\Wirechat\Http\Controllers\Ui\UploadController;
+use Wirechat\Wirechat\Middleware\RefuseUploadsWithoutRoom;
 use Wirechat\Wirechat\PanelRegistry;
 use Wirechat\Wirechat\Ui\Screen;
 
@@ -45,6 +47,11 @@ foreach (app(PanelRegistry::class)->all() as $panel) {
             Route::get('chats/{conversation}/sync', [ChatController::class, 'sync'])
                 ->middleware(['wirechat.ui.screen:'.Screen::Chat->value, ...$sync])
                 ->name('chats.sync');
+
+            // The budget and the disk room check of Livewire's own upload route.
+            Route::post('chats/{conversation}/uploads', [UploadController::class, 'store'])
+                ->middleware(['wirechat.ui.screen:'.Screen::Chat->value, 'throttle:30,1,livewire-upload', ...$panel->getChatMiddleware(), RefuseUploadsWithoutRoom::class])
+                ->name('chats.uploads');
 
             Route::middleware('wirechat.ui.screen:'.Screen::ChatListSettings->value)->group(static function (): void {
                 Route::get('settings/chat-list', [ChatListSettingsController::class, 'show'])

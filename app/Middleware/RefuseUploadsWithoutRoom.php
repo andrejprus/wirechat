@@ -10,8 +10,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Wirechat\Wirechat\Support\StorageRoom;
 
 /**
- * For Livewire's upload route: no file is taken while the disk is nearly full,
- * or from an account that has uploaded twice its daily limit within a day.
+ * For the upload routes, Livewire's and the Vue screens': no file is taken while
+ * the disk is nearly full, or from an account that has uploaded twice its daily
+ * limit within a day.
  */
 class RefuseUploadsWithoutRoom
 {
@@ -22,7 +23,8 @@ class RefuseUploadsWithoutRoom
     {
         $bytes = 0;
 
-        foreach (Arr::flatten(Arr::wrap($request->file('files'))) as $file) {
+        // Every file of the request, whatever its field is called.
+        foreach (Arr::flatten($request->allFiles()) as $file) {
             $bytes += (int) $file->getSize();
         }
 
@@ -33,7 +35,9 @@ class RefuseUploadsWithoutRoom
             $key = 'wirechat-upload-bytes:'.($account ? $account->getMorphClass().':'.$account->getKey() : $request->ip());
 
             // A file picked, dropped and picked again counts each time, hence twice.
-            abort_if(RateLimiter::attempts($key) + $bytes > 2 * StorageRoom::daily(), 429);
+            if (RateLimiter::attempts($key) + $bytes > 2 * StorageRoom::daily()) {
+                abort(429, headers: ['Retry-After' => RateLimiter::availableIn($key)]);
+            }
             RateLimiter::increment($key, 86400, $bytes);
         }
 

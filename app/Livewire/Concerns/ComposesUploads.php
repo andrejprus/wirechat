@@ -2,10 +2,10 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
-use League\Flysystem\FilesystemException;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\SendTokens;
+use Wirechat\Wirechat\Support\TemporaryUploads;
 use Wirechat\Wirechat\View\Composers\ChatFooter;
 
 /** The photos, files and recording picked in the composer. */
@@ -127,15 +127,7 @@ trait ComposesUploads
         }
 
         $uploads = $this->{$field};
-        $available = array_filter($uploads, static function ($file): bool {
-            try {
-                return $file instanceof TemporaryUploadedFile && $file->exists();
-            } catch (FilesystemException $e) {
-                report($e);
-
-                return false;
-            }
-        });
+        $available = TemporaryUploads::available($uploads);
 
         $this->{$field} = array_values($available);
         $missing = array_diff_key($uploads, $available);
