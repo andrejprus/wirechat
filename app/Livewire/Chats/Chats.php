@@ -294,14 +294,8 @@ class Chats extends Component
         }
 
         $channelName = ParticipantChannel::for($this->panel()->getId(), $user);
-        $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\NotifyParticipant"] = 'refreshComponent';
-
-        if ($this->panel()->hasDeleteAnyMessageInPrivateChats()) {
-            $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\MessageDeleted"] = 'refreshComponent';
-        }
-
-        if ($this->panel()->hasMessageRequests()) {
-            $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\MessageRequestUpdated"] = 'refreshComponent';
+        foreach (app(ChatListPresenter::class)->notificationEvents($this->panel()) as $event) {
+            $listeners["echo-private:{$channelName},.{$event}"] = 'refreshComponent';
         }
 
         return $listeners;
@@ -893,8 +887,7 @@ class Chats extends Component
 
     protected function liveScopes(): array
     {
-        // The last two are the viewer's own doing in another tab or on another device.
-        return ['participant' => ['membership', 'join-request', 'details', 'own-message', 'own-hidden']];
+        return ChatListPresenter::LIVE_SCOPES;
     }
 
     /** The list's own look at what changed follows a reconnect. */

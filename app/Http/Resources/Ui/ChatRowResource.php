@@ -4,6 +4,7 @@ namespace Wirechat\Wirechat\Http\Resources\Ui;
 
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
+use Wirechat\Wirechat\Services\Statuses;
 
 /**
  * A row of the chat list for its Vue screen: these fields of the presenter's row and
@@ -22,6 +23,9 @@ final class ChatRowResource
         /** @var Message|null $last */
         $last = $row['lastMessage'];
 
+        // By the server's clock; a status that ran out since it was read is not sent.
+        $left = Statuses::millisecondsLeft($row['status']['ends'] ?? null);
+
         return [
             'id' => $chat->getKey(),
             'url' => $row['useInternalChatNavigation'] ? null : $row['chatRoute'],
@@ -37,10 +41,10 @@ final class ChatRowResource
             'waiting' => $row['waiting'],
             'online' => $row['showOnline'],
             'typing' => $row['showTyping'],
-            'status' => $row['status'] === null ? null : [
+            'status' => $row['status'] === null || $left === 0 ? null : [
                 'text' => $row['status']['text'],
                 'emoji' => $row['status']['emoji'],
-                'ends' => $row['status']['ends'],
+                'left' => $left,
             ],
             'line' => $last === null ? null : [
                 'prefix' => $row['prefix'],

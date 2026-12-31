@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.91**
+**Current version 15.92**
 
 ## 2026-12-31
 
 ### Behind the scenes
 
+- **15.92** · Give the pages of the chats a mount point for the new list, not yet drawn
 - **15.91** · Take the comments out of the new kit pieces
 - **15.90** · Add the chat list's pieces to the kit of the new runtime
 - **15.89** · Share the list's live updates, paging and scroll rules with the new runtime

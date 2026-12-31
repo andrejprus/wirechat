@@ -148,6 +148,7 @@ use Wirechat\Wirechat\View\Composers\Toast;
 use Wirechat\Wirechat\View\Composers\UploadEdit;
 use Wirechat\Wirechat\View\Composers\UserStatus;
 use Wirechat\Wirechat\View\Composers\VideoPlayer;
+use Wirechat\Wirechat\View\Composers\VueChatList;
 
 use function Livewire\before;
 
@@ -558,6 +559,8 @@ class WirechatServiceProvider extends ServiceProvider
         ] as $view => $composer) {
             ViewFactory::composer("wirechat::{$view}", $composer);
         }
+
+        ViewFactory::composer(['wirechat::pages.chat', 'wirechat::pages.chats', 'wirechat::livewire.pages.chat', 'wirechat::livewire.pages.chats'], VueChatList::class);
 
         foreach ([
             'chat.chat',

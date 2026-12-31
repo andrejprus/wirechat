@@ -14,7 +14,8 @@ class PresenceConfig extends Composer
     #[\Override]
     protected function data(array $data, ?Component $component): array
     {
-        $panel = $component !== null && method_exists($component, 'panel') ? $component->panel() : null;
+        // The Vue list stands on a page without a component, which names the panel.
+        $panel = $component !== null && method_exists($component, 'panel') ? $component->panel() : ($data['presencePanel'] ?? null);
 
         return ['presence' => app(PresencePresenter::class)->present($panel, auth()->user())];
     }

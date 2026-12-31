@@ -6,7 +6,11 @@
         x-data="wirechatDropGuard" x-on:dragover="refuse($event)" x-on:drop="refuse($event)">
 
         <div class="relative  w-full h-full  border-r  border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)]  md:w-[360px] lg:w-[400px] xl:w-[500px] shrink-0 overflow-y-auto  ">
-            <livewire:wirechat.chats :panel="$panel" />
+            @if ($vueList)
+                @include('wirechat::livewire.chats.vue-list')
+            @else
+                <livewire:wirechat.chats :panel="$panel" />
+            @endif
         </div>
 
 

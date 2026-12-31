@@ -2,13 +2,11 @@
 
 namespace Wirechat\Wirechat\Livewire\Concerns;
 
-use Wirechat\Wirechat\Events\ConversationStateChanged;
-use Wirechat\Wirechat\Events\ParticipantStateChanged;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Participant;
 use Wirechat\Wirechat\Support\Access;
-use Wirechat\Wirechat\Support\ParticipantChannel;
+use Wirechat\Wirechat\Ui\Presenters\LiveUpdatesPresenter;
 
 /**
  * A component that renders again when somebody else changes what it shows. The
@@ -78,40 +76,15 @@ trait ReceivesLiveUpdates
      */
     protected function liveUpdatesConfig(): ?array
     {
-        $panel = $this->panel();
-        $user = auth()->user();
-
-        $scopes = $this->liveScopes();
-
-        if (! $panel->hasLiveUpdates() || $user === null || $scopes === []) {
-            return null;
-        }
-
-        $conversationId = $this->liveConversationId();
-        $channels = [];
-
-        if (isset($scopes['conversation']) && $conversationId !== null) {
-            $channels[] = [
-                'name' => "{$panel->getId()}.conversation.{$conversationId}",
-                'event' => '.'.ConversationStateChanged::class,
-            ];
-        }
-
-        if (isset($scopes['participant'])) {
-            $channels[] = [
-                'name' => ParticipantChannel::for($panel->getId(), $user),
-                'event' => '.'.ParticipantStateChanged::class,
-            ];
-        }
-
-        return [
-            'channels' => $channels,
-            'scopes' => array_values(array_unique(array_merge(...array_values($scopes)))),
-            'conversation' => $conversationId === null ? null : (string) $conversationId,
-            'throttle' => $panel->getLiveUpdatesThrottle() * $this->liveThrottleFactor(),
-            'holdWhileTyping' => $this->holdsLiveUpdatesWhileTyping(),
-            'reconnect' => $this->syncsAfterReconnect(),
-        ];
+        return app(LiveUpdatesPresenter::class)->present(
+            $this->panel(),
+            auth()->user(),
+            $this->liveScopes(),
+            $this->liveConversationId(),
+            $this->liveThrottleFactor(),
+            $this->holdsLiveUpdatesWhileTyping(),
+            $this->syncsAfterReconnect(),
+        );
     }
 
     /**

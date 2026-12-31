@@ -2,7 +2,11 @@
     x-data="wirechatDropGuard" x-on:dragover="refuse($event)" x-on:drop="refuse($event)">
     <h1 class="sr-only">{{ __('wirechat::chats.labels.heading') }}</h1>
     <div data-wc-chat-list-pane class=" hidden md:grid bg-inherit border-r border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)]   dark:bg-inherit  relative w-full h-full md:w-[360px] lg:w-[400px] xl:w-[500px]  shrink-0 overflow-y-auto  ">
-       <livewire:wirechat.chats :panel="$panel" />
+       @if ($vueList)
+           @include('wirechat::livewire.chats.vue-list')
+       @else
+           <livewire:wirechat.chats :panel="$panel" />
+       @endif
     </div>
 
     <div data-wc-main class="  grid  w-full  grow  h-full min-h-min relative overflow-y-auto"  style="contain:content">
