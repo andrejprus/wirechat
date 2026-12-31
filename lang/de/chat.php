@@ -8,6 +8,7 @@ return [
     'labels' => [
         'tampered' => 'Diese Nachricht kann nicht angezeigt werden: Sie hat die Sicherheitsprüfung nicht bestanden.',
         'self_read_only' => 'Gespeicherte Nachrichten dient nur als Ablage: Leite Nachrichten hierher weiter, um sie zu behalten.',
+        'writing_unavailable' => 'In dieser Ansicht kann noch nicht geschrieben werden.',
         'only_admins_can_send' => 'Nur Admins können Nachrichten senden',
         'video_unsupported' => 'Dein Browser unterstützt kein HTML5-Video',
         'validation_error' => 'Validierungsfehler: :error',

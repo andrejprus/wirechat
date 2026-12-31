@@ -8,6 +8,7 @@ return [
     'labels' => [
         'tampered' => 'This message cannot be shown: it failed its security check.',
         'self_read_only' => 'Saved Messages is storage: forward messages here to keep them.',
+        'writing_unavailable' => 'Writing is not available in this view yet.',
         'only_admins_can_send' => 'Only admins can send messages',
         'video_unsupported' => 'your browser does not support html5 video',
         'validation_error' => 'Validation error: :error',

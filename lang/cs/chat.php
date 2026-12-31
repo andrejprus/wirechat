@@ -5,6 +5,7 @@ return [
     'labels' => [
         'tampered' => 'Tuto zprávu nelze zobrazit: neprošla bezpečnostní kontrolou.',
         'self_read_only' => 'Uložené zprávy slouží k ukládání: přepošlete sem zprávy, které chcete uchovat.',
+        'writing_unavailable' => 'V tomto zobrazení zatím nelze psát.',
         'only_admins_can_send' => 'Zprávy mohou posílat jen správci',
         'video_unsupported' => 'Váš prohlížeč nepodporuje video HTML5.',
         'validation_error' => 'Chyba při ověřování údajů: :error',

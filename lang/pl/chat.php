@@ -5,6 +5,7 @@ return [
     'labels' => [
         'tampered' => 'Nie można wyświetlić tej wiadomości: nie przeszła kontroli bezpieczeństwa.',
         'self_read_only' => 'Zapisane wiadomości to magazyn: przekaż tu wiadomości, które chcesz zachować.',
+        'writing_unavailable' => 'W tym widoku nie można jeszcze pisać.',
         'only_admins_can_send' => 'Tylko administratorzy mogą wysyłać wiadomości',
         'video_unsupported' => 'Twoja przeglądarka nie obsługuje wideo HTML5.',
         'validation_error' => 'Błąd walidacji: :error',

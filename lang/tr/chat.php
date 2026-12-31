@@ -8,6 +8,7 @@ return [
     'labels' => [
         'tampered' => 'Bu ileti gösterilemiyor: güvenlik denetiminden geçemedi.',
         'self_read_only' => 'Kayıtlı Mesajlar yalnızca saklama içindir: saklamak istediğiniz mesajları buraya iletin.',
+        'writing_unavailable' => 'Bu görünümde henüz yazılamıyor.',
         'only_admins_can_send' => 'Yalnızca yöneticiler mesaj gönderebilir',
         'video_unsupported' => 'tarayıcınız HTML5 videoyu desteklemiyor',
         'validation_error' => 'Doğrulama hatası: :error',

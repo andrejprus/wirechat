@@ -5,6 +5,7 @@ return [
     'labels' => [
         'tampered' => '이 메시지는 표시할 수 없습니다. 보안 검사를 통과하지 못했습니다.',
         'self_read_only' => '저장한 메시지는 보관함입니다. 보관할 메시지를 여기로 전달하세요.',
+        'writing_unavailable' => '이 화면에서는 아직 메시지를 쓸 수 없습니다.',
         'only_admins_can_send' => '관리자만 메시지를 보낼 수 있습니다',
         'video_unsupported' => '사용 중인 브라우저는 HTML5 동영상을 지원하지 않습니다',
         'validation_error' => '입력 오류: :error',

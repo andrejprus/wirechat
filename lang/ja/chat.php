@@ -5,6 +5,7 @@ return [
     'labels' => [
         'tampered' => 'このメッセージは表示できません。セキュリティ確認に失敗しました。',
         'self_read_only' => '保存したメッセージは保管用です。残したいメッセージをここに転送してください。',
+        'writing_unavailable' => 'この表示ではまだ入力できません。',
         'only_admins_can_send' => 'メッセージを送信できるのは管理者のみです',
         'video_unsupported' => 'お使いのブラウザはHTML5動画に対応していません',
         'validation_error' => '入力エラー：:error',

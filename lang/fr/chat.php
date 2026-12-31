@@ -8,6 +8,7 @@ return [
     'labels' => [
         'tampered' => 'Impossible d’afficher ce message : il a échoué au contrôle de sécurité.',
         'self_read_only' => 'Les messages enregistrés servent de stockage : transférez-y les messages à conserver.',
+        'writing_unavailable' => 'Il n’est pas encore possible d’écrire dans cette vue.',
         'only_admins_can_send' => 'Seuls les administrateurs peuvent envoyer des messages',
         'video_unsupported' => 'Votre navigateur ne prend pas en charge la vidéo HTML5',
         'validation_error' => 'Erreur de validation : :error',

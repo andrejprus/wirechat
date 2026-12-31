@@ -5,6 +5,7 @@ return [
     'labels' => [
         'tampered' => 'Viestiä ei voi näyttää: se ei läpäissyt turvatarkistusta.',
         'self_read_only' => 'Tallennetut viestit on säilytyspaikka: välitä tänne viestit, jotka haluat säilyttää.',
+        'writing_unavailable' => 'Tässä näkymässä ei voi vielä kirjoittaa.',
         'only_admins_can_send' => 'Vain ylläpitäjät voivat lähettää viestejä',
         'video_unsupported' => 'Selaimesi ei tue HTML5-videoita.',
         'validation_error' => 'Tarkistusvirhe: :error',

@@ -5,6 +5,9 @@
 
     <div class="w-full flex min-h-full h-full rounded-lg"
         x-data="wirechatDropGuard" x-on:dragover="refuse($event)" x-on:drop="refuse($event)">
+        @if ($vueChat)
+            @include('wirechat::livewire.chat.vue-frame')
+        @else
         <aside data-wc-chat-list-pane class="hidden md:grid">
             <div class=" bg-inherit border-r border-[var(--wc-light-border)] dark:border-[var(--wc-dark-border)]   dark:bg-inherit  relative w-full h-full md:w-[360px] lg:w-[400px] xl:w-[500px]  shrink-0 overflow-y-auto  ">
                 @if ($vueList)
@@ -24,5 +27,6 @@
             @endif
         </div>
 
+        @endif
     </div>
 @endsection

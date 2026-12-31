@@ -3,8 +3,8 @@
  * Vue is a page load, and so is every way out: no soft navigation on, from or towards a Vue screen.
  */
 
-import { defineComponent, type App } from 'vue';
-import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
+import { defineComponent, shallowRef, type App } from 'vue';
+import { createRouter, createWebHistory, type Router, type RouteRecordRaw } from 'vue-router';
 import { openChatsWith } from '../../wirechat/alerts';
 import { followRouter } from '../../wirechat/layers';
 
@@ -14,6 +14,19 @@ export interface ChatPaths {
     chatPath: string | null;
     /** Whether an open chat is a Vue screen too. */
     drawsChat: boolean;
+}
+
+/** The chat of the address while this page routes by itself, and undefined where it does not. */
+export const routedChat = shallowRef<{ id: string | null }>();
+
+let routing: { router: Router; listPath: string | null } | undefined;
+
+/** To the list without a page load. False where the page does not route there. */
+export function openList(): boolean {
+    if (!routing?.listPath) return false;
+    void routing.router.push(routing.listPath);
+
+    return true;
 }
 
 // The screens are mounted by themselves: a route draws nothing.
@@ -61,8 +74,10 @@ export function routeChats(app: App, { listPath, chatPath, drawsChat }: ChatPath
     // Reached by Back where the chat is not drawn here: the address stands, the page is loaded.
     router.afterEach((to) => {
         if (to.name === 'chat' && !drawsChat) window.location.reload();
+        else routedChat.value = { id: to.name === 'chat' ? String(to.params.conversation) : null };
     });
     app.use(router);
+    routing = { router, listPath };
 
     const stopOpening = openChatsWith((url) => {
         const to = new URL(url, window.location.href);
@@ -73,6 +88,8 @@ export function routeChats(app: App, { listPath, chatPath, drawsChat }: ChatPath
     document.addEventListener('livewire:navigate', leave);
 
     return () => {
+        routing = undefined;
+        routedChat.value = undefined;
         document.removeEventListener('livewire:navigate', leave);
         stopOpening();
         unfollow();

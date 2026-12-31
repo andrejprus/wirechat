@@ -5,6 +5,7 @@ return [
     'labels' => [
         'tampered' => 'Acest mesaj nu poate fi afișat: nu a trecut verificarea de securitate.',
         'self_read_only' => 'Mesajele salvate sunt doar pentru păstrare: redirecționați aici mesajele pe care vreți să le păstrați.',
+        'writing_unavailable' => 'În această vizualizare nu se poate scrie încă.',
         'only_admins_can_send' => 'Doar administratorii pot trimite mesaje',
         'video_unsupported' => 'Browserul tău nu acceptă redarea video HTML5.',
         'validation_error' => 'Eroare de validare: :error',

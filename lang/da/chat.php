@@ -5,6 +5,7 @@ return [
     'labels' => [
         'tampered' => 'Denne besked kan ikke vises: den bestod ikke sikkerhedstjekket.',
         'self_read_only' => 'Gemte beskeder er til opbevaring: videresend beskeder hertil for at beholde dem.',
+        'writing_unavailable' => 'Du kan endnu ikke skrive i denne visning.',
         'only_admins_can_send' => 'Kun administratorer kan sende beskeder',
         'video_unsupported' => 'Din browser understøtter ikke HTML5-video.',
         'validation_error' => 'Valideringsfejl: :error',

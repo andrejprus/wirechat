@@ -5,6 +5,7 @@ return [
     'labels' => [
         'tampered' => 'Não é possível mostrar esta mensagem: falhou a verificação de segurança.',
         'self_read_only' => 'Mensagens guardadas é um arquivo: encaminhe para aqui as mensagens que quer guardar.',
+        'writing_unavailable' => 'Ainda não é possível escrever nesta vista.',
         'only_admins_can_send' => 'Só os administradores podem enviar mensagens',
         'video_unsupported' => 'O teu navegador não suporta vídeos HTML5.',
         'validation_error' => 'Erro de validação: :error',

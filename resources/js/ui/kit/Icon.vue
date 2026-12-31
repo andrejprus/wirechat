@@ -3,7 +3,8 @@ import Glyph from './Glyph.vue';
 
 defineProps<{
     name: 'bell-slash' | 'chevron-down-bold' | 'chevron-left' | 'cog-6-tooth' | 'ellipsis-vertical' | 'home-01'
-        | 'message-plus-circle' | 'unread-dot' | 'user' | 'users-plus' | 'x';
+        | 'message-plus-circle' | 'unread-dot' | 'user' | 'users-plus' | 'x'
+        | 'arrow-turn-back' | 'chevron-up-bold' | 'document-solid' | 'download-arrow' | 'play-solid' | 'user-clock';
 }>();
 </script>
 
@@ -35,6 +36,18 @@ defineProps<{
     </svg>
     <svg v-else-if="name === 'users-plus'" class="dark:text-zinc-200 size-5" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path d="M19 21V15M16 18H22M12 15H8C6.13623 15 5.20435 15 4.46927 15.3045C3.48915 15.7105 2.71046 16.4892 2.30448 17.4693C2 18.2044 2 19.1362 2 21M15.5 3.29076C16.9659 3.88415 18 5.32131 18 7C18 8.67869 16.9659 10.1159 15.5 10.7092M13.5 7C13.5 9.20914 11.7091 11 9.5 11C7.29086 11 5.5 9.20914 5.5 7C5.5 4.79086 7.29086 3 9.5 3C11.7091 3 13.5 4.79086 13.5 7Z" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <svg v-else-if="name === 'chevron-up-bold'" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6" /></svg>
+    <svg v-else-if="name === 'arrow-turn-back'" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5 4 11l6 6M4 11h10a6 6 0 0 1 6 6v2" /></svg>
+    <svg v-else-if="name === 'document-solid'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M5.625 1.5c-1.036 0-1.875.84-1.875 1.875v17.25c0 1.035.84 1.875 1.875 1.875h12.75c1.035 0 1.875-.84 1.875-1.875V12.75A3.75 3.75 0 0 0 16.5 9h-1.875a1.875 1.875 0 0 1-1.875-1.875V5.25A3.75 3.75 0 0 0 9 1.5H5.625Z" />
+        <path d="M12.971 1.816A5.23 5.23 0 0 1 14.25 5.25v1.875c0 .207.168.375.375.375H16.5a5.23 5.23 0 0 1 3.434 1.279 9.768 9.768 0 0 0-6.963-6.963Z" />
+    </svg>
+    <svg v-else-if="name === 'play-solid'" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+    <svg v-else-if="name === 'download-arrow'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M227.7,134.47A4,4,0,0,0,224,132H180V48a12,12,0,0,0-12-12H88A12,12,0,0,0,76,48v84H32a4,4,0,0,0-2.83,6.83l96,96a4,4,0,0,0,5.66,0l96-96A4,4,0,0,0,227.7,134.47ZM128,226.34,41.66,140H80a4,4,0,0,0,4-4V48a4,4,0,0,1,4-4h80a4,4,0,0,1,4,4v88a4,4,0,0,0,4,4h38.34Z" /></svg>
+    <svg v-else-if="name === 'user-clock'" class="text-gray-500 dark:text-white size-5" viewBox="0 0 24 24" height="20" width="20" preserveAspectRatio="xMidYMid meet" fill="currentColor" aria-hidden="true">
+        <path d="M11.4042 19.8325C11.4042 19.8325 10.3333 18.2415 10.3333 16.1913C10.3333 14.141 11.0406 13.1828 11.0406 13.1828C11.0406 13.1828 10.7067 13.1828 10.3333 13.1828C7.21833 13.1828 1 14.6679 1 17.6159V19.3325C1 19.6086 1.22386 19.8325 1.5 19.8325H11.4042ZM10.3333 10.9663C12.9117 10.9663 15 8.98248 15 6.53319C15 4.08391 12.9117 2.1001 10.3333 2.1001C7.755 2.1001 5.66667 4.08391 5.66667 6.53319C5.66667 8.98248 7.755 10.9663 10.3333 10.9663Z" />
+        <path d="M18.2998 10.8999C15.2638 10.8999 12.7998 13.3639 12.7998 16.3999C12.7998 19.4359 15.2638 21.8999 18.2998 21.8999C21.3358 21.8999 23.7998 19.4359 23.7998 16.3999C23.7998 13.3639 21.3358 10.8999 18.2998 10.8999ZM20.1148 18.9849L17.7498 16.6199V13.0999H18.8498V16.1689L20.8848 18.2039L20.1148 18.9849Z" />
     </svg>
     <Glyph v-else name="x" path="M6 18 18 6M6 6l12 12" bare stroke="1.9" xmlns="http://www.w3.org/2000/svg" class="size-5 text-gray-500 dark:text-zinc-50" />
 </template>

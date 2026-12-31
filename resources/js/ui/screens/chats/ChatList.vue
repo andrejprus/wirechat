@@ -142,6 +142,7 @@ function choose(row: Row, event: MouseEvent | KeyboardEvent) {
 
         return;
     }
+    if (row.secret || row.locked) return;
     if (!config.drawsChat || !(event instanceof MouseEvent) || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     selected.value = row.id;
