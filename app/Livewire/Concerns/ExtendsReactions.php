@@ -5,7 +5,7 @@ namespace Wirechat\Wirechat\Livewire\Concerns;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Renderless;
 use Wirechat\Wirechat\Actions\Messages\SaveQuickReaction;
-use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Queries\ReactionDetails;
 use Wirechat\Wirechat\Ui\Presenters\ChatMessagesPresenter;
 
 /**
@@ -40,24 +40,7 @@ trait ExtendsReactions
     public function reactionDetails(string $id): array
     {
         abort_unless($this->panel()->hasMessageReactions(), 403);
-        $message = $this->resolveActionableMessage($id);
 
-        $reactions = Wirechat::messageReactionModelClass()::query()
-            ->where('message_id', $message->getKey())
-            ->with('participant.participantable')
-            ->latest('updated_at')->latest('id')
-            ->limit(100)->get();
-
-        $details = [];
-        foreach ($reactions as $reaction) {
-            $person = $reaction->participant?->participantable;
-            $details[] = [
-                'name' => (string) ($person->wirechat_name ?? __('wirechat::chat.labels.user')),
-                'avatar' => $person?->wirechat_avatar_url,
-                'emoji' => (string) $reaction->emoji,
-            ];
-        }
-
-        return $details;
+        return app(ReactionDetails::class)->of($this->resolveActionableMessage($id));
     }
 }

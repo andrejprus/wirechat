@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Wirechat\Wirechat\Http\Controllers\Ui\ChatController;
 use Wirechat\Wirechat\Http\Controllers\Ui\ChatListController;
 use Wirechat\Wirechat\Http\Controllers\Ui\ChatListSettingsController;
+use Wirechat\Wirechat\Http\Controllers\Ui\ChatLookupController;
 use Wirechat\Wirechat\Http\Controllers\Ui\ChatRowController;
 use Wirechat\Wirechat\Http\Controllers\Ui\ChatWriteController;
 use Wirechat\Wirechat\Http\Controllers\Ui\LockController;
@@ -48,6 +49,14 @@ foreach (app(PanelRegistry::class)->all() as $panel) {
                 Route::get('chats/{conversation}', [ChatController::class, 'window'])->name('chats.window');
                 Route::get('chats/{conversation}/header', [ChatController::class, 'header'])->name('chats.header');
                 Route::get('chats/{conversation}/check', [ChatController::class, 'check'])->name('chats.check');
+
+                Route::controller(ChatLookupController::class)->group(static function (): void {
+                    Route::get('chats/{conversation}/reactions', 'reactions')->name('chats.reactions');
+                    Route::get('chats/{conversation}/read-info', 'readInfo')->name('chats.read-info');
+                    Route::get('chats/{conversation}/mention-candidates', 'mentionCandidates')->name('chats.mention-candidates');
+                    Route::get('chats/{conversation}/photo-tag-candidates', 'photoTagCandidates')->name('chats.photo-tag-candidates');
+                    Route::get('chats/{conversation}/next-unread', 'nextUnread')->name('chats.next-unread');
+                });
             });
 
             Route::get('chats/{conversation}/sync', [ChatController::class, 'sync'])

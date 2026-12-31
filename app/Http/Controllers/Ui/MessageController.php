@@ -2,7 +2,6 @@
 
 namespace Wirechat\Wirechat\Http\Controllers\Ui;
 
-use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -21,7 +20,6 @@ use Wirechat\Wirechat\Http\Controllers\Ui\Concerns\ReadsWriteInput;
 use Wirechat\Wirechat\Http\Controllers\Ui\Concerns\WritesToOpenChat;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
-use Wirechat\Wirechat\Services\ActionLimits;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Ui\State\OpenChatWrite;
 use Wirechat\Wirechat\Ui\UiResponse;
@@ -219,7 +217,7 @@ class MessageController
             $warning = null;
             $found = app(OpenChatFromMessage::class)->forwardAuthor(
                 $chat->panel, $viewer, $chat->conversation, $this->text($request, 'message'),
-                $this->withinChatLimit($viewer, $warning),
+                $this->within('chats', $viewer, $warning),
                 static function (string $why) use (&$warning): void {
                     $warning = $why;
                 },
@@ -239,7 +237,7 @@ class MessageController
             $warning = null;
             $found = app(OpenChatFromMessage::class)->taggedPerson(
                 $chat->panel, $viewer, $chat->conversation, $this->text($request, 'message'), $index,
-                $this->withinChatLimit($viewer, $warning),
+                $this->within('chats', $viewer, $warning),
                 static function (string $why) use (&$warning): void {
                     $warning = $why;
                 },
@@ -249,20 +247,6 @@ class MessageController
         });
     }
 
-    /** @return \Closure(): bool the account's limit of opened chats, which says so past it */
-    private function withinChatLimit(?Authenticatable $viewer, ?string &$warning): \Closure
-    {
-        return static function () use ($viewer, &$warning): bool {
-            if (app(ActionLimits::class)->attempt('chats', $viewer)) {
-                return true;
-            }
-
-            $warning = (string) __('wirechat::chat.messages.rate_limit');
-
-            return false;
-        };
-    }
-
     private function opened(OpenChatWrite $chat, ?Conversation $found, ?string $warning): UiResponse
     {
         $answer = UiResponse::make([
@@ -270,7 +254,7 @@ class MessageController
             'url' => $found === null ? null : $chat->panel->chatRouteIfRegistered($found->getKey()),
         ]);
 
-        return $warning === null ? $answer : $answer->toast($warning, type: ToastType::Warning);
+        return $this->warned($answer, $warning);
     }
 
     private function pinned(Written $written, string $done): UiResponse|JsonResponse

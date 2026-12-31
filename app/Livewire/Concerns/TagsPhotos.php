@@ -6,6 +6,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Renderless;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Wirechat\Wirechat\Actions\Chats\OpenChatFromMessage;
+use Wirechat\Wirechat\Services\MemberSuggestions;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\Mentions;
 
@@ -28,12 +29,11 @@ trait TagsPhotos
     #[Renderless]
     public function photoTagCandidates(mixed $search): array
     {
-        if (! is_string($search) || mb_strlen($search) > 50 || ! $this->authParticipant || ! $this->canTagPhotos()
-            || ! $this->canStillRead() || ! $this->postingAllowed || ! $this->withinRateLimit('mentions')) {
-            return [];
-        }
-
-        return $this->suggestedMembers($this->conversation->participants(), $search);
+        return app(MemberSuggestions::class)->photoTags(
+            $this->panel(), $this->conversation, $this->authParticipant, $search,
+            fn (): bool => $this->canStillRead() && $this->postingAllowed,
+            fn (): bool => $this->withinRateLimit('mentions'),
+        );
     }
 
     /**

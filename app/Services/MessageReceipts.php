@@ -13,6 +13,8 @@ use Illuminate\Support\Lottery;
 use Wirechat\Wirechat\Enums\MessageRequestStatus;
 use Wirechat\Wirechat\Events\ReceiptsChanged;
 use Wirechat\Wirechat\Facades\Wirechat;
+use Wirechat\Wirechat\Models\Conversation;
+use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\PanelRegistry;
 
 /**
@@ -229,6 +231,36 @@ class MessageReceipts
         // Nothing runs on a schedule here: old rows go now and then as new ones arrive.
         // A lottery, so that a test can hold it still.
         Lottery::odds(1, 50)->winner(fn () => $reads()->where('participant_id', $participant->getKey())->where('read_at', '<', now()->subDays(30))->delete())->choose();
+    }
+
+    /**
+     * Who has seen the viewer's own message, as its menu says it. The message is one
+     * of the chat that the viewer was checked to see. Nothing is said in a chat with
+     * oneself, or in a group too large to list its readers.
+     *
+     * @return array{group: bool, readers: list<array{name: string, avatar: ?string, at: ?string}>}
+     */
+    public function seenBy(Conversation $conversation, Model|Authenticatable $viewer, Message $message): array
+    {
+        abort_unless($message->ownedBy($viewer), 403);
+
+        $group = $conversation->isGroup();
+        $result = ['group' => $group, 'readers' => []];
+
+        if ($conversation->isSelfConversation()
+            || ($group && $conversation->participants()->count() > self::SEEN_BY_MEMBERS)) {
+            return $result;
+        }
+
+        foreach ($this->readers($viewer, $message) as ['member' => $member, 'at' => $at]) {
+            $result['readers'][] = [
+                'name' => (string) ($member->wirechat_name ?? __('wirechat::chat.labels.user')),
+                'avatar' => $member->wirechat_avatar_url,
+                'at' => $at?->toIso8601String(),
+            ];
+        }
+
+        return $result;
     }
 
     /**
