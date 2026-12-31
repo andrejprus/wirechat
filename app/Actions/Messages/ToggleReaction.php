@@ -14,6 +14,7 @@ use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\OpenChat;
 use Wirechat\Wirechat\Services\Posting;
 use Wirechat\Wirechat\Support\MessageDelivery;
+use Wirechat\Wirechat\Support\WriteTransaction;
 
 /**
  * Adds or replaces a participant's reaction to a message, or removes it when the
@@ -57,11 +58,15 @@ class ToggleReaction
 
         $limit();
 
-        if ($wanted !== null && $this->has($message, $participant, $emoji) === $wanted) {
-            return Written::unchanged();
-        }
+        $write = fn (): Written|bool|null => $wanted !== null && $this->has($message, $participant, $emoji) === $wanted
+            ? Written::unchanged()
+            : $this->handle($message, $participant, $emoji);
+        // Looked at and turned over under the write lock: a repeat that runs beside it must not turn it back.
+        $added = $wanted === null ? $write() : WriteTransaction::run($message, $write);
 
-        $added = $this->handle($message, $participant, $emoji);
+        if ($added instanceof Written) {
+            return $added;
+        }
 
         if ($added === null) {
             return Written::incomplete();

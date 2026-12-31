@@ -81,7 +81,6 @@ foreach (app(PanelRegistry::class)->all() as $panel) {
             // Writes about the open chat itself.
             Route::middleware(['wirechat.ui.screen:'.Screen::Chat->value, ...$write])->controller(ChatWriteController::class)->group(static function (): void {
                 Route::post('chats/{conversation}/opened', 'opened')->name('chats.opened');
-                Route::post('chats/{conversation}/read', 'read')->name('chats.read');
                 Route::post('chats/{conversation}/draft', 'draft')->name('chats.draft');
                 Route::post('chats/{conversation}/mute', 'mute')->name('chats.mute');
                 Route::post('chats/{conversation}/unmute', 'unmute')->name('chats.unmute');
@@ -92,6 +91,11 @@ foreach (app(PanelRegistry::class)->all() as $panel) {
                 Route::post('chats/{conversation}/request/accept', 'acceptRequest')->name('chats.request-accept');
                 Route::post('chats/{conversation}/request/dismiss', 'dismissRequest')->name('chats.request-dismiss');
             });
+
+            // Sent by the page itself, so it counts against the budget of what the page does by itself.
+            Route::post('chats/{conversation}/read', [ChatWriteController::class, 'read'])
+                ->middleware(['wirechat.ui.screen:'.Screen::Chat->value, ...$sync])
+                ->name('chats.read');
 
             // What the menu of a listed chat does.
             Route::middleware(['wirechat.ui.screen:'.Screen::ChatList->value.','.Screen::Chat->value, ...$write])->controller(ChatRowController::class)->group(static function (): void {

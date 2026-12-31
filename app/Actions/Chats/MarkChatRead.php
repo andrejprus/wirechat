@@ -49,7 +49,8 @@ class MarkChatRead
             return ['newer' => true, 'marked' => false];
         }
 
-        if (! $this->isBehind($participant, (string) $writtenAt)) {
+        // A message without a time, as some imports leave them, moves no mark.
+        if ($writtenAt === null || ! $this->isBehind($participant, $writtenAt)) {
             return ['newer' => false, 'marked' => false];
         }
 

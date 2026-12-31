@@ -1,20 +1,21 @@
 # Changelog
 
-**Current version 15.66**
+**Current version 15.67**
 
 ## 2026-12-31
 
-### Security
-
-- **15.66** · The server is now better protected against altered requests sent from a browser
-
 ### Behind the scenes
 
+- **15.67** · Keep repeated reactions and list choices from turning back, and two smaller points
 - **15.65** · Enter a chat PIN, keep the chat open and keep the list's choice from the new screens
 - **15.64** · Take the writes about a chat and its list row from the new screens
 - **15.63** · Send, react, pin, mark, edit and delete messages from the new chat
 - **15.62** · Take the files of the new composer through an upload endpoint
 - **15.61** · Move the read mark, hand-offs, action limits and repeatable toggles out of the components
+
+### Security
+
+- **15.66** · The server is now better protected against altered requests sent from a browser
 
 ## 2026-12-30
 
