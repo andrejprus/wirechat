@@ -40,6 +40,13 @@ class OpenChat
         abort_unless($listed->exists(), 403);
     }
 
+    /** The page to go to for a chat that has just been opened: its own, else the list. */
+    public function page(Panel $panel, mixed $conversationId): ?string
+    {
+        return $this->secretPage($panel, $conversationId, absolute: false)
+            ?? $panel->chatRouteIfRegistered($conversationId) ?? $panel->chatsUrl();
+    }
+
     /** The page on which a secret chat is read and written instead, or null for any other chat. */
     public function secretPage(?Panel $panel, mixed $conversationId, bool $absolute = true): ?string
     {

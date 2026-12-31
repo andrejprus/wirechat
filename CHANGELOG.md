@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.64**
+**Current version 15.65**
 
 ## 2026-12-31
 
 ### Behind the scenes
 
+- **15.65** · Enter a chat PIN, keep the chat open and keep the list's choice from the new screens
 - **15.64** · Take the writes about a chat and its list row from the new screens
 - **15.63** · Send, react, pin, mark, edit and delete messages from the new chat
 - **15.62** · Take the files of the new composer through an upload endpoint

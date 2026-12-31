@@ -134,8 +134,7 @@ class ChatListState
      */
     public function embedded(Panel $panel, Model $viewer, ?string $selected = null): array
     {
-        $guard = $panel->authenticatedGuard();
-        $kept = ChatList::sessionScope($panel->getId(), $guard, $guard === null ? null : auth($guard)->user(), widget: false);
+        $kept = $this->sessionScope($panel);
         $memory = app(ChatListMemory::class);
         $search = $memory->search($kept);
         $list = $memory->list($kept);
@@ -171,6 +170,43 @@ class ChatListState
             'actions' => $actions,
             'lists' => in_array('lists', $actions, true) ? $this->rowMenu->lists($viewer, $lists(), $chat) : [],
         ];
+    }
+
+    /**
+     * Keeps the search and the chosen list for the next visit of the page, as the
+     * Livewire list does. Only what is named is changed.
+     *
+     * @param  array<array-key, mixed>  $input  `search` and `list`, as the browser sent them
+     */
+    public function keep(Panel $panel, Model $viewer, array $input): void
+    {
+        abort_unless(Access::panel($viewer, $panel), 403);
+
+        $memory = app(ChatListMemory::class);
+        $scope = $this->sessionScope($panel);
+
+        if (array_key_exists('search', $input)) {
+            abort_unless(is_string($input['search']), 422);
+            $search = ChatList::search($input['search'], (bool) $panel->hasChatsSearch());
+
+            if ($search !== null) {
+                $memory->keepSearch($scope, $search);
+            }
+        }
+
+        if (array_key_exists('list', $input)) {
+            $memory->keepList($scope, $input['list'] === 'archive'
+                ? $memory->chosenArchive($panel)
+                : $memory->chosenList($this->chips->lists($panel, $viewer), $input['list']));
+        }
+    }
+
+    /** Under which the full page keeps its list in the session. */
+    private function sessionScope(Panel $panel): string
+    {
+        $guard = $panel->authenticatedGuard();
+
+        return ChatList::sessionScope($panel->getId(), $guard, $guard === null ? null : auth($guard)->user(), widget: false);
     }
 
     /**

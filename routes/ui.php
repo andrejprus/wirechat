@@ -6,6 +6,7 @@ use Wirechat\Wirechat\Http\Controllers\Ui\ChatListController;
 use Wirechat\Wirechat\Http\Controllers\Ui\ChatListSettingsController;
 use Wirechat\Wirechat\Http\Controllers\Ui\ChatRowController;
 use Wirechat\Wirechat\Http\Controllers\Ui\ChatWriteController;
+use Wirechat\Wirechat\Http\Controllers\Ui\LockController;
 use Wirechat\Wirechat\Http\Controllers\Ui\MessageController;
 use Wirechat\Wirechat\Http\Controllers\Ui\SendController;
 use Wirechat\Wirechat\Http\Controllers\Ui\UploadController;
@@ -107,6 +108,17 @@ foreach (app(PanelRegistry::class)->all() as $panel) {
                 Route::post('chats/{conversation}/row/leave', 'leave')->name('chats.row.leave');
                 Route::post('chats/{conversation}/row/lock', 'lock')->name('chats.row.lock');
             });
+
+            // A chat behind a PIN: these are what opens it, so only the last one needs it open.
+            Route::middleware(['wirechat.ui.screen:'.Screen::Chat->value, ...$write])->controller(LockController::class)->group(static function (): void {
+                Route::post('chats/{conversation}/unlock', 'unlock')->name('chats.unlock');
+                Route::post('chats/{conversation}/unlock-password', 'unlockWithPassword')->name('chats.unlock-password');
+                Route::post('chats/{conversation}/keep', 'keep')->name('chats.keep');
+            });
+
+            Route::post('list-state', [ChatListController::class, 'keep'])
+                ->middleware(['wirechat.ui.screen:'.Screen::ChatList->value, 'throttle:wirechat-ui-write'])
+                ->name('chats.list-state');
 
             // The budget and the disk room check of Livewire's own upload route.
             Route::post('chats/{conversation}/uploads', [UploadController::class, 'store'])

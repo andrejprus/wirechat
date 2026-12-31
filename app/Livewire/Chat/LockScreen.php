@@ -12,7 +12,7 @@ use Wirechat\Wirechat\Livewire\Concerns\HasPanel;
 use Wirechat\Wirechat\Livewire\Concerns\Widget;
 use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Services\ChatLocks;
-use Wirechat\Wirechat\Services\SecretChats;
+use Wirechat\Wirechat\Services\OpenChat;
 
 /** Stands where a chat with a PIN would be. It reads none of its messages. */
 class LockScreen extends Component
@@ -106,12 +106,6 @@ class LockScreen extends Component
             return;
         }
 
-        $panel = $this->panel();
-        $id = $this->conversation->getKey();
-        $url = $panel->hasSecretChats() && app(SecretChats::class)->isSecret($id)
-            ? route('wirechat.secret.'.$panel->getId().'.show', ['conversation' => $id], false)
-            : $panel->chatRouteIfRegistered($id) ?? $panel->chatsUrl();
-
-        $this->redirect($url);
+        $this->redirect(app(OpenChat::class)->page($this->panel(), $this->conversation->getKey()));
     }
 }
