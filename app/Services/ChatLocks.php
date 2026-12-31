@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Participant;
+use Wirechat\Wirechat\Support\LiveUpdates;
 use Wirechat\Wirechat\Support\WriteTransaction;
 
 /**
@@ -80,6 +81,15 @@ class ChatLocks
             'updated_at' => now(),
         ]);
         $this->locks = [];
+
+        // The member's other pages may hold the chat's messages from before the PIN.
+        app(LiveUpdates::class)->participant(
+            $participant,
+            (string) $participant->getAttribute('participantable_type'),
+            $participant->getAttribute('participantable_id'),
+            $participant->getAttribute('conversation_id'),
+            'lock',
+        );
     }
 
     /** The new version ends every earlier unlock, in this and in other sessions. */

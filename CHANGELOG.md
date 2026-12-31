@@ -1,15 +1,12 @@
 # Changelog
 
-**Current version 15.78**
+**Current version 15.79**
 
 ## 2026-12-31
 
-### Chats
-
-- **15.78** · A new group photo now shows up by itself in an open chat and in the chat list
-
 ### Behind the scenes
 
+- **15.79** · Tell a member's other pages when they set a PIN on a chat
 - **15.77** · Keep the new list's depth only when it matches the search and list the session holds
 - **15.76** · Keep how far the new chat list is read, where the the software underneath list keeps it
 - **15.75** · Open a group invite card and take the session hand-offs for the new screens
@@ -26,6 +23,10 @@
 - **15.63** · Send, react, pin, mark, edit and delete messages from the new chat
 - **15.62** · Take the files of the new composer through an upload endpoint
 - **15.61** · Move the read mark, hand-offs, action limits and repeatable toggles out of the components
+
+### Chats
+
+- **15.78** · A new group photo now shows up by itself in an open chat and in the chat list
 
 ### Security
 

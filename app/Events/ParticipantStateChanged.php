@@ -11,9 +11,10 @@ use Illuminate\Foundation\Events\Dispatchable;
 use Wirechat\Wirechat\PanelRegistry;
 
 /**
- * Somebody joined or left a conversation, their join request changed, or a
- * group they are in got another name or photo ("details"). One
- * event serves everybody it happened to in the same way.
+ * Somebody joined or left a conversation, their join request changed, a group
+ * they are in got another name or photo ("details"), or they set a PIN on a
+ * chat ("lock", sent to themselves only). One event serves everybody it
+ * happened to in the same way.
  */
 class ParticipantStateChanged implements ShouldBroadcast, ShouldDispatchAfterCommit, ShouldRescue
 {
