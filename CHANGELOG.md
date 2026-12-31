@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.94**
+**Current version 15.95**
 
 ## 2026-12-31
 
 ### Behind the scenes
 
+- **15.95** · Tell the new chat what to listen to
 - **15.94** · Let preview accounts see the new chat list
 - **15.93** · Write the new chat list and its routes
 - **15.92** · Give the pages of the chats a mount point for the new list, not yet drawn

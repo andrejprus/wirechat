@@ -23,6 +23,7 @@ use Wirechat\Wirechat\Ui\Presenters\AttachmentPresenter;
 use Wirechat\Wirechat\Ui\Presenters\ChangeCheckPresenter;
 use Wirechat\Wirechat\Ui\Presenters\ChatFooterPresenter;
 use Wirechat\Wirechat\Ui\Presenters\ChatHeaderPresenter;
+use Wirechat\Wirechat\Ui\Presenters\ChatLivePresenter;
 use Wirechat\Wirechat\Ui\Presenters\ChatMessagesPresenter;
 use Wirechat\Wirechat\Ui\Presenters\MessageTextPresenter;
 use Wirechat\Wirechat\Ui\Presenters\PinnedMessagesPresenter;
@@ -51,6 +52,7 @@ class ChatState
         private readonly ChatHeaderPresenter $headers,
         private readonly ChatFooterPresenter $footers,
         private readonly ChangeCheckPresenter $changes,
+        private readonly ChatLivePresenter $live,
     ) {}
 
     /**
@@ -253,6 +255,8 @@ class ChatState
             static fn (): bool => $canPost,
         );
 
+        $header = $this->headerData($panel, $viewer, $conversation, $members);
+
         $answer = [
             'days' => $shown,
             // Sent back as it is, to read this window again or one step more.
@@ -274,7 +278,8 @@ class ChatState
             'unreadBelow' => $sync && ! $input['following'] ? $conversation->getUnreadCountFor($viewer) : 0,
             'head' => [
                 'type' => $conversation->type->value,
-                'header' => $this->headerData($panel, $viewer, $conversation, $members),
+                'header' => $header,
+                'live' => $this->live->present($panel, $viewer, $conversation, $header['joinRequests'] !== null),
                 'footer' => ChatFooterResource::from($footer, $this->footers->accepts($panel), $participant?->drafted_at !== null)
                     + ($footer['canCompose'] && $footer['hasMediaUploads'] ? ['photoEditor' => $this->footers->photoEditor($panel, $conversation)] : []),
                 'authIsAdmin' => $list['authIsAdmin'],

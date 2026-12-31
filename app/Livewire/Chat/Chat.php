@@ -33,6 +33,10 @@ use Wirechat\Wirechat\Actions\Messages\ToggleReaction;
 use Wirechat\Wirechat\Enums\WriteState;
 use Wirechat\Wirechat\Events\MessageCreated;
 use Wirechat\Wirechat\Events\MessageDeleted;
+use Wirechat\Wirechat\Events\MessageReactionUpdated;
+use Wirechat\Wirechat\Events\MessageUpdated;
+use Wirechat\Wirechat\Events\PinsUpdated;
+use Wirechat\Wirechat\Events\ReplyMarksUpdated;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Livewire\Attributes\FlatInput;
 use Wirechat\Wirechat\Livewire\Chats\Chats;
@@ -78,6 +82,7 @@ use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\MessageWindow;
 use Wirechat\Wirechat\Support\ParticipantChannel;
 use Wirechat\Wirechat\Ui\Presenters\ChatHeaderPresenter;
+use Wirechat\Wirechat\Ui\Presenters\ChatLivePresenter;
 use Wirechat\Wirechat\Ui\Presenters\ChatMessagesPresenter;
 use Wirechat\Wirechat\View\Composers\ChatFooter;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
@@ -320,30 +325,27 @@ class Chat extends Component
 
         $panelId = $panel->getId();
         $user = $this->auth;
+        $live = app(ChatLivePresenter::class);
 
-        if ($user && $panel->hasMessageRequests()) {
+        if ($user) {
             $participantChannel = ParticipantChannel::for($panelId, $user);
-            $listeners["echo-private:{$participantChannel},.Wirechat\\Wirechat\\Events\\MessageRequestUpdated"] = 'handleMessageRequestUpdated';
+            foreach ($live->participantEvents($panel) as $event) {
+                $listeners["echo-private:{$participantChannel},.".$event] = 'handleMessageRequestUpdated';
+            }
         }
+
+        $handlers = [
+            MessageDeleted::class => 'removeDeletedMessage',
+            MessageCreated::class => 'appendNewMessage',
+            MessageUpdated::class => 'refreshChangedMessage',
+            MessageReactionUpdated::class => 'refreshChangedMessage',
+            PinsUpdated::class => '$refresh',
+            ReplyMarksUpdated::class => 'refreshReplyMarks',
+        ];
 
         $channelName = "{$panelId}.conversation.{$this->conversationId}";
-        $listeners["echo-private:{$channelName},.".MessageDeleted::class] = 'removeDeletedMessage';
-        $listeners["echo-private:{$channelName},.".MessageCreated::class] = 'appendNewMessage';
-
-        if ($panel->hasEditMessageAction()) {
-            $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\MessageUpdated"] = 'refreshChangedMessage';
-        }
-
-        if ($panel->hasMessageReactions()) {
-            $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\MessageReactionUpdated"] = 'refreshChangedMessage';
-        }
-
-        if ($panel->hasMessagePinning()) {
-            $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\PinsUpdated"] = '$refresh';
-        }
-
-        if ($panel->hasReplyMarks()) {
-            $listeners["echo-private:{$channelName},.Wirechat\\Wirechat\\Events\\ReplyMarksUpdated"] = 'refreshReplyMarks';
+        foreach ($live->conversationEvents($panel) as $event) {
+            $listeners["echo-private:{$channelName},.".$event] = $handlers[$event];
         }
 
         return $listeners;
@@ -1719,20 +1721,9 @@ class Chat extends Component
 
     protected function liveScopes(): array
     {
-        // What the viewer deleted for themselves elsewhere arrives on their own channel.
-        if (! $this->conversation->isGroup()) {
-            return ['participant' => [
-                // The other person's status comes there too.
-                ...($this->panel()->hasStatuses() ? ['details'] : []),
-                // In a chat with oneself nobody else announces a message.
-                ...($this->conversation->isSelf() ? ['own-message'] : []),
-                'own-hidden',
-            ]];
-        }
+        $reviews = $this->conversation->isGroup() && $this->reviewsJoinRequests($this->conversation->group, $this->authParticipant);
 
-        $requests = $this->reviewsJoinRequests($this->conversation->group, $this->authParticipant) ? ['join-requests'] : [];
-
-        return ['conversation' => ['info', 'members', 'permissions', 'deleted', ...$requests], 'participant' => ['own-hidden']];
+        return app(ChatLivePresenter::class)->scopes($this->panel(), $this->conversation, $reviews);
     }
 
     /** @return array{text: string, emoji: ?string, ends: ?int}|null */
