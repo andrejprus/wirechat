@@ -175,8 +175,9 @@ class ChatListState
      * visit of the page, as the Livewire list does. Only what is named is changed,
      * except that another search or list drops the depth of the one before.
      *
-     * The depth comes as `window`, as the last read of the rows gave it, beside the
-     * `search` and `list` of that read: absent ones are none, as for the read.
+     * The depth comes as `window`, as the last read of the rows gave it. It is kept
+     * only when it was read with what the session will then say is shown: the search
+     * and list posted beside it, or else those it holds already. Otherwise 409.
      *
      * @param  array<array-key, mixed>  $input  `search`, `list` and `window`, as the browser sent them
      */
@@ -186,51 +187,47 @@ class ChatListState
 
         $memory = app(ChatListMemory::class);
         $scope = $this->sessionScope($panel);
-        // Opened before anything is written.
-        $place = array_key_exists('window', $input) ? $this->place($panel, $viewer, $input) : null;
+        $searches = (bool) $panel->hasChatsSearch();
+        $search = $list = null;
 
+        // Everything is judged before anything is written.
         if (array_key_exists('search', $input)) {
-            abort_unless(is_string($input['search']), 422);
-            $search = ChatList::search($input['search'], (bool) $panel->hasChatsSearch());
-
-            if ($search !== null) {
-                $memory->keepSearch($scope, $search);
-            }
+            abort_unless($input['search'] === null || is_string($input['search']), 422);
+            $search = ChatList::search((string) $input['search'], $searches);
         }
 
         if (array_key_exists('list', $input)) {
-            $memory->keepList($scope, $input['list'] === 'archive'
+            $list = $input['list'] === 'archive'
                 ? $memory->chosenArchive($panel)
-                : $memory->chosenList($this->chips->lists($panel, $viewer), $input['list']));
+                : $memory->chosenList($this->chips->lists($panel, $viewer), $input['list']);
         }
 
-        if ($place !== null && $place['loaded'] > 0) {
-            $memory->keepDepth($scope, $place['loaded'], $place['start']);
+        $place = null;
+
+        if (array_key_exists('window', $input)) {
+            abort_unless(is_string($input['window']), 422);
+            $kept = $list ?? $memory->list($scope);
+            $shown = $this->shown(
+                $panel, $this->chips->lists($panel, $viewer),
+                $kept === 'archive' || (is_int($kept) && $kept >= 0) ? $kept : null,
+            )['shown'];
+            $text = ChatList::search($search ?? $memory->search($scope), $searches);
+            $place = Cursor::open($input['window'], 'window', $viewer, $this->scope($panel, $text, $shown));
+        }
+
+        if ($search !== null) {
+            $memory->keepSearch($scope, $search);
+        }
+
+        if ($list !== null) {
+            $memory->keepList($scope, $list);
+        }
+
+        if ($place !== null && (int) $place['loaded'] > 0) {
+            $memory->keepDepth($scope, (int) $place['loaded'], $place['start']);
         } elseif (array_key_exists('search', $input) || array_key_exists('list', $input)) {
             $memory->forgetDepth($scope);
         }
-    }
-
-    /**
-     * What the sealed window of a read says: how many rows the page holds and where
-     * they begin. A window of another search or list is a conflict.
-     *
-     * @param  array<array-key, mixed>  $input
-     * @return array{loaded: int, start: array<int, int|string>|null}
-     */
-    private function place(Panel $panel, Model $viewer, array $input): array
-    {
-        $window = $input['window'];
-        $search = $input['search'] ?? null;
-        $list = $input['list'] ?? null;
-        abort_unless(is_string($window) && ($search === null || is_string($search))
-            && ($list === null || $list === 'archive' || (is_int($list) && $list >= 0)), 422);
-
-        ['shown' => $shown] = $this->shown($panel, $this->chips->lists($panel, $viewer), $list);
-        $scope = $this->scope($panel, ChatList::search($search, (bool) $panel->hasChatsSearch()), $shown);
-        $place = Cursor::open($window, 'window', $viewer, $scope);
-
-        return ['loaded' => (int) $place['loaded'], 'start' => $place['start']];
     }
 
     /**

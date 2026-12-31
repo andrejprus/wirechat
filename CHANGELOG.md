@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.76**
+**Current version 15.77**
 
 ## 2026-12-31
 
 ### Behind the scenes
 
+- **15.77** · Keep the new list's depth only when it matches the search and list the session holds
 - **15.76** · Keep how far the new chat list is read, where the the software underneath list keeps it
 - **15.75** · Open a group invite card and take the session hand-offs for the new screens
 - **15.74** · Save a file of a chat through a plain link for the new chat
