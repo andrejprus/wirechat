@@ -2,6 +2,7 @@
 
 namespace Wirechat\Wirechat\Ui\State;
 
+use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Models\Conversation;
@@ -61,8 +62,15 @@ final readonly class OpenChatWrite
         app(Posting::class)->countAgainstLimit($this->viewer);
     }
 
-    public function announce(Message $message): void
+    /**
+     * Tells the others of a stored message.
+     *
+     * @param  Participant  $sender  as the guards of the send read it
+     * @return Closure(Message): void
+     */
+    public function announcer(Participant $sender): Closure
     {
-        app(AnnounceMessage::class)->ownMessage($this->conversation, $message, $this->panel->getId(), $this->participant);
+        return fn (Message $message) => app(AnnounceMessage::class)
+            ->ownMessage($this->conversation, $message, $this->panel->getId(), $sender);
     }
 }
