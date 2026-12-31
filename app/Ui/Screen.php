@@ -29,7 +29,8 @@ enum Screen: string implements SwitchableScreen
     {
         return match ($this) {
             self::ChatListSettings => 2,
-            self::ChatList, self::Chat => 3,
+            self::ChatList => 3,
+            self::Chat => 4,
         };
     }
 }

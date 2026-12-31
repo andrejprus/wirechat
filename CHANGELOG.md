@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.93**
+**Current version 15.94**
 
 ## 2026-12-31
 
 ### Behind the scenes
 
+- **15.94** · Let preview accounts see the new chat list
 - **15.93** · Write the new chat list and its routes
 - **15.92** · Give the pages of the chats a mount point for the new list, not yet drawn
 - **15.91** · Take the comments out of the new kit pieces
