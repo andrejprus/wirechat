@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.73**
+**Current version 15.74**
 
 ## 2026-12-31
 
 ### Behind the scenes
 
+- **15.74** · Save a file of a chat through a plain link for the new chat
 - **15.73** · Answer who reacted, who read, whom to offer and the next unread chat for the new chat
 - **15.72** · Register the account's new screens wherever the new chats are drawn, and trim tomorrow's reminders
 - **15.71** · Load the application's new entry where one of its screens is drawn

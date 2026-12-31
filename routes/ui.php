@@ -7,6 +7,7 @@ use Wirechat\Wirechat\Http\Controllers\Ui\ChatListSettingsController;
 use Wirechat\Wirechat\Http\Controllers\Ui\ChatLookupController;
 use Wirechat\Wirechat\Http\Controllers\Ui\ChatRowController;
 use Wirechat\Wirechat\Http\Controllers\Ui\ChatWriteController;
+use Wirechat\Wirechat\Http\Controllers\Ui\DownloadController;
 use Wirechat\Wirechat\Http\Controllers\Ui\LockController;
 use Wirechat\Wirechat\Http\Controllers\Ui\MessageController;
 use Wirechat\Wirechat\Http\Controllers\Ui\SendController;
@@ -31,7 +32,7 @@ foreach (app(PanelRegistry::class)->all() as $panel) {
             $panel->getMiddleware(),
             ["wirechat.ui.panelAccess:{$id}"],
         ))
-        ->group(static function () use ($panel): void {
+        ->group(static function () use ($panel, $id): void {
             $chat = ['throttle:wirechat-ui-read', ...$panel->getChatMiddleware()];
             // A page asks for this by itself: its own budget leaves the other reads theirs.
             $sync = ['throttle:wirechat-ui-sync', ...$panel->getChatMiddleware()];
@@ -58,6 +59,13 @@ foreach (app(PanelRegistry::class)->all() as $panel) {
                     Route::get('chats/{conversation}/next-unread', 'nextUnread')->name('chats.next-unread');
                 });
             });
+
+            // A plain link saves it, and a link cannot send the viewer's header: membership, the PIN
+            // and what may be seen decide alone.
+            Route::get('chats/{conversation}/download', [DownloadController::class, 'show'])
+                ->middleware(['wirechat.ui.screen:'.Screen::Chat->value, ...$chat])
+                ->withoutMiddleware("wirechat.ui.viewer:{$id}")
+                ->name('chats.download');
 
             Route::get('chats/{conversation}/sync', [ChatController::class, 'sync'])
                 ->middleware(['wirechat.ui.screen:'.Screen::Chat->value, ...$sync])
