@@ -78,4 +78,10 @@ class ChatListMemory
     {
         session()->put(self::DEPTH_KEY.$scope, ['depth' => $depth, 'start' => $start]);
     }
+
+    /** For a screen that changed what its list shows and does not yet know how far it is read. */
+    public function forgetDepth(string $scope): void
+    {
+        session()->forget(self::DEPTH_KEY.$scope);
+    }
 }

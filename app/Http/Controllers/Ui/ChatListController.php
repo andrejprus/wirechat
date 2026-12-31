@@ -50,10 +50,10 @@ class ChatListController
         return Wirechat::currentPanel() ?? abort(404);
     }
 
-    /** The search and the chosen list, kept in the session for the next visit of the page. */
+    /** The search, the chosen list and the depth, kept in the session for the next visit of the page. */
     public function keep(Request $request): UiResponse
     {
-        $this->state->keep($this->panel(), $this->settingsOwner(), $request->only(['search', 'list']));
+        $this->state->keep($this->panel(), $this->settingsOwner(), $request->only(['search', 'list', 'window']));
 
         return UiResponse::make();
     }

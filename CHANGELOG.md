@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.75**
+**Current version 15.76**
 
 ## 2026-12-31
 
 ### Behind the scenes
 
+- **15.76** · Keep how far the new chat list is read, where the the software underneath list keeps it
 - **15.75** · Open a group invite card and take the session hand-offs for the new screens
 - **15.74** · Save a file of a chat through a plain link for the new chat
 - **15.73** · Answer who reacted, who read, whom to offer and the next unread chat for the new chat

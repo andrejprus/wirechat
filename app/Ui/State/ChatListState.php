@@ -62,11 +62,9 @@ class ChatListState
         $input = $this->input($panel, $query);
 
         $lists = $this->chips->lists($panel, $viewer);
-        $active = $this->chips->active($lists, $input['list']);
-        $archive = $this->chips->showsArchive($panel, $input['list']);
+        ['active' => $active, 'archive' => $archive, 'shown' => $shown] = $this->shown($panel, $lists, $input['list']);
         $searching = trim((string) $input['search']) !== '';
-        $shown = $archive ? 'archive' : ($active?->getKey() ?? 0);
-        $scope = hash('sha256', serialize([$panel->getId(), $searching ? $input['search'] : null, $shown]));
+        $scope = $this->scope($panel, $input['search'], $shown);
 
         $chatList = new ChatList($panel, $viewer);
         $conversations = fn (): Builder => $chatList->conversations(
@@ -173,10 +171,14 @@ class ChatListState
     }
 
     /**
-     * Keeps the search and the chosen list for the next visit of the page, as the
-     * Livewire list does. Only what is named is changed.
+     * Keeps the search, the chosen list and how far the list is read for the next
+     * visit of the page, as the Livewire list does. Only what is named is changed,
+     * except that another search or list drops the depth of the one before.
      *
-     * @param  array<array-key, mixed>  $input  `search` and `list`, as the browser sent them
+     * The depth comes as `window`, as the last read of the rows gave it, beside the
+     * `search` and `list` of that read: absent ones are none, as for the read.
+     *
+     * @param  array<array-key, mixed>  $input  `search`, `list` and `window`, as the browser sent them
      */
     public function keep(Panel $panel, Model $viewer, array $input): void
     {
@@ -184,6 +186,8 @@ class ChatListState
 
         $memory = app(ChatListMemory::class);
         $scope = $this->sessionScope($panel);
+        // Opened before anything is written.
+        $place = array_key_exists('window', $input) ? $this->place($panel, $viewer, $input) : null;
 
         if (array_key_exists('search', $input)) {
             abort_unless(is_string($input['search']), 422);
@@ -199,6 +203,54 @@ class ChatListState
                 ? $memory->chosenArchive($panel)
                 : $memory->chosenList($this->chips->lists($panel, $viewer), $input['list']));
         }
+
+        if ($place !== null && $place['loaded'] > 0) {
+            $memory->keepDepth($scope, $place['loaded'], $place['start']);
+        } elseif (array_key_exists('search', $input) || array_key_exists('list', $input)) {
+            $memory->forgetDepth($scope);
+        }
+    }
+
+    /**
+     * What the sealed window of a read says: how many rows the page holds and where
+     * they begin. A window of another search or list is a conflict.
+     *
+     * @param  array<array-key, mixed>  $input
+     * @return array{loaded: int, start: array<int, int|string>|null}
+     */
+    private function place(Panel $panel, Model $viewer, array $input): array
+    {
+        $window = $input['window'];
+        $search = $input['search'] ?? null;
+        $list = $input['list'] ?? null;
+        abort_unless(is_string($window) && ($search === null || is_string($search))
+            && ($list === null || $list === 'archive' || (is_int($list) && $list >= 0)), 422);
+
+        ['shown' => $shown] = $this->shown($panel, $this->chips->lists($panel, $viewer), $list);
+        $scope = $this->scope($panel, ChatList::search($search, (bool) $panel->hasChatsSearch()), $shown);
+        $place = Cursor::open($window, 'window', $viewer, $scope);
+
+        return ['loaded' => (int) $place['loaded'], 'start' => $place['start']];
+    }
+
+    /**
+     * The list that is shown for what was asked: one of the viewer's, the archive or all chats.
+     *
+     * @param  Collection<int, ContactList>  $lists  the viewer's own
+     * @return array{active: ?ContactList, archive: bool, shown: int|string}
+     */
+    private function shown(Panel $panel, Collection $lists, int|string|null $list): array
+    {
+        $active = $this->chips->active($lists, $list);
+        $archive = $this->chips->showsArchive($panel, $list);
+
+        return ['active' => $active, 'archive' => $archive, 'shown' => $archive ? 'archive' : ($active?->getKey() ?? 0)];
+    }
+
+    /** What the places of a read are good for: this panel, search and shown list. */
+    private function scope(Panel $panel, ?string $search, int|string $shown): string
+    {
+        return hash('sha256', serialize([$panel->getId(), trim((string) $search) !== '' ? $search : null, $shown]));
     }
 
     /** Under which the full page keeps its list in the session. */
