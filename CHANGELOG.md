@@ -14,7 +14,7 @@
 - **15.80** · Let a router move under open windows and menus
 - **15.79** · Tell a member's other pages when they set a PIN on a chat
 - **15.77** · Keep the new list's depth only when it matches the search and list the session holds
-- **15.76** · Keep how far the new chat list is read, where the the software underneath list keeps it
+- **15.76** · Keep how far the new chat list is read, where the old list keeps it
 - **15.75** · Open a group invite card and take the session hand-offs for the new screens
 - **15.74** · Save a file of a chat through a plain link for the new chat
 - **15.73** · Answer who reacted, who read, whom to offer and the next unread chat for the new chat
