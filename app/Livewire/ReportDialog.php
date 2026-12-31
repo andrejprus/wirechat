@@ -6,8 +6,6 @@ use App\Models\User;
 use App\Moderation\Reasons;
 use App\Moderation\Report;
 use App\Services\Reports;
-use Illuminate\Contracts\Encryption\DecryptException;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
@@ -21,6 +19,7 @@ use Wirechat\Wirechat\Models\Group;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Services\ChatLocks;
 use Wirechat\Wirechat\Support\Access;
+use Wirechat\Wirechat\Support\ClientValues;
 
 /** Reports a message, the other person of a private chat or a group. */
 class ReportDialog extends ModalComponent
@@ -122,11 +121,7 @@ class ReportDialog extends ModalComponent
             return $other;
         }
 
-        try {
-            $id = is_string($this->token) ? Crypt::decrypt($this->token) : null;
-        } catch (DecryptException) {
-            $id = null;
-        }
+        $id = ClientValues::read($this->token);
 
         abort_unless(is_numeric($id), 404);
         $message = $conversation->messages()->whereKey((int) $id)->firstOrFail();

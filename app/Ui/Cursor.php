@@ -4,8 +4,8 @@ namespace Wirechat\Wirechat\Ui;
 
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Crypt;
 use JsonException;
+use Wirechat\Wirechat\Support\PurposeSeal;
 
 /**
  * A place to continue a read from, sealed while the browser holds it: it names the
@@ -16,7 +16,7 @@ final class Cursor
     /** @param  array<string, mixed>  $place */
     public static function seal(string $kind, Model $viewer, string $scope, array $place): string
     {
-        return Crypt::encryptString(json_encode(
+        return PurposeSeal::for('cursor')->encryptString(json_encode(
             [$kind, $viewer->getMorphClass(), (string) $viewer->getKey(), $scope, $place],
             JSON_THROW_ON_ERROR,
         ));
@@ -31,7 +31,7 @@ final class Cursor
     public static function open(string $value, string $kind, Model $viewer, string $scope): array
     {
         try {
-            $read = json_decode(Crypt::decryptString($value), true, 8, JSON_THROW_ON_ERROR);
+            $read = json_decode(PurposeSeal::for('cursor')->decryptString($value), true, 8, JSON_THROW_ON_ERROR);
         } catch (DecryptException|JsonException) {
             abort(422);
         }

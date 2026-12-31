@@ -74,6 +74,7 @@ use Wirechat\Wirechat\Services\OpenChat;
 use Wirechat\Wirechat\Services\Posting;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\BrowserId;
+use Wirechat\Wirechat\Support\ClientValues;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\MessageWindow;
 use Wirechat\Wirechat\Support\ParticipantChannel;
@@ -1454,11 +1455,7 @@ class Chat extends Component
      */
     protected function extractInviteToken(string $link): ?string
     {
-        try {
-            $link = decrypt($link);
-        } catch (\Throwable) {
-            return null;
-        }
+        $link = ClientValues::read($link);
 
         if (! is_string($link)) {
             return null;

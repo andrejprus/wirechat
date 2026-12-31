@@ -1,8 +1,12 @@
 # Changelog
 
-**Current version 15.65**
+**Current version 15.66**
 
 ## 2026-12-31
+
+### Security
+
+- **15.66** · The server is now better protected against altered requests sent from a browser
 
 ### Behind the scenes
 

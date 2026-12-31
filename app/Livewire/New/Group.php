@@ -2,7 +2,7 @@
 
 namespace Wirechat\Wirechat\Livewire\New;
 
-use Illuminate\Support\Facades\Crypt;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Validation\ValidationException;
 use League\Flysystem\FilesystemException;
 use Livewire\Attributes\Locked;
@@ -41,6 +41,7 @@ use Wirechat\Wirechat\Services\SecretChats;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\Countries;
 use Wirechat\Wirechat\Support\Enums\ToastType;
+use Wirechat\Wirechat\Support\PurposeSeal;
 use Wirechat\Wirechat\View\Composers\ComponentViewData;
 
 class Group extends ModalComponent
@@ -368,7 +369,17 @@ class Group extends ModalComponent
         $this->password = '';
 
         if (is_string($password) && $password !== '' && $this->offersPassword()) {
-            $this->sealedPassword = Crypt::encryptString($password);
+            $this->sealedPassword = PurposeSeal::for('group-password')->encryptString($password);
+        }
+    }
+
+    /** The password that was typed, or null where the sealed value no longer opens: it is asked for again. */
+    private function openPassword(): ?string
+    {
+        try {
+            return $this->sealedPassword === null ? null : PurposeSeal::for('group-password')->decryptString($this->sealedPassword);
+        } catch (DecryptException) {
+            return null;
         }
     }
 
@@ -382,7 +393,7 @@ class Group extends ModalComponent
             return true;
         }
 
-        $problem = $this->groupPasswordProblem(Crypt::decryptString($this->sealedPassword));
+        $problem = $this->groupPasswordProblem($this->openPassword());
 
         if ($problem !== null) {
             $this->sealedPassword = null;
@@ -482,9 +493,7 @@ class Group extends ModalComponent
             return;
         }
 
-        $password = $this->sealedPassword !== null && $this->offersPassword()
-            ? Crypt::decryptString($this->sealedPassword)
-            : null;
+        $password = $this->sealedPassword !== null && $this->offersPassword() ? $this->openPassword() : null;
 
         // create group
         [$conversation, $invite] = app(CreateGroup::class)->handle(

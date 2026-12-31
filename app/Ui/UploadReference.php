@@ -35,6 +35,9 @@ final class UploadReference
         abort_unless(is_string($reference) && strlen($reference) <= 4000, 422);
         $place = Cursor::open($reference, 'upload', $viewer, $panel->getId().':'.$field);
         abort_unless(is_string($place['name'] ?? null) && is_int($place['until'] ?? null), 422);
+        // Only a file of the temporary folder itself.
+        abort_unless($place['name'] !== '' && $place['name'] !== '.' && $place['name'] !== '..'
+            && strpbrk($place['name'], "/\\\0") === false, 422);
 
         return [
             'file' => TemporaryUploadedFile::createFromLivewire($place['name']),
