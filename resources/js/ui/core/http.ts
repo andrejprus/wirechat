@@ -26,7 +26,7 @@ interface Reply {
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 /** A page of the package carries it in its head, a host's page on Livewire's script. */
-function csrfToken() {
+export function csrfToken() {
     return document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content
         ?? document.querySelector<HTMLScriptElement>('script[data-csrf]')?.dataset.csrf ?? '';
 }

@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.84**
+**Current version 15.85**
 
 ## 2026-12-31
 
 ### Behind the scenes
 
+- **15.85** · Add a sign-out form to the kit of the new runtime
 - **15.84** · Move the reminder notification into a module both stacks use
 - **15.83** · Let a write of a new screen say that nobody asked for it
 - **15.82** · Export the kit of the new runtime and a lookup for slot components

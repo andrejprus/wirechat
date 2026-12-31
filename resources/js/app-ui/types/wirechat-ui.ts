@@ -10,6 +10,7 @@ export declare const Glyph: typeof import('../../ui/kit/Glyph.vue').default;
 export declare const Icon: typeof import('../../ui/kit/Icon.vue').default;
 export declare const SettingsHeader: typeof import('../../ui/kit/SettingsHeader.vue').default;
 export declare const SettingsPage: typeof import('../../ui/kit/SettingsPage.vue').default;
+export declare const SignOutForm: typeof import('../../ui/kit/SignOutForm.vue').default;
 export declare const Skeleton: typeof import('../../ui/kit/Skeleton.vue').default;
 export declare const UiError: typeof import('../../ui/core/errors').UiError;
 export declare const client: typeof import('../../ui/core/http').client;

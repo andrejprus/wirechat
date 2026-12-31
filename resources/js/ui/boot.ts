@@ -17,6 +17,7 @@ import Glyph from './kit/Glyph.vue';
 import Icon from './kit/Icon.vue';
 import SettingsHeader from './kit/SettingsHeader.vue';
 import SettingsPage from './kit/SettingsPage.vue';
+import SignOutForm from './kit/SignOutForm.vue';
 import Skeleton from './kit/Skeleton.vue';
 import { UI_REVISION } from './revision';
 
@@ -26,7 +27,7 @@ const runtime = {
     router,
     ui: {
         revision: UI_REVISION,
-        Button, Dropdown, DropdownItem, ErrorState, Glyph, Icon, SettingsHeader, SettingsPage, Skeleton,
+        Button, Dropdown, DropdownItem, ErrorState, Glyph, Icon, SettingsHeader, SettingsPage, SignOutForm, Skeleton,
         UiError, client, emit, on, queue, remember, recall, forget, purge, useScreen, useStrings,
     },
     register,
