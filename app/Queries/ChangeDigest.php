@@ -31,8 +31,8 @@ final readonly class ChangeDigest
     public function __construct(private Panel $panel, private Model $viewer) {}
 
     /**
-     * New, edited and deleted messages, reactions, pins, marks, the ticks of the
-     * viewer's messages and the chat's own settings. Only what the viewer is
+     * New, edited and deleted messages and their files, reactions, pins, marks, the
+     * ticks of the viewer's messages, the group's photo and the chat's own settings. Only what the viewer is
      * shown takes part: a digest that moved would tell of the rest. The viewer's
      * own read marker is left out: showing a message writes it.
      */
@@ -69,11 +69,14 @@ final readonly class ChangeDigest
             ? app(MessageReceipts::class)->covered($this->viewer, [$id])
             : null;
 
+        $group = $conversation->isGroup() ? $conversation->group()->toBase()->first(['id', 'updated_at']) : null;
+
         $state = [
             $conversation->getRawOriginal('updated_at'),
             $conversation->getRawOriginal('disappearing_duration'),
             $conversation->getRawOriginal('disappearing_started_at'),
-            $conversation->isGroup() ? $conversation->group()->toBase()->value('updated_at') : null,
+            $group?->updated_at,
+            $group === null ? [] : $this->photos([$group->id]),
             $recent->all(),
             // A message deleted or edited further up leaves the newest ones as they are.
             (new MessageHistory($conversation))->visibleState(),
@@ -81,6 +84,16 @@ final readonly class ChangeDigest
             $ticks,
             $mine,
         ];
+
+        // A video made smaller changes its file's row and nothing of the message. Files
+        // that a request keeps from the viewer take no part.
+        if (! $conversation->hidesAttachmentsFrom($this->viewer, $this->panel)) {
+            $state[] = $this->totals(
+                Wirechat::attachmentModelClass()::query()->where('attachable_type', $message->getMorphClass())
+                    ->whereIn('attachable_id', $recent->pluck($message->getKeyName())),
+                'count(*) as total, max(updated_at) as changed',
+            );
+        }
 
         if ($this->panel->hasMessageReactions()) {
             $state[] = $this->totals(
@@ -108,7 +121,7 @@ final readonly class ChangeDigest
         return $this->digest($state);
     }
 
-    /** New chats and messages, what is unread, muted or marked, group names, and waiting requests with what was sent in them. */
+    /** New chats and messages, what is unread, muted or marked, group names and photos, and waiting requests with what was sent in them. */
     public function ofList(): string
     {
         $table = Wirechat::conversationModelTable();
@@ -155,6 +168,9 @@ final readonly class ChangeDigest
             ->toBase()
             ->get();
 
+        $groups = Wirechat::groupModelClass()::query()->whereIn('conversation_id', $listed->pluck('id'))
+            ->orderBy('id')->toBase()->get(['id', 'conversation_id', 'updated_at']);
+
         return $this->digest([
             $listed->all(),
             // Reading, muting, archiving and drafting elsewhere write to the viewer's own rows.
@@ -162,8 +178,8 @@ final readonly class ChangeDigest
                 Wirechat::participantModelClass()::query()->withoutGlobalScopes()->whereParticipantable($this->viewer),
                 'count(*) as chats, max(updated_at) as changed, max(conversation_read_at) as read_to',
             ),
-            Wirechat::groupModelClass()::query()->whereIn('conversation_id', $listed->pluck('id'))
-                ->toBase()->pluck('updated_at', 'conversation_id')->all(),
+            $groups->all(),
+            $this->photos($groups->pluck('id')->all()),
             $this->panel->hasMessageRequests() ? $this->requests() : null,
         ]);
     }
@@ -189,6 +205,24 @@ final readonly class ChangeDigest
         )->toBase()->selectRaw($columns('sent'));
 
         return (array) $waiting->newQuery()->fromSub($waiting, 'waiting')->crossJoinSub($sent, 'sent')->first();
+    }
+
+    /**
+     * A group's photo is a row of its own: another one changes neither the group
+     * nor the chat. A new one may take a removed one's number, so the file counts too.
+     *
+     * @param  array<array-key, mixed>  $groups
+     * @return array<array-key, mixed>
+     */
+    private function photos(array $groups): array
+    {
+        return $groups === [] ? [] : Wirechat::attachmentModelClass()::query()
+            ->where('attachable_type', Wirechat::groupModel()->getMorphClass())
+            ->whereIn('attachable_id', $groups)
+            ->orderBy('id')
+            ->toBase()
+            ->get(['id', 'attachable_id', 'file_path', 'updated_at'])
+            ->all();
     }
 
     /**

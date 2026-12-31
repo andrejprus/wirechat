@@ -1,8 +1,12 @@
 # Changelog
 
-**Current version 15.77**
+**Current version 15.78**
 
 ## 2026-12-31
+
+### Chats
+
+- **15.78** · A new group photo now shows up by itself in an open chat and in the chat list
 
 ### Behind the scenes
 
