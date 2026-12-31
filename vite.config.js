@@ -1,8 +1,10 @@
 import tailwindcss from '@tailwindcss/postcss';
+import vue from '@vitejs/plugin-vue';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, unlinkSync, utimesSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { globalRuntime } from './resources/js/global-runtime.mjs';
 
 const manifest = 'manifest.json';
 
@@ -88,7 +90,21 @@ function publishApplication() {
 export default defineConfig({
     base: '/build/',
     publicDir: false,
-    plugins: [publishApplication()],
+    plugins: [
+        globalRuntime(),
+        vue({
+            template: {
+                transformAssetUrls: false,
+                compilerOptions: {
+                    // Elements of the application's and the package's scripts, and the emoji picker: not components.
+                    isCustomElement: tag => ['wc-picker', 'wc-admin-chart', 'wc-admin-reveal', 'emoji-picker'].includes(tag),
+                    // Blade keeps the line breaks between elements, and inline gaps are made of them.
+                    whitespace: 'preserve',
+                },
+            },
+        }),
+        publishApplication(),
+    ],
     css: {
         // app.scss is the only style file and ships with the package, where the host's own
         // Tailwind file imports it. These lines are what the application adds around it.
@@ -97,6 +113,7 @@ export default defineConfig({
                 additionalData: [
                     "@import 'tailwindcss/index.css';",
                     "@source '../../app/views/**/*.blade.php';",
+                    "@source '../js/app-ui/**/*.{vue,ts}';",
                     // The package layout toggles the "dark" class on <html>.
                     '@custom-variant dark (&:where(.dark, .dark *));',
                     '',
@@ -114,7 +131,10 @@ export default defineConfig({
         emptyOutDir: false,
         manifest,
         rollupOptions: {
-            input: ['resources/css/app.scss', 'resources/js/app.js', 'resources/js/auth.ts', 'resources/js/profile.ts'],
+            input: [
+                'resources/css/app.scss', 'resources/js/app.js', 'resources/js/app-ui/index.ts',
+                'resources/js/auth.ts', 'resources/js/profile.ts',
+            ],
         },
     },
 });

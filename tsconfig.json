@@ -14,7 +14,8 @@
         "noUnusedLocals": true,
         "noUnusedParameters": true,
         "verbatimModuleSyntax": true,
-        "noEmit": true
+        "noEmit": true,
+        "paths": { "#wirechat/ui": ["./resources/js/app-ui/types/wirechat-ui.d.ts"] }
     },
     "include": ["resources/js/**/*.ts"]
 }
