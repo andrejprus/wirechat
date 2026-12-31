@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.87**
+**Current version 15.88**
 
 ## 2026-12-31
 
 ### Behind the scenes
 
+- **15.88** · Draw the account menu, the reminder card and the upload date with the new runtime
 - **15.87** · Add the avatar, status, menu and drawer pieces to the kit of the new runtime
 - **15.86** · Share the list drawer opener and the status timer with the new runtime
 - **15.85** · Add a sign-out form to the kit of the new runtime

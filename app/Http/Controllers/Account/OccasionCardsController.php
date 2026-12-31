@@ -49,6 +49,10 @@ class OccasionCardsController
         return UiResponse::make([
             'items' => $items,
             'panel' => $panel->getId(),
+            'icons' => [
+                'open' => ['name' => 'chat', 'path' => Glyphs::path('chat')],
+                'dismiss' => ['name' => 'x', 'path' => Glyphs::path('x')],
+            ],
             'strings' => [
                 'heading' => __('account::occasions.heading'),
                 'dismiss' => __('account::occasions.dismiss'),

@@ -26,6 +26,6 @@ enum AccountScreen: string implements SwitchableScreen
 
     public function revision(): int
     {
-        return 2;
+        return 3;
     }
 }

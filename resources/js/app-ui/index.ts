@@ -5,8 +5,15 @@
  */
 import { register } from '#wirechat/ui';
 import type { Component } from 'vue';
+import AccountMenu from './AccountMenu.vue';
+import DeployedVersion from './DeployedVersion.vue';
+import OccasionCards from './OccasionCards.vue';
 
-// Each under the name of its case in AccountScreen, which the panel's slots send.
-const screens: Record<string, Component> = {};
+// Each under the name that a slot of the panel sends. One with endpoints is also a case of AccountScreen.
+const screens: Record<string, Component> = {
+    'app.account-menu': AccountMenu,
+    'app.occasion-cards': OccasionCards,
+    'app.deployed-version': DeployedVersion,
+};
 
 for (const [name, screen] of Object.entries(screens)) register(name, screen);

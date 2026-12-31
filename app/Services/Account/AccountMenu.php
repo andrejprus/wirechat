@@ -9,6 +9,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Services\Statuses;
+use Wirechat\Wirechat\Support\Glyphs;
 
 /**
  * What the menu of the signed-in account shows. It reads the signed-in model only,
@@ -78,6 +79,7 @@ final class AccountMenu
             'hasStatuses' => $hasStatuses,
             // One that ran out since it was read is not shown.
             'status' => $status === null || $left === 0 ? null : ['emoji' => $status['emoji'], 'text' => $status['text'], 'left' => $left],
+            'smile' => ['name' => 'smile', 'path' => Glyphs::path('smile')],
             'strings' => $strings + [
                 'signedInAs' => __('app::auth.signed_in_as'),
                 'setStatus' => __('wirechat::status.set'),
