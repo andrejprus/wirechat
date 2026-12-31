@@ -9,16 +9,23 @@ import { forget, purge, recall, remember } from './core/memory';
 import { register, slot, useScreen } from './core/mount';
 import { queue } from './core/queue';
 import { useStrings } from './core/strings';
+import Avatar from './kit/Avatar.vue';
 import Button from './kit/Button.vue';
 import Dropdown from './kit/Dropdown.vue';
 import DropdownItem from './kit/DropdownItem.vue';
+import DropdownLink from './kit/DropdownLink.vue';
 import ErrorState from './kit/ErrorState.vue';
 import Glyph from './kit/Glyph.vue';
+import HeaderButton from './kit/HeaderButton.vue';
 import Icon from './kit/Icon.vue';
+import OpenChatsDrawer from './kit/OpenChatsDrawer.vue';
 import SettingsHeader from './kit/SettingsHeader.vue';
+import SettingsIcon from './kit/SettingsIcon.vue';
 import SettingsPage from './kit/SettingsPage.vue';
 import SignOutForm from './kit/SignOutForm.vue';
 import Skeleton from './kit/Skeleton.vue';
+import Slot from './kit/Slot';
+import UserStatus from './kit/UserStatus.vue';
 import { UI_REVISION } from './revision';
 
 // The one Vue and router of the page: the application's own screens are built against these.
@@ -27,7 +34,8 @@ const runtime = {
     router,
     ui: {
         revision: UI_REVISION,
-        Button, Dropdown, DropdownItem, ErrorState, Glyph, Icon, SettingsHeader, SettingsPage, SignOutForm, Skeleton,
+        Avatar, Button, Dropdown, DropdownItem, DropdownLink, ErrorState, Glyph, HeaderButton, Icon, OpenChatsDrawer,
+        SettingsHeader, SettingsIcon, SettingsPage, SignOutForm, Skeleton, Slot, UserStatus,
         UiError, client, emit, on, queue, remember, recall, forget, purge, useScreen, useStrings,
     },
     register,

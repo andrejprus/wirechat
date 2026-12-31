@@ -98,6 +98,7 @@ function escape(event: KeyboardEvent) {
 }
 
 function select(event: MouseEvent) {
+    if ((event.target as Element).closest('[data-wc-menu-keep]')) return;
     open.value = false;
     if (event.detail === 0) focusTrigger();
 }
