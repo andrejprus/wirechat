@@ -1,7 +1,15 @@
 // The types of "#wirechat/ui", which global-runtime.mjs makes from the runtime of the page:
-// the "ui" object of ui/boot.ts, and register().
+// the "ui" object of ui/boot.ts, register() and slot().
 
 export declare const revision: number;
+export declare const Button: typeof import('../../ui/kit/Button.vue').default;
+export declare const Dropdown: typeof import('../../ui/kit/Dropdown.vue').default;
+export declare const DropdownItem: typeof import('../../ui/kit/DropdownItem.vue').default;
+export declare const ErrorState: typeof import('../../ui/kit/ErrorState.vue').default;
+export declare const Glyph: typeof import('../../ui/kit/Glyph.vue').default;
+export declare const Icon: typeof import('../../ui/kit/Icon.vue').default;
+export declare const SettingsHeader: typeof import('../../ui/kit/SettingsHeader.vue').default;
+export declare const SettingsPage: typeof import('../../ui/kit/SettingsPage.vue').default;
 export declare const Skeleton: typeof import('../../ui/kit/Skeleton.vue').default;
 export declare const UiError: typeof import('../../ui/core/errors').UiError;
 export declare const client: typeof import('../../ui/core/http').client;
@@ -16,3 +24,6 @@ export declare const useScreen: typeof import('../../ui/core/mount').useScreen;
 export declare const useStrings: typeof import('../../ui/core/strings').useStrings;
 
 export declare const register: typeof import('../../ui/core/mount').register;
+export declare const slot: typeof import('../../ui/core/mount').slot;
+
+export type { ActionEntry, SlotEntry, SlotPlace } from '../../ui/core/slots';

@@ -4,7 +4,7 @@
  * elements appear and unmounted as they go, across wire:navigate and the redraws of Livewire.
  */
 
-import { createApp, inject, type App, type Component, type InjectionKey } from 'vue';
+import { createApp, inject, shallowReactive, type App, type Component, type InjectionKey } from 'vue';
 import { stringsKey, type Strings } from './strings';
 
 /** What of a state is not private: where the screen reads and writes, and its words. */
@@ -37,7 +37,8 @@ export function useScreen<State>() {
     return inject(screenKey) as Screen<State>;
 }
 
-const screens = new Map<string, Component>();
+// Reactive: the application's script may register a component after a slot that asks for it was drawn.
+const screens = shallowReactive(new Map<string, Component>());
 const mounted = new Map<HTMLElement, { name: string; app: App }>();
 let started = false;
 
@@ -119,7 +120,12 @@ function start() {
     else ready();
 }
 
-/** Names a component that data-wc-vue may ask for. */
+/** What was registered under the name a slot sends (slots.ts). Nothing for an unknown one. */
+export function slot(name: string): Component | undefined {
+    return screens.get(name);
+}
+
+/** Names a component that data-wc-vue or a slot may ask for. */
 export function register(name: string, screen: Component) {
     screens.set(name, screen);
     if (!started) start();

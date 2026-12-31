@@ -55,7 +55,7 @@ export function globalRuntime() {
             if (id !== uiModule) return null;
             this.addWatchFile(boot);
 
-            return reading(uiNames(), 'window.Wirechat.ui') + 'export const register = window.Wirechat.register;\n';
+            return reading(uiNames(), 'window.Wirechat.ui') + reading(['register', 'slot'], 'window.Wirechat');
         },
         generateBundle(options, bundle) {
             const chunks = Object.values(bundle).filter(file => file.type === 'chunk');

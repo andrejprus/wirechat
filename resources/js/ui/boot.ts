@@ -6,9 +6,17 @@ import { emit, on } from './core/bridge';
 import { UiError } from './core/errors';
 import { client } from './core/http';
 import { forget, purge, recall, remember } from './core/memory';
-import { register, useScreen } from './core/mount';
+import { register, slot, useScreen } from './core/mount';
 import { queue } from './core/queue';
 import { useStrings } from './core/strings';
+import Button from './kit/Button.vue';
+import Dropdown from './kit/Dropdown.vue';
+import DropdownItem from './kit/DropdownItem.vue';
+import ErrorState from './kit/ErrorState.vue';
+import Glyph from './kit/Glyph.vue';
+import Icon from './kit/Icon.vue';
+import SettingsHeader from './kit/SettingsHeader.vue';
+import SettingsPage from './kit/SettingsPage.vue';
 import Skeleton from './kit/Skeleton.vue';
 import { UI_REVISION } from './revision';
 
@@ -16,8 +24,13 @@ import { UI_REVISION } from './revision';
 const runtime = {
     vue,
     router,
-    ui: { revision: UI_REVISION, Skeleton, UiError, client, emit, on, queue, remember, recall, forget, purge, useScreen, useStrings },
+    ui: {
+        revision: UI_REVISION,
+        Button, Dropdown, DropdownItem, ErrorState, Glyph, Icon, SettingsHeader, SettingsPage, Skeleton,
+        UiError, client, emit, on, queue, remember, recall, forget, purge, useScreen, useStrings,
+    },
     register,
+    slot,
 };
 
 declare global {
@@ -26,8 +39,9 @@ declare global {
         Wirechat?: {
             vue: typeof vue;
             router: typeof router;
-            ui: Omit<typeof import('#wirechat/ui'), 'register'>;
+            ui: Omit<typeof import('#wirechat/ui'), 'register' | 'slot'>;
             register: typeof register;
+            slot: typeof slot;
         };
     }
 }
