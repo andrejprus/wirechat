@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Js;
@@ -26,6 +25,7 @@ use Wirechat\Wirechat\Actions\Chats\MuteChat;
 use Wirechat\Wirechat\Actions\Chats\OpenChatFromMessage;
 use Wirechat\Wirechat\Actions\Chats\RemoveChat;
 use Wirechat\Wirechat\Actions\Groups\LeaveGroup;
+use Wirechat\Wirechat\Actions\Invites\OpenInviteLink;
 use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
 use Wirechat\Wirechat\Actions\Messages\EditMessage;
 use Wirechat\Wirechat\Actions\Messages\SendMessage;
@@ -74,7 +74,6 @@ use Wirechat\Wirechat\Services\OpenChat;
 use Wirechat\Wirechat\Services\Posting;
 use Wirechat\Wirechat\Support\Access;
 use Wirechat\Wirechat\Support\BrowserId;
-use Wirechat\Wirechat\Support\ClientValues;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Support\MessageWindow;
 use Wirechat\Wirechat\Support\ParticipantChannel;
@@ -1392,34 +1391,15 @@ class Chat extends Component
     {
         abort_unless(auth()->check(), 401);
 
-        $this->handleOpenChatRateLimit();
-
         $panel = $this->panel();
 
-        abort_if($panel === null || ! $panel->hasGroupInvitations(), 404);
+        ['token' => $token, 'conversation' => $conversation, 'member' => $member] = app(OpenInviteLink::class)->handle(
+            $panel, $this->auth, $link,
+            fn () => $this->handleOpenChatRateLimit(),
+            fn (string $sent): ?string => $this->extractInviteToken($sent),
+        );
 
-        $token = $this->extractInviteToken($link);
-
-        abort_if($token === null, 404);
-
-        /** @var Invite|null $invite */
-        $invite = Wirechat::inviteModelClass()::query()
-            ->forPanel($panel->getId())
-            ->where('token', $token)
-            ->with('inviteable.conversation')
-            ->first();
-
-        abort_if($invite === null, 404);
-        abort_unless($invite->isActive(), 410);
-
-        $group = $invite->inviteable;
-
-        abort_unless($group instanceof Group, 404);
-
-        /** @var Conversation $conversation */
-        $conversation = $group->conversation;
-
-        if ($this->auth->belongsToConversation($conversation)) {
+        if ($member) {
             if ($this->isWidget()) {
                 $this->openChat($conversation->id);
 
@@ -1447,55 +1427,15 @@ class Chat extends Component
         return null;
     }
 
-    /**
-     * Decrypt the link payload (rendered server-side via `encrypt()`),
-     * then pull a wirechat invite token out of either a full URL or a
-     * bare token. Tampered or non-invite payloads return null so the
-     * caller can `abort(404)` without leaking what failed.
-     */
+    /** The invite token in the encrypted link of a card, or null. */
     protected function extractInviteToken(string $link): ?string
     {
-        $link = ClientValues::read($link);
-
-        if (! is_string($link)) {
-            return null;
-        }
-
-        $link = trim($link);
-
-        if ($link === '' || strlen($link) > 2048) {
-            return null;
-        }
-
-        // Bare token form (no slashes / scheme). Match the route regex so we
-        // never resolve tokens that the public invite route itself would 404.
-        if (preg_match('~^[A-Za-z0-9]{16,64}$~', $link)) {
-            return $link;
-        }
-
-        $path = parse_url($link, PHP_URL_PATH);
-
-        if (! is_string($path) || $path === '') {
-            return null;
-        }
-
-        if (preg_match('~/invites/(?P<token>[A-Za-z0-9]{16,64})$~', $path, $matches)) {
-            return $matches['token'];
-        }
-
-        return null;
+        return app(OpenInviteLink::class)->token($link);
     }
 
     protected function handleOpenChatRateLimit(): void
     {
-        $key = 'wirechat-open-chat:'.auth()->user()?->getMorphClass().':'.auth()->id();
-        $perMinute = 60;
-
-        if (RateLimiter::tooManyAttempts($key, $perMinute)) {
-            abort(429, __('wirechat::chat.messages.rate_limit'));
-        }
-
-        RateLimiter::increment($key);
+        app(OpenInviteLink::class)->countAttempt(auth()->user());
     }
 
     /**

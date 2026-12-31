@@ -24,8 +24,12 @@ class CompressLivewireUpdates
     /** Downloads travel inside the same JSON, in Base64. */
     private const int MAX_BYTES = 4 * 1024 * 1024;
 
-    /** An invite token in its address, escaped as often as the JSON nests, or as the text of an element. */
-    private const string INVITE_TOKEN = '(?<=>|invites.|invites..|invites....)[A-Za-z0-9]{22}(?![A-Za-z0-9])';
+    /**
+     * An invite token in its address, escaped as often as the JSON nests, or as the text of an
+     * element, or alone as `inviteToken` in the answer of a Vue screen.
+     */
+    private const string INVITE_TOKEN = '(?<=>|invites.|invites..|invites....)[A-Za-z0-9]{22}(?![A-Za-z0-9])'
+        .'|(?<="inviteToken":")[A-Za-z0-9]{16,64}(?![A-Za-z0-9])';
 
     public function handle(Request $request, Closure $next): Response
     {

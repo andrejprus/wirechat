@@ -6,7 +6,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Wirechat\Wirechat\Actions\Chats\OpenChatFromMessage;
+use Wirechat\Wirechat\Actions\Invites\OpenInviteLink;
 use Wirechat\Wirechat\Actions\Messages\DeleteMessages;
 use Wirechat\Wirechat\Actions\Messages\EditMessage;
 use Wirechat\Wirechat\Actions\Messages\MarkImportant;
@@ -22,6 +24,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Models\Message;
 use Wirechat\Wirechat\Support\Enums\ToastType;
 use Wirechat\Wirechat\Ui\State\OpenChatWrite;
+use Wirechat\Wirechat\Ui\UiErrors;
 use Wirechat\Wirechat\Ui\UiResponse;
 
 /**
@@ -244,6 +247,41 @@ class MessageController
             );
 
             return $this->opened($chat, $found, $warning);
+        });
+    }
+
+    /**
+     * A click on a group invite in a message. A member of the group is given the chat,
+     * anybody else the token that the join window takes. An invite that leads nowhere is
+     * refused as such: "gone" would say that the open chat was lost.
+     */
+    public function openInvite(Request $request, string $conversation): UiResponse|JsonResponse
+    {
+        return $this->inChat($conversation, function (OpenChatWrite $chat) use ($request): UiResponse|JsonResponse {
+            $viewer = $request->user();
+            $invites = app(OpenInviteLink::class);
+
+            try {
+                ['token' => $token, 'conversation' => $group, 'member' => $member] = $invites->handle(
+                    $chat->panel, $viewer, $this->text($request, 'link'),
+                    static fn () => $invites->countAttempt($viewer),
+                    $invites->token(...),
+                );
+            } catch (HttpExceptionInterface $e) {
+                if (! $chat->panel->hasGroupInvitations() || ! in_array($e->getStatusCode(), [404, 410], true)) {
+                    throw $e;
+                }
+
+                return UiErrors::response(422, 'refused', message: (string) __($e->getStatusCode() === 410
+                    ? 'wirechat::errors.invite_no_longer_active'
+                    : 'wirechat::errors.action_unavailable'));
+            }
+
+            return UiResponse::make([
+                'conversation' => $member ? $group->getKey() : null,
+                'url' => $member ? $chat->panel->chatRouteIfRegistered($group->getKey()) : null,
+                'inviteToken' => $member ? null : $token,
+            ]);
         });
     }
 

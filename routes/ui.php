@@ -92,6 +92,7 @@ foreach (app(PanelRegistry::class)->all() as $panel) {
                     Route::post('chats/{conversation}/messages/edit', 'edit')->name('chats.edit');
                     Route::post('chats/{conversation}/messages/open-author', 'openAuthor')->name('chats.open-author');
                     Route::post('chats/{conversation}/messages/open-tagged', 'openTagged')->name('chats.open-tagged');
+                    Route::post('chats/{conversation}/open-invite', 'openInvite')->name('chats.open-invite');
                 });
             });
 
@@ -136,6 +137,11 @@ foreach (app(PanelRegistry::class)->all() as $panel) {
                 Route::post('chats/{conversation}/unlock-password', 'unlockWithPassword')->name('chats.unlock-password');
                 Route::post('chats/{conversation}/keep', 'keep')->name('chats.keep');
             });
+
+            // The list asks by itself when it is first drawn; what it is given is gone from the session.
+            Route::post('handoffs', [ChatListController::class, 'handoffs'])
+                ->middleware(['wirechat.ui.screen:'.Screen::ChatList->value, 'throttle:wirechat-ui-write'])
+                ->name('handoffs');
 
             Route::post('list-state', [ChatListController::class, 'keep'])
                 ->middleware(['wirechat.ui.screen:'.Screen::ChatList->value, 'throttle:wirechat-ui-write'])
