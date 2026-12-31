@@ -3,6 +3,7 @@
 namespace Wirechat\Wirechat\Actions\Messages;
 
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Wirechat\Wirechat\Facades\Wirechat;
 use Wirechat\Wirechat\Models\Conversation;
@@ -29,16 +30,22 @@ class ChooseReply
     {
         abort_unless($panel->hasMessageReplyAction(), 403);
 
-        $query = Wirechat::messageModelClass()::query();
-        $message = $query->whereKey(ClientValues::recordKey($token, $query->getModel()))
-            ->where('conversation_id', $conversation->id)
-            ->firstOrFail();
+        $message = $this->named($conversation, $token)->firstOrFail();
 
         abort_unless($viewer->belongsToConversation($conversation), 403);
         abort_if(isset($message->meta['service']), 403);
         abort_unless(Access::message($viewer, 'reply', $message, $conversation, $participant), 403);
 
         return $message;
+    }
+
+    /**
+     * The message of this chat that a token names, or null once it is gone. It asks
+     * nothing about who may answer it: handle() does, before anything is stored.
+     */
+    public function find(Conversation $conversation, string $token): ?Message
+    {
+        return $this->named($conversation, $token)->first();
     }
 
     /** Asked before the reply of a quote is chosen. */
@@ -100,5 +107,14 @@ class ChooseReply
             ->first()?->findQuote($quote['text'], $quote['offset']);
 
         return $found ? Wirechat::messageModelClass()::quoteMeta($found) : [];
+    }
+
+    /** @return Builder<Message> */
+    private function named(Conversation $conversation, string $token): Builder
+    {
+        $query = Wirechat::messageModelClass()::query();
+
+        return $query->whereKey(ClientValues::recordKey($token, $query->getModel()))
+            ->where('conversation_id', $conversation->id);
     }
 }

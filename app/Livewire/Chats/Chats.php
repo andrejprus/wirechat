@@ -26,6 +26,7 @@ use Wirechat\Wirechat\Models\Conversation;
 use Wirechat\Wirechat\Panel;
 use Wirechat\Wirechat\Queries\ChatList;
 use Wirechat\Wirechat\Queries\RecordingPreviews;
+use Wirechat\Wirechat\Services\ChatHandoffs;
 use Wirechat\Wirechat\Services\ChatListMemory;
 use Wirechat\Wirechat\Support\ParticipantChannel;
 use Wirechat\Wirechat\Ui\Presenters\ChatListHeaderPresenter;
@@ -211,21 +212,14 @@ class Chats extends Component
         }
     }
 
-    /** A page may render more than one panel. Leave another panel's handoff intact. */
     private function consumeHandoffs(Panel $panel): void
     {
-        $panelId = $panel->getId();
-        if (session('wirechat_pending_invite_panel', $panelId) === $panelId) {
-            $token = session()->pull('wirechat_pending_invite_token');
-            $this->pendingInvitePanel = session()->pull('wirechat_pending_invite_panel');
-            $this->pendingInviteToken = is_string($token) && $panel->hasGroupInvitations() ? $token : null;
-        }
-
-        if (session('wirechat_pending_conversation_panel', $panelId) === $panelId) {
-            $id = session()->pull('wirechat_pending_conversation_id');
-            $this->pendingConversationPanel = session()->pull('wirechat_pending_conversation_panel');
-            $this->pendingConversationId = is_int($id) || is_string($id) ? $id : null;
-        }
+        [
+            'inviteToken' => $this->pendingInviteToken,
+            'invitePanel' => $this->pendingInvitePanel,
+            'conversationId' => $this->pendingConversationId,
+            'conversationPanel' => $this->pendingConversationPanel,
+        ] = app(ChatHandoffs::class)->pull($panel);
     }
 
     /** A subclass may read the current options directly after parent::hydrate(). */

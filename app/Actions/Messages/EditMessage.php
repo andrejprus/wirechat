@@ -69,6 +69,17 @@ class EditMessage
             ->first(fn (Message $message): bool => ! $message->isTampered() && filled($message->body) && ! isset($message->meta['service']));
     }
 
+    /** @return array<string, string> what a refused new text says */
+    public function validationMessages(): array
+    {
+        $attribute = ['attribute' => __('wirechat::chat.inputs.message.label')];
+
+        return [
+            'editBody.required' => __('wirechat::validation.required', $attribute),
+            'editBody.max' => __('wirechat::validation.max.string', $attribute),
+        ];
+    }
+
     /** @return array<string, string> the rules of the new text */
     public function rules(Panel $panel): array
     {

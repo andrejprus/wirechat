@@ -52,6 +52,18 @@ class ChatListMemory
         return 'archive';
     }
 
+    /** For a screen without `#[Session]` properties: the text as it is, under the same key. */
+    public function keepSearch(string $scope, string $search): void
+    {
+        session()->put(self::SEARCH_KEY.$scope, $search);
+    }
+
+    /** @param  int|string  $list  as chosenList() or chosenArchive() gave it */
+    public function keepList(string $scope, int|string $list): void
+    {
+        session()->put(self::LIST_KEY.$scope, $list);
+    }
+
     /** @return mixed `depth` and `start` as keepDepth() stored them */
     public function depth(string $scope): mixed
     {

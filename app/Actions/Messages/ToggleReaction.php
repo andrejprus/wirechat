@@ -31,6 +31,8 @@ class ToggleReaction
      * @param  Closure(Participant): bool  $mayPost  the screen's answer to Posting::allows()
      * @param  Closure(): void  $limit  counts the write against the account's minute
      * @param  Closure(Message, bool): void  $saved  runs between the write and its announcement; true for a first reaction
+     * @param  ?bool  $wanted  whether the reaction is to be there; a screen that may repeat a request says so,
+     *                         and null turns it over
      */
     public function react(
         Panel $panel,
@@ -42,6 +44,7 @@ class ToggleReaction
         Closure $mayPost,
         Closure $limit,
         Closure $saved,
+        ?bool $wanted = null,
     ): Written {
         abort_unless($viewer !== null, 401);
         abort_unless($panel->hasMessageReactions(), 403);
@@ -54,6 +57,10 @@ class ToggleReaction
 
         $limit();
 
+        if ($wanted !== null && $this->has($message, $participant, $emoji) === $wanted) {
+            return Written::unchanged();
+        }
+
         $added = $this->handle($message, $participant, $emoji);
 
         if ($added === null) {
@@ -65,6 +72,15 @@ class ToggleReaction
         MessageDelivery::toOthers($message, new MessageReactionUpdated($message, $panel->getId()));
 
         return Written::done();
+    }
+
+    /** Whether the participant's reaction to the message is this emoji. */
+    private function has(Message $message, Participant $participant, string $emoji): bool
+    {
+        // Compared in PHP, as handle() does.
+        return Wirechat::messageReactionModelClass()::query()->useWritePdo()
+            ->where(['message_id' => $message->getKey(), 'participant_id' => $participant->getKey()])
+            ->first()?->emoji === $emoji;
     }
 
     /**

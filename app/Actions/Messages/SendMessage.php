@@ -42,6 +42,21 @@ class SendMessage
     }
 
     /**
+     * What a refused text says where the send itself passes no words for it.
+     *
+     * @return array<string, string>
+     */
+    public function textValidationMessages(): array
+    {
+        $attribute = ['attribute' => __('wirechat::chat.inputs.message.label')];
+
+        return [
+            'body.required' => __('wirechat::validation.required', $attribute),
+            'body.max' => __('wirechat::validation.max.string', $attribute),
+        ];
+    }
+
+    /**
      * @param  Model|Authenticatable  $account  the sender
      * @param  Model  $participant  theirs, as authorizeSend() read it
      * @param  Closure(): void  $limit  counts one message against the account's minute

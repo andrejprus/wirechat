@@ -133,7 +133,7 @@ class Posting
         $key = 'send-message:'.$user?->getMorphClass().':'.$user?->getAuthIdentifier();
 
         if (RateLimiter::tooManyAttempts($key, $perMinute)) {
-            abort(429, __('wirechat::chat.messages.rate_limit'));
+            abort(429, __('wirechat::chat.messages.rate_limit'), ['Retry-After' => RateLimiter::availableIn($key)]);
         }
 
         RateLimiter::increment($key);

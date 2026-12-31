@@ -21,11 +21,14 @@ use Livewire\WithPagination;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Wirechat\Wirechat\Actions\Chats\LockChat;
 use Wirechat\Wirechat\Actions\Chats\MarkChatOpened;
+use Wirechat\Wirechat\Actions\Chats\MarkChatRead;
 use Wirechat\Wirechat\Actions\Chats\MuteChat;
 use Wirechat\Wirechat\Actions\Chats\OpenChatFromMessage;
 use Wirechat\Wirechat\Actions\Chats\RemoveChat;
 use Wirechat\Wirechat\Actions\Groups\LeaveGroup;
 use Wirechat\Wirechat\Actions\Messages\AnnounceMessage;
+use Wirechat\Wirechat\Actions\Messages\EditMessage;
+use Wirechat\Wirechat\Actions\Messages\SendMessage;
 use Wirechat\Wirechat\Actions\Messages\ToggleReaction;
 use Wirechat\Wirechat\Enums\WriteState;
 use Wirechat\Wirechat\Events\MessageCreated;
@@ -519,10 +522,8 @@ class Chat extends Component
     public function messages(): array
     {
         return [
-            'editBody.required' => __('wirechat::validation.required', ['attribute' => __('wirechat::chat.inputs.message.label')]),
-            'body.required' => __('wirechat::validation.required', ['attribute' => __('wirechat::chat.inputs.message.label')]),
-            'body.max' => __('wirechat::validation.max.string', ['attribute' => __('wirechat::chat.inputs.message.label')]),
-            'editBody.max' => __('wirechat::validation.max.string', ['attribute' => __('wirechat::chat.inputs.message.label')]),
+            ...app(EditMessage::class)->validationMessages(),
+            ...app(SendMessage::class)->textValidationMessages(),
             'media.max' => __('wirechat::validation.max.array', ['attribute' => __('wirechat::chat.inputs.media.label')]),
             'media.*.max' => __('wirechat::validation.max.file', ['attribute' => __('wirechat::chat.inputs.media.label')]),
             'media.*.mimes' => __('wirechat::validation.mimes', ['attribute' => __('wirechat::chat.inputs.media.label')]),
@@ -1170,7 +1171,7 @@ class Chat extends Component
     private function tailNeedsReceipt(): bool
     {
         return ! $this->canLoadNewer && $this->newerId !== null && $this->newerCreatedAt !== null
-            && ! $this->authParticipant?->conversation_read_at?->gte($this->newerCreatedAt);
+            && app(MarkChatRead::class)->isBehind($this->authParticipant, $this->newerCreatedAt);
     }
 
     private function markLoadedTailRead(): void
@@ -1223,7 +1224,7 @@ class Chat extends Component
 
         // A later delivery may be waiting without a broadcast. A stale
         // acknowledgement must not cover it with the conversation-wide marker.
-        $more = $this->historyQuery()->after($this->newerCreatedAt, $id)->useWritePdo()->exists();
+        $more = app(MarkChatRead::class)->hasNewer($this->historyQuery(), $this->newerCreatedAt, $id);
         $this->syncCanLoadFlags(newer: $more);
         $this->markLoadedTailRead();
         $this->refreshConversationList();
