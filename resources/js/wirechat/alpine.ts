@@ -47,7 +47,7 @@ export interface MessageHooks {
                 islandFragments?: string[];
                 redirect?: string;
                 redirectUsingNavigate?: boolean;
-                dispatches?: { name: string; params?: { type?: string } }[];
+                dispatches?: { name: string; params?: { type?: string }; component?: string }[];
             };
         };
         onSync(handler: Stop): void;

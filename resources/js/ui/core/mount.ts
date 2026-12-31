@@ -17,9 +17,14 @@ export interface Source {
     /** Under which the browser keeps the drafts of this account. */
     scope: string;
     strings: Strings;
+    /** What else a screen needs for as long as it stands: names, addresses and pictures. */
+    config?: unknown;
 }
 
-const sourceKeys = ['id', 'panel', 'viewer', 'base', 'scope', 'strings'] as const;
+const sourceKeys = ['id', 'panel', 'viewer', 'base', 'scope', 'strings', 'config'] as const;
+
+/** What a screen needs of its application before it is mounted, a router say. Returns the way to take it down. */
+type Setup = (app: App, screen: Screen) => () => void;
 
 export interface Screen<State = unknown> {
     /** The mount point. */
@@ -39,7 +44,8 @@ export function useScreen<State>() {
 
 // Reactive: the application's script may register a component after a slot that asks for it was drawn.
 const screens = shallowReactive(new Map<string, Component>());
-const mounted = new Map<HTMLElement, { name: string; app: App }>();
+const setups = new Map<string, Setup>();
+const mounted = new Map<HTMLElement, { name: string; app: App; stop: (() => void) | undefined }>();
 let started = false;
 
 function parse(state: string | undefined): unknown {
@@ -52,7 +58,9 @@ function parse(state: string | undefined): unknown {
 }
 
 function unmount(element: HTMLElement) {
-    mounted.get(element)?.app.unmount();
+    const current = mounted.get(element);
+    current?.app.unmount();
+    current?.stop?.();
     mounted.delete(element);
 }
 
@@ -71,9 +79,10 @@ function mount(element: HTMLElement) {
     const source = parse(element.dataset.wcSource) as Source | null;
 
     const app = createApp(screen);
-    app.provide(screenKey, { element, state, source });
+    const context = { element, state, source };
+    app.provide(screenKey, context);
     app.provide(stringsKey, source?.strings ?? {});
-    mounted.set(element, { name, app });
+    mounted.set(element, { name, app, stop: setups.get(name)?.(app, context) });
     app.mount(element);
 }
 
@@ -126,7 +135,8 @@ export function slot(name: string): Component | undefined {
 }
 
 /** Names a component that data-wc-vue or a slot may ask for. */
-export function register(name: string, screen: Component) {
+export function register(name: string, screen: Component, setup?: Setup) {
+    if (setup) setups.set(name, setup);
     screens.set(name, screen);
     if (!started) start();
     else if (document.readyState !== 'loading') scan(document.body);

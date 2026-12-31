@@ -7,7 +7,7 @@ const DELAYS = [1000, 3000, 9000];
 /** A refusal stays a refusal; a lost connection or a failing server may answer the next time. */
 function mayRecover(error: unknown): boolean {
     const status = (error as { status?: number | null } | undefined)?.status;
-    return status == null || status === 408 || status === 429 || status >= 500;
+    return !status || status === 408 || status === 429 || status >= 500;
 }
 
 type Wire = Record<string, () => Promise<unknown>> & { interceptMessage(callback: (hooks: MessageHooks) => void): Stop };

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Avatar, Button, Glyph, HeaderButton, UiError, client, on, useScreen } from '#wirechat/ui';
+import { Avatar, Button, Glyph, HeaderButton, UiError, client, on, openChat, useScreen } from '#wirechat/ui';
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import { notify, type Notice } from '../occasion-notices';
 
@@ -64,9 +64,9 @@ async function dismiss({ kind, peer }: Item) {
     }
 }
 
-function open(event: MouseEvent, { url }: Item) {
+function open(event: MouseEvent, { url, conversation }: Item) {
     const button = event.currentTarget as HTMLElement;
-    if (url && new URL(url, window.location.href).pathname !== window.location.pathname) window.location.assign(url);
+    if (url && conversation !== undefined) openChat({ url, conversation, panel: shown.value!.panel });
     button.dispatchEvent(new CustomEvent('focus-input-field', { bubbles: true }));
 }
 

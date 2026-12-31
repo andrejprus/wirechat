@@ -2,6 +2,7 @@
 
 import * as vue from 'vue';
 import * as router from 'vue-router';
+import { openChat } from '../wirechat/alerts';
 import { emit, on } from './core/bridge';
 import { UiError } from './core/errors';
 import { client } from './core/http';
@@ -36,7 +37,7 @@ const runtime = {
         revision: UI_REVISION,
         Avatar, Button, Dropdown, DropdownItem, DropdownLink, ErrorState, Glyph, HeaderButton, Icon, OpenChatsDrawer,
         SettingsHeader, SettingsIcon, SettingsPage, SignOutForm, Skeleton, Slot, UserStatus,
-        UiError, client, emit, on, queue, remember, recall, forget, purge, useScreen, useStrings,
+        UiError, client, emit, on, openChat, queue, remember, recall, forget, purge, useScreen, useStrings,
     },
     register,
     slot,

@@ -192,7 +192,7 @@ class Chats extends Component
         $this->pendingInvitePanel = null;
         $this->pendingConversationId = null;
         $this->pendingConversationPanel = null;
-        if ($panel && session()->hasAny(['wirechat_pending_invite_token', 'wirechat_pending_conversation_id'])) {
+        if ($panel && app(ChatHandoffs::class)->waiting()) {
             // The trait's mount check normally runs after this method.
             $this->initializePanel($this->panel);
             $this->consumeHandoffs($panel);

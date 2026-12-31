@@ -165,7 +165,8 @@ function subscribe(panel: string, viewer: string): Stop {
     return () => window.removeEventListener('storage', logout);
 }
 
-function watchViewer({ panel, wirechatViewer: viewer }: AccessWire) {
+/** Hears of another account or a sign-out in another tab. Returns the way to stop. */
+export function watchViewer({ panel, wirechatViewer: viewer }: Pick<AccessWire, 'panel' | 'wirechatViewer'>) {
     if (!panel || !viewer) return;
 
     markPrivateVisit(panel, viewer);

@@ -341,6 +341,9 @@ class ChatListState
         $home = $this->header->offersHome($panel, false) && filled($values['homeUrl']);
 
         return [
+            'shows' => $this->header->shows(
+                $panel, (bool) $panel->hasCreateChatAction(), (bool) $panel->hasChatsSearch(), (bool) $panel->hasRedirectToHomeAction(), $panel->getHeading(),
+            ),
             'heading' => $panel->getHeading(),
             'search' => (bool) $panel->hasChatsSearch(),
             'messageSearch' => $panel->hasMessageSearch() ? $this->list->messageSearch($panel, false) : null,

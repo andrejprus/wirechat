@@ -152,7 +152,7 @@ export function openChatsWith(open: (url: string) => void): () => void {
     };
 }
 
-export function openChat({ url, conversation, panel }: ChatTarget) {
+export function openChat({ url, conversation, panel }: Omit<ChatTarget, 'tab'> & { tab?: string }) {
     if (document.querySelector('[data-wc-widget]')) {
         window.Livewire?.dispatch('open-chat', { conversation, arguments: { panel } });
     } else if (new URL(url, window.location.href).pathname !== window.location.pathname) {

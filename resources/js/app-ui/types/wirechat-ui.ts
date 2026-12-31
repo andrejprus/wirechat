@@ -23,6 +23,7 @@ export declare const UiError: typeof import('../../ui/core/errors').UiError;
 export declare const client: typeof import('../../ui/core/http').client;
 export declare const emit: typeof import('../../ui/core/bridge').emit;
 export declare const on: typeof import('../../ui/core/bridge').on;
+export declare const openChat: typeof import('../../wirechat/alerts').openChat;
 export declare const queue: typeof import('../../ui/core/queue').queue;
 export declare const remember: typeof import('../../ui/core/memory').remember;
 export declare const recall: typeof import('../../ui/core/memory').recall;

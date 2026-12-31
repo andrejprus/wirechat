@@ -5,6 +5,7 @@ namespace Wirechat\Wirechat\Ui\Presenters;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Wirechat\Wirechat\Panel;
+use Wirechat\Wirechat\Services\ChatHandoffs;
 use Wirechat\Wirechat\Support\Glyphs;
 use Wirechat\Wirechat\Support\ParticipantChannel;
 use Wirechat\Wirechat\Ui\State\ChatListState;
@@ -23,6 +24,7 @@ class ChatListScreenPresenter
         private readonly ChatListState $state,
         private readonly ChatListPresenter $list,
         private readonly LiveUpdatesPresenter $live,
+        private readonly ChatHandoffs $handoffs,
     ) {}
 
     /**
@@ -56,6 +58,7 @@ class ChatListScreenPresenter
                 'chatPath' => $panel->chatRouteIfRegistered('__chat__', false),
                 'drawsChat' => $drawsChat,
                 'selected' => $selected,
+                'handoffs' => $this->handoffs->waiting(),
             ],
             ...$this->state->embedded($panel, $viewer, $selected),
         ];

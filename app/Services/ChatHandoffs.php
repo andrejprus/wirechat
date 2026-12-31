@@ -10,6 +10,12 @@ use Wirechat\Wirechat\Panel;
  */
 class ChatHandoffs
 {
+    /** Whether anything may be waiting, so that a list need not take it where there is nothing. */
+    public function waiting(): bool
+    {
+        return session()->hasAny(['wirechat_pending_invite_token', 'wirechat_pending_conversation_id']);
+    }
+
     /**
      * Takes what is meant for this panel. A page may render more than one panel,
      * so another panel's is left intact.
