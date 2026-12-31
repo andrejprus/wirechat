@@ -99,15 +99,20 @@ export function openListDrawer(trigger: HTMLElement, detail: OpenDialog, options
     openDrawer(trigger, 'ChatListDrawer', detail);
 }
 
+/** A window of the modal host, asked for by a button or a menu entry. */
+export function openWindow(event: MouseEvent, trigger: HTMLElement, name: string, args: OpenDialog['arguments'], wholeScreen = false) {
+    focusButton(event);
+    window.Livewire.dispatch('openWirechatModal', {
+        component: name,
+        arguments: args,
+        modalAttributes: { widgetId: widgetOwner(trigger), ...(wholeScreen ? { settingsWindow: true } : {}) },
+    });
+}
+
 export function wirechatActions() {
     return component()({
         openWirechatModal(event: MouseEvent, name: string, args: OpenDialog['arguments'], wholeScreen = false) {
-            focusButton(event);
-            window.Livewire.dispatch('openWirechatModal', {
-                component: name,
-                arguments: args,
-                modalAttributes: { widgetId: widgetOwner(this.$el), ...(wholeScreen ? { settingsWindow: true } : {}) },
-            });
+            openWindow(event, this.$el, name, args, wholeScreen);
         },
         openChatDrawer(event: MouseEvent, detail: OpenDialog) {
             focusButton(event);

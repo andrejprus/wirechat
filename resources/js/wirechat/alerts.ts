@@ -141,11 +141,23 @@ export function registerTab(tab: string) {
         ?.then((registration) => registration.active?.postMessage({ type: 'REGISTER_CHAT', tag: tab }));
 }
 
+let opener: ((url: string) => void) | undefined;
+
+/** A screen that routes by itself takes the way to a chat over while it is drawn. Returns the way to hand it back. */
+export function openChatsWith(open: (url: string) => void): () => void {
+    opener = open;
+
+    return () => {
+        if (opener === open) opener = undefined;
+    };
+}
+
 export function openChat({ url, conversation, panel }: ChatTarget) {
     if (document.querySelector('[data-wc-widget]')) {
         window.Livewire?.dispatch('open-chat', { conversation, arguments: { panel } });
     } else if (new URL(url, window.location.href).pathname !== window.location.pathname) {
-        if (window.Livewire?.navigate) window.Livewire.navigate(url);
+        if (opener) opener(url);
+        else if (window.Livewire?.navigate) window.Livewire.navigate(url);
         else window.location.assign(url);
     }
 }

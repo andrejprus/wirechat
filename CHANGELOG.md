@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.88**
+**Current version 15.89**
 
 ## 2026-12-31
 
 ### Behind the scenes
 
+- **15.89** · Share the list's live updates, paging and scroll rules with the new runtime
 - **15.88** · Draw the account menu, the reminder card and the upload date with the new runtime
 - **15.87** · Add the avatar, status, menu and drawer pieces to the kit of the new runtime
 - **15.86** · Share the list drawer opener and the status timer with the new runtime

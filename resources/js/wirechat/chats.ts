@@ -5,6 +5,7 @@ import { panelAccess, type AccessWire } from './access';
 import { disposer } from './disposer';
 import { paintDrafts } from './draft';
 import { fadeNewRows } from './fade';
+import { holdsNextPage, overflows, pageAsked, putBackRows, replyTimer, revealRow, rowsInView, type Anchor as Rows } from './list';
 import { scrollBehavior } from './scroll';
 
 interface Chats extends AccessWire {
@@ -23,9 +24,9 @@ interface Chats extends AccessWire {
 /** How often the list asks for news while no live connection tells it. */
 const checkEvery = 8000;
 
-/** Where the rows in view sit, so a changed list can be put back under the reader. */
+/** Where the rows in view sat, and what was searched for then. */
 interface Anchor {
-    rows: [string, number][];
+    rows: Rows;
     search: string | null;
 }
 
@@ -45,9 +46,7 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
     let scrollTimer: number | undefined;
     let inviteTimer: number | undefined;
     let conversationTimer: number | undefined;
-    let waitingTimer: number | undefined;
-    // When the list was last asked to judge again, so a clock that runs ahead cannot make it ask at once, for ever.
-    let waitingAsked = 0;
+    let replies: ReturnType<typeof replyTimer> | undefined;
     let loadingMore = false;
     let pendingSearches = 0;
     // Visible row offsets change on every scroll and are only used during a morph.
@@ -93,25 +92,12 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
             clearTimeout(scrollTimer);
             clearTimeout(inviteTimer);
             clearTimeout(conversationTimer);
-            clearTimeout(waitingTimer);
+            replies?.stop();
         },
 
-        /** Reads the list again once the next chat has waited long enough for a reply. */
         awaitReplies() {
-            clearTimeout(waitingTimer);
-            const due = this.$wire.waitingDue;
-            if (!due) return;
-
-            const wait = Math.max(due * 1000 - Date.now() + 1000, waitingAsked + 60_000 - Date.now(), 0);
-            waitingTimer = window.setTimeout(() => {
-                // A hidden page asks when it is shown again.
-                if (document.hidden) return;
-                // A long wait is slept through in hours, without asking the server.
-                if (Date.now() < due * 1000) return this.awaitReplies();
-                waitingAsked = Date.now();
-                // Asked again while the server still names the same moment.
-                void this.$wire.refreshLoadedChats().finally(() => this.awaitReplies());
-            }, Math.min(wait, 3_600_000));
+            replies ??= replyTimer(() => this.$wire.waitingDue, () => this.$wire.refreshLoadedChats());
+            replies.wait();
         },
 
         selectConversation(event: ChatEvent, id: Id | null) {
@@ -188,14 +174,7 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
             // At the top of the newest rows the list should show what arrives.
             if (!container || (container.scrollTop <= 1 && this.$wire.windowStart == null)) return;
 
-            const box = container.getBoundingClientRect();
-            const rows: [string, number][] = [];
-            for (const row of container.querySelectorAll<HTMLElement>('ul > li[id]')) {
-                const at = row.getBoundingClientRect();
-                if (at.top >= box.bottom) break;
-                if (at.bottom > box.top) rows.push([row.id, at.top - box.top]);
-            }
-            anchor = { rows, search: this.$wire.search };
+            anchor = { rows: rowsInView(container), search: this.$wire.search };
         },
 
         restoreAnchor() {
@@ -209,19 +188,7 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
                 return;
             }
 
-            const top = container.getBoundingClientRect().top;
-            const moved: number[] = [];
-            for (const [id, offset] of anchor.rows) {
-                const row = container.querySelector('#' + CSS.escape(id));
-                if (row) moved.push(row.getBoundingClientRect().top - top - offset);
-            }
-            if (!moved.length) return;
-
-            // The median ignores a row that itself jumped to another place.
-            moved.sort((a, b) => a - b);
-            const shift = moved[Math.floor(moved.length / 2)]!;
-            if (Math.abs(shift) >= 1) container.scrollTop += shift;
-            this.captureAnchor();
+            if (putBackRows(container, anchor.rows)) this.captureAnchor();
         },
 
         scrollToConversation(attempts = 10, delay = 400) {
@@ -237,39 +204,25 @@ export function wirechatChats(pendingId: Id | null, inviteToken: string | null, 
                     return;
                 }
 
-                const box = row.getBoundingClientRect();
-                const top = box.top - container.getBoundingClientRect().top + container.scrollTop;
-                // A row already in view stays where it is.
-                if (top >= container.scrollTop && top + box.height <= container.scrollTop + container.clientHeight) return;
-                container.scrollTo({ top: top - (container.clientHeight - box.height) / 2, behavior: scrollBehavior() });
+                revealRow(container, row, scrollBehavior());
             }, delay);
         },
 
         loadMoreIfNeeded(container: HTMLElement) {
-            if (!container.clientHeight) return;
-            if (container.scrollTop <= 1 && this.$wire.windowStart != null) return this.loadPreviousPage();
-            // A pending scroll event can fire after filtering has shortened the list.
-            if (container.scrollTop <= 0) return;
-            if (container.scrollTop + container.clientHeight < container.scrollHeight - 1) return;
-            return this.loadNextPage();
+            const page = pageAsked(container, this.$wire.windowStart != null);
+            if (page === null) return;
+
+            return page === 'newer' ? this.loadPreviousPage() : this.loadNextPage();
         },
 
-        overflows(): boolean {
-            const list = this.$refs.chatList;
-            return !!list && list.scrollHeight > list.clientHeight + 1;
-        },
-
-        // For the ends of the list. Past its window a list that does not overflow
-        // shows both ends at once, and they would undo each other for ever.
+        // For the ends of the list.
         autoLoadNext() {
-            // 60 is the server's window: a page past it drops the newest rows.
-            const full = this.$wire.windowStart != null || (this.$wire.conversationIds?.length ?? 0) + 10 > 60;
-            if (full && !this.overflows()) return false;
+            if (holdsNextPage(this.$refs.chatList, this.$wire.windowStart != null, this.$wire.conversationIds?.length ?? 0)) return false;
             return this.loadNextPage();
         },
 
         autoLoadPrevious() {
-            return this.overflows() ? this.loadPreviousPage() : false;
+            return overflows(this.$refs.chatList) ? this.loadPreviousPage() : false;
         },
 
         loadNextPage() {
