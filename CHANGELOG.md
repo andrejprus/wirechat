@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.82**
+**Current version 15.83**
 
 ## 2026-12-31
 
 ### Behind the scenes
 
+- **15.83** · Let a write of a new screen say that nobody asked for it
 - **15.82** · Export the kit of the new runtime and a lookup for slot components
 - **15.81** · Give the application's new screens the router of the page
 - **15.80** · Let a router move under open windows and menus

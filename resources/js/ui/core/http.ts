@@ -3,10 +3,16 @@ import { apply, type Effects } from './effects';
 import { settle, UiError, type Owner } from './errors';
 import { queue } from './queue';
 
-interface ReadOptions {
-    signal?: AbortSignal;
-    /** A read that nobody waits for: it fails without a notice, and is repeated when throttled. */
+interface WriteOptions {
+    /**
+     * A request that the page makes by itself and nobody waits for: the server does not take it
+     * for the use of the session, and it fails without a notice.
+     */
     background?: boolean;
+}
+
+interface ReadOptions extends WriteOptions {
+    signal?: AbortSignal;
 }
 
 interface Reply {
@@ -61,9 +67,9 @@ function pause(seconds: number, signal?: AbortSignal) {
 }
 
 async function request<Data>(owner: Owner, method: Method, path: string, body: object | undefined, options: ReadOptions): Promise<Data> {
-    // Said to the server as well, which does not take such a read for the use of a session.
+    // Said to the server in the address, which leaves the input of a write as it is.
     const address = owner.base + path
-        + (method === 'GET' && options.background ? `${path.includes('?') ? '&' : '?'}background=1` : '');
+        + (options.background ? `${path.includes('?') ? '&' : '?'}background=1` : '');
 
     for (let attempt = 1; ; attempt++) {
         const headers = new Headers({
@@ -115,11 +121,13 @@ async function request<Data>(owner: Owner, method: Method, path: string, body: o
 /** The requests of one screen. Its writes go one at a time. */
 export function client(owner: Owner) {
     const write = queue();
-    const send = <Data>(method: Method, path: string, body: object) => write(() => request<Data>(owner, method, path, body, {}));
+    const send = <Data>(method: Method, path: string, body: object, options: WriteOptions = {}) =>
+        write(() => request<Data>(owner, method, path, body, options));
 
     return {
         get: <Data>(path: string, options: ReadOptions = {}) => request<Data>(owner, 'GET', path, undefined, options),
-        post: <Data>(path: string, body: object = {}) => send<Data>('POST', path, body),
+        // A throttled read in the background is repeated; a write never is.
+        post: <Data>(path: string, body: object = {}, options: WriteOptions = {}) => send<Data>('POST', path, body, options),
         put: <Data>(path: string, body: object = {}) => send<Data>('PUT', path, body),
         patch: <Data>(path: string, body: object = {}) => send<Data>('PATCH', path, body),
         delete: <Data>(path: string, body: object = {}) => send<Data>('DELETE', path, body),
