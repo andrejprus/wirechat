@@ -1,5 +1,6 @@
 @push('wirechat-head')
     @include('app::layouts.app-shell')
+    @include('app::layouts.app-ui')
 @endpush
 
 @push('wirechat-banner')

@@ -24,6 +24,7 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Broadcasting\BroadcastManager;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Foundation\Console\ConfigCacheCommand;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Markdown;
@@ -31,6 +32,7 @@ use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Reverb\Protocols\Pusher\EventHandler;
@@ -221,6 +223,12 @@ class AppServiceProvider extends ServiceProvider
         UiRequest::also('account/ui/*', 'admin/ui/*');
         Screens::register(AccountScreen::class);
         $this->loadRoutesFrom(base_path('routes/account.php'));
+        // Their script reads the Vue runtime, so it is printed only where one of them is drawn,
+        // which also means that the page has that runtime.
+        View::composer('app::layouts.app-ui', static function (ViewContract $view): void {
+            $screens = app(Screens::class);
+            $view->with('appUi', $screens->draws(AccountScreen::AccountMenu) || $screens->draws(AccountScreen::OccasionCards));
+        });
 
         // Notification letters are Markdown, and names, reasons and answers go into
         // their lines: "[...](address)" must stay text and not become a link or image.

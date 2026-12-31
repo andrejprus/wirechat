@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.70**
+**Current version 15.71**
 
 ## 2026-12-31
 
 ### Behind the scenes
 
+- **15.71** · Load the application's new entry where one of its screens is drawn
 - **15.70** · Build the application's own new screens against the runtime of the page
 - **15.69** · Answer the account menu and the reminder card for their new screens
 - **15.68** · Move the account menu's and the occasion card's reads into services
