@@ -113,8 +113,9 @@ class EnforceSiteSettings
             return true;
         }
 
-        // A Vue screen asks by itself for what changed, and whether an open chat has closed meanwhile.
-        if ($request->routeIs('wirechat.ui.*.chats.sync', 'wirechat.ui.*.chats.check', 'wirechat.ui.*.chats.read')) {
+        // A Vue screen asks by itself for what changed, whether an open chat has closed meanwhile,
+        // and which reminders to announce.
+        if ($request->routeIs('wirechat.ui.*.chats.sync', 'wirechat.ui.*.chats.check', 'wirechat.ui.*.chats.read', 'account.ui.occasion-cards.claim')) {
             return true;
         }
 

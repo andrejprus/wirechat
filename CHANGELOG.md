@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.68**
+**Current version 15.69**
 
 ## 2026-12-31
 
 ### Behind the scenes
 
+- **15.69** · Answer the account menu and the reminder card for their new screens
 - **15.68** · Move the account menu's and the occasion card's reads into services
 - **15.67** · Keep repeated reactions and list choices from turning back, and two smaller points
 - **15.65** · Enter a chat PIN, keep the chat open and keep the list's choice from the new screens

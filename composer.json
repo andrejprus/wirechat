@@ -12,6 +12,7 @@
         "exclude-from-classmap": [
             "/app/Admin/",
             "/app/Auth/",
+            "/app/Http/Controllers/Account/",
             "/app/Http/Controllers/Admin/",
             "/app/Http/Controllers/AnnouncementMailController.php",
             "/app/Http/Controllers/AnnouncementReadController.php",

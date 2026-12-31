@@ -33,6 +33,9 @@ class ChatPanelProvider extends PanelProvider
     #[\Override]
     public function panel(Panel $panel): Panel
     {
+        // Where the application's own Vue screens read and write, as a path, like the package's.
+        $account = static fn (): array => ['base' => Str::beforeLast(route('account.ui.account-menu', absolute: false), '/')];
+
         return $panel
             ->id('chats')
             ->path('chats')
@@ -41,12 +44,12 @@ class ChatPanelProvider extends PanelProvider
             ->vuePreview(static fn (Model $account): bool => $account instanceof User && $account->mayAdminister())
             // What the application puts inside the Vue list and chat. The Livewire screens take the
             // same from app/views/overrides.
-            ->uiSlot(Slot::ListHeader, 'app.account-menu')
-            ->uiSlot(Slot::ChatHeader, 'app.account-menu')
-            ->uiSlot(Slot::WelcomePane, 'app.account-menu')
-            ->uiSlot(Slot::ListNotice, 'app.occasion-cards')
-            ->uiSlot(Slot::ChatNotice, 'app.occasion-cards',
-                static fn (Conversation $conversation): ?array => $conversation->isPrivate() ? [] : null)
+            ->uiSlot(Slot::ListHeader, 'app.account-menu', $account)
+            ->uiSlot(Slot::ChatHeader, 'app.account-menu', $account)
+            ->uiSlot(Slot::WelcomePane, 'app.account-menu', $account)
+            ->uiSlot(Slot::ListNotice, 'app.occasion-cards', $account)
+            ->uiSlot(Slot::ChatNotice, 'app.occasion-cards', static fn (Conversation $conversation): ?array => $conversation->isPrivate()
+                ? $account() + ['conversation' => $conversation->getKey()] : null)
             ->uiSlot(Slot::ListFooter, 'app.deployed-version',
                 static fn (): ?array => ($line = app(DeployedVersion::class)->line()) === null ? null : ['text' => $line])
             ->messageMenuEntry(ActionEntry::modal('report', 'account::reports.report', 'flag', 'app.report', ['kind' => 'message'])

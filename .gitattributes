@@ -15,6 +15,7 @@
 /app/Application.php export-ignore
 /app/Admin export-ignore
 /app/Auth export-ignore
+/app/Http/Controllers/Account export-ignore
 /app/Http/Controllers/Admin export-ignore
 /app/Http/Controllers/AnnouncementMailController.php export-ignore
 /app/Http/Controllers/AnnouncementReadController.php export-ignore
@@ -77,6 +78,7 @@
 /package.json export-ignore
 /package-lock.json export-ignore
 /resources/js export-ignore
+/routes/account.php export-ignore
 /routes/app.php export-ignore
 /routes/console.php export-ignore
 /routes/auth.php export-ignore

@@ -43,6 +43,54 @@ final class AccountMenu
     }
 
     /**
+     * The menu as the endpoint of its Vue screen answers it. Without settings and without
+     * the administration there is no menu, only the photo and the way out.
+     *
+     * @return array<string, mixed>
+     */
+    public function reply(Panel $panel, User $account): array
+    {
+        $identity = $this->identity($account) ?? abort(401);
+        $settings = $panel->hasSettings();
+        $menu = $settings || $identity['admin'] !== null;
+        $reply = [
+            'menu' => $menu,
+            'avatar' => $identity['avatar'],
+            'presence' => $panel->hasPresence(),
+            'logout' => route('logout', absolute: false),
+        ];
+        $strings = ['online' => __('wirechat::presence.status.online'), 'logout' => __('app::auth.logout')];
+
+        if (! $menu) {
+            return $reply + ['strings' => $strings];
+        }
+
+        ['hasStatuses' => $hasStatuses, 'ownStatus' => $status] = $this->status($panel, $account);
+        $left = Statuses::millisecondsLeft($status['ends'] ?? null);
+
+        return $reply + [
+            'name' => $identity['name'],
+            'username' => $identity['username'],
+            'email' => $identity['email'],
+            'admin' => $identity['admin'],
+            'settings' => $settings,
+            'editor' => $settings && $identity['editor'] !== null,
+            'hasStatuses' => $hasStatuses,
+            // One that ran out since it was read is not shown.
+            'status' => $status === null || $left === 0 ? null : ['emoji' => $status['emoji'], 'text' => $status['text'], 'left' => $left],
+            'strings' => $strings + [
+                'signedInAs' => __('app::auth.signed_in_as'),
+                'setStatus' => __('wirechat::status.set'),
+                'editProfile' => __('wirechat::chats.settings.edit_profile'),
+                'settings' => __('wirechat::chats.settings.actions.open.label'),
+                'appearance' => __('wirechat::chats.settings.appearance.heading'),
+                'language' => __('app::auth.language'),
+                'admin' => __('account::admin.link'),
+            ],
+        ];
+    }
+
+    /**
      * Whether the menu offers a status, and the one the account has now.
      *
      * @return array{hasStatuses: bool, ownStatus: ShownStatus|null}

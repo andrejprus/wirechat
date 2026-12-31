@@ -17,6 +17,7 @@ use App\Security\CacheConfigWithoutKey;
 use App\Security\PrivateFiles;
 use App\Security\ProjectPath;
 use App\Security\RestoreCommand;
+use App\Services\Account\AccountScreen;
 use App\Services\Account\DemoHistory;
 use Illuminate\Auth\Events\CurrentDeviceLogout;
 use Illuminate\Auth\Events\Login;
@@ -40,6 +41,7 @@ use Livewire\Mechanisms\HandleRequests\EndpointResolver;
 use Pusher\Pusher;
 use Wirechat\Wirechat\Contracts\ConfirmsAccountPassword;
 use Wirechat\Wirechat\Events\ConversationAccessRevoked;
+use Wirechat\Wirechat\Ui\Screens;
 use Wirechat\Wirechat\Ui\UiRequest;
 
 class AppServiceProvider extends ServiceProvider
@@ -217,6 +219,8 @@ class AppServiceProvider extends ServiceProvider
 
         // The endpoints of the application's own Vue screens, beside the package's.
         UiRequest::also('account/ui/*', 'admin/ui/*');
+        Screens::register(AccountScreen::class);
+        $this->loadRoutesFrom(base_path('routes/account.php'));
 
         // Notification letters are Markdown, and names, reasons and answers go into
         // their lines: "[...](address)" must stay text and not become a link or image.
