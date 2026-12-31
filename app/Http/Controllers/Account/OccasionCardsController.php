@@ -29,7 +29,21 @@ class OccasionCardsController
         $items = [];
 
         foreach ($this->occasions->card($this->account(), $panel, $this->conversation($request)) as $item) {
-            $items[] = array_replace($item, ['glyph' => ['name' => $item['glyph'], 'path' => Glyphs::path($item['glyph'])]]);
+            $shown = [
+                'kind' => $item['kind'],
+                'peer' => $item['peer'],
+                'today' => $item['today'],
+                'avatar' => $item['avatar'],
+                'text' => $item['text'],
+                'glyph' => ['name' => $item['glyph'], 'path' => Glyphs::path($item['glyph'])],
+            ];
+
+            // The card has its button, which opens the chat, on the day itself only.
+            if ($item['today']) {
+                $shown += ['conversation' => $item['conversation'], 'url' => $item['url'], 'action' => $item['action']];
+            }
+
+            $items[] = $shown;
         }
 
         return UiResponse::make([

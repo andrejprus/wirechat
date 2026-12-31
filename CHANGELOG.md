@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.71**
+**Current version 15.72**
 
 ## 2026-12-31
 
 ### Behind the scenes
 
+- **15.72** · Register the account's new screens wherever the new chats are drawn, and trim tomorrow's reminders
 - **15.71** · Load the application's new entry where one of its screens is drawn
 - **15.70** · Build the application's own new screens against the runtime of the page
 - **15.69** · Answer the account menu and the reminder card for their new screens

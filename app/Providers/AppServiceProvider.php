@@ -43,6 +43,7 @@ use Livewire\Mechanisms\HandleRequests\EndpointResolver;
 use Pusher\Pusher;
 use Wirechat\Wirechat\Contracts\ConfirmsAccountPassword;
 use Wirechat\Wirechat\Events\ConversationAccessRevoked;
+use Wirechat\Wirechat\Ui\Screen;
 use Wirechat\Wirechat\Ui\Screens;
 use Wirechat\Wirechat\Ui\UiRequest;
 
@@ -223,11 +224,14 @@ class AppServiceProvider extends ServiceProvider
         UiRequest::also('account/ui/*', 'admin/ui/*');
         Screens::register(AccountScreen::class);
         $this->loadRoutesFrom(base_path('routes/account.php'));
-        // Their script reads the Vue runtime, so it is printed only where one of them is drawn,
-        // which also means that the page has that runtime.
+        // Their script reads the Vue runtime, so it is printed only where one of them is drawn, or
+        // the chat list or open chat, whose slots ask for them whatever their own stage is. Each
+        // of those also means that the page has that runtime.
         View::composer('app::layouts.app-ui', static function (ViewContract $view): void {
-            $screens = app(Screens::class);
-            $view->with('appUi', $screens->draws(AccountScreen::AccountMenu) || $screens->draws(AccountScreen::OccasionCards));
+            $view->with('appUi', array_any(
+                [...AccountScreen::cases(), Screen::ChatList, Screen::Chat],
+                app(Screens::class)->draws(...),
+            ));
         });
 
         // Notification letters are Markdown, and names, reasons and answers go into
