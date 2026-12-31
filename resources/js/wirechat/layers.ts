@@ -6,6 +6,8 @@ import { openPopup } from './popups';
  * layer owns one history entry with the page's own address. Closing a layer in
  * the chat takes its entry away again. Widgets, which live in a host's page,
  * never touch history, and on a desktop only a window over the whole screen does.
+ * Livewire leaves a page through its own events; a router says so itself, see
+ * followRouter().
  */
 
 interface Mark {
@@ -14,6 +16,12 @@ interface Mark {
 }
 
 type Close = () => unknown;
+
+/** What the layers ask of a vue-router. */
+interface Router {
+    beforeEach(guard: () => Promise<void> | undefined): Stop;
+    afterEach(hook: (to: unknown, from: { matched: unknown[] }, failure?: unknown) => void): Stop;
+}
 
 const open: { close: Close }[] = [];
 /** Entries added above the page's own one. */
@@ -24,6 +32,8 @@ let scheduled = false;
 /** Leaving the page waits until the added entries are gone. */
 let next: (() => void) | undefined;
 let watching = false;
+/** A router moves between the entries of this page. */
+let routed = false;
 
 function token() {
     return Math.random().toString(36).slice(2);
@@ -74,11 +84,14 @@ function popped(event: PopStateEvent) {
         return;
     }
 
-    // Another page: Livewire restores it.
+    // Another page: Livewire or the router restores it.
     if (mark?.page !== page) {
         depth = 0;
         return;
     }
+
+    // Under a router the page's own entry is a route, unless a layer lies over it.
+    if (routed && !depth && !mark.depth) return;
 
     event.stopImmediatePropagation();
     // Forward, onto the entry of a layer that is closed by now.
@@ -118,6 +131,56 @@ function followed(event: Event) {
         || link.getAttribute('href')?.startsWith('#') || !link.protocol.startsWith('http')) return;
 
     leaveFirst(() => window.location.assign(link.href), click);
+}
+
+/*
+ * A router changes what is under the layers without leaving the document: they
+ * close, and their entries go before it writes its own. The router waits.
+ */
+function unwind(): Promise<void> | undefined {
+    for (const layer of open.splice(0).reverse()) layer.close();
+    if (!depth && !travelling) return undefined;
+
+    return new Promise(resolve => {
+        const earlier = next;
+        const leave = () => {
+            // A traversal under way may stop short of the page's own entry.
+            if (depth) {
+                next = leave;
+                travel(-depth);
+                return;
+            }
+            earlier?.();
+            resolve();
+        };
+        next = leave;
+        if (!travelling) travel(-depth);
+    });
+}
+
+/**
+ * Lets a router of this document move while layers are open. Without the call
+ * nothing here knows of one.
+ */
+export function followRouter(router: Router): Stop {
+    routed = true;
+    const stops = [
+        router.beforeEach(unwind),
+        router.afterEach((_to, from, failure) => {
+            // The first route is the page's own load, and a refused one changed nothing.
+            if (failure || !from.matched.length) return;
+
+            // Nothing stays over the next route, also where Back skipped past the layers.
+            for (const layer of open.splice(0).reverse()) layer.close();
+            page = token();
+            depth = 0;
+        }),
+    ];
+
+    return () => {
+        routed = false;
+        stops.forEach(stop => stop());
+    };
 }
 
 /** A redirect of the server without wire:navigate loads a whole page. */
