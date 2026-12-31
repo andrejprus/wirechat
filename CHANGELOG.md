@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.80**
+**Current version 15.81**
 
 ## 2026-12-31
 
 ### Behind the scenes
 
+- **15.81** · Give the application's new screens the router of the page
 - **15.80** · Let a router move under open windows and menus
 - **15.79** · Tell a member's other pages when they set a PIN on a chat
 - **15.77** · Keep the new list's depth only when it matches the search and list the session holds

@@ -15,7 +15,8 @@
         "noUnusedParameters": true,
         "verbatimModuleSyntax": true,
         "noEmit": true,
-        "paths": { "#wirechat/ui": ["./resources/js/app-ui/types/wirechat-ui.d.ts"] }
+        "skipLibCheck": true,
+        "paths": { "#wirechat/ui": ["./resources/js/app-ui/types/wirechat-ui.ts"] }
     },
     "include": ["resources/js/**/*.ts"]
 }

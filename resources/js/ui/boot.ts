@@ -1,6 +1,7 @@
 // What the Vue runtime adds to the shared one.
 
 import * as vue from 'vue';
+import * as router from 'vue-router';
 import { emit, on } from './core/bridge';
 import { UiError } from './core/errors';
 import { client } from './core/http';
@@ -11,16 +12,23 @@ import { useStrings } from './core/strings';
 import Skeleton from './kit/Skeleton.vue';
 import { UI_REVISION } from './revision';
 
-// The one Vue of the page: the application's own screens are built against these and bring no copy.
+// The one Vue and router of the page: the application's own screens are built against these.
 const runtime = {
     vue,
+    router,
     ui: { revision: UI_REVISION, Skeleton, UiError, client, emit, on, queue, remember, recall, forget, purge, useScreen, useStrings },
     register,
 };
 
 declare global {
     interface Window {
-        Wirechat?: typeof runtime;
+        // Named apart from the object above: a component's own type may not hang on it.
+        Wirechat?: {
+            vue: typeof vue;
+            router: typeof router;
+            ui: Omit<typeof import('#wirechat/ui'), 'register'>;
+            register: typeof register;
+        };
     }
 }
 

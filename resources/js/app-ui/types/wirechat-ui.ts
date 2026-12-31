@@ -1,7 +1,7 @@
 // The types of "#wirechat/ui", which global-runtime.mjs makes from the runtime of the page:
 // the "ui" object of ui/boot.ts, and register().
 
-export declare const revision: typeof import('../../ui/revision').UI_REVISION;
+export declare const revision: number;
 export declare const Skeleton: typeof import('../../ui/kit/Skeleton.vue').default;
 export declare const UiError: typeof import('../../ui/core/errors').UiError;
 export declare const client: typeof import('../../ui/core/http').client;
