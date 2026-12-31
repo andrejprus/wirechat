@@ -80,6 +80,25 @@ export function openDrawer(trigger: HTMLElement, type: 'ChatDrawer' | 'ChatListD
     wireComponent(drawer)?.$dispatchSelf('open' + type, detail);
 }
 
+interface ListDrawerOptions {
+    focusSetting?: string | null;
+    withList?: boolean;
+}
+
+/** A page of the chat list's drawer, asked for from an entry of a menu or from a button. */
+export function openListDrawer(trigger: HTMLElement, detail: OpenDialog, options?: ListDrawerOptions) {
+    const modalAttributes = {
+        ...(options?.focusSetting ? { focusSetting: options.focusSetting } : {}),
+        ...(options?.withList ? { withList: true } : {}),
+    };
+    if (Object.keys(modalAttributes).length) {
+        detail = { ...detail, modalAttributes };
+    }
+    // A menu closes on the pick and takes its item with it: the window returns to the menu's button.
+    focusInPlace(trigger.closest(MENU_ANCHOR)?.querySelector<HTMLElement>('[aria-expanded]'));
+    openDrawer(trigger, 'ChatListDrawer', detail);
+}
+
 export function wirechatActions() {
     return component()({
         openWirechatModal(event: MouseEvent, name: string, args: OpenDialog['arguments'], wholeScreen = false) {
@@ -94,17 +113,8 @@ export function wirechatActions() {
             focusButton(event);
             openDrawer(this.$el, 'ChatDrawer', detail);
         },
-        openChatListDrawer(detail: OpenDialog, options?: { focusSetting: string | null; withList?: boolean }) {
-            const modalAttributes = {
-                ...(options?.focusSetting ? { focusSetting: options.focusSetting } : {}),
-                ...(options?.withList ? { withList: true } : {}),
-            };
-            if (Object.keys(modalAttributes).length) {
-                detail = { ...detail, modalAttributes };
-            }
-            // A menu closes on the pick and takes its item with it: the window returns to the menu's button.
-            focusInPlace(this.$el.closest(MENU_ANCHOR)?.querySelector<HTMLElement>('[aria-expanded]'));
-            openDrawer(this.$el, 'ChatListDrawer', detail);
+        openChatListDrawer(detail: OpenDialog, options?: ListDrawerOptions) {
+            openListDrawer(this.$el, detail, options);
         },
     });
 }

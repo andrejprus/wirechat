@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.85**
+**Current version 15.86**
 
 ## 2026-12-31
 
 ### Behind the scenes
 
+- **15.86** · Share the list drawer opener and the status timer with the new runtime
 - **15.85** · Add a sign-out form to the kit of the new runtime
 - **15.84** · Move the reminder notification into a module both stacks use
 - **15.83** · Let a write of a new screen say that nobody asked for it
