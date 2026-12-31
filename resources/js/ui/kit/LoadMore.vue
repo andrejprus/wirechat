@@ -4,9 +4,7 @@ import { watchEnd } from '../../wirechat/auto-load';
 import Skeleton from './Skeleton.vue';
 
 const props = defineProps<{
-    /** Changes with every page that brought something. */
     progress: string;
-    /** Asks for the page; false where it did not. */
     ask: () => unknown;
 }>();
 
@@ -19,7 +17,6 @@ onMounted(() => {
 });
 onBeforeUnmount(() => watched?.stop());
 
-// For the list, once another request of it is done.
 defineExpose({ look: () => watched?.look() });
 </script>
 

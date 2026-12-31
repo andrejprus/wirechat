@@ -2,7 +2,6 @@
 defineProps<{
     state: 'sent' | 'delivered' | 'read';
     conversation: number | string;
-    /** Unix time of the message, by which presence knows how far it got. */
     sentAt: number | null;
     labels: Record<'sent' | 'delivered' | 'read', string>;
 }>();

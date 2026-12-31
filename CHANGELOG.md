@@ -1,11 +1,12 @@
 # Changelog
 
-**Current version 15.90**
+**Current version 15.91**
 
 ## 2026-12-31
 
 ### Behind the scenes
 
+- **15.91** · Take the comments out of the new kit pieces
 - **15.90** · Add the chat list's pieces to the kit of the new runtime
 - **15.89** · Share the list's live updates, paging and scroll rules with the new runtime
 - **15.88** · Draw the account menu, the reminder card and the upload date with the new runtime
